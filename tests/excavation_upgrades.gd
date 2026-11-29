@@ -21,12 +21,19 @@ func _init() -> void:
 func _queue() -> void:
 	var s = Session.new()
 	s.mining.ore = 23
-	check(s.refine_all() == 4 and s.mining.ore == 3 and s.refinery.queued == 3, "refine all reserves ore")
-	s.advance(60)
-	check(s.refinery.bars == 1 and s.refinery.queued == 2 and s.refinery.remaining == 60, "queue continues")
-	check(s.cancel_queue() == 2 and s.mining.ore == 13 and s.refinery.queued == 0, "cancel returns waiting ore")
-	s.advance(60)
-	check(s.refinery.bars == 2 and s.refinery.remaining == 0, "started bar finishes")
+	check(s.refine_all() == 4 and s.mining.ore == 3 and s.refinery.queued == 3, "refine all takes the ore")
+	s.mining.ore = 10
+	check(s.refine_all() == 0 and s.mining.ore == 10, "one batch at a time")
+	s.advance(59)
+	check(s.refinery.bars == 0, "batch is not done early")
+	s.advance(1)
+	check(s.refinery.bars == 4 and s.refinery.queued == 0 and s.refinery.remaining == 0, "whole batch arrives together")
+	# A large stock must not take longer than a single bar.
+	var big = Session.new()
+	big.mining.ore = 4020
+	big.refine_all()
+	big.advance(60)
+	check(big.refinery.bars == 804 and big.mining.ore == 0, "large batch takes one bar's time")
 	s.mining.ore = 50
 	s.advance(120)
 	check(s.mining.ore == 50, "nothing refines by itself without Auto-feed")
@@ -35,11 +42,12 @@ func _queue() -> void:
 	check(s.buy("feeder") == 0, "Auto-feed waits for floor 3")
 	s.mining.deepest = 3
 	check(s.buy("feeder") == 1 and s.refinery.bars == 0 and s.auto_refine, "Auto-feed bought")
-	s.advance(120)
-	check(s.refinery.bars == 2 and s.mining.ore == 40, "Auto-feed refines")
+	s.advance(60)
+	check(s.refinery.bars == 10 and s.mining.ore == 0, "Auto-feed refines all")
 	s.auto_refine = false
+	s.mining.ore = 40
 	s.advance(120)
-	check(s.refinery.bars == 2, "Auto-feed can be switched off")
+	check(s.refinery.bars == 10, "Auto-feed can be switched off")
 
 func _buying() -> void:
 	var one = Session.new()

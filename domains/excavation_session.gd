@@ -27,12 +27,6 @@ func refine_all() -> int:
 	mining.ore -= added * refinery.COST
 	return added
 
-# Gives back the ore reserved for bars that have not started.
-func cancel_queue() -> int:
-	var dropped: int = refinery.cancel()
-	mining.ore += mini(dropped * refinery.COST, LIMIT - mining.ore)
-	return dropped
-
 # The pickaxe level is `damage`; the other levels live here.
 var levels: Dictionary = {"drill": 0, "prospect": 0, "edge": 0, "seams": 0, "bellows": 0, "feeder": 0}
 var auto_refine: bool = false
@@ -126,7 +120,7 @@ func advance(ticks: int) -> bool:
 		return false
 	for i in range(ticks):
 		if auto_refine and levels.feeder > 0 and refinery.remaining == 0 and refinery.bars < LIMIT:
-			refine()
+			refine_all()
 		refinery.advance(1)
 		if mining.cleared():
 			respawn_ticks += 1

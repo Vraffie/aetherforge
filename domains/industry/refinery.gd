@@ -4,7 +4,7 @@ const DURATION_TICKS: int = 60
 const LIMIT: int = 9223372036854775807
 var bars: int = 0
 var remaining: int = 0
-var queued: int = 0 # Bars waiting after the current one; their ore is reserved.
+var queued: int = 0 # Extra bars in the running batch; their ore is already taken.
 var duration: int = DURATION_TICKS
 
 func start(available_ore: int) -> bool:
@@ -13,38 +13,27 @@ func start(available_ore: int) -> bool:
 	remaining = duration
 	return true
 
-# How many more bars this much ore can add to the queue.
+# How many bars a new batch from this much ore would hold. One batch runs at a time.
 func room(available_ore: int) -> int:
-	var busy := queued + (1 if remaining > 0 else 0)
-	return clampi(available_ore / COST, 0, maxi(0, LIMIT - bars - busy))
+	if remaining > 0:
+		return 0
+	return clampi(available_ore / COST, 0, LIMIT - bars)
 
-# Returns the number of bars added. The caller removes COST ore for each.
+# Starts a batch and returns its size. The caller removes COST ore for each bar.
+# The whole batch finishes together, in the time of one bar.
 func enqueue(available_ore: int) -> int:
 	var added := room(available_ore)
 	if added > 0:
-		queued += added
-		_next()
-	return added
-
-# Drops the waiting bars and returns how many, so their ore can be given back.
-func cancel() -> int:
-	var dropped := queued
-	queued = 0
-	return dropped
-
-func _next() -> void:
-	if remaining == 0 and queued > 0:
-		queued -= 1
+		queued = added - 1
 		remaining = duration
+	return added
 
 func advance(ticks: int) -> bool:
 	if ticks < 0:
 		return false
-	while ticks > 0 and remaining > 0:
-		var step := mini(ticks, remaining)
-		remaining -= step
-		ticks -= step
+	if remaining > 0:
+		remaining -= mini(ticks, remaining)
 		if remaining == 0:
-			bars += 1
-			_next()
+			bars += mini(1 + queued, LIMIT - bars)
+			queued = 0
 	return true

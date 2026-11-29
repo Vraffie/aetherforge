@@ -46,7 +46,6 @@ var session = Session.new()
 var mine_floor: MineFloor
 var status: Label
 var refine_button: Button
-var cancel_button: Button
 var feed_toggle: CheckButton
 var forge_status: Label
 var forge_menu: String = "Upgrades"
@@ -117,7 +116,6 @@ func _build_excavation(page: VBoxContainer) -> void:
 	var forge := _column(_panel(page))
 	var crafting := _row(forge)
 	refine_button = _button(crafting, "", func(): session.refine_all(); _refresh())
-	cancel_button = _small_button(crafting, "Cancel", "Take back the ore of waiting bars", func(): session.cancel_queue(); _refresh())
 	feed_toggle = CheckButton.new()
 	feed_toggle.text = "Auto-feed"
 	feed_toggle.toggled.connect(func(enabled: bool): session.auto_refine = enabled; _refresh())
@@ -184,7 +182,7 @@ func _effect_text(id: String) -> String:
 		"drill": return "%.1f hits/s" % (20.0 / session.strike_interval())
 		"prospect", "seams": return "+%d%% ore" % (10 * session.level(id))
 		"edge": return "+%d%% damage" % (10 * session.level(id))
-		"bellows": return "%.1f s per bar" % (session.refinery.duration / 20.0)
+		"bellows": return "%.1f s per batch" % (session.refinery.duration / 20.0)
 	return "Refines alone"
 
 func _refresh_shop() -> void:
@@ -219,10 +217,10 @@ func _refresh_forge() -> void:
 	var room: int = refinery.room(session.mining.ore)
 	refine_button.text = "Refine all (+%d %s)" % [room, "bar" if room == 1 else "bars"] if room > 0 else "Refine (%d ore per bar)" % refinery.COST
 	refine_button.disabled = room == 0
-	cancel_button.disabled = refinery.queued == 0
 	feed_toggle.visible = session.levels.feeder > 0
 	feed_toggle.set_pressed_no_signal(session.auto_refine)
-	forge_status.text = "Forge idle" if refinery.remaining == 0 else "Refining: %.1f s   ·   %d waiting" % [refinery.remaining / 20.0, refinery.queued]
+	var batch: int = 1 + refinery.queued
+	forge_status.text = "Forge idle" if refinery.remaining == 0 else "Refining %d %s: %.1f s" % [batch, "bar" if batch == 1 else "bars", refinery.remaining / 20.0]
 
 func _build_meters(parent: Control) -> void:
 	var meters := _column(parent)

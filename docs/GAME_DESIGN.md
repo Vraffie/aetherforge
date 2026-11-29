@@ -96,7 +96,7 @@ Floors and rocks:
 - Ore bonuses can give fractions of an ore. The remainder carries to the next rock.
 
 Refining:
-- "Refine all" queues every bar the ore stock covers and reserves that ore. Cancel returns the ore of bars that have not started.
+- "Refine all" turns every bar the ore stock covers into one batch. The whole batch finishes together after 3 s (less with Bellows), however large it is. One batch runs at a time. Auto-feed starts batches the same way.
 
 Upgrades (paid in bars; buy one level or as many as affordable):
 | Name | Effect per level | Max | Cost of the next level, L = current level |
@@ -110,7 +110,7 @@ Workshop (paid in bars; intended to survive a future prestige, which is unconfir
 |---|---|---|---|
 | Tempered edge | +10% damage | 20 | 3 |
 | Rich seams | +10% ore | 20 | 4 |
-| Bellows | 0.1 s faster refining | 10 | 3 |
+| Bellows | 0.1 s faster refining per batch | 10 | 3 |
 | Auto-feed (from floor 3) | starts bars automatically; can be switched off | 1 | 8 |
 
 - Except for Auto-feed, Workshop level caps start at 3 and rise by 1 for every 2 floors of depth reached, up to the maximum.
