@@ -11,7 +11,14 @@ const ChestMeter = preload("res://art/chest_meter.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
 const ForgePage = preload("res://ui/forge_page.gd")
+const ReforgePage = preload("res://ui/reforge_page.gd")
+const Reforge = preload("res://domains/prestige/reforge.gd")
+const SkillPage = preload("res://ui/skill_page.gd")
+const AutomataPage = preload("res://ui/automata_page.gd")
 var forge_page: ForgePage
+var reforge_page: ReforgePage
+var skill_page: SkillPage
+var automata_page: AutomataPage
 var chip_titles: Dictionary = {}
 var chip_icons: Dictionary = {}
 var tabs: TabContainer
@@ -42,10 +49,10 @@ var previous_button: Button
 var defense_status: Label
 var defense_start: Button
 var defense_upgrade: Button
-const SLOT = "user://excavation_v4.json"
+const SLOT = "user://excavation_v5.json"
 # Newest first. Read once when there is no newer save, and never written, so older
 # builds keep their own.
-const LEGACY_SLOTS: Array[String] = ["user://excavation_v3.json", "user://excavation.json"]
+const LEGACY_SLOTS: Array[String] = ["user://excavation_v4.json", "user://excavation_v3.json", "user://excavation.json"]
 var codec = Save.new()
 var save_elapsed: float = 0.0
 var session = Session.new()
@@ -102,6 +109,19 @@ func _build_ui() -> void:
 	forge_page = ForgePage.new()
 	_tab(tabs, "Forge").add_child(forge_page)
 	forge_page.make_requested.connect(func(alloy: int, limit: int): session.make_alloy(alloy, limit); _refresh())
+	automata_page = AutomataPage.new()
+	_tab(tabs, "Automatons").add_child(automata_page)
+	automata_page.automaton_requested.connect(func(): _bought(session.automata.buy_automaton()))
+	automata_page.upgrade_requested.connect(func(id: String): _bought(session.automata.buy_upgrade(id)))
+	automata_page.shell_requested.connect(func(id: String): _bought(session.automata.buy_shell(id)))
+	automata_page.wear_requested.connect(func(unit: int, id: String): _bought(session.automata.wear(unit, id)))
+	skill_page = SkillPage.new()
+	_tab(tabs, "Skills").add_child(skill_page)
+	skill_page.buy_requested.connect(_buy_skill)
+	reforge_page = ReforgePage.new()
+	_tab(tabs, "Reforge").add_child(reforge_page)
+	reforge_page.reforge_requested.connect(_reforge)
+	tabs.tab_changed.connect(func(_index: int): reforge_page.disarm())
 	_build_navigation(root)
 
 func _build_navigation(parent: Control) -> void:
@@ -244,7 +264,7 @@ func _cost_hint(id: String, level: int, deal: Dictionary) -> String:
 func _refresh_forge() -> void:
 	var refinery = session.refinery
 	var room: int = refinery.room(session.mining.ores)
-	refine_button.text = "Refine all (+%d %s)" % [room, "bar" if room == 1 else "bars"] if room > 0 else "Refine (%d ore per bar)" % refinery.COST
+	refine_button.text = "Refine all (+%d %s)" % [room, "bar" if room == 1 else "bars"] if room > 0 else "Refine (%d ore per bar)" % refinery.cost
 	refine_button.disabled = room == 0
 	feed_toggle.visible = session.levels.feeder > 0
 	feed_toggle.set_pressed_no_signal(session.auto_refine)
@@ -263,7 +283,7 @@ func _build_meters(parent: Control) -> void:
 	cache_meter.pressed.connect(_open_cache)
 	meters.add_child(cache_meter)
 	coffer_meter = ChestMeter.new("chest.coffer", "Coffer", Palette.VIOLET)
-	coffer_meter.tooltip_text = "Sigil Coffer: a permanent sigil, one per 60 rocks"
+	coffer_meter.tooltip_text = "Sigil Coffer: 1 skill point. The first 9 also raise a sigil."
 	coffer_meter.pressed.connect(_open_coffer)
 	meters.add_child(coffer_meter)
 
@@ -452,8 +472,12 @@ func _open_cache() -> void:
 
 func _open_coffer() -> void:
 	var sigil: String = session.open_coffer()
-	if sigil != "":
-		mine_floor.announce("Sigil Coffer: %s sigil, rank %d" % [sigil.capitalize(), session.chests.rank(sigil)])
+	if sigil == "point":
+		mine_floor.announce("Sigil Coffer: +1 skill point")
+		_save()
+	elif sigil != "":
+		mine_floor.announce("Sigil Coffer: %s sigil, rank %d  ·  +1 skill point" % [sigil.capitalize(), session.chests.rank(sigil)])
+		_save()
 	_refresh()
 
 func _upgrade_defense() -> void:
@@ -501,12 +525,33 @@ func _refresh() -> void:
 	values.ore.text = str(session.mining.ores[tier])
 	values.bar.text = str(session.refinery.stock[tier])
 	forge_page.show_state(session)
+	reforge_page.show_state(session)
+	skill_page.show_state(session)
+	automata_page.show_state(session)
 	values.mark.text = str(session.bastion.marks)
 	values.damage.text = str(session.strike_damage())
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
+	mine_floor.show_automata(session.automata.worn, session.automata.targets, session.automata.swings)
 	_refresh_forge()
 	_refresh_shop()
 	floor_button.disabled = not session.mining.can_descend()
+
+func _buy_skill(id: String) -> void:
+	if session.buy_skill(id):
+		_save()
+	_refresh()
+
+# Anything bought or changed is saved at once.
+func _bought(done: bool) -> void:
+	if done:
+		_save()
+	_refresh()
+
+# Saved at once, so closing the game cannot bring the old dig back.
+func _reforge(revision: String) -> void:
+	if Reforge.apply(session, revision):
+		_save()
+	_refresh()
 
 func _refresh_bastion() -> void:
 	var bastion = session.bastion

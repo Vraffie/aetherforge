@@ -2,7 +2,7 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -61,6 +61,9 @@ static func _crystal(center: Vector2, height: float, lean: float) -> PackedVecto
 		out.append(center + (p * height).rotated(lean))
 	return out
 
+static func _automaton_body(fill: Color, line: Color) -> Array:
+	return [_part(_poly([-0.5, 0.35, -0.28, 0.35, -0.42, 0.9, -0.72, 0.9]), Palette.STONE_LIGHT), _part(_poly([0.28, 0.35, 0.5, 0.35, 0.72, 0.9, 0.42, 0.9]), Palette.STONE_LIGHT), _part(_poly([-0.45, -0.48, 0.45, -0.48, 0.62, -0.1, 0.5, 0.45, -0.5, 0.45, -0.62, -0.1]), fill, line), _part(ring(4, 0.22, 0.0, Vector2(0, -0.1)), Palette.TEXT)]
+
 static func _build(id: String, variant: int) -> Array:
 	var P := Palette
 	match id:
@@ -76,7 +79,25 @@ static func _build(id: String, variant: int) -> Array:
 			for i in range(oval.size()):
 				oval[i] *= Vector2(1.0, 0.34)
 			return [_part(oval, Color(0, 0, 0, 0.35))]
+		# Heat tree nodes differ in outline as well as colour: a ticked hexagon,
+		# a double hexagon, a single hexagon, and a square with a padlock.
+		"skill.owned":
+			return [_part(ring(6, 1.0, PI / 6), P.TEAL_DIM, P.TEAL), _part(_poly([-0.48, 0.02, -0.27, -0.2, -0.08, 0.0, 0.34, -0.43, 0.55, -0.22, -0.08, 0.43]), P.TEXT)]
+		"skill.ready":
+			return [_part(ring(6, 1.0, PI / 6), P.AMBER_DIM, P.AMBER), _part(ring(6, 0.78, PI / 6), P.NAVY, P.AMBER)]
+		"skill.short":
+			return [_part(ring(6, 1.0, PI / 6), P.SLATE, P.STONE_LIGHT)]
+		"skill.locked":
+			return [_part(ring(4, 1.0, PI / 4), P.NAVY, P.EDGE), _part(_poly([-0.25, 0.0, -0.25, -0.33, -0.12, -0.45, 0.12, -0.45, 0.25, -0.33, 0.25, 0.0, 0.13, 0.0, 0.13, -0.27, 0.06, -0.33, -0.06, -0.33, -0.13, -0.27, -0.13, 0.0]), P.TEXT_DIM), _part(_poly([-0.36, 0.0, 0.36, 0.0, 0.36, 0.44, -0.36, 0.44]), P.TEXT_DIM)]
 		# Different silhouettes: a flat strapped crate and a pointed violet casket.
+		# Automatons share a body; each shell changes the outline: the Breaker has
+		# horns and a pointed maul, the Hauler carries a wide loaded tray.
+		"automaton.plain":
+			return _automaton_body(P.TEAL_DIM, P.TEAL) + [_part(_poly([-0.07, -0.45, -0.07, -0.78, 0.07, -0.78, 0.07, -0.45]), P.STONE_LIGHT), _part(ring(6, 0.14, 0.0, Vector2(0, -0.86)), P.TEAL)]
+		"automaton.breaker":
+			return _automaton_body(P.AMBER_DIM, P.AMBER_DIM.lightened(0.5)) + [_part(_poly([-0.62, -0.4, -0.72, -0.94, -0.22, -0.45]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([0.22, -0.45, 0.34, -0.92, 0.46, -0.45]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([0.5, -0.28, 0.78, -0.55, 1.15, -0.15, 0.78, 0.25, 0.5, -0.02]), P.STONE_LIGHT, P.TEXT)]
+		"automaton.hauler":
+			return _automaton_body(P.VIOLET_DIM, P.VIOLET) + [_part(_poly([-0.92, -0.76, -0.72, -0.76, -0.62, -0.58, 0.62, -0.58, 0.72, -0.76, 0.92, -0.76, 0.72, -0.4, -0.72, -0.4]), P.STONE_LIGHT, P.TEXT_DIM), _part(ring(5, 0.2, 0.0, Vector2(-0.34, -0.76)), P.TEXT_DIM), _part(ring(4, 0.24, 0.0, Vector2(0.2, -0.78)), P.TEXT)]
 		"chest.cache":
 			return [_part(_poly([-0.9, -0.45, 0.9, -0.45, 0.9, 0.75, -0.9, 0.75]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.94, -0.7, 0.94, -0.7, 0.94, -0.35, -0.94, -0.35]), P.AMBER_DIM.lightened(0.15), P.AMBER), _part(_poly([-0.55, -0.72, -0.33, -0.72, -0.33, 0.75, -0.55, 0.75]), P.STONE_LIGHT), _part(_poly([0.33, -0.72, 0.55, -0.72, 0.55, 0.75, 0.33, 0.75]), P.STONE_LIGHT), _part(ring(4, 0.2, 0.0, Vector2(0, -0.1)), P.TEXT)]
 		"chest.coffer":

@@ -149,3 +149,74 @@ Owner direction: "create the hollow, add the new ores/bars, go, also incorporate
 **Saves.** Version 4. In older saves, ore and bars become Cinderite, and levels are kept. The new file is separate, so the older file is not overwritten.
 
 **Open.** Confirm that alloys are the intended two-ore bars. Palecopper and Duskcobalt are only used by Upgrades. Players with an older save keep their levels without having paid in the new materials.
+
+## Reforge, first prestige layer (2026-11-29, provisional)
+
+Reforge restarts the dig and pays Heat. It opens when the deepest floor reaches 15, the provisional gate above. All names and numbers here are placeholders.
+
+| Reset | Kept |
+|---|---|
+| Floor, deepest floor and Repeat | Heat and the Reforge count |
+| Ore, bars, alloys and the running batch | Workshop levels and Auto-feed |
+| Pickaxe, Drill speed and Prospecting levels | Sigils, chest progress and skills |
+|  | Automatic mining research and its switch |
+|  | All Bastion progress and Marks; milestones are not paid again |
+
+- **Reward:** 1 Heat at floor 15 and 1 more for each deeper floor, so 16 at floor 30.
+- **Bonus:** each Heat adds 5% to pick damage and to ore per rock. It multiplies the Workshop bonuses. Heat is not spent. It is capped at 10,000.
+- **Workshop depth caps:** levels already owned stay and keep working when they are above the cap for the new depth. More can be bought once the dig is deep enough again.
+- **Chests:** progress is kept, but ore and bar supplies still match the deepest floor, so a cache opened right after a Reforge pays early materials.
+- **Safety:** the preview changes nothing and lists what is lost and kept. Reforging takes a second press, is refused if the reward changed after the preview, and is saved at once. Every session field must be listed as reset or kept, and a test fails for a field in neither list.
+- **Saves:** version 5 in a new slot. Older saves load with no Heat and are not overwritten.
+- **Not built:** automatic prestige, later layers and a Heat shop. The retention of equipment is undecided because there is no equipment yet; Pickaxe level is treated as an upgrade and resets.
+
+A scripted run that reforges eight times at the same floor, with automatic mining after the first 10 minutes, earned 0.26 Heat per minute at floor 15, 1.74 at floor 21 and 3.57 at floor 30. Going deeper paid better at every step tested. The same script's later runs reached floor 30 in about 3 minutes against 15 for the first, then stopped getting faster, so one region holds little long-term play at these numbers. This is a script, not playtesting.
+
+## Skills (2026-11-29, provisional)
+
+Skills have their own tab and their own points. They are not part of Reforge: no Reforge resets them, and Heat is never spent on them. All names and numbers here are placeholders.
+
+- **Points:** each Sigil Coffer opened gives 1 skill point. Points are earned by playing; nothing sells them.
+- **More Coffers:** this extends the Chests section above. The first 9 Coffers still need 60 rocks each and each raises a Sigil. Coffers 10 to 33 give only the point. The 10th needs 120 more rocks, and each one after it needs 60 more than the one before: 19,980 rocks earn all 33.
+- **Tree:** one root and three branches. A skill needs the one above it in its branch, and the first skill of each branch needs the root. The whole tree costs 33 points.
+- **Buying:** each skill is bought once and is permanent. There is no reset.
+
+| Branch | Skill | Points | Effect |
+|---|---|---:|---|
+| Root | Spark Core | 1 | +1 pickaxe power |
+| Quarry | Quiet Strata | 2 | A cleared floor refills twice as fast; +1 pickaxe power |
+| Quarry | Deep Pockets | 3 | Salvage Caches hold twice as much; +10% ore from every rock |
+| Quarry | Motherlode | 5 | +20% ore from every rock; +10% pickaxe damage |
+| Automatons | Whetted Claws | 2 | Automatons hit 25% harder |
+| Automatons | Brisk Springs | 4 | Automatons wait 20% less between swings |
+| Automatons | Cog Harvest | 6 | Automatons bring back 50% more Cogs |
+| Foundry | Hot Crucible | 2 | Refining takes a quarter less time |
+| Foundry | Master Patterns | 3 | Workshop depth limits are 2 levels higher; top levels are unchanged |
+| Foundry | Thrifty Mould | 5 | A bar takes 4 ore instead of 5 |
+
+- **Balance:** the ore bonuses and Thrifty Mould together give 1.65 times as many bars per rock. Pace with skills has not been measured.
+- **Screen:** the tree fills the tab. Selecting a skill shows its effects above one buy button at the bottom. Each node state has its own shape, so colour is not the only cue.
+- **Saves:** version 5 holds the owned skills. A version 5 save without them loads with none, and its opened Coffers count as points. A save from the first version of this tree also loads: its skills are dropped and every point comes back. Loading refuses unknown or repeated skills, a skill without the one it needs, and skills that cost more than the points earned.
+- **Reference:** Reference A also keeps skills through its prestige and offers no reset. It gets its points from other sources, so earning them from Coffers is this game's own rule.
+
+## Automatons (2026-11-29, provisional)
+
+The owner chose a full automaton system on this date, with its own tab, its own currency, bought upgrades and swappable shells. This replaces the earlier "proposal" status of the idea in the research notes. All names, numbers and rules below that the owner did not choose are placeholders.
+
+- **What they do:** automatons mine the Excavation floor on their own, while playing and during offline catch-up. They stand idle while a floor is cleared. Their targets follow a fixed order, so they use no random numbers. Rocks they break count toward the Chests.
+- **Count:** up to 4. The first is free, because only automatons earn the new currency. The others cost 100, 800 and 5,000 Cogs.
+- **Cogs:** each rock an automaton breaks gives 1 Cog on floors 1 to 10, 2 on floors 11 to 20 and 3 on floors 21 to 30. Nothing sells Cogs.
+- **Damage and speed:** an automaton hits for 20% of the pickaxe's damage, rounded up, and swings every 30 ticks.
+
+| Upgrade (shared by all) | Levels | Each level | Cost in Cogs |
+|---|---:|---|---|
+| Power | 10 | +10 points of pickaxe damage share | 20, 35, 60, 100, 160, 260, 420, 650, 1,000, 1,500 |
+| Speed | 10 | 2 ticks less between swings | same as Power |
+| Reach | 3 | 1 more rock per swing | 400, 2,500, 12,000 |
+
+- **Shells:** each costs 600 Cogs and there is one of each. A shell can be moved to any automaton at no cost. **Breaker:** its wearer hits 50% harder. **Hauler:** rocks its wearer breaks give 50% more ore.
+- **Reforge:** keeps automatons, Cogs, upgrades and shells.
+- **Older automation:** the automatic pickaxe bought with Bastion Marks still exists beside the automatons. Whether it stays is undecided.
+- **Pace:** in a simulation from a floor 7 save with a strong pickaxe, always buying the cheapest item while mining without pause, everything was bought in 34 to 50 minutes. A weaker pickaxe or short sessions take longer. Not tested with players.
+- **Saves:** version 5 holds the automaton state. A save without it loads with no automatons. Loading refuses out-of-range levels, unknown shells and a shell worn twice.
+- **Reference:** Reference A has a helper system with bought upgrades and swappable outfits. It also sells a consumable that boosts helpers for premium currency; this game has no such thing.

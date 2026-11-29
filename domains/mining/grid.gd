@@ -30,18 +30,19 @@ static func health_for(value: int) -> int:
 func tier() -> int:
 	return Materials.tier_of(floor_number)
 
-# What the next rock pays, including the carried fraction.
-func next_payout() -> int:
-	return (ore_percent + ore_fraction) / 100
+# What the next rock pays, including the carried fraction. `bonus` is a percentage
+# for whoever breaks it.
+func next_payout(bonus: int = 100) -> int:
+	return (ore_percent * bonus / 100 + ore_fraction) / 100
 
-func strike(index: int, damage: int = 1) -> bool:
+func strike(index: int, damage: int = 1, bonus: int = 100) -> bool:
 	if index < 0 or index >= nodes.size() or damage <= 0 or nodes[index] <= 0:
 		return false
-	if damage >= nodes[index] and ores[tier()] > 9223372036854775807 - next_payout():
+	if damage >= nodes[index] and ores[tier()] > 9223372036854775807 - next_payout(bonus):
 		return false
 	nodes[index] -= mini(nodes[index], damage)
 	if nodes[index] == 0:
-		var total := ore_percent + ore_fraction
+		var total := ore_percent * bonus / 100 + ore_fraction
 		ores[tier()] += total / 100
 		ore_fraction = total % 100
 	return true

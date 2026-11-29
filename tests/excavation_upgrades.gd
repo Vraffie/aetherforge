@@ -112,7 +112,7 @@ func _saves() -> void:
 	var loaded: Dictionary = codec.decode(raw)
 	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "levels, materials and batch reload")
 	var data: Dictionary = JSON.parse_string(raw)
-	check(int(data.version) == 4, "writes version 4")
+	check(int(data.version) == 5, "writes version 5")
 	var short_list: Array = data.stock.slice(1)
 	var negative: Array = data.ores.duplicate()
 	negative[2] = "-1"

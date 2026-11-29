@@ -31,13 +31,20 @@ func _initialize() -> void:
 	check(s.open_cache() == ["marks", 5] and s.bastion.marks == 5, "marks supply")
 	check(s.open_coffer() == "keen" and s.strike_damage() == 2 and s.damage == 1, "keen sigil")
 	mine(s, 480)
-	check(s.chests.coffers_ready() == 8 and s.chests.coffer_progress() == 1.0, "coffer cap")
+	check(s.chests.coffers_ready() == 8 and s.chests.coffer_progress() == 0.0, "nine sigil coffers")
 	while s.open_coffer() != "":
 		pass
 	check(s.chests.rank("keen") == 3 and s.chests.rank("ember") == 3 and s.chests.rank("ward") == 3, "final ranks")
 	check(s.refinery.duration == 30 and s.bastion.ward == 3, "sigil effects")
-	mine(s, 120)
-	check(s.chests.coffers_ready() == 0, "coffers past completion")
+	# Past the last sigil a Coffer gives only a point and costs more rocks each time.
+	check(s.chests.coffer_total(9) == 540 and s.chests.coffer_total(10) == 660 and s.chests.coffer_total(11) == 840, "later coffers cost more")
+	mine(s, 119)
+	check(s.chests.coffers_ready() == 0, "tenth coffer early")
+	mine(s, 1)
+	check(s.chests.coffers_ready() == 1 and s.open_coffer() == "point" and s.chests.rank("keen") == 3 and s.chests.rank("ward") == 3 and s.refinery.duration == 30, "point coffer raises no sigil")
+	s.chests.rocks_broken = s.chests.coffer_total(33) + 100000
+	check(s.chests.coffers_earned() == 33 and s.chests.coffers_ready() == 23 and s.chests.coffer_progress() == 1.0, "coffers stop at the last point")
+	s.chests.rocks_broken = 660
 	s.mining.ores.fill(0)
 	s.mining.ores[0] = 5
 	check(s.refine_all() == 1 and s.refinery.remaining == 30, "faster refining")
@@ -50,7 +57,7 @@ func _initialize() -> void:
 	data.erase("chests")
 	var old: Dictionary = codec.decode(JSON.stringify(data))
 	check(not old.is_empty() and old.session.chests.rocks_broken == 0, "save without chests")
-	for bad in [{"rocks": "19", "caches": "1", "coffers": 0}, {"rocks": "59", "caches": "0", "coffers": 1}, {"rocks": "9999", "caches": "0", "coffers": 10}, {"rocks": "-1", "caches": "0", "coffers": 0}, "x"]:
+	for bad in [{"rocks": "19", "caches": "1", "coffers": 0}, {"rocks": "59", "caches": "0", "coffers": 1}, {"rocks": "659", "caches": "0", "coffers": 10}, {"rocks": "999999", "caches": "0", "coffers": 34}, {"rocks": "-1", "caches": "0", "coffers": 0}, "x"]:
 		data.chests = bad
 		check(codec.decode(JSON.stringify(data)).is_empty(), "accepted %s" % str(bad))
 	for failure in failures:

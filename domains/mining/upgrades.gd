@@ -31,19 +31,20 @@ static func cost(id: String, level: int) -> Dictionary:
 	var first := (alloy * size + alloys - 1) / alloys
 	return {"item": Materials.BARS + alloy, "amount": TRACKS[id].base + level - first}
 
-# Highest level that can be bought at this depth.
-static func cap(id: String, deepest: int) -> int:
+# Highest level that can be bought at this depth. `extra` raises the Workshop's
+# depth limits, never the top level of a track.
+static func cap(id: String, deepest: int, extra: int = 0) -> int:
 	if TRACKS[id].menu == "Upgrades":
 		return TRACKS[id].max
 	if id == "feeder":
 		return 1 if deepest >= FEEDER_FLOOR else 0
-	return mini(TRACKS[id].max, 3 + (deepest - 1) / 2)
+	return mini(TRACKS[id].max, 3 + (deepest - 1) / 2 + extra)
 
 # How many levels the stock buys from this level, and what they cost per material.
-static func plan(id: String, level: int, deepest: int, stock: Array[int], limit: int) -> Dictionary:
+static func plan(id: String, level: int, deepest: int, stock: Array[int], limit: int, extra: int = 0) -> Dictionary:
 	var count := 0
 	var total: Dictionary = {}
-	while count < limit and level + count < cap(id, deepest):
+	while count < limit and level + count < cap(id, deepest, extra):
 		var price := cost(id, level + count)
 		var spent: int = total.get(price.item, 0)
 		if price.amount > stock[price.item] - spent:

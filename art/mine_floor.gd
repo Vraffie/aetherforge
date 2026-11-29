@@ -28,6 +28,13 @@ var popups: Array[Dictionary] = []
 var shake: Dictionary = {}
 var notice: String = "" # Short message, such as the contents of a chest.
 var notice_left: float = 0.0
+# Automatons only walk to the rock they last hit; the session decides what they hit.
+const PERCHES: Array[Vector2] = [Vector2(1.1, 0.25), Vector2(-1.1, 0.25), Vector2(1.0, -0.75), Vector2(-1.0, -0.75)]
+const LUNGE: float = 0.2
+var automata_worn: Array[String] = []
+var automata_targets: Array = []
+var lunge: float = 0.0
+var _swings: int = 0
 var _slots: Array[int] = []
 var _slot_key := Vector2i(-1, -1)
 
@@ -53,6 +60,31 @@ func show_state(values: Array[int], maximum: int, floor_value: int) -> void:
 	max_hp = maxi(1, maximum)
 	floor_number = floor_value
 	queue_redraw()
+
+func show_automata(worn: Array[String], targets: Array, swings: int) -> void:
+	if swings != _swings:
+		_swings = swings
+		lunge = LUNGE
+	elif worn == automata_worn and targets == automata_targets:
+		return
+	automata_worn = worn.duplicate()
+	automata_targets = targets.duplicate(true)
+	queue_redraw()
+
+# Beside its last rock, or waiting along the bottom wall before it has one.
+func automaton_position(unit: int) -> Vector2:
+	var radius := rock_radius()
+	if unit < automata_targets.size() and not automata_targets[unit].is_empty():
+		var perch := PERCHES[unit % PERCHES.size()]
+		var reach: float = 0.0 if reduced_motion else 0.35 * lunge / LUNGE
+		return rock_position(automata_targets[unit][0]) + perch * radius * (1.0 - reach)
+	return Vector2(size.x / 2 + (unit - (automata_worn.size() - 1) / 2.0) * 48.0, size.y - WALL - 34)
+
+func _draw_automata() -> void:
+	var radius := clampf(rock_radius() * 0.62, 12.0, 24.0)
+	for unit in range(automata_worn.size()):
+		var shell: String = automata_worn[unit] if automata_worn[unit] != "" else "plain"
+		Shapes.draw(self, "automaton." + shell, automaton_position(unit), radius)
 
 func _feedback(index: int, amount: int) -> void:
 	if popups.size() >= MAX_POPUPS:
@@ -182,7 +214,8 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	advance_hold(delta)
-	var busy := holding or swing > 0.0 or not popups.is_empty() or not shake.is_empty()
+	var busy := holding or swing > 0.0 or lunge > 0.0 or not popups.is_empty() or not shake.is_empty()
+	lunge = maxf(0.0, lunge - delta)
 	swing = maxf(0.0, swing - delta)
 	for index in shake.keys():
 		shake[index] -= delta
@@ -223,6 +256,7 @@ func _draw() -> void:
 			draw_rect(Rect2(bar.position, Vector2(bar.size.x * nodes[i] / max_hp, bar.size.y)), Palette.TEAL)
 			draw_string_outline(font, bar.position + Vector2(0, -4), "%d" % nodes[i], HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 14, 4, Palette.VOID)
 			draw_string(font, bar.position + Vector2(0, -4), "%d" % nodes[i], HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 14, Palette.TEXT)
+	_draw_automata()
 	for popup in popups:
 		var rise: float = 0.0 if reduced_motion else 28.0 * popup.age / POPUP_LIFE
 		var at := rock_position(popup.index) + Vector2(-radius, -radius - rise)

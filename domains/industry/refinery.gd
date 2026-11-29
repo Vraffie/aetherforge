@@ -7,6 +7,7 @@ var stock: Array[int] = [] # Finished bars and alloys, numbered as in Materials.
 var batch: Array[int] = [] # Bars in the running batch; their ore is already taken.
 var remaining: int = 0
 var duration: int = DURATION_TICKS
+var cost: int = COST # Ore per bar.
 
 func _init() -> void:
 	stock.resize(Materials.ITEMS)
@@ -18,7 +19,7 @@ func add(item: int, amount: int) -> void:
 	stock[item] += clampi(amount, 0, LIMIT - stock[item])
 
 func _bars_from(ores: Array[int], tier: int) -> int:
-	return clampi(ores[tier] / COST, 0, LIMIT - stock[tier])
+	return clampi(ores[tier] / cost, 0, LIMIT - stock[tier])
 
 # How many bars a new batch from this ore would hold. One batch runs at a time.
 func room(ores: Array[int]) -> int:
@@ -36,7 +37,7 @@ func start(ores: Array[int]) -> int:
 	if total > 0:
 		for tier in range(Materials.BARS):
 			batch[tier] = _bars_from(ores, tier)
-			ores[tier] -= batch[tier] * COST
+			ores[tier] -= batch[tier] * cost
 		remaining = duration
 	return total
 

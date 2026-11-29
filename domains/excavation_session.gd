@@ -5,6 +5,9 @@ const Bastion = preload("res://domains/bastion/prototype.gd")
 const Chests = preload("res://domains/vault/chests.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
+const Reforge = preload("res://domains/prestige/reforge.gd")
+const SkillTree = preload("res://domains/skills/skill_tree.gd")
+const Swarm = preload("res://domains/automata/swarm.gd")
 const STRIKE_TICKS: int = 10 # Automatic mining interval before Drill speed.
 const BELLOWS_TICKS: int = 2
 const EMBER_TICKS: int = 10
@@ -14,8 +17,19 @@ var respawn_ticks: int = 0
 var chests = Chests.new()
 var bastion = Bastion.new()
 var automation_unlocked: bool = false
+var heat: int = 0 # Permanent bonus earned by reforging.
+var reforges: int = 0
+var skills: Array[String] = [] # Owned skills, in the order bought.
+var automata = Swarm.new()
 var mining = Grid.new()
 var refinery = Refinery.new()
+
+func buy_skill(id: String) -> bool:
+	return SkillTree.buy(self, id)
+
+# Levels added to the Workshop's depth limits by Master Patterns.
+func extra_cap() -> int:
+	return SkillTree.pick(skills, "patterns", SkillTree.PATTERNS_LEVELS, 0)
 
 func refine_all() -> int:
 	return refinery.start(mining.ores)
@@ -48,11 +62,11 @@ func cap(id: String) -> int:
 	# Drill speed only changes automatic mining, so it waits for that research.
 	if id == "drill" and not automation_unlocked:
 		return 0
-	return Upgrades.cap(id, mining.deepest)
+	return Upgrades.cap(id, mining.deepest, extra_cap())
 
 func plan(id: String, limit: int = 1) -> Dictionary:
 	var allowed := clampi(cap(id) - level(id), 0, maxi(0, limit))
-	return Upgrades.plan(id, level(id), mining.deepest, refinery.stock, allowed)
+	return Upgrades.plan(id, level(id), mining.deepest, refinery.stock, allowed, extra_cap())
 
 # Buys up to `limit` levels at once and returns how many were bought.
 func buy(id: String, limit: int = 1) -> int:
@@ -84,24 +98,73 @@ func unlock_automation() -> bool:
 
 func strike_damage() -> int:
 	# Rounded up, so the first workshop level always adds something.
-	return ((damage + chests.rank("keen")) * (100 + 10 * levels.edge) + 99) / 100
+	var base: int = damage + chests.rank("keen") + SkillTree.pick(skills, "spark", SkillTree.SPARK_DAMAGE, 0) + SkillTree.pick(skills, "quiet", SkillTree.QUIET_DAMAGE, 0)
+	var vein: int = SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_DAMAGE, 100)
+	return (base * (100 + 10 * levels.edge) * Reforge.percent(heat) * vein + 999999) / 1000000
+
+# Ticks a cleared floor takes to refill.
+func respawn_delay() -> int:
+	return RESPAWN_TICKS / SkillTree.pick(skills, "quiet", SkillTree.QUIET_DIVISOR, 1)
 
 func strike_interval() -> int:
 	return maxi(2, STRIKE_TICKS - levels.drill)
 
 func strike(index: int) -> bool:
+	return _hit(index, strike_damage())
+
+# One hit from the pickaxe or an automaton. A broken rock counts for the chests.
+func _hit(index: int, amount: int, ore_bonus: int = 100) -> bool:
 	var tier: int = mining.tier()
 	var ore_before: int = mining.ores[tier]
-	if not mining.strike(index,strike_damage()):
+	if not mining.strike(index, amount, ore_bonus):
 		return false
 	if mining.ores[tier] > ore_before:
 		chests.record_rock()
 	return true
 
+func automaton_damage(unit: int) -> int:
+	var claws: int = SkillTree.pick(skills, "claws", SkillTree.CLAWS_PERCENT, 100)
+	var breaker: bool = unit >= 0 and unit < automata.count and automata.worn[unit] == "breaker"
+	var shell: int = Swarm.BREAKER_PERCENT if breaker else 100
+	return (strike_damage() * automata.power_percent() * claws * shell + 999999) / 1000000
+
+func automaton_interval() -> int:
+	return (Swarm.SWING_TICKS - Swarm.SWING_STEP * automata.speed) * SkillTree.pick(skills, "springs", SkillTree.SPRINGS_PERCENT, 100) / 100
+
+# One tick of automaton work. They all swing together, each starting at its own
+# rock counted from the far end of the floor, so no random numbers are involved.
+func _advance_automata() -> void:
+	if automata.count == 0 or mining.cleared():
+		return
+	automata.ticks += 1
+	if automata.ticks < automaton_interval():
+		return
+	automata.ticks = 0
+	automata.targets.clear()
+	automata.swings += 1
+	var reach: int = automata.rocks_per_swing()
+	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100)
+	for unit in range(automata.count):
+		var alive: Array[int] = []
+		for index in range(mining.nodes.size() - 1, -1, -1):
+			if mining.nodes[index] > 0:
+				alive.append(index)
+		var amount := automaton_damage(unit)
+		var ore_bonus: int = Swarm.HAULER_PERCENT if automata.worn[unit] == "hauler" else 100
+		var hit: Array[int] = []
+		for step in range(mini(reach, alive.size())):
+			var index: int = alive[(unit * reach + step) % alive.size()]
+			if _hit(index, amount, ore_bonus):
+				hit.append(index)
+				if mining.nodes[index] == 0:
+					automata.earn(mining.floor_number, cog_percent)
+		automata.targets.append(hit)
+
 func open_cache() -> Array:
 	var supply: Array = chests.open_cache()
 	if supply.is_empty():
 		return supply
+	supply[1] *= SkillTree.pick(skills, "pockets", SkillTree.POCKETS_FACTOR, 1)
 	var amount: int = supply[1]
 	# Ore and bar supplies match the deepest floor reached.
 	var tier: int = Materials.tier_of(mining.deepest)
@@ -123,10 +186,13 @@ func advance_bastion(ticks: int) -> void:
 		refinery.add(0, bastion.pending_bars)
 		bastion.pending_bars = 0
 
-# Effects are derived from sigils and levels and are never stored twice.
+# Effects are derived from sigils, levels and skills and are never stored twice.
 func apply_bonuses() -> void:
 	refinery.duration = refinery.DURATION_TICKS - EMBER_TICKS * chests.rank("ember") - BELLOWS_TICKS * levels.bellows
-	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) / 100
+	refinery.duration = refinery.duration * SkillTree.pick(skills, "crucible", SkillTree.CRUCIBLE_PERCENT, 100) / 100
+	var skill_ore: int = SkillTree.pick(skills, "pockets", SkillTree.POCKETS_PERCENT, 100) * SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_PERCENT, 100)
+	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * Reforge.percent(heat) * skill_ore / 100000000
+	refinery.cost = SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, refinery.COST)
 	bastion.ward = chests.rank("ward")
 
 func advance(ticks: int) -> bool:
@@ -138,11 +204,12 @@ func advance(ticks: int) -> bool:
 		refinery.advance(1)
 		if mining.cleared():
 			respawn_ticks += 1
-			if respawn_ticks >= RESPAWN_TICKS:
+			if respawn_ticks >= respawn_delay():
 				respawn_ticks = 0
 				mining.respawn()
 		else:
 			respawn_ticks = 0
+		_advance_automata()
 		if auto_enabled and automation_unlocked:
 			auto_ticks += 1
 			if auto_ticks >= strike_interval():

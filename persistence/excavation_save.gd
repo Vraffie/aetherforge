@@ -3,10 +3,13 @@ const Session = preload("res://domains/excavation_session.gd")
 const Grid = preload("res://domains/mining/grid.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
+const Reforge = preload("res://domains/prestige/reforge.gd")
+const SkillTree = preload("res://domains/skills/skill_tree.gd")
+const Swarm = preload("res://domains/automata/swarm.gd")
 const MAX_OFFLINE_SECONDS: int = 3600
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":4,"levels":s.levels,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
+	return JSON.stringify({"version":5,"heat":s.heat,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -29,7 +32,7 @@ func decode_counters(saved: Variant, into: Array[int]) -> bool:
 
 func decode(raw: String) -> Dictionary:
 	var d = JSON.parse_string(raw)
-	if not d is Dictionary or not bounded(d.get("version"),1,4):
+	if not d is Dictionary or not bounded(d.get("version"),1,5):
 		return {}
 	if not counter(d.get("saved_at")):
 		return {}
@@ -50,7 +53,7 @@ func decode(raw: String) -> Dictionary:
 	for i in range(20):
 		s.mining.nodes[i] = mini(int(nodes[i]), health)
 	s.refinery.remaining = int(d.remaining)
-	if int(d.version) == 4:
+	if int(d.version) >= 4:
 		if not decode_counters(d.get("ores"),s.mining.ores) or not decode_counters(d.get("stock"),s.refinery.stock) or not decode_counters(d.get("batch"),s.refinery.batch):
 			return {}
 	elif not decode_single_material(d,s):
@@ -73,12 +76,14 @@ func decode(raw: String) -> Dictionary:
 		if not c is Dictionary or not counter(c.get("rocks")) or not counter(c.get("caches")):
 			return {}
 		var rocks: int = c.rocks.to_int()
-		if c.caches.to_int() > rocks / s.chests.CACHE_ROCKS or not bounded(c.get("coffers"),0,mini(rocks / s.chests.COFFER_ROCKS, s.chests.MAX_COFFERS)):
-			return {}
 		s.chests.rocks_broken = rocks
+		if c.caches.to_int() > rocks / s.chests.CACHE_ROCKS or not bounded(c.get("coffers"),0,s.chests.coffers_earned()):
+			return {}
 		s.chests.caches_opened = c.caches.to_int()
 		s.chests.coffers_opened = int(c.coffers)
 	if current and not decode_forge(d, s):
+		return {}
+	if int(d.version) >= 5 and not (decode_reforge(d, s) and decode_skills(d, s) and decode_automata(d, s.automata)):
 		return {}
 	s.apply_bonuses()
 	# Optional so saves from before floor revisiting still load.
@@ -122,6 +127,68 @@ func decode_forge(d: Dictionary, s) -> bool:
 		s.levels[id] = int(saved[id])
 	s.auto_refine = d.auto_refine and s.levels.feeder > 0
 	s.mining.ore_fraction = int(d.ore_fraction)
+	return true
+
+# Optional, so older saves still load. The first skill tree was saved under
+# "skills"; that key is no longer read, so every point spent in it is free again.
+func decode_skills(d: Dictionary, s) -> bool:
+	var owned: Variant = d.get("tree", [])
+	if not SkillTree.valid(owned, s.chests.coffers_opened):
+		return false
+	s.skills.assign(owned)
+	return true
+
+func encode_automata(a) -> Dictionary:
+	return {"cogs":str(a.cogs),"fraction":a.cog_fraction,"count":a.count,"power":a.power,"speed":a.speed,"reach":a.reach,"shells":a.shells,"worn":a.worn,"ticks":a.ticks}
+
+# Missing in saves from before automatons.
+func decode_automata(d: Dictionary, a) -> bool:
+	if not d.has("automata"):
+		return true
+	var saved: Variant = d.automata
+	if not saved is Dictionary or not counter(saved.get("cogs")) or not bounded(saved.get("fraction"),0,99) or not bounded(saved.get("count"),0,Swarm.MAX_COUNT) or not bounded(saved.get("ticks"),0,Swarm.SWING_TICKS-1):
+		return false
+	for id in Swarm.TRACKS:
+		if not bounded(saved.get(id),0,Swarm.TRACKS[id].max):
+			return false
+	var shells: Variant = saved.get("shells")
+	var worn: Variant = saved.get("worn")
+	if not shells is Array or not worn is Array or worn.size() != int(saved.count):
+		return false
+	var owned: Dictionary = {}
+	for id in shells:
+		if typeof(id) != TYPE_STRING or not Swarm.SHELLS.has(id) or owned.has(id):
+			return false
+		owned[id] = false # Not worn yet.
+	for id in worn:
+		if typeof(id) != TYPE_STRING or (id != "" and owned.get(id, true)):
+			return false
+		if id != "":
+			owned[id] = true
+	# Upgrades and shells need an automaton.
+	if int(saved.count) == 0 and (not shells.is_empty() or int(saved.power)+int(saved.speed)+int(saved.reach) > 0):
+		return false
+	a.cogs = int(saved.cogs)
+	a.cog_fraction = int(saved.fraction)
+	a.count = int(saved.count)
+	a.power = int(saved.power)
+	a.speed = int(saved.speed)
+	a.reach = int(saved.reach)
+	a.ticks = int(saved.ticks)
+	a.shells.assign(shells)
+	a.worn.assign(worn)
+	return true
+
+# Each Reforge pays at least one Heat and at most the amount for the last floor.
+func decode_reforge(d: Dictionary, s) -> bool:
+	if not counter(d.get("reforges")) or not bounded(d.get("heat"),0,Reforge.HEAT_MAX):
+		return false
+	var count: int = d.reforges.to_int()
+	var heat := int(d.heat)
+	if count > Reforge.COUNT_MAX or heat < mini(count, Reforge.HEAT_MAX) or heat > count * Reforge.heat_for(Grid.MAX_FLOOR):
+		return false
+	s.reforges = count
+	s.heat = heat
 	return true
 
 func decode_defense(saved: Variant, bastion) -> bool:
