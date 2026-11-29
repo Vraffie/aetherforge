@@ -21,6 +21,7 @@ var floor_number: int = 0
 var pointer := Vector2(-1000, -1000)
 var holding: bool = false
 var hold_time: float = 0.0
+var time_scale: float = 1.0 # How fast the game clock runs; holding keeps up with it.
 var swing: float = 0.0
 var cursor: int = 0
 var keyboard: bool = false # The cursor ring shows only during key use.
@@ -213,7 +214,7 @@ func _process(delta: float) -> void:
 			queue_redraw()
 	if not is_visible_in_tree():
 		return
-	advance_hold(delta)
+	advance_hold(delta * time_scale)
 	var busy := holding or swing > 0.0 or lunge > 0.0 or not popups.is_empty() or not shake.is_empty()
 	lunge = maxf(0.0, lunge - delta)
 	swing = maxf(0.0, swing - delta)

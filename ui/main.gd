@@ -70,6 +70,10 @@ var buy_mode: Button
 var shop: Dictionary = {}
 var floor_button: Button
 var accumulator: float = 0.0
+# Testing aid: speeds up the game clock. Never saved and no effect on offline time.
+const DEV_SPEED: int = 10
+var dev_speed: int = 1
+var dev_button: Button
 
 func _ready() -> void:
 	var opened: Dictionary = codec.open_slots(SLOT, LEGACY_SLOTS, int(Time.get_unix_time_from_system()))
@@ -100,6 +104,14 @@ func _build_ui() -> void:
 		mine_floor.reduced_motion = enabled
 		bastion_view.reduced_motion = enabled)
 	header.add_child(motion_toggle)
+	if OS.is_debug_build():
+		dev_button = _button(header, "Developer ×%d speed" % DEV_SPEED, func(): pass)
+		dev_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+		dev_button.add_theme_font_size_override("font_size", 13)
+		dev_button.toggle_mode = true
+		dev_button.toggled.connect(func(on: bool):
+			dev_speed = DEV_SPEED if on else 1
+			mine_floor.time_scale = dev_speed)
 	if save_notice != "":
 		notice_button = _button(root, save_notice + "  Tap to hide.", func(): notice_button.hide())
 		notice_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -501,7 +513,7 @@ func _process(delta: float) -> void:
 	if save_elapsed >= 30.0:
 		save_elapsed = 0.0
 		_save()
-	accumulator += delta
+	accumulator += delta * dev_speed
 	var ticks := mini(1200,int(accumulator * 20.0))
 	if ticks > 0:
 		accumulator -= ticks / 20.0
@@ -521,7 +533,8 @@ func _refresh() -> void:
 	repeat_button.set_pressed_no_signal(session.mining.repeating)
 	previous_button.disabled = session.mining.floor_number <= 1
 	_refresh_bastion()
-	status.text = "AETHERFORGE  ·  Hollow %d  ·  %.1f ore per rock" % [session.mining.floor_number, session.mining.ore_percent / 100.0]
+	var title := "" if dev_button != null else "AETHERFORGE  ·  " # The developer button needs the room.
+	status.text = title + "Hollow %d  ·  %.1f ore per rock" % [session.mining.floor_number, session.mining.ore_percent / 100.0]
 	# The first two chips follow the material of the floor being mined.
 	var tier: int = session.mining.tier()
 	chip_titles.ore.text = Materials.ORES[tier] + " ore"
