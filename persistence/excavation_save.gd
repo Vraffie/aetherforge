@@ -3,7 +3,7 @@ const Session = preload("res://domains/excavation_session.gd")
 const MAX_OFFLINE_SECONDS: int = 3600
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":1,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ore":str(s.mining.ore),"bars":str(s.refinery.bars),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks})
+	return JSON.stringify({"version":2,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ore":str(s.mining.ore),"bars":str(s.refinery.bars),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -13,7 +13,7 @@ func counter(value: Variant) -> bool:
 
 func decode(raw: String) -> Dictionary:
 	var d = JSON.parse_string(raw)
-	if not d is Dictionary or d.get("version") != 1:
+	if not d is Dictionary or d.get("version") not in [1,2]:
 		return {}
 	for key in ["ore","bars","saved_at"]:
 		if not counter(d.get(key)):
@@ -36,13 +36,19 @@ func decode(raw: String) -> Dictionary:
 	s.refinery.bars = d.bars.to_int()
 	s.refinery.remaining = int(d.remaining)
 	s.damage = int(d.damage)
-	s.auto_enabled = d.auto
+	if d.version == 2:
+		if not counter(d.get("marks")) or not bounded(d.get("power"),1,20) or typeof(d.get("automation_unlocked")) != TYPE_BOOL:
+			return {}
+		s.bastion.marks = d.marks.to_int()
+		s.bastion.power = int(d.power)
+		s.automation_unlocked = d.automation_unlocked
+	s.auto_enabled = d.auto and s.automation_unlocked
 	s.auto_ticks = int(d.auto_ticks)
 	return {"session":s,"saved_at":d.saved_at.to_int()}
 
 func catch_up(s, saved_at: int, now: int) -> int:
 	var seconds := clampi(now-saved_at,0,MAX_OFFLINE_SECONDS)
-	var ticks := seconds*20
+	var ticks := seconds*10
 	while ticks > 0:
 		var batch := mini(ticks,1200)
 		s.advance(batch)
