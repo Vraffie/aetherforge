@@ -1,6 +1,11 @@
 extends Control
 const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
+const Bastion = preload("res://domains/bastion/prototype.gd")
+var bastion = Bastion.new()
+var defense_status: Label
+var defense_start: Button
+var defense_upgrade: Button
 const SLOT = "user://excavation.json"
 var codec = Save.new()
 var save_elapsed: float = 0.0
@@ -51,6 +56,22 @@ func _ready() -> void:
 	auto.button_pressed = session.auto_enabled
 	auto.toggled.connect(func(enabled: bool): session.auto_enabled = enabled)
 	panel.add_child(auto)
+	defense_status = Label.new()
+	panel.add_child(defense_status)
+	defense_start = Button.new()
+	defense_start.text = "Start Bastion run"
+	defense_start.pressed.connect(func(): bastion.start(); _refresh())
+	panel.add_child(defense_start)
+	defense_upgrade = Button.new()
+	defense_upgrade.text = "Upgrade Bastion (2 bars)"
+	defense_upgrade.pressed.connect(_upgrade_defense)
+	panel.add_child(defense_upgrade)
+	_refresh()
+
+func _upgrade_defense() -> void:
+	if session.refinery.bars >= 2 and bastion.power < 20:
+		session.refinery.bars -= 2
+		bastion.power += 1
 	_refresh()
 
 func _strike(index: int) -> void:
@@ -67,9 +88,13 @@ func _process(delta: float) -> void:
 	if ticks > 0:
 		accumulator -= ticks / 20.0
 		session.advance(ticks)
+		bastion.advance(ticks)
 		_refresh()
 
 func _refresh() -> void:
+	defense_status.text = "BASTION | Wave %d | Core %d | Marks %d | Power %d" % [bastion.wave,bastion.health,bastion.marks,bastion.power]
+	defense_start.disabled = bastion.running
+	defense_upgrade.disabled = session.refinery.bars < 2 or bastion.power >= 20
 	status.text = "AETHERFORGE | Hollow %d\nOre: %d   Bars: %d   Damage: %d" % [session.mining.floor_number,session.mining.ore,session.refinery.bars,session.damage]
 	for i in range(tiles.size()):
 		var hp: int = session.mining.nodes[i]
