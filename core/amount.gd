@@ -89,3 +89,32 @@ func times(other: RefCounted) -> RefCounted:
 		result.limbs[i+other.limbs.size()] = carry
 	result._normalize()
 	return result
+
+# Integer division by a positive bounded divisor; returns quotient and remainder.
+func div_small(divisor: int) -> Dictionary:
+	if divisor <= 0 or divisor > 1000000000:
+		return {}
+	var result = new()
+	result.limbs.resize(limbs.size())
+	var remainder: int = 0
+	for i in range(limbs.size()-1,-1,-1):
+		var total: int = remainder * BASE + limbs[i]
+		@warning_ignore("integer_division")
+		result.limbs[i] = total / divisor
+		remainder = total % divisor
+	result._normalize()
+	return {"quotient":result,"remainder":remainder}
+
+func pow_int(exponent: int) -> RefCounted:
+	if exponent < 0 or exponent > 10000:
+		return null
+	var result = parse("1")
+	var factor = parse(decimal())
+	var remaining := exponent
+	while remaining > 0:
+		if remaining & 1:
+			result = result.times(factor)
+		remaining >>= 1
+		if remaining > 0:
+			factor = factor.times(factor)
+	return result
