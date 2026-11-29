@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "ore.hollow.copper",
+      "requires": [],
+      "kind": "material"
+    },
+    {
+      "id": "bar.hollow.copper",
+      "requires": [
+        "ore.hollow.copper"
+      ],
+      "kind": "material"
+    },
+    {
+      "id": "objective.first_refine",
+      "requires": [
+        "bar.hollow.copper"
+      ],
+      "kind": "objective"
+    }
+  ]
+}
