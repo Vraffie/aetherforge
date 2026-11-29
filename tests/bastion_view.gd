@@ -27,5 +27,5 @@ func _initialize() -> void:
 		failures.append("view changed the run")
 	for failure in failures.slice(0, 10):
 		push_error(failure)
-	print("bastion_view: %s" % ("ok" if failures.is_empty() else "FAILED"))
+	print(JSON.stringify({"suite": "bastion_view", "passed": failures.is_empty()}))
 	quit(0 if failures.is_empty() else 1)

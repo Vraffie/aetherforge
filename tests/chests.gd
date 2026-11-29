@@ -54,5 +54,5 @@ func _initialize() -> void:
 		check(codec.decode(JSON.stringify(data)).is_empty(), "accepted %s" % str(bad))
 	for failure in failures:
 		push_error(failure)
-	print("chests: %s" % ("ok" if failures.is_empty() else "FAILED"))
+	print(JSON.stringify({"suite": "chests", "passed": failures.is_empty()}))
 	quit(0 if failures.is_empty() else 1)
