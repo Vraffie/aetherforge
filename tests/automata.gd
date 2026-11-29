@@ -189,9 +189,10 @@ func _views() -> void:
 	for id in ["plain"] + Swarm.SHELLS.keys():
 		check(Shapes.IDS.has("automaton." + id), "shape for " + id)
 	var s = Session.new()
-	# Measure at the game's own window size. A headless window is tiny, and Godot 4.4.1
-	# then scales every font's line height with it, to about twice the real height.
-	root.size = Vector2i(ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
+	# Measure text at its real size. Godot 4.4.1 scales fonts by window width over design
+	# width, and a headless window is a fixed 64x64, which about doubles every line height.
+	# With stretch scaling off the font scale is 1, as in a window at the design size.
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	var page := AutomataPage.new()
 	root.add_child(page)
 	page.size = Vector2(680, 560)
