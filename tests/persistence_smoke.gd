@@ -5,7 +5,10 @@ func _initialize() -> void:
 	var codec = Save.new()
 	var s = Session.new()
 	s.mining.ore = 10
+	s.automation_unlocked = true
 	s.auto_enabled = true
+	s.bastion.marks = 17
+	s.bastion.power = 3
 	s.refine()
 	var raw: String = codec.encode(s,100)
 	var decoded: Dictionary = codec.decode(raw)
@@ -13,7 +16,7 @@ func _initialize() -> void:
 	if not decoded.is_empty():
 		var restored = decoded.session
 		ok = ok and codec.encode(restored,100) == raw
-		ok = ok and codec.catch_up(restored,100,103) == 3 and restored.refinery.bars == 1
-		ok = ok and codec.catch_up(restored,103,102) == 0
+		ok = ok and codec.catch_up(restored,100,106) == 6 and restored.refinery.bars == 1
+		ok = ok and codec.catch_up(restored,106,102) == 0
 	print(JSON.stringify({"suite":"persistence","passed":ok}))
 	quit(0 if ok else 1)
