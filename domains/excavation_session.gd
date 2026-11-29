@@ -1,6 +1,9 @@
 extends RefCounted
 const Grid = preload("res://domains/mining/grid.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
+const Bastion = preload("res://domains/bastion/prototype.gd")
+var bastion = Bastion.new()
+var automation_unlocked: bool = false
 var mining = Grid.new()
 var refinery = Refinery.new()
 
@@ -14,6 +17,13 @@ func refine() -> bool:
 var damage: int = 1
 var auto_enabled: bool = false
 var auto_ticks: int = 0
+
+func unlock_automation() -> bool:
+	if automation_unlocked or bastion.marks < 10:
+		return false
+	bastion.marks -= 10
+	automation_unlocked = true
+	return true
 
 func strike(index: int) -> bool:
 	return mining.strike(index,damage)
@@ -30,7 +40,7 @@ func advance(ticks: int) -> bool:
 		return false
 	for i in range(ticks):
 		refinery.advance(1)
-		if auto_enabled:
+		if auto_enabled and automation_unlocked:
 			auto_ticks += 1
 			if auto_ticks >= 10:
 				auto_ticks = 0
