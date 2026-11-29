@@ -1,13 +1,72 @@
 extends Control
+const Session = preload("res://domains/excavation_session.gd")
+var session = Session.new()
+var tiles: Array[Button] = []
+var status: Label
+var refine_button: Button
+var upgrade_button: Button
+var floor_button: Button
+var accumulator: float = 0.0
 
 func _ready() -> void:
-	resized.connect(queue_redraw)
+	var panel := VBoxContainer.new()
+	add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.add_theme_constant_override("separation",12)
+	status = Label.new()
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	panel.add_child(status)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	panel.add_child(grid)
+	for i in range(20):
+		var tile := Button.new()
+		tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tile.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		tile.custom_minimum_size = Vector2(44,44)
+		tile.pressed.connect(_strike.bind(i))
+		grid.add_child(tile)
+		tiles.append(tile)
+	refine_button = Button.new()
+	refine_button.pressed.connect(func(): session.refine(); _refresh())
+	panel.add_child(refine_button)
+	upgrade_button = Button.new()
+	upgrade_button.pressed.connect(func(): session.upgrade(); _refresh())
+	panel.add_child(upgrade_button)
+	floor_button = Button.new()
+	floor_button.text = "Next floor"
+	floor_button.pressed.connect(func(): session.mining.next_floor(); _refresh())
+	panel.add_child(floor_button)
+	var auto := CheckButton.new()
+	auto.text = "Automatic mining"
+	auto.toggled.connect(func(enabled: bool): session.auto_enabled = enabled)
+	panel.add_child(auto)
+	_refresh()
+
+func _strike(index: int) -> void:
+	session.strike(index)
+	_refresh()
+
+func _process(delta: float) -> void:
+	accumulator += delta
+	var ticks := mini(1200,int(accumulator * 20.0))
+	if ticks > 0:
+		accumulator -= ticks / 20.0
+		session.advance(ticks)
+		_refresh()
+
+func _refresh() -> void:
+	status.text = "AETHERFORGE | Hollow %d\nOre: %d   Bars: %d   Damage: %d" % [session.mining.floor_number,session.mining.ore,session.refinery.bars,session.damage]
+	for i in range(tiles.size()):
+		var hp: int = session.mining.nodes[i]
+		tiles[i].text = "HP %d" % hp if hp > 0 else "Cleared"
+		tiles[i].disabled = hp == 0
+	refine_button.text = "Refining: %d ticks" % session.refinery.remaining if session.refinery.remaining > 0 else "Refine 5 ore"
+	refine_button.disabled = session.refinery.remaining > 0 or session.mining.ore < 5
+	upgrade_button.text = "Upgrade damage (%d bars)" % session.damage
+	upgrade_button.disabled = session.damage >= 20 or session.refinery.bars < session.damage
+	floor_button.disabled = not session.mining.cleared() or session.mining.floor_number >= 10
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("#101827"))
-	var center := size * 0.5
-	draw_circle(center, 84.0, Color("#22384a"))
-	draw_arc(center, 100.0, 0.0, TAU, 64, Color("#39c9b0"), 3.0, true)
-	var crystal := PackedVector2Array([center + Vector2(0,-65), center + Vector2(42,0), center + Vector2(0,65), center + Vector2(-42,0)])
-	draw_colored_polygon(crystal, Color("#39c9b0"))
-	draw_string(ThemeDB.fallback_font, center + Vector2(-70,145), "AETHERFORGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
+	draw_rect(Rect2(Vector2.ZERO,size),Color("#101827"))
