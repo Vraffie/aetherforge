@@ -227,6 +227,7 @@ func _views() -> void:
 		await process_frame
 		await process_frame
 		var needed := page.get_combined_minimum_size()
+		_dump(page, 0) # TEMP DIAGNOSTIC
 		check(needed.x <= 680 and needed.y <= 560, "page fits with %d: %s" % [count, str(needed)])
 	for button in page.find_children("*", "Button", true, false):
 		if button.is_visible_in_tree():
@@ -244,3 +245,17 @@ func _views() -> void:
 			check(inside.has_point(floor_view.automaton_position(unit)), "automaton %d stays on the floor" % unit)
 		busy.advance(30)
 	floor_view.queue_free()
+
+# TEMP DIAGNOSTIC: remove after reading the online check.
+func _dump(node: Control, depth: int) -> void:
+	if not node.visible:
+		return
+	var text: String = str(node.get("text")) if "text" in node else ""
+	var font: String = ""
+	if node is Label or node is Button:
+		var size_px := node.get_theme_font_size("font_size")
+		font = "font %d height %.0f" % [size_px, node.get_theme_font("font").get_height(size_px)]
+	print("DIAG ", "  ".repeat(depth), node.get_class(), " min ", node.get_combined_minimum_size(), " own ", node.get_minimum_size(), " custom ", node.custom_minimum_size, " size ", node.size, " ", font, " ", text.c_escape().left(60))
+	for child in node.get_children():
+		if child is Control:
+			_dump(child, depth + 1)
