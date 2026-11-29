@@ -8,6 +8,7 @@ const Icon = preload("res://art/icon.gd")
 const MineFloor = preload("res://art/mine_floor.gd")
 const BastionView = preload("res://art/bastion_view.gd")
 const ChestMeter = preload("res://art/chest_meter.gd")
+const Upgrades = preload("res://domains/mining/upgrades.gd")
 var tabs: TabContainer
 var cache_meter: ChestMeter
 var coffer_meter: ChestMeter
@@ -36,19 +37,29 @@ var previous_button: Button
 var defense_status: Label
 var defense_start: Button
 var defense_upgrade: Button
-const SLOT = "user://excavation.json"
+const SLOT = "user://excavation_v3.json"
+# Read once when there is no newer save, and never written, so older builds keep it.
+const LEGACY_SLOT = "user://excavation.json"
 var codec = Save.new()
 var save_elapsed: float = 0.0
 var session = Session.new()
 var mine_floor: MineFloor
 var status: Label
 var refine_button: Button
-var upgrade_button: Button
+var cancel_button: Button
+var feed_toggle: CheckButton
+var forge_status: Label
+var forge_menu: String = "Upgrades"
+var menu_buttons: Dictionary = {}
+var buy_mode: Button
+var shop: Dictionary = {}
 var floor_button: Button
 var accumulator: float = 0.0
 
 func _ready() -> void:
 	var loaded: Dictionary = codec.load_slot(SLOT)
+	if loaded.is_empty():
+		loaded = codec.load_slot(LEGACY_SLOT)
 	if not loaded.is_empty():
 		session = loaded.session
 		codec.catch_up(session,loaded.saved_at,int(Time.get_unix_time_from_system()))
@@ -105,13 +116,113 @@ func _build_excavation(page: VBoxContainer) -> void:
 	_build_floor_controls(mine_floor)
 	var forge := _column(_panel(page))
 	var crafting := _row(forge)
-	refine_button = _button(crafting, "", func(): session.refine(); _refresh())
-	upgrade_button = _button(crafting, "", func(): session.upgrade(); _refresh())
+	refine_button = _button(crafting, "", func(): session.refine_all(); _refresh())
+	cancel_button = _small_button(crafting, "Cancel", "Take back the ore of waiting bars", func(): session.cancel_queue(); _refresh())
+	feed_toggle = CheckButton.new()
+	feed_toggle.text = "Auto-feed"
+	feed_toggle.toggled.connect(func(enabled: bool): session.auto_refine = enabled; _refresh())
+	crafting.add_child(feed_toggle)
+	forge_status = Label.new()
+	forge_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	forge_status.add_theme_font_size_override("font_size", 14)
+	forge.add_child(forge_status)
+	_build_shop(forge)
 	research_button = _button(forge, "", func(): session.unlock_automation(); _refresh())
 	sigil_label = Label.new()
 	sigil_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sigil_label.add_theme_font_size_override("font_size", 14)
 	forge.add_child(sigil_label)
+
+func _build_shop(parent: Control) -> void:
+	var row := _row(parent)
+	var group := ButtonGroup.new()
+	for title in Upgrades.MENUS:
+		var button := _button(row, title, _show_menu.bind(title))
+		button.custom_minimum_size.y = 40
+		button.toggle_mode = true
+		button.button_group = group
+		menu_buttons[title] = button
+	buy_mode = _small_button(row, "Buy ×1", "Switch between one level and as many as you can afford", func(): pass)
+	buy_mode.custom_minimum_size = Vector2(110, 40)
+	buy_mode.toggle_mode = true
+	buy_mode.toggled.connect(func(_enabled: bool): _refresh())
+	var cards_row := _row(parent)
+	for id in Upgrades.TRACKS:
+		var card := _column(cards_row)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		card.add_theme_constant_override("separation", 2)
+		var labels: Array[Label] = []
+		for i in range(3):
+			var label := Label.new()
+			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			label.add_theme_font_size_override("font_size", 14 if i == 0 else 13)
+			label.clip_text = true
+			card.add_child(label)
+			labels.append(label)
+		var button := _button(card, "", _buy.bind(id))
+		button.add_theme_font_size_override("font_size", 14)
+		shop[id] = {"card": card, "title": labels[0], "level": labels[1], "effect": labels[2], "button": button}
+	_show_menu(forge_menu)
+
+func _show_menu(title: String) -> void:
+	forge_menu = title
+	for key in menu_buttons:
+		menu_buttons[key].set_pressed_no_signal(key == title)
+	for id in shop:
+		shop[id].card.visible = Upgrades.TRACKS[id].menu == title
+
+func _buy_limit() -> int:
+	return 100 if buy_mode.button_pressed else 1
+
+func _buy(id: String) -> void:
+	session.buy(id, _buy_limit())
+	_refresh()
+
+func _effect_text(id: String) -> String:
+	match id:
+		"pickaxe": return "%d damage" % session.strike_damage()
+		"drill": return "%.1f hits/s" % (20.0 / session.strike_interval())
+		"prospect", "seams": return "+%d%% ore" % (10 * session.level(id))
+		"edge": return "+%d%% damage" % (10 * session.level(id))
+		"bellows": return "%.1f s per bar" % (session.refinery.duration / 20.0)
+	return "Refines alone"
+
+func _refresh_shop() -> void:
+	buy_mode.text = "Buy max" if buy_mode.button_pressed else "Buy ×1"
+	for id in shop:
+		var card: Dictionary = shop[id]
+		var track: Dictionary = Upgrades.TRACKS[id]
+		var level: int = session.level(id)
+		var cap: int = session.cap(id)
+		card.title.text = track.title
+		card.level.text = "Locked" if cap == 0 and level == 0 else "Level %d / %d" % [level, maxi(level, cap)]
+		card.effect.text = _effect_text(id)
+		var deal: Dictionary = session.plan(id, _buy_limit())
+		var button: Button = card.button
+		button.disabled = deal.count == 0
+		if level >= track.max:
+			button.text = "Maxed"
+		elif id == "drill" and not session.automation_unlocked:
+			button.text = "Needs Auto"
+		elif id == "feeder" and cap == 0:
+			button.text = "Floor %d" % Upgrades.FEEDER_FLOOR
+		elif level >= cap:
+			button.text = "Go deeper"
+		elif deal.count > 1:
+			button.text = "+%d · %d bars" % [deal.count, deal.cost]
+		else:
+			var price := Upgrades.cost(id, level)
+			button.text = "%d %s" % [price, "bar" if price == 1 else "bars"]
+
+func _refresh_forge() -> void:
+	var refinery = session.refinery
+	var room: int = refinery.room(session.mining.ore)
+	refine_button.text = "Refine all (+%d %s)" % [room, "bar" if room == 1 else "bars"] if room > 0 else "Refine (%d ore per bar)" % refinery.COST
+	refine_button.disabled = room == 0
+	cancel_button.disabled = refinery.queued == 0
+	feed_toggle.visible = session.levels.feeder > 0
+	feed_toggle.set_pressed_no_signal(session.auto_refine)
+	forge_status.text = "Forge idle" if refinery.remaining == 0 else "Refining: %.1f s   ·   %d waiting" % [refinery.remaining / 20.0, refinery.queued]
 
 func _build_meters(parent: Control) -> void:
 	var meters := _column(parent)
@@ -343,21 +454,20 @@ func _refresh() -> void:
 	cache_meter.show_state(chests.cache_progress(), chests.caches_ready())
 	coffer_meter.show_state(chests.coffer_progress(), chests.coffers_ready())
 	sigil_label.text = "Sigils   Keen %d/3: +%d damage   Ember %d/3: %.1f s faster refining   Ward %d/3: +%d power" % [chests.rank("keen"), chests.rank("keen"), chests.rank("ember"), chests.rank("ember") * session.EMBER_TICKS / 20.0, chests.rank("ward"), session.bastion.ward]
-	research_button.text = "Automation researched" if session.automation_unlocked else "Research automation (10 marks)"
-	research_button.disabled = session.automation_unlocked or session.bastion.marks < 10
+	research_button.visible = not session.automation_unlocked
+	research_button.text = "Research automatic mining (10 Marks from the Bastion)"
+	research_button.disabled = session.bastion.marks < 10
 	repeat_button.set_pressed_no_signal(session.mining.repeating)
 	previous_button.disabled = session.mining.floor_number <= 1
 	_refresh_bastion()
-	status.text = "AETHERFORGE  ·  Hollow %d  ·  %d ore per rock" % [session.mining.floor_number, session.mining.ore_yield()]
+	status.text = "AETHERFORGE  ·  Hollow %d  ·  %.1f ore per rock" % [session.mining.floor_number, session.mining.ore_yield() * session.mining.ore_percent / 100.0]
 	values.ore.text = str(session.mining.ore)
 	values.bar.text = str(session.refinery.bars)
 	values.mark.text = str(session.bastion.marks)
 	values.damage.text = str(session.strike_damage())
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
-	refine_button.text = "Refining: %d ticks" % session.refinery.remaining if session.refinery.remaining > 0 else "Refine 5 ore"
-	refine_button.disabled = session.refinery.remaining > 0 or session.mining.ore < 5
-	upgrade_button.text = "Upgrade damage (%d %s)" % [session.damage, "bar" if session.damage == 1 else "bars"]
-	upgrade_button.disabled = session.damage >= 20 or session.refinery.bars < session.damage
+	_refresh_forge()
+	_refresh_shop()
 	floor_button.disabled = not session.mining.can_descend()
 
 func _refresh_bastion() -> void:

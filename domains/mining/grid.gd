@@ -1,10 +1,12 @@
 extends RefCounted
 const NODE_COUNT: int = 20
-const MAX_FLOOR: int = 10
+const MAX_FLOOR: int = 30
 var floor_number: int = 1
 var deepest: int = 1 # Highest floor reached; any floor up to it can be revisited.
 var repeating: bool = false # Stay on this floor instead of moving deeper.
 var ore: int = 0
+var ore_percent: int = 100 # Bonus from upgrades; set by the session.
+var ore_fraction: int = 0 # Hundredths of ore carried to the next rock.
 var nodes: Array[int] = []
 
 func _init() -> void:
@@ -15,20 +17,30 @@ func _reset_nodes() -> void:
 	nodes.fill(node_health())
 
 func node_health() -> int:
-	return 8 + (floor_number - 1) * 2
+	return health_for(floor_number)
+
+# Candidate curve from docs/GAME_DESIGN.md.
+static func health_for(value: int) -> int:
+	return int(ceil(8.0 * pow(1.16, value - 1)))
 
 # Deeper floors give more ore per rock, so they are worth the tougher rock.
 func ore_yield() -> int:
 	return 1 + (floor_number - 1) / 3
 
+# What the next rock pays, including the carried fraction.
+func next_payout() -> int:
+	return (ore_yield() * ore_percent + ore_fraction) / 100
+
 func strike(index: int, damage: int = 1) -> bool:
 	if index < 0 or index >= nodes.size() or damage <= 0 or nodes[index] <= 0:
 		return false
-	if damage >= nodes[index] and ore > 9223372036854775807 - ore_yield():
+	if damage >= nodes[index] and ore > 9223372036854775807 - next_payout():
 		return false
 	nodes[index] -= mini(nodes[index], damage)
 	if nodes[index] == 0:
-		ore += ore_yield()
+		var total := ore_yield() * ore_percent + ore_fraction
+		ore += total / 100
+		ore_fraction = total % 100
 	return true
 
 func cleared() -> bool:

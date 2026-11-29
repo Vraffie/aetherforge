@@ -84,3 +84,42 @@ Bastion:
 Not covered: Reforge (what it resets and keeps is undecided), saving a run in progress, and Bastion progress while the game is closed. Offline mining now moves down floors and keeps the earlier offline rate, not the 50% candidate.
 
 Save: optional `deepest`, `repeat` and `defense` entries in version 2. Older saves load with defaults. Older builds ignore these entries and drop them when they save.
+
+## Excavation upgrades and Workshop (2026-11-29, provisional)
+Owner request: fix the core loop, informed by the Upgrades and Workshop menus of Reference A. That research found menu structure and wording only, not formulas or costs, so every number here is an original placeholder that needs tuning and owner confirmation. Where it differs, this section replaces the floor limit, rock health and offline-independent refining described above.
+
+Loop: mine ore, refine bars, buy upgrades, mine deeper. Prestige is not built yet.
+
+Floors and rocks:
+- The Hollow has 30 floors. The last one repeats.
+- Rock health is ceil(8 × 1.16^(floor − 1)), the candidate formula above.
+- Ore bonuses can give fractions of an ore. The remainder carries to the next rock.
+
+Refining:
+- "Refine all" queues every bar the ore stock covers and reserves that ore. Cancel returns the ore of bars that have not started.
+
+Upgrades (paid in bars; buy one level or as many as affordable):
+| Name | Effect per level | Max | Cost of the next level, L = current level |
+|---|---|---|---|
+| Pickaxe (starts at level 1) | +1 damage | 40 | L |
+| Drill speed (needs automatic mining) | automatic hit interval −0.05 s, from 0.5 s | 8 | 3 + 3L |
+| Prospecting | +10% ore | 20 | 2 + 2L |
+
+Workshop (paid in bars; intended to survive a future prestige, which is unconfirmed):
+| Name | Effect per level | Max | Base cost, ×1.35 per level, rounded up |
+|---|---|---|---|
+| Tempered edge | +10% damage | 20 | 3 |
+| Rich seams | +10% ore | 20 | 4 |
+| Bellows | 0.1 s faster refining | 10 | 3 |
+| Auto-feed (from floor 3) | starts bars automatically; can be switched off | 1 | 8 |
+
+- Except for Auto-feed, Workshop level caps start at 3 and rise by 1 for every 2 floors of depth reached, up to the maximum.
+- Bonuses from different sources multiply: Prospecting × Rich seams, and Pickaxe plus sigil damage × Tempered edge.
+
+Known gap: a simulated player who refines and buys instantly reaches floor 30 in about 18 minutes. After that, spare bars pile up. Later content, new materials and prestige are needed.
+
+Save: version 3 in a new save file. If there is none yet, the version 2 file is read once and never overwritten, so older builds keep their own save. Progress then diverges between the two. Versions 1 and 2 load.
+
+Owner direction (2026-11-29): the game is locked to world 1 for the time being. In this build, world 1 is the Hollow, floors 1–30. The game cannot go past floor 30, and saves that claim a deeper floor are rejected. Later regions stay in this document as plans and are not built.
+
+Owner direction (2026-11-29): the existing totals of 100 ores, 100 bars and 60 alloys are fine. Interpretation, to be confirmed: each alloy is the requested bar made from two ores. For the Hollow that means 10 ores, 10 bars and 4 alloys. These materials are not built yet.

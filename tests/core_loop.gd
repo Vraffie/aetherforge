@@ -40,17 +40,17 @@ func _floors() -> void:
 	check(s.mining.next_floor() and s.mining.floor_number == 2, "reached floor open without clearing")
 	check(not s.mining.next_floor(), "unreached floor stays locked")
 	s.mining.repeating = false
-	for i in range(8):
+	for i in range(28):
 		clear_floor(s)
 		s.advance(20)
-	check(s.mining.floor_number == 10, "reaches the last floor")
+	check(s.mining.floor_number == 30, "reaches the last floor")
 	clear_floor(s)
 	s.advance(20)
-	check(s.mining.floor_number == 10 and not s.mining.cleared(), "last floor repeats")
+	check(s.mining.floor_number == 30 and not s.mining.cleared(), "last floor repeats")
 	var before: int = s.mining.ore
 	var rocks: int = s.chests.rocks_broken
 	clear_floor(s)
-	check(s.mining.ore - before == 80 and s.chests.rocks_broken - rocks == 20, "deep rocks give more ore but count once")
+	check(s.mining.ore - before == 200 and s.chests.rocks_broken - rocks == 20, "deep rocks give more ore but count once")
 
 func _battle() -> void:
 	var a = Bastion.new()
@@ -144,13 +144,14 @@ func _saves() -> void:
 	old.erase("deepest")
 	old.erase("repeat")
 	old.erase("defense")
+	old.version = 2
 	old.floor = 3
 	old.nodes = []
 	old.nodes.resize(20)
 	old.nodes.fill(12)
 	var migrated: Dictionary = codec.decode(JSON.stringify(old))
 	check(not migrated.is_empty() and migrated.session.mining.deepest == 3 and migrated.session.bastion.tier == 1, "older save loads")
-	for broken in [["deepest", 11], ["deepest", 0], ["repeat", 1], ["defense", {}]]:
+	for broken in [["deepest", 31], ["deepest", 0], ["repeat", 1], ["defense", {}]]:
 		var bad: Dictionary = JSON.parse_string(raw)
 		bad[broken[0]] = broken[1]
 		check(codec.decode(JSON.stringify(bad)).is_empty(), "rejects bad %s %s" % broken)
