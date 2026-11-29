@@ -1,0 +1,3 @@
+# Phase 16 — Astronomy and probability
+
+Reference A native progression map directly lists star appearance roll (1972 bytes), new star roll (3712), star creation (2568), superstar creation (1672), ownership query (672), bonus calculation (26384), total levels (892) and total upgrades (1040). These are symbol sizes, not recovered probabilities. Separate appearance, creation, ownership and bonus responsibilities are evident from names. Original proposal: seeded discovery stream, explicit eligibility, visible pity counters, capped duplicate conversion, constellation prerequisites and independent bonus policies. Test probability bounds, seeded replay, eligibility, pity and duplicate handling.
