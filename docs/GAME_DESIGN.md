@@ -123,3 +123,29 @@ Save: version 3 in a new save file. If there is none yet, the version 2 file is 
 Owner direction (2026-11-29): the game is locked to world 1 for the time being. In this build, world 1 is the Hollow, floors 1–30. The game cannot go past floor 30, and saves that claim a deeper floor are rejected. Later regions stay in this document as plans and are not built.
 
 Owner direction (2026-11-29): the existing totals of 100 ores, 100 bars and 60 alloys are fine. Interpretation, to be confirmed: each alloy is the requested bar made from two ores. For the Hollow that means 10 ores, 10 bars and 4 alloys. These materials are not built yet.
+
+## Hollow materials (2026-11-29, provisional)
+
+Owner direction: "create the hollow, add the new ores/bars, go, also incorporate the new bars". The Hollow's materials in the note above are now built. Names, colours, recipes and numbers are placeholders. This section replaces the single ore and bar, and the rising ore per rock, in the section before it.
+
+**Ores and bars.** Each ore covers three floors and refines into its own bar, five ore per bar. A rock pays one base ore of its floor's material, before bonuses. Deeper floors give better material, not more of it.
+
+| Floors | Material | Floors | Material |
+|---|---|---|---|
+| 1–3 | Cinderite | 16–18 | Duskcobalt |
+| 4–6 | Mossiron | 19–21 | Boneglass |
+| 7–9 | Palecopper | 22–24 | Emberquartz |
+| 10–12 | Gloomsilver | 25–27 | Voidtin |
+| 13–15 | Rustvein | 28–30 | Hollowgold |
+
+**Alloys.** One bar of each of two materials makes one alloy, at once, on the Forge tab. This keeps a busy Auto-feed from blocking them. Kilnsteel is Cinderite and Mossiron. Gravebrass is Gloomsilver and Rustvein. Wyrmglass is Boneglass and Emberquartz. Crownmetal is Voidtin and Hollowgold. Palecopper and Duskcobalt are in no alloy.
+
+**Refining.** One action queues every ore that can make a bar. The whole batch finishes together, in the time of one bar.
+
+**Costs.** Pickaxe uses a new bar every four levels. Drill speed and Prospecting also move to later bars as they rise. Tempered edge, Rich seams and Bellows are paid in the four alloys, in order. Auto-feed costs Cinderite bars. Pickaxe, Drill speed and Prospecting have no depth cap; their material is the gate. Workshop caps still rise with depth, and the alloy must also be obtainable. The first alloy therefore needs floor 4.
+
+**Other uses.** Cache ore and bars are the material of the deepest floor reached. Bastion bar rewards and the core defence upgrade use Cinderite bars.
+
+**Saves.** Version 4. In older saves, ore and bars become Cinderite, and levels are kept. The new file is separate, so the older file is not overwritten.
+
+**Open.** Confirm that alloys are the intended two-ore bars. Palecopper and Duskcobalt are only used by Upgrades. Players with an older save keep their levels without having paid in the new materials.

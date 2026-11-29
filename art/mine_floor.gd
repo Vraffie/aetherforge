@@ -4,6 +4,7 @@ extends Control
 signal strike_requested(index: int)
 const Shapes = preload("res://art/shapes.gd")
 const Palette = preload("res://art/palette.gd")
+const Materials = preload("res://content/materials.gd")
 # Rocks take a floor-seeded subset of a finer lattice, which leaves irregular gaps.
 const LATTICE := Vector2i(5, 6)
 const HOLD_INTERVAL: float = 0.5 # Two hits a second while held.
@@ -13,7 +14,6 @@ const LEFT_LANE: float = 52.0 # Kept clear for the floating meters.
 const RIGHT_LANE: float = 76.0 # Kept clear for the floating floor controls.
 const TOP: float = 28.0
 const WALL: float = 22.0
-const ACCENTS: Array[Color] = [Color("#ffb347"), Color("#7fd4ff"), Color("#9be564"), Color("#ff8fb1"), Color("#a98bff")]
 var reduced_motion: bool = false
 var nodes: Array[int] = []
 var max_hp: int = 1
@@ -198,7 +198,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	_draw_cave()
 	var radius := rock_radius()
-	var accent: Color = ACCENTS[posmod(floor_number - 1, ACCENTS.size())]
+	var tier := Materials.tier_of(floor_number)
+	var accent: Color = Palette.ORES[tier]
 	var font := get_theme_default_font()
 	var hovered := rock_at(pointer)
 	for i in range(nodes.size()):
@@ -232,7 +233,7 @@ func _draw() -> void:
 		var tilt := -0.5 if reduced_motion else -1.0 + 1.6 * (swing / 0.18)
 		Shapes.draw(self, "icon.damage", pointer + Vector2(18, -18), 18.0, 0, tilt)
 	var left := nodes.reduce(func(total: int, hp: int) -> int: return total + int(hp > 0), 0) as int
-	var caption := "Floor %d  ·  %d rocks left" % [floor_number, left] if left > 0 else "Floor %d cleared" % floor_number
+	var caption := "Floor %d  ·  %s  ·  %d rocks left" % [floor_number, Materials.ORES[tier], left] if left > 0 else "Floor %d  ·  %s  ·  cleared" % [floor_number, Materials.ORES[tier]]
 	draw_string_outline(font, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, 5, Palette.VOID)
 	draw_string(font, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, Palette.TEXT)
 	if notice_left > 0.0:

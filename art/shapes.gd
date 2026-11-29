@@ -22,7 +22,11 @@ static func draw(canvas: CanvasItem, id: String, center: Vector2, radius: float,
 	canvas.draw_set_transform(center, rotation, Vector2(radius, radius))
 	for part in parts(id, variant):
 		var recolor: bool = part.accent and accent.a > 0.0
-		canvas.draw_colored_polygon(part.points, (accent if recolor else part.fill) * tint)
+		var fill: Color = accent if recolor else part.fill
+		# Shaded faces follow the accent too, so a whole bar takes its material colour.
+		if accent.a > 0.0 and part.fill == Palette.AMBER_DIM:
+			fill = accent.darkened(0.4)
+		canvas.draw_colored_polygon(part.points, fill * tint)
 		if part.line.a > 0.0:
 			canvas.draw_polyline(part.loop, (accent.lightened(0.4) if recolor else part.line) * tint, 1.5 / radius)
 	canvas.draw_set_transform(Vector2.ZERO)

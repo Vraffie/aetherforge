@@ -2,10 +2,11 @@ extends RefCounted
 const Session = preload("res://domains/excavation_session.gd")
 const Grid = preload("res://domains/mining/grid.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
+const Materials = preload("res://content/materials.gd")
 const MAX_OFFLINE_SECONDS: int = 3600
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":3,"levels":s.levels,"queued":str(s.refinery.queued),"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ore":str(s.mining.ore),"bars":str(s.refinery.bars),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
+	return JSON.stringify({"version":4,"levels":s.levels,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -13,15 +14,27 @@ func bounded(value: Variant, low: int, high: int) -> bool:
 func counter(value: Variant) -> bool:
 	return value is String and value.is_valid_int() and value.to_int() >= 0 and str(value.to_int()) == value
 
+func counters(values: Array[int]) -> Array:
+	return values.map(func(value: int) -> String: return str(value))
+
+# Fills `into` from a saved list of the same length.
+func decode_counters(saved: Variant, into: Array[int]) -> bool:
+	if not saved is Array or saved.size() != into.size():
+		return false
+	for i in range(into.size()):
+		if not counter(saved[i]):
+			return false
+		into[i] = saved[i].to_int()
+	return true
+
 func decode(raw: String) -> Dictionary:
 	var d = JSON.parse_string(raw)
-	if not d is Dictionary or not bounded(d.get("version"),1,3):
+	if not d is Dictionary or not bounded(d.get("version"),1,4):
 		return {}
-	for key in ["ore","bars","saved_at"]:
-		if not counter(d.get(key)):
-			return {}
+	if not counter(d.get("saved_at")):
+		return {}
 	# Versions 1 and 2 had ten floors, a pickaxe cap of 20 and softer deep rock.
-	var current := int(d.version) == 3
+	var current := int(d.version) >= 3
 	var floors: int = Grid.MAX_FLOOR if current else 10
 	if not bounded(d.get("floor"),1,floors) or not bounded(d.get("damage"),1,Upgrades.TRACKS.pickaxe.max if current else 20) or not bounded(d.get("remaining"),0,60) or not bounded(d.get("auto_ticks"),0,9) or typeof(d.get("auto")) != TYPE_BOOL:
 		return {}
@@ -32,15 +45,22 @@ func decode(raw: String) -> Dictionary:
 	for hp in nodes:
 		if not bounded(hp,0,health if current else 8+(int(d.floor)-1)*2):
 			return {}
-	if int(d.remaining) > 0 and d.bars.to_int() == 9223372036854775807:
-		return {}
 	var s = Session.new()
 	s.mining.floor_number = int(d.floor)
 	for i in range(20):
 		s.mining.nodes[i] = mini(int(nodes[i]), health)
-	s.mining.ore = d.ore.to_int()
-	s.refinery.bars = d.bars.to_int()
 	s.refinery.remaining = int(d.remaining)
+	if int(d.version) == 4:
+		if not decode_counters(d.get("ores"),s.mining.ores) or not decode_counters(d.get("stock"),s.refinery.stock) or not decode_counters(d.get("batch"),s.refinery.batch):
+			return {}
+	elif not decode_single_material(d,s):
+		return {}
+	# A running batch holds bars, an idle forge holds none, and every bar must fit.
+	if (s.refinery.remaining > 0) != (s.refinery.batch_size() > 0):
+		return {}
+	for tier in range(Materials.BARS):
+		if s.refinery.batch[tier] > 9223372036854775807 - s.refinery.stock[tier]:
+			return {}
 	s.damage = int(d.damage)
 	if int(d.version) >= 2:
 		if not counter(d.get("marks")) or not bounded(d.get("power"),1,20) or typeof(d.get("automation_unlocked")) != TYPE_BOOL:
@@ -74,18 +94,32 @@ func decode(raw: String) -> Dictionary:
 	s.auto_ticks = int(d.auto_ticks)
 	return {"session":s,"saved_at":d.saved_at.to_int()}
 
+# Before version 4 there was one ore and one bar; both become the first material.
+func decode_single_material(d: Dictionary, s) -> bool:
+	if not counter(d.get("ore")) or not counter(d.get("bars")):
+		return false
+	s.mining.ores[0] = d.ore.to_int()
+	s.refinery.stock[0] = d.bars.to_int()
+	var queued := 0
+	if int(d.version) == 3:
+		if not counter(d.get("queued")):
+			return false
+		queued = d.queued.to_int()
+	if s.refinery.remaining == 0:
+		return queued == 0
+	if queued >= 9223372036854775807 - s.refinery.stock[0]:
+		return false
+	s.refinery.batch[0] = 1 + queued
+	return true
+
 func decode_forge(d: Dictionary, s) -> bool:
 	var saved = d.get("levels")
-	if not saved is Dictionary or not counter(d.get("queued")) or typeof(d.get("auto_refine")) != TYPE_BOOL or not bounded(d.get("ore_fraction"),0,99):
+	if not saved is Dictionary or typeof(d.get("auto_refine")) != TYPE_BOOL or not bounded(d.get("ore_fraction"),0,99):
 		return false
 	for id in s.levels:
 		if not bounded(saved.get(id),0,Upgrades.TRACKS[id].max):
 			return false
 		s.levels[id] = int(saved[id])
-	var queued: int = d.queued.to_int()
-	if queued > 0 and (s.refinery.remaining == 0 or queued >= 9223372036854775807 - s.refinery.bars):
-		return false
-	s.refinery.queued = queued
 	s.auto_refine = d.auto_refine and s.levels.feeder > 0
 	s.mining.ore_fraction = int(d.ore_fraction)
 	return true

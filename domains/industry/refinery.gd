@@ -1,32 +1,50 @@
 extends RefCounted
+const Materials = preload("res://content/materials.gd")
 const COST: int = 5
 const DURATION_TICKS: int = 60
 const LIMIT: int = 9223372036854775807
-var bars: int = 0
+var stock: Array[int] = [] # Finished bars and alloys, numbered as in Materials.
+var batch: Array[int] = [] # Bars in the running batch; their ore is already taken.
 var remaining: int = 0
-var queued: int = 0 # Extra bars in the running batch; their ore is already taken.
 var duration: int = DURATION_TICKS
 
-func start(available_ore: int) -> bool:
-	if remaining != 0 or available_ore < COST or bars == LIMIT:
-		return false
-	remaining = duration
-	return true
+func _init() -> void:
+	stock.resize(Materials.ITEMS)
+	stock.fill(0)
+	batch.resize(Materials.BARS)
+	batch.fill(0)
 
-# How many bars a new batch from this much ore would hold. One batch runs at a time.
-func room(available_ore: int) -> int:
+func add(item: int, amount: int) -> void:
+	stock[item] += clampi(amount, 0, LIMIT - stock[item])
+
+func _bars_from(ores: Array[int], tier: int) -> int:
+	return clampi(ores[tier] / COST, 0, LIMIT - stock[tier])
+
+# How many bars a new batch from this ore would hold. One batch runs at a time.
+func room(ores: Array[int]) -> int:
 	if remaining > 0:
 		return 0
-	return clampi(available_ore / COST, 0, LIMIT - bars)
+	var total := 0
+	for tier in range(Materials.BARS):
+		total += mini(_bars_from(ores, tier), LIMIT - total)
+	return total
 
-# Starts a batch and returns its size. The caller removes COST ore for each bar.
+# Starts one batch from every ore and takes the ore it uses out of `ores`.
 # The whole batch finishes together, in the time of one bar.
-func enqueue(available_ore: int) -> int:
-	var added := room(available_ore)
-	if added > 0:
-		queued = added - 1
+func start(ores: Array[int]) -> int:
+	var total := room(ores)
+	if total > 0:
+		for tier in range(Materials.BARS):
+			batch[tier] = _bars_from(ores, tier)
+			ores[tier] -= batch[tier] * COST
 		remaining = duration
-	return added
+	return total
+
+func batch_size() -> int:
+	var total := 0
+	for amount in batch:
+		total += mini(amount, LIMIT - total)
+	return total
 
 func advance(ticks: int) -> bool:
 	if ticks < 0:
@@ -34,6 +52,7 @@ func advance(ticks: int) -> bool:
 	if remaining > 0:
 		remaining -= mini(ticks, remaining)
 		if remaining == 0:
-			bars += mini(1 + queued, LIMIT - bars)
-			queued = 0
+			for tier in range(Materials.BARS):
+				add(tier, batch[tier])
+				batch[tier] = 0
 	return true

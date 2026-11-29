@@ -4,6 +4,7 @@ const Refinery = preload("res://domains/industry/refinery.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
 const Chests = preload("res://domains/vault/chests.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
+const Materials = preload("res://content/materials.gd")
 const STRIKE_TICKS: int = 10 # Automatic mining interval before Drill speed.
 const BELLOWS_TICKS: int = 2
 const EMBER_TICKS: int = 10
@@ -16,16 +17,25 @@ var automation_unlocked: bool = false
 var mining = Grid.new()
 var refinery = Refinery.new()
 
-func refine() -> bool:
-	if not refinery.start(mining.ore):
-		return false
-	mining.ore -= refinery.COST
-	return true
-
 func refine_all() -> int:
-	var added: int = refinery.enqueue(mining.ore)
-	mining.ore -= added * refinery.COST
-	return added
+	return refinery.start(mining.ores)
+
+# How many of this alloy the held bars make.
+func alloy_room(alloy: int) -> int:
+	var count: int = LIMIT - refinery.stock[Materials.BARS + alloy]
+	for part in Materials.ALLOYS[alloy].parts:
+		count = mini(count, refinery.stock[part])
+	return count
+
+# Alloys are made at once, so Auto-feed keeping the forge busy never blocks them.
+func make_alloy(alloy: int, limit: int = 1) -> int:
+	if alloy < 0 or alloy >= Materials.ALLOYS.size():
+		return 0
+	var count := clampi(alloy_room(alloy), 0, maxi(0, limit))
+	for part in Materials.ALLOYS[alloy].parts:
+		refinery.stock[part] -= count
+	refinery.add(Materials.BARS + alloy, count)
+	return count
 
 # The pickaxe level is `damage`; the other levels live here.
 var levels: Dictionary = {"drill": 0, "prospect": 0, "edge": 0, "seams": 0, "bellows": 0, "feeder": 0}
@@ -42,7 +52,7 @@ func cap(id: String) -> int:
 
 func plan(id: String, limit: int = 1) -> Dictionary:
 	var allowed := clampi(cap(id) - level(id), 0, maxi(0, limit))
-	return Upgrades.plan(id, level(id), mining.deepest, refinery.bars, allowed)
+	return Upgrades.plan(id, level(id), mining.deepest, refinery.stock, allowed)
 
 # Buys up to `limit` levels at once and returns how many were bought.
 func buy(id: String, limit: int = 1) -> int:
@@ -50,7 +60,8 @@ func buy(id: String, limit: int = 1) -> int:
 		return 0
 	var deal := plan(id, limit)
 	if deal.count > 0:
-		refinery.bars -= deal.cost
+		for item in deal.cost:
+			refinery.stock[item] -= deal.cost[item]
 		if id == "pickaxe":
 			damage += deal.count
 		else:
@@ -79,10 +90,11 @@ func strike_interval() -> int:
 	return maxi(2, STRIKE_TICKS - levels.drill)
 
 func strike(index: int) -> bool:
-	var ore_before: int = mining.ore
+	var tier: int = mining.tier()
+	var ore_before: int = mining.ores[tier]
 	if not mining.strike(index,strike_damage()):
 		return false
-	if mining.ore > ore_before:
+	if mining.ores[tier] > ore_before:
 		chests.record_rock()
 	return true
 
@@ -91,9 +103,11 @@ func open_cache() -> Array:
 	if supply.is_empty():
 		return supply
 	var amount: int = supply[1]
+	# Ore and bar supplies match the deepest floor reached.
+	var tier: int = Materials.tier_of(mining.deepest)
 	match supply[0]:
-		"ore": mining.ore += mini(amount, LIMIT - mining.ore)
-		"bars": refinery.bars += mini(amount, LIMIT - refinery.bars)
+		"ore": mining.ores[tier] += mini(amount, LIMIT - mining.ores[tier])
+		"bars": refinery.add(tier, amount)
 		"marks": bastion.marks += mini(amount, LIMIT - bastion.marks)
 	return supply
 
@@ -102,11 +116,11 @@ func open_coffer() -> String:
 	apply_bonuses()
 	return sigil
 
-# Bastion milestones pay bars into the refinery stock.
+# Bastion milestones pay the first bar into the refinery stock.
 func advance_bastion(ticks: int) -> void:
 	bastion.advance(ticks)
 	if bastion.pending_bars > 0:
-		refinery.bars += mini(bastion.pending_bars, LIMIT - refinery.bars)
+		refinery.add(0, bastion.pending_bars)
 		bastion.pending_bars = 0
 
 # Effects are derived from sigils and levels and are never stored twice.
@@ -119,7 +133,7 @@ func advance(ticks: int) -> bool:
 	if ticks < 0 or ticks > 1200:
 		return false
 	for i in range(ticks):
-		if auto_refine and levels.feeder > 0 and refinery.remaining == 0 and refinery.bars < LIMIT:
+		if auto_refine and levels.feeder > 0 and refinery.remaining == 0:
 			refine_all()
 		refinery.advance(1)
 		if mining.cleared():

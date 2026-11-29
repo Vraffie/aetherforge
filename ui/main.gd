@@ -9,6 +9,11 @@ const MineFloor = preload("res://art/mine_floor.gd")
 const BastionView = preload("res://art/bastion_view.gd")
 const ChestMeter = preload("res://art/chest_meter.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
+const Materials = preload("res://content/materials.gd")
+const ForgePage = preload("res://ui/forge_page.gd")
+var forge_page: ForgePage
+var chip_titles: Dictionary = {}
+var chip_icons: Dictionary = {}
 var tabs: TabContainer
 var cache_meter: ChestMeter
 var coffer_meter: ChestMeter
@@ -37,9 +42,10 @@ var previous_button: Button
 var defense_status: Label
 var defense_start: Button
 var defense_upgrade: Button
-const SLOT = "user://excavation_v3.json"
-# Read once when there is no newer save, and never written, so older builds keep it.
-const LEGACY_SLOT = "user://excavation.json"
+const SLOT = "user://excavation_v4.json"
+# Newest first. Read once when there is no newer save, and never written, so older
+# builds keep their own.
+const LEGACY_SLOTS: Array[String] = ["user://excavation_v3.json", "user://excavation.json"]
 var codec = Save.new()
 var save_elapsed: float = 0.0
 var session = Session.new()
@@ -57,8 +63,9 @@ var accumulator: float = 0.0
 
 func _ready() -> void:
 	var loaded: Dictionary = codec.load_slot(SLOT)
-	if loaded.is_empty():
-		loaded = codec.load_slot(LEGACY_SLOT)
+	for older in LEGACY_SLOTS:
+		if loaded.is_empty():
+			loaded = codec.load_slot(older)
 	if not loaded.is_empty():
 		session = loaded.session
 		codec.catch_up(session,loaded.saved_at,int(Time.get_unix_time_from_system()))
@@ -92,6 +99,9 @@ func _build_ui() -> void:
 	root.add_child(tabs)
 	_build_excavation(_tab(tabs, "Excavation"))
 	_build_bastion(_tab(tabs, "Bastion"))
+	forge_page = ForgePage.new()
+	_tab(tabs, "Forge").add_child(forge_page)
+	forge_page.make_requested.connect(func(alloy: int, limit: int): session.make_alloy(alloy, limit); _refresh())
 	_build_navigation(root)
 
 func _build_navigation(parent: Control) -> void:
@@ -207,19 +217,38 @@ func _refresh_shop() -> void:
 		elif level >= cap:
 			button.text = "Go deeper"
 		elif deal.count > 1:
-			button.text = "+%d · %d bars" % [deal.count, deal.cost]
+			button.text = "+%d levels" % deal.count
 		else:
 			var price := Upgrades.cost(id, level)
-			button.text = "%d %s" % [price, "bar" if price == 1 else "bars"]
+			button.text = "%d/%d %s" % [mini(session.refinery.stock[price.item], price.amount), price.amount, Materials.short_name(price.item)]
+		button.tooltip_text = _cost_hint(id, level, deal)
+
+func _cost_hint(id: String, level: int, deal: Dictionary) -> String:
+	if level >= Upgrades.TRACKS[id].max:
+		return ""
+	var costs: Dictionary = deal.cost
+	if deal.count == 0:
+		var price := Upgrades.cost(id, level)
+		costs = {price.item: price.amount}
+	var lines: Array[String] = []
+	for item in costs:
+		var line := "%d %s (you have %d)" % [costs[item], Materials.item_name(item, costs[item]), session.refinery.stock[item]]
+		if item >= Materials.BARS:
+			var parts: Array = Materials.ALLOYS[item - Materials.BARS].parts
+			line += ": made on the Forge tab from %s and %s bars" % [Materials.ORES[parts[0]], Materials.ORES[parts[1]]]
+		else:
+			line += ": mined from floor %d" % Materials.first_floor(item)
+		lines.append(line)
+	return "\n".join(lines)
 
 func _refresh_forge() -> void:
 	var refinery = session.refinery
-	var room: int = refinery.room(session.mining.ore)
+	var room: int = refinery.room(session.mining.ores)
 	refine_button.text = "Refine all (+%d %s)" % [room, "bar" if room == 1 else "bars"] if room > 0 else "Refine (%d ore per bar)" % refinery.COST
 	refine_button.disabled = room == 0
 	feed_toggle.visible = session.levels.feeder > 0
 	feed_toggle.set_pressed_no_signal(session.auto_refine)
-	var batch: int = 1 + refinery.queued
+	var batch: int = refinery.batch_size()
 	forge_status.text = "Forge idle" if refinery.remaining == 0 else "Refining %d %s: %.1f s" % [batch, "bar" if batch == 1 else "bars", refinery.remaining / 20.0]
 
 func _build_meters(parent: Control) -> void:
@@ -397,7 +426,9 @@ func _chip(parent: Control, key: String, title: String) -> void:
 	chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(chip)
 	var row := _row(chip)
-	row.add_child(Icon.new("icon." + key))
+	var icon := Icon.new("icon." + key)
+	row.add_child(icon)
+	chip_icons[key] = icon
 	var text_column := VBoxContainer.new()
 	text_column.add_theme_constant_override("separation", 0)
 	row.add_child(text_column)
@@ -406,6 +437,7 @@ func _chip(parent: Control, key: String, title: String) -> void:
 	caption.add_theme_font_size_override("font_size", 12)
 	caption.add_theme_color_override("font_color", Palette.TEXT_DIM)
 	text_column.add_child(caption)
+	chip_titles[key] = caption
 	var value := Label.new()
 	text_column.add_child(value)
 	values[key] = value
@@ -413,7 +445,8 @@ func _chip(parent: Control, key: String, title: String) -> void:
 func _open_cache() -> void:
 	var supply: Array = session.open_cache()
 	if not supply.is_empty():
-		var names := {"ore": "ore", "bars": "bar" if supply[1] == 1 else "bars", "marks": "Marks"}
+		var tier := Materials.tier_of(session.mining.deepest)
+		var names := {"ore": Materials.ORES[tier] + " ore", "bars": Materials.item_name(tier, supply[1]), "marks": "Marks"}
 		mine_floor.announce("Salvage Cache: +%d %s" % [supply[1], names[supply[0]]])
 	_refresh()
 
@@ -424,8 +457,8 @@ func _open_coffer() -> void:
 	_refresh()
 
 func _upgrade_defense() -> void:
-	if session.refinery.bars >= 2 and session.bastion.power < 20:
-		session.refinery.bars -= 2
+	if session.refinery.stock[0] >= 2 and session.bastion.power < 20:
+		session.refinery.stock[0] -= 2
 		session.bastion.power += 1
 	_refresh()
 
@@ -458,9 +491,16 @@ func _refresh() -> void:
 	repeat_button.set_pressed_no_signal(session.mining.repeating)
 	previous_button.disabled = session.mining.floor_number <= 1
 	_refresh_bastion()
-	status.text = "AETHERFORGE  ·  Hollow %d  ·  %.1f ore per rock" % [session.mining.floor_number, session.mining.ore_yield() * session.mining.ore_percent / 100.0]
-	values.ore.text = str(session.mining.ore)
-	values.bar.text = str(session.refinery.bars)
+	status.text = "AETHERFORGE  ·  Hollow %d  ·  %.1f ore per rock" % [session.mining.floor_number, session.mining.ore_percent / 100.0]
+	# The first two chips follow the material of the floor being mined.
+	var tier: int = session.mining.tier()
+	chip_titles.ore.text = Materials.ORES[tier] + " ore"
+	chip_titles.bar.text = Materials.ORES[tier] + " bars"
+	for key in ["ore", "bar"]:
+		chip_icons[key].set_accent(Palette.ORES[tier])
+	values.ore.text = str(session.mining.ores[tier])
+	values.bar.text = str(session.refinery.stock[tier])
+	forge_page.show_state(session)
 	values.mark.text = str(session.bastion.marks)
 	values.damage.text = str(session.strike_damage())
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
@@ -487,7 +527,7 @@ func _refresh_bastion() -> void:
 	var goal: Array = bastion.next_milestone()
 	var reward := "all milestones earned"
 	if not goal.is_empty():
-		reward = "wave %d: %d %s" % [goal[0], goal[2] * bastion.tier, "bars" if goal[1] == "bars" else "Marks"]
+		reward = "wave %d: %d %s" % [goal[0], goal[2] * bastion.tier, Materials.item_name(0, goal[2] * bastion.tier) if goal[1] == "bars" else "Marks"]
 		if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier == bastion.unlocked_tier() and bastion.tier < bastion.MAX_TIER:
 			reward += " + tier %d" % (bastion.tier + 1)
 	tier_label.text = "Tier %d  ·  best wave %d\nNext %s" % [bastion.tier, bastion.best[bastion.tier - 1], reward]
@@ -506,8 +546,8 @@ func _refresh_bastion() -> void:
 	power_value.text = "Power %d / 20\n+%d%% damage" % [bastion.power, 10 * (bastion.power + bastion.ward - 1)]
 	if bastion.ward > 0:
 		power_value.text += " (%d sigil)" % bastion.ward
-	defense_upgrade.text = "Maxed" if bastion.power >= 20 else "2 bars"
-	defense_upgrade.disabled = session.refinery.bars < 2 or bastion.power >= 20
+	defense_upgrade.text = "Maxed" if bastion.power >= 20 else "2 " + Materials.item_name(0, 2)
+	defense_upgrade.disabled = session.refinery.stock[0] < 2 or bastion.power >= 20
 	defense_start.text = "Retire (keeps earnings)" if running else "Start tier %d run" % bastion.tier
 	bastion_view.show_state(bastion)
 

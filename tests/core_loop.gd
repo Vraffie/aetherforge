@@ -47,10 +47,10 @@ func _floors() -> void:
 	clear_floor(s)
 	s.advance(20)
 	check(s.mining.floor_number == 30 and not s.mining.cleared(), "last floor repeats")
-	var before: int = s.mining.ore
+	var before: int = s.mining.ores[9]
 	var rocks: int = s.chests.rocks_broken
 	clear_floor(s)
-	check(s.mining.ore - before == 200 and s.chests.rocks_broken - rocks == 20, "deep rocks give more ore but count once")
+	check(s.mining.ores[9] - before == 20 and s.chests.rocks_broken - rocks == 20, "deep rocks give the last ore")
 
 func _battle() -> void:
 	var a = Bastion.new()
@@ -110,7 +110,7 @@ func _milestones() -> void:
 	check(b.running and b.marks == waves_paid + 20, "wave 10 milestone paid")
 	while b.running and b.wave <= 25:
 		s.advance_bastion(20)
-	check(s.refinery.bars == 5 and b.pending_bars == 0, "wave 25 milestone pays bars")
+	check(s.refinery.stock[0] == 5 and b.pending_bars == 0, "wave 25 milestone pays bars")
 	check(b.unlocked_tier() == 2, "wave 25 unlocks tier 2")
 	b.retire()
 	var best: int = b.best[0]
@@ -145,6 +145,8 @@ func _saves() -> void:
 	old.erase("repeat")
 	old.erase("defense")
 	old.version = 2
+	old.ore = "0"
+	old.bars = "0"
 	old.floor = 3
 	old.nodes = []
 	old.nodes.resize(20)
