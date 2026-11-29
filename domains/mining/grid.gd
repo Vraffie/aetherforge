@@ -31,3 +31,9 @@ func next_floor() -> bool:
 	floor_number += 1
 	_reset_nodes()
 	return true
+
+func repeat_floor() -> bool:
+	if not cleared():
+		return false
+	_reset_nodes()
+	return true
