@@ -7,3 +7,21 @@ Star appearance logic references multipliers, floor association, ownership and r
 Save-key candidates cover currencies, upgrades, artifacts, relics, perks, seeds, items, pets, skins, quests, drones, bombs and workshop. Serialization not reconstructed.
 ## Next
 Validate resource initialization, completion weights, star probabilities, prestige arithmetic and reset boundaries. Do not infer exact values from names alone.
+
+## Phase 20 — Systems map (static)
+The game logic is compiled ahead of time and the data file carries no script bytecode, so original scripts are not recoverable from this package. Native symbols show 103 objects with event routines and about 1,960 named routines after excluding anonymous, structure and third-party library symbols. This is a different counting method from the identifier total above.
+
+### Rules stated in player-facing text
+- The level of one central structure gates several subsystems. Attacking that structure requires a hit larger than its flat armor, checked before the critical multiplier; damage persists between attempts.
+- A bonus resource is unlocked per type, can then appear alongside ordinary resources in its region, has two successive quality upgrade rolls, and is kept through prestige.
+- Collectible cards drop from specific actions. Bulk actions scale the drop chance by the number of units, so yield bonuses also speed discovery. Duplicate-based tiers upgrade them.
+- Building a permanent-bonus structure picks a random locked entry from a set. Cost rises with each build, building takes time, and payment can mix several currencies.
+- Astronomical objects can be caught manually and also accrue offline, driven by upgrades, depth and automatic catch rate. Each has its own currency and level.
+- Fuel adds running time to automated helpers; an unequipped helper keeps its fuel.
+- An aquatic collection system runs continuously, processes missed ticks on return (described as equal to online play) and ignores the global speed modifier. Catch chance is assigned strength relative to a target rating. Rare targets also require collection progress and a minimum strength.
+- A separate excavation-combat system keeps running with its menu closed. Offline it banks attacks at a fixed rate and processes them at login. It has freely resettable skill points and its own ascension.
+- Bonuses from different menus are described as multiplying each other.
+- Players may let timed buffs and helper fuel run during offline time to improve gains. There is an offline cap notification, and the game contacts a time server.
+
+### Still unknown
+Which reset layer clears which state (one reset message does not identify its layer), offline cap length, behavior without a time-server reply, and all cost, damage, drop and reward curves.
