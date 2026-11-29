@@ -1,5 +1,9 @@
 extends Control
 const Session = preload("res://domains/excavation_session.gd")
+const Save = preload("res://persistence/excavation_save.gd")
+const SLOT = "user://excavation.json"
+var codec = Save.new()
+var save_elapsed: float = 0.0
 var session = Session.new()
 var tiles: Array[Button] = []
 var status: Label
@@ -9,6 +13,10 @@ var floor_button: Button
 var accumulator: float = 0.0
 
 func _ready() -> void:
+	var loaded: Dictionary = codec.load_slot(SLOT)
+	if not loaded.is_empty():
+		session = loaded.session
+		codec.catch_up(session,loaded.saved_at,int(Time.get_unix_time_from_system()))
 	var panel := VBoxContainer.new()
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -40,6 +48,7 @@ func _ready() -> void:
 	panel.add_child(floor_button)
 	var auto := CheckButton.new()
 	auto.text = "Automatic mining"
+	auto.button_pressed = session.auto_enabled
 	auto.toggled.connect(func(enabled: bool): session.auto_enabled = enabled)
 	panel.add_child(auto)
 	_refresh()
@@ -49,6 +58,10 @@ func _strike(index: int) -> void:
 	_refresh()
 
 func _process(delta: float) -> void:
+	save_elapsed += delta
+	if save_elapsed >= 30.0:
+		save_elapsed = 0.0
+		_save()
 	accumulator += delta
 	var ticks := mini(1200,int(accumulator * 20.0))
 	if ticks > 0:
@@ -70,3 +83,11 @@ func _refresh() -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),Color("#101827"))
+
+func _save() -> void:
+	if not codec.save_slot(SLOT,session,int(Time.get_unix_time_from_system())):
+		push_warning("Excavation save failed")
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		_save()
