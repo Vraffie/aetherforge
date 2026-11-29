@@ -1,0 +1,266 @@
+extends Control
+# Cave floor view: scattered rocks, tap or hold to mine. It reports requested
+# hits through a signal and reads node health; the simulation decides outcomes.
+signal strike_requested(index: int)
+const Shapes = preload("res://art/shapes.gd")
+const Palette = preload("res://art/palette.gd")
+# Rocks take a floor-seeded subset of a finer lattice, which leaves irregular gaps.
+const LATTICE := Vector2i(5, 6)
+const HOLD_INTERVAL: float = 0.5 # Two hits a second while held.
+const MAX_POPUPS: int = 24
+const POPUP_LIFE: float = 0.7
+const LEFT_LANE: float = 52.0 # Kept clear for the floating meters.
+const RIGHT_LANE: float = 76.0 # Kept clear for the floating floor controls.
+const TOP: float = 28.0
+const WALL: float = 22.0
+const ACCENTS: Array[Color] = [Color("#ffb347"), Color("#7fd4ff"), Color("#9be564"), Color("#ff8fb1"), Color("#a98bff")]
+var reduced_motion: bool = false
+var nodes: Array[int] = []
+var max_hp: int = 1
+var floor_number: int = 0
+var pointer := Vector2(-1000, -1000)
+var holding: bool = false
+var hold_time: float = 0.0
+var swing: float = 0.0
+var cursor: int = 0
+var keyboard: bool = false # The cursor ring shows only during key use.
+var popups: Array[Dictionary] = []
+var shake: Dictionary = {}
+var notice: String = "" # Short message, such as the contents of a chest.
+var notice_left: float = 0.0
+var _slots: Array[int] = []
+var _slot_key := Vector2i(-1, -1)
+
+func _init() -> void:
+	custom_minimum_size = Vector2(560, 380)
+	clip_contents = true
+	focus_mode = Control.FOCUS_ALL
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+func show_state(values: Array[int], maximum: int, floor_value: int) -> void:
+	if floor_value != floor_number or values.size() != nodes.size():
+		popups.clear()
+		shake.clear()
+	else:
+		for i in range(values.size()):
+			if values[i] < nodes[i]:
+				_feedback(i, nodes[i] - values[i])
+			elif values[i] > nodes[i]:
+				shake.erase(i)
+	if values == nodes and floor_value == floor_number and maximum == max_hp:
+		return
+	nodes = values.duplicate()
+	max_hp = maxi(1, maximum)
+	floor_number = floor_value
+	queue_redraw()
+
+func _feedback(index: int, amount: int) -> void:
+	if popups.size() >= MAX_POPUPS:
+		popups.pop_front()
+	popups.append({"index": index, "text": "-%d" % amount, "age": 0.0})
+	shake[index] = 0.18
+
+func announce(message: String) -> void:
+	notice = message
+	notice_left = 3.0
+	queue_redraw()
+
+func rock_radius() -> float:
+	var cell := _cell()
+	return maxf(8.0, minf(cell.x, cell.y) * 0.34)
+
+func _cell() -> Vector2:
+	return Vector2((size.x - 2 * WALL - LEFT_LANE - RIGHT_LANE) / LATTICE.x, (size.y - 2 * WALL - TOP) / LATTICE.y)
+
+func _slot(index: int) -> int:
+	var key := Vector2i(floor_number, nodes.size())
+	if key != _slot_key:
+		var order: Array = range(LATTICE.x * LATTICE.y)
+		order.sort_custom(func(a: int, b: int) -> bool: return Shapes.noise(floor_number + 300, a) < Shapes.noise(floor_number + 300, b))
+		_slots.assign(order.slice(0, nodes.size()))
+		_slots.sort() # Indices stay in reading order, matching automatic mining.
+		_slot_key = key
+	return _slots[index]
+
+# Stable scattered position for a rock, inside its own cell so rocks never overlap.
+func rock_position(index: int) -> Vector2:
+	var cell := _cell()
+	var slot := _slot(index)
+	var row := slot / LATTICE.x
+	var key := floor_number * 100 + index
+	var jitter := Vector2(Shapes.noise(key, 1) - 0.5, Shapes.noise(key, 2) - 0.5) * 0.26
+	jitter.x += 0.12 if row % 2 == 1 else -0.12
+	return Vector2(WALL + LEFT_LANE, WALL + TOP) + cell * (Vector2(slot % LATTICE.x, row) + Vector2(0.5, 0.5) + jitter)
+
+# Nearest rock in a direction, for keyboard movement over the scattered layout.
+func neighbor(from: int, direction: Vector2) -> int:
+	var best := from
+	var best_score := INF
+	for i in range(nodes.size()):
+		var offset := rock_position(i) - rock_position(from)
+		var ahead := offset.dot(direction)
+		var score := ahead + 2.0 * absf(offset.cross(direction))
+		if ahead > 1.0 and score < best_score:
+			best_score = score
+			best = i
+	return best
+
+func rock_at(point: Vector2) -> int:
+	var reach := maxf(24.0, rock_radius() * 1.15)
+	var found := -1
+	for i in range(nodes.size()):
+		var distance := point.distance_to(rock_position(i))
+		if nodes[i] > 0 and distance <= reach:
+			reach = distance
+			found = i
+	return found
+
+func _hit(index: int) -> void:
+	if index >= 0:
+		swing = 0.18
+		strike_requested.emit(index)
+
+func release() -> void:
+	holding = false
+	hold_time = 0.0
+
+func advance_hold(delta: float) -> void:
+	if not holding:
+		return
+	# At most one hit per update, so a stalled frame cannot release a burst.
+	hold_time = minf(hold_time + delta, HOLD_INTERVAL)
+	if hold_time >= HOLD_INTERVAL:
+		var target := rock_at(pointer)
+		if target >= 0:
+			hold_time = 0.0
+			_hit(target)
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		pointer = event.position
+		if event.pressed:
+			keyboard = false
+			holding = true
+			hold_time = 0.0
+			_hit(rock_at(pointer))
+		else:
+			release()
+		accept_event()
+	elif event is InputEventMouseMotion:
+		pointer = event.position
+		queue_redraw()
+	elif has_focus() and not nodes.is_empty():
+		var direction := Vector2.ZERO
+		if event.is_action_pressed("ui_left", true): direction = Vector2.LEFT
+		elif event.is_action_pressed("ui_right", true): direction = Vector2.RIGHT
+		elif event.is_action_pressed("ui_up", true): direction = Vector2.UP
+		elif event.is_action_pressed("ui_down", true): direction = Vector2.DOWN
+		if direction != Vector2.ZERO:
+			keyboard = true
+			cursor = neighbor(cursor, direction)
+			accept_event()
+			queue_redraw()
+		elif event.is_action_pressed("ui_accept"):
+			keyboard = true
+			if nodes[cursor] > 0:
+				_hit(cursor)
+			accept_event()
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_MOUSE_EXIT, NOTIFICATION_VISIBILITY_CHANGED, NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED]:
+		release()
+		pointer = Vector2(-1000, -1000)
+		queue_redraw()
+	elif what in [NOTIFICATION_FOCUS_ENTER, NOTIFICATION_FOCUS_EXIT, NOTIFICATION_RESIZED]:
+		queue_redraw()
+
+func _process(delta: float) -> void:
+	if notice_left > 0.0:
+		notice_left -= delta
+		if notice_left <= 0.0:
+			queue_redraw()
+	if not is_visible_in_tree():
+		return
+	advance_hold(delta)
+	var busy := holding or swing > 0.0 or not popups.is_empty() or not shake.is_empty()
+	swing = maxf(0.0, swing - delta)
+	for index in shake.keys():
+		shake[index] -= delta
+		if shake[index] <= 0.0:
+			shake.erase(index)
+	for popup in popups:
+		popup.age += delta
+	while not popups.is_empty() and popups[0].age >= POPUP_LIFE:
+		popups.pop_front()
+	if busy:
+		queue_redraw()
+
+func _draw() -> void:
+	_draw_cave()
+	var radius := rock_radius()
+	var accent: Color = ACCENTS[posmod(floor_number - 1, ACCENTS.size())]
+	var font := get_theme_default_font()
+	var hovered := rock_at(pointer)
+	for i in range(nodes.size()):
+		var at := rock_position(i)
+		var variant := floor_number * 100 + i
+		if nodes[i] <= 0:
+			Shapes.draw(self, "ore.rubble", at, radius, variant)
+			continue
+		Shapes.draw(self, "ore.shadow", at + Vector2(0, radius * 0.72), radius)
+		var offset := Vector2.ZERO
+		if shake.has(i) and not reduced_motion:
+			offset.x = sin(shake[i] * 90.0) * 3.0
+		if i == hovered or (keyboard and has_focus() and i == cursor):
+			draw_arc(at, radius + 6, 0, TAU, 40, Palette.VIOLET, 2.0, true)
+		Shapes.draw(self, "ore.rock", at + offset, radius, variant, 0.0, Color.WHITE, accent)
+		if nodes[i] < max_hp:
+			_draw_damage(at + offset, radius, variant, nodes[i])
+		if nodes[i] < max_hp or i == hovered or (keyboard and has_focus() and i == cursor):
+			var bar := Rect2(at + Vector2(-radius, radius + 6), Vector2(radius * 2, 4))
+			draw_rect(bar, Palette.VOID)
+			draw_rect(Rect2(bar.position, Vector2(bar.size.x * nodes[i] / max_hp, bar.size.y)), Palette.TEAL)
+			draw_string_outline(font, bar.position + Vector2(0, -4), "%d" % nodes[i], HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 14, 4, Palette.VOID)
+			draw_string(font, bar.position + Vector2(0, -4), "%d" % nodes[i], HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 14, Palette.TEXT)
+	for popup in popups:
+		var rise: float = 0.0 if reduced_motion else 28.0 * popup.age / POPUP_LIFE
+		var at := rock_position(popup.index) + Vector2(-radius, -radius - rise)
+		var alpha: float = 1.0 - popup.age / POPUP_LIFE
+		draw_string_outline(font, at, popup.text, HORIZONTAL_ALIGNMENT_CENTER, radius * 2, 18, 4, Color(Palette.VOID, alpha))
+		draw_string(font, at, popup.text, HORIZONTAL_ALIGNMENT_CENTER, radius * 2, 18, Color(Palette.AMBER, alpha))
+	if holding or swing > 0.0:
+		var tilt := -0.5 if reduced_motion else -1.0 + 1.6 * (swing / 0.18)
+		Shapes.draw(self, "icon.damage", pointer + Vector2(18, -18), 18.0, 0, tilt)
+	var left := nodes.reduce(func(total: int, hp: int) -> int: return total + int(hp > 0), 0) as int
+	var caption := "Floor %d  ·  %d rocks left" % [floor_number, left] if left > 0 else "Floor %d cleared" % floor_number
+	draw_string_outline(font, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, 5, Palette.VOID)
+	draw_string(font, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, Palette.TEXT)
+	if notice_left > 0.0:
+		var line := Vector2(0, size.y - WALL - 8)
+		draw_string_outline(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, 6, Palette.VOID)
+		draw_string(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, Palette.AMBER)
+
+func _draw_damage(at: Vector2, radius: float, variant: int, hp: int) -> void:
+	# One crack per fifth of durability lost.
+	for i in range(int(ceil(5.0 * (max_hp - hp) / max_hp))):
+		var angle := TAU * (i / 5.0 + 0.2 * Shapes.noise(variant, 80 + i))
+		var middle := at + Vector2.from_angle(angle + 0.35) * radius * 0.4
+		draw_line(at, middle, Palette.VOID, 2.0, true)
+		draw_line(middle, at + Vector2.from_angle(angle) * radius * 0.76, Palette.VOID, 2.0, true)
+
+func _draw_cave() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Palette.SLATE.darkened(0.25))
+	for i in range(220):
+		var at := Vector2(Shapes.noise(11, i) * size.x, Shapes.noise(12, i) * size.y)
+		draw_circle(at, 1.0 + 2.0 * Shapes.noise(13, i), Color(Palette.EDGE, 0.25 + 0.2 * Shapes.noise(14, i)))
+	# Boulder wall around the edge.
+	var step := 26.0
+	var index := 0
+	for x in range(int(size.x / step) + 2):
+		for y in [4.0, size.y - 4.0]:
+			index += 1
+			Shapes.draw(self, "cave.boulder", Vector2(x * step, y), 14.0 + 7.0 * Shapes.noise(15, index), index % 12)
+	for y in range(1, int(size.y / step) + 1):
+		for x in [4.0, size.x - 4.0]:
+			index += 1
+			Shapes.draw(self, "cave.boulder", Vector2(x, y * step), 12.0 + 6.0 * Shapes.noise(15, index), index % 12)

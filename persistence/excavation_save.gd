@@ -3,7 +3,7 @@ const Session = preload("res://domains/excavation_session.gd")
 const MAX_OFFLINE_SECONDS: int = 3600
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":2,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ore":str(s.mining.ore),"bars":str(s.refinery.bars),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks})
+	return JSON.stringify({"version":2,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ore":str(s.mining.ore),"bars":str(s.refinery.bars),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -42,9 +42,47 @@ func decode(raw: String) -> Dictionary:
 		s.bastion.marks = d.marks.to_int()
 		s.bastion.power = int(d.power)
 		s.automation_unlocked = d.automation_unlocked
+	if d.has("chests"):
+		var c = d.chests
+		if not c is Dictionary or not counter(c.get("rocks")) or not counter(c.get("caches")):
+			return {}
+		var rocks: int = c.rocks.to_int()
+		if c.caches.to_int() > rocks / s.chests.CACHE_ROCKS or not bounded(c.get("coffers"),0,mini(rocks / s.chests.COFFER_ROCKS, s.chests.MAX_COFFERS)):
+			return {}
+		s.chests.rocks_broken = rocks
+		s.chests.caches_opened = c.caches.to_int()
+		s.chests.coffers_opened = int(c.coffers)
+		s.apply_sigils()
+	# Optional so saves from before floor revisiting still load.
+	if d.has("deepest") and not bounded(d.deepest,int(d.floor),10):
+		return {}
+	s.mining.deepest = int(d.get("deepest", d.floor))
+	if typeof(d.get("repeat", false)) != TYPE_BOOL:
+		return {}
+	s.mining.repeating = d.get("repeat", false)
+	if d.has("defense") and not decode_defense(d.defense, s.bastion):
+		return {}
 	s.auto_enabled = d.auto and s.automation_unlocked
 	s.auto_ticks = int(d.auto_ticks)
 	return {"session":s,"saved_at":d.saved_at.to_int()}
+
+func decode_defense(saved: Variant, bastion) -> bool:
+	if not saved is Dictionary or not saved.get("workshop") is Dictionary or not saved.get("best") is Array:
+		return false
+	if saved.best.size() != bastion.MAX_TIER:
+		return false
+	for i in range(bastion.MAX_TIER):
+		if not bounded(saved.best[i],0,bastion.MAX_BEST):
+			return false
+		bastion.best[i] = int(saved.best[i])
+	for stat in bastion.STATS:
+		if not bounded(saved.workshop.get(stat),0,bastion.WORKSHOP_MAX):
+			return false
+		bastion.workshop[stat] = int(saved.workshop[stat])
+	if not bounded(saved.get("tier"),1,bastion.unlocked_tier()):
+		return false
+	bastion.tier = int(saved.tier)
+	return true
 
 func catch_up(s, saved_at: int, now: int) -> int:
 	var seconds := clampi(now-saved_at,0,MAX_OFFLINE_SECONDS)

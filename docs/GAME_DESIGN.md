@@ -57,3 +57,30 @@ Primary genres: incremental, idle, tower defense. Secondary: strategy, automatio
 
 ## Owner revision v0.5 (supersedes conflicting earlier text)
 Approved: numerical growth, optimization, rare discoveries, challenges and mechanic unlocks; finite completion checklist alongside endless progression; mandatory pillars with changing emphasis and major optimization walls. Replay unlocked floors freely and automate previous-floor farming after research. Fixed floor resource distributions; one upgraded pickaxe, explosives/area abilities and randomized socketable upgradeable equipment. Rare discoveries use chance, clues and hidden requirements. Background mining requires automation; proposed staged 25/50/75/100% while active elsewhere. Offline 50% efficiency, duration upgrades retained. Endless automatic Bastion waves, fixed defense positions, retain earned resources on defeat and performance rewards. Proposed central upgradeable platform with interchangeable projectile/cannon/laser/elemental/summon families; numerical scaling, resistances, abilities and boss mechanics. Crafting seconds to hours, speed upgrades, unlimited inventory. 3–5 major currencies (proposed Credits, Marks, Insight, Essence; crafting materials distinct). Timed research minutes to weeks; all branches eventually obtainable. Prestige resets mining floors and ordinary resources; frequency varies by layer; research-gated configurable auto-prestige. Proposed retain equipment, research, Bastion permanent progression and paid entitlements; exact retention of other fields unresolved. Optional daily rewards, weekly challenges and small streak bonuses; propose no punitive missed-day reset or exclusive power. Server time for online progression and ranked validation; offline local play uses bounded provisional elapsed time, suspicious gains restricted. This reconciliation requires owner confirmation because strict server time for all progression conflicts with offline/account-optional play. Accounts optional for cloud saves, required for online features. Shared ranking, disclose paid advantage. Mobile storefront priority Google Play/App Store; Linux development and earlier platform support retained pending distribution decision. Closed-source commercial direction; repository privacy transition requires separate explicit authorization, audit licensing/forks/history. Multiplayer, lore and code-generated art unanswered; retain prior baseline. All five quality priorities selected; proposed milestone scope gates protect depth, polish, maintainability and early playability. No numerical balance validated.
+
+## Chests (2026-11-29, provisional)
+Owner request: item chests and relic chests with original names. Implemented as Salvage Caches and Sigil Coffers. The values below are placeholders, not balance-validated, and need owner confirmation.
+- Salvage Cache: one per 20 rocks broken. Contents rotate in fixed order: 5 ore, 1 bar, 5 Marks. Unopened caches stack.
+- Sigil Coffer: one per 60 rocks broken, 9 in total. Each raises one sigil in fixed order: Keen (+1 mining damage per rank), Ember (refining 0.5 s faster per rank), Ward (+1 Bastion power per rank). Maximum rank 3.
+- No random rolls and no purchases. Rocks broken by automatic and offline mining count.
+- Save: optional `chests` block in version 2. Saves without it load with no chest progress; builds without chests ignore the block and drop it when they save.
+
+## Core loop (2026-11-29, provisional)
+Owner request: work on the core loop. Owner direction on floors: a cleared floor repeats automatically, the default is to move to the next floor, and the player can go back. All numbers below are placeholders for tuning and need owner confirmation.
+
+Excavation:
+- A cleared floor returns after 1 s. With Repeat off it is the next floor; with Repeat on, or on the deepest floor in the game (10), it is the same floor.
+- Going back turns Repeat on. Floors already reached can be entered without clearing the current one.
+- Ore per rock is 1 + (floor - 1) / 3, rounded down. Rock health keeps the earlier formula, 8 + 2 per floor, rather than the exponential candidate above.
+
+Bastion:
+- A run is a series of waves on a chosen tier. It ends when the core falls or the player retires; earnings are kept.
+- Enemies are simulated one by one. Every 10th wave ends with an elite and every 25th with a boss.
+- Kills pay Charge, spent on upgrades that last for the run. Cleared waves pay Marks, spent on permanent workshop upgrades (20 levels per stat) and automation research.
+- Stats: Force and Tempo (Attack); Bulwark, Plating and Mend (Defense); Salvage (Utility).
+- Milestones per tier, paid once, amount multiplied by tier: wave 10, 20 Marks; wave 25, 5 bars; wave 50, 100 Marks. Clearing wave 25 unlocks the next tier, up to 10.
+- Speed can be set to 1x, 2x or 4x.
+
+Not covered: Reforge (what it resets and keeps is undecided), saving a run in progress, and Bastion progress while the game is closed. Offline mining now moves down floors and keeps the earlier offline rate, not the 50% candidate.
+
+Save: optional `deepest`, `repeat` and `defense` entries in version 2. Older saves load with defaults. Older builds ignore these entries and drop them when they save.

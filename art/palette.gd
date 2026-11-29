@@ -1,0 +1,17 @@
+extends RefCounted
+# Shared colours: dark navy ground, teal energy, amber heat, violet resonance.
+const VOID := Color("#0a0f1c")
+const NAVY := Color("#101827")
+const SLATE := Color("#1b2740")
+const EDGE := Color("#33466b")
+const STONE := Color("#3a4663")
+const STONE_LIGHT := Color("#55648a")
+const TEAL := Color("#3fe0c5")
+const TEAL_DIM := Color("#1c6f6a")
+const AMBER := Color("#ffb347")
+const AMBER_DIM := Color("#8a5620")
+const VIOLET := Color("#a98bff")
+const VIOLET_DIM := Color("#4b3a82")
+const DANGER := Color("#ff6b7a")
+const TEXT := Color("#e6edf7")
+const TEXT_DIM := Color("#8796b3")
