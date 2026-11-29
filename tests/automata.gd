@@ -189,6 +189,9 @@ func _views() -> void:
 	for id in ["plain"] + Swarm.SHELLS.keys():
 		check(Shapes.IDS.has("automaton." + id), "shape for " + id)
 	var s = Session.new()
+	# Measure at the game's own window size. A headless window is tiny, and Godot 4.4.1
+	# then scales every font's line height with it, to about twice the real height.
+	root.size = Vector2i(ProjectSettings.get_setting("display/window/size/viewport_width"), ProjectSettings.get_setting("display/window/size/viewport_height"))
 	var page := AutomataPage.new()
 	root.add_child(page)
 	page.size = Vector2(680, 560)
@@ -227,7 +230,8 @@ func _views() -> void:
 		await process_frame
 		await process_frame
 		var needed := page.get_combined_minimum_size()
-		_fonts(page.cogs_label) # TEMP DIAGNOSTIC
+		var line: float = page.cogs_label.get_theme_font("font").get_height(16)
+		check(line < 28, "fonts measured at real scale: a size 16 line is %.0f px in a %s window" % [line, str(root.size)])
 		check(needed.x <= 680 and needed.y <= 560, "page fits with %d: %s" % [count, str(needed)])
 	for button in page.find_children("*", "Button", true, false):
 		if button.is_visible_in_tree():
@@ -245,16 +249,3 @@ func _views() -> void:
 			check(inside.has_point(floor_view.automaton_position(unit)), "automaton %d stays on the floor" % unit)
 		busy.advance(30)
 	floor_view.queue_free()
-
-# TEMP DIAGNOSTIC: remove after reading the online check.
-func _fonts(label: Label) -> void:
-	var ts := TextServerManager.get_primary_interface()
-	print("DIAG engine ", Engine.get_version_info().string, " display ", DisplayServer.get_name(), " text ", ts.get_name())
-	for pair in [["theme", label.get_theme_font("font")], ["fallback", ThemeDB.fallback_font]]:
-		var font: Font = pair[1]
-		print("DIAG ", pair[0], " ", font.get_class(), " name ", font.get_font_name(), " path ", font.resource_path, " height ", font.get_height(16), " ascent ", font.get_ascent(16), " descent ", font.get_descent(16), " fallbacks ", font.fallbacks.size())
-		for rid in font.get_rids():
-			print("DIAG   face ", ts.font_get_name(rid), " ascent ", ts.font_get_ascent(rid, 16), " descent ", ts.font_get_descent(rid, 16))
-	var line := TextLine.new()
-	line.add_string("Cogs: 98800", label.get_theme_font("font"), 16)
-	print("DIAG shaped line ", line.get_size(), " ascent ", line.get_line_ascent(), " descent ", line.get_line_descent())
