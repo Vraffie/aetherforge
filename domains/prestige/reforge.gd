@@ -18,7 +18,7 @@ const KEPT: Dictionary = {
 	"session": ["levels", "auto_refine", "auto_enabled", "automation_unlocked", "chests", "bastion", "heat", "reforges", "skills", "automata"],
 	"levels": ["edge", "seams", "bellows", "feeder"],
 }
-const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Pickaxe, Drill speed and Prospecting levels"]
+const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Pickaxe, Drill speed and Prospecting levels","Repeat floor, which is switched off"]
 const KEPT_TEXT: Array[String] = ["Heat and its bonus", "Workshop levels and Auto-feed", "Sigils, chest progress and skills", "Automatons, Cogs, their upgrades and shells", "Automatic mining", "Bastion progress and Marks"]
 
 static func percent(heat: int) -> int:
@@ -58,6 +58,7 @@ static func apply(s, seen: String) -> bool:
 	s.refinery = Refinery.new()
 	s.damage = 1
 	s.respawn_ticks = 0
+	s.automata.targets.clear() # The rocks they pointed at are gone.
 	s.auto_ticks = 0
 	for id in RESET.levels:
 		s.levels[id] = 0

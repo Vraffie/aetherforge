@@ -90,6 +90,7 @@ func _preview_and_apply() -> void:
 	offer = Reforge.preview(s)
 	s.mining.ores[0] += 9
 	var kept: Dictionary = {"levels": s.levels.duplicate(), "marks": s.bastion.marks, "power": s.bastion.power, "best": s.bastion.best.duplicate(), "workshop": s.bastion.workshop.duplicate()}
+	s.automata.targets.assign([[3]])
 	var chests = s.chests
 	var bastion = s.bastion
 	check(Reforge.apply(s, offer.revision), "applies with mining still running")
@@ -104,6 +105,7 @@ func _preview_and_apply() -> void:
 	check(s.chests == chests and chests.rocks_broken == 130 and chests.caches_opened == 2 and chests.coffers_opened == 2, "keeps chests and sigils")
 	check(s.bastion == bastion and bastion.marks == kept.marks and bastion.power == kept.power and bastion.best == kept.best and bastion.workshop == kept.workshop and bastion.tier == 2, "keeps the Bastion")
 	check(s.heat == 7 and s.reforges == 1, "pays Heat")
+	check(s.automata.targets.is_empty(), "automatons forget the old floor")
 	check(s.refinery.duration == 60 - 10 * chests.rank("ember") - 2 * s.levels.bellows, "kept bonuses apply to the new forge")
 	check(s.cap("edge") == 3 and s.levels.edge == 5 and s.buy("edge") == 0, "kept levels stay above the depth cap")
 

@@ -58,6 +58,9 @@ var save_elapsed: float = 0.0
 var session = Session.new()
 var mine_floor: MineFloor
 var status: Label
+var can_save: bool = true # False when a file in the slot must not be written over.
+var save_notice: String = ""
+var notice_button: Button
 var refine_button: Button
 var feed_toggle: CheckButton
 var forge_status: Label
@@ -69,10 +72,10 @@ var floor_button: Button
 var accumulator: float = 0.0
 
 func _ready() -> void:
-	var loaded: Dictionary = codec.load_slot(SLOT)
-	for older in LEGACY_SLOTS:
-		if loaded.is_empty():
-			loaded = codec.load_slot(older)
+	var opened: Dictionary = codec.open_slots(SLOT, LEGACY_SLOTS, int(Time.get_unix_time_from_system()))
+	can_save = opened.can_save
+	save_notice = opened.notice
+	var loaded: Dictionary = opened.loaded
 	if not loaded.is_empty():
 		session = loaded.session
 		codec.catch_up(session,loaded.saved_at,int(Time.get_unix_time_from_system()))
@@ -97,6 +100,9 @@ func _build_ui() -> void:
 		mine_floor.reduced_motion = enabled
 		bastion_view.reduced_motion = enabled)
 	header.add_child(motion_toggle)
+	if save_notice != "":
+		notice_button = _button(root, save_notice + "  Tap to hide.", func(): notice_button.hide())
+		notice_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var resources := _row(root)
 	for entry in [["ore", "Ore"], ["bar", "Bars"], ["mark", "Marks"], ["damage", "Damage"]]:
 		_chip(resources, entry[0], entry[1])
@@ -604,6 +610,8 @@ func _draw() -> void:
 		draw_circle(at, 1.0 + Shapes.noise(3, i), Color(Palette.VIOLET, 0.25))
 
 func _save() -> void:
+	if not can_save:
+		return
 	if not codec.save_slot(SLOT,session,int(Time.get_unix_time_from_system())):
 		push_warning("Excavation save failed")
 

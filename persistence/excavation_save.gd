@@ -9,7 +9,7 @@ const Swarm = preload("res://domains/automata/swarm.gd")
 const MAX_OFFLINE_SECONDS: int = 3600
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":5,"heat":s.heat,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
+	return JSON.stringify({"version":5,"heat":s.heat,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -31,7 +31,10 @@ func decode_counters(saved: Variant, into: Array[int]) -> bool:
 	return true
 
 func decode(raw: String) -> Dictionary:
-	var d = JSON.parse_string(raw)
+	var json := JSON.new() # Unlike parse_string, this does not log broken files as errors.
+	if json.parse(raw) != OK:
+		return {}
+	var d = json.data
 	if not d is Dictionary or not bounded(d.get("version"),1,5):
 		return {}
 	if not counter(d.get("saved_at")):
@@ -86,6 +89,10 @@ func decode(raw: String) -> Dictionary:
 	if int(d.version) >= 5 and not (decode_reforge(d, s) and decode_skills(d, s) and decode_automata(d, s.automata)):
 		return {}
 	s.apply_bonuses()
+	# Optional so saves from before the refill countdown was kept still load.
+	if d.has("respawn_ticks") and not bounded(d.respawn_ticks,0,s.respawn_delay()-1):
+		return {}
+	s.respawn_ticks = int(d.get("respawn_ticks", 0))
 	# Optional so saves from before floor revisiting still load.
 	if d.has("deepest") and not bounded(d.deepest,int(d.floor),floors):
 		return {}
@@ -229,6 +236,49 @@ func read_valid(path: String) -> Dictionary:
 func load_slot(path: String) -> Dictionary:
 	var data := read_valid(path)
 	return read_valid(path+".bak") if data.is_empty() else data
+
+# Opens the newest readable save. `slot` is the file the game writes; `older`
+# files are only read. A file in the slot that cannot be read is renamed, never
+# deleted, so that saving cannot write over it. Returns what was loaded, whether
+# the slot is safe to write, and what the player should be told.
+func open_slots(slot: String, older: Array[String], timestamp: int) -> Dictionary:
+	var loaded: Dictionary = {}
+	var rejected := false
+	var can_save := true
+	for path in [slot, slot+".bak"]:
+		if not FileAccess.file_exists(path):
+			continue
+		var data := read_valid(path)
+		if data.is_empty():
+			rejected = true
+			if not set_aside(path,timestamp):
+				can_save = false
+		elif loaded.is_empty():
+			loaded = data
+	var from_older := false
+	for path in older:
+		if loaded.is_empty():
+			loaded = load_slot(path)
+			from_older = not loaded.is_empty()
+	var notice := ""
+	if rejected:
+		notice = "Your latest save could not be read. "
+		if loaded.is_empty():
+			notice += "A new game was started. "
+		elif from_older:
+			notice += "An older save was loaded. "
+		else:
+			notice += "The backup was loaded. "
+		notice += "The unreadable file was kept under a new name." if can_save else "It could not be moved, so saving is off."
+	return {"loaded":loaded,"can_save":can_save,"notice":notice}
+
+func set_aside(path: String, timestamp: int) -> bool:
+	var target := "%s.rejected.%d" % [path,timestamp]
+	var extra := 1
+	while FileAccess.file_exists(target):
+		target = "%s.rejected.%d.%d" % [path,timestamp,extra]
+		extra += 1
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(target)) == OK
 
 func save_slot(path: String, s, timestamp: int) -> bool:
 	var raw := encode(s,timestamp)
