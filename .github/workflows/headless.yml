@@ -16,7 +16,7 @@ jobs:
       - name: Run smoke suites
         run: |
           set -e
-          for suite in smoke core_smoke replay_smoke registry_scheduler_smoke amount_extended streams_powers mining_content; do
+          for suite in smoke core_smoke replay_smoke registry_scheduler_smoke amount_extended streams_powers mining_content excavation_slice; do
             timeout 60 godot --headless --path . --script "res://tests/$suite.gd"
           done
       - run: timeout 60 godot --headless --path . --quit-after 2
