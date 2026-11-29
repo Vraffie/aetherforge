@@ -1,8 +1,9 @@
 extends Control
 const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
-const Bastion = preload("res://domains/bastion/prototype.gd")
-var bastion = Bastion.new()
+var auto: CheckButton
+var research_button: Button
+var repeat_button: Button
 var defense_status: Label
 var defense_start: Button
 var defense_upgrade: Button
@@ -51,16 +52,23 @@ func _ready() -> void:
 	floor_button.text = "Next floor"
 	floor_button.pressed.connect(func(): session.mining.next_floor(); _refresh())
 	panel.add_child(floor_button)
-	var auto := CheckButton.new()
+	auto = CheckButton.new()
 	auto.text = "Automatic mining"
 	auto.button_pressed = session.auto_enabled
 	auto.toggled.connect(func(enabled: bool): session.auto_enabled = enabled)
 	panel.add_child(auto)
+	research_button = Button.new()
+	research_button.pressed.connect(func(): session.unlock_automation(); _refresh())
+	panel.add_child(research_button)
+	repeat_button = Button.new()
+	repeat_button.text = "Repeat current floor"
+	repeat_button.pressed.connect(func(): session.mining.repeat_floor(); _refresh())
+	panel.add_child(repeat_button)
 	defense_status = Label.new()
 	panel.add_child(defense_status)
 	defense_start = Button.new()
 	defense_start.text = "Start Bastion run"
-	defense_start.pressed.connect(func(): bastion.start(); _refresh())
+	defense_start.pressed.connect(func(): session.bastion.start(); _refresh())
 	panel.add_child(defense_start)
 	defense_upgrade = Button.new()
 	defense_upgrade.text = "Upgrade Bastion (2 bars)"
@@ -69,9 +77,9 @@ func _ready() -> void:
 	_refresh()
 
 func _upgrade_defense() -> void:
-	if session.refinery.bars >= 2 and bastion.power < 20:
+	if session.refinery.bars >= 2 and session.bastion.power < 20:
 		session.refinery.bars -= 2
-		bastion.power += 1
+		session.bastion.power += 1
 	_refresh()
 
 func _strike(index: int) -> void:
@@ -88,13 +96,17 @@ func _process(delta: float) -> void:
 	if ticks > 0:
 		accumulator -= ticks / 20.0
 		session.advance(ticks)
-		bastion.advance(ticks)
+		session.bastion.advance(ticks)
 		_refresh()
 
 func _refresh() -> void:
-	defense_status.text = "BASTION | Wave %d | Core %d | Marks %d | Power %d" % [bastion.wave,bastion.health,bastion.marks,bastion.power]
-	defense_start.disabled = bastion.running
-	defense_upgrade.disabled = session.refinery.bars < 2 or bastion.power >= 20
+	auto.disabled = not session.automation_unlocked
+	research_button.text = "Automation researched" if session.automation_unlocked else "Research automation (10 marks)"
+	research_button.disabled = session.automation_unlocked or session.bastion.marks < 10
+	repeat_button.disabled = not session.mining.cleared()
+	defense_status.text = "BASTION | Wave %d | Core %d | Marks %d | Power %d" % [session.bastion.wave,session.bastion.health,session.bastion.marks,session.bastion.power]
+	defense_start.disabled = session.bastion.running
+	defense_upgrade.disabled = session.refinery.bars < 2 or session.bastion.power >= 20
 	status.text = "AETHERFORGE | Hollow %d\nOre: %d   Bars: %d   Damage: %d" % [session.mining.floor_number,session.mining.ore,session.refinery.bars,session.damage]
 	for i in range(tiles.size()):
 		var hp: int = session.mining.nodes[i]
