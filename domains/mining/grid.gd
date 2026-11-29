@@ -1,34 +1,73 @@
 extends RefCounted
+const Materials = preload("res://content/materials.gd")
 const NODE_COUNT: int = 20
-const MAX_FLOOR: int = 10
+const MAX_FLOOR: int = 30
 var floor_number: int = 1
-var ore: int = 0
+var deepest: int = 1 # Highest floor reached; any floor up to it can be revisited.
+var repeating: bool = false # Stay on this floor instead of moving deeper.
+var ores: Array[int] = [] # Raw ore held, one count per material.
+var ore_percent: int = 100 # Bonus from upgrades; set by the session.
+var ore_fraction: int = 0 # Hundredths of ore carried to the next rock.
 var nodes: Array[int] = []
 
 func _init() -> void:
+	ores.resize(Materials.BARS)
+	ores.fill(0)
 	_reset_nodes()
 
 func _reset_nodes() -> void:
 	nodes.resize(NODE_COUNT)
-	nodes.fill(8 + (floor_number - 1) * 2)
+	nodes.fill(node_health())
 
-func strike(index: int, damage: int = 1) -> bool:
+func node_health() -> int:
+	return health_for(floor_number)
+
+# Candidate curve from docs/GAME_DESIGN.md.
+static func health_for(value: int) -> int:
+	return int(ceil(8.0 * pow(1.16, value - 1)))
+
+# Every rock on a floor holds the same ore; deeper floors hold better ore.
+func tier() -> int:
+	return Materials.tier_of(floor_number)
+
+# What the next rock pays, including the carried fraction. `bonus` is a percentage
+# for whoever breaks it.
+func next_payout(bonus: int = 100) -> int:
+	return (ore_percent * bonus / 100 + ore_fraction) / 100
+
+func strike(index: int, damage: int = 1, bonus: int = 100) -> bool:
 	if index < 0 or index >= nodes.size() or damage <= 0 or nodes[index] <= 0:
 		return false
-	if damage >= nodes[index] and ore == 9223372036854775807:
+	if damage >= nodes[index] and ores[tier()] > 9223372036854775807 - next_payout(bonus):
 		return false
 	nodes[index] -= mini(nodes[index], damage)
 	if nodes[index] == 0:
-		ore += 1
+		var total := ore_percent * bonus / 100 + ore_fraction
+		ores[tier()] += total / 100
+		ore_fraction = total % 100
 	return true
 
 func cleared() -> bool:
 	return not nodes.any(func(hp: int) -> bool: return hp > 0)
 
+# Open without clearing when the next floor has been reached before.
+func can_descend() -> bool:
+	return floor_number < MAX_FLOOR and (floor_number < deepest or cleared())
+
 func next_floor() -> bool:
-	if not cleared() or floor_number >= MAX_FLOOR:
+	if not can_descend():
 		return false
 	floor_number += 1
+	deepest = maxi(deepest, floor_number)
+	_reset_nodes()
+	return true
+
+# Going back is meant for staying there, so it turns repeating on.
+func previous_floor() -> bool:
+	if floor_number <= 1:
+		return false
+	floor_number -= 1
+	repeating = true
 	_reset_nodes()
 	return true
 
@@ -37,3 +76,11 @@ func repeat_floor() -> bool:
 		return false
 	_reset_nodes()
 	return true
+
+# What a cleared floor does by itself: move deeper unless repeating or at the end.
+func respawn() -> bool:
+	if not cleared():
+		return false
+	if repeating or floor_number >= MAX_FLOOR:
+		return repeat_floor()
+	return next_floor()

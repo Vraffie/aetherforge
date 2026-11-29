@@ -1,0 +1,159 @@
+extends RefCounted
+# Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
+# space and cached. Variants use a local hash, never simulation RNG.
+const Palette = preload("res://art/palette.gd")
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench"]
+static var _cache: Dictionary = {}
+
+static func noise(variant: int, index: int) -> float:
+	var n := (variant * 374761393 + index * 668265263) & 0x7fffffff
+	n = ((n ^ (n >> 13)) * 1274126177) & 0x7fffffff
+	return float((n ^ (n >> 16)) % 1000) / 999.0
+
+static func parts(id: String, variant: int = 0) -> Array:
+	var key := "%s:%d" % [id, variant]
+	if not _cache.has(key):
+		_cache[key] = _build(id, variant)
+	return _cache[key]
+
+static func draw(canvas: CanvasItem, id: String, center: Vector2, radius: float, variant: int = 0, rotation: float = 0.0, tint: Color = Color.WHITE, accent: Color = Color.TRANSPARENT) -> void:
+	if radius <= 0.0:
+		return
+	canvas.draw_set_transform(center, rotation, Vector2(radius, radius))
+	for part in parts(id, variant):
+		var recolor: bool = part.accent and accent.a > 0.0
+		var fill: Color = accent if recolor else part.fill
+		# Shaded faces follow the accent too, so a whole bar takes its material colour.
+		if accent.a > 0.0 and part.fill == Palette.AMBER_DIM:
+			fill = accent.darkened(0.4)
+		canvas.draw_colored_polygon(part.points, fill * tint)
+		if part.line.a > 0.0:
+			canvas.draw_polyline(part.loop, (accent.lightened(0.4) if recolor else part.line) * tint, 1.5 / radius)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+static func _part(points: PackedVector2Array, fill: Color, line: Color = Color.TRANSPARENT) -> Dictionary:
+	var loop := points.duplicate()
+	loop.append(points[0])
+	return {"points": points, "loop": loop, "fill": fill, "line": line, "accent": fill == Palette.AMBER}
+
+static func _poly(coords: Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in range(0, coords.size(), 2):
+		out.append(Vector2(coords[i], coords[i + 1]))
+	return out
+
+static func ring(sides: int, radius: float, turn: float = 0.0, center: Vector2 = Vector2.ZERO) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in range(sides):
+		out.append(center + Vector2.from_angle(turn + TAU * i / sides) * radius)
+	return out
+
+static func _rock(variant: int, sides: int, radius: float, center: Vector2 = Vector2.ZERO) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in range(sides):
+		var reach := radius * (0.78 + 0.22 * noise(variant, i))
+		out.append(center + Vector2.from_angle(TAU * i / sides) * reach)
+	return out
+
+static func _crystal(center: Vector2, height: float, lean: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in [Vector2(0, -1), Vector2(0.34, -0.45), Vector2(0.24, 0.5), Vector2(-0.24, 0.5), Vector2(-0.34, -0.45)]:
+		out.append(center + (p * height).rotated(lean))
+	return out
+
+static func _automaton_body(fill: Color, line: Color) -> Array:
+	return [_part(_poly([-0.5, 0.35, -0.28, 0.35, -0.42, 0.9, -0.72, 0.9]), Palette.STONE_LIGHT), _part(_poly([0.28, 0.35, 0.5, 0.35, 0.72, 0.9, 0.42, 0.9]), Palette.STONE_LIGHT), _part(_poly([-0.45, -0.48, 0.45, -0.48, 0.62, -0.1, 0.5, 0.45, -0.5, 0.45, -0.62, -0.1]), fill, line), _part(ring(4, 0.22, 0.0, Vector2(0, -0.1)), Palette.TEXT)]
+
+static func _build(id: String, variant: int) -> Array:
+	var P := Palette
+	match id:
+		"ore.rock":
+			var out: Array = [_part(_rock(variant, 9, 1.0), P.STONE, P.STONE_LIGHT)]
+			out.append(_part(_rock(variant + 31, 6, 0.55, Vector2(-0.15, -0.18)), P.STONE_LIGHT.darkened(0.15)))
+			for i in range(3):
+				var at := Vector2(-0.36 + 0.36 * i, 0.12 + 0.2 * noise(variant, 20 + i) - (0.18 if i == 1 else 0.0))
+				out.append(_part(_crystal(at, 0.24 + 0.16 * noise(variant, 40 + i), noise(variant, 60 + i) - 0.5), P.AMBER, P.AMBER.lightened(0.4)))
+			return out
+		"ore.shadow":
+			var oval := ring(16, 1.0)
+			for i in range(oval.size()):
+				oval[i] *= Vector2(1.0, 0.34)
+			return [_part(oval, Color(0, 0, 0, 0.35))]
+		# Skill tree nodes differ in outline as well as colour: a ticked hexagon,
+		# a double hexagon, a single hexagon, and a square with a padlock.
+		"skill.owned":
+			return [_part(ring(6, 1.0, PI / 6), P.TEAL_DIM, P.TEAL), _part(_poly([-0.48, 0.02, -0.27, -0.2, -0.08, 0.0, 0.34, -0.43, 0.55, -0.22, -0.08, 0.43]), P.TEXT)]
+		"skill.ready":
+			return [_part(ring(6, 1.0, PI / 6), P.AMBER_DIM, P.AMBER), _part(ring(6, 0.78, PI / 6), P.NAVY, P.AMBER)]
+		"skill.short":
+			return [_part(ring(6, 1.0, PI / 6), P.SLATE, P.STONE_LIGHT)]
+		"skill.locked":
+			return [_part(ring(4, 1.0, PI / 4), P.NAVY, P.EDGE), _part(_poly([-0.25, 0.0, -0.25, -0.33, -0.12, -0.45, 0.12, -0.45, 0.25, -0.33, 0.25, 0.0, 0.13, 0.0, 0.13, -0.27, 0.06, -0.33, -0.06, -0.33, -0.13, -0.27, -0.13, 0.0]), P.TEXT_DIM), _part(_poly([-0.36, 0.0, 0.36, 0.0, 0.36, 0.44, -0.36, 0.44]), P.TEXT_DIM)]
+		# Different silhouettes: a flat strapped crate and a pointed violet casket.
+		# Automatons share a body; each shell changes the outline: the Breaker has
+		# horns and a pointed maul, the Hauler carries a wide loaded tray.
+		"automaton.plain":
+			return _automaton_body(P.TEAL_DIM, P.TEAL) + [_part(_poly([-0.07, -0.45, -0.07, -0.78, 0.07, -0.78, 0.07, -0.45]), P.STONE_LIGHT), _part(ring(6, 0.14, 0.0, Vector2(0, -0.86)), P.TEAL)]
+		"automaton.breaker":
+			return _automaton_body(P.AMBER_DIM, P.AMBER_DIM.lightened(0.5)) + [_part(_poly([-0.62, -0.4, -0.72, -0.94, -0.22, -0.45]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([0.22, -0.45, 0.34, -0.92, 0.46, -0.45]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([0.5, -0.28, 0.78, -0.55, 1.15, -0.15, 0.78, 0.25, 0.5, -0.02]), P.STONE_LIGHT, P.TEXT)]
+		"automaton.hauler":
+			return _automaton_body(P.VIOLET_DIM, P.VIOLET) + [_part(_poly([-0.92, -0.76, -0.72, -0.76, -0.62, -0.58, 0.62, -0.58, 0.72, -0.76, 0.92, -0.76, 0.72, -0.4, -0.72, -0.4]), P.STONE_LIGHT, P.TEXT_DIM), _part(ring(5, 0.2, 0.0, Vector2(-0.34, -0.76)), P.TEXT_DIM), _part(ring(4, 0.24, 0.0, Vector2(0.2, -0.78)), P.TEXT)]
+		"chest.cache":
+			return [_part(_poly([-0.9, -0.45, 0.9, -0.45, 0.9, 0.75, -0.9, 0.75]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.94, -0.7, 0.94, -0.7, 0.94, -0.35, -0.94, -0.35]), P.AMBER_DIM.lightened(0.15), P.AMBER), _part(_poly([-0.55, -0.72, -0.33, -0.72, -0.33, 0.75, -0.55, 0.75]), P.STONE_LIGHT), _part(_poly([0.33, -0.72, 0.55, -0.72, 0.55, 0.75, 0.33, 0.75]), P.STONE_LIGHT), _part(ring(4, 0.2, 0.0, Vector2(0, -0.1)), P.TEXT)]
+		"chest.coffer":
+			return [_part(_poly([-0.85, -0.2, 0.85, -0.2, 0.62, 0.8, -0.62, 0.8]), P.VIOLET_DIM, P.VIOLET), _part(_poly([-0.95, -0.2, -0.5, -0.65, 0, -0.95, 0.5, -0.65, 0.95, -0.2]), P.VIOLET_DIM.lightened(0.15), P.VIOLET), _part(ring(4, 0.34, 0.0, Vector2(0, 0.2)), P.TEAL_DIM, P.TEAL)]
+		"cave.boulder":
+			return [_part(_rock(variant + 500, 7, 1.0), P.NAVY.lightened(0.1), P.EDGE), _part(_rock(variant + 900, 5, 0.5, Vector2(-0.2, -0.22)), P.SLATE.lightened(0.1))]
+		"ore.rubble":
+			var rubble: Array = []
+			for i in range(5):
+				var at := Vector2(-0.7 + 0.35 * i, 0.45 + 0.2 * noise(variant, i))
+				rubble.append(_part(_rock(variant + i, 6, 0.14 + 0.1 * noise(variant, 10 + i), at), P.SLATE.lightened(0.08), P.EDGE))
+			return rubble
+		"icon.ore":
+			return [_part(_rock(7, 7, 0.9), P.STONE, P.STONE_LIGHT), _part(_crystal(Vector2(0, 0.05), 0.62, 0.2), P.AMBER, P.AMBER.lightened(0.4))]
+		"icon.bar":
+			return [_part(_poly([-0.55, -0.35, 0.55, -0.35, 0.9, 0.4, -0.9, 0.4]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.55, -0.35, 0.55, -0.35, 0.42, -0.08, -0.42, -0.08]), P.AMBER)]
+		"icon.mark":
+			return [_part(_poly([0, -1, 0.27, -0.27, 1, 0, 0.27, 0.27, 0, 1, -0.27, 0.27, -1, 0, -0.27, -0.27]), P.VIOLET_DIM, P.VIOLET), _part(ring(4, 0.28), P.VIOLET)]
+		"icon.damage":
+			return [_part(_poly([-0.12, -0.35, 0.12, -0.35, 0.12, 0.92, -0.12, 0.92]), P.STONE_LIGHT), _part(_poly([-0.95, -0.1, -0.5, -0.6, 0, -0.75, 0.5, -0.6, 0.95, -0.1, 0.4, -0.38, 0, -0.45, -0.4, -0.38]), P.TEAL_DIM, P.TEAL)]
+		"icon.core":
+			return [_part(ring(6, 0.92, PI / 6), P.TEAL_DIM, P.TEAL), _part(ring(4, 0.45), P.TEAL)]
+		"bastion.platform":
+			var base: Array = [_part(ring(8, 1.0, PI / 8), P.SLATE, P.EDGE), _part(ring(8, 0.74, PI / 8), P.NAVY, P.TEAL_DIM)]
+			for i in range(4):
+				base.append(_part(ring(4, 0.12, 0.0, Vector2.from_angle(PI / 4 + TAU * i / 4) * 0.82), P.VIOLET_DIM, P.VIOLET))
+			return base
+		"bastion.turret":
+			# Points along +X so rotation aims the barrel.
+			return [_part(_poly([0, -0.16, 1.0, -0.1, 1.0, 0.1, 0, 0.16]), P.STONE_LIGHT, P.TEXT_DIM), _part(ring(6, 0.46), P.TEAL_DIM, P.TEAL), _part(ring(6, 0.2), P.TEAL)]
+		"enemy.wraith":
+			# Spiked dart pointing along +X: readable by shape, not only colour.
+			return [_part(_poly([1, 0, -0.35, -0.75, -0.15, -0.25, -1, 0, -0.15, 0.25, -0.35, 0.75]), P.DANGER.darkened(0.45), P.DANGER), _part(ring(3, 0.22, 0.0, Vector2(0.2, 0)), P.TEXT)]
+		# Temper is a notched flame around a cool core. Every Heirloom has its own
+		# outline: maul, compass dial, coal heap, rising chevrons, coil, book, whetstone.
+		"icon.temper":
+			return [_part(_poly([0, -1, 0.28, -0.5, 0.62, -0.2, 0.7, 0.3, 0.45, 0.75, 0, 0.95, -0.45, 0.75, -0.7, 0.3, -0.55, -0.15, -0.25, -0.05, -0.28, -0.5]), P.AMBER_DIM, P.AMBER), _part(_poly([0, -0.1, 0.28, 0.35, 0, 0.72, -0.28, 0.35]), P.TEAL)]
+		"heirloom.maul":
+			return [_part(_poly([-0.11, -0.3, 0.11, -0.3, 0.11, 0.98, -0.11, 0.98]), P.STONE_LIGHT), _part(_poly([-0.8, -0.75, -0.62, -0.9, 0.62, -0.9, 0.8, -0.75, 0.8, -0.35, 0.62, -0.2, -0.62, -0.2, -0.8, -0.35]), P.AMBER_DIM, P.AMBER)]
+		"heirloom.compass":
+			return [_part(ring(12, 0.95), P.SLATE, P.TEAL), _part(_poly([0, -0.74, 0.22, 0, -0.22, 0]), P.AMBER), _part(_poly([-0.22, 0, 0.22, 0, 0, 0.74]), P.TEXT_DIM)]
+		"heirloom.coal":
+			return [_part(ring(6, 0.42, 0.0, Vector2(-0.48, 0.38)), P.STONE, P.STONE_LIGHT), _part(ring(6, 0.42, 0.0, Vector2(0.48, 0.38)), P.STONE, P.STONE_LIGHT), _part(ring(7, 0.5, 0.0, Vector2(0, 0.08)), P.SLATE, P.DANGER), _part(_poly([0, -0.98, 0.24, -0.62, 0, -0.45, -0.24, -0.62]), P.AMBER)]
+		"heirloom.pulse":
+			var chevrons: Array = []
+			for top in [-0.75, -0.08]:
+				chevrons.append(_part(_poly([-0.8, top + 0.55, 0, top, 0.8, top + 0.55, 0.8, top + 0.82, 0, top + 0.3, -0.8, top + 0.82]), P.TEAL_DIM, P.TEAL))
+			return chevrons
+		"heirloom.spring":
+			var coil: Array = [_part(_poly([-0.46, -0.96, 0.46, -0.96, 0.46, -0.78, -0.46, -0.78]), P.STONE_LIGHT), _part(_poly([-0.46, 0.78, 0.46, 0.78, 0.46, 0.96, -0.46, 0.96]), P.STONE_LIGHT)]
+			for i in range(4):
+				var y := -0.5 + 0.34 * i
+				coil.append(_part(_poly([-0.62, y, 0.62, y - 0.24, 0.62, y - 0.04, -0.62, y + 0.2]), P.TEAL_DIM, P.TEAL))
+			return coil
+		"heirloom.ledger":
+			return [_part(_poly([-0.68, -0.86, 0.68, -0.86, 0.68, 0.86, -0.68, 0.86]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.68, -0.86, -0.42, -0.86, -0.42, 0.86, -0.68, 0.86]), P.STONE_LIGHT), _part(ring(8, 0.34, 0.0, Vector2(0.13, 0)), P.TEXT), _part(ring(4, 0.14, 0.0, Vector2(0.13, 0)), P.NAVY)]
+		"heirloom.quench":
+			return [_part(_poly([-0.95, 0.2, -0.45, -0.32, 0.95, -0.32, 0.45, 0.2]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([-0.95, 0.2, 0.45, 0.2, 0.45, 0.62, -0.95, 0.62]), P.STONE, P.TEXT_DIM), _part(_poly([0.45, 0.2, 0.95, -0.32, 0.95, 0.1, 0.45, 0.62]), P.SLATE, P.TEXT_DIM), _part(_poly([-0.3, -0.96, -0.14, -0.68, -0.3, -0.52, -0.46, -0.68]), P.TEAL), _part(_poly([0.34, -0.88, 0.5, -0.6, 0.34, -0.44, 0.18, -0.6]), P.TEAL)]
+	return []

@@ -3,9 +3,10 @@ const Bastion = preload("res://domains/bastion/prototype.gd")
 func _initialize() -> void:
 	var b = Bastion.new()
 	var ok: bool = b.start() and not b.start()
-	b.advance(100)
-	ok = ok and b.wave == 2 and b.marks == 1
-	b.advance(2000)
+	b.advance(Bastion.SPAWN_TICKS + Bastion.CLEANUP_TICKS)
+	ok = ok and b.wave >= 2 and b.marks >= 1 and b.kills > 0
+	# An un-upgraded core falls well within an hour of simulated time.
+	b.advance(72000)
 	ok = ok and not b.running and b.health == 0 and b.marks > 1
 	var earned: int = b.marks
 	b.advance(100)

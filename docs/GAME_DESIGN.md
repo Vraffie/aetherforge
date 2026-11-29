@@ -57,3 +57,193 @@ Primary genres: incremental, idle, tower defense. Secondary: strategy, automatio
 
 ## Owner revision v0.5 (supersedes conflicting earlier text)
 Approved: numerical growth, optimization, rare discoveries, challenges and mechanic unlocks; finite completion checklist alongside endless progression; mandatory pillars with changing emphasis and major optimization walls. Replay unlocked floors freely and automate previous-floor farming after research. Fixed floor resource distributions; one upgraded pickaxe, explosives/area abilities and randomized socketable upgradeable equipment. Rare discoveries use chance, clues and hidden requirements. Background mining requires automation; proposed staged 25/50/75/100% while active elsewhere. Offline 50% efficiency, duration upgrades retained. Endless automatic Bastion waves, fixed defense positions, retain earned resources on defeat and performance rewards. Proposed central upgradeable platform with interchangeable projectile/cannon/laser/elemental/summon families; numerical scaling, resistances, abilities and boss mechanics. Crafting seconds to hours, speed upgrades, unlimited inventory. 3–5 major currencies (proposed Credits, Marks, Insight, Essence; crafting materials distinct). Timed research minutes to weeks; all branches eventually obtainable. Prestige resets mining floors and ordinary resources; frequency varies by layer; research-gated configurable auto-prestige. Proposed retain equipment, research, Bastion permanent progression and paid entitlements; exact retention of other fields unresolved. Optional daily rewards, weekly challenges and small streak bonuses; propose no punitive missed-day reset or exclusive power. Server time for online progression and ranked validation; offline local play uses bounded provisional elapsed time, suspicious gains restricted. This reconciliation requires owner confirmation because strict server time for all progression conflicts with offline/account-optional play. Accounts optional for cloud saves, required for online features. Shared ranking, disclose paid advantage. Mobile storefront priority Google Play/App Store; Linux development and earlier platform support retained pending distribution decision. Closed-source commercial direction; repository privacy transition requires separate explicit authorization, audit licensing/forks/history. Multiplayer, lore and code-generated art unanswered; retain prior baseline. All five quality priorities selected; proposed milestone scope gates protect depth, polish, maintainability and early playability. No numerical balance validated.
+
+## Chests (2026-11-29, provisional)
+Owner request: item chests and relic chests with original names. Implemented as Salvage Caches and Sigil Coffers. The values below are placeholders, not balance-validated, and need owner confirmation.
+- Salvage Cache: one per 20 rocks broken. Contents rotate in fixed order: 5 ore, 1 bar, 5 Marks. Unopened caches stack.
+- Sigil Coffer: one per 60 rocks broken, 9 in total. Each raises one sigil in fixed order: Keen (+1 mining damage per rank), Ember (refining 0.5 s faster per rank), Ward (+1 Bastion power per rank). Maximum rank 3.
+- No random rolls and no purchases. Rocks broken by automatic and offline mining count.
+- Save: optional `chests` block in version 2. Saves without it load with no chest progress; builds without chests ignore the block and drop it when they save.
+
+## Core loop (2026-11-29, provisional)
+Owner request: work on the core loop. Owner direction on floors: a cleared floor repeats automatically, the default is to move to the next floor, and the player can go back. All numbers below are placeholders for tuning and need owner confirmation.
+
+Excavation:
+- A cleared floor returns after 1 s. With Repeat off it is the next floor; with Repeat on, or on the deepest floor in the game (10), it is the same floor.
+- Going back turns Repeat on. Floors already reached can be entered without clearing the current one.
+- Ore per rock is 1 + (floor - 1) / 3, rounded down. Rock health keeps the earlier formula, 8 + 2 per floor, rather than the exponential candidate above.
+
+Bastion:
+- A run is a series of waves on a chosen tier. It ends when the core falls or the player retires; earnings are kept.
+- Enemies are simulated one by one. Every 10th wave ends with an elite and every 25th with a boss.
+- Kills pay Charge, spent on upgrades that last for the run. Cleared waves pay Marks, spent on permanent workshop upgrades (20 levels per stat) and automation research.
+- Stats: Force and Tempo (Attack); Bulwark, Plating and Mend (Defense); Salvage (Utility).
+- Milestones per tier, paid once, amount multiplied by tier: wave 10, 20 Marks; wave 25, 5 bars; wave 50, 100 Marks. Clearing wave 25 unlocks the next tier, up to 10.
+- Speed can be set to 1x, 2x or 4x.
+
+Not covered: Reforge (what it resets and keeps is undecided), saving a run in progress, and Bastion progress while the game is closed. Offline mining now moves down floors and keeps the earlier offline rate, not the 50% candidate.
+
+Save: optional `deepest`, `repeat` and `defense` entries in version 2. Older saves load with defaults. Older builds ignore these entries and drop them when they save.
+
+## Excavation upgrades and Workshop (2026-11-29, provisional)
+Owner request: fix the core loop, informed by the Upgrades and Workshop menus of Reference A. That research found menu structure and wording only, not formulas or costs, so every number here is an original placeholder that needs tuning and owner confirmation. Where it differs, this section replaces the floor limit, rock health and offline-independent refining described above.
+
+Loop: mine ore, refine bars, buy upgrades, mine deeper. Prestige is not built yet.
+
+Floors and rocks:
+- The Hollow has 30 floors. The last one repeats.
+- Rock health is ceil(8 × 1.16^(floor − 1)), the candidate formula above.
+- Ore bonuses can give fractions of an ore. The remainder carries to the next rock.
+
+Refining:
+- "Refine all" turns every bar the ore stock covers into one batch. The whole batch finishes together after 3 s (less with Bellows), however large it is. One batch runs at a time. Auto-feed starts batches the same way.
+
+Upgrades (paid in bars; buy one level or as many as affordable):
+| Name | Effect per level | Max | Cost of the next level, L = current level |
+|---|---|---|---|
+| Pickaxe (starts at level 1) | +1 damage | 40 | L |
+| Drill speed (needs automatic mining) | automatic hit interval −0.05 s, from 0.5 s | 8 | 3 + 3L |
+| Prospecting | +10% ore | 20 | 2 + 2L |
+
+Workshop (paid in bars; intended to survive a future prestige, which is unconfirmed):
+| Name | Effect per level | Max | Base cost, ×1.35 per level, rounded up |
+|---|---|---|---|
+| Tempered edge | +10% damage | 20 | 3 |
+| Rich seams | +10% ore | 20 | 4 |
+| Bellows | 0.1 s faster refining per batch | 10 | 3 |
+| Auto-feed (from floor 3) | starts bars automatically; can be switched off | 1 | 8 |
+
+- Except for Auto-feed, Workshop level caps start at 3 and rise by 1 for every 2 floors of depth reached, up to the maximum.
+- Bonuses from different sources multiply: Prospecting × Rich seams, and Pickaxe plus sigil damage × Tempered edge.
+
+Known gap: a simulated player who refines and buys instantly reaches floor 30 in about 18 minutes. After that, spare bars pile up. Later content, new materials and prestige are needed.
+
+Save: version 3 in a new save file. If there is none yet, the version 2 file is read once and never overwritten, so older builds keep their own save. Progress then diverges between the two. Versions 1 and 2 load.
+
+Owner direction (2026-11-29): the game is locked to world 1 for the time being. In this build, world 1 is the Hollow, floors 1–30. The game cannot go past floor 30, and saves that claim a deeper floor are rejected. Later regions stay in this document as plans and are not built.
+
+Owner direction (2026-11-29): the existing totals of 100 ores, 100 bars and 60 alloys are fine. Interpretation, to be confirmed: each alloy is the requested bar made from two ores. For the Hollow that means 10 ores, 10 bars and 4 alloys. These materials are not built yet.
+
+## Hollow materials (2026-11-29, provisional)
+
+Owner direction: "create the hollow, add the new ores/bars, go, also incorporate the new bars". The Hollow's materials in the note above are now built. Names, colours, recipes and numbers are placeholders. This section replaces the single ore and bar, and the rising ore per rock, in the section before it.
+
+**Ores and bars.** Each ore covers three floors and refines into its own bar, five ore per bar. A rock pays one base ore of its floor's material, before bonuses. Deeper floors give better material, not more of it.
+
+| Floors | Material | Floors | Material |
+|---|---|---|---|
+| 1–3 | Cinderite | 16–18 | Duskcobalt |
+| 4–6 | Mossiron | 19–21 | Boneglass |
+| 7–9 | Palecopper | 22–24 | Emberquartz |
+| 10–12 | Gloomsilver | 25–27 | Voidtin |
+| 13–15 | Rustvein | 28–30 | Hollowgold |
+
+**Alloys.** One bar of each of two materials makes one alloy, at once, on the Forge tab. This keeps a busy Auto-feed from blocking them. Kilnsteel is Cinderite and Mossiron. Gravebrass is Gloomsilver and Rustvein. Wyrmglass is Boneglass and Emberquartz. Crownmetal is Voidtin and Hollowgold. Palecopper and Duskcobalt are in no alloy.
+
+**Refining.** One action queues every ore that can make a bar. The whole batch finishes together, in the time of one bar.
+
+**Costs.** Pickaxe uses a new bar every four levels. Drill speed and Prospecting also move to later bars as they rise. Tempered edge, Rich seams and Bellows are paid in the four alloys, in order. Auto-feed costs Cinderite bars. Pickaxe, Drill speed and Prospecting have no depth cap; their material is the gate. Workshop caps still rise with depth, and the alloy must also be obtainable. The first alloy therefore needs floor 4.
+
+**Other uses.** Cache ore and bars are the material of the deepest floor reached. Bastion bar rewards and the core defence upgrade use Cinderite bars.
+
+**Saves.** Version 4. In older saves, ore and bars become Cinderite, and levels are kept. The new file is separate, so the older file is not overwritten.
+
+**Open.** Confirm that alloys are the intended two-ore bars. Palecopper and Duskcobalt are only used by Upgrades. Players with an older save keep their levels without having paid in the new materials.
+
+## Reforge, first prestige layer (2026-11-29, provisional)
+
+**Superseded in part:** Heat was removed. See Temper and Heirlooms below for the reward, the bonus, saves and the shop. The rest of this section still applies.
+
+Reforge restarts the dig and pays Heat. It opens when the deepest floor reaches 15, the provisional gate above. All names and numbers here are placeholders.
+
+| Reset | Kept |
+|---|---|
+| Floor, deepest floor and Repeat | Heat and the Reforge count |
+| Ore, bars, alloys and the running batch | Workshop levels and Auto-feed |
+| Pickaxe, Drill speed and Prospecting levels | Sigils, chest progress and skills |
+|  | Automatic mining research and its switch |
+|  | All Bastion progress and Marks; milestones are not paid again |
+
+- **Reward:** 1 Heat at floor 15 and 1 more for each deeper floor, so 16 at floor 30.
+- **Bonus:** each Heat adds 5% to pick damage and to ore per rock. It multiplies the Workshop bonuses. Heat is not spent. It is capped at 10,000.
+- **Workshop depth caps:** levels already owned stay and keep working when they are above the cap for the new depth. More can be bought once the dig is deep enough again.
+- **Chests:** progress is kept, but ore and bar supplies still match the deepest floor, so a cache opened right after a Reforge pays early materials.
+- **Safety:** the preview changes nothing and lists what is lost and kept. Reforging takes a second press, is refused if the reward changed after the preview, and is saved at once. Every session field must be listed as reset or kept, and a test fails for a field in neither list.
+- **Saves:** version 5 in a new slot. Older saves load with no Heat and are not overwritten.
+- **Not built:** automatic prestige, later layers and a Heat shop. The retention of equipment is undecided because there is no equipment yet; Pickaxe level is treated as an upgrade and resets.
+
+A scripted run that reforges eight times at the same floor, with automatic mining after the first 10 minutes, earned 0.26 Heat per minute at floor 15, 1.74 at floor 21 and 3.57 at floor 30. Going deeper paid better at every step tested. The same script's later runs reached floor 30 in about 3 minutes against 15 for the first, then stopped getting faster, so one region holds little long-term play at these numbers. This is a script, not playtesting.
+
+## Skills (2026-11-29, provisional)
+
+Skills have their own tab and their own points. They are not part of Reforge: no Reforge resets them, and Heat is never spent on them. All names and numbers here are placeholders.
+
+- **Points:** each Sigil Coffer opened gives 1 skill point. Points are earned by playing; nothing sells them.
+- **More Coffers:** this extends the Chests section above. The first 9 Coffers still need 60 rocks each and each raises a Sigil. Coffers 10 to 33 give only the point. The 10th needs 120 more rocks, and each one after it needs 60 more than the one before: 19,980 rocks earn all 33.
+- **Tree:** one root and three branches. A skill needs the one above it in its branch, and the first skill of each branch needs the root. The whole tree costs 33 points.
+- **Buying:** each skill is bought once and is permanent. There is no reset.
+
+| Branch | Skill | Points | Effect |
+|---|---|---:|---|
+| Root | Spark Core | 1 | +1 pickaxe power |
+| Quarry | Quiet Strata | 2 | A cleared floor refills twice as fast; +1 pickaxe power |
+| Quarry | Deep Pockets | 3 | Salvage Caches hold twice as much; +10% ore from every rock |
+| Quarry | Motherlode | 5 | +20% ore from every rock; +10% pickaxe damage |
+| Automatons | Whetted Claws | 2 | Automatons hit 25% harder |
+| Automatons | Brisk Springs | 4 | Automatons wait 20% less between swings |
+| Automatons | Cog Harvest | 6 | Automatons bring back 50% more Cogs |
+| Foundry | Hot Crucible | 2 | Refining takes a quarter less time |
+| Foundry | Master Patterns | 3 | Workshop depth limits are 2 levels higher; top levels are unchanged |
+| Foundry | Thrifty Mould | 5 | A bar takes 4 ore instead of 5 |
+
+- **Balance:** the ore bonuses and Thrifty Mould together give 1.65 times as many bars per rock. Pace with skills has not been measured.
+- **Screen:** the tree fills the tab. Selecting a skill shows its effects above one buy button at the bottom. Each node state has its own shape, so colour is not the only cue.
+- **Saves:** version 5 holds the owned skills. A version 5 save without them loads with none, and its opened Coffers count as points. A save from the first version of this tree also loads: its skills are dropped and every point comes back. Loading refuses unknown or repeated skills, a skill without the one it needs, and skills that cost more than the points earned.
+- **Reference:** Reference A also keeps skills through its prestige and offers no reset. It gets its points from other sources, so earning them from Coffers is this game's own rule.
+
+## Automatons (2026-11-29, provisional)
+
+The owner chose a full automaton system on this date, with its own tab, its own currency, bought upgrades and swappable shells. This replaces the earlier "proposal" status of the idea in the research notes. All names, numbers and rules below that the owner did not choose are placeholders.
+
+- **What they do:** automatons mine the Excavation floor on their own, while playing and during offline catch-up. They stand idle while a floor is cleared. Their targets follow a fixed order, so they use no random numbers. Rocks they break count toward the Chests.
+- **Count:** up to 4. The first is free, because only automatons earn the new currency. The others cost 100, 800 and 5,000 Cogs.
+- **Cogs:** each rock an automaton breaks gives 1 Cog on floors 1 to 10, 2 on floors 11 to 20 and 3 on floors 21 to 30. Nothing sells Cogs.
+- **Damage and speed:** an automaton hits for 20% of the pickaxe's damage, rounded up, and swings every 30 ticks.
+
+| Upgrade (shared by all) | Levels | Each level | Cost in Cogs |
+|---|---:|---|---|
+| Power | 10 | +10 points of pickaxe damage share | 20, 35, 60, 100, 160, 260, 420, 650, 1,000, 1,500 |
+| Speed | 10 | 2 ticks less between swings | same as Power |
+| Reach | 3 | 1 more rock per swing | 400, 2,500, 12,000 |
+
+- **Shells:** each costs 600 Cogs and there is one of each. A shell can be moved to any automaton at no cost. **Breaker:** its wearer hits 50% harder. **Hauler:** rocks its wearer breaks give 50% more ore.
+- **Reforge:** keeps automatons, Cogs, upgrades and shells.
+- **Older automation:** the automatic pickaxe bought with Bastion Marks still exists beside the automatons. Whether it stays is undecided.
+- **Pace:** in a simulation from a floor 7 save with a strong pickaxe, always buying the cheapest item while mining without pause, everything was bought in 34 to 50 minutes. A weaker pickaxe or short sessions take longer. Not tested with players.
+- **Saves:** version 5 holds the automaton state. A save without it loads with no automatons. Loading refuses out-of-range levels, unknown shells and a shell worn twice.
+- **Reference:** Reference A has a helper system with bought upgrades and swappable outfits. It also sells a consumable that boosts helpers for premium currency; this game has no such thing.
+
+## Temper and Heirlooms (2026-11-29, provisional)
+
+This replaces Heat, at the owner's request. Heat gave an automatic bonus and could not be spent. Temper gives nothing until it is spent. All names and numbers here are placeholders.
+
+- **Reward:** Reforge pays Temper by the same rule Heat used: 1 at floor 15 and 1 more for each deeper floor, so 16 at floor 30. The gate, the reset list and the kept list are unchanged, with Temper and Heirlooms kept. Unspent Temper is capped at 1,000,000.
+- **Heirlooms:** permanent leveled upgrades bought with Temper, on a second view in the Reforge tab.
+- **Unlocking:** each unlock costs twice the one before: 1, 2, 4, 8, 16, 32, 64. It starts the Heirloom at level 1.
+- **Order:** the first is always Founder's Maul. After that each locked Heirloom is equally likely and none repeats. The screen shows the odds before buying. Nobody can pay money for an unlock, and after seven unlocks a player owns them all, so bad luck is limited. The order comes from a seed kept in the save, so reloading cannot change the next pick, and it uses no simulation randomness. This is an earned-only random result, approved by the owner. Chests stay as described under Chests, with no random rolls.
+- **Level prices:** each level costs 25% more than the one before, rounded down from the unrounded price. Unlocking all seven costs 127 Temper, and raising them all to the top costs 2,343 more.
+
+| Heirloom | Each level | Top level | First level price |
+|---|---|---:|---:|
+| Founder's Maul | +15% pickaxe damage | 20 | 2 |
+| Lode Compass | +10% ore from every rock | 20 | 2 |
+| Banked Coal | Refining takes 4% less time | 10 | 3 |
+| Deep Pulse | Cleared floors refill 10% sooner | 5 | 4 |
+| Coiled Mainspring | Automatons hit 10% harder | 20 | 2 |
+| Brass Ledger | +10% Cogs | 20 | 2 |
+| Quench Stone | +10% Temper from Reforge, rounded up | 10 | 4 |
+
+- **Stacking:** each Heirloom multiplies the matching Workshop and skill bonuses.
+- **Saves:** version 6 in a new slot. A version 5 save turns each Heat into 1 unspent Temper and starts with no Heirlooms, so it is weaker until the Temper is spent. Older files are not overwritten. Loading refuses unknown Heirlooms, levels out of range, owned Heirlooms without Founder's Maul, and more Temper, held plus spent, than the Reforge count could have paid.
+- **Not measured:** pace with Heirlooms. The Heat-per-minute figures above included the old automatic bonus and do not describe this version.
+- **Not built:** automatic Reforge and later prestige layers.

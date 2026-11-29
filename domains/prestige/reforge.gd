@@ -1,0 +1,70 @@
+extends RefCounted
+# Reforge, the first prestige layer: restart the dig for Temper, which buys
+# Heirlooms. Temper itself gives no bonus.
+# Every number here is a placeholder.
+const Grid = preload("res://domains/mining/grid.gd")
+const Refinery = preload("res://domains/industry/refinery.gd")
+const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
+const GATE_FLOOR: int = 15
+const TEMPER_MAX: int = 1000000 # Most unspent Temper.
+const COUNT_MAX: int = 1000000000
+
+# Every session field is named in exactly one list, and tests/reforge.gd fails
+# when a new field is in none, so nothing is reset or kept by accident.
+const RESET: Dictionary = {
+	"session": ["mining", "refinery", "damage", "respawn_ticks", "auto_ticks"],
+	"levels": ["drill", "prospect"],
+}
+const KEPT: Dictionary = {
+	"session": ["levels", "auto_refine", "auto_enabled", "automation_unlocked", "chests", "bastion", "temper", "heirlooms", "heirloom_seed", "reforges", "skills", "automata"],
+	"levels": ["edge", "seams", "bellows", "feeder"],
+}
+const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Pickaxe, Drill speed and Prospecting levels","Repeat floor, which is switched off"]
+const KEPT_TEXT: Array[String] = ["Temper and your Heirlooms", "Workshop levels and Auto-feed", "Sigils, chest progress and skills", "Automatons, Cogs, their upgrades and shells", "Automatic mining", "Bastion progress and Marks"]
+
+# One Temper at the gate and one more for every floor past it.
+static func base_gain(deepest: int) -> int:
+	return maxi(0, deepest - GATE_FLOOR + 1)
+
+# With the Quench Stone, rounded up so every level of it pays something.
+static func temper_for(deepest: int, heirlooms: Dictionary) -> int:
+	return (base_gain(deepest) * (100 + Heirlooms.bonus(heirlooms, "quench")) + 99) / 100
+
+# The most one Reforge can ever pay.
+static func most_per_reforge() -> int:
+	return temper_for(Grid.MAX_FLOOR, {"quench": Heirlooms.ITEMS.quench.max})
+
+# Changes whenever what a Reforge would pay changes. Held amounts are left out:
+# mining keeps adding to them while the player reads the preview.
+static func revision(s) -> String:
+	return "%d:%d:%d:%d" % [s.reforges, s.mining.deepest, temper_for(s.mining.deepest, s.heirlooms), s.temper]
+
+# Reads the session and changes nothing.
+static func preview(s) -> Dictionary:
+	var gain := mini(temper_for(s.mining.deepest, s.heirlooms), TEMPER_MAX - s.temper)
+	return {
+		"revision": revision(s),
+		"available": gain > 0 and s.reforges < COUNT_MAX,
+		"temper_gain": gain,
+		"temper_after": s.temper + gain,
+		"reset": RESET_TEXT.duplicate(),
+		"kept": KEPT_TEXT.duplicate(),
+	}
+
+# All or nothing, and only for the preview the player saw.
+static func apply(s, seen: String) -> bool:
+	var offer := preview(s)
+	if not offer.available or offer.revision != seen:
+		return false
+	s.temper = offer.temper_after
+	s.reforges += 1
+	s.mining = Grid.new()
+	s.refinery = Refinery.new()
+	s.damage = 1
+	s.respawn_ticks = 0
+	s.automata.targets.clear() # The rocks they pointed at are gone.
+	s.auto_ticks = 0
+	for id in RESET.levels:
+		s.levels[id] = 0
+	s.apply_bonuses() # Rebuilds the values derived from what was kept.
+	return true
