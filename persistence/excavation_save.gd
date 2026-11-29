@@ -13,7 +13,7 @@ func counter(value: Variant) -> bool:
 
 func decode(raw: String) -> Dictionary:
 	var d = JSON.parse_string(raw)
-	if not d is Dictionary or d.get("version") not in [1,2]:
+	if not d is Dictionary or not bounded(d.get("version"),1,2):
 		return {}
 	for key in ["ore","bars","saved_at"]:
 		if not counter(d.get(key)):
@@ -36,7 +36,7 @@ func decode(raw: String) -> Dictionary:
 	s.refinery.bars = d.bars.to_int()
 	s.refinery.remaining = int(d.remaining)
 	s.damage = int(d.damage)
-	if d.version == 2:
+	if int(d.version) == 2:
 		if not counter(d.get("marks")) or not bounded(d.get("power"),1,20) or typeof(d.get("automation_unlocked")) != TYPE_BOOL:
 			return {}
 		s.bastion.marks = d.marks.to_int()
