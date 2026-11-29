@@ -12,6 +12,7 @@ const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
 const ForgePage = preload("res://ui/forge_page.gd")
 const ReforgePage = preload("res://ui/reforge_page.gd")
+const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const SkillPage = preload("res://ui/skill_page.gd")
 const AutomataPage = preload("res://ui/automata_page.gd")
@@ -49,10 +50,10 @@ var previous_button: Button
 var defense_status: Label
 var defense_start: Button
 var defense_upgrade: Button
-const SLOT = "user://excavation_v5.json"
+const SLOT = "user://excavation_v6.json"
 # Newest first. Read once when there is no newer save, and never written, so older
 # builds keep their own.
-const LEGACY_SLOTS: Array[String] = ["user://excavation_v4.json", "user://excavation_v3.json", "user://excavation.json"]
+const LEGACY_SLOTS: Array[String] = ["user://excavation_v5.json", "user://excavation_v4.json", "user://excavation_v3.json", "user://excavation.json"]
 var codec = Save.new()
 var save_elapsed: float = 0.0
 var session = Session.new()
@@ -83,6 +84,9 @@ func _ready() -> void:
 	if not loaded.is_empty():
 		session = loaded.session
 		codec.catch_up(session,loaded.saved_at,int(Time.get_unix_time_from_system()))
+	# Picked once and saved, so each player gets their own Heirloom unlock order.
+	if session.heirloom_seed == 0:
+		session.heirloom_seed = randi_range(1, Heirlooms.SEED_MAX)
 	_build_ui()
 	_refresh()
 
@@ -139,6 +143,8 @@ func _build_ui() -> void:
 	reforge_page = ReforgePage.new()
 	_tab(tabs, "Reforge").add_child(reforge_page)
 	reforge_page.reforge_requested.connect(_reforge)
+	reforge_page.unlock_requested.connect(_unlock_heirloom)
+	reforge_page.upgrade_requested.connect(func(id: String): _bought(session.upgrade_heirloom(id)))
 	tabs.tab_changed.connect(func(_index: int): reforge_page.disarm())
 	_build_navigation(root)
 
@@ -565,6 +571,12 @@ func _bought(done: bool) -> void:
 	if done:
 		_save()
 	_refresh()
+
+func _unlock_heirloom() -> void:
+	var id: String = session.unlock_heirloom()
+	if id != "":
+		reforge_page.announce(id)
+	_bought(id != "")
 
 # Saved at once, so closing the game cannot bring the old dig back.
 func _reforge(revision: String) -> void:

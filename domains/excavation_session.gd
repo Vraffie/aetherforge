@@ -5,7 +5,7 @@ const Bastion = preload("res://domains/bastion/prototype.gd")
 const Chests = preload("res://domains/vault/chests.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
-const Reforge = preload("res://domains/prestige/reforge.gd")
+const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
 const STRIKE_TICKS: int = 10 # Automatic mining interval before Drill speed.
@@ -17,7 +17,9 @@ var respawn_ticks: int = 0
 var chests = Chests.new()
 var bastion = Bastion.new()
 var automation_unlocked: bool = false
-var heat: int = 0 # Permanent bonus earned by reforging.
+var temper: int = 0 # Unspent; Reforge pays it.
+var heirlooms: Dictionary = {} # Unlocked ones, id to level.
+var heirloom_seed: int = 0 # Fixes the unlock order. The screen picks it once.
 var reforges: int = 0
 var skills: Array[String] = [] # Owned skills, in the order bought.
 var automata = Swarm.new()
@@ -26,6 +28,16 @@ var refinery = Refinery.new()
 
 func buy_skill(id: String) -> bool:
 	return SkillTree.buy(self, id)
+
+func unlock_heirloom() -> String:
+	return Heirlooms.unlock(self)
+
+func upgrade_heirloom(id: String) -> bool:
+	return Heirlooms.upgrade(self, id)
+
+# 100 plus what the Heirloom's levels add.
+func _heirloom_percent(id: String) -> int:
+	return 100 + Heirlooms.bonus(heirlooms, id)
 
 # Levels added to the Workshop's depth limits by Master Patterns.
 func extra_cap() -> int:
@@ -100,11 +112,12 @@ func strike_damage() -> int:
 	# Rounded up, so the first workshop level always adds something.
 	var base: int = damage + chests.rank("keen") + SkillTree.pick(skills, "spark", SkillTree.SPARK_DAMAGE, 0) + SkillTree.pick(skills, "quiet", SkillTree.QUIET_DAMAGE, 0)
 	var vein: int = SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_DAMAGE, 100)
-	return (base * (100 + 10 * levels.edge) * Reforge.percent(heat) * vein + 999999) / 1000000
+	return (base * (100 + 10 * levels.edge) * _heirloom_percent("maul") * vein + 999999) / 1000000
 
 # Ticks a cleared floor takes to refill.
 func respawn_delay() -> int:
-	return RESPAWN_TICKS / SkillTree.pick(skills, "quiet", SkillTree.QUIET_DIVISOR, 1)
+	var ticks: int = RESPAWN_TICKS * (100 - Heirlooms.bonus(heirlooms, "pulse")) / 100
+	return ticks / SkillTree.pick(skills, "quiet", SkillTree.QUIET_DIVISOR, 1)
 
 func strike_interval() -> int:
 	return maxi(2, STRIKE_TICKS - levels.drill)
@@ -126,7 +139,7 @@ func automaton_damage(unit: int) -> int:
 	var claws: int = SkillTree.pick(skills, "claws", SkillTree.CLAWS_PERCENT, 100)
 	var breaker: bool = unit >= 0 and unit < automata.count and automata.worn[unit] == "breaker"
 	var shell: int = Swarm.BREAKER_PERCENT if breaker else 100
-	return (strike_damage() * automata.power_percent() * claws * shell + 999999) / 1000000
+	return (strike_damage() * automata.power_percent() * claws * shell * _heirloom_percent("spring") + 99999999) / 100000000
 
 func automaton_interval() -> int:
 	return (Swarm.SWING_TICKS - Swarm.SWING_STEP * automata.speed) * SkillTree.pick(skills, "springs", SkillTree.SPRINGS_PERCENT, 100) / 100
@@ -143,7 +156,7 @@ func _advance_automata() -> void:
 	automata.targets.clear()
 	automata.swings += 1
 	var reach: int = automata.rocks_per_swing()
-	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100)
+	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") / 100
 	for unit in range(automata.count):
 		var alive: Array[int] = []
 		for index in range(mining.nodes.size() - 1, -1, -1):
@@ -186,12 +199,13 @@ func advance_bastion(ticks: int) -> void:
 		refinery.add(0, bastion.pending_bars)
 		bastion.pending_bars = 0
 
-# Effects are derived from sigils, levels and skills and are never stored twice.
+# Effects are derived from sigils, levels, skills and Heirlooms, never stored twice.
 func apply_bonuses() -> void:
 	refinery.duration = refinery.DURATION_TICKS - EMBER_TICKS * chests.rank("ember") - BELLOWS_TICKS * levels.bellows
 	refinery.duration = refinery.duration * SkillTree.pick(skills, "crucible", SkillTree.CRUCIBLE_PERCENT, 100) / 100
+	refinery.duration = maxi(1, refinery.duration * (100 - Heirlooms.bonus(heirlooms, "coal")) / 100)
 	var skill_ore: int = SkillTree.pick(skills, "pockets", SkillTree.POCKETS_PERCENT, 100) * SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_PERCENT, 100)
-	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * Reforge.percent(heat) * skill_ore / 100000000
+	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * _heirloom_percent("compass") * skill_ore / 100000000
 	refinery.cost = SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, refinery.COST)
 	bastion.ward = chests.rank("ward")
 

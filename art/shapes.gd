@@ -2,7 +2,7 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -79,7 +79,7 @@ static func _build(id: String, variant: int) -> Array:
 			for i in range(oval.size()):
 				oval[i] *= Vector2(1.0, 0.34)
 			return [_part(oval, Color(0, 0, 0, 0.35))]
-		# Heat tree nodes differ in outline as well as colour: a ticked hexagon,
+		# Skill tree nodes differ in outline as well as colour: a ticked hexagon,
 		# a double hexagon, a single hexagon, and a square with a padlock.
 		"skill.owned":
 			return [_part(ring(6, 1.0, PI / 6), P.TEAL_DIM, P.TEAL), _part(_poly([-0.48, 0.02, -0.27, -0.2, -0.08, 0.0, 0.34, -0.43, 0.55, -0.22, -0.08, 0.43]), P.TEXT)]
@@ -131,4 +131,29 @@ static func _build(id: String, variant: int) -> Array:
 		"enemy.wraith":
 			# Spiked dart pointing along +X: readable by shape, not only colour.
 			return [_part(_poly([1, 0, -0.35, -0.75, -0.15, -0.25, -1, 0, -0.15, 0.25, -0.35, 0.75]), P.DANGER.darkened(0.45), P.DANGER), _part(ring(3, 0.22, 0.0, Vector2(0.2, 0)), P.TEXT)]
+		# Temper is a notched flame around a cool core. Every Heirloom has its own
+		# outline: maul, compass dial, coal heap, rising chevrons, coil, book, whetstone.
+		"icon.temper":
+			return [_part(_poly([0, -1, 0.28, -0.5, 0.62, -0.2, 0.7, 0.3, 0.45, 0.75, 0, 0.95, -0.45, 0.75, -0.7, 0.3, -0.55, -0.15, -0.25, -0.05, -0.28, -0.5]), P.AMBER_DIM, P.AMBER), _part(_poly([0, -0.1, 0.28, 0.35, 0, 0.72, -0.28, 0.35]), P.TEAL)]
+		"heirloom.maul":
+			return [_part(_poly([-0.11, -0.3, 0.11, -0.3, 0.11, 0.98, -0.11, 0.98]), P.STONE_LIGHT), _part(_poly([-0.8, -0.75, -0.62, -0.9, 0.62, -0.9, 0.8, -0.75, 0.8, -0.35, 0.62, -0.2, -0.62, -0.2, -0.8, -0.35]), P.AMBER_DIM, P.AMBER)]
+		"heirloom.compass":
+			return [_part(ring(12, 0.95), P.SLATE, P.TEAL), _part(_poly([0, -0.74, 0.22, 0, -0.22, 0]), P.AMBER), _part(_poly([-0.22, 0, 0.22, 0, 0, 0.74]), P.TEXT_DIM)]
+		"heirloom.coal":
+			return [_part(ring(6, 0.42, 0.0, Vector2(-0.48, 0.38)), P.STONE, P.STONE_LIGHT), _part(ring(6, 0.42, 0.0, Vector2(0.48, 0.38)), P.STONE, P.STONE_LIGHT), _part(ring(7, 0.5, 0.0, Vector2(0, 0.08)), P.SLATE, P.DANGER), _part(_poly([0, -0.98, 0.24, -0.62, 0, -0.45, -0.24, -0.62]), P.AMBER)]
+		"heirloom.pulse":
+			var chevrons: Array = []
+			for top in [-0.75, -0.08]:
+				chevrons.append(_part(_poly([-0.8, top + 0.55, 0, top, 0.8, top + 0.55, 0.8, top + 0.82, 0, top + 0.3, -0.8, top + 0.82]), P.TEAL_DIM, P.TEAL))
+			return chevrons
+		"heirloom.spring":
+			var coil: Array = [_part(_poly([-0.46, -0.96, 0.46, -0.96, 0.46, -0.78, -0.46, -0.78]), P.STONE_LIGHT), _part(_poly([-0.46, 0.78, 0.46, 0.78, 0.46, 0.96, -0.46, 0.96]), P.STONE_LIGHT)]
+			for i in range(4):
+				var y := -0.5 + 0.34 * i
+				coil.append(_part(_poly([-0.62, y, 0.62, y - 0.24, 0.62, y - 0.04, -0.62, y + 0.2]), P.TEAL_DIM, P.TEAL))
+			return coil
+		"heirloom.ledger":
+			return [_part(_poly([-0.68, -0.86, 0.68, -0.86, 0.68, 0.86, -0.68, 0.86]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.68, -0.86, -0.42, -0.86, -0.42, 0.86, -0.68, 0.86]), P.STONE_LIGHT), _part(ring(8, 0.34, 0.0, Vector2(0.13, 0)), P.TEXT), _part(ring(4, 0.14, 0.0, Vector2(0.13, 0)), P.NAVY)]
+		"heirloom.quench":
+			return [_part(_poly([-0.95, 0.2, -0.45, -0.32, 0.95, -0.32, 0.45, 0.2]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([-0.95, 0.2, 0.45, 0.2, 0.45, 0.62, -0.95, 0.62]), P.STONE, P.TEXT_DIM), _part(_poly([0.45, 0.2, 0.95, -0.32, 0.95, 0.1, 0.45, 0.62]), P.SLATE, P.TEXT_DIM), _part(_poly([-0.3, -0.96, -0.14, -0.68, -0.3, -0.52, -0.46, -0.68]), P.TEAL), _part(_poly([0.34, -0.88, 0.5, -0.6, 0.34, -0.44, 0.18, -0.6]), P.TEAL)]
 	return []

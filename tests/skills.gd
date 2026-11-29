@@ -108,9 +108,9 @@ func _reforge() -> void:
 	s.mining.deepest = 15
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")
 	check(s.skills == (["spark", "quiet", "crucible"] as Array[String]) and SkillTree.available(s) == 7 and s.chests.coffers_opened == 12, "skills and points kept")
-	# Pickaxe 1, three Keen ranks, Spark Core and Quiet Strata, raised by the Heat bonus.
-	check(s.strike_damage() == (6 * Reforge.percent(s.heat) + 99) / 100 and s.respawn_delay() == 10, "skills still work after a reforge")
-	check(s.heat == Reforge.heat_for(15), "heat is not spent on skills")
+	# Pickaxe 1, three Keen ranks, Spark Core and Quiet Strata. Temper adds nothing.
+	check(s.strike_damage() == 6 and s.respawn_delay() == 10, "skills still work after a reforge")
+	check(s.temper == Reforge.temper_for(15, {}), "Temper is not spent on skills")
 
 func _saves() -> void:
 	var codec = Save.new()

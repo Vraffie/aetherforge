@@ -152,6 +152,8 @@ Owner direction: "create the hollow, add the new ores/bars, go, also incorporate
 
 ## Reforge, first prestige layer (2026-11-29, provisional)
 
+**Superseded in part:** Heat was removed. See Temper and Heirlooms below for the reward, the bonus, saves and the shop. The rest of this section still applies.
+
 Reforge restarts the dig and pays Heat. It opens when the deepest floor reaches 15, the provisional gate above. All names and numbers here are placeholders.
 
 | Reset | Kept |
@@ -220,3 +222,28 @@ The owner chose a full automaton system on this date, with its own tab, its own 
 - **Pace:** in a simulation from a floor 7 save with a strong pickaxe, always buying the cheapest item while mining without pause, everything was bought in 34 to 50 minutes. A weaker pickaxe or short sessions take longer. Not tested with players.
 - **Saves:** version 5 holds the automaton state. A save without it loads with no automatons. Loading refuses out-of-range levels, unknown shells and a shell worn twice.
 - **Reference:** Reference A has a helper system with bought upgrades and swappable outfits. It also sells a consumable that boosts helpers for premium currency; this game has no such thing.
+
+## Temper and Heirlooms (2026-11-29, provisional)
+
+This replaces Heat, at the owner's request. Heat gave an automatic bonus and could not be spent. Temper gives nothing until it is spent. All names and numbers here are placeholders.
+
+- **Reward:** Reforge pays Temper by the same rule Heat used: 1 at floor 15 and 1 more for each deeper floor, so 16 at floor 30. The gate, the reset list and the kept list are unchanged, with Temper and Heirlooms kept. Unspent Temper is capped at 1,000,000.
+- **Heirlooms:** permanent leveled upgrades bought with Temper, on a second view in the Reforge tab.
+- **Unlocking:** each unlock costs twice the one before: 1, 2, 4, 8, 16, 32, 64. It starts the Heirloom at level 1.
+- **Order:** the first is always Founder's Maul. After that each locked Heirloom is equally likely and none repeats. The screen shows the odds before buying. Nobody can pay money for an unlock, and after seven unlocks a player owns them all, so bad luck is limited. The order comes from a seed kept in the save, so reloading cannot change the next pick, and it uses no simulation randomness. This is an earned-only random result, approved by the owner. Chests stay as described under Chests, with no random rolls.
+- **Level prices:** each level costs 25% more than the one before, rounded down from the unrounded price. Unlocking all seven costs 127 Temper, and raising them all to the top costs 2,343 more.
+
+| Heirloom | Each level | Top level | First level price |
+|---|---|---:|---:|
+| Founder's Maul | +15% pickaxe damage | 20 | 2 |
+| Lode Compass | +10% ore from every rock | 20 | 2 |
+| Banked Coal | Refining takes 4% less time | 10 | 3 |
+| Deep Pulse | Cleared floors refill 10% sooner | 5 | 4 |
+| Coiled Mainspring | Automatons hit 10% harder | 20 | 2 |
+| Brass Ledger | +10% Cogs | 20 | 2 |
+| Quench Stone | +10% Temper from Reforge, rounded up | 10 | 4 |
+
+- **Stacking:** each Heirloom multiplies the matching Workshop and skill bonuses.
+- **Saves:** version 6 in a new slot. A version 5 save turns each Heat into 1 unspent Temper and starts with no Heirlooms, so it is weaker until the Temper is spent. Older files are not overwritten. Loading refuses unknown Heirlooms, levels out of range, owned Heirlooms without Founder's Maul, and more Temper, held plus spent, than the Reforge count could have paid.
+- **Not measured:** pace with Heirlooms. The Heat-per-minute figures above included the old automatic bonus and do not describe this version.
+- **Not built:** automatic Reforge and later prestige layers.

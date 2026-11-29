@@ -4,12 +4,14 @@ const Grid = preload("res://domains/mining/grid.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
+const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
 const MAX_OFFLINE_SECONDS: int = 3600
+const HEAT_MAX: int = 10000 # Most Heat a version 5 save could hold.
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":5,"heat":s.heat,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
+	return JSON.stringify({"version":6,"temper":s.temper,"heirlooms":s.heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -35,7 +37,7 @@ func decode(raw: String) -> Dictionary:
 	if json.parse(raw) != OK:
 		return {}
 	var d = json.data
-	if not d is Dictionary or not bounded(d.get("version"),1,5):
+	if not d is Dictionary or not bounded(d.get("version"),1,6):
 		return {}
 	if not counter(d.get("saved_at")):
 		return {}
@@ -186,16 +188,36 @@ func decode_automata(d: Dictionary, a) -> bool:
 	a.worn.assign(worn)
 	return true
 
-# Each Reforge pays at least one Heat and at most the amount for the last floor.
+# Each Reforge pays at least one Temper and at most the amount for the last floor
+# with the strongest Quench Stone, so what is held and spent must fit the count.
+# Version 5 paid Heat instead; it becomes the same amount of unspent Temper.
 func decode_reforge(d: Dictionary, s) -> bool:
-	if not counter(d.get("reforges")) or not bounded(d.get("heat"),0,Reforge.HEAT_MAX):
+	if not counter(d.get("reforges")):
 		return false
 	var count: int = d.reforges.to_int()
-	var heat := int(d.heat)
-	if count > Reforge.COUNT_MAX or heat < mini(count, Reforge.HEAT_MAX) or heat > count * Reforge.heat_for(Grid.MAX_FLOOR):
+	if count > Reforge.COUNT_MAX:
+		return false
+	var held: Variant = d.get("temper")
+	var most: int = Reforge.most_per_reforge()
+	var owned: Dictionary = {}
+	if int(d.version) == 5:
+		held = d.get("heat")
+		if not bounded(held,0,HEAT_MAX):
+			return false
+		most = Reforge.base_gain(Grid.MAX_FLOOR)
+	else:
+		var saved: Variant = d.get("heirlooms")
+		if not bounded(held,0,Reforge.TEMPER_MAX) or not Heirlooms.valid(saved) or not bounded(d.get("heirloom_seed"),0,Heirlooms.SEED_MAX):
+			return false
+		for id in saved:
+			owned[id] = int(saved[id])
+		s.heirloom_seed = int(d.heirloom_seed)
+	var earned: int = int(held) + Heirlooms.spent(owned)
+	if earned < mini(count, HEAT_MAX) or earned > count * most:
 		return false
 	s.reforges = count
-	s.heat = heat
+	s.temper = int(held)
+	s.heirlooms = owned
 	return true
 
 func decode_defense(saved: Variant, bastion) -> bool:
