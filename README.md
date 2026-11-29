@@ -2,3 +2,19 @@
 ## Genre and positioning
 Aetherforge is an incremental strategy game combining excavation, automatic tower defense, extensive research, resource collection and multi-layered prestige progression. Balance active gameplay with idle advancement as you unlock deeper regions and increasingly powerful upgrades.
 Primary genres: incremental, idle, tower defense. Secondary: strategy, automation, resource management, collection. Dark fantasy is the setting and visual direction. RPG is not an official genre or marketing tag; progression mechanics alone do not define the game as an RPG.
+
+## Play the current build
+
+Run `godot --path .` from the repository root. CI uses Godot 4.4.1. See [setup and headless checks](docs/BOOTSTRAP.md).
+
+The Hollow has 30 floors, ten ores and their bars, and four alloys. Hold a rock to mine, refine your ore, then spend bars on your pickaxe. Start a tier 1 Bastion run and clear wave 1. Reach floor 15 to make your first Reforge. You can continue digging before you reset to earn more Temper. One Temper buys the Founder’s Maul, which improves the next dig.
+
+Excavation, Bastion, Forge, Automatons, Skills and Reforge each have a tab. The first automaton is free. The automatic pickaxe is a separate unlock costing ten Marks.
+
+### Saves and time away
+
+The current save format is version 6. The game can read versions 1–5. Returning after ten minutes advances mining and refining by five minutes of simulation, provided the relevant production was active. Up to one hour of absence counts per return. An active Bastion battle ends when the process closes. Permanent Bastion rewards survive a save.
+
+### Development
+
+The next playtest follows a fresh player through the first Reforge and the first purchase with Temper. Check whether they discover the Bastion requirement and understand what they will keep before confirming. The [design history](docs/GAME_DESIGN.md) covers earlier iterations and future regions. The [headless workflow](.github/workflows/headless.yml) lists the automated suites.

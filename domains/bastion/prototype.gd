@@ -246,7 +246,7 @@ func _move_and_strike() -> void:
 
 # Targets the closest enemy in range; the older enemy wins ties.
 func _fire() -> void:
-	reload = mini(CHARGE_UNIT, reload + 100 + 5 * level("tempo"))
+	reload += 100 + 5 * level("tempo")
 	if reload < CHARGE_UNIT:
 		return
 	var target := -1
@@ -254,8 +254,9 @@ func _fire() -> void:
 		if enemies[i].distance <= RANGE and (target < 0 or enemies[i].distance < enemies[target].distance):
 			target = i
 	if target < 0:
+		reload = CHARGE_UNIT # Hold one ready shot while idle.
 		return
-	reload = 0
+	reload -= CHARGE_UNIT
 	var enemy: Dictionary = enemies[target]
 	enemy.hp -= weapon_damage()
 	aim = enemy.angle

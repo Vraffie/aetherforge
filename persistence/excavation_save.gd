@@ -10,6 +10,9 @@ const Swarm = preload("res://domains/automata/swarm.gd")
 const MAX_OFFLINE_SECONDS: int = 3600
 const HEAT_MAX: int = 10000 # Most Heat a version 5 save could hold.
 
+# A codec follows one open game. All save sources share its offline time cursor.
+var accounted_until: int = 0
+
 func encode(s, timestamp: int) -> String:
 	return JSON.stringify({"version":6,"temper":s.temper,"heirlooms":s.heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
 
@@ -239,7 +242,9 @@ func decode_defense(saved: Variant, bastion) -> bool:
 	return true
 
 func catch_up(s, saved_at: int, now: int) -> int:
-	var seconds := clampi(now-saved_at,0,MAX_OFFLINE_SECONDS)
+	var start := maxi(accounted_until, saved_at)
+	accounted_until = maxi(start, now)
+	var seconds := clampi(accounted_until - start, 0, MAX_OFFLINE_SECONDS)
 	var ticks := seconds*10
 	while ticks > 0:
 		var batch := mini(ticks,1200)
@@ -292,6 +297,7 @@ func open_slots(slot: String, older: Array[String], timestamp: int) -> Dictionar
 		else:
 			notice += "The backup was loaded. "
 		notice += "The unreadable file was kept under a new name." if can_save else "It could not be moved, so saving is off."
+	accounted_until = timestamp if loaded.is_empty() else int(loaded.saved_at)
 	return {"loaded":loaded,"can_save":can_save,"notice":notice}
 
 func set_aside(path: String, timestamp: int) -> bool:
@@ -303,7 +309,8 @@ func set_aside(path: String, timestamp: int) -> bool:
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(target)) == OK
 
 func save_slot(path: String, s, timestamp: int) -> bool:
-	var raw := encode(s,timestamp)
+	accounted_until = maxi(accounted_until, timestamp)
+	var raw := encode(s,accounted_until)
 	if decode(raw).is_empty():
 		return false
 	var temp := path+".tmp"
