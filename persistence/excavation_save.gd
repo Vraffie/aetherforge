@@ -14,7 +14,7 @@ const HEAT_MAX: int = 10000 # Most Heat a version 5 save could hold.
 var accounted_until: int = 0
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":6,"temper":s.temper,"heirlooms":s.heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
+	return JSON.stringify({"version":6,"guided_start":{"step":s.guide.step,"paused":s.guide.paused},"temper":s.temper,"heirlooms":s.heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -109,6 +109,13 @@ func decode(raw: String) -> Dictionary:
 		return {}
 	s.auto_enabled = d.auto and s.automation_unlocked
 	s.auto_ticks = int(d.auto_ticks)
+	# Existing players and unknown tutorial formats get an unobtrusive opt-in.
+	var guide = d.get("guided_start")
+	if guide is Dictionary and bounded(guide.get("step"), 0, s.guide.DONE) and typeof(guide.get("paused")) == TYPE_BOOL:
+		s.guide.step = int(guide.step)
+		s.guide.paused = guide.paused
+	else:
+		s.guide.paused = true
 	return {"session":s,"saved_at":d.saved_at.to_int()}
 
 # Before version 4 there was one ore and one bar; both become the first material.

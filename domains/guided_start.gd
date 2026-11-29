@@ -1,0 +1,49 @@
+extends RefCounted
+# Approximate active-play windows. Steps advance on progress, never on a timer.
+enum { ORE, BAR, PICK, HELPER, WAVE, CACHE, DRILL, PREVIEW, DONE }
+const TITLES := ["Mine five ore", "Refine a bar", "Upgrade your pickaxe", "Claim a mining helper", "Defend the forge", "Open a Salvage Cache", "Research automatic mining", "Plan your first Reforge"]
+const MINUTES := ["0–1", "1–2", "2–3", "3–4", "4–6", "6–8", "8–13", "13–15"]
+var step: int = ORE
+var paused: bool = false
+
+func destination(s) -> String:
+	match step:
+		HELPER: return "Automatons"
+		WAVE: return "Bastion"
+		DRILL: return "Excavation" if s.bastion.marks >= 10 or s.automation_unlocked else "Bastion"
+		PREVIEW: return "Reforge"
+	return "Excavation"
+
+func instruction(s) -> String:
+	match step:
+		ORE: return "Hold a rock until it breaks, then move to the next. Rocks broken: %d/5." % mini(5, s.chests.rocks_broken)
+		BAR: return "Tap Refine all below the mine. Five Cinderite ore make one bar in three seconds."
+		PICK: return "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage."
+		HELPER: return "Claim your free automaton. It keeps mining while you defend the forge."
+		WAVE: return "Start a tier 1 run and survive wave 1. Cleared waves pay Marks. The run continues when you change tabs."
+		CACHE: return "Break 20 rocks in total, then tap Cache on the left of the mine to collect the supplies. Rocks: %d/20." % mini(20, s.chests.rocks_broken)
+		DRILL:
+			if s.automation_unlocked:
+				return "Switch on Auto at the right of the mine to start the automatic pickaxe."
+			if s.bastion.marks >= 10:
+				return "In Excavation, spend 10 Marks on Research automatic mining, then switch on Auto."
+			return "Earn 10 Marks from cleared waves. Start another run if the core falls. Save your Marks for mining research (%d/10)." % s.bastion.marks
+		PREVIEW: return "Read what Reforge resets and keeps. At floor 15 your first Temper can buy the Founder’s Maul. Finish the guide whenever you’re ready."
+	return ""
+
+func _met(s) -> bool:
+	match step:
+		ORE: return s.chests.rocks_broken >= 5
+		BAR: return s.refinery.stock[0] > 0 or s.damage > 1
+		PICK: return s.damage > 1
+		HELPER: return s.automata.count > 0
+		WAVE: return s.bastion.best[0] >= 1
+		CACHE: return s.chests.caches_opened > 0
+		DRILL: return s.automation_unlocked and s.auto_enabled
+	return false
+
+func update(s) -> bool:
+	var before := step
+	while not paused and _met(s):
+		step += 1
+	return before != step
