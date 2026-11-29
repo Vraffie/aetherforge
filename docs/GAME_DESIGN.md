@@ -50,3 +50,7 @@ Excavation and automatic Bastion defense are equal pillars. Balanced active/idle
 
 ## Commercial policy supersession
 The owner decisions in docs/MONETIZATION.md v1.0 supersede any earlier undecided commercial policy. No advertising, no pushed purchases, all core content and expansions free; optional permanent upgrades, cosmetics and supporter membership. First alpha free; exact effects and billing implementation require separate approval and validation.
+
+## Genre and positioning
+Aetherforge is an incremental strategy game combining excavation, automatic tower defense, extensive research, resource collection and multi-layered prestige progression. Balance active gameplay with idle advancement as you unlock deeper regions and increasingly powerful upgrades.
+Primary genres: incremental, idle, tower defense. Secondary: strategy, automation, resource management, collection. Dark fantasy is the setting and visual direction. RPG is not an official genre or marketing tag; progression mechanics alone do not define the game as an RPG.
