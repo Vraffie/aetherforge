@@ -648,3 +648,38 @@ inside the optional `ventures` field.
 - **Checklist**: nine finite lines. Items without a top level are left out of the
   top-level line.
 - **Reforge** keeps all of this except the running trial, which ends.
+
+## 2026-11-30: longer time away, Great Heirlooms and Temper pay
+
+Placeholder names and numbers. This replaces the one-hour base for time away and
+the Temper pay of one per floor described above.
+
+- **Time away:** four hours count from the start, still at half pace. Night
+  shift, Lamp relays and Long watch research add an hour each and the Night
+  Lantern adds another, for eight hours at most. The Research screen and the
+  Lantern show the current limit.
+- **Temper pay:** floor 15 pays 8 and floor 30 pays 16, rising by about one for
+  every two floors. Quick runs and deep runs are both worth doing. Held Temper,
+  Heirlooms and the Bench in older saves are unchanged.
+- **Great Heirlooms:** a second set on the Heirlooms view, opened by the Deep
+  Colossus on floor 24 and greyed with that goal until then. They are bought with
+  Temper in any order, nothing about them is random, and they stay through a
+  Reforge. The table gives the price of the first two levels; each level after
+  the second costs 25% more than the one before.
+
+| Great Heirloom | Each level | Top level | First level | Second level |
+|---|---|---:|---:|---:|
+| Colossus Anvil | +10% Temper from Reforge, added to the Quench Stone | 5 | 24 | 12 |
+| Siege Wedge | Guardian armour 2 lower | 5 | 16 | 8 |
+| Seam Dowser | +10% vein chance | 5 | 12 | 6 |
+| Night Lantern | +30 minutes of time away counted | 2 | 20 | 30 |
+
+- **Reforge screen:** before confirming it shows what the deepest floor pays,
+  the next floor that pays more, examples of what the Temper could buy, and what
+  this dig would lose right now.
+- **Save:** optional `great_heirlooms` in version 6. A wrong entry is left out
+  and never refuses the save.
+- **Pace:** in 45 minutes of automated play, always reforging at floor 15 earned
+  85% to 113% of the Temper earned by always digging to floor 30, depending on
+  how often the policy acts. Before this change it earned roughly a tenth. These
+  are not human playtimes.

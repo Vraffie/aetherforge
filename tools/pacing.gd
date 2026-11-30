@@ -28,7 +28,7 @@ const POLICIES: Dictionary = {
 	"bursts": {"think": 5, "taps": 2, "auto_taps": 1, "every": 600, "burst": 120},
 }
 # Actions that count as a purchase or decision the player would notice.
-const NOTICED: Array[String] = ["buy_upgrade", "upgrade_defense", "buy_automaton", "upgrade_automata", "buy_shell", "buy_skill", "start_research", "survey_vein", "carve_vein", "buy_gear", "fill_contract", "buy_lode_upgrade", "buy_bench", "raise_power", "unlock_heirloom", "upgrade_heirloom", "reforge", "research_auto_mine", "challenge_guardian"]
+const NOTICED: Array[String] = ["buy_upgrade", "upgrade_defense", "buy_automaton", "upgrade_automata", "buy_shell", "buy_skill", "start_research", "survey_vein", "carve_vein", "buy_gear", "fill_contract", "buy_lode_upgrade", "buy_bench", "raise_power", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "reforge", "research_auto_mine", "challenge_guardian"]
 
 var game
 var s
@@ -194,6 +194,16 @@ func _spend_temper() -> void:
 		if cost >= 0 and (cheapest == "" or cost < price):
 			cheapest = id
 			price = cost
+	# A Great Heirloom is bought when it costs no more than that.
+	var great: Variant = load("res://domains/prestige/heirlooms.gd").get_script_constant_map().get("GREAT")
+	if great != null and Game.ACTIONS.has("buy_great_heirloom"):
+		var pick := ""
+		for id in great:
+			var cost: int = load("res://domains/prestige/heirlooms.gd").great_price(s.great_heirlooms, id)
+			if cost >= 0 and (pick == "" or cost < load("res://domains/prestige/heirlooms.gd").great_price(s.great_heirlooms, pick)):
+				pick = id
+		if pick != "" and (cheapest == "" or load("res://domains/prestige/heirlooms.gd").great_price(s.great_heirlooms, pick) <= price) and _act("buy_great_heirloom", {"id": pick}):
+			return
 	if cheapest != "":
 		_act("upgrade_heirloom", {"id": cheapest})
 
@@ -349,7 +359,7 @@ func _mark(milestones: Dictionary, id: String, reached: bool) -> void:
 		milestones[id] = clock
 
 func _snapshot() -> Dictionary:
-	var out := {"deepest": s.mining.deepest, "best_floor": s.best_floor(), "pickaxe": s.damage, "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count, "guardians": s.guardians.beaten, "reforges": s.reforges, "temper": s.temper, "heirlooms": s.heirlooms.duplicate(), "marks": s.bastion.marks, "bastion_best": s.bastion.best.duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power, "workshop": s.bastion.workshop.duplicate(), "research": s.research.done.size()}
+	var out := {"deepest": s.mining.deepest, "best_floor": s.best_floor(), "pickaxe": s.damage, "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count, "guardians": s.guardians.beaten, "reforges": s.reforges, "temper": s.temper, "heirlooms": s.heirlooms.duplicate(), "marks": s.bastion.marks, "bastion_best": s.bastion.best.duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power, "workshop": s.bastion.workshop.duplicate(), "research": s.research.done.size(), "great": s.get("great_heirlooms")}
 	return out
 
 # --- Bastion tiers ------------------------------------------------------------
@@ -470,7 +480,9 @@ func _offline(options: Dictionary) -> void:
 		var codec := Save.new()
 		var loaded = codec.decode(codec.encode(s, 0)).session
 		var before := _holdings(loaded)
+		var started := Time.get_ticks_msec()
 		var counted: int = codec.catch_up(loaded, 1000, 1000 + away)
+		var took := Time.get_ticks_msec() - started
 		var after := _holdings(loaded)
 		s = loaded
 		game = Game.new(s)
@@ -481,7 +493,7 @@ func _offline(options: Dictionary) -> void:
 			_decide(99, false)
 			if noticed.size() == had:
 				break
-		print(JSON.stringify({"mode": "offline", "automated": true, "played_minutes": played, "away_seconds": away, "counted_seconds": counted, "before": before, "after": after, "purchases_on_return": noticed.size()}))
+		print(JSON.stringify({"mode": "offline", "automated": true, "played_minutes": played, "away_seconds": away, "counted_seconds": counted, "catch_up_ms": took, "before": before, "after": after, "purchases_on_return": noticed.size()}))
 
 func _holdings(state) -> Dictionary:
 	var ore := 0

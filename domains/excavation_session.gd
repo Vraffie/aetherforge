@@ -46,6 +46,7 @@ var fresh: Array[String] = [] # Screens a guardian added something to, not opene
 var automation_unlocked: bool = false
 var temper: int = 0 # Unspent; Reforge pays it.
 var heirlooms: Dictionary = {} # Unlocked ones, id to level.
+var great_heirlooms: Dictionary = {} # The second set, id to level.
 var heirloom_seed: int = 0 # Fixes the Heirloom order and geode results. The screen picks it once.
 var reforges: int = 0
 var skills: Array[String] = [] # Owned skills, in the order bought.
@@ -77,6 +78,9 @@ func unlock_heirloom() -> String:
 
 func upgrade_heirloom(id: String) -> bool:
 	return Heirlooms.upgrade(self, id)
+
+func buy_great_heirloom(id: String) -> bool:
+	return Ladder.has(self, Heirlooms.GREAT_GATE) and Heirlooms.buy_great(self, id)
 
 func buy_bench(id: String) -> bool:
 	var price: int = bench.price(id)
@@ -530,7 +534,8 @@ func apply_bonuses() -> void:
 	refinery.cost = SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, refinery.COST)
 	bastion.ward = chests.rank("ward")
 	mining.ceiling = guardians.ceiling()
-	guardians.cut = ventures.bonus("armour")
+	guardians.cut = ventures.bonus("armour") + Heirlooms.great_bonus(great_heirlooms, "wedge")
+	veins.charm = Heirlooms.great_bonus(great_heirlooms, "dowser")
 	kegs.extra = ventures.bonus("keg_store")
 
 func advance(ticks: int) -> bool:

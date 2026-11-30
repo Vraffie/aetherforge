@@ -7,7 +7,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 # Written out again on purpose: changing what saves at once should need both.
-const SAVES: Array[String] = ["venture_raise", "venture_equip", "venture_upgrade", "goal_claim", "trial_start", "trial_stop", "venture_start", "venture_collect", "venture_trade", "venture_repeat", "open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen"]
+const SAVES: Array[String] = ["venture_raise", "venture_equip", "venture_upgrade", "goal_claim", "trial_start", "trial_stop", "venture_start", "venture_collect", "venture_trade", "venture_repeat", "open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen"]
 
 var failures: Array[String] = []
 var codec = Save.new()
@@ -48,7 +48,7 @@ func _refusals() -> void:
 		"open_cache": {}, "open_coffer": {}, "open_geode": {}, "open_all": {}, "start_research": {"id": "nothing"}, "sell_ore": {"tier": 0, "percent": 100}, "buy_gear": {"id": "nothing"}, "fill_contract": {}, "throw_keg": {}, "buy_lode_upgrade": {"id": "nothing"}, "survey_vein": {"kind": 99}, "carve_vein": {"kind": 0}, "buy_bench": {"id": "nothing"}, "set_auto_reforge": {"on": true, "floor": 20, "minutes": 15}, "challenge_guardian": {}, "cancel_research": {"id": "survey"}, "select_tier": {"tier": 9}, "pause_run": {}, "resume_run": {}, "retire_run": {}, "set_bastion_speed": {"speed": 3}, "upgrade_defense": {"stat": "nothing"},
 		"upgrade_automata": {"id": "nothing"}, "buy_shell": {"id": "nothing"}, "wear_shell": {"unit": 5, "id": ""},
 		"buy_skill": {"id": "nothing"}, "reforge": {"revision": "stale"}, "seed_heirlooms": {"seed": 0},
-		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"}, "finish_guide": {},
+		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"}, "buy_great_heirloom": {"id": "anvil"}, "finish_guide": {},
 		"set_pins": {"ids": ["excavation", "bastion", "forge"]}, "see_screen": {"id": "research"},
 		"venture_raise": {"id": "statue_miner"}, "venture_equip": {"id": "card_pickman"}, "venture_upgrade": {"id": "card_pickman"},
 		"venture_start": {"id": "cast"}, "venture_collect": {"id": "cast"}, "venture_trade": {"id": "visitor"}, "venture_repeat": {"id": "cast"},
@@ -157,6 +157,8 @@ func _play_everything() -> String:
 	s.guardians.beaten = 7
 	run.call("buy_bench", {"id": "clockwork"})
 	run.call("set_auto_reforge", {"on": true, "floor": 20, "minutes": 15})
+	s.guardians.beaten = 8
+	run.call("buy_great_heirloom", {"id": "wedge"})
 	run.call("set_guide_paused", {"on": true})
 	s.guide.step = s.guide.PREVIEW
 	run.call("finish_guide")

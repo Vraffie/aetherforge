@@ -53,7 +53,7 @@ func show_state(s) -> void:
 		"caches": str(s.chests.caches_opened), "coffers": str(s.chests.coffers_opened), "geodes": "%d, %d opened" % [s.geodes.found, s.geodes.opened], "skills": str(s.skills.size()),
 		"automata": str(s.automata.count), "cogs": str(s.stats.cogs),
 		"wave": "None yet" if tier == 0 else "Tier %d, wave %d" % [tier, wave], "marks": str(s.stats.marks),
-		"reforges": str(s.reforges), "heirlooms": str(s.heirlooms.size()), "temper": str(Heirlooms.spent(s.heirlooms)),
+		"reforges": str(s.reforges), "heirlooms": str(s.heirlooms.size() + s.great_heirlooms.size()), "temper": str(Heirlooms.spent(s.heirlooms) + Heirlooms.great_spent(s.great_heirlooms)),
 	}
 	for id in shown:
 		values[id].text = shown[id]

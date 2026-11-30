@@ -41,7 +41,7 @@ func _clock() -> void:
 	# Time away runs at ten ticks a second, half the rate while playing.
 	check(codec.catch_up(s, 1000, 1600) == 600 and s.sim_ticks == 6300 and s.offline_ticks == 6000, "time away is counted apart")
 	check(codec.catch_up(s, 1600, 1000) == 0 and s.sim_ticks == 6300, "a clock set back adds nothing")
-	check(codec.catch_up(s, 0, 100000) == Save.MAX_OFFLINE_SECONDS and s.offline_ticks == 6000 + Save.MAX_OFFLINE_SECONDS * 10, "time away is capped")
+	check(codec.catch_up(s, 0, 100000) == Save.BASE_OFFLINE_SECONDS and s.offline_ticks == 6000 + Save.BASE_OFFLINE_SECONDS * 10, "time away is capped")
 	var before: int = s.sim_ticks
 	s.mining.deepest = Reforge.GATE_FLOOR
 	s.bastion.best[0] = 1

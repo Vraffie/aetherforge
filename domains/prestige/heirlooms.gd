@@ -16,6 +16,16 @@ const ITEMS: Dictionary = {
 	"quench": {"title": "Quench Stone", "effect": "+%d%% Temper from Reforge", "per": 10, "max": 10, "base": 4},
 }
 const SEED_MAX: int = 2000000000
+# Great Heirlooms are a second set, opened by a late guardian. Nothing about them
+# is random: any of them can be bought in any order. "unlock" is the price of the
+# first level.
+const GREAT_GATE: String = "heirlooms.great" # The guardian ladder id.
+const GREAT: Dictionary = {
+	"anvil": {"title": "Colossus Anvil", "effect": "+%d%% Temper from Reforge", "per": 10, "max": 5, "unlock": 24, "base": 12},
+	"wedge": {"title": "Siege Wedge", "effect": "guardian armour is %d lower", "per": 2, "max": 5, "unlock": 16, "base": 8},
+	"dowser": {"title": "Seam Dowser", "effect": "+%d%% vein chance", "per": 10, "max": 5, "unlock": 12, "base": 6},
+	"lantern": {"title": "Night Lantern", "effect": "+%d min of time away counted", "per": 30, "max": 2, "unlock": 20, "base": 30},
+}
 
 static func level(owned: Dictionary, id: String) -> int:
 	return owned.get(id, 0)
@@ -24,8 +34,50 @@ static func level(owned: Dictionary, id: String) -> int:
 static func bonus(owned: Dictionary, id: String) -> int:
 	return ITEMS[id].per * level(owned, id)
 
+static func item(id: String) -> Dictionary:
+	return ITEMS[id] if ITEMS.has(id) else GREAT[id]
+
 static func effect(id: String, at_level: int) -> String:
-	return ITEMS[id].effect % (ITEMS[id].per * at_level)
+	return item(id).effect % (item(id).per * at_level)
+
+# What the levels of a Great Heirloom add, in its own unit.
+static func great_bonus(great: Dictionary, id: String) -> int:
+	return GREAT[id].per * level(great, id)
+
+# The price of the next level, the first included. -1 for an unknown or full one.
+static func great_price(great: Dictionary, id: String) -> int:
+	if not GREAT.has(id) or level(great, id) >= GREAT[id].max:
+		return -1
+	return GREAT[id].unlock if level(great, id) == 0 else price_at(id, level(great, id))
+
+# Unlocks or raises one. The guardian gate is the session's to check.
+static func buy_great(s, id: String) -> bool:
+	var price := great_price(s.great_heirlooms, id)
+	if price < 0 or s.temper < price:
+		return false
+	s.temper -= price
+	s.great_heirlooms[id] = level(s.great_heirlooms, id) + 1
+	s.apply_bonuses()
+	return true
+
+# All Temper that went into the Great Heirlooms.
+static func great_spent(great: Dictionary) -> int:
+	var total := 0
+	for id in great:
+		total += GREAT[id].unlock
+		for from in range(1, great[id]):
+			total += price_at(id, from)
+	return total
+
+# For loading: what can be kept of a saved set. Anything wrong is left out.
+static func restore_great(saved: Variant) -> Dictionary:
+	var out := {}
+	if saved is Dictionary:
+		for id in GREAT:
+			var value: Variant = saved.get(id)
+			if (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= 1 and value <= GREAT[id].max and value == floor(value):
+				out[id] = int(value)
+	return out
 
 static func locked(owned: Dictionary) -> Array[String]:
 	var out: Array[String] = []
@@ -40,7 +92,7 @@ static func unlock_price(owned: Dictionary) -> int:
 
 # The price of going from this level to the next.
 static func price_at(id: String, from: int) -> int:
-	var scaled: int = ITEMS[id].base * 1000
+	var scaled: int = item(id).base * 1000
 	for step in range(from - 1):
 		scaled = scaled * LEVEL_GROWTH / 100
 	return scaled / 1000

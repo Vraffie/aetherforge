@@ -281,6 +281,7 @@ func _build_ui() -> void:
 	reforge_page.reforge_requested.connect(func(revision: String): _do("reforge", {"revision": revision}))
 	reforge_page.unlock_requested.connect(_unlock_heirloom)
 	reforge_page.upgrade_requested.connect(func(id: String): _do("upgrade_heirloom", {"id": id}))
+	reforge_page.great_requested.connect(func(id: String): _do("buy_great_heirloom", {"id": id}))
 	reforge_page.bench_requested.connect(func(id: String): _do("buy_bench", {"id": id}))
 	reforge_page.auto_requested.connect(func(on: bool, floor_number: int, minutes: int): _do("set_auto_reforge", {"on": on, "floor": floor_number, "minutes": minutes}))
 	for id in ["collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records"]:
