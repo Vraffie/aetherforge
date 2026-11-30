@@ -772,3 +772,102 @@ Reforge and the fastest cycle. Bounded totals show "x of y" with a percentage.
 New saved fields are optional: a save without them loads, bad values are
 ignored, and a save with Reforges but no cycle start counts its cycle from the
 load and says so until the next Reforge.
+
+## 2026-11-30: cultivation and provisions (first working version)
+
+One loop: grow crops, make them into timed items, and use the items in mining,
+guardian fights, the Forge and Bastion combat. Every name and number is a
+placeholder. Tables are in `content/farm.gd`, rules and saved state in
+`domains/ventures/farm.gd`, upgrades in `content/ranks.gd`.
+
+- **Unlock**: the Cultivation and Provisions screens open at floor 7 (the
+  guardian on floor 6 beaten). Each crop and item also has its own floor, from 7
+  to 25, checked against the deepest floor ever reached.
+- **Crops**: planting costs ore. A ripe crop never withers, and a harvest that
+  would not fit in the store waits on its plot. Uprooting returns nothing. There
+  is one plot to start with; bar-priced upgrades add up to three more, up to 50%
+  faster growth and two more places on the bench.
+- **Bench**: an item costs crops plus ore or bars. Only the first item in the
+  queue counts down; extra places queue work and do not run side by side.
+  Cancelling returns the crops, and also the ore and bars unless a Reforge has
+  happened since the item was started.
+- **Slots**: one meal and one tonic work at once. A flask acts at once. Using the
+  working item again adds its time, up to twice its length. Another item
+  replaces it only after the player confirms.
+- **Clocks**: most items use up time while playing, Gatebreaker only during
+  guardian fights, and Bulwark only during Bastion combat. Chance effects draw
+  from the save's seed and only while they are working.
+- **Time away**: crops and the bench keep going. Items rest, except a meal when
+  the player has allowed meals to work while away.
+- **Limits**: ore from spells and meals together is capped at +60%. Each Hearth
+  pie eaten leaves +1% ore for good, up to +20%. Haste runs mining, automatons,
+  floor refills, kegs, research and the Forge twice per tick; timed work,
+  guardian fights, goals and the farm still run once.
+- **Reforge** keeps plots, crops, plot upgrades, items and whatever is working.
+- **Saves**: the farm is a new optional field inside `ventures`; the content
+  number is unchanged. A save without it loads with an empty farm, and values
+  that are not valid are dropped.
+- World 1 completion does not count any farm content yet.
+
+## 2026-11-30: trial and event timers
+
+Trials and events assumed ten ticks a second while the session clock runs at
+twenty during play. A trial counted down twice as fast as shown and an event turn
+lasted half as long. Both now count twenty, so the Goals section's 30 minutes of
+play per event holds.
+
+## 2026-11-30: cultivation balance, first measurement
+
+Measured with the automated player used for pacing, not by a person, and nothing
+has been tuned from it yet. The player ran until it first reached floors 7, 13,
+22 and 30 (two seeds). From each of those points, one item was kept working for
+five minutes with no purchases, then compared with no item. Items were tried even
+below the floor that unlocks them.
+
+**Extra ore** (both seeds, Repeat off and on):
+
+| Item | Extra ore |
+|---|---|
+| Embercap ration, Hearth pie | about 30% |
+| Moss pottage | 43 to 53% |
+| Cave loaf | 39 to 84% |
+| Glimmer cake | 21 to 29% |
+| Deepbrew | 11 to 17% |
+| Keen drops | 6 to 10% |
+| Ironsap | 0 to 80%, depending on whether the extra damage saves a hit |
+| Deepsteel tonic | 52 to 106% |
+| Quickening | 60 to 87% |
+
+Scholar stew adds no ore. It about halved the time to reach the level limit and
+did nothing once the player was at the limit.
+
+**What a full farm can keep up.** Share of play time an item can be working with
+four plots at full growth speed, limited by crops or the bench, whichever is
+lower: all of the time for Embercap ration, Cave loaf, Deepbrew, Scholar stew,
+Keen drops, Bulwark and Ironsap; 92% for Moss pottage; 90% for Blast salts (not
+in the table above); 83% for Glimmer cake; 67% for Hearth pie; 38% for Deepsteel;
+34% for Gatebreaker, whose time runs only in fights; 15% for Quickening. With one
+plot the best is 83% (Embercap ration) and the worst 3% (Quickening). These count
+one item alone; items share plots.
+All twenty pies take about 2.5 hours of play on a full farm, or about 15 hours on
+one plot, if the farm grows nothing else.
+
+**Cost against return.** As a rough sum that treats all ores as equal and a bar
+as five ore (one seed, Repeat off), an Embercap ration costs 90 ore and gave 320 to 540 extra, a Cave
+loaf 140 for 340 to 820, and Moss pottage 280 for 380 to 650. Deepbrew costs 180
+and gave about 100 extra at floors 7 and 13, less than it costs, and about 215
+at floors 22 and 30. Deeper materials are scarcer than this sum assumes.
+
+**Concerns to settle in balance work:**
+
+- Bulwark barely matters. In Bastion tiers 1 and 2 at four Workshop levels, a
+  draught added at most one wave, whether it worked all run, from the start or
+  only near the end.
+- Cave loaf often gives more ore than Moss pottage for half the cost, and opens
+  six floors earlier.
+- Deepbrew is weak for its cost early on.
+- No item speeds crops, the bench or harvest size, so better items do not feed
+  back into the farm. Only farm upgrades and Hearth pie build up over time.
+- Gatebreaker raises only damage that already gets past guardian armour, so it
+  cannot help against a guardian the pickaxe cannot scratch. It was not part of
+  the measurement.
