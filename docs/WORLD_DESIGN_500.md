@@ -82,7 +82,7 @@ all get a home here.
   reads as the final boss. Proposal: move it to floor 500 and give floor 270 a new
   name. Floor 270 is not playable, so no save is affected. All other names stay.
 - "Each one more imposing" cannot rest on size alone. Over 166 steps the present
-  size ramp would grow about 0.6% of its smallest size per guardian, too little to
+  size ramp would grow less than 1% of its smallest size per guardian, too little to
   see. Proposal: let size grow within each act, and add one lasting feature at each
   region (a limb pair, a crown tier, a second core). The 15 body families would
   each repeat about 11 times, so Acts II and III need new families, or new
