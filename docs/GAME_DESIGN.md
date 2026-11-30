@@ -683,3 +683,33 @@ the Temper pay of one per floor described above.
   85% to 113% of the Temper earned by always digging to floor 30, depending on
   how often the policy acts. Before this change it earned roughly a tenth. These
   are not human playtimes.
+
+## 2026-11-30: Bastion counterplay, targeting and builds (first working version)
+
+Placeholder names and numbers, built to be played and tuned. Everything is earned
+in the Bastion and stays through a Reforge.
+
+- **Threats.** New runs use the rules "f3": the "f2" curves plus three threats, each
+  with a clear answer. Skitters (from wave 11) are fast and frail and come in
+  numbers. Carapaces (from wave 16) stop half of every hit. Veilers (from wave 21)
+  hang back through their own wave, and while one lives the other enemies take 15%
+  less damage. A run saved under "f1" or "f2" keeps its rules and meets none.
+- **Targeting.** Closest (as before), farthest, weakest or toughest first. It can be
+  changed during a run.
+- **Loadout.** Tactic cards (separate from mining cards), modules in the sockets of
+  three rings, and targeting. A run copies its loadout when it starts and saves the
+  copy, so a saved run plays on exactly the same and later changes wait for the
+  next run. Saved runs from before loadouts resume with none.
+- **Getting them.** Every cleared wave has a 6% chance of a tactic card, certain
+  within 20; every cleared elite or boss wave a 35% chance of a module, certain
+  within 4. Missing items come first, copies raise a card to level 3 and then pay
+  Marks. Rings open with tiers 1, 2 and 4. Research bought with Marks adds a
+  second and third card slot.
+- **Presets.** Three saved loadouts, switched in one tap on the new Tactics screen,
+  which opens after ten cleared waves.
+- **Builds.** Effects come with costs, so a loadout chooses between Marks, Charge,
+  damage and a sturdier core. With an empty loadout tier reachability is not worse
+  than before (`tools/pacing.gd -- tiers`, run seed 77). In automated probes the
+  example economy build earned the most Marks and reached the fewest waves, the
+  damage build broke boss walls the others could not, and the survival build went
+  furthest in long runs. These are automated runs, not human playtimes.

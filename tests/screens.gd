@@ -138,36 +138,36 @@ func _upcoming() -> void:
 
 func _unlocking() -> void:
 	var s = Session.new()
-	check(_locked(s) == ["market", "research", "automatons", "skills", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records"], "a new game has locked screens: %s" % str(_locked(s)))
+	check(_locked(s) == ["market", "research", "automatons", "skills", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records", "tactics"], "a new game has locked screens: %s" % str(_locked(s)))
 	for id in Screens.IDS:
 		check((Unlocks.goal(s, id) == "") == Unlocks.open(s, id), "%s has a goal only while locked" % id)
 	s.chests.rocks_broken = 59
 	check(Unlocks.goal(s, "skills") == "Break 60 rocks (59/60)", "the goal shows progress: " + Unlocks.goal(s, "skills"))
 	s.chests.rocks_broken = 60
-	check(_locked(s) == ["market", "research", "automatons", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records"], "the first Sigil Coffer opens Skills")
+	check(_locked(s) == ["market", "research", "automatons", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records", "tactics"], "the first Sigil Coffer opens Skills")
 	s.damage = 2
-	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records"], "the first pickaxe upgrade opens Automatons")
+	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records", "tactics"], "the first pickaxe upgrade opens Automatons")
 	check(Unlocks.goal(s, "records") == "Beat the Rubble Warden on floor 3" and Unlocks.goal(s, "mastery") == "Beat the Seam Stalker on floor 9", "the goal screens name their guardian")
 	s.guardians.beaten = 1
 	check(Unlocks.open(s, "challenges") and Unlocks.open(s, "records") and not Unlocks.open(s, "mastery"), "the first guardian opens Challenges and Records")
 	s.mining.deepest = Reforge.GATE_FLOOR - 1
 	check(Unlocks.goal(s, "lodes") == "Beat the Lodestone Brute on floor 12", Unlocks.goal(s, "lodes"))
 	s.guardians.beaten = 4
-	check(_locked(s) == ["lodes", "reforge", "collections", "companions"], "four guardians, one floor short")
+	check(_locked(s) == ["lodes", "reforge", "collections", "companions", "tactics"], "four guardians, one floor short")
 	s.mining.deepest = Reforge.GATE_FLOOR
-	check(_locked(s) == ["lodes", "collections", "companions"], "the Reforge floor opens Reforge")
+	check(_locked(s) == ["lodes", "collections", "companions", "tactics"], "the Reforge floor opens Reforge")
 	s.stats.best_floor = Reforge.GATE_FLOOR # As play records it.
 	s.mining.deepest = 1
 	s.automation_unlocked = true
-	check(_locked(s) == ["lodes", "collections", "companions"], "so does automatic mining, and guardians stay beaten")
+	check(_locked(s) == ["lodes", "collections", "companions", "tactics"], "so does automatic mining, and guardians stay beaten")
 	check(Unlocks.goal(s, "lodes") == "Research Lode reading", Unlocks.goal(s, "lodes"))
 	s.research.done.assign(["survey", "lodes"])
-	check(_locked(s) == ["collections", "companions"], "the research opens Lode")
+	check(_locked(s) == ["collections", "companions", "tactics"], "the research opens Lode")
 	# What was open stays open after a Reforge resets the pickaxe and the floor.
 	s.mining.deepest = Reforge.GATE_FLOOR
 	s.bastion.best[0] = 1
-	check(Reforge.apply(s, Reforge.preview(s).revision) and _locked(s) == ["collections", "companions"], "Reforge locks nothing")
-	check(_locked(codec.decode(codec.encode(s, 1)).session) == ["collections", "companions"], "nor does a reload")
+	check(Reforge.apply(s, Reforge.preview(s).revision) and _locked(s) == ["collections", "companions", "tactics"], "Reforge locks nothing")
+	check(_locked(codec.decode(codec.encode(s, 1)).session) == ["collections", "companions", "tactics"], "nor does a reload")
 	# Games from before the Reforge count.
 	for field in ["temper", "heirlooms"]:
 		var old = Session.new()

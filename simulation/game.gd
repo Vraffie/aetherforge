@@ -59,6 +59,7 @@ const ACTIONS: Dictionary = {
 	"goal_claim": {"id": TYPE_STRING},
 	"trial_start": {"id": TYPE_STRING},
 	"trial_stop": {},
+	"tactics": {"op": TYPE_STRING, "id": TYPE_STRING},
 	"upgrade_defense": {"stat": TYPE_STRING},
 	"buy_automaton": {},
 	"upgrade_automata": {"id": TYPE_STRING},
@@ -76,7 +77,7 @@ const ACTIONS: Dictionary = {
 	"see_screen": {"id": TYPE_STRING},
 }
 # These are saved as soon as they succeed. The rest wait for the timed save.
-const SAVE_NOW: Array[String] = ["open_coffer", "venture_raise", "venture_equip", "venture_upgrade", "goal_claim", "trial_start", "trial_stop", "venture_start", "venture_collect", "venture_trade", "venture_repeat", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen"]
+const SAVE_NOW: Array[String] = ["open_coffer", "venture_raise", "venture_equip", "venture_upgrade", "tactics", "goal_claim", "trial_start", "trial_stop", "venture_start", "venture_collect", "venture_trade", "venture_repeat", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen"]
 
 var session
 var sequence: int = 0 # Numbers the events of this launch; not saved.
@@ -219,6 +220,7 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"goal_claim": return s.ventures.goals.claim(s, args.id)
 		"trial_start": return s.ventures.goals.start_trial(s, args.id)
 		"trial_stop": return s.ventures.goals.stop_trial(s)
+		"tactics": return s.act_tactics(args.op, args.id)
 		"buy_automaton": return s.automata.buy_automaton()
 		"upgrade_automata": return s.automata.buy_upgrade(args.id)
 		"buy_shell": return s.automata.buy_shell(args.id)

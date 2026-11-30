@@ -5,7 +5,7 @@ func sustained_shots(tempo: int) -> int:
 	var b = Bastion.new()
 	b.workshop.tempo = tempo
 	b.start()
-	var target := {"distance": 0, "angle": 0.0, "hp": 100000}
+	var target := {"kind": "normal", "distance": 0, "angle": 0.0, "hp": 100000}
 	b.enemies.append(target)
 	for tick in range(1600):
 		b._fire()

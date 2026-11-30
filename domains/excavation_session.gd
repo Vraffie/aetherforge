@@ -21,6 +21,7 @@ const Swarm = preload("res://domains/automata/swarm.gd")
 const Screens = preload("res://domains/screens.gd")
 const Statistics = preload("res://domains/statistics.gd")
 const Ventures = preload("res://domains/ventures/ventures.gd")
+const Tactics = preload("res://domains/bastion/tactics.gd")
 const STRIKE_TICKS: int = 10 # Automatic mining interval before Drill speed.
 const BELLOWS_TICKS: int = 2
 const EMBER_TICKS: int = 10
@@ -54,6 +55,7 @@ var automata = Swarm.new()
 var pins: Array[String] = Screens.DEFAULT_PINS.duplicate() # Screens on the bottom bar, in order.
 var stats = Statistics.new()
 var ventures = Ventures.new() # The smaller systems: collections and the like.
+var tactics = Tactics.new() # Bastion loadout, tactic cards, modules and presets.
 var mining = Grid.new()
 var refinery = Refinery.new()
 
@@ -498,8 +500,14 @@ func open_all() -> Dictionary:
 		total[inside[1]] += inside[2]
 	return total
 
+# The run takes a copy of the loadout as it is now.
 func start_run() -> bool:
+	if not bastion.has_active_run():
+		bastion.loadout = tactics.kit(self)
 	return bastion.start(heirloom_seed, sim_ticks)
+
+func act_tactics(op: String, id: String) -> bool:
+	return tactics.act(self, op, id)
 
 # One tick of session time for the Bastion, at its chosen speed.
 func advance_bastion_tick(run_speed: int) -> void:
@@ -514,6 +522,7 @@ func advance_bastion(ticks: int) -> void:
 	stats.add("marks", bastion.marks - marks_before)
 	for i in range(maxi(0, bastion.paid_wave - waves_before)):
 		ventures.event(self, "wave")
+		tactics.wave_cleared(self, waves_before + 1 + i)
 	if bastion.pending_bars > 0:
 		# The stock and a running batch must still fit one number together.
 		var paid: int = clampi(bastion.pending_bars, 0, LIMIT - refinery.stock[0] - refinery.batch[0])

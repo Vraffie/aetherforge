@@ -31,7 +31,19 @@ const KINDS: Dictionary = {
 	"normal": {"hp": 1.0, "damage": 1.0, "speed": 5, "charge": 3},
 	"elite": {"hp": 5.0, "damage": 2.0, "speed": 4, "charge": 15},
 	"boss": {"hp": 20.0, "damage": 4.0, "speed": 3, "charge": 60},
+	# Threats of the "f3" rules, each with a counter. `guard` is the percent of
+	# every hit a carapace stops; `hold` is where a Veiler waits out its own wave.
+	"skitter": {"hp": 0.4, "damage": 0.5, "speed": 9, "charge": 3},
+	"carapace": {"hp": 0.6, "damage": 0.8, "speed": 3, "charge": 6, "guard": 50},
+	"veiler": {"hp": 0.8, "damage": 1.0, "speed": 4, "charge": 8, "hold": 600},
 }
+# While a Veiler lives, every other enemy takes this percent less damage.
+const VEIL: int = 15
+# Waves from which each threat joins, and its share of a wave in percent.
+const THREATS: Array = [["skitter", 11, 15], ["carapace", 16, 10], ["veiler", 21, 5]]
+const Tactics = preload("res://content/tactics.gd")
+# Example loadouts the pacing probe can try; see equip_build.
+const BUILDS: Dictionary = Tactics.BUILDS
 const EFFECT_TICKS: int = 8
 const MAX_FALLEN: int = 24
 # One status is authoritative. A run is active while it runs and while paused.
@@ -45,14 +57,17 @@ const REASONS: Array[String] = [DEFEATED, RETIRED]
 const SPEEDS: Array[int] = [1, 2, 4]
 const MAX_ENEMIES: int = 256 # Further spawns wait until there is room.
 # Spawn and stat rules a run was started with. A saved run keeps them.
-const RULES: String = "f2"
+const RULES: String = "f3"
 # Enemy growth by rules: per wave up to LATE_WAVE, per wave after it, and per
 # tier. "f1" is kept for runs saved under it: its upper tiers could not be cleared.
 const LATE_WAVE: int = 25
 const CURVES: Dictionary = {
 	"f1": {"health": [1.12, 1.12, 2.2], "damage": [1.09, 1.09, 1.8]},
 	"f2": {"health": [1.12, 1.06, 1.31], "damage": [1.09, 1.04, 1.21]},
+	# The "f2" curves with the threats above and a loadout carried by each run.
+	"f3": {"health": [1.12, 1.06, 1.31], "damage": [1.09, 1.04, 1.21]},
 }
+const NO_KIT: Dictionary = {"targeting": "closest", "effects": {}}
 
 # Kept between runs.
 var marks: int = 0
@@ -67,6 +82,8 @@ var cleared_waves: int = 0 # All waves ever cleared.
 var pending_bars: int = 0 # Collected by the session.
 # The last run that ended, or empty. Only a record: reading it pays nothing.
 var summary: Dictionary = {}
+# What the next run takes along: {targeting, effects}, from content/tactics.gd.
+var loadout: Dictionary = NO_KIT.duplicate(true)
 
 # Current or last run.
 var status: String = IDLE
@@ -75,6 +92,7 @@ var running: bool:
 		return status == RUNNING
 var run_seed: int = 0
 var rules: String = RULES # The curve set of the current run.
+var kit: Dictionary = NO_KIT.duplicate(true) # The loadout this run started with.
 var start_tick: int = 0 # Session time when the run started.
 var base_ticks: int = 0 # Session time spent in this run.
 var paid_wave: int = 0 # Last wave paid in this run.
@@ -123,12 +141,18 @@ static func _growth(curve: Array, wave_number: int, tier_number: int) -> float:
 	var late := maxi(0, wave_number - LATE_WAVE)
 	return pow(curve[0], wave_number - 1 - late) * pow(curve[1], late) * pow(curve[2], tier_number - 1)
 
-static func enemy_kind(wave_number: int, index: int) -> String:
+static func enemy_kind(wave_number: int, index: int, tier_number: int = 1, ruleset: String = RULES) -> String:
 	if index == enemy_count(wave_number) - 1:
 		if wave_number % 25 == 0:
 			return "boss"
 		if wave_number % 10 == 0:
 			return "elite"
+	if ruleset == "f3":
+		var roll := spawn_step(tier_number, wave_number, index + 7919) % 100
+		for threat in THREATS:
+			if wave_number >= threat[1] and roll < threat[2]:
+				return threat[0]
+			roll -= threat[2]
 	return "normal"
 
 # Approach direction depends only on tier, wave and index, so waves replay exactly.
@@ -149,17 +173,37 @@ func has_active_run() -> bool:
 func level(stat: String) -> int:
 	return workshop[stat] + (run_levels[stat] if has_active_run() else 0)
 
+# An effect of the run's loadout; nothing outside a run.
+func fx(effect: String) -> int:
+	return kit.effects.get(effect, 0) if has_active_run() else 0
+
 func weapon_damage() -> int:
-	return (5 + 2 * level("force")) * (100 + 10 * (power + ward - 1)) / 100
+	return maxi(1, (5 + 2 * level("force")) * (100 + 10 * (power + ward - 1)) / 100 * (100 + fx("damage")) / 100)
+
+func reload_rate() -> int:
+	return maxi(10, (100 + 5 * level("tempo")) * (100 + fx("tempo")) / 100)
 
 func attacks_per_second() -> float:
-	return 20.0 * (100 + 5 * level("tempo")) / CHARGE_UNIT
+	return 20.0 * reload_rate() / CHARGE_UNIT
 
 func max_health() -> int:
-	return max_health_for(level("bulwark"))
+	return health_cap(level("bulwark"), fx("health"))
 
 static func max_health_for(bulwark: int) -> int:
 	return 100 + 20 * bulwark
+
+# With a loadout's health effect.
+static func health_cap(bulwark: int, percent: int) -> int:
+	return maxi(1, max_health_for(bulwark) * (100 + percent) / 100)
+
+func max_shield() -> int:
+	return shield_cap(fx("shield"))
+
+static func shield_cap(bonus: int) -> int:
+	return maxi(0, SHIELD + bonus)
+
+func fire_range() -> int:
+	return RANGE + fx("range")
 
 func armor() -> int:
 	return 10 * level("plating")
@@ -173,7 +217,7 @@ func stat_text(stat: String) -> String:
 		"tempo": return "%.2f shots/s" % attacks_per_second()
 		"bulwark": return "%d core" % max_health()
 		"plating": return "%d armor" % armor()
-		"mend": return "%d repair/s" % level("mend")
+		"mend": return "%d repair/s" % (level("mend") + fx("mend"))
 	return "+%d%% Charge" % (10 * level("salvage"))
 
 func unlocked_tier() -> int:
@@ -250,6 +294,7 @@ func start(player_seed: int = 0, now: int = 0) -> bool:
 	run_serial += 1
 	run_seed = seed_for(player_seed, run_serial)
 	rules = RULES
+	kit = checked_kit(loadout)
 	start_tick = now
 	base_ticks = 0
 	paid_wave = 0
@@ -269,6 +314,38 @@ func start(player_seed: int = 0, now: int = 0) -> bool:
 	next_id = 0
 	_begin_wave()
 	return true
+
+# A loadout as a run may carry it: a known targeting and effects within their
+# bounds, or none at all.
+static func checked_kit(wanted: Variant) -> Dictionary:
+	if not wanted is Dictionary or not Tactics.is_target(wanted.get("targeting")) or not wanted.get("effects") is Dictionary:
+		return NO_KIT.duplicate(true)
+	var effects := {}
+	for effect in wanted.effects:
+		var value: Variant = wanted.effects[effect]
+		if Tactics.EFFECTS.has(effect) and (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT):
+			effects[effect] = clampi(int(value), Tactics.EFFECTS[effect].low, Tactics.EFFECTS[effect].high)
+	return {"targeting": wanted.targeting, "effects": effects}
+
+# The pacing probe's way to try an example build with every part at its top.
+func equip_build(id: String) -> bool:
+	if not BUILDS.has(id):
+		return false
+	var levels := {}
+	for card in BUILDS[id].cards:
+		levels[card] = Tactics.CARD_MAX
+	loadout = Tactics.kit_for(BUILDS[id], levels)
+	return true
+
+# Changes how the running run aims, and what the next one starts with.
+func set_targeting(value: String) -> bool:
+	if not Tactics.TARGETS.has(value):
+		return false
+	var changed: bool = loadout.get("targeting") != value or (has_active_run() and kit.targeting != value)
+	loadout.targeting = value
+	if has_active_run():
+		kit.targeting = value
+	return changed
 
 # Fixed when a run starts and saved with it.
 static func seed_for(player_seed: int, serial: int) -> int:
@@ -342,7 +419,7 @@ func _clear_effects() -> void:
 func _begin_wave() -> void:
 	elapsed = 0
 	spawned = 0
-	shield = SHIELD
+	shield = max_shield()
 
 func _tick() -> void:
 	clock += 1
@@ -373,7 +450,7 @@ func spawns_waiting() -> bool:
 func _spawn() -> void:
 	var total := enemy_count(wave)
 	while spawned < total and elapsed > spawned * SPAWN_TICKS / total and enemies.size() < MAX_ENEMIES:
-		var kind := enemy_kind(wave, spawned)
+		var kind := enemy_kind(wave, spawned, tier, rules)
 		var hp := enemy_health(wave, tier, kind, rules)
 		var step := spawn_step(tier, wave, spawned)
 		enemies.append({"id": next_id, "kind": kind, "hp": hp, "max_hp": hp, "damage": enemy_damage(wave, tier, kind, rules), "distance": SPAWN_DISTANCE, "step": step, "angle": angle_of(step), "cooldown": 0, "wave": wave, "index": spawned})
@@ -382,8 +459,12 @@ func _spawn() -> void:
 
 func _move_and_strike() -> void:
 	for enemy in enemies:
-		if enemy.distance > CORE_DISTANCE:
-			enemy.distance = maxi(CORE_DISTANCE, enemy.distance - KINDS[enemy.kind].speed)
+		# A Veiler hangs back through its own wave, then closes in like the rest.
+		var stop: int = KINDS[enemy.kind].get("hold", CORE_DISTANCE) if enemy.wave == wave else CORE_DISTANCE
+		if enemy.distance > stop:
+			enemy.distance = maxi(stop, enemy.distance - KINDS[enemy.kind].speed)
+		elif stop > CORE_DISTANCE:
+			continue # Holding back, it only veils the others.
 		elif enemy.cooldown > 0:
 			enemy.cooldown -= 1
 		else:
@@ -397,36 +478,78 @@ func _move_and_strike() -> void:
 				_finish(DEFEATED, enemy.kind)
 				return
 
-# Targets the closest enemy in range; the older enemy wins ties.
+# Targets by the run's targeting among the enemies in range; the older enemy
+# wins ties. A scattered part of the shot hits the next pick.
 func _fire() -> void:
-	reload += 100 + 5 * level("tempo")
+	reload += reload_rate()
 	if reload < CHARGE_UNIT:
 		return
-	var target := -1
-	for i in range(enemies.size()):
-		if enemies[i].distance <= RANGE and (target < 0 or enemies[i].distance < enemies[target].distance):
-			target = i
+	var target := _pick(-1)
 	if target < 0:
 		reload = CHARGE_UNIT # Hold one ready shot while idle.
 		return
 	reload -= CHARGE_UNIT
 	var enemy: Dictionary = enemies[target]
-	enemy.hp -= weapon_damage()
 	aim = enemy.angle
 	last_shot = {"tick": clock, "angle": enemy.angle, "distance": enemy.distance}
-	if enemy.hp <= 0:
-		kills += 1
-		charge += mini(KINDS[enemy.kind].charge * (100 + 10 * level("salvage")), LIMIT - charge)
-		fallen.append({"tick": clock, "angle": enemy.angle, "distance": enemy.distance, "kind": enemy.kind})
-		if fallen.size() > MAX_FALLEN:
-			fallen.pop_front()
-		enemies.remove_at(target)
+	var damage := weapon_damage()
+	var second := _pick(target) if fx("scatter") > 0 else -1
+	var veiled := _veiled()
+	var killed := _hit(enemy, damage, veiled)
+	if second >= 0:
+		killed = _hit(enemies[second], maxi(1, damage * fx("scatter") / 100), veiled) or killed
+	if killed:
+		for i in range(enemies.size() - 1, -1, -1):
+			if enemies[i].hp <= 0:
+				enemies.remove_at(i)
+
+# The enemy in range the targeting prefers, other than `skip`, or -1.
+func _pick(skip: int) -> int:
+	var reach := fire_range()
+	var out := -1
+	for i in range(enemies.size()):
+		if i != skip and enemies[i].distance <= reach and (out < 0 or _prefers(enemies[i], enemies[out])):
+			out = i
+	return out
+
+func _prefers(a: Dictionary, b: Dictionary) -> bool:
+	match kit.targeting:
+		"farthest": return a.distance > b.distance
+		"weakest": return a.hp < b.hp or (a.hp == b.hp and a.distance < b.distance)
+		"toughest": return a.hp > b.hp or (a.hp == b.hp and a.distance < b.distance)
+	return a.distance < b.distance
+
+# Whether a Veiler is on the field.
+func _veiled() -> bool:
+	for enemy in enemies:
+		if enemy.kind == "veiler":
+			return true
+	return false
+
+# One hit, after carapace and veil. True when it killed.
+func _hit(enemy: Dictionary, damage: int, veiled: bool) -> bool:
+	var guard: int = KINDS[enemy.kind].get("guard", 0) * (100 - clampi(fx("pierce"), 0, 100)) / 100
+	damage = damage * (100 - guard) / 100
+	if veiled and enemy.kind != "veiler":
+		damage = damage * (100 - VEIL) / 100
+	enemy.hp -= maxi(1, damage)
+	if enemy.hp > 0:
+		return false
+	kills += 1
+	charge += mini(KINDS[enemy.kind].charge * maxi(0, 100 + 10 * level("salvage") + fx("charge")), LIMIT - charge)
+	fallen.append({"tick": clock, "angle": enemy.angle, "distance": enemy.distance, "kind": enemy.kind})
+	if fallen.size() > MAX_FALLEN:
+		fallen.pop_front()
+	return true
 
 func _mend() -> void:
+	var regen := fx("regen")
+	if regen > 0 and clock % 20 == 0:
+		shield = mini(max_shield(), shield + regen)
 	if health >= max_health():
 		mend_progress = 0
 		return
-	mend_progress += level("mend")
+	mend_progress += level("mend") + fx("mend")
 	health = mini(max_health(), health + mend_progress / 20)
 	mend_progress %= 20
 
@@ -436,7 +559,7 @@ static func wave_reward(wave_number: int, tier_number: int) -> int:
 # Enemies still alive stay on the field when the cleanup time runs out.
 # Pays the wave once. The best record marks which milestones are already paid.
 func _clear_wave() -> void:
-	_pay_marks(wave_reward(wave, tier))
+	_pay_marks(wave_reward(wave, tier) * maxi(0, 100 + fx("marks")) / 100)
 	if wave > best[tier - 1]:
 		for milestone in milestones_between(best[tier - 1], wave):
 			if milestone[1] == "bars":

@@ -21,11 +21,11 @@ const RESET: Dictionary = {
 	"levels": ["drill", "prospect", "study", "grease", "salvage"],
 }
 const KEPT: Dictionary = {
-	"session": ["guide", "levels", "auto_enabled", "automation_unlocked", "chests", "geodes", "research", "bastion", "temper", "heirlooms", "great_heirlooms", "heirloom_seed", "reforges", "skills", "automata", "guardians", "lodes", "kegs", "veins", "bench", "access", "fresh", "sim_ticks", "offline_ticks", "pins", "stats", "ventures"],
+	"session": ["guide", "levels", "auto_enabled", "automation_unlocked", "chests", "geodes", "research", "bastion", "temper", "heirlooms", "great_heirlooms", "heirloom_seed", "reforges", "skills", "automata", "guardians", "lodes", "kegs", "veins", "bench", "access", "fresh", "sim_ticks", "offline_ticks", "pins", "stats", "ventures", "tactics"],
 	"levels": ["edge", "seams", "bellows"],
 }
 const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Player level and XP", "All Upgrades and Field kit levels", "Gold, market gear and filled contracts", "Repeat floor, which is switched off"]
-const KEPT_TEXT: Array[String] = ["Temper, your Heirlooms and Great Heirlooms", "Workshop levels", "Sigils, chests, skills and research", "Geodes and their bad-luck counts", "Automatons, Cogs, their upgrades and shells", "Automatic mining", "Bastion progress and Marks", "Beaten guardians and damage on the next", "Lode, its upgrades and stored blast kegs", "Veins, their surveys and carvings", "Bench upgrades and automatic Reforge settings", "Collections, shards and bad-luck counts", "Trial, mastery and goal rewards, tasks, events and records", "Statistics"]
+const KEPT_TEXT: Array[String] = ["Temper, your Heirlooms and Great Heirlooms", "Workshop levels", "Sigils, chests, skills and research", "Geodes and their bad-luck counts", "Automatons, Cogs, their upgrades and shells", "Automatic mining", "Bastion progress and Marks", "Beaten guardians and damage on the next", "Lode, its upgrades and stored blast kegs", "Veins, their surveys and carvings", "Bench upgrades and automatic Reforge settings", "Collections, shards and bad-luck counts", "Trial, mastery and goal rewards, tasks, events and records", "Bastion tactics, modules, research and presets", "Statistics"]
 
 # The gate floor alone pays well, so a quick run is worth doing, and every floor
 # below it adds up to the full amount at the last floor.
