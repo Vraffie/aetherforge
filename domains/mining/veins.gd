@@ -79,6 +79,21 @@ static func versions() -> int:
 static func tiers(kind: int) -> Array:
 	return [kind] if kind < Materials.BARS else Materials.ALLOYS[kind - Materials.BARS].parts
 
+# Which kinds carve an effect, and which turn up on a tier. Hits and broken rocks
+# ask all the time, so each answer is worked out once.
+static var _by_effect: Dictionary = {}
+static var _by_tier: Dictionary = {}
+
+static func _giving(effect: String) -> Array:
+	if not _by_effect.has(effect):
+		_by_effect[effect] = range(KINDS.size()).filter(func(kind: int) -> bool: return KINDS[kind].effect == effect)
+	return _by_effect[effect]
+
+static func _on_tier(tier: int) -> Array:
+	if not _by_tier.has(tier):
+		_by_tier[tier] = range(KINDS.size()).filter(func(kind: int) -> bool: return tiers(kind).has(tier))
+	return _by_tier[tier]
+
 # One rock in this many holds the vein, before any bonus.
 static func rarity(kind: int) -> int:
 	return 15 + 3 * kind if kind < Materials.BARS else 60 + 20 * (kind - Materials.BARS)
@@ -93,9 +108,8 @@ func threshold(kind: int) -> int:
 # The whole of one carved effect.
 func bonus(effect: String) -> int:
 	var total := 0
-	for kind in range(KINDS.size()):
-		if KINDS[kind].effect == effect:
-			total += carved[kind] * KINDS[kind].per
+	for kind in _giving(effect):
+		total += carved[kind] * KINDS[kind].per
 	return total
 
 func found_versions(kind: int = -1) -> int:
@@ -161,8 +175,8 @@ func carve(kind: int) -> bool:
 # A rock of this ore tier broke. Its one digest decides every vein it can hold.
 func collect(seed_value: int, tier: int) -> void:
 	var here: Array[int] = []
-	for kind in range(KINDS.size()):
-		if surveyed[kind] and tiers(kind).has(tier):
+	for kind in _on_tier(tier):
+		if surveyed[kind]:
 			here.append(kind)
 	if here.is_empty() or rolls >= COUNT_MAX:
 		return

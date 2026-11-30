@@ -92,11 +92,19 @@ func _refresh_totals() -> void:
 			_totals[entry.effect] = _totals.get(entry.effect, 0) + entry.step * level(entry.id)
 	ranks.add_to(_totals)
 
+# The groups an event concerns, in table order. Every broken rock asks.
+static var _listeners: Dictionary = {}
+
+static func _listening(name: String) -> Array:
+	if not _listeners.has(name):
+		_listeners[name] = Content.GROUPS.filter(func(group: Dictionary) -> bool: return group.sources.has(name) or (group.has("grows") and group.grows.event == name))
+	return _listeners[name]
+
 # One thing that happened in the game.
 func event(s, name: String) -> void:
 	goals.event(s, name)
 	counts[name] = count(name) + mini(1, LIMIT - count(name))
-	for group in Content.GROUPS:
+	for group in _listening(name):
 		if group.has("grows") and group.grows.event == name:
 			_grow(s, group)
 		if group.sources.has(name):

@@ -39,6 +39,14 @@ static func find(id: String) -> Dictionary:
 			return project
 	return {}
 
+# The projects with one effect. Every hit asks, so they are sorted out once.
+static var _by_effect: Dictionary = {}
+
+static func _giving(effect: String) -> Array:
+	if not _by_effect.has(effect):
+		_by_effect[effect] = PROJECTS.filter(func(project: Dictionary) -> bool: return project.effect == effect)
+	return _by_effect[effect]
+
 static func ticks_for(id: String) -> int:
 	return find(id).minutes * TICKS_PER_MINUTE
 
@@ -49,8 +57,8 @@ static func effect_text(id: String) -> String:
 # The sum of one effect over the finished projects.
 func bonus(effect: String) -> int:
 	var total := 0
-	for project in PROJECTS:
-		if project.effect == effect and done.has(project.id):
+	for project in _giving(effect):
+		if done.has(project.id):
 			total += project.amount
 	return total
 
