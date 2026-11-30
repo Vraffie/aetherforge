@@ -1,0 +1,43 @@
+extends RefCounted
+# Timed work for domains/ventures/jobs.gd. Times are in ticks, ten a second.
+# These are first working versions: every name and number is a placeholder.
+#
+# A "stock" job fills on its own, up to `store`, and is collected. A "work" job is
+# started: it takes `cost`, runs, and waits to be collected. `queue` more starts
+# may wait behind a running one, and after REPEAT_AFTER finished runs a job with
+# `repeat` may restart itself while it can be paid. Jobs sharing a `pool` run one
+# at a time. `while` effects work only while the job runs. `events` count for the
+# finds of content/ventures.gd. `trade` is a second way to collect one stock.
+
+const REPEAT_AFTER: int = 3
+const WORK_STORE: int = 99 # Finished runs that can wait to be collected.
+const TEAM_PERCENT: int = 5 # Extra expedition pay for each companion level.
+
+const SECTIONS: Array = [
+	{"id": "parcels", "screen": "supplies", "title": "Parcels", "note": "Free, and they fill while you are away."},
+	{"id": "machines", "screen": "supplies", "title": "Workshop machines", "note": "Starts can queue. Repeat opens after 3 finished runs."},
+	{"id": "fuel", "screen": "supplies", "title": "Fuel", "note": ""},
+	{"id": "expeditions", "screen": "companions", "title": "Expeditions", "note": "One team at a time. Each companion level adds 5% to what it brings."},
+	{"id": "digs", "screen": "exploration", "title": "Dig sites", "note": "One dig at a time."},
+	{"id": "visitors", "screen": "exploration", "title": "Passing visitors", "note": "Take the gift, or trade for more."},
+	{"id": "stars", "screen": "exploration", "title": "Shooting stars", "note": ""},
+	{"id": "water", "screen": "exploration", "title": "Deep water", "note": ""},
+]
+
+const JOBS: Array = [
+	{"id": "parcel", "section": "parcels", "title": "Supply parcel", "kind": "stock", "ticks": 18000, "store": 16, "reward": {"ore": 60, "scrip": 1}},
+	{"id": "crate", "section": "parcels", "title": "Heavy crate", "kind": "stock", "ticks": 144000, "store": 2, "reward": {"bars": 8, "cogs": 40, "fuel": 3}},
+	{"id": "kiln", "section": "machines", "title": "Ash kiln", "kind": "work", "ticks": 3000, "cost": {"ore": 80}, "reward": {"fuel": 1}, "queue": 3, "repeat": true},
+	{"id": "press", "section": "machines", "title": "Cog press", "kind": "work", "ticks": 6000, "cost": {"ore": 120}, "reward": {"cogs": 50}, "queue": 3, "repeat": true},
+	{"id": "assembler", "section": "machines", "title": "Keg bench", "kind": "work", "ticks": 9000, "cost": {"ore": 100, "scrip": 1}, "reward": {"kegs": 1}, "queue": 3, "repeat": true},
+	{"id": "foundry", "section": "machines", "title": "Long foundry", "kind": "work", "ticks": 72000, "cost": {"ore": 600}, "reward": {"bars": 60}, "queue": 1},
+	{"id": "stoke", "section": "fuel", "title": "Stoke the automatons", "kind": "work", "ticks": 6000, "cost": {"fuel": 3}, "reward": {}, "queue": 3, "while": {"swarm": 50}},
+	{"id": "forage", "section": "expeditions", "title": "Short forage", "kind": "work", "ticks": 18000, "reward": {"ore": 150, "scrip": 1}, "events": {"expedition": 1}, "pool": "team", "companions": 1},
+	{"id": "survey", "section": "expeditions", "title": "Gallery survey", "kind": "work", "ticks": 72000, "cost": {"scrip": 2}, "reward": {"bars": 12, "fuel": 3, "scrip": 4}, "events": {"expedition": 1}, "pool": "team", "companions": 2},
+	{"id": "descent", "section": "expeditions", "title": "Long descent", "kind": "work", "ticks": 216000, "cost": {"scrip": 6}, "reward": {"scrip": 12, "reagent": 6, "shards": 2}, "events": {"expedition": 1}, "pool": "team", "companions": 3},
+	{"id": "dig_shallow", "section": "digs", "title": "Shallow dig", "kind": "work", "ticks": 9000, "cost": {"ore": 80}, "reward": {"reagent": 1}, "events": {"dig": 1}, "pool": "dig"},
+	{"id": "dig_gallery", "section": "digs", "title": "Old gallery", "kind": "work", "ticks": 54000, "cost": {"scrip": 3}, "reward": {"reagent": 5}, "events": {"dig": 4}, "pool": "dig"},
+	{"id": "visitor", "section": "visitors", "title": "Visitor", "kind": "stock", "ticks": 12000, "store": 3, "reward": {"scrip": 1}, "events": {"visit": 1}, "trade": {"cost": {"ore": 200}, "reward": {"scrip": 4}}},
+	{"id": "star", "section": "stars", "title": "Shooting star", "kind": "stock", "ticks": 9000, "store": 4, "reward": {"xp": 20}, "events": {"star": 1}},
+	{"id": "cast", "section": "water", "title": "Cast a line", "kind": "work", "ticks": 1800, "reward": {"ore": 20}, "events": {"catch": 1}, "queue": 3, "repeat": true},
+]

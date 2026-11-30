@@ -576,3 +576,18 @@ in the game and stays through a Reforge.
 - The Collections screen appears once something has been found.
 - Rules live in `domains/ventures/ventures.gd` and the tables in
   `content/ventures.gd`, so further small systems are mostly new table entries.
+
+## 2026-11-30: timed work (first working version)
+
+Placeholder names and numbers throughout. All of it runs on the game clock, also during time away,
+is earned by playing and stays through a Reforge.
+
+- **Supplies** (opens past floor 3): parcels fill by themselves up to a store limit; workshop
+  machines turn ore into fuel, Cogs, blast kegs or bars, with a queue and, after three runs, a
+  repeat switch; fuel boosts the automatons for a while. Keg fillings are found by throwing kegs
+  and change what a throw does.
+- **Companions** (opens with the first one found): one is assigned for its bonus and grows with
+  broken rocks. Expeditions send the team out; companion levels raise what it brings back.
+- **Exploration** (opens past floor 6): dig sites (idols), passing visitors (take a gift or trade
+  ore for scrip), shooting stars (constellations) and fishing (fish cards). Anomalies turn up
+  rarely among them. Every find shows its chance and its certain-after limit.

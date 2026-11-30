@@ -13,9 +13,10 @@ const COUNT_MAX: int = 1000000000000
 var stored: int = CAPACITY
 var progress: int = 0 # Ticks towards the next keg.
 var thrown: int = 0
+var extra: int = 0 # Capacity from outside Lode; derived, never saved.
 
-static func capacity(lodes: Lodes) -> int:
-	return CAPACITY + lodes.bonus("satchel")
+func capacity(lodes: Lodes) -> int:
+	return CAPACITY + extra + lodes.bonus("satchel")
 
 static func refill_ticks(lodes: Lodes) -> int:
 	return REFILL_TICKS * (100 - lodes.bonus("fuse")) / 100

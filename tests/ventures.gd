@@ -6,6 +6,7 @@ const Content = preload("res://content/ventures.gd")
 const Ventures = preload("res://domains/ventures/ventures.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Screens = preload("res://domains/screens.gd")
+const Work = preload("res://content/jobs.gd")
 var passed: int = 0
 var failed: int = 0
 
@@ -22,6 +23,12 @@ func _initialize() -> void:
 	_slots_and_shards()
 	_effects()
 	_saving()
+	_job_tables()
+	_stocks()
+	_machines()
+	_teams_and_trades()
+	_kegs_and_growth()
+	_job_saving()
 	_pages()
 	print(JSON.stringify({"suite": "ventures", "passed": failed == 0, "checks": passed + failed, "failed": failed}))
 	quit(0 if failed == 0 else 1)
@@ -149,6 +156,181 @@ func _saving() -> void:
 	var owned: Dictionary = s.ventures.owned.duplicate()
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.ventures.owned == owned, "a Reforge keeps collections")
 
+func _job_tables() -> void:
+	var sections: Dictionary = {}
+	for section in Work.SECTIONS:
+		check(Content.SCREENS.has(section.screen) and Screens.IDS.has(section.screen), "%s has a screen" % section.id)
+		sections[section.id] = true
+	var seen: Dictionary = {}
+	for job in Work.JOBS:
+		check(sections.has(job.section) and not seen.has(job.id) and job.ticks > 0, "%s job" % job.id)
+		seen[job.id] = true
+		check(job.kind == "work" or (job.kind == "stock" and job.store > 0), "%s kind" % job.id)
+		for event in job.get("events", {}):
+			check(Content.SOURCES.has(event), "%s event" % job.id)
+		for effect in job.get("while", {}):
+			check(Content.EFFECTS.has(effect), "%s effect" % job.id)
+		for kind in job.get("cost", {}):
+			check(kind == "ore" or Ventures.CURRENCIES.has(kind), "%s cost" % job.id)
+
+func _run(s, ticks: int) -> void:
+	while ticks > 0:
+		var batch := mini(ticks, 1200)
+		for i in range(batch):
+			s.ventures.jobs.advance_tick(s)
+		ticks -= batch
+
+func _stocks() -> void:
+	var s = Session.new()
+	var jobs = s.ventures.jobs
+	_run(s, 20000)
+	check(jobs.ready.is_empty() and jobs.left.is_empty(), "nothing fills before its screen opens")
+	s.stats.best_floor = 4
+	_run(s, 17999)
+	check(jobs.ready.get("parcel", 0) == 0, "a parcel takes its time")
+	_run(s, 1)
+	check(jobs.ready.get("parcel", 0) == 1, "then it waits")
+	_run(s, 18000 * 20)
+	check(jobs.ready.parcel == 16 and not jobs.left.has("parcel"), "parcels stop at the store")
+	var ore: int = s.mining.ores[0]
+	check(jobs.collect(s, "parcel") and s.mining.ores[0] == ore + 960 and s.ventures.held("scrip") == 16, "all are collected at once")
+	check(not jobs.collect(s, "parcel"), "nothing left to collect")
+	_run(s, 1)
+	check(jobs.left.has("parcel"), "it fills again")
+	var away = Session.new()
+	away.stats.best_floor = 4
+	Codec.new().catch_up(away, 100, 100 + 3600)
+	check(away.ventures.jobs.ready.get("parcel", 0) == 2, "parcels fill while away")
+
+func _machines() -> void:
+	var s = Session.new()
+	s.stats.best_floor = 4
+	var jobs = s.ventures.jobs
+	check(not jobs.start(s, "kiln"), "no ore, no start")
+	s.mining.ores[0] = 1000
+	check(jobs.start(s, "kiln") and s.mining.ores[0] == 920, "a start is paid")
+	check(jobs.start(s, "kiln") and jobs.start(s, "kiln") and jobs.start(s, "kiln") and not jobs.start(s, "kiln"), "three may queue")
+	check(s.mining.ores[0] == 680 and jobs.queued.kiln == 3, "queued starts are paid at once")
+	check(not jobs.toggle_repeat(s, "kiln"), "repeat is earned")
+	_run(s, 3000 * 4)
+	check(jobs.ready.kiln == 4 and jobs.runs.kiln == 4 and not jobs.left.has("kiln"), "the queue runs through")
+	check(jobs.collect(s, "kiln") and s.ventures.held("fuel") == 4, "the kiln gives fuel")
+	check(jobs.toggle_repeat(s, "kiln") and jobs.left.has("kiln") and s.mining.ores[0] == 600, "repeat starts an idle machine")
+	_run(s, 3000 * 30)
+	check(jobs.ready.kiln == 8 and s.mining.ores[0] < 80, "it repeats while it can be paid")
+	s.mining.ores[0] = 80
+	_run(s, 1)
+	check(jobs.left.has("kiln"), "and picks up when ore returns")
+	check(jobs.toggle_repeat(s, "kiln") and not jobs.repeating.has("kiln"), "repeat turns off")
+	check(not jobs.start(s, "forage") and not jobs.start(s, "parcel") and not jobs.start(s, "nothing"), "only open work starts")
+	var damage: int = 0
+	s.damage = 100
+	s.automata.cogs = 100000
+	s.automata.buy_automaton()
+	damage = s.automaton_damage(0)
+	s.ventures.give("fuel", 3)
+	check(jobs.start(s, "stoke") and s.automaton_damage(0) == (damage * 150 + 99) / 100, "fuel boosts automatons")
+	_run(s, 6000)
+	check(s.automaton_damage(0) == damage and jobs.ready.get("stoke", 0) == 0, "until it runs out")
+
+func _teams_and_trades() -> void:
+	var s = Session.new()
+	s.stats.best_floor = 7
+	var jobs = s.ventures.jobs
+	check(not jobs.start(s, "forage"), "an expedition needs a companion")
+	s.ventures.owned["pet_moth"] = 2
+	check(jobs.start(s, "forage") and not jobs.start(s, "forage"), "one team")
+	s.ventures.give("scrip", 2)
+	check(not jobs.start(s, "survey"), "a longer trip needs two")
+	s.ventures.owned["pet_mole"] = 1
+	check(not jobs.start(s, "survey"), "the team is out")
+	_run(s, 18000)
+	var ore: int = s.mining.ores[0]
+	var scrip: int = s.ventures.held("scrip")
+	check(jobs.collect(s, "forage") and s.mining.ores[0] >= ore + 172 and s.ventures.count("expedition") == 1, "companion levels add to the pay")
+	check(s.ventures.held("scrip") >= scrip + 1, "scrip arrives")
+	check(jobs.start(s, "survey"), "the team is free")
+	_run(s, 12000)
+	check(jobs.ready.get("visitor", 0) >= 1, "a visitor passes")
+	s.mining.ores[0] = 199
+	check(not jobs.can_trade(s, "visitor"), "a trade costs ore")
+	s.mining.ores[0] = 200
+	scrip = s.ventures.held("scrip")
+	check(jobs.trade(s, "visitor") and s.mining.ores[0] == 0 and s.ventures.held("scrip") == scrip + 4 and s.ventures.count("visit") == 1, "ore buys scrip")
+	for i in range(8):
+		jobs.ready["visitor"] = 1
+		jobs.collect(s, "visitor")
+	check(s.ventures.owned_in("creatures") > 0, "visitors bring creatures")
+
+func _kegs_and_growth() -> void:
+	var s = Session.new()
+	s.stats.best_floor = 7
+	var jobs = s.ventures.jobs
+	jobs.ready["assembler"] = 5
+	s.kegs.stored = 2
+	check(jobs.collect(s, "assembler") and s.kegs.stored == 3 and jobs.ready.assembler == 4, "kegs come only as far as they fit")
+	check(not jobs.collect(s, "assembler"), "a full rack takes none")
+	s.ventures.owned["filling_rack"] = 2
+	check(s.ventures.equip(s, "filling_rack") and s.kegs.capacity(s.lodes) == 5, "a rack holds more")
+	check(jobs.collect(s, "assembler") and s.kegs.stored == 5, "and takes them")
+	var back: Dictionary = Codec.new().decode(Codec.new().encode(s, 0))
+	check(back.session.kegs.stored == 5, "extra kegs survive a save")
+	s.ventures.equip(s, "filling_rack")
+	s.ventures.owned["filling_slag"] = 3
+	s.ventures.equip(s, "filling_slag")
+	var bars: int = s.refinery.stock[0]
+	check(s.throw_keg() and s.refinery.stock[0] == bars + 3 and s.ventures.count("keg") == 1, "a filling pays on the throw")
+	s.ventures.owned["pet_moth"] = 1
+	for i in range(150):
+		s.ventures.event(s, "rock")
+	var before: int = s.ventures.level("pet_moth")
+	s.ventures.equip(s, "pet_moth")
+	s.ventures.owned["pet_moth"] = 1
+	s.ventures.growth.clear()
+	for i in range(149):
+		s.ventures.event(s, "rock")
+	check(s.ventures.level("pet_moth") == 1 and before >= 1, "growing takes a while")
+	s.ventures.event(s, "rock")
+	check(s.ventures.level("pet_moth") >= 2, "an assigned companion grows")
+
+func _job_saving() -> void:
+	var s = Session.new()
+	s.stats.best_floor = 7
+	var jobs = s.ventures.jobs
+	s.mining.ores[0] = 5000
+	jobs.runs["kiln"] = 3
+	check(jobs.start(s, "kiln") and jobs.start(s, "kiln") and jobs.toggle_repeat(s, "kiln"), "set work going")
+	s.ventures.give("fuel", 3)
+	jobs.start(s, "stoke")
+	_run(s, 3100)
+	var codec = Codec.new()
+	var raw: String = codec.encode(s, 0)
+	var back: Dictionary = Codec.new().decode(raw)
+	check(not back.is_empty() and back.session.ventures.jobs.encode() == jobs.encode(), "work survives a save")
+	check(back.session.ventures.bonus("swarm") == 50, "a running boost comes back")
+	var data: Dictionary = JSON.parse_string(raw)
+	data.ventures.jobs = {"left": {"kiln": 999999, "nothing": 4}, "ready": {"parcel": 99}, "queued": {"parcel": 1}, "runs": {"kiln": 1}, "repeating": ["kiln", "parcel", 7]}
+	var odd: Dictionary = Codec.new().decode(JSON.stringify(data))
+	var other = odd.session.ventures.jobs
+	check(not odd.is_empty() and other.left.is_empty() and other.ready.is_empty() and other.queued.is_empty() and other.repeating.is_empty(), "bad work is dropped")
+	var one = Session.new()
+	var many = Session.new()
+	for each in [one, many]:
+		each.stats.best_floor = 7
+		each.mining.ores[0] = 5000
+		each.ventures.jobs.runs["cast"] = 3
+		each.ventures.jobs.toggle_repeat(each, "cast")
+	for i in range(30):
+		one.advance(1200)
+	for i in range(36000):
+		many.advance(1)
+	check(one.ventures.encode() == many.ventures.encode(), "batches and single ticks agree")
+	s.reforges = 0
+	s.bastion.best[0] = 1
+	s.mining.deepest = Reforge.GATE_FLOOR
+	var running: Dictionary = jobs.left.duplicate()
+	check(Reforge.apply(s, Reforge.preview(s).revision) and jobs.left == running, "a Reforge keeps the work")
+
 # Every screen the engine draws describes itself, and its buttons name actions.
 func _pages() -> void:
 	var s = Session.new()
@@ -156,11 +338,12 @@ func _pages() -> void:
 		for entry in group.items:
 			s.ventures.owned[entry.id] = 1
 	s.ventures.give("shards", 100)
+	s.stats.best_floor = 30
 	for screen in Content.SCREENS:
 		var data: Dictionary = s.ventures.view(s, screen)
 		check(data.intro != "" and not data.sections.is_empty(), "%s has content" % screen)
 		for section in data.sections:
 			for row in section.rows:
-				check(row.title != "" and row.text != "" and row.buttons.size() <= 2, "%s row" % screen)
+				check(row.title != "" and row.text != "" and row.buttons.size() <= 3, "%s row" % screen)
 				for button in row.buttons:
 					check(preload("res://simulation/game.gd").ACTIONS.has(button.action), "%s action" % screen)

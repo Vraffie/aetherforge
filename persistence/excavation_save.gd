@@ -145,9 +145,11 @@ func decode(raw: String) -> Dictionary:
 	# After the floors reached are known. It sets the deepest floor the dig may reach.
 	s.guardians.restore(d.get("guardians"), s.best_floor())
 	s.lodes.restore(d.get("lodes"))
-	s.kegs.restore(d.get("kegs"), s.lodes) # After the Lode upgrades that size them.
 	s.veins.restore(d.get("veins"))
 	s.ventures.restore(d.get("ventures"))
+	# After the Lode upgrades and fillings that size them.
+	s.kegs.extra = s.ventures.bonus("keg_store")
+	s.kegs.restore(d.get("kegs"), s.lodes)
 	# A save without the list is from before the guardian ladder. Last, since it
 	# reads what the save reached.
 	s.access = Ladder.restore(d.access) if d.has("access") else Ladder.earned_before(s)

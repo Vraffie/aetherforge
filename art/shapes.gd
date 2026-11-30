@@ -2,7 +2,7 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.statistics", "nav.settings"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.supplies", "nav.companions", "nav.exploration", "nav.statistics", "nav.settings"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -213,6 +213,26 @@ static func _build(id: String, variant: int) -> Array:
 			return [_part(_poly([-0.7, -0.74, 0.14, -0.9, 0.38, 0.4, -0.46, 0.56]), P.STONE_LIGHT),
 				_part(_poly([-0.18, -0.6, 0.72, -0.6, 0.72, 0.82, -0.18, 0.82]), P.NAVY, P.AMBER),
 				_part(_poly([0.27, -0.2, 0.54, 0.11, 0.27, 0.42, 0.0, 0.11]), P.TEAL_DIM, P.TEAL)]
+		"nav.supplies": # A tied parcel.
+			return [_part(_poly([-0.8, -0.42, 0.8, -0.42, 0.72, 0.78, -0.72, 0.78]), P.STONE_LIGHT),
+				_part(_poly([-0.13, -0.42, 0.13, -0.42, 0.13, 0.78, -0.13, 0.78]), P.AMBER_DIM, P.AMBER),
+				_part(_poly([0.0, -0.44, -0.5, -0.88, -0.58, -0.46]), P.NAVY, P.AMBER),
+				_part(_poly([0.0, -0.44, 0.5, -0.88, 0.58, -0.46]), P.NAVY, P.AMBER)]
+		"nav.companions": # A paw: one pad and three toes.
+			var paw: Array = [_part(_poly([-0.52, 0.34, -0.24, -0.02, 0.24, -0.02, 0.52, 0.34, 0.34, 0.76, -0.34, 0.76]), P.STONE_LIGHT)]
+			for toe in [Vector2(-0.6, -0.28), Vector2(0.0, -0.62), Vector2(0.6, -0.28)]:
+				var round := PackedVector2Array()
+				for i in range(8):
+					round.append(toe + Vector2.from_angle(TAU * i / 8.0) * 0.25)
+				paw.append(_part(round, P.NAVY, P.AMBER))
+			return paw
+		"nav.exploration": # A compass needle in a ring.
+			var ring := PackedVector2Array()
+			for i in range(16):
+				ring.append(Vector2.from_angle(TAU * i / 16.0) * 0.92)
+			return [_part(ring, P.NAVY, P.STONE_LIGHT),
+				_part(_poly([0.0, -0.74, 0.24, 0.0, -0.24, 0.0]), P.AMBER_DIM, P.AMBER),
+				_part(_poly([0.0, 0.74, -0.24, 0.0, 0.24, 0.0]), P.TEAL_DIM, P.TEAL)]
 		"nav.reforge": # Two arrows going round.
 			var cycle: Array = []
 			for turn in [0.0, PI]:

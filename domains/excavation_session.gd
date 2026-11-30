@@ -233,6 +233,18 @@ func equip_venture(id: String) -> bool:
 func upgrade_venture(id: String) -> bool:
 	return ventures.upgrade(self, id)
 
+func start_job(id: String) -> bool:
+	return ventures.jobs.start(self, id)
+
+func collect_job(id: String) -> bool:
+	return ventures.jobs.collect(self, id)
+
+func trade_job(id: String) -> bool:
+	return ventures.jobs.trade(self, id)
+
+func toggle_repeat(id: String) -> bool:
+	return ventures.jobs.toggle_repeat(self, id)
+
 func challenge_guardian() -> bool:
 	return guardians.start(self)
 
@@ -329,7 +341,7 @@ func can_throw_keg() -> bool:
 	return kegs_open() and kegs.stored > 0 and not mining.cleared()
 
 func keg_damage() -> int:
-	return Kegs.damage(strike_damage(), lodes)
+	return Kegs.damage(strike_damage(), lodes) * (100 + ventures.bonus("keg_damage")) / 100
 
 # Hits every rock still standing. Broken ones count like any other.
 func throw_keg() -> bool:
@@ -338,8 +350,13 @@ func throw_keg() -> bool:
 	var amount := keg_damage()
 	for index in range(mining.nodes.size()):
 		if mining.nodes[index] > 0:
-			_hit(index, amount)
+			_hit(index, amount, 100 + ventures.bonus("keg_ore"))
 	kegs.spend(heirloom_seed, lodes)
+	var bars: int = ventures.bonus("keg_bars")
+	if bars > 0:
+		refinery.add(Materials.tier_of(mining.deepest), bars)
+	ventures.give("scrip", ventures.bonus("keg_scrip"))
+	ventures.event(self, "keg")
 	return true
 
 func automaton_damage(unit: int) -> int:
@@ -348,7 +365,8 @@ func automaton_damage(unit: int) -> int:
 	var shell: int = Swarm.BREAKER_PERCENT if breaker else 100
 	var grease: int = 100 + 10 * levels.grease
 	var amount: int = (strike_damage() * automata.power_percent() * claws * shell * _heirloom_percent("spring") * grease + 9999999999) / 10000000000
-	return (amount * (100 + veins.bonus("crew")) + 99) / 100
+	amount = (amount * (100 + veins.bonus("crew")) + 99) / 100
+	return (amount * (100 + ventures.bonus("swarm")) + 99) / 100
 
 func automaton_interval() -> int:
 	return (Swarm.SWING_TICKS - Swarm.SWING_STEP * automata.speed) * SkillTree.pick(skills, "springs", SkillTree.SPRINGS_PERCENT, 100) / 100
@@ -503,6 +521,7 @@ func apply_bonuses() -> void:
 	bastion.ward = chests.rank("ward")
 	mining.ceiling = guardians.ceiling()
 	guardians.cut = ventures.bonus("armour")
+	kegs.extra = ventures.bonus("keg_store")
 
 func advance(ticks: int) -> bool:
 	if ticks < 0 or ticks > 1200:
@@ -512,6 +531,7 @@ func advance(ticks: int) -> bool:
 		if research.advance_tick() != "":
 			apply_bonuses()
 		kegs.advance_tick(lodes)
+		ventures.jobs.advance_tick(self)
 		var beaten: int = guardians.advance_tick(self)
 		if beaten >= 0:
 			_reward_guardian(beaten)
