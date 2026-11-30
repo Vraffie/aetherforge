@@ -14,10 +14,13 @@ const PlayerLevel = preload("res://domains/player_level.gd")
 const Materials = preload("res://content/materials.gd")
 const ForgePage = preload("res://ui/forge_page.gd")
 const GeodePage = preload("res://ui/geode_page.gd")
+const Openings = preload("res://ui/openings.gd")
 const ReforgePage = preload("res://ui/reforge_page.gd")
 const ResearchPage = preload("res://ui/research_page.gd")
 const MarketPage = preload("res://ui/market_page.gd")
 const LodePage = preload("res://ui/lode_page.gd")
+const VeinsPage = preload("res://ui/veins_page.gd")
+const Veins = preload("res://domains/mining/veins.gd")
 const Lodes = preload("res://domains/mining/lodes.gd")
 const GuardianPanel = preload("res://ui/guardian_panel.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
@@ -29,6 +32,8 @@ const Unlocks = preload("res://domains/unlocks.gd")
 const StatisticsPage = preload("res://ui/statistics_page.gd")
 const NavBar = preload("res://ui/nav_bar.gd")
 const MenuPage = preload("res://ui/menu_page.gd")
+const SettingsPage = preload("res://ui/settings_page.gd")
+const Preferences = preload("res://persistence/preferences.gd")
 var page_context: Label
 var resource_strip: GridContainer
 var resource_panels: Dictionary = {}
@@ -60,6 +65,8 @@ var tabs: TabContainer
 var cache_meter: ChestMeter
 var coffer_meter: ChestMeter
 var geode_meter: ChestMeter
+var open_all_button: Button
+var open_all_result: Label
 var sigil_label: Label
 var core_label: Label
 var core_bar: ProgressBar
@@ -76,7 +83,7 @@ var speed_button: Button
 var category_buttons: Dictionary = {}
 var cards: Dictionary = {}
 var bastion_view: BastionView
-var motion_toggle: CheckButton
+var settings_page: SettingsPage
 var values: Dictionary = {}
 var auto: Button
 var research_button: Button
@@ -93,6 +100,9 @@ var codec = Save.new()
 var suspended: bool = false
 var skip_resume_delta: bool = false
 var save_elapsed: float = 0.0
+var save_failed: bool = false
+var saved_ms: int = -1 # When the last save of this session was made.
+var save_retry: Button
 # Screens read this and change it through _do().
 var session = Session.new():
 	set(value):
@@ -102,6 +112,7 @@ var session = Session.new():
 var game
 var mine_floor: MineFloor
 var lode_page: LodePage
+var veins_page: VeinsPage
 var keg_button: Button
 var lodes_seen: int = 0 # Lode held at the last redraw.
 var guardian_panel: GuardianPanel
@@ -140,6 +151,7 @@ func _ready() -> void:
 		guardians_seen = session.guardians.beaten
 		codec.catch_up(session,loaded.saved_at,int(Time.get_unix_time_from_system()))
 		lodes_seen = session.lodes.held # Lode mined while away is no single find.
+		session.veins.take_news()
 	game = Game.new(session)
 	# Picked once and saved, so each player gets their own Heirloom unlock order.
 	if session.heirloom_seed == 0:
@@ -167,6 +179,8 @@ func _build_ui() -> void:
 	if save_notice != "":
 		notice_button = _button(root, save_notice + "  Tap to hide.", func(): notice_button.hide())
 		notice_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	save_retry = _button(root, "Save failed. Tap to try again.", _save)
+	save_retry.hide()
 	resource_strip = GridContainer.new()
 	resource_strip.columns = 4
 	resource_strip.add_theme_constant_override("h_separation", 4)
@@ -206,9 +220,14 @@ func _build_ui() -> void:
 	geode_page = GeodePage.new()
 	_tab(tabs, "Geodes").add_child(geode_page)
 	geode_page.open_requested.connect(_open_geode)
+	geode_page.open_all_requested.connect(_open_all)
 	lode_page = LodePage.new()
 	_tab(tabs, "Lode").add_child(lode_page)
 	lode_page.upgrade_requested.connect(func(id: String): _do("buy_lode_upgrade", {"id": id}))
+	veins_page = VeinsPage.new()
+	_tab(tabs, "Veins").add_child(veins_page)
+	veins_page.survey_requested.connect(func(kind: int): _do("survey_vein", {"kind": kind}))
+	veins_page.carve_requested.connect(func(kind: int): _do("carve_vein", {"kind": kind}))
 	reforge_page = ReforgePage.new()
 	_tab(tabs, "Reforge").add_child(reforge_page)
 	reforge_page.reforge_requested.connect(func(revision: String): _do("reforge", {"revision": revision}))
@@ -218,9 +237,9 @@ func _build_ui() -> void:
 	reforge_page.auto_requested.connect(func(on: bool, floor_number: int, minutes: int): _do("set_auto_reforge", {"on": on, "floor": floor_number, "minutes": minutes}))
 	statistics_page = StatisticsPage.new()
 	_tab(tabs, "Statistics").add_child(statistics_page)
+	_build_settings(_tab(tabs, "Settings"))
 	menu_page = MenuPage.new()
 	_tab(tabs, "More").add_child(menu_page)
-	_build_settings(menu_page)
 	root.add_child(mining_footer)
 	_build_navigation(root)
 	resized.connect(_adapt_layout)
@@ -241,23 +260,34 @@ func _build_guide(parent: Control) -> void:
 	guide_hint.hide()
 
 func _build_settings(parent: Control) -> void:
-	Design.line(parent, "Preferences", "section")
-	motion_toggle = CheckButton.new()
-	motion_toggle.custom_minimum_size.y = Design.TOUCH
-	motion_toggle.text = "Reduced motion"
-	motion_toggle.toggled.connect(func(enabled: bool):
-		mine_floor.reduced_motion = enabled
-		bastion_view.reduced_motion = enabled)
-	parent.add_child(motion_toggle)
-	guide_toggle = _button(parent, "", _toggle_guide)
-	guide_toggle.theme_type_variation = "QuietButton"
+	settings_page = SettingsPage.new()
+	parent.add_child(settings_page)
+	guide_toggle = settings_page.guide_toggle
+	settings_page.guide_requested.connect(_toggle_guide)
+	settings_page.save_requested.connect(_save)
+	_apply_motion(Preferences.read().reduced_motion)
+	settings_page.motion_toggle.set_pressed_no_signal(mine_floor.reduced_motion)
+	settings_page.reduced_motion_changed.connect(func(on: bool):
+		_apply_motion(on)
+		if not Preferences.write({"reduced_motion": on}):
+			push_warning("Preferences were not saved"))
 	if OS.is_debug_build():
-		dev_button = _button(parent, "Developer ×%d speed" % DEV_SPEED, func(): pass)
-		dev_button.theme_type_variation = "QuietButton"
-		dev_button.toggle_mode = true
-		dev_button.toggled.connect(func(on: bool):
+		settings_page.add_developer(DEV_SPEED)
+		dev_button = settings_page.dev_button
+		settings_page.speed_changed.connect(func(on: bool):
 			dev_speed = DEV_SPEED if on else 1
 			mine_floor.time_scale = dev_speed)
+
+func _apply_motion(reduced: bool) -> void:
+	mine_floor.reduced_motion = reduced
+	bastion_view.reduced_motion = reduced
+
+func _refresh_settings() -> void:
+	if settings_page == null:
+		return
+	save_retry.visible = save_failed
+	var age := -1 if saved_ms < 0 else (Time.get_ticks_msec() - saved_ms) / 1000
+	settings_page.show_save(can_save, save_failed, age, save_notice)
 
 func _adapt_layout() -> void:
 	var insets: Dictionary = {"left": 16, "right": 16, "top": 16, "bottom": 16}
@@ -336,6 +366,7 @@ func _build_navigation(parent: Control) -> void:
 	tabs.tab_changed.connect(func(_index: int):
 		reforge_page.disarm()
 		menu_page.set_editing(false)
+		open_all_result.hide()
 		_refresh_navigation())
 
 func _open_screen(id: String) -> void:
@@ -360,6 +391,9 @@ func _build_excavation(page: VBoxContainer) -> void:
 	mine_floor.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	mine_floor.strike_requested.connect(_strike)
 	page.add_child(mine_floor)
+	open_all_button = _button(page, "", _open_all)
+	open_all_result = Design.line(page, "", "detail")
+	open_all_result.hide()
 	_build_meters(mine_floor)
 	_build_floor_controls(mine_floor)
 	_build_guardian(page)
@@ -606,6 +640,13 @@ func _refresh_lodes() -> void:
 	lodes_seen = session.lodes.held
 	lode_page.show_state(session)
 
+# The Veins screen. New versions and the richer forms are called out on the mine.
+func _refresh_veins() -> void:
+	var news: Array = session.veins.take_news()
+	if not news.is_empty() and (news[3] or news[1] >= 2):
+		mine_floor.announce("%s%s %s: +%d" % ["New! " if news[3] else "", Veins.FORMS[news[1]].title, Veins.title(news[0]), news[2]])
+	veins_page.show_state(session)
+
 # Guardian details live below the mine, leaving every rock unobstructed.
 func _build_guardian(parent: Control) -> void:
 	guardian_panel = GuardianPanel.new()
@@ -799,8 +840,8 @@ func _refresh_context() -> void:
 		"forge": "Materials & alloys", "market": "%d Gold · sell ore and improve your tools" % session.market.gold,
 		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs,
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
-		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.held, "reforge": "%d Temper · start stronger" % session.temper,
-		"statistics": "Your progress through the Hollow", "": "Discoveries, navigation & preferences"}
+		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.held, "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.temper,
+		"statistics": "Your progress through the Hollow", "settings": "Display, saving & help", "": "Discoveries & navigation"}
 	page_context.text = captions.get(current, "")
 	mining_footer.visible = current == "excavation"
 	resource_strip.visible = current in ["excavation", "bastion", "forge"]
@@ -833,6 +874,18 @@ func _open_geode() -> void:
 	if result.ok:
 		var inside: Array = result.value
 		geode_page.announce("%s geode: +%s" % [session.geodes.GRADES[inside[0]].title, GeodePage.reward_text(session, inside[1], inside[2])])
+
+# The totals stay under both buttons until the player leaves the screen.
+func _open_all() -> void:
+	var result := _do("open_all")
+	if not result.ok:
+		return
+	var total: Dictionary = result.value
+	var words := Openings.summary(total, session.openable())
+	mine_floor.announce(Openings.opened(total))
+	geode_page.announce(words)
+	open_all_result.text = words
+	open_all_result.show()
 
 # Runs a player action, saves if the action asks for it, and redraws.
 func _do(action: String, args: Dictionary = {}) -> Dictionary:
@@ -870,6 +923,7 @@ func _advance(ticks: int) -> void:
 	_refresh()
 
 func _refresh() -> void:
+	_refresh_settings()
 	_refresh_guide()
 	_refresh_navigation()
 	auto.visible = session.automation_unlocked
@@ -900,6 +954,10 @@ func _refresh() -> void:
 	values.bar.tooltip_text = str(session.refinery.stock[tier])
 	forge_page.show_state(session)
 	geode_meter.show_state(session.geodes.dry / float(session.geodes.FIND_LIMIT), session.geodes.waiting())
+	# One thing waiting is a tap on its own button, so this needs two.
+	var openable: int = session.openable()
+	open_all_button.visible = openable > 1
+	open_all_button.text = "Open all (%d waiting)" % openable
 	geode_page.show_state(session)
 	reforge_page.show_state(session)
 	skill_page.show_state(session)
@@ -914,6 +972,7 @@ func _refresh() -> void:
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
 	mine_floor.show_automata(session.automata.worn, session.automata.targets, session.automata.swings)
 	_refresh_lodes()
+	_refresh_veins()
 	_refresh_guardian()
 	_refresh_level()
 	_refresh_forge()
@@ -974,8 +1033,12 @@ func _draw() -> void:
 func _save() -> void:
 	if not can_save:
 		return
-	if not codec.save_slot(SLOT,session,int(Time.get_unix_time_from_system())):
+	save_failed = not codec.save_slot(SLOT,session,int(Time.get_unix_time_from_system()))
+	if save_failed:
 		push_warning("Excavation save failed")
+	else:
+		saved_ms = Time.get_ticks_msec()
+	_refresh_settings()
 
 func _notification(what: int) -> void:
 	if not is_node_ready():
@@ -989,6 +1052,7 @@ func _notification(what: int) -> void:
 		skip_resume_delta = true
 		codec.catch_up(session, codec.accounted_until, int(Time.get_unix_time_from_system()))
 		lodes_seen = session.lodes.held
+		session.veins.take_news()
 		_save()
 		_refresh()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST and not suspended:

@@ -7,7 +7,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 # Written out again on purpose: changing what saves at once should need both.
-const SAVES: Array[String] = ["open_coffer", "open_geode", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
+const SAVES: Array[String] = ["open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
 
 var failures: Array[String] = []
 var codec = Save.new()
@@ -45,7 +45,7 @@ func _refusals() -> void:
 	var requests := {
 		"strike": {"index": -1}, "previous_floor": {}, "next_floor": {}, "research_auto_mine": {}, "refine_all": {},
 		"make_alloy": {"alloy": 99, "limit": 1}, "buy_upgrade": {"id": "nothing", "limit": 1}, "raise_power": {},
-		"open_cache": {}, "open_coffer": {}, "open_geode": {}, "start_research": {"id": "nothing"}, "sell_ore": {"tier": 0, "percent": 100}, "buy_gear": {"id": "nothing"}, "fill_contract": {}, "throw_keg": {}, "buy_lode_upgrade": {"id": "nothing"}, "buy_bench": {"id": "nothing"}, "set_auto_reforge": {"on": true, "floor": 20, "minutes": 15}, "challenge_guardian": {}, "cancel_research": {"id": "survey"}, "select_tier": {"tier": 9}, "pause_run": {}, "resume_run": {}, "retire_run": {}, "set_bastion_speed": {"speed": 3}, "upgrade_defense": {"stat": "nothing"},
+		"open_cache": {}, "open_coffer": {}, "open_geode": {}, "open_all": {}, "start_research": {"id": "nothing"}, "sell_ore": {"tier": 0, "percent": 100}, "buy_gear": {"id": "nothing"}, "fill_contract": {}, "throw_keg": {}, "buy_lode_upgrade": {"id": "nothing"}, "survey_vein": {"kind": 99}, "carve_vein": {"kind": 0}, "buy_bench": {"id": "nothing"}, "set_auto_reforge": {"on": true, "floor": 20, "minutes": 15}, "challenge_guardian": {}, "cancel_research": {"id": "survey"}, "select_tier": {"tier": 9}, "pause_run": {}, "resume_run": {}, "retire_run": {}, "set_bastion_speed": {"speed": 3}, "upgrade_defense": {"stat": "nothing"},
 		"upgrade_automata": {"id": "nothing"}, "buy_shell": {"id": "nothing"}, "wear_shell": {"unit": 5, "id": ""},
 		"buy_skill": {"id": "nothing"}, "reforge": {"revision": "stale"}, "seed_heirlooms": {"seed": 0},
 		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"}, "finish_guide": {},
@@ -112,6 +112,8 @@ func _play_everything() -> String:
 	s.geodes.rolls = 1
 	s.geodes.found = 1
 	run.call("open_geode")
+	s.chests.rocks_broken += 100
+	run.call("open_all")
 	s.mining.ores[0] = 1000
 	run.call("sell_ore", {"tier": 0, "percent": 50})
 	s.market.gold = 1000
@@ -121,6 +123,10 @@ func _play_everything() -> String:
 	run.call("throw_keg") # Open, with floor 20 reached.
 	s.lodes.held = 100
 	run.call("buy_lode_upgrade", {"id": "edge"})
+	s.refinery.stock[0] += 5
+	run.call("survey_vein", {"kind": 0})
+	s.veins.held[0] = 10
+	run.call("carve_vein", {"kind": 0})
 	run.call("start_research", {"id": "survey"})
 	run.call("cancel_research", {"id": "survey"})
 	s.bastion.best[0] = 100

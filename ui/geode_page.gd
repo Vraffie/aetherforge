@@ -2,6 +2,7 @@ extends VBoxContainer
 # Geodes: how many wait, the button that opens one, and every chance behind them.
 # The odds are always on show. Reads the session and changes nothing.
 signal open_requested
+signal open_all_requested
 const Geodes = preload("res://domains/vault/geodes.gd")
 const Materials = preload("res://content/materials.gd")
 const Palette = preload("res://art/palette.gd")
@@ -9,6 +10,7 @@ const Icon = preload("res://art/icon.gd")
 const COLORS: Array[Color] = [Palette.TEXT, Palette.TEAL, Palette.AMBER]
 var waiting_label: Label
 var open_button: Button
+var open_all_button: Button
 var result_label: Label
 var find_left: Label
 var best_left: Label
@@ -27,6 +29,11 @@ func _init() -> void:
 	open_button.custom_minimum_size.y = 48
 	open_button.pressed.connect(func(): open_requested.emit())
 	add_child(open_button)
+	open_all_button = Button.new()
+	open_all_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	open_all_button.custom_minimum_size.y = 48
+	open_all_button.pressed.connect(func(): open_all_requested.emit())
+	add_child(open_all_button)
 	result_label = _line(14, Palette.AMBER)
 	_line(16, Palette.TEAL, "Finding one")
 	_line(14, Palette.TEXT, "Each broken rock has a %d%% chance. The %dth rock without a geode always holds one. On average that is one geode in %d rocks." % [Geodes.FIND_PERCENT, Geodes.FIND_LIMIT, roundi(Geodes.average_wait(Geodes.FIND_PERCENT, Geodes.FIND_LIMIT))])
@@ -67,6 +74,9 @@ func show_state(s) -> void:
 	waiting_label.text = "%s waiting" % many(waiting, "geode")
 	open_button.disabled = waiting == 0
 	open_button.text = "Open a geode" if waiting > 0 else "Break rocks to find geodes"
+	var openable: int = s.openable()
+	open_all_button.visible = openable > 1
+	open_all_button.text = "Open all chests and geodes (%d waiting)" % openable
 	var left: int = s.geodes.rocks_to_certain()
 	find_left.text = "A geode is certain within %s." % many(left, "more rock")
 	var long_run: Array[float] = Geodes.long_run_percents()

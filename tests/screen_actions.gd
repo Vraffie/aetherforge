@@ -64,6 +64,7 @@ func _run() -> void:
 	await _levels()
 	await _guardian_panel()
 	await _lodes()
+	await _veins()
 	await _bench()
 	_screens_only_read()
 	_replaced_session()
@@ -251,6 +252,26 @@ func _navigation() -> void:
 	main._refresh()
 	main.geode_page.open_button.pressed.emit()
 	check(s.geodes.opened == opened + 1 and saved() == 1 and main.geode_page.result_label.text.contains("geode: +"), "opening a geode saves and says what was inside")
+	s.chests.rocks_broken = 700 # 35 caches and 10 coffers earned.
+	s.chests.caches_opened = 30
+	s.chests.coffers_opened = 8
+	s.geodes.rolls += 2
+	s.geodes.found += 2
+	main._open_screen("excavation")
+	main._refresh()
+	var waiting: int = s.openable()
+	check(main.open_all_button.visible and main.open_all_button.text == "Open all (%d waiting)" % waiting and main.open_all_button.custom_minimum_size.y >= 48, "the mine offers Open all")
+	saved()
+	main.open_all_button.pressed.emit()
+	check(s.openable() == 0 and saved() == 1 and not main.open_all_button.visible, "one tap opens everything and saves")
+	check(main.open_all_result.visible and main.open_all_result.text.begins_with("Opened ") and main.geode_page.result_label.text == main.open_all_result.text, "and shows the totals")
+	main._open_screen("geodes")
+	check(not main.open_all_result.visible and not main.geode_page.open_all_button.visible, "the totals clear and nothing waits")
+	s.geodes.rolls += 2
+	s.geodes.found += 2
+	main._refresh()
+	main.geode_page.open_all_button.pressed.emit()
+	check(s.openable() == 0 and saved() == 1 and main.geode_page.result_label.text.begins_with("Opened 2 geodes."), "the Geodes screen opens everything too")
 	main._open_screen("market")
 	var held: int = s.mining.ores[0]
 	var stock: int = s.refinery.stock[s.market.wanted]
@@ -289,7 +310,7 @@ func _navigation() -> void:
 	check(tabs.current_tab == 1 and _lit() == "Bastion", "a pinned screen opens from the bar")
 	main.nav_bar.menu_button.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "More" and _lit() == "More", "the menu opens")
-	check(_listed() == ["market", "research", "automatons", "skills", "geodes", "lodes", "reforge", "statistics"], "the menu holds the rest: %s" % str(_listed()))
+	check(_listed() == ["market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "the menu holds the rest: %s" % str(_listed()))
 	main.menu_page.tiles.skills.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "Skills" and _lit() == "More", "an unpinned screen lights the menu button")
 	check(saved() == 0, "moving between screens saves nothing")
@@ -306,7 +327,7 @@ func _navigation() -> void:
 	check(_bar() == ["Bastion", "Forge", "Skills", "More"] and _lit() == "More", "the new pin goes on the right")
 	check(main.menu_page.tiles.skills.button_pressed and not main.menu_page.tiles.excavation.button_pressed, "pinned screens are marked")
 	main.menu_page.edit_button.pressed.emit()
-	check(_listed() == ["excavation", "market", "research", "automatons", "geodes", "lodes", "reforge", "statistics"], "the menu follows the bar")
+	check(_listed() == ["excavation", "market", "research", "automatons", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "the menu follows the bar")
 	main.menu_page.edit_button.pressed.emit()
 	main.nav_bar.buttons.skills.pressed.emit()
 	check(not main.menu_page.editing and _lit() == "Skills", "leaving the menu ends the choosing")
@@ -329,7 +350,7 @@ func _locks() -> void:
 	main.nav_bar.menu_button.pressed.emit()
 	main._refresh()
 	var tiles: Dictionary = main.menu_page.tiles
-	check(_listed() == ["forge", "market", "research", "automatons", "skills", "geodes", "lodes", "reforge", "statistics"], "locked screens are listed, pinned or not: %s" % str(_listed()))
+	check(_listed() == ["forge", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "locked screens are listed, pinned or not: %s" % str(_listed()))
 	for id in ["automatons", "skills", "reforge"]:
 		check(tiles[id].disabled and tiles[id].note.visible and tiles[id].note.text.begins_with("Locked: "), "%s shows its goal" % id)
 	check(not tiles.forge.disabled and not tiles.statistics.disabled, "an open screen is not greyed")
@@ -501,6 +522,50 @@ func _lodes() -> void:
 	await process_frame
 	var page: Control = main.tabs.get_current_tab_control()
 	check(main.lode_page.get_combined_minimum_size().y <= page.size.y, "the Lode screen fits: %s in %s" % [main.lode_page.get_combined_minimum_size().y, page.size.y])
+	main.session = shown
+	main.game.session = shown
+	main.lodes_seen = shown.lodes.held
+	main.guardians_seen = shown.guardians.beaten
+	main.tabs.current_tab = 0
+	main._refresh()
+
+func _veins() -> void:
+	var shown = main.session
+	var fresh = Session.new()
+	fresh.heirloom_seed = 77
+	fresh.guide.paused = true
+	fresh.mining.deepest = 4
+	main.session = fresh
+	main.game.session = fresh
+	main.tabs.current_tab = 0
+	main._open_screen("veins")
+	main._refresh()
+	check(main._current_screen() == "veins" and main.page_context.text == "0 of 84 versions found", "the Veins screen opens: " + main.page_context.text)
+	var rows: Array = main.veins_page.rows
+	check(rows[0].button.visible and rows[0].button.disabled and rows[0].button.text == "Survey" and rows[0].words.text.contains("5 Cinderite bars"), rows[0].words.text)
+	check(not rows[2].button.visible and rows[2].words.text.contains("Reach floor 7"), "a kind further down shows its goal: " + rows[2].words.text)
+	check(not rows[10].button.visible and rows[10].words.text.contains("First survey Cinderite and Mossiron"), rows[10].words.text)
+	fresh.refinery.stock[0] = 5
+	main._refresh()
+	saved()
+	rows[0].button.pressed.emit()
+	check(fresh.veins.surveyed[0] and fresh.refinery.stock[0] == 0 and saved() == 1, "a survey saves at once")
+	check(rows[0].button.text == "Carve · 10" and rows[0].button.disabled and rows[0].words.text.contains("6.66% per rock"), rows[0].words.text)
+	fresh.veins.held[0] = 12
+	main._refresh()
+	rows[0].button.pressed.emit()
+	check(fresh.veins.carved[0] == 1 and fresh.veins.held[0] == 2 and saved() == 1, "a carving saves at once")
+	fresh.veins.dry[0] = fresh.veins.certain_within(0) - 1
+	fresh.veins.collect(fresh.heirloom_seed, 0)
+	main._refresh()
+	check(main.mine_floor.notice.begins_with("New! ") and main.mine_floor.notice.contains("Cinderite vein"), "a new version is called out: " + main.mine_floor.notice)
+	check(rows[0].words.text.contains("Found 1/6"), rows[0].words.text)
+	for row in rows:
+		check(row.button.custom_minimum_size.y >= 48, "vein button target")
+	await process_frame
+	await process_frame
+	var page: Control = main.tabs.get_current_tab_control()
+	check(main.veins_page.get_combined_minimum_size().x <= page.size.x, "the Veins screen fits across")
 	main.session = shown
 	main.game.session = shown
 	main.lodes_seen = shown.lodes.held

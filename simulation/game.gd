@@ -29,6 +29,8 @@ const ACTIONS: Dictionary = {
 	"challenge_guardian": {},
 	"throw_keg": {},
 	"buy_lode_upgrade": {"id": TYPE_STRING},
+	"survey_vein": {"kind": TYPE_INT},
+	"carve_vein": {"kind": TYPE_INT},
 	"buy_bench": {"id": TYPE_STRING},
 	"set_auto_reforge": {"on": TYPE_BOOL, "floor": TYPE_INT, "minutes": TYPE_INT},
 	"start_research": {"id": TYPE_STRING},
@@ -40,6 +42,7 @@ const ACTIONS: Dictionary = {
 	"open_cache": {},
 	"open_coffer": {},
 	"open_geode": {},
+	"open_all": {},
 	"select_tier": {"tier": TYPE_INT},
 	"start_run": {},
 	"pause_run": {},
@@ -61,7 +64,7 @@ const ACTIONS: Dictionary = {
 	"set_pins": {"ids": TYPE_ARRAY},
 }
 # These are saved as soon as they succeed. The rest wait for the timed save.
-const SAVE_NOW: Array[String] = ["open_coffer", "open_geode", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
+const SAVE_NOW: Array[String] = ["open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
 
 var session
 var sequence: int = 0 # Numbers the events of this launch; not saved.
@@ -151,7 +154,7 @@ static func _worked(value: Variant) -> bool:
 		TYPE_BOOL: return value
 		TYPE_INT: return value > 0
 		TYPE_STRING: return value != ""
-		TYPE_ARRAY: return not value.is_empty()
+		TYPE_ARRAY, TYPE_DICTIONARY: return not value.is_empty()
 	return false
 
 func _run(action: String, args: Dictionary) -> Variant:
@@ -173,6 +176,8 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"challenge_guardian": return s.challenge_guardian()
 		"throw_keg": return s.throw_keg()
 		"buy_lode_upgrade": return s.buy_lode_upgrade(args.id)
+		"survey_vein": return s.survey_vein(args.kind)
+		"carve_vein": return s.carve_vein(args.kind)
 		"buy_bench": return s.buy_bench(args.id)
 		"set_auto_reforge": return s.set_auto_reforge(args.on, args.floor, args.minutes)
 		"start_research": return s.start_research(args.id)
@@ -184,6 +189,7 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"open_cache": return s.open_cache()
 		"open_coffer": return s.open_coffer()
 		"open_geode": return s.open_geode()
+		"open_all": return s.open_all()
 		"select_tier": return s.bastion.select_tier(args.tier)
 		"start_run": return s.start_run()
 		"pause_run": return s.bastion.pause()

@@ -5,6 +5,7 @@ const Screens = preload("res://domains/screens.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const ScreenButton = preload("res://ui/screen_button.gd")
 const Design = preload("res://ui/design.gd")
+const Upcoming = preload("res://domains/upcoming.gd")
 var editing: bool = false
 var pins: Array[String] = []
 var goals: Dictionary = {}
@@ -14,6 +15,8 @@ var edit_button: Button
 var archive_button: Button
 var next_label: Label
 var show_locked: bool = false
+var upcoming: VBoxContainer
+var planned: Array[Button] = [] # One greyed entry for each feature not built yet.
 
 func _init() -> void:
 	add_theme_constant_override("separation", Design.SPACE)
@@ -30,6 +33,18 @@ func _init() -> void:
 		show_locked = not show_locked
 		_redraw(), "QuietButton")
 	edit_button = Design.button(self, "Customize bottom bar", func(): set_editing(not editing), "QuietButton")
+	_build_upcoming()
+
+func _build_upcoming() -> void:
+	upcoming = Design.stack(self)
+	for group in [["Coming next", Upcoming.NEXT], ["Further down", Upcoming.LATER]]:
+		Design.line(upcoming, group[0], "section")
+		var entries := Design.grid(upcoming, 240, 2)
+		for entry in group[1]:
+			var tile := Design.button(entries, "%s · Not built yet\n%s" % entry, func(): pass, "QuietButton")
+			tile.disabled = true
+			tile.focus_mode = Control.FOCUS_NONE
+			planned.append(tile)
 
 func set_editing(on: bool) -> void:
 	editing = on
@@ -71,7 +86,7 @@ func _redraw() -> void:
 			words = "On the bar" if pinned else ("Bar is full" if full else "Tap to pin")
 		tile.set_note(words)
 	next_label.text = ""
-	for id in ["automatons", "skills", "research", "market", "lodes", "reforge"]:
+	for id in ["automatons", "skills", "research", "veins", "market", "lodes", "reforge"]:
 		if goals.has(id):
 			next_label.text = "Next discovery · %s\n%s" % [Screens.TITLES[id], goals[id]]
 			break
@@ -79,4 +94,5 @@ func _redraw() -> void:
 	archive_button.visible = not editing and not goals.is_empty()
 	archive_button.text = "Hide future discoveries" if show_locked else "View future discoveries"
 	edit_button.text = "Done" if editing else "Customize bottom bar"
+	upcoming.visible = not editing
 	hint.text = "%d of %d pinned · tap a screen to change it" % [pins.size(), Screens.MAX_PINS] if editing else "Discoveries"

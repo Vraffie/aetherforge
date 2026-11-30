@@ -1,0 +1,122 @@
+extends VBoxContainer
+# Veins: every kind with what its survey takes or what its carving gives, the forms
+# found so far and every chance behind them. The odds are always on show. Reads the
+# session and changes nothing.
+signal survey_requested(kind: int)
+signal carve_requested(kind: int)
+const Veins = preload("res://domains/mining/veins.gd")
+const Materials = preload("res://content/materials.gd")
+const AdaptiveRow = preload("res://ui/adaptive_row.gd")
+const Palette = preload("res://art/palette.gd")
+var held_label: Label
+var bonus_label: Label
+var limits_label: Label
+var rows: Array = [] # Per kind: {"words": Label, "button": Button}.
+
+func _init() -> void:
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
+	add_theme_constant_override("separation", 5)
+	held_label = _line(self, 20, Palette.AMBER)
+	bonus_label = _line(self, 14, Palette.TEXT)
+	for kind in range(Veins.KINDS.size()):
+		if kind == 0:
+			_line(self, 16, Palette.TEAL, "Ore veins")
+		elif kind == Materials.BARS:
+			_line(self, 16, Palette.TEAL, "Alloy veins")
+		var row := AdaptiveRow.new()
+		row.add_theme_constant_override("separation", 8)
+		add_child(row)
+		var words := _line(row, 14, Palette.TEXT)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(120, 48)
+		button.pressed.connect(_pressed.bind(kind))
+		row.add_child(button)
+		rows.append({"words": words, "button": button, "surveyed": false})
+	_line(self, 16, Palette.TEAL, "Forms")
+	for form in Veins.FORMS:
+		var limit := ", this or better within %d veins" % form.limit if form.limit > 0 else ""
+		var chance: String = "%d" % (form.permille / 10) if form.permille % 10 == 0 else "%.1f" % (form.permille / 10.0)
+		_line(self, 14, Palette.TEXT, "%s %s%%, pays %d%s" % [form.title, chance, form.pays, limit])
+	limits_label = _line(self, 14, Palette.TEXT_DIM)
+	_line(self, 12, Palette.TEXT_DIM, "A vein turns up when a rock breaks on its floors. Each of the %d versions you have found adds 1%% to what every vein pays. Veins only come from mining and are kept through a Reforge." % Veins.versions())
+
+func _line(parent: Control, font_size: int, color: Color, words: String = "") -> Label:
+	var label := Label.new()
+	label.text = words
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	parent.add_child(label)
+	return label
+
+func _pressed(kind: int) -> void:
+	if rows[kind].surveyed:
+		carve_requested.emit(kind)
+	else:
+		survey_requested.emit(kind)
+
+static func floors(kind: int) -> String:
+	var ranges: Array[String] = []
+	for tier in Veins.tiers(kind):
+		var first: int = Materials.first_floor(tier)
+		ranges.append("%d-%d" % [first, first + Materials.FLOORS_PER_ORE - 1])
+	return "floors " + " and ".join(ranges)
+
+static func survey_price(kind: int) -> String:
+	var price := Veins.survey_cost(kind)
+	var parts: Array[String] = []
+	for row in price.bars:
+		parts.append("%d %s" % [row[1], Materials.item_name(row[0], row[1]) if row[0] < Materials.BARS else Materials.short_name(row[0])])
+	for row in price.veins:
+		parts.append("%d %s veins" % [row[1], Materials.short_name(row[0])])
+	return ", ".join(parts)
+
+static func _goal(s, kind: int) -> String:
+	if kind < Materials.BARS:
+		return "Reach floor %d." % Materials.first_floor(kind)
+	var names: Array[String] = []
+	for part in Veins.tiers(kind):
+		if not s.veins.surveyed[part]:
+			names.append(Materials.short_name(part))
+	return "First survey %s." % " and ".join(names)
+
+func _found_forms(s, kind: int) -> String:
+	var names: Array[String] = []
+	for form in range(Veins.FORMS.size()):
+		if (s.veins.seen[kind] >> form) & 1:
+			names.append(Veins.FORMS[form].title)
+	return "Found %d/%d%s" % [names.size(), Veins.FORMS.size(), ": " + ", ".join(names) if not names.is_empty() else ""]
+
+func show_state(s) -> void:
+	var veins = s.veins
+	held_label.text = "%d of %d versions found" % [veins.found_versions(), Veins.versions()]
+	bonus_label.text = "%d vein%s found. Veins pay +%d%%." % [veins.found, "" if veins.found == 1 else "s", veins.yield_percent() - 100]
+	for kind in range(rows.size()):
+		var info: Dictionary = Veins.KINDS[kind]
+		var words: Label = rows[kind].words
+		var button: Button = rows[kind].button
+		rows[kind].surveyed = veins.surveyed[kind]
+		var open: bool = veins.surveyed[kind] or veins.reached(kind, s.best_floor())
+		words.add_theme_color_override("font_color", Palette.TEXT if open else Palette.TEXT_DIM)
+		button.visible = open
+		if not open:
+			words.text = "%s · %s" % [Veins.title(kind), _goal(s, kind)]
+		elif not veins.surveyed[kind]:
+			words.text = "%s · %s\nSurvey: %s\nEach carving: +%d%% %s" % [Veins.title(kind), floors(kind), survey_price(kind), info.per, Veins.EFFECTS[info.effect]]
+			button.text = "Survey"
+			button.disabled = not veins.can_survey(kind, s.refinery.stock, s.best_floor())
+		else:
+			var level: int = veins.carved[kind]
+			var full: bool = level >= Veins.CARVE_MAX
+			var effect := "%s+%d%% %s" % ["" if full else "next ", (level if full else level + 1) * info.per, Veins.EFFECTS[info.effect]]
+			var left: int = Veins.certain_within(kind) - veins.dry[kind]
+			words.text = "%s · %d held · carving %d/%d, %s\n%.2f%% per rock on %s, certain within %d\n%s" % [Veins.title(kind), veins.held[kind], level, Veins.CARVE_MAX, effect, veins.threshold(kind) * 100.0 / Veins.CHANCE_BASE, floors(kind), left, _found_forms(s, kind)]
+			button.text = "Complete" if full else "Carve · %d" % veins.carve_cost(kind)
+			button.disabled = not veins.can_carve(kind)
+	var waits: Array[String] = []
+	for form in range(1, Veins.FORMS.size()):
+		waits.append("%s %d" % [Veins.FORMS[form].title, Veins.FORMS[form].limit - veins.since[form]])
+	limits_label.text = "Certain within this many more veins: %s." % ", ".join(waits)

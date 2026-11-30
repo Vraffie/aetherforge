@@ -10,6 +10,7 @@ const Market = preload("res://domains/market/market.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Lodes = preload("res://domains/mining/lodes.gd")
 const Kegs = preload("res://domains/mining/kegs.gd")
+const Veins = preload("res://domains/mining/veins.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
@@ -25,6 +26,7 @@ const LIMIT: int = 9223372036854775807
 const RESPAWN_TICKS: int = 20
 const POWER_BARS: int = 2 # First-material bars one level of defense power costs.
 const POWER_MAX: int = 20
+const OPEN_ALL: int = 1000 # Of each kind in one go.
 var respawn_ticks: int = 0
 var guide = preload("res://domains/guided_start.gd").new()
 var chests = Chests.new()
@@ -34,6 +36,7 @@ var market = Market.new()
 var guardians = Guardians.new()
 var lodes = Lodes.new()
 var kegs = Kegs.new()
+var veins = Veins.new()
 var bench = Bench.new()
 var bastion = Bastion.new()
 var automation_unlocked: bool = false
@@ -186,7 +189,8 @@ func strike_damage() -> int:
 	var damage: int = (base * (100 + 10 * levels.edge) * _heirloom_percent("maul") * vein * _research_percent("damage") + 99999999) / 100000000
 	# Applied last, on the finished number, so the product above cannot overflow.
 	damage = (damage * (100 + market.bonus("damage")) + 99) / 100
-	return (damage * (100 + lodes.bonus("edge")) + 99) / 100
+	damage = (damage * (100 + lodes.bonus("edge")) + 99) / 100
+	return (damage * (100 + veins.bonus("damage")) + 99) / 100
 
 func _research_percent(effect: String) -> int:
 	return 100 + research.bonus(effect)
@@ -246,9 +250,20 @@ func _hit(index: int, amount: int, ore_bonus: int = 100) -> bool:
 		chests.record_rock()
 		geodes.record_rock(heirloom_seed)
 		lodes.collect(heirloom_seed, index, lode_percent())
-		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study) * _research_percent("xp") / 100 * (100 + market.bonus("xp")) / 100 * (100 + bench.bonus("lessons")) / 100
+		veins.collect(heirloom_seed, tier)
+		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study) * _research_percent("xp") / 100 * (100 + market.bonus("xp")) / 100 * (100 + bench.bonus("lessons")) / 100 * (100 + veins.bonus("xp")) / 100
 		xp = mini(xp + gained, PlayerLevel.total_for(PlayerLevel.MAX_LEVEL))
 		stats.add("ore", mining.ores[tier] - ore_before)
+	return true
+
+# Surveying a kind of vein costs bars, and veins of what it grows from.
+func survey_vein(kind: int) -> bool:
+	return veins.survey(kind, refinery.stock, best_floor())
+
+func carve_vein(kind: int) -> bool:
+	if not veins.carve(kind):
+		return false
+	apply_bonuses()
 	return true
 
 # The chance that a rock holds Lode: nothing until it is researched.
@@ -294,7 +309,8 @@ func automaton_damage(unit: int) -> int:
 	var breaker: bool = unit >= 0 and unit < automata.count and automata.worn[unit] == "breaker"
 	var shell: int = Swarm.BREAKER_PERCENT if breaker else 100
 	var grease: int = 100 + 10 * levels.grease
-	return (strike_damage() * automata.power_percent() * claws * shell * _heirloom_percent("spring") * grease + 9999999999) / 10000000000
+	var amount: int = (strike_damage() * automata.power_percent() * claws * shell * _heirloom_percent("spring") * grease + 9999999999) / 10000000000
+	return (amount * (100 + veins.bonus("crew")) + 99) / 100
 
 func automaton_interval() -> int:
 	return (Swarm.SWING_TICKS - Swarm.SWING_STEP * automata.speed) * SkillTree.pick(skills, "springs", SkillTree.SPRINGS_PERCENT, 100) / 100
@@ -311,7 +327,7 @@ func _advance_automata() -> void:
 	automata.targets.clear()
 	automata.swings += 1
 	var reach: int = automata.rocks_per_swing()
-	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") * (100 + 10 * levels.salvage) * _research_percent("cogs") / 1000000
+	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") * (100 + 10 * levels.salvage) * _research_percent("cogs") / 1000000 * (100 + veins.bonus("cogs")) / 100
 	for unit in range(automata.count):
 		var alive: Array[int] = []
 		for index in range(mining.nodes.size() - 1, -1, -1):
@@ -371,6 +387,44 @@ func open_coffer() -> String:
 	apply_bonuses()
 	return sigil
 
+# How many of each kind wait to be opened.
+func openable() -> int:
+	return chests.caches_ready() + chests.coffers_ready() + geodes.waiting()
+
+# Opens what waits, with the same results as one at a time, at most OPEN_ALL of
+# each kind in one go. Returns the totals, or nothing when nothing waits:
+# {caches, coffers, geodes, grades, tier, ore, bars, marks, cogs, xp, points,
+# sigils}. "grades" counts the geodes of each grade and "sigils" gives the new
+# rank of each raised sigil.
+func open_all() -> Dictionary:
+	if openable() <= 0:
+		return {}
+	var total := {"caches": 0, "coffers": 0, "geodes": 0, "grades": [], "tier": Materials.tier_of(mining.deepest), "ore": 0, "bars": 0, "marks": 0, "cogs": 0, "xp": 0, "points": 0, "sigils": {}}
+	total.grades.resize(Geodes.GRADES.size())
+	total.grades.fill(0)
+	while total.caches < OPEN_ALL:
+		var supply := open_cache()
+		if supply.is_empty():
+			break
+		total.caches += 1
+		total[supply[0]] += supply[1]
+	while total.coffers < OPEN_ALL:
+		var sigil := open_coffer()
+		if sigil == "":
+			break
+		total.coffers += 1
+		total.points += 1
+		if sigil != "point":
+			total.sigils[sigil] = chests.rank(sigil)
+	while total.geodes < OPEN_ALL:
+		var inside := open_geode()
+		if inside.is_empty():
+			break
+		total.geodes += 1
+		total.grades[inside[0]] += 1
+		total[inside[1]] += inside[2]
+	return total
+
 func start_run() -> bool:
 	return bastion.start(heirloom_seed, sim_ticks)
 
@@ -399,7 +453,7 @@ func apply_bonuses() -> void:
 	refinery.duration = refinery.duration * (100 - Heirlooms.bonus(heirlooms, "coal")) / 100
 	refinery.duration = maxi(1, refinery.duration * (100 - research.bonus("refine")) / 100)
 	var skill_ore: int = SkillTree.pick(skills, "pockets", SkillTree.POCKETS_PERCENT, 100) * SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_PERCENT, 100)
-	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * _heirloom_percent("compass") * skill_ore * _research_percent("ore") / 10000000000 * (100 + market.bonus("ore")) / 100
+	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * _heirloom_percent("compass") * skill_ore * _research_percent("ore") / 10000000000 * (100 + market.bonus("ore")) / 100 * (100 + veins.bonus("ore")) / 100
 	refinery.cost = SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, refinery.COST)
 	bastion.ward = chests.rank("ward")
 	mining.ceiling = guardians.ceiling()

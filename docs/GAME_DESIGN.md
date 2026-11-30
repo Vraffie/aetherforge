@@ -431,3 +431,38 @@ rules, unlock thresholds, stored screen IDs or saved progression.
 ## Smelting is done at the Forge (2026-11-30)
 
 Bars are no longer smelted automatically. The Auto-feed upgrade and its switch are removed, so the sections above that mention Auto-feed are out of date on that point. Ore becomes bars only when the player starts a batch at the Forge. A save that had bought Auto-feed gets its 8 Cinderite bars back once. Bars received as rewards (guardians, caches, geodes, Bastion milestones and cancelled research) are unchanged.
+
+## 2026-11-30: Settings screen
+
+Settings is its own screen, reached from the menu and pinnable like any other. It holds
+reduced motion, which is now kept on the device across restarts in a preferences file
+apart from the game save; the save state with a Save now button; the switch that pauses
+or resumes the getting-started guide; and, in debug builds only, the developer speed. A
+failed save also shows a retry button above every screen. The menu no longer carries
+these controls.
+
+## 2026-11-30: planned features on the menu
+
+The menu lists planned features greyed out under "Coming next" and "Further down", each
+marked "Not built yet" with one line about it. They are placeholders: nothing about them
+is saved, unlocked or promised, and an entry leaves the list when its feature arrives.
+Later regions, online features, events and a shop are not listed.
+
+## 2026-11-30: Open all
+
+"Open all" opens every waiting Salvage Cache, Sigil Coffer and geode in one tap, with the same
+results as opening them one at a time, saves at once and shows the totals. The button appears on
+the mine and Geodes screens when two or more wait. One tap opens at most 1,000 of each kind.
+
+## 2026-11-30: Veins
+
+The Veins screen opens at floor 4. Surveying a kind costs bars of its material, and from
+the second ore onward 15 veins of the ore before it; an alloy vein needs both parts
+surveyed. A surveyed kind then turns up when rocks break on its floors: one rock in
+15 to 42 for ore veins and one in 60 to 120 for alloy veins, and always within three
+times that wait. Each vein is Plain, Banded, Sunlit, Prismatic, Starlit or Eclipse
+(70, 19, 7, 3, 0.9 and 0.1 percent), paying 1 to 500, with a shown limit on how many
+veins can pass without each form or better. Veins buy up to ten carvings per kind, and
+every version found adds 1% to what veins pay: 14 kinds times 6 forms. Veins are kept
+through a Reforge. A vein is revealed when the rock breaks; rocks are not marked first.
+All names and numbers are placeholders awaiting playtests.

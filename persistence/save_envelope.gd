@@ -9,8 +9,9 @@ const FORMAT: int = 1
 # part of it when they save. 2 added the player level and its Upgrades; 3 geodes;
 # 4 research.
 # 5 the market, 6 guardians,
-# 7 Lode and blast kegs, 8 the Bench, 9 saved Bastion runs.
-const CONTENT: int = 9
+# 7 Lode and blast kegs, 8 the Bench, 9 saved Bastion runs,
+# 10 veins.
+const CONTENT: int = 10
 
 static func pack(state: String, revision: int, sim_ticks: int, offline_ticks: int) -> String:
 	var fields := {KEY: FORMAT, "content": CONTENT, "revision": str(revision), "sim_ticks": str(sim_ticks), "offline_ticks": str(offline_ticks), "state": state}
