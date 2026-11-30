@@ -16,6 +16,8 @@ const SECTIONS: Array = [
 	{"id": "arcanist", "screen": "arcanum", "title": "Arcanist", "note": ""},
 	{"id": "runes", "screen": "arcanum", "title": "Runes", "note": "They work all the time."},
 	{"id": "paths", "screen": "arcanum", "title": "Specialization", "note": "Three paths of two steps. Shards pay for them."},
+	{"id": "beds", "screen": "cultivation", "title": "Beds and lamps", "note": "Paid with bars."},
+	{"id": "burners", "screen": "provisions", "title": "Bench upgrades", "note": "Paid with bars."},
 ]
 
 const RANKS: Array = [
@@ -46,4 +48,7 @@ const RANKS: Array = [
 	{"id": "path_blaster", "section": "paths", "title": "Blaster", "effect": "keg_ore", "step": 10, "max": 3, "cost": {"shards": 3}, "need": {"rank": ["path_smith", 3]}},
 	{"id": "path_overseer", "section": "paths", "title": "Overseer", "effect": "cogs", "step": 4, "max": 5, "cost": {"shards": 1}},
 	{"id": "path_marshal", "section": "paths", "title": "Marshal", "effect": "swarm", "step": 5, "max": 3, "cost": {"shards": 3}, "need": {"rank": ["path_overseer", 3]}},
+	{"id": "farm_plots", "section": "beds", "title": "Another plot", "effect": "plots", "step": 1, "max": 3, "cost": {"bar0": 15}},
+	{"id": "farm_lamps", "section": "beds", "title": "Grow lamps", "effect": "grow", "step": 10, "max": 5, "cost": {"bar1": 8}},
+	{"id": "farm_burner", "section": "burners", "title": "Second burner", "effect": "burner", "step": 1, "max": 2, "cost": {"bar1": 15}},
 ]

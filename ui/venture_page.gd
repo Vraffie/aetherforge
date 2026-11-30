@@ -1,7 +1,9 @@
 extends VBoxContainer
 # One screen of the venture engine: sections of rows with their buttons, drawn
 # from the description the engine gives. Widgets are kept and reused, so a button
-# stays where it is while the game runs. Changes nothing itself.
+# stays where it is while the game runs. A button described with a "confirm" text
+# needs two presses: the first shows that text, the second asks for the action.
+# Changes nothing itself.
 signal action_requested(action: String, args: Dictionary)
 const Design = preload("res://ui/design.gd")
 const Palette = preload("res://art/palette.gd")
@@ -10,6 +12,8 @@ var intro: Label
 var body: VBoxContainer
 var sections: Array = [] # {box, title, note, grid, rows}
 var buttons: Array[Button] = [] # Every button made, shown or not.
+var armed: Array = [] # What the button waiting for its second press stands for.
+var _armed_shown: bool = false # Whether the last refresh still offered it.
 
 func _init(screen_id: String = "") -> void:
 	screen = screen_id
@@ -19,8 +23,11 @@ func _init(screen_id: String = "") -> void:
 	body = Design.stack(self)
 
 func show_state(s) -> void:
-	var data: Dictionary = s.ventures.view(s, screen)
+	_show(s.ventures.view(s, screen))
+
+func _show(data: Dictionary) -> void:
 	intro.text = data.intro
+	_armed_shown = false
 	while sections.size() < data.sections.size():
 		_add_section()
 	for i in range(sections.size()):
@@ -28,6 +35,8 @@ func show_state(s) -> void:
 		section.box.visible = i < data.sections.size()
 		if section.box.visible:
 			_show_section(section, data.sections[i])
+	if not _armed_shown:
+		disarm()
 
 func _add_section() -> void:
 	var box := Design.stack(body)
@@ -56,9 +65,11 @@ func _show_section(section: Dictionary, data: Dictionary) -> void:
 		var row: Dictionary = section.rows[i]
 		row.panel.visible = i < data.rows.size()
 		if row.panel.visible:
-			_show_row(row, data.rows[i])
+			_show_row(row, data.rows[i], data.title)
 
-func _show_row(row: Dictionary, data: Dictionary) -> void:
+# `place` is the section's title. It is part of what a button stands for, so a
+# list that changes under a waiting confirmation drops it.
+func _show_row(row: Dictionary, data: Dictionary, place: String) -> void:
 	row.title.text = data.title
 	row.text.text = data.text
 	while row.buttons.size() < data.buttons.size():
@@ -73,11 +84,60 @@ func _show_row(row: Dictionary, data: Dictionary) -> void:
 			button.remove_meta("call")
 			continue
 		var wanted: Dictionary = data.buttons[i]
-		button.text = wanted.text
+		var confirm: String = wanted.get("confirm", "")
 		button.disabled = not wanted.enabled
 		button.set_meta("call", [wanted.action, wanted.args])
+		button.set_meta("words", [wanted.text, confirm])
+		button.set_meta("key", [place, wanted.action, wanted.args, confirm])
+		if wanted.enabled and _waiting(button):
+			_armed_shown = true
+		_face(button)
+
+func _waiting(button: Button) -> bool:
+	return not armed.is_empty() and button.has_meta("call") and button.get_meta("key") == armed
+
+# The button's words: its own, or what it asks before the second press.
+func _face(button: Button) -> void:
+	var words: Array = button.get_meta("words")
+	var waiting := _waiting(button) and not button.disabled
+	button.text = words[1] if waiting else words[0]
+	button.theme_type_variation = "PrimaryButton" if waiting else "Button"
+
+# Drops a half-made confirmation.
+func disarm() -> void:
+	if armed.is_empty():
+		return
+	armed = []
+	for button in buttons:
+		if button.has_meta("call"):
+			_face(button)
 
 func _press(button: Button) -> void:
-	if button.has_meta("call"):
-		var call: Array = button.get_meta("call")
-		action_requested.emit(call[0], call[1].duplicate())
+	if not button.has_meta("call"):
+		return
+	if button.get_meta("words")[1] != "" and not _waiting(button):
+		disarm()
+		armed = button.get_meta("key")
+		_face(button)
+		return
+	disarm()
+	var call: Array = button.get_meta("call")
+	action_requested.emit(call[0], call[1].duplicate())
+
+# A press anywhere but on the waiting button drops the confirmation.
+func _input(event: InputEvent) -> void:
+	if armed.is_empty():
+		return
+	var touched: bool = event is InputEventScreenTouch and event.pressed
+	var clicked: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT
+	if not touched and not clicked:
+		return
+	for button in buttons:
+		if _waiting(button) and Rect2(Vector2.ZERO, button.size).has_point(button.make_input_local(event).position):
+			return
+	disarm()
+
+# So does leaving the page.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		disarm()

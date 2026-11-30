@@ -56,7 +56,8 @@ func pierce(strike: int) -> int:
 # What one swing does in a fight: what gets past the armour, raised by the Bench
 # and rounded up.
 func blow(s) -> int:
-	return (pierce(s.strike_damage()) * (100 + s.bench.bonus("breaker")) + 99) / 100
+	var dealt_now: int = (pierce(s.strike_damage()) * (100 + s.bench.bonus("breaker")) + 99) / 100
+	return (dealt_now * (100 + s.ventures.farm.effect("guardian")) + 99) / 100
 
 # Whether the dig has reached the next guardian.
 func reached(s) -> bool:

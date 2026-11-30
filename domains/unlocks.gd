@@ -15,7 +15,7 @@ static func _beat(index: int) -> String:
 static func open(s, id: String) -> bool:
 	match id:
 		# Reforge resets the pickaxe and the deepest floor, so it counts too.
-		"collections", "supplies", "companions", "exploration", "arcanum": return s.ventures.screen_open(s, id)
+		"collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum": return s.ventures.screen_open(s, id)
 		"challenges", "records": return s.guardians.beaten >= 1
 		"mastery": return s.guardians.beaten >= MASTERY_GATES
 		"tactics": return s.bastion.cleared_waves >= TACTICS_WAVES or not s.tactics.cards.is_empty() or not s.tactics.modules.is_empty()
@@ -37,7 +37,7 @@ static func goal(s, id: String) -> String:
 		"collections": return "Find a collectible by breaking rocks"
 		"supplies": return "Beat the guardian on floor 3"
 		"companions": return "Find a companion by breaking rocks"
-		"exploration": return "Beat the guardian on floor 6"
+		"exploration", "cultivation", "provisions": return "Beat the guardian on floor 6"
 		"arcanum": return "Beat the guardian on floor 9"
 		"challenges", "records": return _beat(0)
 		"mastery": return _beat(MASTERY_GATES - 1)

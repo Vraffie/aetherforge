@@ -12,11 +12,16 @@ const SCREENS: Dictionary = {
 	"challenges": "Trials, tasks and events",
 	"mastery": "Long goals for the Hollow",
 	"records": "History, milestones and completion",
+	"cultivation": "Plots under lamps",
+	"provisions": "Meals, tonics and flasks",
 }
 
 # The deepest floor, in any cycle, that opens a screen. Companions opens with the
 # first companion, Collections with its first find.
-const SCREEN_FLOORS: Dictionary = {"supplies": 4, "exploration": 7, "arcanum": 10}
+const SCREEN_FLOORS: Dictionary = {"supplies": 4, "exploration": 7, "arcanum": 10, "cultivation": 7, "provisions": 7}
+
+# Drawn by domains/ventures/farm.gd.
+const FARM_SCREENS: Array[String] = ["cultivation", "provisions"]
 
 # The currencies each screen names at its top.
 const SCREEN_WALLET: Dictionary = {
@@ -46,6 +51,9 @@ const EFFECTS: Dictionary = {
 	"auto_star": "Shooting stars are collected by themselves",
 	"arcane": "Spells last %d%% longer",
 	"skill_points": "%d more to spend on skills",
+	"plots": "+%d plots",
+	"grow": "Crops grow %d%% faster",
+	"burner": "+%d places on the bench",
 	"breaker": "The Breaker shell hits %d%% harder still",
 	"hauler": "The Hauler shell brings %d%% more ore",
 	"scholar": "The Scholar shell brings %d%% more XP",

@@ -349,7 +349,7 @@ func _rank_tables() -> void:
 		check(sections.has(entry.section) and not seen.has(entry.id) and Content.EFFECTS.has(entry.effect), "%s rank" % entry.id)
 		check(entry.step > 0 and entry.max > 0 and not entry.cost.is_empty(), "%s sizes" % entry.id)
 		for kind in entry.cost:
-			check(kind == "ore" or Ventures.CURRENCIES.has(kind), "%s cost" % entry.id)
+			check(kind == "ore" or kind.begins_with("bar") or Ventures.CURRENCIES.has(kind), "%s cost" % entry.id)
 		var need: Dictionary = entry.get("need", {})
 		if need.has("rank"):
 			check(seen.has(need.rank[0]), "%s needs an earlier rank" % entry.id)
@@ -409,7 +409,7 @@ func _spells_and_stars() -> void:
 	check(s.raise_rank("arcanist") and not jobs.start(s, "spell_seam"), "one spell at a time")
 	_run(s, 6600)
 	check(v.bonus("damage") == 0 and jobs.cooling.has("spell_edge") and not jobs.start(s, "spell_edge"), "then it rests")
-	check(jobs.start(s, "spell_seam") and v.bonus("ore") == 50, "another can be cast")
+	check(jobs.start(s, "spell_seam") and v.temporary_ore() == 50, "another can be cast")
 	var back: Dictionary = Codec.new().decode(Codec.new().encode(s, 0))
 	check(not back.is_empty() and back.session.ventures.jobs.encode() == jobs.encode(), "a spell survives a save")
 	_run(s, 18000)

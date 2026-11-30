@@ -96,6 +96,7 @@ const PERK_CHOICES: int = 3
 var marks: int = 0
 var power: int = 1
 var ward: int = 0 # Bonus power from sigils.
+var draught: int = 0 # Percent less damage taken from a provision. Set by the session, never saved.
 var tier: int = 1
 var workshop: Dictionary = _levels()
 var best: Array[int] = _no_best()
@@ -237,7 +238,7 @@ func armor() -> int:
 	return 10 * level("plating")
 
 func damage_taken(raw: int) -> int:
-	return maxi(1, raw * 100 / (100 + armor()))
+	return maxi(1, raw * 100 / (100 + armor()) * (100 - draught) / 100)
 
 func stat_text(stat: String) -> String:
 	match stat:

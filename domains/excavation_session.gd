@@ -22,6 +22,7 @@ const Screens = preload("res://domains/screens.gd")
 const Statistics = preload("res://domains/statistics.gd")
 const Ventures = preload("res://domains/ventures/ventures.gd")
 const Tactics = preload("res://domains/bastion/tactics.gd")
+const FarmContent = preload("res://content/farm.gd")
 const STRIKE_TICKS: int = 10 # Automatic mining interval before Drill speed.
 const BELLOWS_TICKS: int = 2
 const EMBER_TICKS: int = 10
@@ -214,6 +215,7 @@ func strike_damage_at(pickaxe_level: int) -> int:
 	var damage: int = (base * (100 + 10 * levels.edge) * _heirloom_percent("maul") * vein * _research_percent("damage") + 99999999) / 100000000
 	# Applied last, on the finished number, so the product above cannot overflow.
 	damage = (damage * (100 + ventures.bonus("damage")) + 99) / 100
+	damage = (damage * (100 + ventures.farm.effect("damage")) + 99) / 100
 	damage = (damage * (100 + market.bonus("damage")) + 99) / 100
 	damage = (damage * (100 + lodes.bonus("edge")) + 99) / 100
 	return ventures.goals.restrict((damage * (100 + veins.bonus("damage")) + 99) / 100)
@@ -258,6 +260,31 @@ func trade_job(id: String) -> bool:
 func toggle_repeat(id: String) -> bool:
 	return ventures.jobs.toggle_repeat(self, id)
 
+# Cultivation and provisions: domains/ventures/farm.gd.
+func farm_plant(plot: int, crop: String) -> bool:
+	return ventures.farm.plant(self, plot, crop)
+
+func farm_harvest(plot: int) -> bool:
+	return ventures.farm.harvest(self, plot)
+
+func farm_replant(plot: int) -> bool:
+	return ventures.farm.replant(self, plot)
+
+func farm_uproot(plot: int) -> bool:
+	return ventures.farm.uproot(plot)
+
+func provision_craft(id: String) -> bool:
+	return ventures.farm.craft(self, id)
+
+func provision_cancel(index: int) -> bool:
+	return ventures.farm.cancel(self, index)
+
+func provision_use(id: String, replace: bool) -> bool:
+	return ventures.farm.use(self, id, replace)
+
+func provision_away(on: bool) -> bool:
+	return ventures.farm.set_use_away(self, on)
+
 func challenge_guardian() -> bool:
 	return guardians.start(self)
 
@@ -298,14 +325,37 @@ func respawn_delay() -> int:
 func strike_interval() -> int:
 	return maxi(2, STRIKE_TICKS - levels.drill)
 
+# A provision may make it a critical strike, or let it reach more rocks: the
+# next ones still standing after this one take half.
 func strike(index: int) -> bool:
-	return _hit(index, strike_damage())
+	if index < 0 or index >= mining.nodes.size() or mining.nodes[index] <= 0:
+		return false
+	var amount := strike_damage()
+	if ventures.farm.roll(self, "crit"):
+		amount = LIMIT if amount > LIMIT / FarmContent.CRIT_PERCENT else amount * FarmContent.CRIT_PERCENT / 100
+	if not _hit(index, amount):
+		return false
+	var more: int = ventures.farm.effect("reach")
+	var size: int = mining.nodes.size()
+	for step in range(1, size):
+		if more <= 0:
+			break
+		var other: int = (index + step) % size
+		if mining.nodes[other] > 0:
+			_hit(other, maxi(1, amount / 2))
+			more -= 1
+	return true
 
 # One hit from the pickaxe or an automaton. A broken rock counts for the chests
 # and has its chance of a geode.
 func _hit(index: int, amount: int, ore_bonus: int = 100, xp_bonus: int = 100) -> bool:
 	var tier: int = mining.tier()
 	var ore_before: int = mining.ores[tier]
+	var farm = ventures.farm
+	if index >= 0 and index < mining.nodes.size() and mining.nodes[index] > 0:
+		if amount >= mining.nodes[index] and farm.roll(self, "rich"):
+			ore_bonus *= 3
+		ore_bonus = ore_bonus * farm.ore_percent(mining.floor_number) / 100
 	if not mining.strike(index, amount, ore_bonus):
 		return false
 	if mining.ores[tier] > ore_before:
@@ -314,7 +364,7 @@ func _hit(index: int, amount: int, ore_bonus: int = 100, xp_bonus: int = 100) ->
 		lodes.collect(heirloom_seed, index, lode_percent())
 		veins.collect(heirloom_seed, tier)
 		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study) * _research_percent("xp") / 100 * (100 + market.bonus("xp")) / 100 * (100 + bench.bonus("lessons")) / 100 * (100 + veins.bonus("xp")) / 100
-		gain_xp(gained * (100 + ventures.bonus("xp")) / 100 * xp_bonus / 100)
+		gain_xp(gained * (100 + ventures.bonus("xp")) / 100 * (100 + farm.effect("xp")) / 100 * xp_bonus / 100)
 		stats.add("ore", mining.ores[tier] - ore_before)
 		ventures.event(self, "rock")
 	return true
@@ -354,7 +404,8 @@ func can_throw_keg() -> bool:
 	return kegs_open() and kegs.stored > 0 and not mining.cleared() and not ventures.goals.forbids("kegs")
 
 func keg_damage() -> int:
-	return Kegs.damage(strike_damage(), lodes) * (100 + ventures.bonus("keg_damage")) / 100
+	var amount: int = Kegs.damage(strike_damage(), lodes) * (100 + ventures.bonus("keg_damage")) / 100
+	return amount * (100 + ventures.farm.effect("keg")) / 100
 
 # Hits every rock still standing. Broken ones count like any other.
 func throw_keg() -> bool:
@@ -389,13 +440,13 @@ func automaton_interval() -> int:
 func _advance_automata() -> void:
 	if automata.count == 0 or mining.cleared() or ventures.goals.forbids("crew"):
 		return
-	automata.ticks += 1
+	automata.ticks += 1 + ventures.farm.extra("speed", "crew")
 	if automata.ticks < automaton_interval():
 		return
 	automata.ticks = 0
 	automata.targets.clear()
 	automata.swings += 1
-	var reach: int = automata.rocks_per_swing()
+	var reach: int = automata.rocks_per_swing() + ventures.farm.effect("reach")
 	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") * (100 + 10 * levels.salvage) * _research_percent("cogs") / 1000000 * (100 + veins.bonus("cogs")) / 100 * (100 + ventures.bonus("cogs")) / 100
 	for unit in range(automata.count):
 		var alive: Array[int] = []
@@ -525,7 +576,20 @@ func advance_bastion_tick(run_speed: int) -> void:
 func advance_bastion(ticks: int) -> void:
 	var marks_before: int = bastion.marks
 	var waves_before: int = bastion.paid_wave
-	bastion.advance(ticks)
+	var farm = ventures.farm
+	if farm.effect("ward") > 0:
+		# One combat tick at a time, so the draught is used up only by ticks
+		# actually fought and ends on the right one.
+		var left: int = ticks
+		while left > 0 and farm.effect("ward") > 0 and bastion.status == bastion.RUNNING:
+			bastion.draught = farm.effect("ward")
+			bastion.advance(1)
+			farm.spend(self, "combat")
+			left -= 1
+		bastion.draught = 0
+		bastion.advance(left)
+	else:
+		bastion.advance(ticks)
 	stats.add("marks", bastion.marks - marks_before)
 	for i in range(maxi(0, bastion.paid_wave - waves_before)):
 		ventures.event(self, "wave")
@@ -547,43 +611,66 @@ func apply_bonuses() -> void:
 	refinery.duration = maxi(1, refinery.duration * 100 / (100 + ventures.bonus("refine")))
 	var skill_ore: int = SkillTree.pick(skills, "pockets", SkillTree.POCKETS_PERCENT, 100) * SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_PERCENT, 100)
 	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * _heirloom_percent("compass") * skill_ore * _research_percent("ore") / 10000000000 * (100 + market.bonus("ore")) / 100 * (100 + veins.bonus("ore")) / 100 * (100 + ventures.bonus("ore")) / 100
+	# Spells and meals: their own multiplier, capped together.
+	mining.ore_percent = mining.ore_percent * (100 + ventures.temporary_ore()) / 100
 	refinery.cost = SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, refinery.COST)
 	bastion.ward = chests.rank("ward")
 	mining.ceiling = guardians.ceiling()
 	guardians.cut = ventures.bonus("armour") + Heirlooms.great_bonus(great_heirlooms, "wedge")
-	veins.charm = Heirlooms.great_bonus(great_heirlooms, "dowser")
+	veins.charm = Heirlooms.great_bonus(great_heirlooms, "dowser") + ventures.farm.effect("vein")
 	kegs.extra = ventures.bonus("keg_store")
 
 func advance(ticks: int) -> bool:
 	if ticks < 0 or ticks > 1200:
 		return false
-	sim_ticks += ticks
+	var farm = ventures.farm
 	for i in range(ticks):
-		if research.advance_tick() != "":
-			apply_bonuses()
-		kegs.advance_tick(lodes)
+		# Counted tick by tick, so what reads the clock sees the same time
+		# however the ticks are batched.
+		sim_ticks += 1
+		# Haste runs the world twice; guardians, jobs, goals and the farm once.
+		var runs: int = 2 if farm.effect("haste") > 0 else 1
+		var fought: bool = guardians.fight > 0
+		for run in range(runs):
+			_world_early()
 		ventures.jobs.advance_tick(self)
 		var beaten: int = guardians.advance_tick(self)
 		if beaten >= 0:
 			_reward_guardian(beaten)
-		var finishing: int = refinery.batch_size() if refinery.remaining == 1 else 0
-		refinery.advance(1)
-		stats.add("bars", finishing)
-		if mining.cleared():
-			respawn_ticks += 1
-			if respawn_ticks >= respawn_delay():
-				respawn_ticks = 0
-				mining.respawn()
-		else:
-			respawn_ticks = 0
-		_advance_automata()
-		if auto_enabled and automation_unlocked and not ventures.goals.forbids("auto"):
-			auto_ticks += 1
-			if auto_ticks >= strike_interval():
-				auto_ticks = 0
-				for index in range(mining.nodes.size()):
-					if mining.nodes[index] > 0:
-						strike(index)
-						break
+		for run in range(runs):
+			_world_late()
 		ventures.goals.advance_tick(self)
+		# Last, so an item that starts on this tick works for exactly its ticks.
+		farm.advance_tick(self, fought)
 	return true
+
+# The part of a tick before jobs and guardians: research and kegs.
+func _world_early() -> void:
+	if research.advance_tick() != "":
+		apply_bonuses()
+	kegs.advance_tick(lodes)
+	for step in range(ventures.farm.extra("keg")):
+		kegs.advance_tick(lodes)
+
+# The part after: the Forge, the floor, automatons and automatic mining.
+func _world_late() -> void:
+	var finishing: int = refinery.batch_size() if refinery.remaining == 1 else 0
+	refinery.advance(1)
+	stats.add("bars", finishing)
+	if mining.cleared():
+		respawn_ticks += 1
+		if respawn_ticks >= respawn_delay():
+			respawn_ticks = 0
+			if mining.respawn():
+				ventures.farm.respawned(self)
+	else:
+		respawn_ticks = 0
+	_advance_automata()
+	if auto_enabled and automation_unlocked and not ventures.goals.forbids("auto"):
+		auto_ticks += 1 + ventures.farm.extra("speed")
+		if auto_ticks >= strike_interval():
+			auto_ticks = 0
+			for index in range(mining.nodes.size()):
+				if mining.nodes[index] > 0:
+					strike(index)
+					break
