@@ -20,3 +20,18 @@ Clock rollback is handled by the offline cursor from #26. A trusted server clock
 The bottom bar holds up to three pinned screens and the Main menu button (`ui/nav_bar.gd`). The menu (`ui/menu_page.gd`) lists every screen that is not pinned and is where pins are chosen. Screen ids, titles and pin rules are in `domains/screens.gd`. Pins change only through the `set_pins` action, are saved at once and survive Reforge. `pins` is an optional field of the version 6 state, so the envelope's content number is unchanged. A missing or malformed value never rejects a save: a missing value or one that is not a list gives the default pins, and unknown, repeated and extra ids are dropped. The build before this change loads such a save and drops the pins when it saves again.
 
 Each page is inside a scroll container, so a tall page scrolls instead of pushing the bar off the screen.
+
+## 2026-11-30: unlocks and statistics
+
+`domains/unlocks.gd` derives which screens are open from the session. Unlock
+state is not stored, so every rule must stay true once it has been met. The bar
+and the menu show a locked screen greyed out, and `ui/main.gd` does not open it.
+It is not a rule of the game: `Game.act` does not check it.
+
+`domains/statistics.gd` holds totals that cannot be worked out from the rest of
+the state. The session adds to them where amounts are earned, which covers time
+passing as well as player actions. They are an optional `stats` field in the
+state, with large totals saved as strings. A missing or unreadable value loads as
+its default and never rejects a save. The envelope's `FORMAT` and `CONTENT` are
+unchanged. A build from before this field opens such a save, and drops the
+totals when it next saves.
