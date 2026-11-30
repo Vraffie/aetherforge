@@ -53,7 +53,7 @@ const TASKS: Array[Dictionary] = [
 
 # One event is on at a time, and they take turns on the session clock, so time
 # the game did not run costs nothing. Progress is kept while an event is away.
-const EVENT_TICKS: int = 18000 # 30 minutes of play.
+const EVENT_TICKS: int = 36000 # 30 minutes of play, at twenty ticks a second.
 const EVENTS: Array[Dictionary] = [
 	{"id": "event_rush", "title": "Seam Rush", "source": "rock", "what": "Break rocks", "target": 300, "shards": 2},
 	{"id": "event_night", "title": "Long Night", "source": "wave", "what": "Clear Bastion waves", "target": 12, "shards": 2},
