@@ -1,0 +1,230 @@
+extends SceneTree
+# What every control on the real screens does to the game, and whether it saves at
+# once. A fake codec stands in for the save files, so nothing is read or written.
+const Save = preload("res://persistence/excavation_save.gd")
+const Materials = preload("res://content/materials.gd")
+const Reforge = preload("res://domains/prestige/reforge.gd")
+const Session = preload("res://domains/excavation_session.gd")
+# Text that means a screen changes the game itself instead of asking for an
+# action. It cannot catch everything, so review screen changes too.
+const FORBIDDEN: Dictionary = {
+	"calls a rule that changes the game": "\\.(strike|buy|buy_skill|buy_automaton|buy_upgrade|buy_shell|wear|upgrade|open_cache|open_coffer|unlock_automation|unlock_heirloom|upgrade_heirloom|refine_all|make_alloy|raise_power|advance|advance_bastion|previous_floor|next_floor|select_tier|start|retire|apply|unlock|repeat_floor|record_rock|earn|apply_bonuses)\\(",
+	"changes something the game holds": "\\b(session|bastion|mining|refinery|chests|automata)(\\.\\w+|\\[[^\\]]*\\])*\\.(append|erase|clear|add|set|push_back|remove_at|fill|merge)\\(",
+	"writes to the game": "\\b(session|bastion|mining|refinery|chests|automata)(\\.\\w+|\\[[^\\]]*\\])+\\s*([-+*/]?=)(?!=)",
+}
+
+class Recorder extends "res://persistence/excavation_save.gd":
+	var saves: int = 0
+	func open_slots(_slot: String, _older: Array[String], _timestamp: int) -> Dictionary:
+		return {"loaded": {}, "can_save": true, "notice": ""}
+	func save_slot(_path: String, _s, _timestamp: int) -> bool:
+		saves += 1
+		return true
+
+var failures: Array[String] = []
+var main
+var recorder := Recorder.new()
+var seen_saves: int = 0
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failures.append(what)
+
+# Saves made since the last call.
+func saved() -> int:
+	var made := recorder.saves - seen_saves
+	seen_saves = recorder.saves
+	return made
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	main = load("res://ui/main.tscn").instantiate()
+	main.codec = recorder
+	root.add_child(main)
+	main.set_process(false)
+	await process_frame
+	check(main.session.heirloom_seed > 0, "a new game gets an unlock order")
+	check(saved() == 0, "opening saves nothing")
+	_excavation()
+	_forge_and_chests()
+	_bastion()
+	_automata()
+	_skills()
+	_reforge_and_heirlooms()
+	_screens_only_read()
+	_replaced_session()
+	main.free()
+	for failure in failures:
+		push_error(failure)
+	print(JSON.stringify({"suite": "screen_actions", "passed": failures.is_empty()}))
+	quit(0 if failures.is_empty() else 1)
+
+func _excavation() -> void:
+	var s = main.session
+	var health: int = s.mining.nodes[0]
+	main.mine_floor.strike_requested.emit(0)
+	check(s.mining.nodes[0] == maxi(0, health - s.strike_damage()), "a tap hits the rock")
+	s.mining.deepest = 20
+	s.mining.floor_number = 5
+	main._refresh()
+	main.previous_button.pressed.emit()
+	check(s.mining.floor_number == 4, "previous floor")
+	main.floor_button.pressed.emit()
+	check(s.mining.floor_number == 5, "next floor")
+	main.repeat_button.button_pressed = true
+	check(s.mining.repeating, "repeat on")
+	main.repeat_button.button_pressed = false
+	check(not s.mining.repeating, "repeat off")
+	main.research_button.pressed.emit()
+	check(not s.automation_unlocked and s.bastion.marks == 0, "research needs Marks")
+	s.bastion.marks = 25
+	main.research_button.pressed.emit()
+	check(s.automation_unlocked and s.bastion.marks == 15, "research costs 10 Marks")
+	main.auto.button_pressed = true
+	check(s.auto_enabled, "auto mining on")
+	main.auto.button_pressed = false
+	check(not s.auto_enabled, "auto mining off")
+	check(saved() == 0, "none of that saves at once")
+
+func _forge_and_chests() -> void:
+	var s = main.session
+	s.mining.ores[0] = 50
+	var cost: int = s.refinery.cost
+	main.refine_button.pressed.emit()
+	var batch: int = s.refinery.batch_size()
+	check(batch > 0 and s.mining.ores[0] == 50 - batch * cost and s.refinery.remaining > 0, "refine all starts one batch")
+	main.feed_toggle.button_pressed = true
+	check(s.auto_refine, "auto-feed on")
+	main.feed_toggle.button_pressed = false
+	check(not s.auto_refine, "auto-feed off")
+
+	s.refinery.stock.fill(100000)
+	var parts: Array = Materials.ALLOYS[0].parts
+	var alloys: int = s.refinery.stock[Materials.BARS]
+	main.forge_page.make_requested.emit(0, 3)
+	check(s.refinery.stock[Materials.BARS] == alloys + 3 and s.refinery.stock[parts[0]] == 99997, "alloys cost one of each part")
+
+	var damage: int = s.damage
+	var held: Array = s.refinery.stock.duplicate()
+	main.shop.pickaxe.button.pressed.emit()
+	check(s.damage == damage + 1 and s.refinery.stock != held, "buys one pickaxe level")
+	main.buy_mode.button_pressed = true
+	var offered: int = s.plan("pickaxe", 100).count
+	main.shop.pickaxe.button.pressed.emit()
+	check(offered > 1 and s.damage == damage + 1 + offered, "bulk buying takes every level it can")
+	main.buy_mode.button_pressed = false
+
+	var power: int = s.bastion.power
+	s.refinery.stock[0] = 5
+	main.defense_upgrade.pressed.emit()
+	check(s.bastion.power == power + 1 and s.refinery.stock[0] == 3, "defense power costs two bars")
+	s.refinery.stock[0] = 1
+	main.defense_upgrade.pressed.emit()
+	check(s.bastion.power == power + 1 and s.refinery.stock[0] == 1, "defense power needs two bars")
+	s.bastion.power = 20
+	s.refinery.stock[0] = 5
+	main.defense_upgrade.pressed.emit()
+	check(s.bastion.power == 20 and s.refinery.stock[0] == 5, "defense power stops at 20")
+	s.bastion.power = power
+	check(saved() == 0, "forge actions do not save at once")
+
+	main.cache_meter.pressed.emit()
+	check(s.chests.caches_opened == 0, "no cache before one is earned")
+	s.chests.rocks_broken = 100000
+	main.cache_meter.pressed.emit()
+	check(s.chests.caches_opened == 1 and main.mine_floor != null, "opens one cache")
+	check(saved() == 0, "a cache does not save at once")
+	main.coffer_meter.pressed.emit()
+	check(s.chests.coffers_opened == 1 and s.chests.rank("keen") == 1, "opens one coffer")
+	check(saved() == 1, "a coffer saves at once")
+
+func _bastion() -> void:
+	var s = main.session
+	var bastion = s.bastion
+	bastion.best[0] = 100 # Enough to open the next tier.
+	main._refresh()
+	main.tier_up.pressed.emit()
+	check(bastion.tier == 2, "tier up")
+	main.tier_down.pressed.emit()
+	check(bastion.tier == 1, "tier down")
+	var stat: String = main.cards.keys()[0]
+	bastion.marks = 10000
+	var marks: int = bastion.marks
+	var price: int = bastion.workshop_cost(stat)
+	main.cards[stat].buy.pressed.emit()
+	check(bastion.workshop[stat] == 1 and bastion.marks == marks - price, "workshop level costs Marks")
+	main.defense_start.pressed.emit()
+	check(bastion.running, "starts a run")
+	bastion.charge = 1000000
+	main.cards[stat].buy.pressed.emit()
+	check(bastion.run_levels[stat] == 1 and bastion.workshop[stat] == 1, "during a run the card buys a run level")
+	main.defense_start.pressed.emit()
+	check(not bastion.running, "retires the run")
+	main.speed_button.pressed.emit()
+	check(main.speed == 2, "run speed cycles")
+	check(saved() == 0, "Bastion actions do not save at once")
+
+func _automata() -> void:
+	var s = main.session
+	main.automata_page.automaton_requested.emit()
+	check(s.automata.count == 1 and saved() == 1, "the first automaton saves at once")
+	s.automata.cogs = 0
+	main.automata_page.automaton_requested.emit()
+	check(s.automata.count == 1 and saved() == 0, "no Cogs, no automaton, no save")
+	s.automata.cogs = 1000000
+	main.automata_page.upgrade_requested.emit("power")
+	check(s.automata.power == 1 and saved() == 1, "automaton upgrade saves at once")
+	main.automata_page.shell_requested.emit("breaker")
+	check(s.automata.shells == ["breaker"] and saved() == 1, "shell saves at once")
+	main.automata_page.wear_requested.emit(0, "breaker")
+	check(s.automata.worn[0] == "breaker" and saved() == 1, "wearing a shell saves at once")
+	main.automata_page.wear_requested.emit(5, "breaker")
+	check(saved() == 0, "a refused change does not save")
+
+func _skills() -> void:
+	var s = main.session
+	main.skill_page.buy_requested.emit("no_such_skill")
+	check(s.skills.is_empty() and saved() == 0, "unknown skills are refused")
+	main.skill_page.buy_requested.emit("spark")
+	check(s.skills == ["spark"] and saved() == 1, "a skill saves at once")
+
+func _reforge_and_heirlooms() -> void:
+	var s = main.session
+	main.reforge_page.unlock_requested.emit()
+	check(s.heirlooms.is_empty() and saved() == 0, "no Temper, no Heirloom")
+	main.reforge_page.reforge_requested.emit("stale")
+	check(s.reforges == 0 and saved() == 0, "an old offer is refused")
+	var offer: Dictionary = Reforge.preview(s)
+	main.reforge_page.reforge_requested.emit(offer.revision)
+	check(s.reforges == 1 and s.temper == offer.temper_after and s.mining.floor_number == 1 and s.damage == 1, "Reforge resets and pays")
+	check(saved() == 1, "Reforge saves at once")
+	s.temper = 100
+	main.reforge_page.unlock_requested.emit()
+	check(s.heirlooms == {"maul": 1} and s.temper == 99, "the first unlock is the maul")
+	check(saved() == 1 and main.reforge_page.news_label.visible, "an unlock is announced and saved")
+	main.reforge_page.upgrade_requested.emit("maul")
+	check(s.heirlooms.maul == 2 and saved() == 1, "raising a level saves at once")
+
+# Actions must reach whichever session the screen is showing.
+func _replaced_session() -> void:
+	var old = main.session
+	var held: int = old.mining.nodes[0]
+	main.session = Session.new()
+	main._refresh()
+	var health: int = main.session.mining.nodes[0]
+	main.mine_floor.strike_requested.emit(0)
+	check(main.session.mining.nodes[0] < health and old.mining.nodes[0] == held, "controls act on a replaced session")
+
+func _screens_only_read() -> void:
+	for what in FORBIDDEN:
+		var pattern := RegEx.create_from_string(FORBIDDEN[what])
+		for folder in ["ui", "art"]:
+			for file in DirAccess.get_files_at("res://" + folder):
+				if not file.ends_with(".gd"):
+					continue
+				var lines := FileAccess.get_file_as_string("res://%s/%s" % [folder, file]).split("\n")
+				for i in range(lines.size()):
+					if pattern.search(lines[i]) != null:
+						failures.append("%s/%s:%d %s: %s" % [folder, file, i + 1, what, lines[i].strip_edges()])

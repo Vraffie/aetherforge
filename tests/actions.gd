@@ -1,0 +1,149 @@
+extends SceneTree
+# The action entry point: bad requests, refusals, events, what saves at once, and
+# that every listed action works. Adding an action means making it succeed here.
+const Game = preload("res://simulation/game.gd")
+const Session = preload("res://domains/excavation_session.gd")
+const Save = preload("res://persistence/excavation_save.gd")
+const Reforge = preload("res://domains/prestige/reforge.gd")
+const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
+# Written out again on purpose: changing what saves at once should need both.
+const SAVES: Array[String] = ["open_coffer", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom"]
+
+var failures: Array[String] = []
+var codec = Save.new()
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failures.append(what)
+
+func _initialize() -> void:
+	_bad_requests()
+	_refusals()
+	_events()
+	var first := _play_everything()
+	var second := _play_everything()
+	check(first == second, "the same actions give the same game")
+	_time()
+	for failure in failures:
+		push_error(failure)
+	print(JSON.stringify({"suite": "actions", "passed": failures.is_empty()}))
+	quit(0 if failures.is_empty() else 1)
+
+func _bad_requests() -> void:
+	var game = Game.new(Session.new())
+	var before: String = codec.encode(game.session, 0)
+	check(game.act("print_money").error == "unknown_action", "unknown action")
+	for args in [{}, {"index": "0"}, {"index": 0.0}, {"index": 0, "extra": 1}, {"other": 0}]:
+		check(game.act("strike", args).error == "bad_argument", "bad arguments: %s" % args)
+	check(codec.encode(game.session, 0) == before and game.sequence == 0, "bad requests change nothing")
+
+func _refusals() -> void:
+	var game = Game.new(Session.new())
+	var heard: Array = []
+	game.acted.connect(func(event: Dictionary): heard.append(event))
+	var before: String = codec.encode(game.session, 0)
+	var requests := {
+		"strike": {"index": -1}, "previous_floor": {}, "next_floor": {}, "research_auto_mine": {}, "refine_all": {},
+		"make_alloy": {"alloy": 99, "limit": 1}, "buy_upgrade": {"id": "nothing", "limit": 1}, "raise_power": {},
+		"open_cache": {}, "open_coffer": {}, "select_tier": {"tier": 9}, "retire_run": {}, "upgrade_defense": {"stat": "nothing"},
+		"upgrade_automata": {"id": "nothing"}, "buy_shell": {"id": "nothing"}, "wear_shell": {"unit": 5, "id": ""},
+		"buy_skill": {"id": "nothing"}, "reforge": {"revision": "stale"}, "seed_heirlooms": {"seed": 0},
+		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"},
+	}
+	for action in requests:
+		var result: Dictionary = game.act(action, requests[action])
+		check(result.error == "refused" and not result.ok and not result.save and result.event.is_empty(), "%s is refused" % action)
+	check(codec.encode(game.session, 0) == before and not game.session.bastion.running, "refusals change nothing")
+	check(heard.is_empty() and game.sequence == 0, "refusals send no events")
+	check(not game.act("seed_heirlooms", {"seed": Heirlooms.SEED_MAX + 1}).ok, "seed too large")
+	check(game.act("seed_heirlooms", {"seed": 7}).ok and not game.act("seed_heirlooms", {"seed": 8}).ok and game.session.heirloom_seed == 7, "the seed is set once")
+
+func _events() -> void:
+	var game = Game.new(Session.new())
+	var heard: Array = []
+	game.acted.connect(func(event: Dictionary): heard.append(event))
+	game.session.bastion.marks = 12
+	var result: Dictionary = game.act("research_auto_mine")
+	check(result.ok and result.event.lost == {"marks": 10} and result.event.gained == {}, "research reports its price")
+	game.session.mining.ores[0] = 100
+	var batch: int = game.act("refine_all").value
+	check(batch > 0 and heard[1].lost == {"ore:0": batch * game.session.refinery.cost}, "refining reports the ore taken")
+	game.session.refinery.stock[0] = 3
+	check(game.act("raise_power").event.lost == {"bar:0": 2}, "power reports the bars used")
+	game.session.chests.rocks_broken = 100000
+	var cache: Dictionary = game.act("open_cache")
+	check(cache.ok and cache.value.size() == 2 and not cache.event.gained.is_empty() and cache.event.lost.is_empty(), "a cache reports what it gave")
+	check(heard.size() == 4 and heard[3].sequence == 4 and heard[0].sequence == 1 and heard[0].action == "research_auto_mine", "events are numbered in order")
+	var args := {"on": true}
+	var event: Dictionary = game.act("set_repeat", args).event
+	args.on = false
+	check(event.args.on, "an event keeps its own copy of the arguments")
+
+# Makes every action succeed once and returns the resulting save.
+func _play_everything() -> String:
+	var game = Game.new(Session.new())
+	var s = game.session
+	var done: Dictionary = {}
+	var run := func(action: String, args: Dictionary = {}):
+		var result: Dictionary = game.act(action, args)
+		check(result.ok, "%s works (%s)" % [action, result.error])
+		check(result.save == SAVES.has(action), "%s save timing" % action)
+		done[action] = true
+	run.call("seed_heirlooms", {"seed": 1234})
+	run.call("strike", {"index": 0})
+	s.mining.deepest = 20
+	s.mining.floor_number = 5
+	run.call("previous_floor")
+	run.call("next_floor")
+	run.call("set_repeat", {"on": true})
+	s.bastion.marks = 10
+	run.call("research_auto_mine")
+	run.call("set_auto_mine", {"on": true})
+	run.call("set_auto_refine", {"on": true})
+	s.mining.ores[0] = 100
+	run.call("refine_all")
+	s.refinery.stock.fill(100000)
+	run.call("make_alloy", {"alloy": 0, "limit": 2})
+	run.call("buy_upgrade", {"id": "pickaxe", "limit": 100})
+	run.call("raise_power")
+	s.chests.rocks_broken = 100000
+	run.call("open_cache")
+	run.call("open_coffer")
+	s.bastion.best[0] = 100
+	run.call("select_tier", {"tier": 2})
+	s.bastion.marks = 10000
+	var stat: String = s.bastion.STATS[0]
+	run.call("upgrade_defense", {"stat": stat})
+	run.call("start_run")
+	run.call("retire_run")
+	s.automata.cogs = 1000000
+	run.call("buy_automaton")
+	run.call("upgrade_automata", {"id": "power"})
+	run.call("buy_shell", {"id": "breaker"})
+	run.call("wear_shell", {"unit": 0, "id": "breaker"})
+	run.call("buy_skill", {"id": "spark"})
+	run.call("reforge", {"revision": Reforge.preview(s).revision})
+	s.temper = 100
+	run.call("unlock_heirloom")
+	run.call("upgrade_heirloom", {"id": Heirlooms.FIRST})
+	for action in Game.ACTIONS:
+		check(done.has(action), "%s is exercised" % action)
+	for action in SAVES:
+		check(done.has(action), "%s saves at once but is not an action" % action)
+	return codec.encode(s, 0)
+
+# step() is the session's own clock plus the Bastion at its run speed.
+func _time() -> void:
+	var game = Game.new(Session.new())
+	var plain = Session.new()
+	game.session.bastion.start()
+	plain.bastion.start()
+	game.session.mining.ores[0] = 100
+	plain.mining.ores[0] = 100
+	game.session.refine_all()
+	plain.refine_all()
+	game.step(400, 4)
+	plain.advance(400)
+	plain.advance_bastion(1600)
+	check(codec.encode(game.session, 0) == codec.encode(plain, 0) and game.session.bastion.kills == plain.bastion.kills and game.session.bastion.wave == plain.bastion.wave, "step matches the session clock")
+	check(game.sequence == 0, "time sends no events")

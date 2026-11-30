@@ -1,5 +1,6 @@
 extends Control
 const Session = preload("res://domains/excavation_session.gd")
+const Game = preload("res://simulation/game.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Palette = preload("res://art/palette.gd")
 const Shapes = preload("res://art/shapes.gd")
@@ -13,7 +14,6 @@ const Materials = preload("res://content/materials.gd")
 const ForgePage = preload("res://ui/forge_page.gd")
 const ReforgePage = preload("res://ui/reforge_page.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
-const Reforge = preload("res://domains/prestige/reforge.gd")
 const SkillPage = preload("res://ui/skill_page.gd")
 const AutomataPage = preload("res://ui/automata_page.gd")
 var forge_page: ForgePage
@@ -56,7 +56,13 @@ const SLOT = "user://excavation_v6.json"
 const LEGACY_SLOTS: Array[String] = ["user://excavation_v5.json", "user://excavation_v4.json", "user://excavation_v3.json", "user://excavation.json"]
 var codec = Save.new()
 var save_elapsed: float = 0.0
-var session = Session.new()
+# Screens read this and change it through _do().
+var session = Session.new():
+	set(value):
+		session = value
+		if game != null:
+			game.session = value
+var game
 var mine_floor: MineFloor
 var status: Label
 var can_save: bool = true # False when a file in the slot must not be written over.
@@ -84,9 +90,10 @@ func _ready() -> void:
 	if not loaded.is_empty():
 		session = loaded.session
 		codec.catch_up(session,loaded.saved_at,int(Time.get_unix_time_from_system()))
+	game = Game.new(session)
 	# Picked once and saved, so each player gets their own Heirloom unlock order.
 	if session.heirloom_seed == 0:
-		session.heirloom_seed = randi_range(1, Heirlooms.SEED_MAX)
+		game.act("seed_heirlooms", {"seed": randi_range(1, Heirlooms.SEED_MAX)})
 	_build_ui()
 	_refresh()
 
@@ -130,21 +137,21 @@ func _build_ui() -> void:
 	_build_bastion(_tab(tabs, "Bastion"))
 	forge_page = ForgePage.new()
 	_tab(tabs, "Forge").add_child(forge_page)
-	forge_page.make_requested.connect(func(alloy: int, limit: int): session.make_alloy(alloy, limit); _refresh())
+	forge_page.make_requested.connect(func(alloy: int, limit: int): _do("make_alloy", {"alloy": alloy, "limit": limit}))
 	automata_page = AutomataPage.new()
 	_tab(tabs, "Automatons").add_child(automata_page)
-	automata_page.automaton_requested.connect(func(): _bought(session.automata.buy_automaton()))
-	automata_page.upgrade_requested.connect(func(id: String): _bought(session.automata.buy_upgrade(id)))
-	automata_page.shell_requested.connect(func(id: String): _bought(session.automata.buy_shell(id)))
-	automata_page.wear_requested.connect(func(unit: int, id: String): _bought(session.automata.wear(unit, id)))
+	automata_page.automaton_requested.connect(func(): _do("buy_automaton"))
+	automata_page.upgrade_requested.connect(func(id: String): _do("upgrade_automata", {"id": id}))
+	automata_page.shell_requested.connect(func(id: String): _do("buy_shell", {"id": id}))
+	automata_page.wear_requested.connect(func(unit: int, id: String): _do("wear_shell", {"unit": unit, "id": id}))
 	skill_page = SkillPage.new()
 	_tab(tabs, "Skills").add_child(skill_page)
-	skill_page.buy_requested.connect(_buy_skill)
+	skill_page.buy_requested.connect(func(id: String): _do("buy_skill", {"id": id}))
 	reforge_page = ReforgePage.new()
 	_tab(tabs, "Reforge").add_child(reforge_page)
-	reforge_page.reforge_requested.connect(_reforge)
+	reforge_page.reforge_requested.connect(func(revision: String): _do("reforge", {"revision": revision}))
 	reforge_page.unlock_requested.connect(_unlock_heirloom)
-	reforge_page.upgrade_requested.connect(func(id: String): _bought(session.upgrade_heirloom(id)))
+	reforge_page.upgrade_requested.connect(func(id: String): _do("upgrade_heirloom", {"id": id}))
 	tabs.tab_changed.connect(func(_index: int): reforge_page.disarm())
 	_build_navigation(root)
 
@@ -169,17 +176,17 @@ func _build_excavation(page: VBoxContainer) -> void:
 	_build_floor_controls(mine_floor)
 	var forge := _column(_panel(page))
 	var crafting := _row(forge)
-	refine_button = _button(crafting, "", func(): session.refine_all(); _refresh())
+	refine_button = _button(crafting, "", func(): _do("refine_all"))
 	feed_toggle = CheckButton.new()
 	feed_toggle.text = "Auto-feed"
-	feed_toggle.toggled.connect(func(enabled: bool): session.auto_refine = enabled; _refresh())
+	feed_toggle.toggled.connect(func(enabled: bool): _do("set_auto_refine", {"on": enabled}))
 	crafting.add_child(feed_toggle)
 	forge_status = Label.new()
 	forge_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	forge_status.add_theme_font_size_override("font_size", 14)
 	forge.add_child(forge_status)
 	_build_shop(forge)
-	research_button = _button(forge, "", func(): session.unlock_automation(); _refresh())
+	research_button = _button(forge, "", func(): _do("research_auto_mine"))
 	sigil_label = Label.new()
 	sigil_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sigil_label.add_theme_font_size_override("font_size", 14)
@@ -227,8 +234,7 @@ func _buy_limit() -> int:
 	return 100 if buy_mode.button_pressed else 1
 
 func _buy(id: String) -> void:
-	session.buy(id, _buy_limit())
-	_refresh()
+	_do("buy_upgrade", {"id": id, "limit": _buy_limit()})
 
 func _effect_text(id: String) -> String:
 	match id:
@@ -319,16 +325,16 @@ func _build_floor_controls(parent: Control) -> void:
 	controls.grow_vertical = Control.GROW_DIRECTION_BOTH
 	controls.offset_right = -18
 	controls.offset_left = -18
-	previous_button = _floor_control(controls, "▲", "Previous floor (stays there)", func(): session.mining.previous_floor(); _refresh())
-	floor_button = _floor_control(controls, "▼", "Next floor", func(): session.mining.next_floor(); _refresh())
+	previous_button = _floor_control(controls, "▲", "Previous floor (stays there)", func(): _do("previous_floor"))
+	floor_button = _floor_control(controls, "▼", "Next floor", func(): _do("next_floor"))
 	repeat_button = _floor_control(controls, "Repeat", "Stay on this floor; off moves deeper when cleared", func(): pass)
 	repeat_button.toggle_mode = true
-	repeat_button.toggled.connect(func(enabled: bool): session.mining.repeating = enabled; _refresh())
+	repeat_button.toggled.connect(func(enabled: bool): _do("set_repeat", {"on": enabled}))
 	repeat_button.add_theme_font_size_override("font_size", 13)
 	auto = _floor_control(controls, "Auto", "Automatic mining", func(): pass)
 	auto.toggle_mode = true
 	auto.button_pressed = session.auto_enabled
-	auto.toggled.connect(func(enabled: bool): session.auto_enabled = enabled)
+	auto.toggled.connect(func(enabled: bool): _do("set_auto_mine", {"on": enabled}))
 
 func _floor_control(parent: Control, text_value: String, hint: String, action: Callable) -> Button:
 	var button := _button(parent, text_value, action)
@@ -350,13 +356,13 @@ func _build_bastion(page: VBoxContainer) -> void:
 	waves.add_child(wave_label)
 	wave_bar = _bar(waves)
 	var tiers := _row(page)
-	tier_down = _small_button(tiers, "◀", "Lower tier", func(): session.bastion.select_tier(session.bastion.tier - 1); _refresh())
+	tier_down = _small_button(tiers, "◀", "Lower tier", func(): _do("select_tier", {"tier": session.bastion.tier - 1}))
 	tier_label = Label.new()
 	tier_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tier_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tier_label.add_theme_font_size_override("font_size", 14)
 	tiers.add_child(tier_label)
-	tier_up = _small_button(tiers, "▶", "Higher tier", func(): session.bastion.select_tier(session.bastion.tier + 1); _refresh())
+	tier_up = _small_button(tiers, "▶", "Higher tier", func(): _do("select_tier", {"tier": session.bastion.tier + 1}))
 	speed_button = _small_button(tiers, "×1", "Run speed", _cycle_speed)
 	var upgrades := _column(_panel(page))
 	defense_status = _heading(upgrades)
@@ -371,7 +377,7 @@ func _build_bastion(page: VBoxContainer) -> void:
 	power_value = Label.new()
 	power_value.add_theme_font_size_override("font_size", 14)
 	forge.add_child(power_value)
-	defense_upgrade = _button(forge, "", _upgrade_defense)
+	defense_upgrade = _button(forge, "", func(): _do("raise_power"))
 	cards["power"] = {"group": "Attack", "panel": forge.get_parent()}
 	defense_start = _button(page, "", _toggle_run)
 	_show_category(category)
@@ -391,7 +397,7 @@ func _stat_card(parent: Control, group: String, stat: String) -> void:
 	var title := Label.new()
 	title.add_theme_font_size_override("font_size", 14)
 	card.add_child(title)
-	var buy := _button(card, "", func(): session.bastion.upgrade(stat); _refresh())
+	var buy := _button(card, "", func(): _do("upgrade_defense", {"stat": stat}))
 	cards[stat] = {"group": group, "panel": card.get_parent(), "title": title, "buy": buy}
 
 func _show_category(title: String) -> void:
@@ -412,11 +418,7 @@ func _cycle_speed() -> void:
 	speed_button.text = "×%d" % speed
 
 func _toggle_run() -> void:
-	if session.bastion.running:
-		session.bastion.retire()
-	else:
-		session.bastion.start()
-	_refresh()
+	_do("retire_run" if session.bastion.running else "start_run")
 
 func _panel(parent: Control) -> PanelContainer:
 	var panel := PanelContainer.new()
@@ -487,32 +489,33 @@ func _chip(parent: Control, key: String, title: String) -> void:
 	values[key] = value
 
 func _open_cache() -> void:
-	var supply: Array = session.open_cache()
-	if not supply.is_empty():
+	var result := _do("open_cache")
+	if result.ok:
+		var supply: Array = result.value
 		var tier := Materials.tier_of(session.mining.deepest)
 		var names := {"ore": Materials.ORES[tier] + " ore", "bars": Materials.item_name(tier, supply[1]), "marks": "Marks"}
 		mine_floor.announce("Salvage Cache: +%d %s" % [supply[1], names[supply[0]]])
-	_refresh()
 
 func _open_coffer() -> void:
-	var sigil: String = session.open_coffer()
+	var result := _do("open_coffer")
+	if not result.ok:
+		return
+	var sigil: String = result.value
 	if sigil == "point":
 		mine_floor.announce("Sigil Coffer: +1 skill point")
-		_save()
-	elif sigil != "":
+	else:
 		mine_floor.announce("Sigil Coffer: %s sigil, rank %d  ·  +1 skill point" % [sigil.capitalize(), session.chests.rank(sigil)])
+
+# Runs a player action, saves if the action asks for it, and redraws.
+func _do(action: String, args: Dictionary = {}) -> Dictionary:
+	var result: Dictionary = game.act(action, args)
+	if result.save:
 		_save()
 	_refresh()
-
-func _upgrade_defense() -> void:
-	if session.refinery.stock[0] >= 2 and session.bastion.power < 20:
-		session.refinery.stock[0] -= 2
-		session.bastion.power += 1
-	_refresh()
+	return result
 
 func _strike(index: int) -> void:
-	session.strike(index)
-	_refresh()
+	_do("strike", {"index": index})
 
 func _process(delta: float) -> void:
 	save_elapsed += delta
@@ -523,8 +526,7 @@ func _process(delta: float) -> void:
 	var ticks := mini(1200,int(accumulator * 20.0))
 	if ticks > 0:
 		accumulator -= ticks / 20.0
-		session.advance(ticks)
-		session.advance_bastion(ticks * speed)
+		game.step(ticks, speed)
 		_refresh()
 
 func _refresh() -> void:
@@ -561,28 +563,10 @@ func _refresh() -> void:
 	_refresh_shop()
 	floor_button.disabled = not session.mining.can_descend()
 
-func _buy_skill(id: String) -> void:
-	if session.buy_skill(id):
-		_save()
-	_refresh()
-
-# Anything bought or changed is saved at once.
-func _bought(done: bool) -> void:
-	if done:
-		_save()
-	_refresh()
-
 func _unlock_heirloom() -> void:
-	var id: String = session.unlock_heirloom()
-	if id != "":
-		reforge_page.announce(id)
-	_bought(id != "")
-
-# Saved at once, so closing the game cannot bring the old dig back.
-func _reforge(revision: String) -> void:
-	if Reforge.apply(session, revision):
-		_save()
-	_refresh()
+	var result := _do("unlock_heirloom")
+	if result.ok:
+		reforge_page.announce(result.value)
 
 func _refresh_bastion() -> void:
 	var bastion = session.bastion
@@ -619,11 +603,11 @@ func _refresh_bastion() -> void:
 		else:
 			card.buy.text = "%d %s" % [bastion.run_cost(stat) if running else bastion.workshop_cost(stat), "Charge" if running else "Marks"]
 		card.buy.disabled = not bastion.can_upgrade(stat)
-	power_value.text = "Power %d / 20\n+%d%% damage" % [bastion.power, 10 * (bastion.power + bastion.ward - 1)]
+	power_value.text = "Power %d / %d\n+%d%% damage" % [bastion.power, session.POWER_MAX, 10 * (bastion.power + bastion.ward - 1)]
 	if bastion.ward > 0:
 		power_value.text += " (%d sigil)" % bastion.ward
-	defense_upgrade.text = "Maxed" if bastion.power >= 20 else "2 " + Materials.item_name(0, 2)
-	defense_upgrade.disabled = session.refinery.stock[0] < 2 or bastion.power >= 20
+	defense_upgrade.text = "Maxed" if bastion.power >= session.POWER_MAX else "%d %s" % [session.POWER_BARS, Materials.item_name(0, session.POWER_BARS)]
+	defense_upgrade.disabled = not session.can_raise_power()
 	defense_start.text = "Retire (keeps earnings)" if running else "Start tier %d run" % bastion.tier
 	bastion_view.show_state(bastion)
 
