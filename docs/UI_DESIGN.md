@@ -228,6 +228,8 @@ the ore layer it closes: shapes grown on the body, and particles around it.
 
 Past floor 30 the mine has no layers, so the other 80 take one of eight themes made
 for the art alone, ten guardians to each. They name no world, ore or reward.
+They do not follow the planned regions yet; `docs/WORLD_THEMES.md` drafts themes
+that would.
 
 | Floors | Theme | On the body | In motion |
 | --- | --- | --- | --- |
