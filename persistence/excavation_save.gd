@@ -257,6 +257,7 @@ func catch_up(s, saved_at: int, now: int) -> int:
 		var batch := mini(ticks,1200)
 		s.advance(batch)
 		ticks -= batch
+	s.offline_ticks += seconds*10
 	return seconds
 
 func read_valid(path: String) -> Dictionary:

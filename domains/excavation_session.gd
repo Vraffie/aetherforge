@@ -100,6 +100,10 @@ func buy(id: String, limit: int = 1) -> int:
 		apply_bonuses()
 	return deal.count
 
+# The simulation clock: every tick ever run, and the part of it that was credited
+# for time away. It only counts up and never follows the device clock.
+var sim_ticks: int = 0
+var offline_ticks: int = 0
 var damage: int = 1
 var auto_enabled: bool = false
 var auto_ticks: int = 0
@@ -226,6 +230,7 @@ func apply_bonuses() -> void:
 func advance(ticks: int) -> bool:
 	if ticks < 0 or ticks > 1200:
 		return false
+	sim_ticks += ticks
 	for i in range(ticks):
 		if auto_refine and levels.feeder > 0 and refinery.remaining == 0:
 			refine_all()
