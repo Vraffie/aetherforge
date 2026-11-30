@@ -18,30 +18,37 @@ var runs: Dictionary = {} # Work job id to runs ever finished.
 var repeating: Array[String] = []
 var cooling: Dictionary = {} # Job id to ticks until it can start again.
 static var _stocks: Array = Content.JOBS.filter(func(entry: Dictionary): return entry.kind == "stock")
+# Looked up for every bonus on every hit, so kept by id.
+static var _by_id: Dictionary = {}
 
 static func job(id: String) -> Dictionary:
-	for entry in Content.JOBS:
-		if entry.id == id:
-			return entry
-	return {}
+	if _by_id.is_empty():
+		for entry in Content.JOBS:
+			_by_id[entry.id] = entry
+	return _by_id.get(id, {})
+
+static var _screens: Dictionary = {}
 
 static func screen_of(entry: Dictionary) -> String:
-	for section in Content.SECTIONS:
-		if section.id == entry.section:
-			return section.screen
-	return ""
+	if _screens.is_empty():
+		for section in Content.SECTIONS:
+			_screens[section.id] = section.screen
+	return _screens.get(entry.section, "")
 
 # What the running jobs add to this effect.
 func running_bonus(effect: String) -> int:
 	var total := 0
 	for id in left:
-		total += job(id).get("while", {}).get(effect, 0)
+		var entry := job(id)
+		if entry.has("while"):
+			total += entry["while"].get(effect, 0)
 	return total
 
 func available(s, entry: Dictionary) -> bool:
 	if entry.has("rank") and s.ventures.ranks.level(entry.rank[0]) < entry.rank[1]:
 		return false
-	return s.ventures.screen_open(s, screen_of(entry)) and s.ventures.owned_in("companions") >= entry.get("companions", 0)
+	var companions: int = entry.get("companions", 0)
+	return s.ventures.screen_open(s, screen_of(entry)) and (companions == 0 or s.ventures.owned_in("companions") >= companions)
 
 static func _held(s, kind: String) -> int:
 	if kind == "ore":
@@ -124,10 +131,11 @@ func _wake(s) -> void:
 			start(s, id)
 
 func advance_tick(s) -> void:
-	for id in cooling.keys():
-		cooling[id] -= 1
-		if cooling[id] <= 0:
-			cooling.erase(id)
+	if not cooling.is_empty():
+		for id in cooling.keys():
+			cooling[id] -= 1
+			if cooling[id] <= 0:
+				cooling.erase(id)
 	_wake(s)
 	var done: Array = []
 	for id in left:

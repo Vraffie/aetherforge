@@ -18,17 +18,20 @@ static func cost(level: int) -> int:
 	var past := level - 1
 	return 15 + 5 * past + past * past
 
+# The totals for levels 1 to MAX_LEVEL, added up once.
+static var _totals := PackedInt64Array()
+
+static func _table() -> PackedInt64Array:
+	if _totals.is_empty():
+		var total := 0
+		for level in range(1, MAX_LEVEL + 1):
+			_totals.append(total)
+			total += cost(level) * POINT
+	return _totals
+
 # Hundredths needed to reach a level from nothing.
 static func total_for(level: int) -> int:
-	var total := 0
-	for step in range(1, clampi(level, 1, MAX_LEVEL)):
-		total += cost(step) * POINT
-	return total
+	return _table()[clampi(level, 1, MAX_LEVEL) - 1]
 
 static func level_for(xp: int) -> int:
-	var level := 1
-	var left := xp
-	while level < MAX_LEVEL and left >= cost(level) * POINT:
-		left -= cost(level) * POINT
-		level += 1
-	return level
+	return clampi(_table().bsearch(xp, false), 1, MAX_LEVEL)
