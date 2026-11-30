@@ -881,3 +881,8 @@ at floors 22 and 30. Deeper materials are scarcer than this sum assumes.
 - Gatebreaker raises only damage that already gets past guardian armour, so it
   cannot help against a guardian the pickaxe cannot scratch. It was not part of
   the measurement.
+
+### Garden is open (2026-11-30)
+
+Cultivation gameplay now exists, so the Garden entry that the art direction
+update kept locked opens with it, at floor 7.

@@ -63,6 +63,8 @@ var secondary_context: Label
 var secondary_guide: Button
 var secondary_header: VBoxContainer
 var event_note: Label
+var preparations: Label
+var preparations_box: PanelContainer
 var warning: Button
 var safe_frame: MarginContainer
 var _built: bool = false
@@ -182,6 +184,9 @@ func _build() -> void:
 	secondary_title = _label(secondary_header, "", 26)
 	secondary_context = _label(secondary_header, "", 14, P.TEXT_DIM)
 	secondary_guide = _button(secondary_header,"",func():guide_requested.emit(),"QuietButton")
+	preparations_box = _frame(content, P.NAVY, 8)
+	preparations = _label(preparations_box, "", 12, P.TEAL)
+	preparations_box.hide()
 	work_area = BoxContainer.new()
 	work_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	work_area.add_theme_constant_override("separation", 0)
@@ -358,7 +363,7 @@ func _arrange() -> void:
 	mine_title.add_theme_font_size_override("font_size",16 if mobile else 20)
 	detail.visible = not mobile
 
-func refresh(model, current: String, caption: String, context: String, notice: String = "") -> void:
+func refresh(model, current: String, caption: String, context: String, notice: String = "", working: String = "") -> void:
 	if not _built:
 		return
 	_automation_open = model.automation_unlocked
@@ -370,6 +375,8 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	secondary_context.text = context
 	warning.text = notice
 	warning.visible = notice != ""
+	preparations.text = working
+	preparations_box.visible = working != ""
 	var tier: int = model.mining.tier()
 	var amounts := {"ore":model.mining.ores[tier],"bar":model.refinery.stock[tier],"gold":model.market.gold,"marks":model.bastion.marks,"temper":model.temper,"floor":model.mining.floor_number}
 	for key in amounts:
@@ -396,8 +403,9 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 		instruction.text = "Guardian blocks descent · see Tools"
 	previous_button.disabled = model.mining.floor_number <= 1
 	next_button.disabled = not model.mining.can_descend()
-	var buffs: Array[String] = []
-	buff.text = " · ".join(buffs) if not buffs.is_empty() else "No active preparations"
+	var working_now: int = model.ventures.farm.slots.size()
+	buff.text = "No active preparations" if working_now == 0 else "%d active preparation%s" % [working_now, "" if working_now == 1 else "s"]
+	buff.tooltip_text = "Meals and tonics are made and used in Provisions"
 	cap.text = "AWAY CAP\n%d h · 50%%" % (Save.offline_limit(model)/3600)
 	hud_items.floor.tooltip_text = cap.text
 	for set in [rail_buttons,mobile_buttons]:
@@ -405,7 +413,7 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 			var item: Dictionary = set[id]
 			var available: bool = id == "" or (Screens.IDS.has(id) and Unlocks.open(model,id))
 			item.button.disabled = not available
-			item.button.tooltip_text = "Cultivation is not available yet" if id == "cultivation" and not Screens.IDS.has(id) else (Unlocks.goal(model,id) if id != "" and not available else item.label.text.capitalize())
+			item.button.tooltip_text = Unlocks.goal(model,id) if id != "" and not available else item.label.text.capitalize()
 			var selected: bool = id == current or (id == "" and not set.has(current))
 			item.button.set_pressed_no_signal(selected)
 			item.icon.ink = P.AMBER if selected else (P.TEXT_DIM if available else P.LOCKED)

@@ -85,12 +85,13 @@ func _run() -> void:
 			if progressed:
 				check(main.menu_page.tiles.settings.visible and main.menu_page.tiles.market.visible,context+" / old pins do not strand screens")
 		check(before == main.codec.encode(main.session,1),"browsing and resizing preserve saved state")
-		if not Screens.IDS.has("cultivation"):
-			check(shell.rail_buttons.cultivation.button.disabled,"unbuilt cultivation stays visibly locked")
+		var garden_open: bool = main.session.ventures.screen_open(main.session,"cultivation")
+		check(shell.rail_buttons.cultivation.button.disabled != garden_open,"Garden opens only with cultivation")
 	main.save_notice = "Newer save · writes are disabled"
 	main._refresh()
 	check(shell.warning.visible and shell.warning.text == main.save_notice,"save warning survives new shell")
 	main.save_notice = ""
+	await _garden()
 	await _actions()
 	_preview()
 	# Maximum workshop levels must not index a nonexistent fifth alloy.
@@ -107,6 +108,40 @@ func _run() -> void:
 		push_error(failure)
 	print(JSON.stringify({"suite":"workshop_design","passed":failures.is_empty(),"failures":failures.size()}))
 	quit(0 if failures.is_empty() else 1)
+# Garden opens at its floor, and what is working is named in both layouts.
+func _garden() -> void:
+	var shell = main.workshop
+	main.session = fixture(false)
+	main._workshop_screen("excavation")
+	main._refresh()
+	check(shell.rail_buttons.cultivation.button.disabled,"Garden is locked in a new game")
+	main.session = fixture(true)
+	main.guardians_seen = main.session.guardians.beaten
+	main.session.stats.best_floor = 30
+	main._refresh()
+	check(not shell.rail_buttons.cultivation.button.disabled,"Garden opens once reached")
+	var farm = main.session.ventures.farm
+	farm.held = {"embercap_ration": 1}
+	for extent in [Vector2i(360,800),Vector2i(1440,810)]:
+		root.size = extent
+		main.size = Vector2(extent)
+		shell.rail_buttons.cultivation.button.pressed.emit()
+		await settle()
+		check(main._current_screen() == "cultivation","Garden leads to Cultivation")
+		layout("%s / garden" % extent)
+		main._workshop_screen("excavation")
+		if farm.slots.is_empty():
+			main._refresh()
+			check(not shell.preparations_box.visible,"nothing working, nothing named")
+			main._do("provision_use",{"id":"embercap_ration","replace":false})
+		main._refresh()
+		await settle()
+		check(shell.preparations_box.is_visible_in_tree() and shell.preparations.text.contains("Embercap ration"),"%s / the mine names the meal: %s" % [extent,shell.preparations.text])
+		layout("%s / working" % extent)
+	check(shell.buff.text == "1 active preparation","the top bar counts it")
+	main._workshop_screen("forge")
+	main._refresh()
+	check(not shell.preparations_box.visible,"the Forge does not name it")
 func layout(context: String) -> void:
 	for node in main.workshop.find_children("*","Control",true,false):
 		if not node.is_visible_in_tree():

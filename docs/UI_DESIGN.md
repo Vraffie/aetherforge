@@ -146,3 +146,14 @@ The Records checklist uses the same areas and the same total as its heading.
 - Write the singular for one: "1 bar", not "1 bars". Label a list of ingredients
   with what it is for ("To craft:").
 - Shown effect text never promises more than a run can actually carry.
+
+## Garden and preparations (2026-11-30)
+
+Cultivation now has a real screen, so Garden is no longer permanently disabled:
+it opens when cultivation opens (floor 7) and shows its goal while locked. This
+replaces the earlier line that keeps Garden disabled. On a phone, Cultivation and
+Provisions are reached through More.
+
+Active meals and tonics are named above the mine, on Guardians and on Bastion, in
+both layouts, using the same text as before (names and time only above a phone's
+mine). The top bar's preparations slot counts them on desktop.

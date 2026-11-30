@@ -98,7 +98,7 @@ func _refresh_workshop() -> void:
 		return
 	var current: String = _current_screen()
 	# The pages host owns visibility; leave TabContainer itself visible.
-	workshop.refresh(session,current,status.text,page_context.text,save_notice if not can_save else ("Save failed · open Settings to retry" if save_failed else ""))
+	workshop.refresh(session,current,status.text,page_context.text,save_notice if not can_save else ("Save failed · open Settings to retry" if save_failed else ""),_working_text(current))
 	var refine_parent: Node = forge_page if current == "forge" else workshop.forge_actions
 	if refine_button.get_parent() != refine_parent:
 		refine_button.reparent(refine_parent)
