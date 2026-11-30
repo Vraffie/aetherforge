@@ -7,19 +7,20 @@ extends RefCounted
 const P = preload("res://art/palette.gd")
 const Materials = preload("res://content/materials.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
+const Organic = preload("res://art/organic.gd")
 
 const PER_THEME: int = 10
 enum {FROST, VENOM, STORM, TIDE, BLOOM, ASH, STARS, AETHER}
 
 # Unit shapes, drawn through a transform so that no shape is rebuilt each frame.
-static var DIAMOND := PackedVector2Array([Vector2(0,-1), Vector2(0.6,0), Vector2(0,1), Vector2(-0.6,0)])
-static var HEX := PackedVector2Array([Vector2(-1,0), Vector2(-0.5,-0.7), Vector2(0.5,-0.7), Vector2(1,0), Vector2(0.5,0.7), Vector2(-0.5,0.7)])
-static var SPIKE := PackedVector2Array([Vector2(-0.35,0.2), Vector2(0,-1), Vector2(0.35,0.2)])
-static var PRISM := PackedVector2Array([Vector2(-0.3,0.25), Vector2(-0.3,-0.65), Vector2(0,-1), Vector2(0.3,-0.65), Vector2(0.3,0.25)])
-static var CLUMP := PackedVector2Array([Vector2(-1,0.2), Vector2(-0.7,-0.35), Vector2(-0.2,-0.5), Vector2(0.2,-0.3), Vector2(0.65,-0.45), Vector2(1,0.15), Vector2(0.4,0.45), Vector2(-0.45,0.4)])
-static var FLAKE := PackedVector2Array([Vector2(-0.9,-0.3), Vector2(0.2,-0.7), Vector2(0.9,0.2), Vector2(-0.1,0.6)])
-static var WISP := PackedVector2Array([Vector2(-1,0.03), Vector2(-0.72,-0.08), Vector2(-0.5,-0.05), Vector2(-0.28,-0.17), Vector2(-0.02,-0.09), Vector2(0.24,-0.14), Vector2(0.46,-0.04), Vector2(0.7,-0.08), Vector2(1,0.01), Vector2(0.62,0.08), Vector2(0.3,0.05), Vector2(0.04,0.11), Vector2(-0.34,0.06), Vector2(-0.66,0.1)])
-static var STAR := PackedVector2Array([Vector2(0,-1), Vector2(0.18,-0.18), Vector2(1,0), Vector2(0.18,0.18), Vector2(0,1), Vector2(-0.18,0.18), Vector2(-1,0), Vector2(-0.18,-0.18)])
+static var DIAMOND := Organic.soften(PackedVector2Array([Vector2(0,-1), Vector2(0.6,0), Vector2(0,1), Vector2(-0.6,0)]))
+static var HEX := Organic.soften(PackedVector2Array([Vector2(-1,0), Vector2(-0.5,-0.7), Vector2(0.5,-0.7), Vector2(1,0), Vector2(0.5,0.7), Vector2(-0.5,0.7)]))
+static var SPIKE := Organic.soften(PackedVector2Array([Vector2(-0.35,0.2), Vector2(0,-1), Vector2(0.35,0.2)]))
+static var PRISM := Organic.soften(PackedVector2Array([Vector2(-0.3,0.25), Vector2(-0.3,-0.65), Vector2(0,-1), Vector2(0.3,-0.65), Vector2(0.3,0.25)]))
+static var CLUMP := Organic.soften(PackedVector2Array([Vector2(-1,0.2), Vector2(-0.7,-0.35), Vector2(-0.2,-0.5), Vector2(0.2,-0.3), Vector2(0.65,-0.45), Vector2(1,0.15), Vector2(0.4,0.45), Vector2(-0.45,0.4)]))
+static var FLAKE := Organic.soften(PackedVector2Array([Vector2(-0.9,-0.3), Vector2(0.2,-0.7), Vector2(0.9,0.2), Vector2(-0.1,0.6)]))
+static var WISP := Organic.soften(PackedVector2Array([Vector2(-1,0.03), Vector2(-0.72,-0.08), Vector2(-0.5,-0.05), Vector2(-0.28,-0.17), Vector2(-0.02,-0.09), Vector2(0.24,-0.14), Vector2(0.46,-0.04), Vector2(0.7,-0.08), Vector2(1,0.01), Vector2(0.62,0.08), Vector2(0.3,0.05), Vector2(0.04,0.11), Vector2(-0.34,0.06), Vector2(-0.66,0.1)]))
+static var STAR := Organic.soften(PackedVector2Array([Vector2(0,-1), Vector2(0.18,-0.18), Vector2(1,0), Vector2(0.18,0.18), Vector2(0,1), Vector2(-0.18,0.18), Vector2(-1,0), Vector2(-0.18,-0.18)]))
 
 # Places on the body, as shares of its size. Each snaps to the nearest corner of
 # the silhouette: both shoulders, the head, both hips and both feet.
@@ -75,7 +76,19 @@ static func _shape(art: CanvasItem, shape: PackedVector2Array, center: Vector2, 
 	art.draw_set_transform(Vector2.ZERO)
 
 static func _line(art: CanvasItem, center: Vector2, unit: float, from: Vector2, to: Vector2, color: Color, width: float) -> void:
-	art.draw_line(center + from * unit, center + to * unit, color, width, true)
+	var start := center + from * unit
+	var end := center + to * unit
+	var along := end - start
+	if along.length() < 6.0:
+		art.draw_line(start, end, color, width, true)
+		return
+	# Longer strokes curve, each its own way, so that none is ruler straight.
+	var lean := sin(from.x * 57.3 + from.y * 31.9 + to.x * 13.7)
+	var bend := start + along * 0.5 + Vector2(-along.y, along.x) * (0.1 + 0.12 * absf(lean)) * (1.0 if lean >= 0.0 else -1.0)
+	var curve := PackedVector2Array()
+	for step in range(9):
+		curve.append(Organic._bezier(start, bend, end, step / 8.0))
+	art.draw_polyline(curve, color, width, true)
 
 # A fixed pseudo-random share, 0 to 1, for the nth of something.
 static func _share(n: int, salt: int) -> float:

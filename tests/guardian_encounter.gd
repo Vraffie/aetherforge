@@ -40,6 +40,12 @@ func _run() -> void:
 			for point in part.points:
 				check(point.is_finite(),"finite geometry: "+str(index))
 				bounds = bounds.expand(point)
+		var grown := Art.grown(index)
+		check(grown.size() == parts.size(),"every part is drawn: "+str(index))
+		for i in range(grown.size()):
+			# A part that fell back to its straight outline would keep its corner count.
+			check(grown[i].points.size() > parts[i].points.size()*4,"organic outline: "+str(index))
+			check(not Geometry2D.triangulate_polygon(grown[i].points).is_empty(),"fillable organic outline: "+str(index))
 		check(bounds.size.y > last_height and bounds.size.x > last_width,"increasing silhouette presence: "+str(index))
 		last_height = bounds.size.y
 		last_width = bounds.size.x

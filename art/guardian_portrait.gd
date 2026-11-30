@@ -6,6 +6,7 @@ extends Control
 const P = preload("res://art/palette.gd")
 const Roster = preload("res://content/guardian_roster.gd")
 const Element = preload("res://art/guardian_element.gd")
+const Organic = preload("res://art/organic.gd")
 const FRAME: float = 1.0 / 30.0
 const STILL_TIME: float = 2.3 # The frame that Reduced motion holds.
 const BREATH_SECONDS: float = 4.5
@@ -177,11 +178,31 @@ static func geometry(index: int) -> Array:
 	_cache[index] = parts
 	return parts
 
+static var _grown: Dictionary = {}
+
+## The parts as they are drawn: geometry() with its edges and corners grown over.
+static func grown(index: int) -> Array:
+	if not _grown.has(index):
+		var result: Array = []
+		for part in geometry(index):
+			result.append({"points":Organic.sway(Organic.soften(part.points)),"tone":part.tone})
+		_grown[index] = result
+	return _grown[index]
+
 func _motes(item: int, theme_kind: int, spots: PackedVector2Array, center: Vector2, extent: float, reach: float, accent: Color, time: float, front: bool) -> void:
 	if item >= 0:
 		Element.motes(self,item,spots,center,extent,accent,time,front)
 	else:
 		Element.theme_motes(self,theme_kind,Element.step_of(guardian),spots,center,extent,reach,accent,time,front)
+
+const CRACK: Array[Vector2] = [Vector2(-0.15,-0.18),Vector2(-0.07,-0.09),Vector2(-0.09,0.0),Vector2(0.0,0.08),Vector2(0.04,0.18)]
+const DEEP_CRACK: Array[Vector2] = [Vector2(0.04,0.18),Vector2(0.09,0.2),Vector2(0.12,0.27),Vector2(0.2,0.30)]
+
+func _crack(path: Array[Vector2], center: Vector2, extent: float) -> void:
+	var points := PackedVector2Array()
+	for at in path:
+		points.append(center+at*extent)
+	draw_polyline(points,P.VOID,1.5,true)
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),P.VOID)
@@ -196,7 +217,7 @@ func _draw() -> void:
 		accent = P.TEXT_DIM
 	var time := STILL_TIME if reduced_motion or defeated else clock
 	var breath := 0.0 if reduced_motion or defeated else (0.5-0.5*cos(time*TAU/BREATH_SECONDS))*BREATH
-	var parts := geometry(guardian)
+	var parts := grown(guardian)
 	var reach := (0.85+float(guardian)/(Roster.COUNT-1)*1.05)*0.5
 	var spots := Element.anchors(guardian,parts)
 	var feet := maxf(spots[5].y,spots[6].y)
@@ -224,6 +245,6 @@ func _draw() -> void:
 		_motes(item,theme_kind,risen,center,extent,reach,accent,time,true)
 	if injury > 0 and not defeated:
 		# Persistent damage has static feedback, also under Reduced motion.
-		draw_line(center+Vector2(-0.15,-0.18)*extent,center+Vector2(0.04,0.18)*extent,P.VOID,1.5,true)
+		_crack(CRACK,center,extent)
 		if injury > 0.5:
-			draw_line(center+Vector2(0.04,0.18)*extent,center+Vector2(0.2,0.30)*extent,P.VOID,1.5,true)
+			_crack(DEEP_CRACK,center,extent)

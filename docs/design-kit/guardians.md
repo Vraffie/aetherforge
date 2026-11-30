@@ -158,3 +158,14 @@ ore layer, the other 80 one of eight art-only themes, ten to each. Those themes 
 no world, ore, stat or reward, and the 80 stay unavailable. The silhouettes are
 unchanged. The tables and rules are in `docs/UI_DESIGN.md`, section "living
 guardians".
+
+## 2026-11-30: organic outlines
+
+The designs are unchanged; only the way they are drawn is. `art/organic.gd` bows
+every edge a little and unevenly, rounds every corner (sharp tips less, so thorns
+and horns stay pointed) and gives each figure a slow sway, so legs, spines and
+blades bend. Element shapes get the same treatment, and long strokes and injury
+cracks no longer run straight. Everything stays flat polygons and lines in the
+same colours. The bends depend only on the shapes themselves, so a guardian looks
+the same every time. The outlines are worked out once per guardian and cached.
+The guardian suite checks that every curved part of all 90 can be filled.
