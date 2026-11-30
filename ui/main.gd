@@ -1086,6 +1086,8 @@ func _refresh_bastion() -> void:
 			note = "The run waits for you. The Bastion does not fight while the game is closed."
 		elif bastion.spawns_waiting():
 			note = "The field is full. More enemies are waiting."
+		elif not bastion.offer.is_empty():
+			note = "A run perk is ready: choose it on the Tactics screen."
 	else:
 		core_label.text = "Core %d" % bastion.max_health()
 		var result: Dictionary = bastion.summary

@@ -26,6 +26,9 @@ static func encode(b) -> Dictionary:
 		}
 		if b.rules != "f1" and b.rules != "f2":
 			out.run["kit"] = {"targeting": b.kit.targeting, "effects": b.kit.effects.duplicate()}
+			out.run["timers"] = b.timers.duplicate()
+			out.run["perks"] = b.perks.duplicate()
+			out.run["offer"] = b.offer.duplicate()
 	return out
 
 # Fills a Bastion whose permanent upgrades, tier and records are already loaded.
@@ -108,7 +111,14 @@ static func _restore_run(run: Variant, b) -> String:
 	var kit := _kit(saved_kit) if run.has("kit") else Bastion.NO_KIT.duplicate(true)
 	if kit.is_empty():
 		return DAMAGED
-	if not (_whole(run.get("shield"), 0, Bastion.shield_cap(kit.effects.get("shield", 0))) and _whole(run.get("reload"), 0, Bastion.CHARGE_UNIT) and _whole(run.get("mend"), 0, 19)):
+	var timers := _timers(run.get("timers", {}))
+	var perks := _perks(run.get("perks", []))
+	var offer := _perks(run.get("offer", []))
+	if timers.has("") or perks.has("") or offer.has(""):
+		return DAMAGED
+	var top_health := Bastion.health_cap(b.workshop.bulwark + (run.levels.get("bulwark", 0) if run.get("levels") is Dictionary and _whole(run.levels.get("bulwark"), 0, Bastion.RUN_MAX) else 0), kit.effects.get("health", 0))
+	var top_shield := Bastion.shield_cap(kit.effects.get("shield", 0)) + (top_health / 4 if kit.effects.has("laststand") else 0)
+	if not (_whole(run.get("shield"), 0, top_shield) and _whole(run.get("reload"), 0, Bastion.CHARGE_UNIT) and _whole(run.get("mend"), 0, 19)):
 		return DAMAGED
 	var levels := _levels(run.get("levels"), Bastion.RUN_MAX)
 	if levels.is_empty():
@@ -130,6 +140,9 @@ static func _restore_run(run: Variant, b) -> String:
 	b.status = Bastion.PAUSED
 	b.rules = run.rules
 	b.kit = kit
+	b.timers = timers
+	b.perks.assign(perks)
+	b.offer.assign(offer)
 	b.run_seed = run.seed.to_int()
 	b.start_tick = run.start.to_int()
 	b.base_ticks = run.base_ticks.to_int()
@@ -150,6 +163,28 @@ static func _restore_run(run: Variant, b) -> String:
 	b.run_bars = run.bars.to_int()
 	b.enemies = enemies
 	return ""
+
+# Run counters; {"": 0} when one is unknown or out of its range.
+static func _timers(saved: Variant) -> Dictionary:
+	if not saved is Dictionary:
+		return {"": 0}
+	var out := {}
+	for key in saved:
+		if not Bastion.TIMERS.has(key) or not _whole(saved[key], 0, Bastion.TIMERS[key]):
+			return {"": 0}
+		out[key] = int(saved[key])
+	return out
+
+# Perk ids, each known and once; [""] when not.
+static func _perks(saved: Variant) -> Array:
+	if not saved is Array or saved.size() > Tactics.PERKS.size():
+		return [""]
+	var out: Array = []
+	for id in saved:
+		if not id is String or Tactics.perk(id).is_empty() or out.has(id):
+			return [""]
+		out.append(id)
+	return out
 
 # A saved loadout exactly as the run carried it, or {} when it is not one.
 static func _kit(saved: Variant) -> Dictionary:
