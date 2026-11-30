@@ -204,6 +204,8 @@ func _build_ui() -> void:
 	reforge_page.reforge_requested.connect(func(revision: String): _do("reforge", {"revision": revision}))
 	reforge_page.unlock_requested.connect(_unlock_heirloom)
 	reforge_page.upgrade_requested.connect(func(id: String): _do("upgrade_heirloom", {"id": id}))
+	reforge_page.bench_requested.connect(func(id: String): _do("buy_bench", {"id": id}))
+	reforge_page.auto_requested.connect(func(on: bool, floor_number: int, minutes: int): _do("set_auto_reforge", {"on": on, "floor": floor_number, "minutes": minutes}))
 	statistics_page = StatisticsPage.new()
 	_tab(tabs, "Statistics").add_child(statistics_page)
 	menu_page = MenuPage.new()
@@ -750,8 +752,15 @@ func _process(delta: float) -> void:
 	var ticks := mini(1200,int(accumulator * 20.0))
 	if ticks > 0:
 		accumulator -= ticks / 20.0
-		game.step(ticks, speed)
-		_refresh()
+		_advance(ticks)
+
+# Runs the clock. An automatic Reforge is saved at once and called out.
+func _advance(ticks: int) -> void:
+	var temper: int = session.temper
+	if game.step(ticks, speed).get("save", false):
+		_save()
+		mine_floor.announce("Automatic Reforge: +%d Temper" % (session.temper - temper))
+	_refresh()
 
 func _refresh() -> void:
 	_refresh_guide()

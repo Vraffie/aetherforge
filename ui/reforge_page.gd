@@ -1,9 +1,14 @@
 extends VBoxContainer
-# Two views. Reforge shows what it pays, loses and keeps, and asks twice before
-# doing it. Heirlooms is where the Temper it pays is spent.
+# Three views. Reforge shows what it pays, loses and keeps, and asks twice before
+# doing it. Heirlooms and the Bench are where the Temper it pays is spent; the
+# Bench also holds the settings of automatic Reforge.
 signal reforge_requested(revision: String)
 signal unlock_requested
 signal upgrade_requested(id: String)
+signal bench_requested(id: String)
+signal auto_requested(on: bool, floor_number: int, minutes: int)
+const Bench = preload("res://domains/prestige/bench.gd")
+const GuardianPanel = preload("res://ui/guardian_panel.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Icon = preload("res://art/icon.gd")
@@ -24,6 +29,18 @@ var unlock_button: Button
 var odds_label: Label
 var news_label: Label
 var rows: Dictionary = {} # By Heirloom id: icon, title, effect and buy.
+var bench_tab: Button
+var bench_view: VBoxContainer
+var bench_label: Label
+var bench_rows: Dictionary = {} # By Bench id: title, effect and buy.
+var auto_status: Label
+var auto_toggle: CheckButton
+var floor_label: Label
+var lower_button: Button
+var higher_button: Button
+var wait_button: Button
+var auto_floor: int = 0 # The settings shown, to build a change from.
+var auto_wait: int = 0
 var armed: String = "" # Revision of the offer waiting to be confirmed.
 var shown: Dictionary = {}
 
@@ -34,20 +51,23 @@ func _init() -> void:
 	views.add_theme_constant_override("separation", 8)
 	add_child(views)
 	var group := ButtonGroup.new()
-	reforge_tab = _view_button(views, group, false)
+	reforge_tab = _view_button(views, group, show_view.bind(false))
 	reforge_tab.text = "Reforge"
-	heirloom_tab = _view_button(views, group, true)
+	heirloom_tab = _view_button(views, group, show_view.bind(true))
+	bench_tab = _view_button(views, group, show_bench)
+	bench_tab.text = "Bench"
 	_build_reforge()
 	_build_heirlooms()
+	_build_bench()
 	show_view(false)
 
-func _view_button(parent: Control, group: ButtonGroup, heirlooms: bool) -> Button:
+func _view_button(parent: Control, group: ButtonGroup, action: Callable) -> Button:
 	var button := Button.new()
 	button.toggle_mode = true
 	button.button_group = group
 	button.custom_minimum_size.y = 48
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.pressed.connect(show_view.bind(heirlooms))
+	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
 
@@ -97,6 +117,62 @@ func _build_heirlooms() -> void:
 	var list := _scrolling_list(heirloom_view, 6)
 	for id in Heirlooms.ITEMS:
 		_build_row(list, id)
+
+func _build_bench() -> void:
+	bench_view = _view()
+	var held := HBoxContainer.new()
+	held.add_theme_constant_override("separation", 8)
+	bench_view.add_child(held)
+	held.add_child(Icon.new("icon.temper", 28))
+	bench_label = _text(held, "", 18)
+	bench_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var list := _scrolling_list(bench_view, 6)
+	for id in Bench.ITEMS:
+		_build_bench_row(list, id)
+	var heading := _text(list, "Automatic Reforge", 16)
+	heading.add_theme_color_override("font_color", Palette.TEAL)
+	auto_status = _text(list, "", 14)
+	auto_toggle = CheckButton.new()
+	auto_toggle.text = "Reforge automatically"
+	auto_toggle.custom_minimum_size.y = 48
+	auto_toggle.mouse_filter = Control.MOUSE_FILTER_PASS
+	auto_toggle.toggled.connect(func(on: bool): auto_requested.emit(on, auto_floor, auto_wait))
+	list.add_child(auto_toggle)
+	var floors := HBoxContainer.new()
+	floors.add_theme_constant_override("separation", 8)
+	list.add_child(floors)
+	lower_button = _setting_button(floors, "–", func(): auto_requested.emit(auto_toggle.button_pressed, auto_floor - 1, auto_wait))
+	floor_label = _text(floors, "", 14)
+	floor_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	floor_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	higher_button = _setting_button(floors, "+", func(): auto_requested.emit(auto_toggle.button_pressed, auto_floor + 1, auto_wait))
+	wait_button = _setting_button(list, "", func(): auto_requested.emit(auto_toggle.button_pressed, auto_floor, Bench.WAITS[(Bench.WAITS.find(auto_wait) + 1) % Bench.WAITS.size()]))
+	var note := _text(list, "It is the same Reforge as the button, so you lose and keep the same things, and it cannot be undone. It never runs while the game is closed. Switching it on or changing a setting restarts the wait.", 14)
+	note.add_theme_color_override("font_color", Palette.TEXT_DIM)
+
+func _setting_button(parent: Control, words: String, action: Callable) -> Button:
+	var button := _make_button(parent, action)
+	button.text = words
+	button.custom_minimum_size = Vector2(72, 48)
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
+	return button
+
+func _build_bench_row(parent: Control, id: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.custom_minimum_size.y = 56
+	parent.add_child(row)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 0)
+	row.add_child(words)
+	var title := _text(words, "", 16)
+	var effect := _text(words, "", 14)
+	effect.add_theme_color_override("font_color", Palette.TEXT_DIM)
+	var buy := _make_button(row, func(): bench_requested.emit(id))
+	buy.custom_minimum_size = Vector2(130, 48)
+	buy.mouse_filter = Control.MOUSE_FILTER_PASS
+	bench_rows[id] = {"title": title, "effect": effect, "buy": buy}
 
 # A list that takes the height left over and scrolls past it.
 func _scrolling_list(parent: Control, separation: int) -> VBoxContainer:
@@ -151,11 +227,17 @@ func _make_button(parent: Control, action: Callable) -> Button:
 
 # Leaving the Reforge view drops a half-made confirmation.
 func show_view(heirlooms: bool) -> void:
+	_switch(heirloom_view if heirlooms else reforge_view, heirloom_tab if heirlooms else reforge_tab)
+
+func show_bench() -> void:
+	_switch(bench_view, bench_tab)
+
+func _switch(view: Control, tab: Button) -> void:
 	disarm()
-	reforge_view.visible = not heirlooms
-	heirloom_view.visible = heirlooms
-	# Setting it this way also releases the other button in the group.
-	(heirloom_tab if heirlooms else reforge_tab).button_pressed = true
+	for each in [reforge_view, heirloom_view, bench_view]:
+		each.visible = each == view
+	# Setting it this way also releases the other buttons in the group.
+	tab.button_pressed = true
 	news_label.visible = false
 
 # Says what the last unlock gave.
@@ -195,7 +277,7 @@ func show_state(session) -> void:
 	if armed != "" and armed != shown.revision:
 		disarm()
 		_notice("The offer changed. Check it and choose again.")
-	temper_label.text = "%d Temper unspent  ·  reforged %d %s\nTemper does nothing until you spend it on Heirlooms." % [session.temper, session.reforges, "time" if session.reforges == 1 else "times"]
+	temper_label.text = "%d Temper unspent  ·  reforged %d %s\nTemper does nothing until you spend it on Heirlooms or the Bench." % [session.temper, session.reforges, "time" if session.reforges == 1 else "times"]
 	if shown.available:
 		offer_label.text = "Reforge now: +%d Temper, for %d unspent.\nThe deeper you dig, the more it pays." % [shown.temper_gain, shown.temper_after]
 	elif not Reforge.defense_ready(session):
@@ -205,11 +287,12 @@ func show_state(session) -> void:
 	elif session.reforges >= Reforge.COUNT_MAX:
 		offer_label.text = "Reforge limit reached."
 	else:
-		offer_label.text = "Spend Temper on Heirlooms to make room for more."
+		offer_label.text = "Spend some Temper to make room for more."
 	start_button.disabled = not shown.available
 	start_button.text = "Reforge for +%d Temper…" % shown.temper_gain if shown.available else "Reforge"
 	confirm_button.text = "Confirm: reforge for +%d Temper" % shown.temper_gain
 	_show_heirlooms(session)
+	_show_bench(session)
 
 func _show_heirlooms(session) -> void:
 	var owned: Dictionary = session.heirlooms
@@ -248,3 +331,41 @@ func _show_row(row: Dictionary, id: String, session) -> void:
 	row.buy.modulate.a = 1.0 if price >= 0 else 0.0
 	row.buy.disabled = price < 0 or session.temper < price
 	row.buy.text = "Raise\n%d Temper" % price if price >= 0 else ""
+
+func _show_bench(session) -> void:
+	var bench = session.bench
+	bench_label.text = "%d Temper to spend" % session.temper
+	for id in bench_rows:
+		var item: Dictionary = Bench.ITEMS[id]
+		var row: Dictionary = bench_rows[id]
+		var now: int = bench.level(id)
+		var price: int = bench.price(id)
+		row.title.text = "%s  ·  %s" % [item.title, "level %d of %d" % [now, item.max] if item.max > 1 else ("owned" if now > 0 else "not owned")]
+		if now == 0 or item.max == 1:
+			var words: String = Bench.effect(id, 1)
+			row.effect.text = words.left(1).to_upper() + words.substr(1)
+		elif price < 0:
+			row.effect.text = "Now: %s" % Bench.effect(id, now)
+		else:
+			row.effect.text = "Now: %s\nNext: %s" % [Bench.effect(id, now), Bench.effect(id, now + 1)]
+		row.buy.text = "%d Temper" % price if price >= 0 else "Complete"
+		row.buy.disabled = price < 0 or session.temper < price
+	var owned: bool = bench.level("clockwork") > 0
+	auto_floor = bench.auto_floor
+	auto_wait = bench.auto_wait
+	auto_toggle.set_pressed_no_signal(bench.auto_on)
+	auto_toggle.disabled = not owned
+	lower_button.disabled = not owned or auto_floor <= Bench.FLOOR_LOW
+	higher_button.disabled = not owned or auto_floor >= Bench.FLOOR_HIGH
+	wait_button.disabled = not owned
+	floor_label.text = "Once floor %d is reached" % auto_floor
+	wait_button.text = "At least %d minutes apart  (tap to change)" % auto_wait
+	var left: int = bench.waiting(session.sim_ticks)
+	if not owned:
+		auto_status.text = "Locked: buy the %s." % Bench.ITEMS.clockwork.title
+	elif not bench.auto_on:
+		auto_status.text = "Off."
+	elif left > 0:
+		auto_status.text = "On. Waits %s more, then for floor %d. Deepest now: %d." % [GuardianPanel.clock(left), auto_floor, session.mining.deepest]
+	else:
+		auto_status.text = "On. Waiting for floor %d. Deepest now: %d." % [auto_floor, session.mining.deepest]

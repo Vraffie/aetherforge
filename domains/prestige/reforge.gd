@@ -17,11 +17,11 @@ const RESET: Dictionary = {
 	"levels": ["drill", "prospect", "study", "grease", "salvage"],
 }
 const KEPT: Dictionary = {
-	"session": ["guide", "levels", "auto_refine", "auto_enabled", "automation_unlocked", "chests", "geodes", "research", "bastion", "temper", "heirlooms", "heirloom_seed", "reforges", "skills", "automata", "guardians", "lodes", "kegs", "sim_ticks", "offline_ticks", "pins", "stats"],
+	"session": ["guide", "levels", "auto_refine", "auto_enabled", "automation_unlocked", "chests", "geodes", "research", "bastion", "temper", "heirlooms", "heirloom_seed", "reforges", "skills", "automata", "guardians", "lodes", "kegs", "bench", "sim_ticks", "offline_ticks", "pins", "stats"],
 	"levels": ["edge", "seams", "bellows", "feeder"],
 }
 const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Player level and XP", "All Upgrades and Field kit levels", "Gold, market gear and filled contracts", "Repeat floor, which is switched off"]
-const KEPT_TEXT: Array[String] = ["Temper and your Heirlooms", "Workshop levels and Auto-feed", "Sigils, chests, skills and research", "Geodes and their bad-luck counts", "Automatons, Cogs, their upgrades and shells", "Automatic mining", "Bastion progress and Marks", "Beaten guardians and damage on the next", "Lode, its upgrades and stored blast kegs", "Statistics"]
+const KEPT_TEXT: Array[String] = ["Temper and your Heirlooms", "Workshop levels and Auto-feed", "Sigils, chests, skills and research", "Geodes and their bad-luck counts", "Automatons, Cogs, their upgrades and shells", "Automatic mining", "Bastion progress and Marks", "Beaten guardians and damage on the next", "Lode, its upgrades and stored blast kegs", "Bench upgrades and automatic Reforge settings", "Statistics"]
 
 # One Temper at the gate and one more for every floor past it.
 static func base_gain(deepest: int) -> int:
@@ -55,6 +55,10 @@ static func preview(s) -> Dictionary:
 		"kept": KEPT_TEXT.duplicate(),
 	}
 
+# Whether automatic Reforge, if the player switched it on, should happen now.
+static func due(s) -> bool:
+	return s.bench.due(s.sim_ticks, s.mining.deepest) and preview(s).available
+
 # All or nothing, and only for the preview the player saw.
 static func apply(s, seen: String) -> bool:
 	var offer := preview(s)
@@ -67,7 +71,8 @@ static func apply(s, seen: String) -> bool:
 	s.mining = Grid.new()
 	s.refinery = Refinery.new()
 	s.market = Market.new()
-	s.damage = 1
+	s.damage = 1 + s.bench.bonus("edge")
+	s.bench.since = s.sim_ticks
 	s.guardians.stop()
 	s.xp = 0
 	s.respawn_ticks = 0

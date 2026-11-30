@@ -389,3 +389,31 @@ Lode buys permanent upgrades. A level costs the base times its number.
 and one refills every three minutes, also during time away. A throw does eight
 pickaxe hits of damage to every rock on the floor. Broken rocks count like any
 other. Kegs do nothing to guardians.
+
+## 2026-11-30: the Bench and automatic Reforge
+
+This adds to Temper and Heirlooms above, where automatic Reforge was not built.
+Every name and number is a placeholder and the balance has not been played through.
+
+**The Bench** is a third view of the Reforge screen: fixed upgrades bought with
+Temper, in any order, with nothing random. A level costs the base times its number.
+All of it is kept through a Reforge.
+
+| Item | Each level | Levels | Base |
+|---|---|---:|---:|
+| Old Lessons | +10% player XP | 10 | 1 |
+| Honest Scales | +10% Gold from selling ore | 10 | 1 |
+| Kept Edge | The pickaxe starts 1 level higher after a Reforge | 8 | 2 |
+| Gatebreaker | +10% damage to guardians, after armour | 10 | 2 |
+| Clockwork Hammer | Unlocks automatic Reforge | 1 | 10 |
+
+The whole Bench costs 302 Temper.
+
+**Automatic Reforge** is off until the player switches it on, and its controls are
+greyed out until the Clockwork Hammer is bought. The player picks the floor that
+must be reached (15 to 30, 20 at first) and the least time between Reforges (5,
+15, 30 or 60 minutes of game time, 15 at first). It is the same Reforge as the
+button, with the same rules, pay, losses and saved result. It never runs while the
+game is closed; after coming back it can run once its conditions hold. Switching it
+on or changing a setting restarts the wait, so it never fires at once. It does not
+buy Upgrades, so a run may stall below the chosen floor until the player does.

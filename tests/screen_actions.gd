@@ -64,6 +64,7 @@ func _run() -> void:
 	await _levels()
 	await _guardian_panel()
 	await _lodes()
+	await _bench()
 	_screens_only_read()
 	_replaced_session()
 	main.free()
@@ -502,6 +503,58 @@ func _lodes() -> void:
 	await process_frame
 	var page: Control = main.tabs.get_current_tab_control()
 	check(main.lode_page.get_combined_minimum_size().y <= page.size.y, "the Lode screen fits: %s in %s" % [main.lode_page.get_combined_minimum_size().y, page.size.y])
+	main.session = shown
+	main.game.session = shown
+	main.lodes_seen = shown.lodes.held
+	main.guardians_seen = shown.guardians.beaten
+	main.tabs.current_tab = 0
+	main._refresh()
+
+# The Bench view, its settings and an automatic Reforge on the running screen.
+func _bench() -> void:
+	var shown = main.session
+	var fresh = Session.new()
+	fresh.heirloom_seed = 77
+	fresh.guide.paused = true
+	fresh.reforges = 10
+	fresh.temper = 20
+	main.session = fresh
+	main.game.session = fresh
+	main.guardians_seen = 0
+	main.lodes_seen = 0
+	main.tabs.current_tab = 0
+	main._refresh()
+	main._open_screen("reforge")
+	var page = main.reforge_page
+	page.bench_tab.pressed.emit()
+	await process_frame
+	check(page.bench_view.visible and not page.reforge_view.visible and not page.heirloom_view.visible, "the Bench view opens")
+	check(page.auto_toggle.disabled and page.wait_button.disabled and page.auto_status.text.begins_with("Locked"), "automatic Reforge is greyed out with its goal")
+	saved()
+	page.bench_rows.clockwork.buy.pressed.emit()
+	check(fresh.bench.level("clockwork") == 1 and fresh.temper == 10 and saved() == 1, "the Clockwork Hammer is bought and saved")
+	check(not page.auto_toggle.disabled and page.auto_status.text == "Off.", page.auto_status.text)
+	page.auto_toggle.button_pressed = true
+	check(fresh.bench.auto_on and saved() == 1, "switching it on saves at once")
+	page.lower_button.pressed.emit()
+	page.wait_button.pressed.emit()
+	check(fresh.bench.auto_floor == 19 and fresh.bench.auto_wait == 30 and fresh.bench.auto_on, "floor and wait change")
+	check(page.floor_label.text == "Once floor 19 is reached" and page.wait_button.text.contains("30 minutes"), page.wait_button.text)
+	check(page.auto_status.text.begins_with("On. Waits 30:00"), page.auto_status.text)
+	for button in [page.auto_toggle, page.lower_button, page.higher_button, page.wait_button, page.bench_rows.edge.buy]:
+		check(button.custom_minimum_size.y >= 48, "bench target")
+	fresh.guardians.beaten = fresh.guardians.passed_by(19)
+	fresh.apply_bonuses()
+	fresh.mining.floor_number = 19
+	fresh.mining.deepest = 19
+	fresh.mining._reset_nodes()
+	fresh.sim_ticks = fresh.bench.since + fresh.bench.auto_wait * 1200
+	main.guardians_seen = fresh.guardians.beaten # Set here, not won on screen.
+	saved()
+	main._advance(1)
+	check(fresh.reforges == 11 and fresh.mining.deepest == 1 and saved() == 1, "the running game reforges and saves")
+	check(main.mine_floor.notice.begins_with("Automatic Reforge: +"), main.mine_floor.notice)
+	page.show_view(false)
 	main.session = shown
 	main.game.session = shown
 	main.lodes_seen = shown.lodes.held
