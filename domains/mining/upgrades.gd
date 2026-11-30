@@ -1,6 +1,7 @@
 extends RefCounted
 const Materials = preload("res://content/materials.gd")
 # Excavation purchases. "Upgrades" are tool levels, paid in bars of rising tiers.
+# "Field kit" is the same, opened later by the player level.
 # "Workshop" entries multiply them, are paid in alloys, and their level caps rise
 # with the deepest floor reached.
 # The pickaxe level is the session's mining damage. All numbers are provisional.
@@ -8,15 +9,15 @@ const TRACKS: Dictionary = {
 	"pickaxe": {"menu": "Upgrades", "title": "Pickaxe", "max": 40},
 	"drill": {"menu": "Upgrades", "title": "Drill speed", "max": 8},
 	"prospect": {"menu": "Upgrades", "title": "Prospecting", "max": 20, "unlock": 3},
-	"study": {"menu": "Upgrades", "title": "Field notes", "max": 10, "unlock": 7},
-	"grease": {"menu": "Upgrades", "title": "Gear grease", "max": 10, "unlock": 11},
-	"salvage": {"menu": "Upgrades", "title": "Cog salvage", "max": 10, "unlock": 15},
+	"study": {"menu": "Field kit", "title": "Field notes", "max": 10, "unlock": 7},
+	"grease": {"menu": "Field kit", "title": "Gear grease", "max": 10, "unlock": 11},
+	"salvage": {"menu": "Field kit", "title": "Cog salvage", "max": 10, "unlock": 15},
 	"edge": {"menu": "Workshop", "title": "Tempered edge", "max": 20, "base": 1},
 	"seams": {"menu": "Workshop", "title": "Rich seams", "max": 20, "base": 2},
 	"bellows": {"menu": "Workshop", "title": "Bellows", "max": 10, "base": 1},
 	"feeder": {"menu": "Workshop", "title": "Auto-feed", "max": 1},
 }
-const MENUS: Array[String] = ["Upgrades", "Workshop"]
+const MENUS: Array[String] = ["Upgrades", "Field kit", "Workshop"]
 const FEEDER_FLOOR: int = 3
 
 # The price of going from this level to the next: one material and an amount.
@@ -41,10 +42,18 @@ static func cost(id: String, level: int) -> Dictionary:
 static func unlock_level(id: String) -> int:
 	return TRACKS[id].get("unlock", 1)
 
+# The track that opens next after this player level, or "" when all are open.
+static func next_unlock(player_level: int) -> String:
+	var found := ""
+	for id in TRACKS:
+		if unlock_level(id) > player_level and (found == "" or unlock_level(id) < unlock_level(found)):
+			found = id
+	return found
+
 # Highest level that can be bought at this depth. `extra` raises the Workshop's
 # depth limits, never the top level of a track.
 static func cap(id: String, deepest: int, extra: int = 0) -> int:
-	if TRACKS[id].menu == "Upgrades":
+	if TRACKS[id].menu != "Workshop":
 		return TRACKS[id].max
 	if id == "feeder":
 		return 1 if deepest >= FEEDER_FLOOR else 0

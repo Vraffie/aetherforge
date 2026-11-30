@@ -4,7 +4,7 @@ const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Palette = preload("res://art/palette.gd")
 const ROWS: Dictionary = {
 	"Time": [["played", "Time played *"], ["away", "Time away counted *"]],
-	"Excavation": [["floor", "Deepest floor ever"], ["rocks", "Rocks broken"], ["ore", "Ore mined *"], ["bars", "Bars and alloys made *"]],
+	"Excavation": [["floor", "Deepest floor ever"], ["level", "Highest player level"], ["rocks", "Rocks broken"], ["ore", "Ore mined *"], ["bars", "Bars and alloys made *"]],
 	"Chests and skills": [["caches", "Salvage Caches opened"], ["coffers", "Sigil Coffers opened"], ["skills", "Skills learned"]],
 	"Automatons": [["automata", "Automatons"], ["cogs", "Cogs earned *"]],
 	"Bastion": [["wave", "Best wave"], ["marks", "Marks earned in runs *"]],
@@ -49,7 +49,7 @@ func show_state(s) -> void:
 	var shown := {
 		# The clock runs at twenty ticks a second. Time away is credited at ten.
 		"played": span((s.sim_ticks - s.offline_ticks) / 20), "away": span(s.offline_ticks / 10),
-		"floor": str(s.best_floor()), "rocks": str(s.chests.rocks_broken), "ore": str(s.stats.ore), "bars": str(s.stats.bars),
+		"floor": str(s.best_floor()), "level": str(s.best_level()), "rocks": str(s.chests.rocks_broken), "ore": str(s.stats.ore), "bars": str(s.stats.bars),
 		"caches": str(s.chests.caches_opened), "coffers": str(s.chests.coffers_opened), "skills": str(s.skills.size()),
 		"automata": str(s.automata.count), "cogs": str(s.stats.cogs),
 		"wave": "None yet" if tier == 0 else "Tier %d, wave %d" % [tier, wave], "marks": str(s.stats.marks),

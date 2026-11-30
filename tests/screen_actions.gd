@@ -7,6 +7,8 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Shapes = preload("res://art/shapes.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Screens = preload("res://domains/screens.gd")
+const PlayerLevel = preload("res://domains/player_level.gd")
+const Upgrades = preload("res://domains/mining/upgrades.gd")
 # Text that means a screen changes the game itself instead of asking for an
 # action. It cannot catch everything, so review screen changes too.
 const FORBIDDEN: Dictionary = {
@@ -59,6 +61,7 @@ func _run() -> void:
 	_navigation()
 	_locks()
 	await _layout()
+	await _levels()
 	_screens_only_read()
 	_replaced_session()
 	main.free()
@@ -333,6 +336,41 @@ func _layout() -> void:
 			for button in main.nav_bar.get_children():
 				if button.visible:
 					check(button.size.x >= 48 and button.size.y >= 48, "%s bar target %s" % [title, button.caption.text])
+	main.session = shown
+	main._refresh()
+
+# The level bar, the Upgrades it opens and the single row each shop tab keeps.
+func _levels() -> void:
+	var shown = main.session
+	var s = Session.new()
+	main.session = s
+	main.tabs.current_tab = 0
+	main._refresh()
+	check(main.level_label.text == "Level 1  ·  0 / 15 XP  ·  Prospecting at level 3", "level bar at the start: %s" % main.level_label.text)
+	var prospect: Dictionary = main.shop.prospect
+	check(prospect.card.modulate.a < 1.0 and prospect.button.disabled and prospect.button.text == "Player level 3", "a waiting Upgrade is greyed and names its level")
+	s.xp = PlayerLevel.total_for(3) + PlayerLevel.cost(3) * PlayerLevel.POINT / 2
+	main._refresh()
+	check(prospect.card.modulate.a == 1.0 and prospect.button.text != "Player level 3", "reaching the level opens it")
+	check(main.level_label.text.begins_with("Level 3  ·  14 / 29 XP"), "XP towards the next level: %s" % main.level_label.text)
+	check(main.level_bar.value > 49.0 and main.level_bar.value <= 50.0, "the bar fills with XP")
+	s.xp = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL)
+	main._refresh()
+	check(main.level_label.text == "Level %d  ·  Top level" % PlayerLevel.MAX_LEVEL, "top level")
+	var listed: Array = []
+	for title in Upgrades.MENUS:
+		main.menu_buttons[title].pressed.emit()
+		await process_frame
+		await process_frame
+		var tops: Dictionary = {}
+		for id in main.shop:
+			if main.shop[id].card.visible:
+				listed.append(id)
+				tops[main.shop[id].card.global_position.y] = true
+				check(Upgrades.TRACKS[id].menu == title, "%s is listed under its own tab" % id)
+		check(tops.size() == 1, "%s keeps its cards in one row" % title)
+	check(listed.size() == Upgrades.TRACKS.size(), "every track has a card")
+	main.menu_buttons["Upgrades"].pressed.emit()
 	main.session = shown
 	main._refresh()
 
