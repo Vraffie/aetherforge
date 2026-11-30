@@ -26,6 +26,8 @@ const ACTIONS: Dictionary = {
 	"challenge_guardian": {},
 	"throw_keg": {},
 	"buy_lode_upgrade": {"id": TYPE_STRING},
+	"buy_bench": {"id": TYPE_STRING},
+	"set_auto_reforge": {"on": TYPE_BOOL, "floor": TYPE_INT, "minutes": TYPE_INT},
 	"start_research": {"id": TYPE_STRING},
 	"cancel_research": {"id": TYPE_STRING},
 	"refine_all": {},
@@ -53,7 +55,7 @@ const ACTIONS: Dictionary = {
 	"set_pins": {"ids": TYPE_ARRAY},
 }
 # These are saved as soon as they succeed. The rest wait for the timed save.
-const SAVE_NOW: Array[String] = ["open_coffer", "open_geode", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
+const SAVE_NOW: Array[String] = ["open_coffer", "open_geode", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "buy_bench", "set_auto_reforge", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
 
 var session
 var sequence: int = 0 # Numbers the events of this launch; not saved.
@@ -82,9 +84,14 @@ func act(action: String, args: Dictionary = {}) -> Dictionary:
 
 # Time passing. The caller owns the clock. The Bastion can run faster than the
 # rest. What time earns is not reported as events.
-func step(ticks: int, run_speed: int = 1) -> void:
+func step(ticks: int, run_speed: int = 1) -> Dictionary:
 	session.advance(ticks)
 	session.advance_bastion(ticks * run_speed)
+	# The same action as the button, at most once a step. Time away is credited
+	# without passing through here, so nothing reforges while the game is closed.
+	if ticks > 0 and Reforge.due(session):
+		return act("reforge", {"revision": Reforge.revision(session)})
+	return {}
 
 func _failure(error: String, value: Variant = null) -> Dictionary:
 	return {"ok": false, "error": error, "value": value, "save": false, "event": {}}
@@ -128,6 +135,8 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"challenge_guardian": return s.challenge_guardian()
 		"throw_keg": return s.throw_keg()
 		"buy_lode_upgrade": return s.buy_lode_upgrade(args.id)
+		"buy_bench": return s.buy_bench(args.id)
+		"set_auto_reforge": return s.set_auto_reforge(args.on, args.floor, args.minutes)
 		"start_research": return s.start_research(args.id)
 		"cancel_research": return s.cancel_research(args.id)
 		"refine_all": return s.refine_all()

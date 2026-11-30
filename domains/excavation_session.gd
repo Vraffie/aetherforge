@@ -13,6 +13,7 @@ const Kegs = preload("res://domains/mining/kegs.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
+const Bench = preload("res://domains/prestige/bench.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
 const Screens = preload("res://domains/screens.gd")
@@ -33,6 +34,7 @@ var market = Market.new()
 var guardians = Guardians.new()
 var lodes = Lodes.new()
 var kegs = Kegs.new()
+var bench = Bench.new()
 var bastion = Bastion.new()
 var automation_unlocked: bool = false
 var temper: int = 0 # Unspent; Reforge pays it.
@@ -67,6 +69,17 @@ func unlock_heirloom() -> String:
 
 func upgrade_heirloom(id: String) -> bool:
 	return Heirlooms.upgrade(self, id)
+
+func buy_bench(id: String) -> bool:
+	var price: int = bench.price(id)
+	if price < 0 or temper < price:
+		return false
+	temper -= price
+	bench.levels[id] = bench.level(id) + 1
+	return true
+
+func set_auto_reforge(on: bool, floor_number: int, minutes: int) -> bool:
+	return bench.set_auto(on, floor_number, minutes, sim_ticks)
 
 # 100 plus what the Heirloom's levels add.
 func _heirloom_percent(id: String) -> int:
@@ -236,7 +249,7 @@ func _hit(index: int, amount: int, ore_bonus: int = 100) -> bool:
 		chests.record_rock()
 		geodes.record_rock(heirloom_seed)
 		lodes.collect(heirloom_seed, index, lode_percent())
-		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study) * _research_percent("xp") / 100 * (100 + market.bonus("xp")) / 100
+		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study) * _research_percent("xp") / 100 * (100 + market.bonus("xp")) / 100 * (100 + bench.bonus("lessons")) / 100
 		xp = mini(xp + gained, PlayerLevel.total_for(PlayerLevel.MAX_LEVEL))
 		stats.add("ore", mining.ores[tier] - ore_before)
 	return true

@@ -48,6 +48,11 @@ func remaining() -> int:
 func pierce(strike: int) -> int:
 	return maxi(0, strike - armour())
 
+# What one swing does in a fight: what gets past the armour, raised by the Bench
+# and rounded up.
+func blow(s) -> int:
+	return (pierce(s.strike_damage()) * (100 + s.bench.bonus("breaker")) + 99) / 100
+
 # Whether the dig has reached the next guardian.
 func reached(s) -> bool:
 	return not all_beaten() and s.mining.deepest >= floor_of(beaten)
@@ -91,7 +96,7 @@ func advance_tick(s) -> int:
 	swing += 1
 	if swing >= s.strike_interval():
 		swing = 0
-		dealt += mini(pierce(s.strike_damage()), remaining())
+		dealt += mini(blow(s), remaining())
 		if remaining() == 0:
 			var index := beaten
 			beaten += 1

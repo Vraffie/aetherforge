@@ -4,8 +4,9 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, stage 9 built on `stage9/lodes`, on top of
-`stage8/guardians`, `stage7/market`, `stage6/research` and `stage5/finds`. The owner asked for
+Last updated: 2026-11-30, stage 10 built on `stage10/reforge-shop`, on top of
+`stage9/lodes`, `stage8/guardians`, `stage7/market`, `stage6/research` and
+`stage5/finds`. The owner asked for
 work through stage 10 without stopping to ask, then a push and a merge of what
 passes the checks. That does not cover stage 11 or later.
 
@@ -25,7 +26,7 @@ stages, each its own branch and pull request.
 | 7 | Selling for gold, contracts | Built |
 | 8 | Guardian fights | Built |
 | 9 | Bombs and veins (blast kegs and Lode) | Built and tested locally; not pushed |
-| 10 | Rest of the prestige shop, automatic Reforge (Heirlooms are done) | |
+| 10 | Rest of the prestige shop (the Bench), automatic Reforge | Built and tested locally; not pushed |
 | 11–17 | Remaining systems, listed below | |
 | 18 | Written plan for payments and cloud saves; connect nothing | |
 
@@ -363,6 +364,18 @@ Rules and numbers are in the dated Lode sections of `docs/GAME_DESIGN.md` and
   announced on the mine floor, but Lode gathered while away is not.
 - The keg button sits in the Excavation crafting row and is greyed out with its
   goal before floor 6.
+
+Not done: the balance has not been played through and nothing has been tried on a
+phone.
+
+## Stage 10: the Bench and automatic Reforge
+
+Rules and numbers are in the dated Bench sections of `docs/GAME_DESIGN.md` and
+`docs/ARCHITECTURE.md`.
+
+- Rules: `domains/prestige/bench.gd`, covered by `tests/bench.gd`.
+- The Bench is the third view of the Reforge screen (`ui/reforge_page.gd`).
+- An automatic Reforge is announced on the mine floor and saved at once.
 
 Not done: the balance has not been played through and nothing has been tried on a
 phone.

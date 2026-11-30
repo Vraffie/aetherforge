@@ -118,3 +118,15 @@ now 5. `FORMAT` is unchanged.
 - Actions `throw_keg` and `buy_lode_upgrade`, both saved at once.
 - Saves hold optional `lodes` and `kegs` objects (content version 7). Bad values
   are left out and never reject a save.
+
+## 2026-11-30: the Bench and automatic Reforge
+
+- `domains/prestige/bench.gd` holds the Bench levels and the automatic Reforge
+  settings, kept in `session.bench`.
+- `Reforge.due` joins the settings with the normal Reforge preview. `Game.step`
+  then runs the `reforge` action, at most once a step, and returns its result so
+  the screen can save at once. Offline catch-up calls the session directly, so it
+  cannot reforge.
+- Actions `buy_bench` and `set_auto_reforge`, both saved at once.
+- Saves hold an optional `bench` object (content version 8). Temper spent on the
+  Bench counts in the check that held and spent Temper fit the number of Reforges.
