@@ -176,7 +176,7 @@ text above, it replaces it. It is a draft too.
 
 Option A is no longer the recommendation. It only moves the wall: at 7% a floor,
 guardian health stops fitting a 64-bit whole number at floor 542. At 5% it lasts
-to floor 725, and at 3% to floor 1144. Any growth that compounds on every floor
+to floor 739, and at 3% to floor 1200. Any growth that compounds on every floor
 reaches such a limit.
 
 **Recommended: option B, a big-number type** (a mantissa and an exponent) for
