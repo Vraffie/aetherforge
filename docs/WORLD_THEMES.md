@@ -148,3 +148,9 @@ example Furnace Magistrate on floor 111); renaming is not proposed.
 - EXPANSIONS.md says the base game has 15 floors and counts the Hollow's growth to 30
   inside Emberdeep. The build already has 30; that table needs an owner pass.
 - Mine art, sound, enemies and Bastion looks for these regions are not drafted.
+
+## 2026-11-30: a possible 500 floors
+
+[WORLD_DESIGN_500.md](WORLD_DESIGN_500.md) drafts floors 241–500. If it is adopted,
+it answers the question above: floors 241–270 become The Last Forge, a full region,
+and frost, venom, tide and bloom are kept for later regions instead of dropped.
