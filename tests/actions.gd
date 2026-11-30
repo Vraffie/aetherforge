@@ -7,7 +7,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 # Written out again on purpose: changing what saves at once should need both.
-const SAVES: Array[String] = ["open_coffer", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
+const SAVES: Array[String] = ["open_coffer", "open_geode", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
 
 var failures: Array[String] = []
 var codec = Save.new()
@@ -45,7 +45,7 @@ func _refusals() -> void:
 	var requests := {
 		"strike": {"index": -1}, "previous_floor": {}, "next_floor": {}, "research_auto_mine": {}, "refine_all": {},
 		"make_alloy": {"alloy": 99, "limit": 1}, "buy_upgrade": {"id": "nothing", "limit": 1}, "raise_power": {},
-		"open_cache": {}, "open_coffer": {}, "select_tier": {"tier": 9}, "retire_run": {}, "upgrade_defense": {"stat": "nothing"},
+		"open_cache": {}, "open_coffer": {}, "open_geode": {}, "select_tier": {"tier": 9}, "retire_run": {}, "upgrade_defense": {"stat": "nothing"},
 		"upgrade_automata": {"id": "nothing"}, "buy_shell": {"id": "nothing"}, "wear_shell": {"unit": 5, "id": ""},
 		"buy_skill": {"id": "nothing"}, "reforge": {"revision": "stale"}, "seed_heirlooms": {"seed": 0},
 		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"}, "finish_guide": {},
@@ -110,6 +110,9 @@ func _play_everything() -> String:
 	s.chests.rocks_broken = 100000
 	run.call("open_cache")
 	run.call("open_coffer")
+	s.geodes.rolls = 1
+	s.geodes.found = 1
+	run.call("open_geode")
 	s.bastion.best[0] = 100
 	run.call("select_tier", {"tier": 2})
 	s.bastion.marks = 10000

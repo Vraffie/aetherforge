@@ -13,6 +13,7 @@ const Upgrades = preload("res://domains/mining/upgrades.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Materials = preload("res://content/materials.gd")
 const ForgePage = preload("res://ui/forge_page.gd")
+const GeodePage = preload("res://ui/geode_page.gd")
 const ReforgePage = preload("res://ui/reforge_page.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillPage = preload("res://ui/skill_page.gd")
@@ -25,6 +26,7 @@ const MenuPage = preload("res://ui/menu_page.gd")
 var nav_bar: NavBar
 var menu_page: MenuPage
 var forge_page: ForgePage
+var geode_page: GeodePage
 var reforge_page: ReforgePage
 var statistics_page: StatisticsPage
 var skill_page: SkillPage
@@ -34,6 +36,7 @@ var chip_icons: Dictionary = {}
 var tabs: TabContainer
 var cache_meter: ChestMeter
 var coffer_meter: ChestMeter
+var geode_meter: ChestMeter
 var sigil_label: Label
 var core_label: Label
 var core_bar: ProgressBar
@@ -166,6 +169,9 @@ func _build_ui() -> void:
 	skill_page = SkillPage.new()
 	_tab(tabs, "Skills").add_child(skill_page)
 	skill_page.buy_requested.connect(func(id: String): _do("buy_skill", {"id": id}))
+	geode_page = GeodePage.new()
+	_tab(tabs, "Geodes").add_child(geode_page)
+	geode_page.open_requested.connect(_open_geode)
 	reforge_page = ReforgePage.new()
 	_tab(tabs, "Reforge").add_child(reforge_page)
 	reforge_page.reforge_requested.connect(func(revision: String): _do("reforge", {"revision": revision}))
@@ -430,7 +436,7 @@ func _build_meters(parent: Control) -> void:
 	meters.grow_vertical = Control.GROW_DIRECTION_BOTH
 	meters.offset_left = 20
 	meters.offset_right = 20
-	meters.add_theme_constant_override("separation", 16)
+	meters.add_theme_constant_override("separation", 6)
 	cache_meter = ChestMeter.new("chest.cache", "Cache", Palette.AMBER)
 	cache_meter.tooltip_text = "Salvage Cache: supplies, one per 20 rocks"
 	cache_meter.pressed.connect(_open_cache)
@@ -439,6 +445,12 @@ func _build_meters(parent: Control) -> void:
 	coffer_meter.tooltip_text = "Sigil Coffer: 1 skill point. The first 9 also raise a sigil."
 	coffer_meter.pressed.connect(_open_coffer)
 	meters.add_child(coffer_meter)
+	geode_meter = ChestMeter.new("chest.geode", "Geode", Palette.TEAL)
+	geode_meter.tooltip_text = "Geodes: found by chance in broken rocks. Tap to see the odds."
+	geode_meter.always_open = true
+	geode_meter.disabled = false
+	geode_meter.pressed.connect(_open_screen.bind("geodes"))
+	meters.add_child(geode_meter)
 
 # Floating column on the right: floor movement above the automation switch.
 func _build_floor_controls(parent: Control) -> void:
@@ -636,6 +648,12 @@ func _open_coffer() -> void:
 	else:
 		mine_floor.announce("Sigil Coffer: %s sigil, rank %d  ·  +1 skill point" % [sigil.capitalize(), session.chests.rank(sigil)])
 
+func _open_geode() -> void:
+	var result := _do("open_geode")
+	if result.ok:
+		var inside: Array = result.value
+		geode_page.announce("%s geode: +%s" % [session.geodes.GRADES[inside[0]].title, GeodePage.reward_text(session, inside[1], inside[2])])
+
 # Runs a player action, saves if the action asks for it, and redraws.
 func _do(action: String, args: Dictionary = {}) -> Dictionary:
 	var result: Dictionary = game.act(action, args)
@@ -689,6 +707,8 @@ func _refresh() -> void:
 	values.ore.text = str(session.mining.ores[tier])
 	values.bar.text = str(session.refinery.stock[tier])
 	forge_page.show_state(session)
+	geode_meter.show_state(session.geodes.dry / float(session.geodes.FIND_LIMIT), session.geodes.waiting())
+	geode_page.show_state(session)
 	reforge_page.show_state(session)
 	skill_page.show_state(session)
 	automata_page.show_state(session)

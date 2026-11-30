@@ -242,11 +242,20 @@ func _navigation() -> void:
 		check(Shapes.IDS.has(button.icon_art.id), "art exists for " + button.caption.text)
 	check(icons.size() == Screens.IDS.size() + 1, "every button has its own icon")
 
+	check(not main.geode_meter.disabled, "the geode meter shows the odds with nothing waiting")
+	main.geode_meter.pressed.emit()
+	check(tabs.get_tab_title(tabs.current_tab) == "Geodes" and main.geode_page.open_button.disabled and saved() == 0, "it opens the Geodes screen")
+	var opened: int = s.geodes.opened
+	s.geodes.rolls += 1
+	s.geodes.found += 1
+	main._refresh()
+	main.geode_page.open_button.pressed.emit()
+	check(s.geodes.opened == opened + 1 and saved() == 1 and main.geode_page.result_label.text.contains("geode: +"), "opening a geode saves and says what was inside")
 	main.nav_bar.buttons.bastion.pressed.emit()
 	check(tabs.current_tab == 1 and _lit() == "Bastion", "a pinned screen opens from the bar")
 	main.nav_bar.menu_button.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "Main menu" and _lit() == "Main menu", "the menu opens")
-	check(_listed() == ["automatons", "skills", "reforge", "statistics"], "the menu holds the rest: %s" % str(_listed()))
+	check(_listed() == ["automatons", "skills", "geodes", "reforge", "statistics"], "the menu holds the rest: %s" % str(_listed()))
 	main.menu_page.tiles.skills.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "Skills" and _lit() == "Main menu", "an unpinned screen lights the menu button")
 	check(saved() == 0, "moving between screens saves nothing")
@@ -263,7 +272,7 @@ func _navigation() -> void:
 	check(_bar() == ["Bastion", "Forge", "Skills", "Main menu"] and _lit() == "Main menu", "the new pin goes on the right")
 	check(main.menu_page.tiles.skills.button_pressed and not main.menu_page.tiles.excavation.button_pressed, "pinned screens are marked")
 	main.menu_page.edit_button.pressed.emit()
-	check(_listed() == ["excavation", "automatons", "reforge", "statistics"], "the menu follows the bar")
+	check(_listed() == ["excavation", "automatons", "geodes", "reforge", "statistics"], "the menu follows the bar")
 	main.menu_page.edit_button.pressed.emit()
 	main.nav_bar.buttons.skills.pressed.emit()
 	check(not main.menu_page.editing and _lit() == "Skills", "leaving the menu ends the choosing")
@@ -285,7 +294,7 @@ func _locks() -> void:
 	main.nav_bar.menu_button.pressed.emit()
 	main._refresh()
 	var tiles: Dictionary = main.menu_page.tiles
-	check(_listed() == ["forge", "automatons", "skills", "reforge", "statistics"], "locked screens are listed, pinned or not: %s" % str(_listed()))
+	check(_listed() == ["forge", "automatons", "skills", "geodes", "reforge", "statistics"], "locked screens are listed, pinned or not: %s" % str(_listed()))
 	for id in ["automatons", "skills", "reforge"]:
 		check(tiles[id].disabled and tiles[id].note.visible and tiles[id].note.text.begins_with("Locked: "), "%s shows its goal" % id)
 	check(not tiles.forge.disabled and not tiles.statistics.disabled, "an open screen is not greyed")

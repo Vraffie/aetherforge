@@ -2,7 +2,7 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.automatons", "nav.skills", "nav.reforge", "nav.statistics"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.automatons", "nav.skills", "nav.geodes", "nav.reforge", "nav.statistics"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -102,6 +102,8 @@ static func _build(id: String, variant: int) -> Array:
 			return [_part(_poly([-0.9, -0.45, 0.9, -0.45, 0.9, 0.75, -0.9, 0.75]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.94, -0.7, 0.94, -0.7, 0.94, -0.35, -0.94, -0.35]), P.AMBER_DIM.lightened(0.15), P.AMBER), _part(_poly([-0.55, -0.72, -0.33, -0.72, -0.33, 0.75, -0.55, 0.75]), P.STONE_LIGHT), _part(_poly([0.33, -0.72, 0.55, -0.72, 0.55, 0.75, 0.33, 0.75]), P.STONE_LIGHT), _part(ring(4, 0.2, 0.0, Vector2(0, -0.1)), P.TEXT)]
 		"chest.coffer":
 			return [_part(_poly([-0.85, -0.2, 0.85, -0.2, 0.62, 0.8, -0.62, 0.8]), P.VIOLET_DIM, P.VIOLET), _part(_poly([-0.95, -0.2, -0.5, -0.65, 0, -0.95, 0.5, -0.65, 0.95, -0.2]), P.VIOLET_DIM.lightened(0.15), P.VIOLET), _part(ring(4, 0.34, 0.0, Vector2(0, 0.2)), P.TEAL_DIM, P.TEAL)]
+		"chest.geode": # A rock split open on its crystals.
+			return [_part(ring(9, 0.95, 0.2), P.STONE, P.STONE_LIGHT), _part(ring(9, 0.64, 0.2), P.VIOLET_DIM, P.VIOLET), _part(_crystal(Vector2(-0.24, 0.1), 0.34, -0.35), P.TEAL_DIM, P.TEAL), _part(_crystal(Vector2(0.26, 0.14), 0.3, 0.45), P.TEAL_DIM, P.TEAL), _part(_crystal(Vector2(0.02, -0.04), 0.46, 0.04), P.TEAL, P.TEXT)]
 		"cave.boulder":
 			return [_part(_rock(variant + 500, 7, 1.0), P.NAVY.lightened(0.1), P.EDGE), _part(_rock(variant + 900, 5, 0.5, Vector2(-0.2, -0.22)), P.SLATE.lightened(0.1))]
 		"ore.rubble":
@@ -178,6 +180,8 @@ static func _build(id: String, variant: int) -> Array:
 			for at in [Vector2(0, -0.56), Vector2(-0.62, 0.52), Vector2(0.62, 0.52)]:
 				links.append(_part(ring(8, 0.36, PI / 8, at), P.VIOLET_DIM, P.VIOLET))
 			return links
+		"nav.geodes": # A split rock with one crystal.
+			return [_part(ring(7, 0.88, 0.3), P.STONE_LIGHT, P.TEXT_DIM), _part(ring(7, 0.56, 0.3), P.NAVY, P.TEAL_DIM), _part(_crystal(Vector2(0, 0.02), 0.5, 0.2), P.TEAL, P.TEXT)]
 		"nav.statistics": # Three rising bars on a baseline.
 			var chart: Array = [_part(_poly([-0.84, 0.68, 0.84, 0.68, 0.84, 0.84, -0.84, 0.84]), P.STONE_LIGHT)]
 			for bar in [[-0.66, 0.12], [-0.18, -0.34], [0.3, -0.8]]:

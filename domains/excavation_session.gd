@@ -4,6 +4,7 @@ const PlayerLevel = preload("res://domains/player_level.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
 const Chests = preload("res://domains/vault/chests.gd")
+const Geodes = preload("res://domains/vault/geodes.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
@@ -21,11 +22,12 @@ const POWER_MAX: int = 20
 var respawn_ticks: int = 0
 var guide = preload("res://domains/guided_start.gd").new()
 var chests = Chests.new()
+var geodes = Geodes.new()
 var bastion = Bastion.new()
 var automation_unlocked: bool = false
 var temper: int = 0 # Unspent; Reforge pays it.
 var heirlooms: Dictionary = {} # Unlocked ones, id to level.
-var heirloom_seed: int = 0 # Fixes the unlock order. The screen picks it once.
+var heirloom_seed: int = 0 # Fixes the Heirloom order and geode results. The screen picks it once.
 var reforges: int = 0
 var skills: Array[String] = [] # Owned skills, in the order bought.
 var automata = Swarm.new()
@@ -171,7 +173,8 @@ func strike_interval() -> int:
 func strike(index: int) -> bool:
 	return _hit(index, strike_damage())
 
-# One hit from the pickaxe or an automaton. A broken rock counts for the chests.
+# One hit from the pickaxe or an automaton. A broken rock counts for the chests
+# and has its chance of a geode.
 func _hit(index: int, amount: int, ore_bonus: int = 100) -> bool:
 	var tier: int = mining.tier()
 	var ore_before: int = mining.ores[tier]
@@ -179,6 +182,7 @@ func _hit(index: int, amount: int, ore_bonus: int = 100) -> bool:
 		return false
 	if mining.ores[tier] > ore_before:
 		chests.record_rock()
+		geodes.record_rock(heirloom_seed)
 		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study)
 		xp = mini(xp + gained, PlayerLevel.total_for(PlayerLevel.MAX_LEVEL))
 		stats.add("ore", mining.ores[tier] - ore_before)
@@ -238,6 +242,28 @@ func open_cache() -> Array:
 		"bars": refinery.add(tier, amount)
 		"marks": bastion.marks += mini(amount, LIMIT - bastion.marks)
 	return supply
+
+# Opens one geode and pays what is inside, sized by the deepest floor like cache
+# supplies. Returns [grade index, kind, amount], or nothing when none is waiting.
+func open_geode() -> Array:
+	var result: Array = geodes.open(heirloom_seed)
+	if result.is_empty():
+		return result
+	var amount := geode_amount(result[0], result[1])
+	match result[1]:
+		"bars": refinery.add(Materials.tier_of(mining.deepest), amount)
+		"cogs": automata.cogs += mini(amount, LIMIT - automata.cogs)
+		"xp": xp = mini(xp + amount * PlayerLevel.POINT, PlayerLevel.total_for(PlayerLevel.MAX_LEVEL))
+	result.append(amount)
+	return result
+
+# What a geode of this grade holds on the deepest floor: bars, Cogs or XP points.
+func geode_amount(grade: int, kind: String) -> int:
+	var worth: int = Geodes.GRADES[grade].worth
+	match kind:
+		"cogs": return worth * Geodes.COGS_PER_WORTH * Swarm.rock_cogs(mining.deepest)
+		"xp": return worth * Geodes.XP_PER_WORTH * PlayerLevel.ROCK_XP[Materials.tier_of(mining.deepest)]
+	return worth
 
 func open_coffer() -> String:
 	var sigil: String = chests.open_coffer()

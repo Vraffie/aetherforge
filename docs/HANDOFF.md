@@ -4,8 +4,9 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, stage 4 merged from `stage4/levels` after the owner
-approved it. Stage 5 is next.
+Last updated: 2026-11-30, stage 5 built on `stage5/finds`. The owner asked for
+work through stage 10 without stopping to ask, then a push and a merge of what
+passes the checks. That does not cover stage 11 or later.
 
 ## Where things stand
 
@@ -17,8 +18,8 @@ stages, each its own branch and pull request.
 | 1 | One entry point for player actions | Merged (#28) |
 | 2 | Stronger save format and time tracking | Merged (#29) |
 | 3 | Unlocks, statistics, navigation | Merged (#30, #31) |
-| 4 | Player level and XP (first stage a player will notice) | Merged |
-| 5 | Earned-only random drops, shown odds, bad-luck limit | |
+| 4 | Player level and XP (first stage a player will notice) | Merged (#32) |
+| 5 | Geodes: earned-only random drops, shown odds, bad-luck limits | Built |
 | 6 | Timed jobs | |
 | 7 | Selling for gold, contracts | |
 | 8 | Guardian fights | |
@@ -262,32 +263,29 @@ their effects and prices, which purchases need no level, the XP numbers, the tab
 name, and having no level-up message (the bar names what opens next). Not tried
 on a phone.
 
-## Stage 5: looked into, not built
+## Stage 5: Geodes
 
-Everything here is a proposal. The owner has approved only that drops are earned
-by playing, that odds are shown and that bad luck has a limit.
+The rules and numbers are in the dated geode sections of `docs/GAME_DESIGN.md`
+and `docs/ARCHITECTURE.md`.
 
-- **Source:** broken rocks. The pickaxe, automatons and offline catch-up all
-  break rocks through `_hit` in `domains/excavation_session.gd`, so one roll
-  there treats all three the same.
-- **Odds:** 1 in 50 for each rock, and certain on the 100th rock since the last
-  find. That averages one find in 43 rocks, and about 13.5% of finds come from
-  the guarantee. Show the odds, the average and the rocks left to the guarantee.
-- **No rerolls:** work each roll out from a saved seed and a saved count, as
-  `domains/prestige/heirlooms.gd` does, with the caller picking the seed. Pin a
-  few results in a test, so that an engine upgrade cannot silently change them.
-- **Floor choice:** the result for a given count is then fixed, but the floor it
-  is broken on is not. Pay by deepest floor, as Salvage Caches do, so that
-  restoring a backup to break a winning rock deeper gains nothing.
-- **Delivery:** `Game.step` sends no events, so let finds wait to be opened, as
-  chests do, and nothing found by automatons or offline goes unnoticed.
-- **Reforge and saves:** keep the seed, the count towards the guarantee and
-  unopened finds. New fields are optional, and `CONTENT` becomes 3.
-- **Chests:** unchanged and predictable (still an open question below).
-- **Tests:** the guarantee over many seeds, the same results after a reload, the
-  same results offline and online, and Reforge keeping the count.
-- **Not decided:** what a find holds. Either supplies the game already has (bars,
-  Cogs, XP) in rarity tiers, or the first items of one of the two card systems.
+| File | Role |
+|---|---|
+| `domains/vault/geodes.gd` | Finding, rarity, contents, both limits and saving |
+| `domains/excavation_session.gd` | Rolls where a rock breaks; `open_geode()` and `geode_amount()` |
+| `ui/geode_page.gd` | The Geodes screen |
+| `art/chest_meter.gd` | The three meters on the mine floor |
+| `tests/geodes.gd` | Pinned results, limits, online and offline, Reforge and saves |
+
+To add a kind of reward, such as cards: add it to `KINDS`, handle it in
+`geode_amount()` and `open_geode()`, and describe it in `ui/geode_page.gd`.
+This changes the contents of geodes that existing saves have not opened.
+
+A save from before geodes that also has no seed counts offline rocks before its
+seed is picked. Opening a geode saves at once, which keeps the seed.
+
+The owner approved earned-only drops, shown odds and a bad-luck limit. The name,
+rarity levels, odds, limits and rewards were chosen while building and are not
+confirmed. Not tried on a phone.
 
 ## How to test
 

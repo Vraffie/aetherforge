@@ -26,6 +26,7 @@ const ACTIONS: Dictionary = {
 	"raise_power": {},
 	"open_cache": {},
 	"open_coffer": {},
+	"open_geode": {},
 	"select_tier": {"tier": TYPE_INT},
 	"start_run": {},
 	"retire_run": {},
@@ -44,7 +45,7 @@ const ACTIONS: Dictionary = {
 	"set_pins": {"ids": TYPE_ARRAY},
 }
 # These are saved as soon as they succeed. The rest wait for the timed save.
-const SAVE_NOW: Array[String] = ["open_coffer", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
+const SAVE_NOW: Array[String] = ["open_coffer", "open_geode", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
 
 var session
 var sequence: int = 0 # Numbers the events of this launch; not saved.
@@ -119,6 +120,7 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"raise_power": return s.raise_power()
 		"open_cache": return s.open_cache()
 		"open_coffer": return s.open_coffer()
+		"open_geode": return s.open_geode()
 		"select_tier": return s.bastion.select_tier(args.tier)
 		"start_run": return s.bastion.start()
 		"retire_run": return s.bastion.retire()

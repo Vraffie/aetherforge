@@ -265,3 +265,25 @@ The player has a level from 1 to 100. Names and numbers are our own placeholders
 - **Reforge:** resets the level and XP (owner decision, 2026-11-30), and all Upgrades and Field kit levels. Statistics keeps the highest level reached.
 - **Pace:** digging each floor once, without repeating, gives level 12 on reaching floor 15 and level 23 on reaching floor 30. This is calculated from the numbers above and is not playtesting. Cog salvage therefore needs repeated floors before the first Reforge.
 - **Save:** optional `xp` and three new upgrade levels in version 6. Older saves start at level 1. Prospecting levels they own keep working, and buying more waits for level 3.
+
+## Geodes (2026-11-30, provisional)
+
+Geodes are random finds that are only earned. The owner approved that random drops are earned by playing, that odds are shown and that bad luck has a limit. The name, rarity levels, odds, limits and rewards below were chosen while building and are not confirmed. This section adds to the Excavation sections above. Chests stay predictable and are unchanged.
+
+- **Finding:** each broken rock has a 2% chance to hold a geode, and the 100th rock since the last geode is certain to. That is about 43 rocks for each geode. Rocks broken by hand, by automatons, by automatic mining and during offline catch-up count alike.
+- **Waiting:** a geode waits until the player opens it.
+- **Rarity:**
+
+| Rarity | Chance | Share over many geodes | Reward size |
+|---|---:|---:|---:|
+| Plain | 70% | about 69.0% | 1 |
+| Bright | 25% | about 24.6% | 3 |
+| Radiant | 5% | about 6.4% | 10 |
+
+- **Limit on rarity:** if 29 geodes in a row hold no Radiant, the 30th is Radiant.
+- **Contents:** one of three equally likely rewards, multiplied by the reward size: bars of the material at the deepest floor (1), Cogs (as many as 10 rocks on the deepest floor give) or XP (as much as 10 rocks there give). Rewards use the deepest floor at the time of opening.
+- **No rerolls:** what the next geode holds is settled before it is found. Reloading does not change it.
+- **Not sold:** nothing buys geodes, and nothing buys a better chance.
+- **Screen:** the Geodes screen shows the number waiting, the odds, the average, both limits and what each rarity gives. A meter on the mine floor opens it.
+- **Reforge:** keeps geodes and both limit counts.
+- **Cards:** not part of geodes yet. They can be added when a card system exists.

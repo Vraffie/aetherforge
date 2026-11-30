@@ -93,8 +93,12 @@ func rocks_per_swing() -> int:
 func power_percent() -> int:
 	return DAMAGE_PERCENT + DAMAGE_STEP * power
 
+# Cogs one rock on this floor is worth before any bonus.
+static func rock_cogs(floor_number: int) -> int:
+	return 1 + (floor_number - 1) / 10
+
 # Cogs for one rock on this floor, with `percent` from skills.
 func earn(floor_number: int, percent: int) -> void:
-	var total := (1 + (floor_number - 1) / 10) * percent + cog_fraction
+	var total := rock_cogs(floor_number) * percent + cog_fraction
 	cogs += mini(total / 100, LIMIT - cogs)
 	cog_fraction = total % 100
