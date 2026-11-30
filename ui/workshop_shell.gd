@@ -186,6 +186,7 @@ func _build() -> void:
 	secondary_guide = _button(secondary_header,"",func():guide_requested.emit(),"QuietButton")
 	preparations_box = _frame(content, P.NAVY, 8)
 	preparations = _label(preparations_box, "", 12, P.TEAL)
+	preparations.custom_minimum_size.x = 280 # Wrapping at no width would measure it as very tall.
 	preparations_box.hide()
 	work_area = BoxContainer.new()
 	work_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
