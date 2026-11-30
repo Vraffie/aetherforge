@@ -13,6 +13,8 @@ const BELLOWS_TICKS: int = 2
 const EMBER_TICKS: int = 10
 const LIMIT: int = 9223372036854775807
 const RESPAWN_TICKS: int = 20
+const POWER_BARS: int = 2 # First-material bars one level of defense power costs.
+const POWER_MAX: int = 20
 var respawn_ticks: int = 0
 var chests = Chests.new()
 var bastion = Bastion.new()
@@ -106,6 +108,17 @@ func unlock_automation() -> bool:
 		return false
 	bastion.marks -= 10
 	automation_unlocked = true
+	return true
+
+func can_raise_power() -> bool:
+	return bastion.power < POWER_MAX and refinery.stock[0] >= POWER_BARS
+
+# Forges bars into one more level of Bastion power.
+func raise_power() -> bool:
+	if not can_raise_power():
+		return false
+	refinery.stock[0] -= POWER_BARS
+	bastion.power += 1
 	return true
 
 func strike_damage() -> int:

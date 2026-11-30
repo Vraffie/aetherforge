@@ -1,0 +1,137 @@
+extends RefCounted
+# The one way screens change the game. A screen names an action and shows the
+# result; the rules stay in the domains. Screens may read `session` freely.
+# To add an action: list it in ACTIONS, handle it in _run, add it to SAVE_NOW if
+# it must be saved at once, and make it succeed in tests/actions.gd.
+
+# Sent after every action that succeeds.
+signal acted(event: Dictionary)
+
+const Ledger = preload("res://simulation/ledger.gd")
+const Reforge = preload("res://domains/prestige/reforge.gd")
+const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
+
+# Each action with the arguments it needs, all required, and their types.
+const ACTIONS: Dictionary = {
+	"strike": {"index": TYPE_INT},
+	"previous_floor": {},
+	"next_floor": {},
+	"set_repeat": {"on": TYPE_BOOL},
+	"set_auto_mine": {"on": TYPE_BOOL},
+	"set_auto_refine": {"on": TYPE_BOOL},
+	"research_auto_mine": {},
+	"refine_all": {},
+	"make_alloy": {"alloy": TYPE_INT, "limit": TYPE_INT},
+	"buy_upgrade": {"id": TYPE_STRING, "limit": TYPE_INT},
+	"raise_power": {},
+	"open_cache": {},
+	"open_coffer": {},
+	"select_tier": {"tier": TYPE_INT},
+	"start_run": {},
+	"retire_run": {},
+	"upgrade_defense": {"stat": TYPE_STRING},
+	"buy_automaton": {},
+	"upgrade_automata": {"id": TYPE_STRING},
+	"buy_shell": {"id": TYPE_STRING},
+	"wear_shell": {"unit": TYPE_INT, "id": TYPE_STRING},
+	"buy_skill": {"id": TYPE_STRING},
+	"reforge": {"revision": TYPE_STRING},
+	"seed_heirlooms": {"seed": TYPE_INT},
+	"unlock_heirloom": {},
+	"upgrade_heirloom": {"id": TYPE_STRING},
+}
+# These are saved as soon as they succeed. The rest wait for the timed save.
+const SAVE_NOW: Array[String] = ["open_coffer", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom"]
+
+var session
+var sequence: int = 0 # Numbers the events of this launch; not saved.
+
+func _init(played) -> void:
+	session = played
+
+# Returns {ok, error, value, save, event}. `error` is "", "unknown_action",
+# "bad_argument" or "refused" (the rules said no, and nothing changed). `value`
+# is what the rule returned, `save` asks the caller to save now, and `event` is
+# {sequence, action, args, value, lost, gained}, empty unless ok.
+func act(action: String, args: Dictionary = {}) -> Dictionary:
+	if not ACTIONS.has(action):
+		return _failure("unknown_action")
+	if not _fits(ACTIONS[action], args):
+		return _failure("bad_argument")
+	var before := Ledger.balances(session)
+	var value: Variant = _run(action, args)
+	if not _worked(value):
+		return _failure("refused", value)
+	sequence += 1
+	var event := Ledger.changes(before, Ledger.balances(session))
+	event.merge({"sequence": sequence, "action": action, "args": args.duplicate(), "value": value})
+	acted.emit(event)
+	return {"ok": true, "error": "", "value": value, "save": SAVE_NOW.has(action), "event": event}
+
+# Time passing. The caller owns the clock. The Bastion can run faster than the
+# rest. What time earns is not reported as events.
+func step(ticks: int, run_speed: int = 1) -> void:
+	session.advance(ticks)
+	session.advance_bastion(ticks * run_speed)
+
+func _failure(error: String, value: Variant = null) -> Dictionary:
+	return {"ok": false, "error": error, "value": value, "save": false, "event": {}}
+
+static func _fits(wanted: Dictionary, args: Dictionary) -> bool:
+	if args.size() != wanted.size():
+		return false
+	for key in wanted:
+		if not args.has(key) or typeof(args[key]) != wanted[key]:
+			return false
+	return true
+
+# A rule says no with false, zero or nothing.
+static func _worked(value: Variant) -> bool:
+	match typeof(value):
+		TYPE_BOOL: return value
+		TYPE_INT: return value > 0
+		TYPE_STRING: return value != ""
+		TYPE_ARRAY: return not value.is_empty()
+	return false
+
+func _run(action: String, args: Dictionary) -> Variant:
+	var s = session
+	match action:
+		"strike": return s.strike(args.index)
+		"previous_floor": return s.mining.previous_floor()
+		"next_floor": return s.mining.next_floor()
+		"set_repeat":
+			s.mining.repeating = args.on
+			return true
+		"set_auto_mine":
+			s.auto_enabled = args.on
+			return true
+		"set_auto_refine":
+			s.auto_refine = args.on
+			return true
+		"research_auto_mine": return s.unlock_automation()
+		"refine_all": return s.refine_all()
+		"make_alloy": return s.make_alloy(args.alloy, args.limit)
+		"buy_upgrade": return s.buy(args.id, args.limit)
+		"raise_power": return s.raise_power()
+		"open_cache": return s.open_cache()
+		"open_coffer": return s.open_coffer()
+		"select_tier": return s.bastion.select_tier(args.tier)
+		"start_run": return s.bastion.start()
+		"retire_run": return s.bastion.retire()
+		"upgrade_defense": return s.bastion.upgrade(args.stat)
+		"buy_automaton": return s.automata.buy_automaton()
+		"upgrade_automata": return s.automata.buy_upgrade(args.id)
+		"buy_shell": return s.automata.buy_shell(args.id)
+		"wear_shell": return s.automata.wear(args.unit, args.id)
+		"buy_skill": return s.buy_skill(args.id)
+		"reforge": return Reforge.apply(s, args.revision)
+		"seed_heirlooms":
+			# The caller picks the number, so the rules stay free of randomness.
+			if s.heirloom_seed != 0 or args.seed < 1 or args.seed > Heirlooms.SEED_MAX:
+				return false
+			s.heirloom_seed = args.seed
+			return true
+		"unlock_heirloom": return s.unlock_heirloom()
+		"upgrade_heirloom": return s.upgrade_heirloom(args.id)
+	return null
