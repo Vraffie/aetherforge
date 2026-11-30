@@ -325,7 +325,7 @@ func _heirloom_page() -> void:
 	check(page.rows.size() == Heirlooms.ITEMS.size() and page.rows.maul.buy.disabled and page.rows.maul.title.text.contains("locked"), "locked rows are listed")
 	s.temper = 10
 	page.show_state(s)
-	check(not page.unlock_button.disabled and page.heirloom_tab.text.contains("10 Temper"), "can unlock")
+	check(not page.unlock_button.disabled and page.held_label.text.contains("10 Temper"), "can unlock")
 	page.unlock_button.pressed.emit()
 	check(unlocks.size() == 1, "unlock is asked for")
 	page.announce(s.unlock_heirloom())

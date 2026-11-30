@@ -12,6 +12,7 @@ const GuardianPanel = preload("res://ui/guardian_panel.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Icon = preload("res://art/icon.gd")
+const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Palette = preload("res://art/palette.gd")
 var reforge_tab: Button
 var heirloom_tab: Button
@@ -64,6 +65,8 @@ func _init() -> void:
 func _view_button(parent: Control, group: ButtonGroup, action: Callable) -> Button:
 	var button := Button.new()
 	button.toggle_mode = true
+	button.theme_type_variation = "TabButton"
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.button_group = group
 	button.custom_minimum_size.y = 48
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -93,6 +96,7 @@ func _build_reforge() -> void:
 	notice_label = _text(text, "", 14)
 	notice_label.visible = false
 	start_button = _make_button(reforge_view, _arm)
+	start_button.theme_type_variation = "PrimaryButton"
 	# Cancel takes the first button's place, so a double tap cannot confirm.
 	cancel_button = _make_button(reforge_view, disarm)
 	cancel_button.text = "Keep digging"
@@ -109,6 +113,7 @@ func _build_heirlooms() -> void:
 	held_label = _text(held, "", 18)
 	held_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	unlock_button = _make_button(heirloom_view, func(): unlock_requested.emit())
+	unlock_button.theme_type_variation = "PrimaryButton"
 	odds_label = _text(heirloom_view, "", 14)
 	odds_label.add_theme_color_override("font_color", Palette.TEXT_DIM)
 	news_label = _text(heirloom_view, "", 14)
@@ -158,7 +163,7 @@ func _setting_button(parent: Control, words: String, action: Callable) -> Button
 	return button
 
 func _build_bench_row(parent: Control, id: String) -> void:
-	var row := HBoxContainer.new()
+	var row := AdaptiveRow.new()
 	row.add_theme_constant_override("separation", 8)
 	row.custom_minimum_size.y = 56
 	parent.add_child(row)
@@ -187,7 +192,7 @@ func _scrolling_list(parent: Control, separation: int) -> VBoxContainer:
 	return list
 
 func _build_row(parent: Control, id: String) -> void:
-	var row := HBoxContainer.new()
+	var row := AdaptiveRow.new()
 	row.add_theme_constant_override("separation", 8)
 	row.custom_minimum_size.y = 56
 	parent.add_child(row)
@@ -221,6 +226,7 @@ func _list(parent: Control, lines: Array[String], mark: String) -> void:
 func _make_button(parent: Control, action: Callable) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size.y = 56
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
@@ -296,7 +302,8 @@ func show_state(session) -> void:
 
 func _show_heirlooms(session) -> void:
 	var owned: Dictionary = session.heirlooms
-	heirloom_tab.text = "Heirlooms  ·  %d Temper" % session.temper
+	heirloom_tab.text = "Heirlooms"
+	heirloom_tab.tooltip_text = "%d Temper" % session.temper
 	held_label.text = "%d Temper to spend" % session.temper
 	var price := Heirlooms.unlock_price(owned)
 	var left := Heirlooms.locked(owned)

@@ -233,12 +233,13 @@ func _listed() -> Array:
 	return Screens.IDS.filter(func(id): return main.menu_page.tiles[id].visible)
 
 func _navigation() -> void:
+	main.menu_page.show_locked = true # Exercise the complete discovery catalog.
 	var s = main.session
 	var tabs: TabContainer = main.tabs
 	check(tabs.get_tab_count() == Screens.IDS.size() + 1, "a page for every screen and one for the menu")
 	for i in range(Screens.IDS.size()):
 		check(tabs.get_tab_title(i) == Screens.TITLES[Screens.IDS[i]], "page %d is %s" % [i, Screens.IDS[i]])
-	check(_bar() == ["Excavation", "Bastion", "Forge", "Main menu"], "the starting bar: %s" % str(_bar()))
+	check(_bar() == ["Excavation", "Bastion", "Forge", "More"], "the starting bar: %s" % str(_bar()))
 	var icons := {}
 	for button in main.nav_bar.get_children():
 		icons[button.icon_art.id] = true
@@ -291,10 +292,10 @@ func _navigation() -> void:
 	main.nav_bar.buttons.bastion.pressed.emit()
 	check(tabs.current_tab == 1 and _lit() == "Bastion", "a pinned screen opens from the bar")
 	main.nav_bar.menu_button.pressed.emit()
-	check(tabs.get_tab_title(tabs.current_tab) == "Main menu" and _lit() == "Main menu", "the menu opens")
+	check(tabs.get_tab_title(tabs.current_tab) == "More" and _lit() == "More", "the menu opens")
 	check(_listed() == ["market", "research", "automatons", "skills", "geodes", "lodes", "reforge", "statistics"], "the menu holds the rest: %s" % str(_listed()))
 	main.menu_page.tiles.skills.pressed.emit()
-	check(tabs.get_tab_title(tabs.current_tab) == "Skills" and _lit() == "Main menu", "an unpinned screen lights the menu button")
+	check(tabs.get_tab_title(tabs.current_tab) == "Skills" and _lit() == "More", "an unpinned screen lights the menu button")
 	check(saved() == 0, "moving between screens saves nothing")
 
 	main.nav_bar.menu_button.pressed.emit()
@@ -303,10 +304,10 @@ func _navigation() -> void:
 	check(main.menu_page.tiles.skills.disabled and not main.menu_page.tiles.forge.disabled, "a full bar takes no more")
 	main.menu_page.tiles.excavation.pressed.emit()
 	check(s.pins == ["bastion", "forge"] and saved() == 1, "unpinning saves at once")
-	check(_bar() == ["Bastion", "Forge", "Main menu"] and not main.menu_page.tiles.skills.disabled, "a space opens up")
+	check(_bar() == ["Bastion", "Forge", "More"] and not main.menu_page.tiles.skills.disabled, "a space opens up")
 	main.menu_page.tiles.skills.pressed.emit()
 	check(s.pins == ["bastion", "forge", "skills"] and saved() == 1, "pinning saves at once")
-	check(_bar() == ["Bastion", "Forge", "Skills", "Main menu"] and _lit() == "Main menu", "the new pin goes on the right")
+	check(_bar() == ["Bastion", "Forge", "Skills", "More"] and _lit() == "More", "the new pin goes on the right")
 	check(main.menu_page.tiles.skills.button_pressed and not main.menu_page.tiles.excavation.button_pressed, "pinned screens are marked")
 	main.menu_page.edit_button.pressed.emit()
 	check(_listed() == ["excavation", "market", "research", "automatons", "geodes", "lodes", "reforge", "statistics"], "the menu follows the bar")
@@ -318,11 +319,12 @@ func _navigation() -> void:
 	other.set_pins(["reforge"])
 	main.session = other
 	main._refresh()
-	check(_bar() == ["Reforge", "Main menu"], "the bar follows the session shown")
+	check(_bar() == ["Reforge", "More"], "the bar follows the session shown")
 	main.session = s
 	main._refresh()
 
 func _locks() -> void:
+	main.menu_page.show_locked = true # Goals remain available in the catalog.
 	var shown = main.session
 	var fresh = Session.new()
 	fresh.set_pins(["excavation", "bastion", "reforge"])
@@ -376,7 +378,7 @@ func _layout() -> void:
 			await process_frame
 			await process_frame
 			var title: String = main.tabs.get_tab_title(i)
-			check(main.guide_panel.visible, "the guide is showing")
+			check(main.guide_panel.visible == not paused, "paused guidance stays out of the work area")
 			var bar: Rect2 = main.nav_bar.get_global_rect()
 			check(bar.end.y <= 884.5 and bar.end.x <= 704.5, "%s keeps the bar on screen, guide paused %s: %s" % [title, paused, str(bar)])
 			for button in main.nav_bar.get_children():
@@ -409,9 +411,9 @@ func _guardian_panel() -> void:
 		main._refresh()
 		await process_frame
 		await process_frame
-		check(panel.visible and view.bottom_lane > 0.0, "the panel shows at a gate")
+		check(panel.visible and view.bottom_lane == 0.0, "the gate panel leaves the rocks unobstructed")
 		var box: Rect2 = panel.get_global_rect()
-		check(view.get_global_rect().encloses(box), "the panel stays on the mine floor %s %s" % [str(box), str(view.get_global_rect())])
+		check(box.position.y >= view.get_global_rect().end.y, "the guardian sits below the mine %s %s" % [str(box), str(view.get_global_rect())])
 		for i in range(fresh.mining.nodes.size()):
 			var low: float = view.global_position.y + view.rock_position(i).y + view.rock_radius()
 			check(low <= box.position.y, "rock %d is clear of the panel, guide paused %s" % [i, paused])
@@ -569,9 +571,9 @@ func _levels() -> void:
 	main.session = s
 	main.tabs.current_tab = 0
 	main._refresh()
-	check(main.level_label.text == "Level 1  ·  0 / 15 XP  ·  Prospecting at level 3", "level bar at the start: %s" % main.level_label.text)
+	check(main.level_label.text == "Level 1  ·  0 / 15 XP", "level bar at the start: %s" % main.level_label.text)
 	var prospect: Dictionary = main.shop.prospect
-	check(prospect.card.modulate.a < 1.0 and prospect.button.disabled and prospect.button.text == "Player level 3", "a waiting Upgrade is greyed and names its level")
+	check(not prospect.card.visible and prospect.button.disabled and main.shop_hint.text.contains("Prospecting opens at level 3"), "unavailable upgrades have a next-discovery hint")
 	s.xp = PlayerLevel.total_for(3) + PlayerLevel.cost(3) * PlayerLevel.POINT / 2
 	main._refresh()
 	check(prospect.card.modulate.a == 1.0 and prospect.button.text != "Player level 3", "reaching the level opens it")
@@ -580,6 +582,7 @@ func _levels() -> void:
 	s.xp = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL)
 	main._refresh()
 	check(main.level_label.text == "Level %d  ·  Top level" % PlayerLevel.MAX_LEVEL, "top level")
+	main.upgrades_archive.button_pressed = true
 	var listed: Array = []
 	for title in Upgrades.MENUS:
 		main.menu_buttons[title].pressed.emit()
@@ -591,8 +594,9 @@ func _levels() -> void:
 				listed.append(id)
 				tops[main.shop[id].card.global_position.y] = true
 				check(Upgrades.TRACKS[id].menu == title, "%s is listed under its own tab" % id)
-		check(tops.size() == 1, "%s keeps its cards in one row" % title)
+		check(tops.size() <= 2, "%s reflows within the desktop page" % title)
 	check(listed.size() == Upgrades.TRACKS.size(), "every track has a card")
+	main.upgrades_archive.button_pressed = false
 	main.menu_buttons["Upgrades"].pressed.emit()
 	main.session = shown
 	main._refresh()

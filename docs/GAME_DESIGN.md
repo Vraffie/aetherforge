@@ -417,3 +417,13 @@ button, with the same rules, pay, losses and saved result. It never runs while t
 game is closed; after coming back it can run once its conditions hold. Switching it
 on or changing a setting restarts the wait, so it never fires at once. It does not
 buy Upgrades, so a run may stall below the chosen floor until the player does.
+
+## 2026-11-30: workshop interface direction
+
+The owner approved the complete UI review and asked for future changes to follow
+one design system. The interface now follows [UI_DESIGN.md](UI_DESIGN.md): charcoal
+workshop surfaces, brass primary actions, mineral progress accents, texture within
+the world views, a compact current objective and contextual page headers. Materials
+and future systems are progressively disclosed with their full catalogs available.
+This supersedes earlier navy/star-field presentation guidance. It changes no game
+rules, unlock thresholds, stored screen IDs or saved progression.

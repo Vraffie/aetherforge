@@ -130,3 +130,13 @@ now 5. `FORMAT` is unchanged.
 - Actions `buy_bench` and `set_auto_reforge`, both saved at once.
 - Saves hold an optional `bench` object (content version 8). Temper spent on the
   Bench counts in the check that held and spent Temper fit the number of Reforges.
+
+## 2026-11-30: shared UI presentation contract
+
+`ui/main.gd` owns the shell title, contextual resources and persistent navigation.
+`ui/design.gd` supplies text roles and shared constructors; `art/theme.gd` supplies
+semantic control variants. `ui/adaptive_grid.gd` and `ui/adaptive_row.gd` reflow
+content without rebuilding controls. UI views still read the session and request
+changes through the existing actions. Disclosure (equipment, material archive,
+future discoveries) is view state only. See [UI_DESIGN.md](UI_DESIGN.md) for the
+required presentation and review rules. Save schema and unlock rules are unchanged.

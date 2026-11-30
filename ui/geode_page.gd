@@ -16,32 +16,34 @@ var grade_rows: Array[Label] = []
 
 func _init() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", 3)
+	add_theme_constant_override("separation", 12)
 	var art := Icon.new("chest.geode", 56.0)
 	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_child(art)
 	waiting_label = _line(20, Palette.TEXT)
 	open_button = Button.new()
+	open_button.theme_type_variation = "PrimaryButton"
+	open_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	open_button.custom_minimum_size.y = 48
 	open_button.pressed.connect(func(): open_requested.emit())
 	add_child(open_button)
 	result_label = _line(14, Palette.AMBER)
 	_line(16, Palette.TEAL, "Finding one")
-	_line(13, Palette.TEXT, "Each broken rock has a %d%% chance. The %dth rock without a geode always holds one. On average that is one geode in %d rocks." % [Geodes.FIND_PERCENT, Geodes.FIND_LIMIT, roundi(Geodes.average_wait(Geodes.FIND_PERCENT, Geodes.FIND_LIMIT))])
-	find_left = _line(13, Palette.TEXT_DIM)
+	_line(14, Palette.TEXT, "Each broken rock has a %d%% chance. The %dth rock without a geode always holds one. On average that is one geode in %d rocks." % [Geodes.FIND_PERCENT, Geodes.FIND_LIMIT, roundi(Geodes.average_wait(Geodes.FIND_PERCENT, Geodes.FIND_LIMIT))])
+	find_left = _line(14, Palette.TEXT_DIM)
 	_line(16, Palette.TEAL, "What is inside")
 	for grade in range(Geodes.GRADES.size()):
-		grade_rows.append(_line(13, COLORS[grade]))
+		grade_rows.append(_line(14, COLORS[grade]))
 	var best: Dictionary = Geodes.GRADES[-1]
-	_line(13, Palette.TEXT, "A geode holds one of the three rewards, each equally likely. The %dth geode without a %s one is always %s." % [Geodes.BEST_LIMIT, best.title, best.title])
-	best_left = _line(13, Palette.TEXT_DIM)
+	_line(14, Palette.TEXT, "A geode holds one of the three rewards, each equally likely. The %dth geode without a %s one is always %s." % [Geodes.BEST_LIMIT, best.title, best.title])
+	best_left = _line(14, Palette.TEXT_DIM)
 	_line(12, Palette.TEXT_DIM, "Rewards grow with your deepest floor, and are set when you open the geode. Geodes only come from mining and cannot be bought.")
 
 func _line(font_size: int, color: Color, words: String = "") -> Label:
 	var label := Label.new()
 	label.text = words
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	add_child(label)

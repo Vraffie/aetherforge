@@ -5,6 +5,7 @@ signal upgrade_requested(id: String)
 const Lodes = preload("res://domains/mining/lodes.gd")
 const Geodes = preload("res://domains/vault/geodes.gd")
 const GuardianPanel = preload("res://ui/guardian_panel.gd")
+const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Palette = preload("res://art/palette.gd")
 var held_label: Label
 var kegs_label: Label
@@ -18,10 +19,10 @@ func _init() -> void:
 	add_theme_constant_override("separation", 5)
 	held_label = _line(self, 20, Palette.AMBER)
 	for id in Lodes.UPGRADES:
-		var row := HBoxContainer.new()
+		var row := AdaptiveRow.new()
 		row.add_theme_constant_override("separation", 8)
 		add_child(row)
-		var words := _line(row, 13, Palette.TEXT)
+		var words := _line(row, 14, Palette.TEXT)
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var button := Button.new()
@@ -30,22 +31,22 @@ func _init() -> void:
 		row.add_child(button)
 		rows[id] = {"words": words, "button": button}
 	_line(self, 16, Palette.TEAL, "Blast kegs")
-	kegs_label = _line(self, 13, Palette.TEXT)
+	kegs_label = _line(self, 14, Palette.TEXT)
 	_line(self, 16, Palette.TEAL, "Finding Lode")
-	chance_label = _line(self, 13, Palette.TEXT)
+	chance_label = _line(self, 14, Palette.TEXT)
 	var grades: Array[String] = []
 	for grade in Lodes.GRADES:
 		grades.append("%s %d%%, pays %d" % [grade.title, grade.percent, grade.yield])
-	_line(self, 13, Palette.TEXT, "  ·  ".join(grades))
-	_line(self, 13, Palette.TEXT, "The %dth rock without Lode always pays some. The %dth Lode rock without a pure one is pure." % [Lodes.FIND_LIMIT, Lodes.BEST_LIMIT])
-	certain_label = _line(self, 13, Palette.TEXT_DIM)
+	_line(self, 14, Palette.TEXT, "  ·  ".join(grades))
+	_line(self, 14, Palette.TEXT, "The %dth rock without Lode always pays some. The %dth Lode rock without a pure one is pure." % [Lodes.FIND_LIMIT, Lodes.BEST_LIMIT])
+	certain_label = _line(self, 14, Palette.TEXT_DIM)
 	_line(self, 12, Palette.TEXT_DIM, "Marked rocks show their grade with one, two or three crystals. Ore bonuses do not change what Lode pays. Lode only comes from mining and is kept through a Reforge.")
 
 func _line(parent: Control, font_size: int, color: Color, words: String = "") -> Label:
 	var label := Label.new()
 	label.text = words
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	parent.add_child(label)

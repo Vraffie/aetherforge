@@ -7,11 +7,11 @@ Primary genres: incremental, idle, tower defense. Secondary: strategy, automatio
 
 Run `godot --path .` from the repository root. CI uses Godot 4.4.1. See [setup and headless checks](docs/BOOTSTRAP.md).
 
-New games open with **First 15 minutes**, an optional eight-step guide. Mine and refine your first bar, upgrade the pickaxe, claim an automaton, defend the Bastion, open a cache, research automatic mining and read the Reforge preview. The minute ranges are pacing suggestions. Each objective advances when you do it, and the guide remembers your place when you close the game. Use **Skip guide** to play freely and **Resume guide** to return. Older saves can opt in.
+New games open with an optional eight-step **Getting started** guide. Mine and refine your first bar, upgrade the pickaxe, claim an automaton, defend the Bastion, open a cache, research automatic mining and read the Reforge preview. Each objective advances when you do it, and the guide remembers your place when you close the game. Use **Pause getting started** under **More → Preferences** to play freely and **Resume getting started** to return. Tap **?** beside the current objective for instructions. Older saves can opt in.
 
 The Hollow has 30 floors, ten ores and their bars, and four alloys. Hold a rock to mine, refine your ore, then spend bars on your pickaxe. Start a tier 1 Bastion run and clear wave 1. Reach floor 15 to make your first Reforge. You can continue digging before you reset to earn more Temper. One Temper buys the Founder’s Maul, which improves the next dig.
 
-Excavation, Bastion, Forge, Automatons, Skills and Reforge each have a tab. The first automaton is free. The automatic pickaxe is a separate unlock costing ten Marks.
+The bottom bar holds up to three pinned screens and **More**. Available unpinned screens appear under More; future discoveries and their requirements are available in its catalog. The first automaton is free. The automatic pickaxe is a separate unlock costing ten Marks.
 
 ### Saves and time away
 
@@ -28,3 +28,4 @@ The next playtest follows a fresh player through the first Reforge and the first
 - [The Hollow backlog](docs/releases/R0-THE-HOLLOW.md)
 - [Commerce](docs/COMMERCE.md)
 - [Release gates](docs/development/RELEASE_GATES.md)
+- [UI design contract and visual checks](docs/UI_DESIGN.md)
