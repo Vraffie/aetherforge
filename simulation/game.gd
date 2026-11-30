@@ -75,9 +75,17 @@ const ACTIONS: Dictionary = {
 	"finish_guide": {},
 	"set_pins": {"ids": TYPE_ARRAY},
 	"see_screen": {"id": TYPE_STRING},
+	"farm_plant": {"plot": TYPE_INT, "crop": TYPE_STRING},
+	"farm_harvest": {"plot": TYPE_INT},
+	"farm_replant": {"plot": TYPE_INT},
+	"farm_uproot": {"plot": TYPE_INT},
+	"provision_craft": {"id": TYPE_STRING},
+	"provision_cancel": {"index": TYPE_INT},
+	"provision_use": {"id": TYPE_STRING, "replace": TYPE_BOOL},
+	"provision_away": {"on": TYPE_BOOL},
 }
 # These are saved as soon as they succeed. The rest wait for the timed save.
-const SAVE_NOW: Array[String] = ["open_coffer", "venture_raise", "venture_equip", "venture_upgrade", "tactics", "goal_claim", "trial_start", "trial_stop", "venture_start", "venture_collect", "venture_trade", "venture_repeat", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen"]
+const SAVE_NOW: Array[String] = ["open_coffer", "venture_raise", "venture_equip", "venture_upgrade", "tactics", "goal_claim", "trial_start", "trial_stop", "venture_start", "venture_collect", "venture_trade", "venture_repeat", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen", "farm_plant", "farm_harvest", "farm_replant", "farm_uproot", "provision_craft", "provision_cancel", "provision_use", "provision_away"]
 
 var session
 var sequence: int = 0 # Numbers the events of this launch; not saved.
@@ -246,4 +254,12 @@ func _run(action: String, args: Dictionary) -> Variant:
 			return true
 		"set_pins": return s.set_pins(args.ids)
 		"see_screen": return s.see_screen(args.id)
+		"farm_plant": return s.farm_plant(args.plot, args.crop)
+		"farm_harvest": return s.farm_harvest(args.plot)
+		"farm_replant": return s.farm_replant(args.plot)
+		"farm_uproot": return s.farm_uproot(args.plot)
+		"provision_craft": return s.provision_craft(args.id)
+		"provision_cancel": return s.provision_cancel(args.index)
+		"provision_use": return s.provision_use(args.id, args.replace)
+		"provision_away": return s.provision_away(args.on)
 	return null

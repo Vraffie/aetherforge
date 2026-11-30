@@ -59,6 +59,7 @@ func show_state(s) -> void:
 		var hit := "Your hit does %d damage." % s.strike_damage()
 		if guardians.armour() > 0:
 			hit = "Armour takes %d from every hit, and yours does %d." % [guardians.armour(), s.strike_damage()]
+		hit += " A swing in the fight does %d." % guardians.blow(s)
 		next_needs.text = "%s\n%s\nHealth %d of %d. A fight lasts %d seconds and damage stays between fights." % [depth, hit, guardians.remaining(), Guardians.health(beaten), Guardians.FIGHT_TICKS / 20]
 		next_pays.text = "First defeat also pays %d %s and %d Cogs." % [reward.bars, Materials.item_name(reward.item, reward.bars), s.guardian_cogs(beaten)]
 	ahead_heading.visible = beaten < Guardians.COUNT - 1

@@ -66,6 +66,9 @@ func _run() -> void:
 	await _lodes()
 	await _veins()
 	await _bench()
+	await _cultivation()
+	await _provisions()
+	await _working_notes()
 	_screens_only_read()
 	_replaced_session()
 	main.free()
@@ -354,7 +357,7 @@ func _navigation() -> void:
 	check(tabs.current_tab == 1 and _lit() == "Bastion", "a pinned screen opens from the bar")
 	main.nav_bar.menu_button.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "More" and _lit() == "More", "the menu opens")
-	check(_listed() == ["guardians", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records", "tactics", "statistics", "settings"], "the menu holds the rest: %s" % str(_listed()))
+	check(_listed() == ["guardians", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "statistics", "settings"], "the menu holds the rest: %s" % str(_listed()))
 	main.menu_page.tiles.skills.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "Skills" and _lit() == "More", "an unpinned screen lights the menu button")
 	check(saved() == 0, "moving between screens saves nothing")
@@ -371,7 +374,7 @@ func _navigation() -> void:
 	check(_bar() == ["Bastion", "Forge", "Skills", "More"] and _lit() == "More", "the new pin goes on the right")
 	check(main.menu_page.tiles.skills.button_pressed and not main.menu_page.tiles.excavation.button_pressed, "pinned screens are marked")
 	main.menu_page.edit_button.pressed.emit()
-	check(_listed() == ["excavation", "guardians", "market", "research", "automatons", "geodes", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records", "tactics", "statistics", "settings"], "the menu follows the bar")
+	check(_listed() == ["excavation", "guardians", "market", "research", "automatons", "geodes", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "statistics", "settings"], "the menu follows the bar")
 	main.menu_page.edit_button.pressed.emit()
 	main.nav_bar.buttons.skills.pressed.emit()
 	check(not main.menu_page.editing and _lit() == "Skills", "leaving the menu ends the choosing")
@@ -394,7 +397,7 @@ func _locks() -> void:
 	main.nav_bar.menu_button.pressed.emit()
 	main._refresh()
 	var tiles: Dictionary = main.menu_page.tiles
-	check(_listed() == ["forge", "guardians", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records", "tactics", "statistics", "settings"], "locked screens are listed, pinned or not: %s" % str(_listed()))
+	check(_listed() == ["forge", "guardians", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "statistics", "settings"], "locked screens are listed, pinned or not: %s" % str(_listed()))
 	for id in ["automatons", "skills", "reforge"]:
 		check(tiles[id].disabled and tiles[id].note.visible and tiles[id].note.text.begins_with("Locked: "), "%s shows its goal" % id)
 	check(not tiles.forge.disabled and not tiles.statistics.disabled, "an open screen is not greyed")
@@ -680,6 +683,225 @@ func _bench() -> void:
 	main.guardians_seen = shown.guardians.beaten
 	main.tabs.current_tab = 0
 	main._refresh()
+
+func _settle() -> void:
+	for i in range(4):
+		await process_frame
+
+# A new game far enough down for cultivation, with plenty to pay with.
+func _farm_session(floor_number: int) -> Variant:
+	var s = Session.new()
+	s.heirloom_seed = 77
+	s.guide.step = s.guide.DONE
+	s.stats.best_floor = floor_number
+	s.mining.deepest = floor_number
+	s.mining.ores.fill(1000000)
+	s.refinery.stock.fill(1000)
+	main.session = s
+	main.game.session = s
+	main.guardians_seen = s.guardians.beaten
+	main.lodes_seen = s.lodes.held
+	main.tabs.current_tab = 0
+	main._refresh()
+	saved()
+	return s
+
+func _restore_session(shown) -> void:
+	main.session = shown
+	main.game.session = shown
+	main.guardians_seen = shown.guardians.beaten
+	main.lodes_seen = shown.lodes.held
+	main.tabs.current_tab = 0
+	main._refresh()
+
+# The shown button of a venture row, by the start of its section and row titles.
+func _venture_button(page, section: String, row: String, index: int = 0) -> Button:
+	for entry in page.sections:
+		if not entry.box.visible or not entry.title.text.begins_with(section):
+			continue
+		for card in entry.rows:
+			if card.panel.visible and card.title.text.begins_with(row) and index < card.buttons.size() and card.buttons[index].visible:
+				return card.buttons[index]
+	failures.append("no button %d on %s / %s" % [index, section, row])
+	return Button.new()
+
+# A real tap, so that presses outside a button are seen as well.
+func _tap(at: Vector2) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = at
+		event.global_position = at
+		root.push_input(event, true)
+
+func _cultivation() -> void:
+	var shown = main.session
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.size = Vector2i(360, 800)
+	main.size = Vector2(360, 800)
+	var s = _farm_session(30)
+	var farm = s.ventures.farm
+	main._open_screen("cultivation")
+	var page = main.venture_pages.cultivation
+	await _settle()
+	check(main._current_screen() == "cultivation" and page.is_visible_in_tree(), "Cultivation opens")
+	_venture_button(page, "Cultures", "Embercap").pressed.emit()
+	check(farm.plots[0].get("crop") == "embercap" and saved() == 1, "planting saves")
+	check(_venture_button(page, "Cultures", "Embercap").disabled, "no free plot to plant in")
+
+	# Uproot asks first, and keeps asking while the countdown runs.
+	var uproot := _venture_button(page, "Plots", "Plot 1")
+	uproot.pressed.emit()
+	check(farm.plots[0].get("crop") == "embercap" and saved() == 0 and uproot.text.begins_with("Uproot? "), "one press only asks: " + uproot.text)
+	var scroll: ScrollContainer = page.get_parent().get_parent()
+	await _settle()
+	scroll.scroll_vertical = 60
+	var growing: String = page.sections[0].rows[0].text.text
+	main._advance(100)
+	await _settle()
+	check(page.sections[0].rows[0].text.text != growing, "the countdown moves")
+	check(_venture_button(page, "Plots", "Plot 1") == uproot and uproot.text.begins_with("Uproot? "), "the same button still asks after a refresh")
+	check(scroll.scroll_vertical == 60, "a refresh keeps the scroll position: %d" % scroll.scroll_vertical)
+	scroll.ensure_control_visible(page.intro)
+	await _settle()
+	_tap(page.intro.get_global_rect().get_center())
+	check(uproot.text == "Uproot" and page.armed.is_empty() and saved() == 0, "a tap elsewhere drops it")
+	uproot.pressed.emit()
+	main._open_screen("provisions")
+	main._open_screen("cultivation")
+	check(uproot.text == "Uproot" and page.armed.is_empty(), "leaving the page drops it")
+	scroll.ensure_control_visible(uproot)
+	await _settle()
+	_tap(uproot.get_global_rect().get_center())
+	check(uproot.text.begins_with("Uproot? ") and not farm.plots[0].is_empty(), "a real tap asks")
+	await _settle()
+	main._refresh()
+	_tap(uproot.get_global_rect().get_center())
+	check(farm.plots[0].is_empty() and saved() == 1, "the second tap uproots and saves")
+
+	# A crop ripening under the question drops it.
+	_venture_button(page, "Cultures", "Embercap").pressed.emit()
+	_venture_button(page, "Plots", "Plot 1").pressed.emit()
+	farm.plots[0].left = 0
+	main._refresh()
+	var harvest := _venture_button(page, "Plots", "Plot 1")
+	check(page.armed.is_empty() and harvest.text == "Harvest", "a ripe plot offers the harvest: " + harvest.text)
+	saved()
+	harvest.pressed.emit()
+	check(farm.crop_held("embercap") == 2 and farm.plots[0].is_empty() and saved() == 1, "harvesting saves")
+	_venture_button(page, "Cultures", "Embercap").pressed.emit()
+	farm.plots[0].left = 0
+	main._refresh()
+	saved()
+	_venture_button(page, "Plots", "Plot 1", 1).pressed.emit()
+	check(farm.crop_held("embercap") == 4 and farm.plots[0].get("left", 0) > 0 and saved() == 1, "harvest and replant saves")
+	_venture_button(page, "Beds", "Another plot").pressed.emit()
+	check(farm.plot_count(s) == 2 and saved() == 1, "a plot is bought")
+	_venture_button(page, "Beds", "Grow lamps").pressed.emit()
+	check(s.ventures.ranks.level("farm_lamps") == 1 and saved() == 1, "a grow lamp is bought")
+	_venture_button(page, "Cultures", "Ironroot").pressed.emit()
+	check(farm.plots[1].get("crop") == "ironroot" and saved() == 1, "the new plot is planted")
+	for button in page.buttons:
+		check(not button.visible or button.size.y >= 48, "cultivation target: " + button.text)
+	_restore_session(shown)
+
+func _provisions() -> void:
+	var shown = main.session
+	var s = _farm_session(30)
+	var farm = s.ventures.farm
+	farm.crops = {"embercap": 20}
+	main._open_screen("provisions")
+	var page = main.venture_pages.provisions
+	await _settle()
+	var craft := _venture_button(page, "Meals", "Embercap ration")
+	craft.pressed.emit()
+	check(farm.queue.size() == 1 and farm.crop_held("embercap") == 16 and saved() == 1, "crafting saves")
+	var cancel := _venture_button(page, "Bench ·", "Embercap ration")
+	cancel.pressed.emit()
+	check(farm.queue.size() == 1 and saved() == 0 and cancel.text.begins_with("Cancel? "), "cancelling asks first: " + cancel.text)
+	main._advance(20)
+	check(cancel.text.begins_with("Cancel? "), "and keeps asking while the bench works")
+	saved()
+	_venture_button(page, "Bench upgrades", "Second burner").pressed.emit()
+	check(farm.bench_room(s) == 2 and farm.queue.size() == 1 and saved() == 1, "a press on another button acts and drops it")
+	check(cancel.text == "Cancel" and page.armed.is_empty(), "the question is gone")
+	cancel.pressed.emit()
+	cancel.pressed.emit()
+	check(farm.queue.is_empty() and farm.crop_held("embercap") == 20 and saved() == 1, "the second press cancels and saves")
+	# The bench changing under the question drops it.
+	craft.pressed.emit()
+	craft.pressed.emit()
+	cancel = _venture_button(page, "Bench ·", "Embercap ration")
+	cancel.pressed.emit()
+	farm.queue[0].left = 1
+	main._advance(1)
+	saved()
+	cancel = _venture_button(page, "Bench ·", "Embercap ration")
+	check(page.armed.is_empty() and cancel.text == "Cancel" and farm.queue.size() == 1, "a finished item drops the question")
+	cancel.pressed.emit()
+	check(farm.queue.size() == 1 and saved() == 0, "so the next one is asked about afresh")
+
+	farm.held = {"embercap_ration": 2, "cave_loaf": 1}
+	main._refresh()
+	var ration := _venture_button(page, "Meals", "Embercap ration", 1)
+	ration.pressed.emit()
+	check(farm.slots.get("meal", {}).get("id") == "embercap_ration" and saved() == 1, "an empty slot takes a meal at once")
+	var loaf := _venture_button(page, "Meals", "Cave loaf", 1)
+	loaf.pressed.emit()
+	check(farm.slots.meal.id == "embercap_ration" and saved() == 0 and loaf.text.begins_with("Replace Embercap ration?"), "replacing asks first: " + loaf.text)
+	main._advance(20)
+	saved()
+	check(loaf.text.begins_with("Replace "), "through a refresh")
+	loaf.pressed.emit()
+	check(farm.slots.meal.id == "cave_loaf" and farm.item_held("cave_loaf") == 0 and saved() == 1, "the second press replaces and saves")
+	var away := _venture_button(page, "Working now", "While you are away")
+	away.pressed.emit()
+	check(farm.use_away and saved() == 1, "meals while away is switched on")
+	away.pressed.emit()
+	check(not farm.use_away and saved() == 1, "and off")
+	for button in page.buttons:
+		check(not button.visible or button.size.y >= 48, "provisions target: " + button.text)
+	_restore_session(shown)
+
+# What is working is named on the screens it matters to.
+func _working_notes() -> void:
+	var shown = main.session
+	root.size = Vector2i(720, 900)
+	main.size = Vector2(720, 900)
+	var s = _farm_session(10)
+	s.damage = 500
+	var farm = s.ventures.farm
+	for id in ["excavation", "guardians", "bastion"]:
+		main._open_screen(id)
+		check(not main.working_note.visible, "nothing working, nothing named on " + id)
+	var plain: int = s.guardians.blow(s)
+	farm.held = {"embercap_ration": 1, "gatebreaker": 1, "bulwark": 1}
+	main._do("provision_use", {"id": "embercap_ration", "replace": false})
+	main._do("provision_use", {"id": "gatebreaker", "replace": false})
+	main._open_screen("excavation")
+	check(main.working_note.visible and main.working_note.text.begins_with("Embercap ration: ") and not main.working_note.text.contains("Gatebreaker"), "Excavation names the meal: " + main.working_note.text)
+	main._open_screen("guardians")
+	check(main.working_note.visible and main.working_note.text.begins_with("Gatebreaker tonic: "), "Guardians names the tonic: " + main.working_note.text)
+	var boosted: int = s.guardians.blow(s)
+	check(boosted > plain and main.guardians_page.next_needs.text.contains("A swing in the fight does %d." % boosted), "the preview shows the boosted swing: " + main.guardians_page.next_needs.text)
+	main._open_screen("bastion")
+	check(not main.working_note.visible, "neither matters in the Bastion")
+	main._do("provision_use", {"id": "bulwark", "replace": true})
+	check(main.working_note.visible and main.working_note.text.begins_with("Bulwark draught: "), "Bastion names the draught: " + main.working_note.text)
+	main._open_screen("forge")
+	check(not main.working_note.visible, "the Forge names nothing")
+	farm.held = {"gatebreaker": 1}
+	main._do("provision_use", {"id": "gatebreaker", "replace": true})
+	main._open_screen("excavation")
+	check(not main.working_note.text.contains("Gatebreaker"), "no fight, so the tonic is idle on Excavation")
+	main.guardian_panel.challenge_button.pressed.emit()
+	check(s.guardians.fight > 0 and main.working_note.text.contains("\nGatebreaker tonic: +40% damage to guardians · "), "a fight names its tonic: " + main.working_note.text)
+	main.size = Vector2(360, 800)
+	main._refresh()
+	var short: PackedStringArray = main.working_note.text.split("\n")
+	check(short.size() == 2 and short[0].begins_with("Embercap ration · ") and short[0].ends_with(" left") and short[1].begins_with("Gatebreaker tonic · ") and short[1].ends_with(" of guardian fighting left"), "a phone's mine gets names and times: " + main.working_note.text)
+	_restore_session(shown)
 
 # The level bar, the Upgrades it opens and the single row each shop tab keeps.
 func _levels() -> void:

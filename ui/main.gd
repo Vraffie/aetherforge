@@ -40,6 +40,7 @@ const MenuPage = preload("res://ui/menu_page.gd")
 const SettingsPage = preload("res://ui/settings_page.gd")
 const Preferences = preload("res://persistence/preferences.gd")
 var page_context: Label
+var working_note: Label # Meals and tonics that matter on the screen being shown.
 var resource_strip: GridContainer
 var resource_panels: Dictionary = {}
 var shell_margin: MarginContainer
@@ -222,6 +223,9 @@ func _build_ui() -> void:
 	brand.add_theme_font_size_override("font_size", 12)
 	status = Design.line(identity, "Excavation", "title")
 	page_context = Design.line(identity, "", "detail")
+	working_note = Design.line(identity, "", "detail")
+	working_note.add_theme_color_override("font_color", Palette.TEAL)
+	working_note.hide()
 	if save_notice != "":
 		notice_button = _button(root, save_notice + "  Tap to hide.", func(): notice_button.hide())
 		notice_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -285,7 +289,7 @@ func _build_ui() -> void:
 	reforge_page.great_requested.connect(func(id: String): _do("buy_great_heirloom", {"id": id}))
 	reforge_page.bench_requested.connect(func(id: String): _do("buy_bench", {"id": id}))
 	reforge_page.auto_requested.connect(func(on: bool, floor_number: int, minutes: int): _do("set_auto_reforge", {"on": on, "floor": floor_number, "minutes": minutes}))
-	for id in ["collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records"]:
+	for id in ["collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records"]:
 		_build_venture_page(id)
 	var tactics_page := TacticsPage.new()
 	_tab(tabs, Screens.TITLES["tactics"]).add_child(tactics_page)
@@ -926,6 +930,8 @@ func _refresh_context() -> void:
 	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))
 	if current == "excavation" and not session.ventures.goals.run.is_empty():
 		page_context.text = session.ventures.goals.banner()
+	working_note.text = _working_text(current)
+	working_note.visible = working_note.text != ""
 	if venture_pages.has(current): # Only the one being looked at is kept up to date.
 		venture_pages[current].show_state(session)
 	mining_footer.visible = current == "excavation"
@@ -935,6 +941,21 @@ func _refresh_context() -> void:
 	resource_panels.mark.visible = current != "forge"
 	resource_panels.damage.visible = current == "excavation"
 	resource_strip.columns = 2 if current == "bastion" or current == "forge" else 4
+
+# What is working that matters on this screen, or "". A phone's mine keeps its
+# room, so Excavation gives only names and times there; Provisions has the effects.
+func _working_text(screen: String) -> String:
+	if not screen in ["excavation", "bastion", "guardians"]:
+		return ""
+	var farm = session.ventures.farm
+	var lines: Array = Array(farm.banner(screen).split("\n", false))
+	if screen == "excavation" and session.guardians.fight > 0: # The fight is fought here.
+		for line in farm.banner("guardians").split("\n", false):
+			if not lines.has(line):
+				lines.append(line)
+	if screen == "excavation" and compact: # A line reads "Name: effect · time left".
+		lines = lines.map(func(line: String) -> String: return "%s · %s" % [line.get_slice(": ", 0), line.get_slice(" · ", 1)])
+	return "\n".join(lines)
 
 func _open_cache() -> void:
 	var result := _do("open_cache")

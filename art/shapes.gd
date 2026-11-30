@@ -2,7 +2,7 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "heirloom.anvil", "heirloom.wedge", "heirloom.dowser", "heirloom.lantern", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.tactics", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.statistics", "nav.settings"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "heirloom.anvil", "heirloom.wedge", "heirloom.dowser", "heirloom.lantern", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.tactics", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.cultivation", "nav.provisions", "nav.statistics", "nav.settings"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -249,6 +249,19 @@ static func _build(id: String, variant: int) -> Array:
 		"nav.arcanum": # A standing rune stone.
 			return [_part(_poly([0.0, -0.95, 0.68, -0.38, 0.54, 0.86, -0.54, 0.86, -0.68, -0.38]), P.VIOLET_DIM, P.VIOLET),
 				_part(_poly([0.0, -0.5, 0.3, 0.06, 0.0, 0.6, -0.3, 0.06]), P.NAVY, P.TEAL)]
+		"nav.cultivation": # Two mushrooms in a stone bed.
+			return [_part(_poly([-0.86, 0.5, 0.86, 0.5, 0.68, 0.86, -0.68, 0.86]), P.STONE_LIGHT),
+				_part(_poly([-0.36, 0.5, -0.3, -0.18, -0.06, -0.18, 0.0, 0.5]), P.NAVY, P.TEXT_DIM),
+				_part(_poly([-0.82, -0.16, -0.62, -0.62, -0.18, -0.82, 0.26, -0.62, 0.46, -0.16]), P.AMBER_DIM, P.AMBER),
+				_part(_poly([0.42, 0.5, 0.46, 0.14, 0.62, 0.14, 0.66, 0.5]), P.NAVY, P.TEXT_DIM),
+				_part(_poly([0.18, 0.16, 0.32, -0.1, 0.54, -0.2, 0.76, -0.1, 0.9, 0.16]), P.TEAL_DIM, P.TEAL)]
+		"nav.provisions": # A lidded pot with a bubble over it.
+			return [_part(_poly([-0.72, -0.14, 0.72, -0.14, 0.66, 0.46, 0.42, 0.82, -0.42, 0.82, -0.66, 0.46]), P.STONE_LIGHT, P.TEXT_DIM),
+				_part(_poly([-0.94, -0.06, -0.7, -0.06, -0.68, 0.18, -0.94, 0.14]), P.STONE_LIGHT),
+				_part(_poly([0.7, -0.06, 0.94, -0.06, 0.94, 0.14, 0.68, 0.18]), P.STONE_LIGHT),
+				_part(_poly([-0.82, -0.36, 0.82, -0.36, 0.82, -0.18, -0.82, -0.18]), P.AMBER_DIM, P.AMBER),
+				_part(ring(8, 0.17, 0.0, Vector2(0.06, -0.66)), P.TEAL_DIM, P.TEAL),
+				_part(_poly([-0.36, 0.1, 0.36, 0.1, 0.26, 0.38, -0.26, 0.38]), P.NAVY, P.AMBER)]
 		"nav.challenges": # A pennant on its pole.
 			return [_part(_poly([-0.66, -0.84, -0.46, -0.84, -0.46, 0.84, -0.66, 0.84]), P.STONE_LIGHT),
 				_part(_poly([-0.46, -0.76, 0.82, -0.38, -0.46, 0.06]), P.AMBER_DIM, P.AMBER)]

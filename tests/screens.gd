@@ -138,16 +138,23 @@ func _upcoming() -> void:
 
 func _unlocking() -> void:
 	var s = Session.new()
-	check(_locked(s) == ["market", "research", "automatons", "skills", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records", "tactics"], "a new game has locked screens: %s" % str(_locked(s)))
+	check(_locked(s) == ["market", "research", "automatons", "skills", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "a new game has locked screens: %s" % str(_locked(s)))
 	for id in Screens.IDS:
 		check((Unlocks.goal(s, id) == "") == Unlocks.open(s, id), "%s has a goal only while locked" % id)
 	s.chests.rocks_broken = 59
 	check(Unlocks.goal(s, "skills") == "Break 60 rocks (59/60)", "the goal shows progress: " + Unlocks.goal(s, "skills"))
 	s.chests.rocks_broken = 60
-	check(_locked(s) == ["market", "research", "automatons", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records", "tactics"], "the first Sigil Coffer opens Skills")
+	check(_locked(s) == ["market", "research", "automatons", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "the first Sigil Coffer opens Skills")
 	s.damage = 2
-	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records", "tactics"], "the first pickaxe upgrade opens Automatons")
+	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "the first pickaxe upgrade opens Automatons")
 	check(Unlocks.goal(s, "records") == "Beat the Rubble Warden on floor 3" and Unlocks.goal(s, "mastery") == "Beat the Seam Stalker on floor 9", "the goal screens name their guardian")
+	for id in ["cultivation", "provisions"]:
+		check(Unlocks.goal(s, id) == "Beat the guardian on floor 6", "%s names its goal" % id)
+		var deep = Session.new()
+		deep.stats.best_floor = 6
+		check(not Unlocks.open(deep, id), "%s waits at floor 6" % id)
+		deep.stats.best_floor = 7
+		check(Unlocks.open(deep, id), "floor 7 opens %s" % id)
 	s.guardians.beaten = 1
 	check(Unlocks.open(s, "challenges") and Unlocks.open(s, "records") and not Unlocks.open(s, "mastery"), "the first guardian opens Challenges and Records")
 	s.mining.deepest = Reforge.GATE_FLOOR - 1

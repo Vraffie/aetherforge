@@ -7,6 +7,8 @@ const Geodes = preload("res://domains/vault/geodes.gd")
 const Jobs = preload("res://domains/ventures/jobs.gd")
 const Ranks = preload("res://domains/ventures/ranks.gd")
 const Goals = preload("res://domains/ventures/goals.gd")
+const Farm = preload("res://domains/ventures/farm.gd")
+const FarmContent = preload("res://content/farm.gd")
 
 const CURRENCIES: Array[String] = ["shards", "scrip", "fuel", "reagent", "fragments"]
 const LIMIT: int = 9223372036854775807
@@ -25,6 +27,7 @@ var history: Array[String] = [] # The latest finds, oldest first.
 var growth: Dictionary = {} # Item id to events counted towards its next level.
 var jobs = Jobs.new()
 var ranks = Ranks.new()
+var farm = Farm.new()
 var _totals: Dictionary = {} # Effect to total, worked out from the above.
 var goals = Goals.new() # Trials, tasks, mastery and records.
 
@@ -42,9 +45,15 @@ static func item(id: String) -> Dictionary:
 				return entry
 	return {}
 
-# What every working item, rank and running job adds to this effect.
+# What every working item, rank and running job adds to this effect. Ore from
+# spells is temporary and counts in temporary_ore() instead.
 func bonus(effect: String) -> int:
-	return _totals.get(effect, 0) + jobs.running_bonus(effect) + goals.bonus(effect)
+	var running: int = 0 if effect == "ore" else jobs.running_bonus(effect)
+	return _totals.get(effect, 0) + running + goals.bonus(effect)
+
+# Ore from spells and meals together, as its own multiplier with a cap.
+func temporary_ore() -> int:
+	return mini(FarmContent.TEMPORARY_ORE_CAP, jobs.running_bonus("ore") + farm.effect("ore"))
 
 func level(id: String) -> int:
 	return owned.get(id, 0)
@@ -91,6 +100,8 @@ func _refresh_totals() -> void:
 				continue
 			_totals[entry.effect] = _totals.get(entry.effect, 0) + entry.step * level(entry.id)
 	ranks.add_to(_totals)
+	if farm.eaten > 0:
+		_totals["ore"] = _totals.get("ore", 0) + farm.eaten
 
 # The groups an event concerns, in table order. Every broken rock asks.
 static var _listeners: Dictionary = {}
@@ -195,6 +206,10 @@ func upgrade(s, id: String) -> bool:
 func view(s, screen: String) -> Dictionary:
 	if Goals.Content.SCREENS.has(screen):
 		return goals.view(s, screen)
+	if Content.FARM_SCREENS.has(screen):
+		var farming: Array = farm.view(s, screen)
+		farming.append_array(ranks.view(s, screen))
+		return {"intro": farm.intro(screen), "sections": farming}
 	var sections: Array = jobs.view(s, screen)
 	sections.append_array(ranks.view(s, screen))
 	for group in Content.GROUPS:
@@ -242,7 +257,7 @@ func _strings(values: Dictionary) -> Dictionary:
 	return out
 
 func encode() -> Dictionary:
-	return {"owned": owned, "equipped": equipped, "tries": _strings(tries), "dry": dry, "found": _strings(found), "wallet": _strings(wallet), "counts": _strings(counts), "history": history, "growth": growth, "jobs": jobs.encode(), "ranks": ranks.encode(), "goals": goals.encode()}
+	return {"owned": owned, "equipped": equipped, "tries": _strings(tries), "dry": dry, "found": _strings(found), "wallet": _strings(wallet), "counts": _strings(counts), "history": history, "growth": growth, "jobs": jobs.encode(), "ranks": ranks.encode(), "goals": goals.encode(), "farm": farm.encode()}
 
 static func _whole(value: Variant, high: int) -> bool:
 	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= 0 and value <= high and value == floor(value)
@@ -301,5 +316,6 @@ func restore(saved: Variant) -> void:
 					growth[entry.id] = int(grown[entry.id])
 	ranks.restore(saved.get("ranks"))
 	jobs.restore(saved.get("jobs"))
+	farm.restore(saved.get("farm"))
 	_refresh_totals()
 	goals.restore(saved.get("goals"))

@@ -341,10 +341,13 @@ func catch_up(s, saved_at: int, now: int) -> int:
 	accounted_until = maxi(start, now)
 	var seconds := clampi(accounted_until - start, 0, offline_limit(s))
 	var ticks := seconds*10
+	# Provisions rest while away unless meals are allowed to work then.
+	s.ventures.farm.set_away(s, true)
 	while ticks > 0:
 		var batch := mini(ticks,1200)
 		s.advance(batch)
 		ticks -= batch
+	s.ventures.farm.set_away(s, false)
 	s.offline_ticks += seconds*10
 	return seconds
 
