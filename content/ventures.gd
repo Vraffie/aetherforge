@@ -9,6 +9,9 @@ const SCREENS: Dictionary = {
 	"companions": "Helpers that grow and travel",
 	"exploration": "Digs, visitors, stars and deep water",
 	"arcanum": "Spells, runes and specialization",
+	"challenges": "Trials, tasks and events",
+	"mastery": "Long goals for the Hollow",
+	"records": "History, milestones and completion",
 }
 
 # The deepest floor, in any cycle, that opens a screen. Companions opens with the

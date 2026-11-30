@@ -6,6 +6,7 @@ const Content = preload("res://content/ventures.gd")
 const Geodes = preload("res://domains/vault/geodes.gd")
 const Jobs = preload("res://domains/ventures/jobs.gd")
 const Ranks = preload("res://domains/ventures/ranks.gd")
+const Goals = preload("res://domains/ventures/goals.gd")
 
 const CURRENCIES: Array[String] = ["shards", "scrip", "fuel", "reagent", "fragments"]
 const LIMIT: int = 9223372036854775807
@@ -25,6 +26,7 @@ var growth: Dictionary = {} # Item id to events counted towards its next level.
 var jobs = Jobs.new()
 var ranks = Ranks.new()
 var _totals: Dictionary = {} # Effect to total, worked out from the above.
+var goals = Goals.new() # Trials, tasks, mastery and records.
 
 static func group_of(item: String) -> Dictionary:
 	for group in Content.GROUPS:
@@ -42,7 +44,7 @@ static func item(id: String) -> Dictionary:
 
 # What every working item, rank and running job adds to this effect.
 func bonus(effect: String) -> int:
-	return _totals.get(effect, 0) + jobs.running_bonus(effect)
+	return _totals.get(effect, 0) + jobs.running_bonus(effect) + goals.bonus(effect)
 
 func level(id: String) -> int:
 	return owned.get(id, 0)
@@ -92,6 +94,7 @@ func _refresh_totals() -> void:
 
 # One thing that happened in the game.
 func event(s, name: String) -> void:
+	goals.event(s, name)
 	counts[name] = count(name) + mini(1, LIMIT - count(name))
 	for group in Content.GROUPS:
 		if group.has("grows") and group.grows.event == name:
@@ -182,6 +185,8 @@ func upgrade(s, id: String) -> bool:
 # What a screen shows: {"intro", "sections": [{"title", "note", "rows":
 # [{"title", "text", "buttons": [{"text", "enabled", "action", "args"}]}]}]}.
 func view(s, screen: String) -> Dictionary:
+	if Goals.Content.SCREENS.has(screen):
+		return goals.view(s, screen)
 	var sections: Array = jobs.view(s, screen)
 	sections.append_array(ranks.view(s, screen))
 	for group in Content.GROUPS:
@@ -229,7 +234,7 @@ func _strings(values: Dictionary) -> Dictionary:
 	return out
 
 func encode() -> Dictionary:
-	return {"owned": owned, "equipped": equipped, "tries": _strings(tries), "dry": dry, "found": _strings(found), "wallet": _strings(wallet), "counts": _strings(counts), "history": history, "growth": growth, "jobs": jobs.encode(), "ranks": ranks.encode()}
+	return {"owned": owned, "equipped": equipped, "tries": _strings(tries), "dry": dry, "found": _strings(found), "wallet": _strings(wallet), "counts": _strings(counts), "history": history, "growth": growth, "jobs": jobs.encode(), "ranks": ranks.encode(), "goals": goals.encode()}
 
 static func _whole(value: Variant, high: int) -> bool:
 	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= 0 and value <= high and value == floor(value)
@@ -289,3 +294,4 @@ func restore(saved: Variant) -> void:
 	ranks.restore(saved.get("ranks"))
 	jobs.restore(saved.get("jobs"))
 	_refresh_totals()
+	goals.restore(saved.get("goals"))

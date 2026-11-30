@@ -283,7 +283,7 @@ func _build_ui() -> void:
 	reforge_page.upgrade_requested.connect(func(id: String): _do("upgrade_heirloom", {"id": id}))
 	reforge_page.bench_requested.connect(func(id: String): _do("buy_bench", {"id": id}))
 	reforge_page.auto_requested.connect(func(on: bool, floor_number: int, minutes: int): _do("set_auto_reforge", {"on": on, "floor": floor_number, "minutes": minutes}))
-	for id in ["collections", "supplies", "companions", "exploration", "arcanum"]:
+	for id in ["collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records"]:
 		_build_venture_page(id)
 	statistics_page = StatisticsPage.new()
 	_tab(tabs, "Statistics").add_child(statistics_page)
@@ -918,6 +918,8 @@ func _refresh_context() -> void:
 		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.held, "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.temper,
 		"statistics": "Your progress through the Hollow", "settings": "Display, saving & help", "": "Discoveries & navigation"}
 	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))
+	if current == "excavation" and not session.ventures.goals.run.is_empty():
+		page_context.text = session.ventures.goals.banner()
 	if venture_pages.has(current): # Only the one being looked at is kept up to date.
 		venture_pages[current].show_state(session)
 	mining_footer.visible = current == "excavation"

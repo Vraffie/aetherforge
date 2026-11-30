@@ -2,7 +2,7 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.statistics", "nav.settings"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.statistics", "nav.settings"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -240,6 +240,18 @@ static func _build(id: String, variant: int) -> Array:
 		"nav.arcanum": # A standing rune stone.
 			return [_part(_poly([0.0, -0.95, 0.68, -0.38, 0.54, 0.86, -0.54, 0.86, -0.68, -0.38]), P.VIOLET_DIM, P.VIOLET),
 				_part(_poly([0.0, -0.5, 0.3, 0.06, 0.0, 0.6, -0.3, 0.06]), P.NAVY, P.TEAL)]
+		"nav.challenges": # A pennant on its pole.
+			return [_part(_poly([-0.66, -0.84, -0.46, -0.84, -0.46, 0.84, -0.66, 0.84]), P.STONE_LIGHT),
+				_part(_poly([-0.46, -0.76, 0.82, -0.38, -0.46, 0.06]), P.AMBER_DIM, P.AMBER)]
+		"nav.mastery": # A star over a plinth.
+			var star := PackedVector2Array()
+			for i in range(10):
+				star.append(Vector2.from_angle(-PI / 2 + TAU * i / 10.0) * (0.72 if i % 2 == 0 else 0.32) + Vector2(0, -0.18))
+			return [_part(star, P.AMBER_DIM, P.AMBER), _part(_poly([-0.6, 0.62, 0.6, 0.62, 0.6, 0.84, -0.6, 0.84]), P.STONE_LIGHT)]
+		"nav.records": # An open book with a marker.
+			return [_part(_poly([-0.86, -0.6, -0.04, -0.42, -0.04, 0.74, -0.86, 0.54]), P.STONE_LIGHT, P.TEXT_DIM),
+				_part(_poly([0.04, -0.42, 0.86, -0.6, 0.86, 0.54, 0.04, 0.74]), P.STONE_LIGHT, P.TEXT_DIM),
+				_part(_poly([0.34, -0.5, 0.58, -0.56, 0.58, 0.08, 0.46, -0.06, 0.34, 0.14]), P.AMBER, P.TEXT)]
 		"nav.reforge": # Two arrows going round.
 			var cycle: Array = []
 			for turn in [0.0, PI]:
