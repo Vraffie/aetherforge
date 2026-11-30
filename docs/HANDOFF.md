@@ -4,8 +4,8 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, stage 7 built on `stage7/market`, on top of `stage6/research` and
-`stage5/finds`. The owner asked for
+Last updated: 2026-11-30, stage 8 built on `stage8/guardians`, on top of `stage7/market`,
+`stage6/research` and `stage5/finds`. The owner asked for
 work through stage 10 without stopping to ask, then a push and a merge of what
 passes the checks. That does not cover stage 11 or later.
 
@@ -23,7 +23,7 @@ stages, each its own branch and pull request.
 | 5 | Geodes: earned-only random drops, shown odds, bad-luck limits | Built |
 | 6 | Timed jobs (built as Research) | Built |
 | 7 | Selling for gold, contracts | Built |
-| 8 | Guardian fights | |
+| 8 | Guardian fights | Built |
 | 9 | Bombs and veins | |
 | 10 | Rest of the prestige shop, automatic Reforge (Heirlooms are done) | |
 | 11–17 | Remaining systems, listed below | |
@@ -327,6 +327,29 @@ To add gear, add a line to `GEAR` with an effect the session already reads. Save
 hold gear ids, so never rename one. Nothing here is confirmed by the owner. There
 is no separate contract currency: a filled contract gives its bonus directly.
 The balance has not been played through. Not tried on a phone.
+
+## Stage 8: Guardians
+
+Rules and numbers are in the dated Guardians sections of `docs/GAME_DESIGN.md` and
+`docs/ARCHITECTURE.md`.
+
+| File | Role |
+|---|---|
+| `domains/mining/guardians.gd` | Rules, fight, rewards and saving |
+| `domains/mining/grid.gd` | The `ceiling` that stops the dig at a gate |
+| `domains/excavation_session.gd` | The action, the tick and the reward |
+| `domains/prestige/reforge.gd` | Keeps beaten guardians and stops a fight |
+| `ui/guardian_panel.gd` | The panel on the mine floor |
+| `art/mine_floor.gd` | `bottom_lane` keeps rocks and messages above the panel |
+| `tests/guardians.gd` | Gate, fights, rewards, saves and Reforge |
+| `tests/screen_actions.gd` | The panel, its button, the win message and its place |
+
+The panel shows once the dig reaches an unbeaten guardian, on any floor after
+that, until the guardian falls. It has no screen of its own and no statistics rows.
+
+On the 720 by 900 view the mine floor is already at its smallest, so the rocks are
+about a fifth smaller while the panel shows. The numbers are placeholders, the
+balance has not been played through and the panel has not been tried on a phone.
 
 ## How to test
 

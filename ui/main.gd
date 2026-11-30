@@ -17,6 +17,8 @@ const GeodePage = preload("res://ui/geode_page.gd")
 const ReforgePage = preload("res://ui/reforge_page.gd")
 const ResearchPage = preload("res://ui/research_page.gd")
 const MarketPage = preload("res://ui/market_page.gd")
+const GuardianPanel = preload("res://ui/guardian_panel.gd")
+const Guardians = preload("res://domains/mining/guardians.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillPage = preload("res://ui/skill_page.gd")
 const AutomataPage = preload("res://ui/automata_page.gd")
@@ -82,6 +84,8 @@ var session = Session.new():
 			game.session = value
 var game
 var mine_floor: MineFloor
+var guardian_panel: GuardianPanel
+var guardians_seen: int = 0 # Beaten ones already announced.
 var status: Label
 var can_save: bool = true # False when a file in the slot must not be written over.
 var save_notice: String = ""
@@ -114,6 +118,7 @@ func _ready() -> void:
 	var loaded: Dictionary = opened.loaded
 	if not loaded.is_empty():
 		session = loaded.session
+		guardians_seen = session.guardians.beaten
 		codec.catch_up(session,loaded.saved_at,int(Time.get_unix_time_from_system()))
 	game = Game.new(session)
 	# Picked once and saved, so each player gets their own Heirloom unlock order.
@@ -279,6 +284,7 @@ func _build_excavation(page: VBoxContainer) -> void:
 	page.add_child(mine_floor)
 	_build_meters(mine_floor)
 	_build_floor_controls(mine_floor)
+	_build_guardian(mine_floor)
 	var forge := _column(_panel(page))
 	_build_level(forge)
 	var crafting := _row(forge)
@@ -483,6 +489,31 @@ func _build_floor_controls(parent: Control) -> void:
 	auto.toggle_mode = true
 	auto.button_pressed = session.auto_enabled
 	auto.toggled.connect(func(enabled: bool): _do("set_auto_mine", {"on": enabled}))
+
+# Floating along the bottom of the mine floor, between the two columns.
+const GUARDIAN_GAP: float = 4.0
+func _build_guardian(parent: Control) -> void:
+	guardian_panel = GuardianPanel.new()
+	guardian_panel.visible = false
+	guardian_panel.challenge_requested.connect(func(): _do("challenge_guardian"))
+	parent.add_child(guardian_panel)
+	guardian_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	guardian_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	guardian_panel.offset_left = MineFloor.WALL + MineFloor.LEFT_LANE
+	guardian_panel.offset_right = -(MineFloor.WALL + MineFloor.RIGHT_LANE)
+	guardian_panel.offset_top = -GUARDIAN_GAP
+	guardian_panel.offset_bottom = -GUARDIAN_GAP
+
+func _refresh_guardian() -> void:
+	guardian_panel.show_state(session)
+	# The rocks already stop a wall's width above the bottom edge.
+	var covered: float = guardian_panel.get_combined_minimum_size().y + GUARDIAN_GAP - MineFloor.WALL
+	mine_floor.bottom_lane = maxf(0.0, covered) if guardian_panel.visible else 0.0
+	if session.guardians.beaten > guardians_seen:
+		var index: int = session.guardians.beaten - 1
+		var reward: Dictionary = Guardians.reward(index)
+		mine_floor.announce("Floor %d guardian beaten: +%d %s, +%d Cogs" % [Guardians.floor_of(index), reward.bars, Materials.item_name(reward.item, reward.bars), session.guardian_cogs(index)])
+	guardians_seen = session.guardians.beaten
 
 func _floor_control(parent: Control, text_value: String, hint: String, action: Callable) -> Button:
 	var button := _button(parent, text_value, action)
@@ -732,6 +763,7 @@ func _refresh() -> void:
 	values.damage.text = str(session.strike_damage())
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
 	mine_floor.show_automata(session.automata.worn, session.automata.targets, session.automata.swings)
+	_refresh_guardian()
 	_refresh_level()
 	_refresh_forge()
 	_refresh_shop()

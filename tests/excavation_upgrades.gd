@@ -41,8 +41,10 @@ func _queue() -> void:
 	check(s.mining.ores[0] == 50, "nothing refines by itself without Auto-feed")
 	s.refinery.stock[0] = 8
 	s.mining.deepest = 2
+	s.guardians.beaten = s.guardians.passed_by(2)
 	check(s.buy("feeder") == 0, "Auto-feed waits for floor 3")
 	s.mining.deepest = 3
+	s.guardians.beaten = s.guardians.passed_by(3)
 	check(s.buy("feeder") == 1 and s.refinery.stock[0] == 0 and s.auto_refine, "Auto-feed bought")
 	s.advance(60)
 	check(s.refinery.stock[0] == 10 and s.mining.ores[0] == 0, "Auto-feed refines all")
@@ -57,6 +59,7 @@ func _buying() -> void:
 	for session in [one, bulk]:
 		session.refinery.stock.fill(30)
 		session.mining.deepest = 30
+		session.guardians.beaten = session.guardians.passed_by(30)
 	var bought := 0
 	while one.buy("pickaxe") == 1:
 		bought += 1
@@ -66,8 +69,10 @@ func _buying() -> void:
 	s.refinery.stock.fill(100000)
 	check(s.buy("edge", 100) == 3 and s.cap("edge") == 3, "workshop starts capped at 3")
 	s.mining.deepest = 9
+	s.guardians.beaten = s.guardians.passed_by(9)
 	check(s.cap("edge") == 7 and s.buy("edge", 100) == 4, "depth raises workshop caps")
 	s.mining.deepest = 30
+	s.guardians.beaten = s.guardians.passed_by(30)
 	check(s.cap("edge") == 17 and s.cap("bellows") == 10, "caps at the last floor")
 	check(s.buy("drill") == 0, "drill waits for automatic mining")
 	s.automation_unlocked = true
@@ -102,6 +107,7 @@ func _saves() -> void:
 	var s = Session.new()
 	s.automation_unlocked = true
 	s.mining.deepest = 12
+	s.guardians.beaten = s.guardians.passed_by(12)
 	s.refinery.stock.fill(200)
 	s.xp = PlayerLevel.total_for(15)
 	for id in Upgrades.TRACKS:

@@ -29,6 +29,12 @@ var popups: Array[Dictionary] = []
 var shake: Dictionary = {}
 var notice: String = "" # Short message, such as the contents of a chest.
 var notice_left: float = 0.0
+# Height at the bottom covered by a floating panel. Rocks and messages stay above it.
+var bottom_lane: float = 0.0:
+	set(value):
+		if value != bottom_lane:
+			bottom_lane = value
+			queue_redraw()
 # Automatons only walk to the rock they last hit; the session decides what they hit.
 const PERCHES: Array[Vector2] = [Vector2(1.1, 0.25), Vector2(-1.1, 0.25), Vector2(1.0, -0.75), Vector2(-1.0, -0.75)]
 const LUNGE: float = 0.2
@@ -79,7 +85,7 @@ func automaton_position(unit: int) -> Vector2:
 		var perch := PERCHES[unit % PERCHES.size()]
 		var reach: float = 0.0 if reduced_motion else 0.35 * lunge / LUNGE
 		return rock_position(automata_targets[unit][0]) + perch * radius * (1.0 - reach)
-	return Vector2(size.x / 2 + (unit - (automata_worn.size() - 1) / 2.0) * 48.0, size.y - WALL - 34)
+	return Vector2(size.x / 2 + (unit - (automata_worn.size() - 1) / 2.0) * 48.0, size.y - WALL - 34 - bottom_lane)
 
 func _draw_automata() -> void:
 	var radius := clampf(rock_radius() * 0.62, 12.0, 24.0)
@@ -103,7 +109,7 @@ func rock_radius() -> float:
 	return maxf(8.0, minf(cell.x, cell.y) * 0.34)
 
 func _cell() -> Vector2:
-	return Vector2((size.x - 2 * WALL - LEFT_LANE - RIGHT_LANE) / LATTICE.x, (size.y - 2 * WALL - TOP) / LATTICE.y)
+	return Vector2((size.x - 2 * WALL - LEFT_LANE - RIGHT_LANE) / LATTICE.x, (size.y - 2 * WALL - TOP - bottom_lane) / LATTICE.y)
 
 func _slot(index: int) -> int:
 	var key := Vector2i(floor_number, nodes.size())
@@ -272,7 +278,7 @@ func _draw() -> void:
 	draw_string_outline(font, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, 5, Palette.VOID)
 	draw_string(font, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, Palette.TEXT)
 	if notice_left > 0.0:
-		var line := Vector2(0, size.y - WALL - 8)
+		var line := Vector2(0, size.y - WALL - 8 - bottom_lane)
 		draw_string_outline(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, 6, Palette.VOID)
 		draw_string(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, Palette.AMBER)
 

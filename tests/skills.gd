@@ -72,7 +72,9 @@ func _effects() -> void:
 	var s = with_points(33)
 	var plain = with_points(33)
 	s.mining.deepest = 9
+	s.guardians.beaten = s.guardians.passed_by(9)
 	plain.mining.deepest = 9
+	plain.guardians.beaten = plain.guardians.passed_by(9)
 	var damage: int = plain.strike_damage()
 	var ore: int = plain.mining.ore_percent
 	var duration: int = plain.refinery.duration
@@ -95,6 +97,7 @@ func _effects() -> void:
 	s.refinery.stock.fill(100000)
 	check(s.buy("edge", 100) == edge + 2, "extra levels can be bought")
 	s.mining.deepest = 30
+	s.guardians.beaten = s.guardians.passed_by(30)
 	check(s.cap("edge") == 19 and s.cap("bellows") == 10 and s.cap("seams") == 19, "patterns stops at the top level")
 	check(s.refinery.cost == 5 and s.buy_skill("mould") and s.refinery.cost == 4, "mould")
 	s.mining.ores.fill(0)
@@ -106,6 +109,7 @@ func _reforge() -> void:
 	for id in ["spark", "quiet", "crucible"]:
 		s.buy_skill(id)
 	s.mining.deepest = 15
+	s.guardians.beaten = s.guardians.passed_by(15)
 	s.bastion.best[0] = 1
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")
 	check(s.skills == (["spark", "quiet", "crucible"] as Array[String]) and SkillTree.available(s) == 7 and s.chests.coffers_opened == 12, "skills and points kept")
@@ -119,6 +123,7 @@ func _saves() -> void:
 	for id in ["spark", "crucible", "patterns"]:
 		s.buy_skill(id)
 	s.mining.deepest = 9
+	s.guardians.beaten = s.guardians.passed_by(9)
 	s.refinery.stock.fill(100000)
 	s.buy("edge", 100)
 	var raw: String = codec.encode(s, 100)
