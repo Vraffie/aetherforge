@@ -69,6 +69,11 @@ var mine_floor: MineFloor
 var status: Label
 var can_save: bool = true # False when a file in the slot must not be written over.
 var save_notice: String = ""
+var guide_panel: VBoxContainer
+var guide_title: Label
+var guide_hint: Label
+var guide_go: Button
+var guide_toggle: Button
 var notice_button: Button
 var refine_button: Button
 var feed_toggle: CheckButton
@@ -128,6 +133,7 @@ func _build_ui() -> void:
 	if save_notice != "":
 		notice_button = _button(root, save_notice + "  Tap to hide.", func(): notice_button.hide())
 		notice_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_build_guide(root)
 	var resources := _row(root)
 	for entry in [["ore", "Ore"], ["bar", "Bars"], ["mark", "Marks"], ["damage", "Damage"]]:
 		_chip(resources, entry[0], entry[1])
@@ -156,6 +162,56 @@ func _build_ui() -> void:
 	reforge_page.upgrade_requested.connect(func(id: String): _do("upgrade_heirloom", {"id": id}))
 	tabs.tab_changed.connect(func(_index: int): reforge_page.disarm())
 	_build_navigation(root)
+
+func _build_guide(parent: Control) -> void:
+	guide_panel = _column(parent)
+	var row := _row(guide_panel)
+	guide_title = Label.new()
+	guide_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	guide_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(guide_title)
+	guide_go = _button(row, "", _guide_action)
+	guide_toggle = _button(row, "", _toggle_guide)
+	for button in [guide_go, guide_toggle]:
+		button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	guide_hint = Label.new()
+	guide_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	guide_panel.add_child(guide_hint)
+
+func _toggle_guide() -> void:
+	_do("set_guide_paused", {"on": not session.guide.paused})
+
+func _guide_action() -> void:
+	var guide = session.guide
+	var target: String = guide.destination(session)
+	if guide.step == guide.PREVIEW and tabs.get_tab_title(tabs.current_tab) == target:
+		_do("finish_guide")
+	else:
+		for i in range(tabs.get_tab_count()):
+			if tabs.get_tab_title(i) == target:
+				tabs.current_tab = i
+				break
+	_refresh_guide()
+
+func _refresh_guide() -> void:
+	var guide = session.guide
+	if guide.update(session):
+		_save()
+	guide_panel.visible = guide.step < guide.DONE
+	if not guide_panel.visible:
+		return
+	guide_hint.visible = not guide.paused
+	guide_go.visible = false
+	guide_toggle.text = "Resume guide" if guide.paused else "Skip guide"
+	if guide.paused:
+		guide_title.text = "First 15 minutes"
+		return
+	var target: String = guide.destination(session)
+	var on_target: bool = tabs.get_tab_title(tabs.current_tab) == target
+	guide_go.visible = not on_target or guide.step == guide.PREVIEW
+	guide_go.text = "Finish guide" if on_target else "Open " + target
+	guide_title.text = "First 15 min · %s min · %s" % [guide.MINUTES[guide.step], guide.TITLES[guide.step]]
+	guide_hint.text = guide.instruction(session)
 
 func _build_navigation(parent: Control) -> void:
 	var bar := _row(parent)
@@ -537,6 +593,7 @@ func _process(delta: float) -> void:
 		_refresh()
 
 func _refresh() -> void:
+	_refresh_guide()
 	auto.disabled = not session.automation_unlocked
 	var chests = session.chests
 	cache_meter.show_state(chests.cache_progress(), chests.caches_ready())

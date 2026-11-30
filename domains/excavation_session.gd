@@ -16,6 +16,7 @@ const RESPAWN_TICKS: int = 20
 const POWER_BARS: int = 2 # First-material bars one level of defense power costs.
 const POWER_MAX: int = 20
 var respawn_ticks: int = 0
+var guide = preload("res://domains/guided_start.gd").new()
 var chests = Chests.new()
 var bastion = Bastion.new()
 var automation_unlocked: bool = false

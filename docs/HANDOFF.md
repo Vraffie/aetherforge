@@ -13,7 +13,7 @@ stages, each its own branch and pull request.
 
 | Stage | Content | Status |
 |---|---|---|
-| 1 | One entry point for player actions | Built (this change) |
+| 1 | One entry point for player actions | Merged (#28) |
 | 2 | Stronger save format and time tracking | **Next** |
 | 3 | Unlocks, statistics, navigation | |
 | 4 | Player level and XP (first stage a player will notice) | |
@@ -111,62 +111,31 @@ To add an action:
 - Which actions save at once is the same mix as before. Whether all purchases
   should is undecided.
 
-## Open pull requests that touch the same code
+## Merged alongside stage 1
 
-As of this update, #25 (roadmap document), #26 (first-cycle and offline time
-fixes) and #27 (guided start, stacked on #26) are open. They belong to other
-work; check with the owner before merging or changing them. #22 is also open;
-leave it alone.
+#25 (release roadmap), #26 (first-cycle and offline time fixes) and #27 (guided
+start) are on `main`. The guided start's buttons now go through `Game`.
+`guide.update(session)` is still called from the screen's refresh and advances
+the guide there; it is a good candidate to move into `Game`. #22 is still an open
+draft with a failing check; leave it alone.
 
-A trial merge with stage 1 showed that #25 and #26 merge cleanly. **#27 needs
-the steps below** after whichever side merges second. With them applied to a
-trial merge of #27 at `f9f8b61`, all 24 test suites passed on Godot 4.7.2.
-Import and startup were not checked separately on that trial merge.
+The roadmap added by #25 disagrees with two owner decisions below. Settle both
+with the owner before relying on it:
 
-1. `.github/workflows/headless.yml` is the only text conflict. Keep every suite
-   name from both sides: `guided_start`, `screen_actions` and `actions`.
-2. `tests/screen_actions.gd`: the guide saves whenever a step advances, which
-   upsets the save counts. After `main.set_process(false)` add
-   `main.session.guide.step = main.session.guide.DONE`.
-3. `simulation/game.gd`: add `"set_guide_paused": {"on": TYPE_BOOL}` and
-   `"finish_guide": {}` to `ACTIONS`, add both to `SAVE_NOW`, and handle them:
-
-   ```gdscript
-   "set_guide_paused":
-   	s.guide.paused = args.on
-   	return true
-   "finish_guide":
-   	if s.guide.step != s.guide.PREVIEW:
-   		return false
-   	s.guide.step = s.guide.DONE
-   	return true
-   ```
-
-4. `tests/actions.gd`: add both to `SAVES`; add `"finish_guide": {}` to the
-   requests in `_refusals()`; in `_play_everything()`, before the loop over
-   `Game.ACTIONS`:
-
-   ```gdscript
-   run.call("set_guide_paused", {"on": true})
-   s.guide.step = s.guide.PREVIEW
-   run.call("finish_guide")
-   ```
-
-5. `ui/main.gd`: in `_toggle_guide`, replace the body with
-   `_do("set_guide_paused", {"on": not session.guide.paused})`. In
-   `_guide_action`, replace the two lines that set `guide.step` and save with
-   `_do("finish_guide")`.
-
-After these steps, `guide.update(session)` is still called from the screen's
-refresh and advances the guide there. It is a good candidate to move into
-`Game`.
+- It gives The Hollow 15 floors and five ores, and proposes floors 16-30 for a
+  later expansion. The owner locked the game to world 1 as floors 1-30, which the
+  build ships.
+- It defers expansion work until that release is active, and puts several systems
+  from the stages above (relics, random equipment, companions, expeditions) in
+  later releases. The owner asked for every missing system to be added.
 
 ## Next: stage 2
 
 Strengthen the save format and time tracking. Start from
 `persistence/excavation_save.gd` (save version 6, with older versions read once
 and never rewritten) and the offline handling in `ui/main.gd`. Look at #26
-first, because it changes how offline time is accounted for. The design document
+first, because it changes how offline time is accounted for. Offline progress
+already runs at half the online rate. The design document
 asks for five rotating backups, and the v0.5 section of `docs/ARCHITECTURE.md`
 describes the proposed offline and clock rules. Server time is an unsettled
 owner decision: do not decide it in code.
@@ -200,7 +169,6 @@ Suggested answers are in brackets. None of them is approved.
   sources? (Yes.)
 - Should the existing 10-Mark research unlock the first automaton and replace
   the old automatic pickaxe, for new games only? (Yes.)
-- Should offline progress run at half speed? (Yes; check #26.)
 - Does Excavation stay free of enemies? (Assumed so.)
 - Should every purchase save at once? (Stage 1 keeps the earlier mix.)
 - Is an alloy the intended two-ore bar, and is it fine that Palecopper and
