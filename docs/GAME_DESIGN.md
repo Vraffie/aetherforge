@@ -743,3 +743,32 @@ loadout): every tier reaches waves 10, 25 and 50 with no more workshop levels th
 before, and up to 3 fewer. The `ladder` probe from a new Bastion opens all ten
 tiers and reaches wave 25 on the last in 29 runs and about 6.6 hours of combat at
 1x speed, against 43 runs and 9.8 hours before. Not human playtimes.
+
+## World 1 completion and statistics (2026-11-30, provisional)
+
+The owner asked for more statistics and a percentage counter. One completion
+percentage, worked out in `domains/completion.gd`, is shown on Statistics and as
+the heading of the Records checklist; the two screens read the same list.
+
+- It counts 17 areas of World 1 (floors 1 to 30), each from its own content
+  table: deepest floor, guardians, research projects, skills, Workshop levels (to
+  the limit floor 30 and Master Patterns allow), automatons with their upgrades
+  and shells, Lode upgrades, Bastion tiers open, Heirloom levels, Great Heirloom
+  levels, Bench levels, collectibles found and at top level, trials, mastery
+  steps, achievements and season rewards.
+- Only state that a Reforge keeps is counted, so the total never falls. Endless
+  things (rocks, ore, Cogs, Bastion waves, tasks, events) are left out; the
+  Bastion counts only its tiers.
+- Every area weighs the same. Each area and the total are rounded down to a
+  tenth of a percent, so 100% appears only when every area is full.
+- A later system adds one line to `Completion.areas()`; Statistics and Records
+  pick it up without other changes.
+
+Statistics adds a "This Reforge cycle" section (time played, floor, deepest
+floor, level, rocks, ore and bars since the last Reforge, and the Temper a
+Reforge would pay now) and lifetime totals for guardians, veins, kegs, research,
+Bastion tiers, waves and runs, goals, Temper earned, the most Temper from one
+Reforge and the fastest cycle. Bounded totals show "x of y" with a percentage.
+New saved fields are optional: a save without them loads, bad values are
+ignored, and a save with Reforges but no cycle start counts its cycle from the
+load and says so until the next Reforge.

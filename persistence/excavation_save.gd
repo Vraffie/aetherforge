@@ -144,7 +144,7 @@ func decode(raw: String) -> Dictionary:
 		s.xp = int(xp)
 	s.pins = Screens.restore(d.get("pins"))
 	s.geodes.restore(d.get("geodes"))
-	s.stats.restore(d.get("stats"), Grid.MAX_FLOOR, PlayerLevel.MAX_LEVEL)
+	s.stats.restore(d.get("stats"), Grid.MAX_FLOOR, PlayerLevel.MAX_LEVEL, s.reforges)
 	# After the floors reached are known. It sets the deepest floor the dig may reach.
 	s.guardians.restore(d.get("guardians"), s.best_floor())
 	s.lodes.restore(d.get("lodes"))
@@ -158,6 +158,7 @@ func decode(raw: String) -> Dictionary:
 	s.access = Ladder.restore(d.access) if d.has("access") else Ladder.earned_before(s)
 	s.fresh = Screens.known(d.get("fresh"))
 	s.apply_bonuses()
+	s.stats.settle(s)
 	var out := {"session":s,"saved_at":d.saved_at.to_int()}
 	if run_problem != "":
 		out["run_problem"] = run_problem

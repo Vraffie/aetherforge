@@ -5,12 +5,11 @@ extends RefCounted
 # running trial. Time is only the session clock, never the device's.
 const Content = preload("res://content/goals.gd")
 const Venture = preload("res://content/ventures.gd")
-const Grid = preload("res://domains/mining/grid.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const Kegs = preload("res://domains/mining/kegs.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
-const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
+const Completion = preload("res://domains/completion.gd")
 
 const LIMIT: int = 9223372036854775807
 const TICKS_PER_SECOND: int = 10
@@ -342,46 +341,20 @@ func _mastery(s) -> Dictionary:
 		rows.append(_row(title, text, buttons))
 	return _section("World 1 mastery", "", rows)
 
-# The finite list for the Hollow: [what, done, of].
+# The finite list for the Hollow: [what, done, of]. It is the completion list,
+# so Records and Statistics never disagree.
 func checklist(s) -> Array:
-	var mastered := 0
-	var all_steps := 0
-	for track in Content.MASTERY:
-		mastered += steps.get(track.id, 0)
-		all_steps += track.steps.size()
-	var found := 0
-	var items := 0
-	var topped := 0
-	var tops := 0
-	for group in Venture.GROUPS:
-		for entry in group.items:
-			items += 1
-			found += int(s.ventures.level(entry.id) > 0)
-			if entry.max > 0: # An item without a top level cannot be finished.
-				tops += 1
-				topped += int(s.ventures.level(entry.id) >= entry.max)
-	var heirlooms: int = Heirlooms.ITEMS.keys().filter(func(id): return s.heirlooms.has(id)).size()
-	return [
-		["Guardians beaten", s.guardians.beaten, Guardians.COUNT],
-		["Deepest floor", s.best_floor(), Grid.MAX_FLOOR],
-		["Trials passed", passed.size(), Content.TRIALS.size()],
-		["Mastery steps", mastered, all_steps],
-		["Achievements", feats.size(), Content.ACHIEVEMENTS.size()],
-		["Season rewards", honours.size(), Content.SEASONS.size()],
-		["Collectibles found", found, items],
-		["Collectibles at top level", topped, tops],
-		["Heirlooms unlocked", heirlooms, Heirlooms.ITEMS.size()],
-	]
+	var out: Array = []
+	for area in Completion.areas(s):
+		out.append([area.title, area.done, area.of])
+	return out
 
 func _checklist(s) -> Dictionary:
 	var rows: Array = []
-	var lines := checklist(s)
-	var done := 0
-	for line in lines:
-		var full: bool = line[1] >= line[2]
-		done += int(full)
-		rows.append(_row(line[0], "%d of %d%s" % [line[1], line[2], " · done" if full else ""]))
-	return _section("World 1 checklist", "%d of %d complete." % [done, lines.size()], rows)
+	var areas := Completion.areas(s)
+	for area in areas:
+		rows.append(_row(area.title, Completion.area_text(area) + (" · done" if area.done >= area.of else "")))
+	return _section("World 1 completion · %s" % Completion.text(Completion.tenths(areas)), Completion.explanation(areas.size()), rows)
 
 # Unclaimed ones first, so a reward waiting is seen.
 func _achievements(s) -> Dictionary:
