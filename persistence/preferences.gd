@@ -4,7 +4,7 @@ extends RefCounted
 # value of the wrong type, gives the default.
 const PATH: String = "user://preferences.json"
 const MAX_BYTES: int = 4096
-const DEFAULTS: Dictionary = {"reduced_motion": false}
+const DEFAULTS: Dictionary = {"reduced_motion": false, "notation": "standard"}
 
 static func read(path: String = PATH) -> Dictionary:
 	var out := DEFAULTS.duplicate()

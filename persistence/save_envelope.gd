@@ -10,8 +10,9 @@ const FORMAT: int = 1
 # 4 research.
 # 5 the market, 6 guardians,
 # 7 Lode and blast kegs, 8 the Bench, 9 saved Bastion runs,
-# 10 veins, 11 Bastion workshop caps that rise with tiers, 12 the guardian ladder.
-const CONTENT: int = 13
+# 10 veins, 11 Bastion workshop caps that rise with tiers, 12 the guardian ladder,
+# 13 save version 7: rock health as text. Older builds then leave the file alone.
+const CONTENT: int = 14
 
 static func pack(state: String, revision: int, sim_ticks: int, offline_ticks: int) -> String:
 	var fields := {KEY: FORMAT, "content": CONTENT, "revision": str(revision), "sim_ticks": str(sim_ticks), "offline_ticks": str(offline_ticks), "state": state}

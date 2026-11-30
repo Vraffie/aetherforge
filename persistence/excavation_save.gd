@@ -4,6 +4,7 @@ const Session = preload("res://domains/excavation_session.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const Grid = preload("res://domains/mining/grid.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
+const Large = preload("res://core/large.gd")
 const Materials = preload("res://content/materials.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
@@ -21,6 +22,7 @@ const MAX_OFFLINE_SECONDS: int = 8 * 3600 # The most progression can raise it to
 const LATER_LEVELS: Array[String] = ["study", "grease", "salvage"] # Not in earlier saves.
 const HEAT_MAX: int = 10000 # Most Heat a version 5 save could hold.
 const BACKUPS: int = 5
+const VERSION: int = 7 # The save version written here. 7 stores rock health as text.
 const FEEDER_REFUND: int = 8 # Bars of the first material.
 const SNAPSHOT_TICKS: int = 12000 # Play kept between the older backups: ten minutes.
 
@@ -30,7 +32,7 @@ var revision: int = 0 # Counts the saves of the open game.
 var accounted_until: int = 0
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":6,"guided_start":{"step":s.guide.step,"paused":s.guide.paused},"pins":s.pins,"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.access,"fresh":s.fresh,"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels.merged({"feeder":0}),"xp":s.xp,"auto_refine":false,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best},"bastion_runtime":RunCodec.encode(s.bastion)})
+	return JSON.stringify({"version":VERSION,"guided_start":{"step":s.guide.step,"paused":s.guide.paused},"pins":s.pins,"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.access,"fresh":s.fresh,"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels.merged({"feeder":0}),"xp":s.xp,"auto_refine":false,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes.map(Large.to_text),"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best},"bastion_runtime":RunCodec.encode(s.bastion)})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -56,7 +58,7 @@ func decode(raw: String) -> Dictionary:
 	if json.parse(raw) != OK:
 		return {}
 	var d = json.data
-	if not d is Dictionary or not bounded(d.get("version"),1,6):
+	if not d is Dictionary or not bounded(d.get("version"),1,VERSION):
 		return {}
 	if not counter(d.get("saved_at")):
 		return {}
@@ -68,14 +70,23 @@ func decode(raw: String) -> Dictionary:
 	var nodes = d.get("nodes")
 	if not nodes is Array or nodes.size() != 20:
 		return {}
-	var health: int = Grid.health_for(int(d.floor))
+	var health := Grid.health_for(int(d.floor))
+	# Since version 7 rock health is text, because it grows past what JSON numbers keep exact.
+	var left: Array[float] = []
 	for hp in nodes:
-		if not bounded(hp,0,health if current else 8+(int(d.floor)-1)*2):
+		var value := -1.0
+		if int(d.version) >= 7:
+			value = Large.from_text(hp)
+			if value > health:
+				return {}
+		elif bounded(hp,0,int(health) if current else 8+(int(d.floor)-1)*2):
+			value = minf(float(int(hp)), health)
+		if value < 0:
 			return {}
+		left.append(value)
 	var s = Session.new()
 	s.mining.floor_number = int(d.floor)
-	for i in range(20):
-		s.mining.nodes[i] = mini(int(nodes[i]), health)
+	s.mining.nodes.assign(left)
 	s.refinery.remaining = int(d.remaining)
 	if int(d.version) >= 4:
 		if not decode_counters(d.get("ores"),s.mining.ores) or not decode_counters(d.get("stock"),s.refinery.stock) or not decode_counters(d.get("batch"),s.refinery.batch):
@@ -146,7 +157,9 @@ func decode(raw: String) -> Dictionary:
 	s.geodes.restore(d.get("geodes"))
 	s.stats.restore(d.get("stats"), Grid.MAX_FLOOR, PlayerLevel.MAX_LEVEL, s.reforges)
 	# After the floors reached are known. It sets the deepest floor the dig may reach.
-	s.guardians.restore(d.get("guardians"), s.best_floor())
+	# Version 6 dropped damage it could not read. From version 7 that rejects the save.
+	if not s.guardians.restore(d.get("guardians"), s.best_floor()) and int(d.version) >= 7:
+		return {}
 	s.lodes.restore(d.get("lodes"))
 	s.veins.restore(d.get("veins"))
 	# After the Lode upgrades and fillings that size them.
@@ -159,7 +172,7 @@ func decode(raw: String) -> Dictionary:
 	s.fresh = Screens.known(d.get("fresh"))
 	s.apply_bonuses()
 	s.stats.settle(s)
-	var out := {"session":s,"saved_at":d.saved_at.to_int()}
+	var out := {"version":int(d.version),"session":s,"saved_at":d.saved_at.to_int()}
 	if run_problem != "":
 		out["run_problem"] = run_problem
 	return out
@@ -507,6 +520,26 @@ func keep_history(slot: String) -> void:
 			return
 	move_file(staged, files[2])
 
+# Before the first write over a save from an older version, keeps a copy that is
+# never rotated out. After a backup was loaded, the old save is in .bak. False
+# only when there is a save to keep and it could not be copied.
+func keep_old_version(slot: String) -> bool:
+	for path in [slot, slot+".bak"]:
+		var data := read_valid(path)
+		if data.is_empty():
+			continue
+		if data.version >= VERSION:
+			return true
+		var target := "%s.v%d-backup" % [slot, data.version]
+		var extra := 1
+		while FileAccess.file_exists(target):
+			if FileAccess.get_file_as_bytes(target) == FileAccess.get_file_as_bytes(path):
+				return true
+			extra += 1
+			target = "%s.v%d-backup.%d" % [slot, data.version, extra]
+		return copy_file(path, target)
+	return true
+
 func set_aside(path: String, timestamp: int) -> bool:
 	var target := "%s.rejected.%d" % [path,timestamp]
 	var extra := 1
@@ -535,6 +568,8 @@ func save_slot(path: String, s, timestamp: int) -> bool:
 	var error := f.get_error()
 	f.close()
 	if error != OK or not _whole_save(read_valid(temp)):
+		return false
+	if not keep_old_version(path):
 		return false
 	if not read_valid(path).is_empty():
 		keep_history(path)

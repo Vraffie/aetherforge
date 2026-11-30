@@ -275,6 +275,7 @@ func _older_saves(codec, data: Dictionary) -> void:
 	for key in ["temper", "heirlooms", "heirloom_seed"]:
 		fifth.erase(key)
 	fifth.version = 5
+	fifth.nodes = fifth.nodes.map(func(text): return int(text)) # Numbers before version 7.
 	fifth.heat = 44
 	fifth.reforges = "3"
 	var migrated: Dictionary = codec.decode(JSON.stringify(fifth))

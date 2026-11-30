@@ -2,6 +2,7 @@ extends Control
 # Cave floor view: scattered rocks, tap or hold to mine. It reports requested
 # hits through a signal and reads node health; the simulation decides outcomes.
 signal strike_requested(index: int)
+const Design = preload("res://ui/design.gd")
 const Shapes = preload("res://art/shapes.gd")
 const Palette = preload("res://art/palette.gd")
 const Materials = preload("res://content/materials.gd")
@@ -16,8 +17,8 @@ const TOP: float = 28.0
 const WALL: float = 22.0
 var compact: bool = false
 var reduced_motion: bool = false
-var nodes: Array[int] = []
-var max_hp: int = 1
+var nodes: Array[float] = []
+var max_hp: float = 1.0
 var floor_number: int = 0
 var pointer := Vector2(-1000, -1000)
 var holding: bool = false
@@ -54,7 +55,7 @@ func _init() -> void:
 	focus_mode = Control.FOCUS_ALL
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
-func show_state(values: Array[int], maximum: int, floor_value: int) -> void:
+func show_state(values: Array[float], maximum: float, floor_value: int) -> void:
 	if floor_value != floor_number or values.size() != nodes.size():
 		popups.clear()
 		shake.clear()
@@ -67,7 +68,7 @@ func show_state(values: Array[int], maximum: int, floor_value: int) -> void:
 	if values == nodes and floor_value == floor_number and maximum == max_hp:
 		return
 	nodes = values.duplicate()
-	max_hp = maxi(1, maximum)
+	max_hp = maxf(1.0, maximum)
 	floor_number = floor_value
 	queue_redraw()
 
@@ -96,10 +97,10 @@ func _draw_automata() -> void:
 		var shell: String = automata_worn[unit] if automata_worn[unit] != "" else "plain"
 		Shapes.draw(self, "automaton." + shell, automaton_position(unit), radius)
 
-func _feedback(index: int, amount: int) -> void:
+func _feedback(index: int, amount: float) -> void:
 	if popups.size() >= MAX_POPUPS:
 		popups.pop_front()
-	popups.append({"index": index, "text": "-%d" % amount, "age": 0.0})
+	popups.append({"index": index, "text": "-%s" % Design.full(amount), "age": 0.0})
 	shake[index] = 0.18
 
 func show_lodes(grades: Array[int]) -> void:
@@ -281,8 +282,8 @@ func _draw() -> void:
 			var bar := Rect2(at + Vector2(-radius, radius + 6), Vector2(radius * 2, 4))
 			draw_rect(bar, Palette.VOID)
 			draw_rect(Rect2(bar.position, Vector2(bar.size.x * nodes[i] / max_hp, bar.size.y)), Palette.TEAL)
-			draw_string_outline(font, bar.position + Vector2(0, -4), "%d" % nodes[i], HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 14, 4, Palette.VOID)
-			draw_string(font, bar.position + Vector2(0, -4), "%d" % nodes[i], HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 14, Palette.TEXT)
+			draw_string_outline(font, bar.position + Vector2(0, -4), Design.full(nodes[i]), HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 14, 4, Palette.VOID)
+			draw_string(font, bar.position + Vector2(0, -4), Design.full(nodes[i]), HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 14, Palette.TEXT)
 	_draw_automata()
 	for popup in popups:
 		var rise: float = 0.0 if reduced_motion else 28.0 * popup.age / POPUP_LIFE
@@ -293,7 +294,7 @@ func _draw() -> void:
 	if holding or swing > 0.0:
 		var tilt := -0.5 if reduced_motion else -1.0 + 1.6 * (swing / 0.18)
 		Shapes.draw(self, "icon.damage", pointer + Vector2(18, -18), 18.0, 0, tilt)
-	var left := nodes.reduce(func(total: int, hp: int) -> int: return total + int(hp > 0), 0) as int
+	var left := nodes.reduce(func(total: int, hp: float) -> int: return total + int(hp > 0), 0) as int
 	var caption := "Floor %d  ·  %s  ·  %d rocks left" % [floor_number, Materials.ORES[tier], left] if left > 0 else "Floor %d  ·  %s  ·  cleared" % [floor_number, Materials.ORES[tier]]
 	draw_string_outline(font, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, 5, Palette.VOID)
 	draw_string(font, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, Palette.TEXT)
@@ -305,7 +306,7 @@ func _draw() -> void:
 		draw_multiline_string_outline(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 17, -1, 6, Palette.VOID)
 		draw_multiline_string(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 17, -1, Palette.AMBER)
 
-func _draw_damage(at: Vector2, radius: float, variant: int, hp: int) -> void:
+func _draw_damage(at: Vector2, radius: float, variant: int, hp: float) -> void:
 	# One crack per fifth of durability lost.
 	for i in range(int(ceil(5.0 * (max_hp - hp) / max_hp))):
 		var angle := TAU * (i / 5.0 + 0.2 * Shapes.noise(variant, 80 + i))

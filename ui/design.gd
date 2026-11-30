@@ -42,14 +42,49 @@ static func button(parent: Node, words: String, action: Callable, role: String =
 	parent.add_child(control)
 	return control
 
-static func amount(value: int) -> String:
-	for entry in [[1000000000000000000, "Qn"], [1000000000000000, "Qd"], [1000000000000, "t"], [1000000000, "b"], [1000000, "m"], [1000, "k"]]:
+# How large numbers are written, as chosen in Settings. Anything unknown reads as
+# standard. Stock, health and damage all come through here.
+const NOTATIONS: Array[String] = ["standard", "scientific", "engineering"]
+const SUFFIXES: Array = [[1e18, "Qn"], [1e15, "Qd"], [1e12, "t"], [1e9, "b"], [1e6, "m"], [1e3, "k"]]
+const SUFFIXES_END: float = 1e21 # From here standard writes scientific.
+static var notation: String = "standard"
+
+# The short form. Takes whole numbers of any size.
+static func amount(value: float) -> String:
+	if absf(value) < 1000:
+		return "%.0f" % value
+	if (notation == "scientific" or notation == "engineering") or value >= SUFFIXES_END:
+		return _powered(value, 3 if notation == "engineering" else 1)
+	for entry in SUFFIXES:
 		if value >= entry[0]:
+			var scaled: float = value / entry[0]
 			# From a hundred up the decimal goes, so the chip stays four characters wide.
-			if value / entry[0] >= 100:
-				return "%d%s" % [value / entry[0], entry[1]]
-			return "%.1f%s" % [float(value) / entry[0], entry[1]]
-	return str(value)
+			if scaled >= 100:
+				return "%d%s" % [int(scaled), entry[1]]
+			return "%.1f%s" % [scaled, entry[1]]
+	return "%.0f" % value
+
+# Every digit up to a million, then the short form. For text with room to spare.
+static func full(value: float) -> String:
+	return "%.0f" % value if absf(value) < 1e6 else amount(value)
+
+# Three digits and a power of ten that is a multiple of `step`: 1.23e24, or with
+# steps of three 12.3e21. Cut, not rounded, so it never shows more than there is.
+static func _powered(value: float, step: int) -> String:
+	var power := int(floor(log(value) / log(10.0)))
+	var digits: float = value / pow(10.0, power) # From 1 to 10, give or take the log.
+	if digits >= 9.9999999999:
+		digits /= 10.0
+		power += 1
+	elif digits < 0.99999999999:
+		digits *= 10.0
+		power -= 1
+	var shift := power % step
+	power -= shift
+	var hundredths := int(floor(digits * 100.0 + 1e-7))
+	var shown: float = hundredths * pow(10.0, shift) / 100.0
+	var places := 2 - shift
+	return "%.*fe%d" % [places, shown, power]
 
 # Mobile safe rectangles are physical pixels; margins belong to the logical canvas.
 static func safe_margins(canvas: Vector2, physical: Vector2i, safe: Rect2i) -> Dictionary:

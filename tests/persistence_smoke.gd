@@ -57,7 +57,7 @@ func _marked(marks: int) -> String:
 # An unreadable file in the slot is kept, reported and never written over.
 func _slots() -> void:
 	var codec = Save.new()
-	var newer := _marked(1).replace('"version":6','"version":99')
+	var newer := _marked(1).replace('"version":7','"version":99')
 	check(newer != _marked(1), "made a save from a newer version")
 
 	_clear()

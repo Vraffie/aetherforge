@@ -59,11 +59,11 @@ func show_state(s) -> void:
 		var depth := "Dig to floor %d (deepest now %d)." % [floor_number, s.mining.deepest]
 		if guardians.reached(s):
 			depth = "Reached. Open its screen to challenge it."
-		var hit := "Your hit does %d damage." % s.strike_damage()
+		var hit := "Your hit does %s damage." % Design.full(s.strike_damage())
 		if guardians.armour() > 0:
-			hit = "Armour takes %d from every hit, and yours does %d." % [guardians.armour(), s.strike_damage()]
-		hit += " A swing in the fight does %d." % guardians.blow(s)
-		next_needs.text = "%s\n%s\nHealth %d of %d. A fight lasts %d seconds and damage stays between fights." % [depth, hit, guardians.remaining(), Guardians.health(beaten), Guardians.FIGHT_TICKS / 20]
+			hit = "Armour takes %s from every hit, and yours does %s." % [Design.full(guardians.armour()), Design.full(s.strike_damage())]
+		hit += " A swing in the fight does %s." % Design.full(guardians.blow(s))
+		next_needs.text = "%s\n%s\nHealth %s of %s. A fight lasts %d seconds and damage stays between fights." % [depth, hit, Design.full(guardians.remaining()), Design.full(Guardians.health(beaten)), Guardians.FIGHT_TICKS / 20]
 		next_pays.text = "First defeat also pays %d %s and %d Cogs." % [reward.bars, Materials.item_name(reward.item, reward.bars), s.guardian_cogs(beaten)]
 	ahead_heading.visible = beaten < Guardians.COUNT - 1
 	beaten_heading.visible = beaten > 0

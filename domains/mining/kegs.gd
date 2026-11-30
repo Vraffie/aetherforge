@@ -4,6 +4,7 @@ extends RefCounted
 # upgrades improve them. Every name and number here is a placeholder.
 const Geodes = preload("res://domains/vault/geodes.gd") # For the seeded draw.
 const Lodes = preload("res://domains/mining/lodes.gd")
+const Large = preload("res://core/large.gd")
 const UNLOCK_FLOOR: int = 6
 const CAPACITY: int = 3
 const REFILL_TICKS: int = 3600 # Three minutes a keg.
@@ -22,9 +23,8 @@ static func refill_ticks(lodes: Lodes) -> int:
 	return REFILL_TICKS * (100 - lodes.bonus("fuse")) / 100
 
 # Damage to each rock for a pickaxe hit of `strike`.
-static func damage(strike: int, lodes: Lodes) -> int:
-	var percent: int = HITS * (100 + lodes.bonus("powder"))
-	return mini(strike, Lodes.LIMIT / percent) * percent / 100
+static func damage(strike: float, lodes: Lodes) -> float:
+	return Large.down(strike, HITS * (100 + lodes.bonus("powder")))
 
 func advance_tick(lodes: Lodes) -> void:
 	if stored >= capacity(lodes):

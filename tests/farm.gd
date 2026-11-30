@@ -9,6 +9,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Materials = preload("res://content/materials.gd")
 const Kegs = preload("res://domains/mining/kegs.gd")
+const Large = preload("res://core/large.gd")
 var passed: int = 0
 var failed: int = 0
 
@@ -252,28 +253,28 @@ func _strike_effects() -> void:
 	var bare = _deep(30)
 	_give(s, "ironsap")
 	s.provision_use("ironsap", false)
-	check(s.strike_damage() == (bare.strike_damage() * 130 + 99) / 100, "ironsap adds 30% damage once")
+	check(s.strike_damage() == Large.up(bare.strike_damage(), 130), "ironsap adds 30% damage once")
 	check(s.automaton_damage(-1) >= bare.automaton_damage(-1), "automatons inherit it")
 	check(s.keg_damage() >= bare.keg_damage(), "kegs inherit it")
 	var loaf = _deep(30)
 	_give(loaf, "cave_loaf")
 	loaf.provision_use("cave_loaf", false)
 	loaf.damage = 10
-	var full: int = loaf.mining.nodes[0]
-	var hit: int = loaf.strike_damage()
+	var full: float = loaf.mining.nodes[0]
+	var hit: float = loaf.strike_damage()
 	loaf.strike(0)
-	check(loaf.mining.nodes[0] == full - hit and loaf.mining.nodes[1] == full - hit / 2 and loaf.mining.nodes[2] == full, "reach: one more rock at half")
+	check(loaf.mining.nodes[0] == full - hit and loaf.mining.nodes[1] == full - floorf(hit / 2.0) and loaf.mining.nodes[2] == full, "reach: one more rock at half")
 	var keen = _deep(30)
 	_give(keen, "keen_drops")
 	keen.provision_use("keen_drops", false)
-	var d: int = keen.strike_damage()
+	var d: float = keen.strike_damage()
 	var crits: int = 0
 	for i in range(1000):
 		var index: int = i % keen.mining.nodes.size()
 		keen.mining.nodes[index] = 1000000
 		keen.strike(index)
-		var dealt: int = 1000000 - keen.mining.nodes[index]
-		check(dealt == d or dealt == d * Content.CRIT_PERCENT / 100, "a strike or a crit")
+		var dealt: float = 1000000 - keen.mining.nodes[index]
+		check(dealt == d or dealt == Large.down(d, Content.CRIT_PERCENT), "a strike or a crit")
 		if dealt > d:
 			crits += 1
 	check(crits > 100 and crits < 200 and keen.ventures.farm.rolls.crit == 1000, "about 15%% crits (%d)" % crits)
@@ -281,7 +282,7 @@ func _strike_effects() -> void:
 	var deep = _deep(30)
 	_give(deep, "deepsteel")
 	deep.provision_use("deepsteel", false)
-	check(deep.strike_damage() == (bare.strike_damage() * 200 + 99) / 100 and deep.ventures.farm.effect("crit") == 10, "deepsteel")
+	check(deep.strike_damage() == Large.up(bare.strike_damage(), 200) and deep.ventures.farm.effect("crit") == 10, "deepsteel")
 
 func _rock_effects() -> void:
 	var s = _deep(13)

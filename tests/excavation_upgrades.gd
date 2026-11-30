@@ -19,6 +19,10 @@ func _init() -> void:
 	print(JSON.stringify({"suite": "excavation_upgrades", "passed": failures.is_empty()}))
 	quit(0 if failures.is_empty() else 1)
 
+# Saves before version 7 held rock health as numbers.
+func _numbers(nodes: Array) -> Array:
+	return nodes.map(func(text): return int(text))
+
 func _queue() -> void:
 	var s = Session.new()
 	s.mining.ores[0] = 23
@@ -128,7 +132,7 @@ func _saves() -> void:
 	var loaded: Dictionary = codec.decode(raw)
 	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "levels, materials and batch reload")
 	var data: Dictionary = JSON.parse_string(raw)
-	check(int(data.version) == 6, "writes version 6")
+	check(int(data.version) == 7, "writes version 7")
 	var short_list: Array = data.stock.slice(1)
 	var negative: Array = data.ores.duplicate()
 	negative[2] = "-1"
@@ -144,6 +148,7 @@ func _saves() -> void:
 	for key in ["ores", "stock", "batch"]:
 		third.erase(key)
 	third.version = 3
+	third.nodes = _numbers(third.nodes)
 	third.ore = "7"
 	third.bars = "300"
 	third.queued = "5"

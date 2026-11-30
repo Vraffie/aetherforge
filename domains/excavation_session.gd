@@ -19,6 +19,7 @@ const Bench = preload("res://domains/prestige/bench.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
 const Screens = preload("res://domains/screens.gd")
+const Large = preload("res://core/large.gd")
 const Statistics = preload("res://domains/statistics.gd")
 const Ventures = preload("res://domains/ventures/ventures.gd")
 const Tactics = preload("res://domains/bastion/tactics.gd")
@@ -204,21 +205,22 @@ func raise_power() -> bool:
 	bastion.power += 1
 	return true
 
-func strike_damage() -> int:
+func strike_damage() -> float:
 	return strike_damage_at(damage)
 
 # Pure preview shared by gameplay and UI; never changes the session.
-func strike_damage_at(pickaxe_level: int) -> int:
+func strike_damage_at(pickaxe_level: int) -> float:
 	# Rounded up, so the first workshop level always adds something.
 	var base: int = pickaxe_level + ventures.bonus("sharp") + chests.rank("keen") + SkillTree.pick(skills, "spark", SkillTree.SPARK_DAMAGE, 0) + SkillTree.pick(skills, "quiet", SkillTree.QUIET_DAMAGE, 0)
 	var vein: int = SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_DAMAGE, 100)
-	var damage: int = (base * (100 + 10 * levels.edge) * _heirloom_percent("maul") * vein * _research_percent("damage") + 99999999) / 100000000
-	# Applied last, on the finished number, so the product above cannot overflow.
-	damage = (damage * (100 + ventures.bonus("damage")) + 99) / 100
-	damage = (damage * (100 + ventures.farm.effect("damage")) + 99) / 100
-	damage = (damage * (100 + market.bonus("damage")) + 99) / 100
-	damage = (damage * (100 + lodes.bonus("edge")) + 99) / 100
-	return ventures.goals.restrict((damage * (100 + veins.bonus("damage")) + 99) / 100)
+	var factors: int = (100 + 10 * levels.edge) * _heirloom_percent("maul") * vein * _research_percent("damage")
+	var damage := Large.up(base, factors, 100000000)
+	# Applied last, on the finished number, so the factors above stay a small whole number.
+	damage = Large.up(damage, 100 + ventures.bonus("damage"))
+	damage = Large.up(damage, 100 + ventures.farm.effect("damage"))
+	damage = Large.up(damage, 100 + market.bonus("damage"))
+	damage = Large.up(damage, 100 + lodes.bonus("edge"))
+	return ventures.goals.restrict(Large.up(damage, 100 + veins.bonus("damage")))
 
 func _research_percent(effect: String) -> int:
 	return 100 + research.bonus(effect)
@@ -332,7 +334,7 @@ func strike(index: int) -> bool:
 		return false
 	var amount := strike_damage()
 	if ventures.farm.roll(self, "crit"):
-		amount = LIMIT if amount > LIMIT / FarmContent.CRIT_PERCENT else amount * FarmContent.CRIT_PERCENT / 100
+		amount = Large.down(amount, FarmContent.CRIT_PERCENT)
 	if not _hit(index, amount):
 		return false
 	var more: int = ventures.farm.effect("reach")
@@ -342,13 +344,13 @@ func strike(index: int) -> bool:
 			break
 		var other: int = (index + step) % size
 		if mining.nodes[other] > 0:
-			_hit(other, maxi(1, amount / 2))
+			_hit(other, maxf(1.0, floor(amount / 2.0)))
 			more -= 1
 	return true
 
 # One hit from the pickaxe or an automaton. A broken rock counts for the chests
 # and has its chance of a geode.
-func _hit(index: int, amount: int, ore_bonus: int = 100, xp_bonus: int = 100) -> bool:
+func _hit(index: int, amount: float, ore_bonus: int = 100, xp_bonus: int = 100) -> bool:
 	var tier: int = mining.tier()
 	var ore_before: int = mining.ores[tier]
 	var farm = ventures.farm
@@ -403,9 +405,9 @@ func kegs_open() -> bool:
 func can_throw_keg() -> bool:
 	return kegs_open() and kegs.stored > 0 and not mining.cleared() and not ventures.goals.forbids("kegs")
 
-func keg_damage() -> int:
-	var amount: int = Kegs.damage(strike_damage(), lodes) * (100 + ventures.bonus("keg_damage")) / 100
-	return amount * (100 + ventures.farm.effect("keg")) / 100
+func keg_damage() -> float:
+	var amount := Large.down(Kegs.damage(strike_damage(), lodes), 100 + ventures.bonus("keg_damage"))
+	return Large.down(amount, 100 + ventures.farm.effect("keg"))
 
 # Hits every rock still standing. Broken ones count like any other.
 func throw_keg() -> bool:
@@ -423,14 +425,15 @@ func throw_keg() -> bool:
 	ventures.event(self, "keg")
 	return true
 
-func automaton_damage(unit: int) -> int:
+func automaton_damage(unit: int) -> float:
 	var claws: int = SkillTree.pick(skills, "claws", SkillTree.CLAWS_PERCENT, 100)
 	var breaker: bool = unit >= 0 and unit < automata.count and automata.worn[unit] == "breaker"
 	var shell: int = Swarm.BREAKER_PERCENT + ventures.bonus("breaker") if breaker else 100
 	var grease: int = 100 + 10 * levels.grease
-	var amount: int = (strike_damage() * automata.power_percent() * claws * shell * _heirloom_percent("spring") * grease + 9999999999) / 10000000000
-	amount = (amount * (100 + veins.bonus("crew")) + 99) / 100
-	return (amount * (100 + ventures.bonus("swarm")) + 99) / 100
+	var factors: int = automata.power_percent() * claws * shell * _heirloom_percent("spring") * grease
+	var amount := Large.up(strike_damage(), factors, 10000000000)
+	amount = Large.up(amount, 100 + veins.bonus("crew"))
+	return Large.up(amount, 100 + ventures.bonus("swarm"))
 
 func automaton_interval() -> int:
 	return (Swarm.SWING_TICKS - Swarm.SWING_STEP * automata.speed) * SkillTree.pick(skills, "springs", SkillTree.SPRINGS_PERCENT, 100) / 100

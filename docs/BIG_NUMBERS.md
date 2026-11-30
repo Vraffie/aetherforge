@@ -103,3 +103,46 @@ caps, so floors past 30 need a source of damage that grows with depth, and a
 growth curve tested by simulation. Two shapes are worth comparing: the same growth
 on every floor, as now, or steps at each new ore layer with a larger jump at each
 new region. Neither is chosen.
+
+## 2026-11-30: what is built
+
+Rock health, guardian health and armour, and the damage from the pickaxe,
+automatons and kegs are now decimals. The save is version 7. Floors past 30 are
+still not playable. Where this section differs from the plan above, it replaces it.
+
+### Saves and screens
+
+- Rock health and guardian damage are saved as text. Below 2^53 it is the plain
+  digits, so older guardian damage reads as it is. Above, it is
+  `<mantissa>p<power>`, meaning mantissa × 2^power.
+- Versions 1–6 still load. Before the first write over one, the file is copied to
+  `<save>.v<version>-backup`, which is never rotated out or rewritten. If the copy
+  fails, nothing is written.
+- Version 7 refuses a save whose rock health or guardian damage cannot be read.
+  Older versions keep their old handling, where unreadable guardian damage is
+  dropped. A version 7 save does not load in older builds.
+- Settings has the notation choice, kept on the device. Engineering steps the
+  exponent by three: `1.23e24`, `12.3e24`, `123e24`. This replaces the `123e22`
+  example above.
+- A hit too small to change a total counts as no hit.
+
+### Left as it was
+
+- **Bastion** stays in whole numbers, capped at 10^15. Its enemies do not depend
+  on mine floors, and converting it would touch run replays and the run format.
+  It needs its own change.
+- **Statistics** totals are counts, so they stay whole. Unreadable statistics are
+  still dropped without a message, which rule 6 does not allow.
+- **Cogs and guardian bar rewards** grow in a straight line and stay whole.
+- **Reforge pay and prices** are not fully checked for growth with depth.
+
+### Checked
+
+With Godot 4.7.2: the recorded values for floors 1–30 match, three simulated
+campaigns up to floors 15 and 30 gave the same results before and after, and the
+new rounding matches the old whole-number rounding in the tested range.
+
+Not checked: Godot 4.4.1, other platforms (including `pow` past floor 30), offline
+catch-up and screen cost on a phone. There is no separate guard against infinity
+after the damage multipliers. The 30-floor limit keeps values far from it, and it
+should be added before that limit rises.

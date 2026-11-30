@@ -2,6 +2,7 @@ extends PanelContainer
 # The next guardian and what it opens, below the mine once the dig has reached it.
 # Reads the session and changes nothing.
 signal open_requested
+const Design = preload("res://ui/design.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const Palette = preload("res://art/palette.gd")
@@ -62,14 +63,14 @@ func show_state(s) -> void:
 	if not visible:
 		return
 	var full := Guardians.health(guardians.beaten)
-	title_label.text = "%s · floor %d  ·  %d / %d health" % [Ladder.title(guardians.beaten), Guardians.floor_of(guardians.beaten), guardians.remaining(), full]
+	title_label.text = "%s · floor %d  ·  %s / %s health" % [Ladder.title(guardians.beaten), Guardians.floor_of(guardians.beaten), Design.full(guardians.remaining()), Design.full(full)]
 	opens_label.text = "Opens: %s" % Ladder.RUNGS[guardians.beaten].gives
 	health_bar.max_value = full
 	health_bar.value = guardians.remaining()
 	match guardians.refusal(s):
 		"fighting": state_label.text = "Fighting: %s left" % clock(guardians.fight)
 		"cooldown": state_label.text = "Ready again in %s  ·  damage stays" % clock(guardians.cooldown)
-		"armour": state_label.text = "Armour %d is too strong for %d damage" % [guardians.armour(), s.strike_damage()]
+		"armour": state_label.text = "Armour %s is too strong for %s damage" % [Design.full(guardians.armour()), Design.full(s.strike_damage())]
 		_:
-			var armoured := "" if guardians.armour() == 0 else "  ·  armour %d" % guardians.armour()
+			var armoured := "" if guardians.armour() == 0 else "  ·  armour %s" % Design.full(guardians.armour())
 			state_label.text = "A fight lasts %s%s" % [clock(Guardians.FIGHT_TICKS), armoured]

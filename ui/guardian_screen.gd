@@ -224,15 +224,15 @@ func _show_combat(s, won: bool, next: bool) -> void:
 	var guardians = s.guardians
 	var floor_number := Guardians.floor_of(shown)
 	var full := Guardians.health(shown)
-	var left: int = 0 if won else (guardians.remaining() if next else full)
-	health_label.text = "%d / %d health" % [left, full]
+	var left: float = 0.0 if won else (guardians.remaining() if next else full)
+	health_label.text = "%s / %s health" % [Design.full(left), Design.full(full)]
 	health_bar.max_value = full
 	health_bar.value = left
-	var armour: int = guardians.armour() if next else maxi(0, Guardians.armour_of(shown) - guardians.cut)
+	var armour: float = guardians.armour() if next else maxf(0.0, Guardians.armour_of(shown) - guardians.cut)
 	fight_label.visible = not won
-	fight_label.text = "A fight lasts %s. Your pickaxe swings by itself and mining goes on.\nDamage stays between fights; a fight that ends with it standing means a %s wait.\nArmour %d is taken off every hit. Yours does %d." % [Panel_.clock(Guardians.FIGHT_TICKS), Panel_.clock(Guardians.COOLDOWN_TICKS), armour, s.strike_damage()]
+	fight_label.text = "A fight lasts %s. Your pickaxe swings by itself and mining goes on.\nDamage stays between fights; a fight that ends with it standing means a %s wait.\nArmour %s is taken off every hit. Yours does %s." % [Panel_.clock(Guardians.FIGHT_TICKS), Panel_.clock(Guardians.COOLDOWN_TICKS), Design.full(armour), Design.full(s.strike_damage())]
 	if next:
-		fight_label.text += " A swing in the fight does %d." % guardians.blow(s)
+		fight_label.text += " A swing in the fight does %s." % Design.full(guardians.blow(s))
 	boost_label.text = s.ventures.farm.banner("guardians")
 	boost_label.visible = not won and not boost_label.text.is_empty()
 	var limits := "level limit from %d to %d" % [PlayerLevel.limit(shown), PlayerLevel.limit(shown + 1)]
@@ -254,5 +254,5 @@ func _show_combat(s, won: bool, next: bool) -> void:
 			"depth": state_label.text = "Dig to floor %d to reach it. Deepest so far: %d." % [floor_number, s.mining.deepest]
 			"fighting": state_label.text = "Fighting: %s left. You can close this screen." % Panel_.clock(guardians.fight)
 			"cooldown": state_label.text = "Ready again in %s. Damage stays." % Panel_.clock(guardians.cooldown)
-			"armour": state_label.text = "Armour %d is too strong for %d damage." % [armour, s.strike_damage()]
+			"armour": state_label.text = "Armour %s is too strong for %s damage." % [Design.full(armour), Design.full(s.strike_damage())]
 			_: state_label.text = "Ready."

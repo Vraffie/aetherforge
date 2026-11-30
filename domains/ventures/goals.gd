@@ -10,6 +10,7 @@ const Ladder = preload("res://domains/mining/ladder.gd")
 const Kegs = preload("res://domains/mining/kegs.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Completion = preload("res://domains/completion.gd")
+const Large = preload("res://core/large.gd")
 
 const LIMIT: int = 9223372036854775807
 const TICKS_PER_SECOND: int = 20 # The session clock while playing.
@@ -78,11 +79,11 @@ func forbids(rule: String) -> bool:
 	return not run.is_empty() and find(Content.TRIALS, run.id).rules.has(rule)
 
 # Pickaxe damage under the running trial, never below one.
-func restrict(damage: int) -> int:
+func restrict(damage: float) -> float:
 	if not forbids("damage"):
 		return damage
 	var percent: int = find(Content.TRIALS, run.id).rules.damage
-	return maxi(1, damage / 100 * percent + (damage % 100 * percent + 99) / 100)
+	return maxf(1.0, Large.up(damage, percent))
 
 # One line about the running trial, or "".
 func banner() -> String:

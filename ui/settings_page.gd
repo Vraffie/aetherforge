@@ -2,11 +2,13 @@ extends VBoxContainer
 # Choices about the app, and the state of the save. The page only asks; the main
 # screen does the work.
 signal reduced_motion_changed(on: bool)
+signal notation_changed(notation: String)
 signal guide_requested
 signal save_requested
 signal speed_changed(on: bool)
 const Design = preload("res://ui/design.gd")
 var motion_toggle: CheckButton
+var notation_pick: OptionButton
 var guide_toggle: Button
 var save_label: Label
 var save_button: Button
@@ -21,12 +23,23 @@ func _init() -> void:
 	motion_toggle.toggled.connect(func(on: bool): reduced_motion_changed.emit(on))
 	add_child(motion_toggle)
 	Design.line(self, "Stills the movement in the mine and the Bastion. Kept on this device.", "detail")
+	notation_pick = OptionButton.new()
+	notation_pick.custom_minimum_size.y = Design.TOUCH
+	# In the order of Design.NOTATIONS.
+	for words in ["Numbers: short (12.3m)", "Numbers: scientific (1.23e7)", "Numbers: engineering (12.3e6)"]:
+		notation_pick.add_item(words)
+	notation_pick.item_selected.connect(func(index: int): notation_changed.emit(Design.NOTATIONS[index]))
+	add_child(notation_pick)
+	Design.line(self, "How large numbers are written. Short changes to powers of ten from 1e21. Kept on this device.", "detail")
 	Design.line(self, "Saving", "section")
 	save_label = Design.line(self, "", "detail")
 	save_button = Design.button(self, "Save now", func(): save_requested.emit())
 	Design.line(self, "The game also saves every 30 seconds, when you leave it and after important choices.", "detail")
 	Design.line(self, "Help", "section")
 	guide_toggle = Design.button(self, "", func(): guide_requested.emit(), "QuietButton")
+
+func show_notation(notation: String) -> void:
+	notation_pick.select(maxi(0, Design.NOTATIONS.find(notation)))
 
 # Only for debug builds.
 func add_developer(speed: int) -> void:

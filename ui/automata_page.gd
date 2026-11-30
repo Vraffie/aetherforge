@@ -116,7 +116,7 @@ func show_state(s) -> void:
 		if icons[unit].id != art:
 			icons[unit].id = art
 			icons[unit].queue_redraw()
-		names[unit].text = "Automaton %d  ·  %d damage" % [unit + 1, s.automaton_damage(unit)]
+		names[unit].text = "Automaton %d  ·  %s damage" % [unit + 1, Design.full(s.automaton_damage(unit))]
 		for id in Swarm.SHELLS:
 			var button: Button = wear_buttons[unit][id]
 			button.visible = swarm.shells.has(id)

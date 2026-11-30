@@ -2,6 +2,7 @@ extends VBoxContainer
 # Lode: the amount held, what it buys, the blast kegs it improves and every chance
 # behind it. The odds are always on show. Reads the session and changes nothing.
 signal upgrade_requested(id: String)
+const Design = preload("res://ui/design.gd")
 const Lodes = preload("res://domains/mining/lodes.gd")
 const Geodes = preload("res://domains/vault/geodes.gd")
 const GuardianPanel = preload("res://ui/guardian_panel.gd")
@@ -66,7 +67,7 @@ func show_state(s) -> void:
 	if s.kegs_open():
 		var full_kegs: int = s.kegs.capacity(s.lodes)
 		var refill := "full" if s.kegs.stored >= full_kegs else "next in %s" % GuardianPanel.clock(s.kegs.refill_ticks(s.lodes) - s.kegs.progress)
-		kegs_label.text = "%d of %d stored, %s. Each does %d damage to every rock. Guardians are unharmed." % [s.kegs.stored, full_kegs, refill, s.keg_damage()]
+		kegs_label.text = "%d of %d stored, %s. Each does %s damage to every rock. Guardians are unharmed." % [s.kegs.stored, full_kegs, refill, Design.full(s.keg_damage())]
 	else:
 		kegs_label.text = "Reach floor %d to throw blast kegs." % s.kegs.UNLOCK_FLOOR
 	chance_label.text = "%d%% of rocks show Lode, about %.1f%% counting the limit." % [s.lode_percent(), 100.0 / Geodes.average_wait(s.lode_percent(), Lodes.FIND_LIMIT)] if s.lode_percent() > 0 else "Research Lode reading to find Lode."

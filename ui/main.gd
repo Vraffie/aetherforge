@@ -377,18 +377,29 @@ func _build_settings(parent: Control) -> void:
 	guide_toggle = settings_page.guide_toggle
 	settings_page.guide_requested.connect(_toggle_guide)
 	settings_page.save_requested.connect(_save)
-	_apply_motion(Preferences.read().reduced_motion)
+	var preferences := Preferences.read()
+	_apply_motion(preferences.reduced_motion)
 	settings_page.motion_toggle.set_pressed_no_signal(mine_floor.reduced_motion)
 	settings_page.reduced_motion_changed.connect(func(on: bool):
 		_apply_motion(on)
-		if not Preferences.write({"reduced_motion": on}):
-			push_warning("Preferences were not saved"))
+		_keep_preference("reduced_motion", on))
+	Design.notation = preferences.notation
+	settings_page.show_notation(preferences.notation)
+	settings_page.notation_changed.connect(func(notation: String):
+		Design.notation = notation
+		_keep_preference("notation", notation))
 	if OS.is_debug_build():
 		settings_page.add_developer(DEV_SPEED)
 		dev_button = settings_page.dev_button
 		settings_page.speed_changed.connect(func(on: bool):
 			dev_speed = DEV_SPEED if on else 1
 			mine_floor.time_scale = dev_speed)
+
+func _keep_preference(key: String, value: Variant) -> void:
+	var values := Preferences.read()
+	values[key] = value
+	if not Preferences.write(values):
+		push_warning("Preferences were not saved")
 
 func _apply_motion(reduced: bool) -> void:
 	mine_floor.reduced_motion = reduced
@@ -632,7 +643,7 @@ func _buy(id: String) -> void:
 
 func _effect_text(id: String) -> String:
 	match id:
-		"pickaxe": return "%d damage" % session.strike_damage()
+		"pickaxe": return "%s damage" % Design.full(session.strike_damage())
 		"drill": return "%.1f hits/s" % (20.0 / session.strike_interval())
 		"prospect", "seams": return "+%d%% ore" % (10 * session.level(id))
 		"edge": return "+%d%% damage" % (10 * session.level(id))
@@ -1139,7 +1150,7 @@ func _refresh() -> void:
 	values.mark.text = Design.amount(session.bastion.marks)
 	values.mark.tooltip_text = str(session.bastion.marks)
 	values.damage.text = Design.amount(session.strike_damage())
-	values.damage.tooltip_text = str(session.strike_damage())
+	values.damage.tooltip_text = Design.full(session.strike_damage())
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
 	mine_floor.show_automata(session.automata.worn, session.automata.targets, session.automata.swings)
 	_refresh_lodes()

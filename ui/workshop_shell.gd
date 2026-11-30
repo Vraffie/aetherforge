@@ -446,10 +446,10 @@ func _refresh_cards(model) -> void:
 		card.level.text = str(level)
 		card.card.visible = Upgrades.TRACKS[id].menu == equipment_category and (id != "drill" or model.automation_unlocked)
 		if id == "pickaxe":
-			var now: int = model.strike_damage()
-			var next: int = model.strike_damage_at(after)
-			card.delta.text = "+%d mine power" % (next-now)
-			card.delta.tooltip_text = "%d → %d (+%.1f%%)" % [now,next,100.0*(next-now)/maxi(1,now)]
+			var now: float = model.strike_damage()
+			var next: float = model.strike_damage_at(after)
+			card.delta.text = "+%s mine power" % D.full(next-now)
+			card.delta.tooltip_text = "%s → %s (+%.1f%%)" % [D.full(now),D.full(next),100.0*(next-now)/maxf(1.0,now)]
 		elif id == "drill":
 			var now: float = 20.0/model.strike_interval()
 			var next: float = 20.0/maxi(2,model.STRIKE_TICKS-after)
@@ -479,7 +479,7 @@ func _refresh_cards(model) -> void:
 	var left: int = model.refinery.remaining
 	forge_note.text = "%d bars · %04.1f s remaining" % [model.refinery.batch_size(),left/20.0] if left > 0 else "No batch in progress"
 	forge_bar.value = 100.0*(model.refinery.duration-left)/maxi(1,model.refinery.duration) if left > 0 else 0
-	health_note.text = "Mine power  %d    Ore / rock  %.2f\nPlayer level  %d" % [model.strike_damage(),model.mining.ore_percent/100.0,model.player_level()]
+	health_note.text = "Mine power  %s    Ore / rock  %.2f\nPlayer level  %d" % [D.full(model.strike_damage()),model.mining.ore_percent/100.0,model.player_level()]
 	repeat_button.set_pressed_no_signal(model.mining.repeating)
 	auto_button.set_pressed_no_signal(model.auto_enabled)
 	auto_button.visible = model.automation_unlocked
@@ -494,7 +494,7 @@ func _refresh_cards(model) -> void:
 	find_tracks.cache.value = model.chests.cache_progress()*100
 	find_tracks.coffer.value = model.chests.coffer_progress()*100
 	find_tracks.geode.value = model.geodes.dry*100.0/model.geodes.FIND_LIMIT
-	crew_note.text = "%d / %d automatons\n%d Cogs\n%d damage per automaton" % [model.automata.count,model.automata.MAX_COUNT,model.automata.cogs,model.automaton_damage(0)]
+	crew_note.text = "%d / %d automatons\n%d Cogs\n%s damage per automaton" % [model.automata.count,model.automata.MAX_COUNT,model.automata.cogs,D.full(model.automaton_damage(0))]
 	var price: int = model.automata.automaton_price()
 	claim_crew.text = "Claim free automaton" if model.automata.count == 0 else "Recruit · %d Cogs" % price
 	claim_crew.visible = price >= 0

@@ -5,6 +5,7 @@ extends RefCounted
 # Beaten guardians stay beaten through a Reforge. Every number here is a placeholder.
 const Grid = preload("res://domains/mining/grid.gd")
 const Materials = preload("res://content/materials.gd")
+const Large = preload("res://core/large.gd")
 
 const SPACING: int = 3
 const COUNT: int = 10
@@ -16,7 +17,7 @@ const REWARD_BARS: int = 3 # Plus the guardian's number.
 const REWARD_COG_ROCKS: int = 20 # Cogs worth this many rocks of its floor.
 
 var beaten: int = 0 # Beaten ones, always from the first up.
-var dealt: int = 0 # Damage on the next one.
+var dealt: float = 0.0 # Damage on the next one.
 var fight: int = 0 # Ticks left in the running fight.
 var cooldown: int = 0
 var swing: int = 0
@@ -25,12 +26,12 @@ var cut: int = 0 # Armour taken away by what the player holds. Worked out, never
 static func floor_of(index: int) -> int:
 	return SPACING * (index + 1)
 
-static func health(index: int) -> int:
+static func health(index: int) -> float:
 	return HEALTH_ROCKS * Grid.health_for(floor_of(index))
 
 # Taken off every hit.
-static func armour_of(index: int) -> int:
-	return roundi(float(health(index)) / ARMOUR_SHARE)
+static func armour_of(index: int) -> float:
+	return round(health(index) / ARMOUR_SHARE)
 
 # How many guardians stand on floors above this one.
 static func passed_by(floor_number: int) -> int:
@@ -43,21 +44,21 @@ func ceiling() -> int:
 func all_beaten() -> bool:
 	return beaten >= COUNT
 
-func armour() -> int:
-	return 0 if all_beaten() else maxi(0, armour_of(beaten) - cut)
+func armour() -> float:
+	return 0.0 if all_beaten() else maxf(0.0, armour_of(beaten) - cut)
 
-func remaining() -> int:
-	return 0 if all_beaten() else health(beaten) - dealt
+func remaining() -> float:
+	return 0.0 if all_beaten() else health(beaten) - dealt
 
 # What one hit of this strength takes off.
-func pierce(strike: int) -> int:
-	return maxi(0, strike - armour())
+func pierce(strike: float) -> float:
+	return maxf(0.0, strike - armour())
 
 # What one swing does in a fight: what gets past the armour, raised by the Bench
 # and rounded up.
-func blow(s) -> int:
-	var dealt_now: int = (pierce(s.strike_damage()) * (100 + s.bench.bonus("breaker")) + 99) / 100
-	return (dealt_now * (100 + s.ventures.farm.effect("guardian")) + 99) / 100
+func blow(s) -> float:
+	var raised := Large.up(pierce(s.strike_damage()), 100 + s.bench.bonus("breaker"))
+	return Large.up(raised, 100 + s.ventures.farm.effect("guardian"))
 
 # Whether the dig has reached the next guardian.
 func reached(s) -> bool:
@@ -102,8 +103,11 @@ func advance_tick(s) -> int:
 	swing += 1
 	if swing >= s.strike_interval():
 		swing = 0
-		dealt += mini(blow(s), remaining())
-		if remaining() == 0:
+		var full := health(beaten)
+		var hit := blow(s)
+		# Set to the full health on a finishing hit: adding what remains could round short.
+		dealt = full if hit >= remaining() else dealt + hit
+		if dealt >= full:
 			var index := beaten
 			beaten += 1
 			dealt = 0
@@ -116,20 +120,25 @@ func advance_tick(s) -> int:
 	return -1
 
 func encode() -> Dictionary:
-	return {"beaten": beaten, "dealt": str(dealt), "fight": fight, "cooldown": cooldown, "swing": swing}
+	return {"beaten": beaten, "dealt": Large.to_text(dealt), "fight": fight, "cooldown": cooldown, "swing": swing}
 
 static func _whole(value: Variant, high: int) -> bool:
 	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= 0 and value <= high and value == floor(value)
 
 # `deepest` is the deepest floor ever reached: a game that dug past a guardian
-# before they existed has beaten it. Bad values never reject a save.
-func restore(saved: Variant, deepest: int) -> void:
+# before they existed has beaten it. A bad value is left at its default. Returns
+# false when saved damage cannot be read: the caller decides whether that rejects
+# the save, so that progress is never replaced by zero without saying so.
+func restore(saved: Variant, deepest: int) -> bool:
+	var readable := true
 	if saved is Dictionary:
 		if _whole(saved.get("beaten"), COUNT):
 			beaten = int(saved.beaten)
-		var hurt: Variant = saved.get("dealt")
-		if not all_beaten() and hurt is String and hurt.length() <= 12 and hurt.is_valid_int() and hurt.to_int() >= 0 and hurt.to_int() < health(beaten):
-			dealt = hurt.to_int()
+		if saved.has("dealt"):
+			var hurt := Large.from_text(saved.dealt)
+			readable = hurt >= 0
+			if not all_beaten() and hurt > 0 and hurt < health(beaten):
+				dealt = hurt
 		if _whole(saved.get("cooldown"), COOLDOWN_TICKS):
 			cooldown = int(saved.cooldown)
 		if not all_beaten() and _whole(saved.get("fight"), FIGHT_TICKS) and _whole(saved.get("swing"), 1000):
@@ -140,3 +149,4 @@ func restore(saved: Variant, deepest: int) -> void:
 		dealt = 0
 		cooldown = 0
 		stop()
+	return readable
