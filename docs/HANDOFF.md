@@ -4,8 +4,8 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, stage 8 built on `stage8/guardians`, on top of `stage7/market`,
-`stage6/research` and `stage5/finds`. The owner asked for
+Last updated: 2026-11-30, stage 9 half built on `stage9/lodes`, on top of
+`stage8/guardians`, `stage7/market`, `stage6/research` and `stage5/finds`. The owner asked for
 work through stage 10 without stopping to ask, then a push and a merge of what
 passes the checks. That does not cover stage 11 or later.
 
@@ -24,7 +24,7 @@ stages, each its own branch and pull request.
 | 6 | Timed jobs (built as Research) | Built |
 | 7 | Selling for gold, contracts | Built |
 | 8 | Guardian fights | Built |
-| 9 | Bombs and veins | |
+| 9 | Bombs and veins (blast kegs and Lode) | Rules built and tested; no screen yet |
 | 10 | Rest of the prestige shop, automatic Reforge (Heirlooms are done) | |
 | 11–17 | Remaining systems, listed below | |
 | 18 | Written plan for payments and cloud saves; connect nothing | |
@@ -350,6 +350,23 @@ that, until the guardian falls. It has no screen of its own and no statistics ro
 On the 720 by 900 view the mine floor is already at its smallest, so the rocks are
 about a fifth smaller while the panel shows. The numbers are placeholders, the
 balance has not been played through and the panel has not been tried on a phone.
+
+## Stage 9: Lode and blast kegs (unfinished)
+
+Rules and numbers are in the dated Lode sections of `docs/GAME_DESIGN.md` and
+`docs/ARCHITECTURE.md`. Done: `domains/mining/lodes.gd`, `kegs.gd`, the session,
+the Lode reading research, saving, Reforge, both actions and `tests/lodes.gd`.
+
+Left to do:
+
+1. A Lode screen: add `lodes` to `domains/screens.gd`, a goal in `unlocks.gd`
+   (research Lode reading), `ui/lode_page.gd` with the amount held, the upgrades,
+   the shown chances and both limits, and a `nav.lodes` icon in `art/shapes.gd`.
+2. Mark Lode rocks on the mine floor from `session.lode_grades()`, with a shape
+   that differs by grade as well as a colour, and announce the richer finds.
+3. A Blast keg button in the crafting row of the Excavation tab, showing the
+   number stored, greyed out with its goal before floor 6.
+4. Screen tests, screenshots and a check that the tabs still fit.
 
 ## How to test
 

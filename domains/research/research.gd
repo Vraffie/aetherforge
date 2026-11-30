@@ -10,6 +10,7 @@ const PROJECTS: Array[Dictionary] = [
 	{"id": "flues", "title": "Furnace notes", "needs": [], "bars": {1: 20}, "marks": 0, "minutes": 10, "effect": "refine", "amount": 10},
 	{"id": "shift", "title": "Night shift", "needs": ["survey"], "bars": {1: 30}, "marks": 10, "minutes": 20, "effect": "offline", "amount": 1},
 	{"id": "tips", "title": "Hardened tips", "needs": ["survey"], "bars": {2: 30}, "marks": 0, "minutes": 30, "effect": "damage", "amount": 10},
+	{"id": "lodes", "title": "Lode reading", "needs": ["survey"], "bars": {2: 30}, "marks": 0, "minutes": 30, "effect": "lodes", "amount": 8},
 	{"id": "tallies", "title": "Tally boards", "needs": ["flues"], "bars": {2: 40}, "marks": 0, "minutes": 30, "effect": "xp", "amount": 10},
 	{"id": "gears", "title": "Gear charts", "needs": ["flues"], "bars": {3: 30}, "marks": 20, "minutes": 45, "effect": "cogs", "amount": 15},
 	{"id": "lamps", "title": "Lamp relays", "needs": ["shift"], "bars": {4: 40}, "marks": 30, "minutes": 60, "effect": "offline", "amount": 1},
@@ -22,6 +23,7 @@ const PROJECTS: Array[Dictionary] = [
 const EFFECT_TEXT: Dictionary = {
 	"ore": "+%d%% ore from every rock", "damage": "+%d%% pickaxe damage", "xp": "+%d%% XP",
 	"cogs": "+%d%% Cogs", "refine": "Refining takes %d%% less time", "offline": "+%d h of time away counted",
+	"lodes": "%d%% of rocks hold Lode",
 }
 const LIMIT: int = 9223372036854775807
 

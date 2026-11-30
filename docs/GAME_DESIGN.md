@@ -355,3 +355,37 @@ All numbers here are placeholders. The owner has not confirmed them.
 - Beaten guardians stay beaten through a Reforge. A Reforge stops a running fight
   and keeps the damage dealt.
 - This puts the guardians below floor 15 in the way of the first Reforge.
+
+## 2026-11-30: Lode and blast kegs
+
+Every number is a placeholder and the balance has not been played through.
+
+**Lode** is a currency that is kept through a Reforge. It starts with the research
+Lode reading (after Rock survey, 30 bars of the third material, 30 minutes). From
+then on 8% of rocks show Lode, in three grades. The grade is drawn for each rock
+that holds it, and breaking the rock pays it.
+
+| Grade | Share of Lode rocks | Pays |
+|---|---|---|
+| Lode | 90% | 1 |
+| Bright lode | 9% | 5 |
+| Pure lode | 1% | 25 |
+
+The 40th rock without Lode always pays some, and the 100th Lode rock without a
+pure one is pure. Each rock slot draws again only after its rock is broken, so
+moving between floors rerolls nothing. Ore bonuses do not change what Lode pays.
+
+Lode buys permanent upgrades. A level costs the base times its number.
+
+| Upgrade | Each level | Levels | Base |
+|---|---|---|---|
+| Lode edge | +5% pickaxe damage | 20 | 3 |
+| Keg satchel | 1 more keg carried | 5 | 8 |
+| Quick fuses | Kegs refill in 10% less time | 5 | 8 |
+| Dense powder | +20% keg damage | 10 | 5 |
+| Lucky wick | +4% chance a throw keeps its keg | 5 | 10 |
+
+**Blast kegs** open at floor 6 and stay open after a Reforge. Three can be carried,
+and one refills every three minutes, also during time away. A throw does eight
+pickaxe hits of damage to every rock on the floor. Broken rocks count like any
+other. Kegs do nothing to guardians.

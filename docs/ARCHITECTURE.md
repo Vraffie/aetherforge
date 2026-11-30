@@ -107,3 +107,14 @@ now 5. `FORMAT` is unchanged.
 - `ui/guardian_panel.gd` reads the session and sends one signal for the
   `challenge_guardian` action. The mine floor is told how much of its bottom edge
   the panel covers (`bottom_lane`), so no rock sits under it.
+
+## 2026-11-30: Lode and blast kegs
+
+- `domains/mining/lodes.gd` holds Lode, its draws and upgrades;
+  `domains/mining/kegs.gd` holds the stored kegs. The session pays Lode where a
+  broken rock is counted and refills kegs once a tick.
+- Draws use the saved seed with the rock slot and the number of rocks already
+  broken in it, so a reload or a change of floor gives the same rocks.
+- Actions `throw_keg` and `buy_lode_upgrade`, both saved at once.
+- Saves hold optional `lodes` and `kegs` objects (content version 7). Bad values
+  are left out and never reject a save.
