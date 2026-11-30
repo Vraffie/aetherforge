@@ -29,6 +29,8 @@ var popups: Array[Dictionary] = []
 var shake: Dictionary = {}
 var notice: String = "" # Short message, such as the contents of a chest.
 var notice_left: float = 0.0
+var lode_marks: Array[int] = [] # The Lode grade on each rock, -1 for none.
+const LODE_COLORS: Array[Color] = [Palette.TEAL, Palette.VIOLET, Palette.AMBER]
 # Height at the bottom covered by a floating panel. Rocks and messages stay above it.
 var bottom_lane: float = 0.0:
 	set(value):
@@ -98,6 +100,21 @@ func _feedback(index: int, amount: int) -> void:
 		popups.pop_front()
 	popups.append({"index": index, "text": "-%d" % amount, "age": 0.0})
 	shake[index] = 0.18
+
+func show_lodes(grades: Array[int]) -> void:
+	if grades != lode_marks:
+		lode_marks = grades.duplicate()
+		queue_redraw()
+
+# One, two or three crystals above the rock, so the grade does not rest on colour.
+func _draw_lode(at: Vector2, radius: float, grade: int) -> void:
+	var half := maxf(4.0, radius * 0.36)
+	for i in range(grade + 1):
+		var middle := at + Vector2((i - grade / 2.0) * half * 2.1, -radius * 0.95)
+		var points := PackedVector2Array([middle + Vector2(0, -half * 1.4), middle + Vector2(half, 0), middle + Vector2(0, half * 1.4), middle + Vector2(-half, 0)])
+		draw_colored_polygon(points, LODE_COLORS[grade])
+		points.append(points[0])
+		draw_polyline(points, Palette.TEXT, 1.0, true)
 
 func announce(message: String) -> void:
 	notice = message
@@ -257,6 +274,8 @@ func _draw() -> void:
 		Shapes.draw(self, "ore.rock", at + offset, radius, variant, 0.0, Color.WHITE, accent)
 		if nodes[i] < max_hp:
 			_draw_damage(at + offset, radius, variant, nodes[i])
+		if i < lode_marks.size() and lode_marks[i] >= 0:
+			_draw_lode(at + offset, radius, lode_marks[i])
 		if nodes[i] < max_hp or i == hovered or (keyboard and has_focus() and i == cursor):
 			var bar := Rect2(at + Vector2(-radius, radius + 6), Vector2(radius * 2, 4))
 			draw_rect(bar, Palette.VOID)

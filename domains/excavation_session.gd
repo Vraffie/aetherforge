@@ -8,6 +8,8 @@ const Geodes = preload("res://domains/vault/geodes.gd")
 const Research = preload("res://domains/research/research.gd")
 const Market = preload("res://domains/market/market.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
+const Lodes = preload("res://domains/mining/lodes.gd")
+const Kegs = preload("res://domains/mining/kegs.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
@@ -29,6 +31,8 @@ var geodes = Geodes.new()
 var research = Research.new()
 var market = Market.new()
 var guardians = Guardians.new()
+var lodes = Lodes.new()
+var kegs = Kegs.new()
 var bastion = Bastion.new()
 var automation_unlocked: bool = false
 var temper: int = 0 # Unspent; Reforge pays it.
@@ -171,7 +175,8 @@ func strike_damage() -> int:
 	var vein: int = SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_DAMAGE, 100)
 	var damage: int = (base * (100 + 10 * levels.edge) * _heirloom_percent("maul") * vein * _research_percent("damage") + 99999999) / 100000000
 	# Applied last, on the finished number, so the product above cannot overflow.
-	return (damage * (100 + market.bonus("damage")) + 99) / 100
+	damage = (damage * (100 + market.bonus("damage")) + 99) / 100
+	return (damage * (100 + lodes.bonus("edge")) + 99) / 100
 
 func _research_percent(effect: String) -> int:
 	return 100 + research.bonus(effect)
@@ -230,9 +235,48 @@ func _hit(index: int, amount: int, ore_bonus: int = 100) -> bool:
 	if mining.ores[tier] > ore_before:
 		chests.record_rock()
 		geodes.record_rock(heirloom_seed)
+		lodes.collect(heirloom_seed, index, lode_percent())
 		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study) * _research_percent("xp") / 100 * (100 + market.bonus("xp")) / 100
 		xp = mini(xp + gained, PlayerLevel.total_for(PlayerLevel.MAX_LEVEL))
 		stats.add("ore", mining.ores[tier] - ore_before)
+	return true
+
+# The chance that a rock holds Lode: nothing until it is researched.
+func lode_percent() -> int:
+	return research.bonus("lodes")
+
+# The Lode grade showing on each rock still standing, -1 for none.
+func lode_grades() -> Array[int]:
+	var grades: Array[int] = []
+	for slot in range(mining.nodes.size()):
+		grades.append(lodes.grade(heirloom_seed, slot, lode_percent()) if mining.nodes[slot] > 0 else -1)
+	return grades
+
+func buy_lode_upgrade(id: String) -> bool:
+	if not lodes.buy(id):
+		return false
+	apply_bonuses()
+	return true
+
+# Kegs stay open once the floor has been reached, also after a Reforge.
+func kegs_open() -> bool:
+	return best_floor() >= Kegs.UNLOCK_FLOOR
+
+func can_throw_keg() -> bool:
+	return kegs_open() and kegs.stored > 0 and not mining.cleared()
+
+func keg_damage() -> int:
+	return Kegs.damage(strike_damage(), lodes)
+
+# Hits every rock still standing. Broken ones count like any other.
+func throw_keg() -> bool:
+	if not can_throw_keg():
+		return false
+	var amount := keg_damage()
+	for index in range(mining.nodes.size()):
+		if mining.nodes[index] > 0:
+			_hit(index, amount)
+	kegs.spend(heirloom_seed, lodes)
 	return true
 
 func automaton_damage(unit: int) -> int:
@@ -345,6 +389,7 @@ func advance(ticks: int) -> bool:
 	for i in range(ticks):
 		if research.advance_tick() != "":
 			apply_bonuses()
+		kegs.advance_tick(lodes)
 		var beaten: int = guardians.advance_tick(self)
 		if beaten >= 0:
 			_reward_guardian(beaten)

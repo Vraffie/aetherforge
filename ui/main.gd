@@ -17,6 +17,8 @@ const GeodePage = preload("res://ui/geode_page.gd")
 const ReforgePage = preload("res://ui/reforge_page.gd")
 const ResearchPage = preload("res://ui/research_page.gd")
 const MarketPage = preload("res://ui/market_page.gd")
+const LodePage = preload("res://ui/lode_page.gd")
+const Lodes = preload("res://domains/mining/lodes.gd")
 const GuardianPanel = preload("res://ui/guardian_panel.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
@@ -84,6 +86,9 @@ var session = Session.new():
 			game.session = value
 var game
 var mine_floor: MineFloor
+var lode_page: LodePage
+var keg_button: Button
+var lodes_seen: int = 0 # Lode held at the last redraw.
 var guardian_panel: GuardianPanel
 var guardians_seen: int = 0 # Beaten ones already announced.
 var status: Label
@@ -120,6 +125,7 @@ func _ready() -> void:
 		session = loaded.session
 		guardians_seen = session.guardians.beaten
 		codec.catch_up(session,loaded.saved_at,int(Time.get_unix_time_from_system()))
+		lodes_seen = session.lodes.held # Lode mined while away is no single find.
 	game = Game.new(session)
 	# Picked once and saved, so each player gets their own Heirloom unlock order.
 	if session.heirloom_seed == 0:
@@ -190,6 +196,9 @@ func _build_ui() -> void:
 	geode_page = GeodePage.new()
 	_tab(tabs, "Geodes").add_child(geode_page)
 	geode_page.open_requested.connect(_open_geode)
+	lode_page = LodePage.new()
+	_tab(tabs, "Lode").add_child(lode_page)
+	lode_page.upgrade_requested.connect(func(id: String): _do("buy_lode_upgrade", {"id": id}))
 	reforge_page = ReforgePage.new()
 	_tab(tabs, "Reforge").add_child(reforge_page)
 	reforge_page.reforge_requested.connect(func(revision: String): _do("reforge", {"revision": revision}))
@@ -289,6 +298,10 @@ func _build_excavation(page: VBoxContainer) -> void:
 	_build_level(forge)
 	var crafting := _row(forge)
 	refine_button = _button(crafting, "", func(): _do("refine_all"))
+	keg_button = _button(crafting, "", func(): _do("throw_keg"))
+	keg_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	keg_button.custom_minimum_size.x = 150
+	keg_button.tooltip_text = "Blast keg: hits every rock on the floor"
 	feed_toggle = CheckButton.new()
 	feed_toggle.text = "Auto-feed"
 	feed_toggle.toggled.connect(func(enabled: bool): _do("set_auto_refine", {"on": enabled}))
@@ -489,6 +502,20 @@ func _build_floor_controls(parent: Control) -> void:
 	auto.toggle_mode = true
 	auto.button_pressed = session.auto_enabled
 	auto.toggled.connect(func(enabled: bool): _do("set_auto_mine", {"on": enabled}))
+
+# The marked rocks, the keg button and the Lode screen. Richer finds are called out.
+func _refresh_lodes() -> void:
+	mine_floor.show_lodes(session.lode_grades())
+	if not session.kegs_open():
+		keg_button.text = "Kegs: floor %d" % session.kegs.UNLOCK_FLOOR
+	else:
+		keg_button.text = "Blast keg %d/%d" % [session.kegs.stored, session.kegs.capacity(session.lodes)]
+	keg_button.disabled = not session.can_throw_keg()
+	var gained: int = session.lodes.held - lodes_seen
+	if gained >= Lodes.GRADES[1].yield:
+		mine_floor.announce("Rich find: +%d Lode" % gained)
+	lodes_seen = session.lodes.held
+	lode_page.show_state(session)
 
 # Floating along the bottom of the mine floor, between the two columns.
 const GUARDIAN_GAP: float = 4.0
@@ -763,6 +790,7 @@ func _refresh() -> void:
 	values.damage.text = str(session.strike_damage())
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
 	mine_floor.show_automata(session.automata.worn, session.automata.targets, session.automata.swings)
+	_refresh_lodes()
 	_refresh_guardian()
 	_refresh_level()
 	_refresh_forge()
@@ -841,6 +869,7 @@ func _notification(what: int) -> void:
 		suspended = false
 		skip_resume_delta = true
 		codec.catch_up(session, codec.accounted_until, int(Time.get_unix_time_from_system()))
+		lodes_seen = session.lodes.held
 		_save()
 		_refresh()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST and not suspended:
