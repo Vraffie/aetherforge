@@ -41,6 +41,10 @@ func _run() -> void:
 	s.reforges = 1
 	s.mining.ores[4] = 12450
 	s.refinery.stock.fill(382)
+	s.refinery.stock[0] = 1
+	s.refinery.start(s.mining.ores)
+	s.refinery.advance(24)
+	s.mining.ores[4] = 12450
 	s.market.gold = 5120
 	s.bastion.marks = 94
 	s.temper = 85
@@ -53,9 +57,10 @@ func _run() -> void:
 	main.guardians_seen = s.guardians.beaten
 	main._refresh()
 	await shot("excavation-desktop")
-	for extent in [Vector2i(1280,720),Vector2i(390,844),Vector2i(360,800)]:
+	for extent in [Vector2i(1280,720),Vector2i(390,844),Vector2i(360,800),Vector2i(768,1024),Vector2i(820,1180),Vector2i(1024,768),Vector2i(844,390)]:
 		root.size = extent
 		await shot("excavation-"+str(extent.x))
+	root.size = Vector2i(390,844)
 	main.workshop._show_drawer("Finds")
 	await shot("finds-mobile")
 	main.workshop._show_drawer("Crew")

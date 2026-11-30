@@ -498,7 +498,7 @@ func _guardian_panel() -> void:
 	for i in range(4):
 		await process_frame
 	check(Rect2(Vector2.ZERO, screen.size).encloses(screen.frame.get_rect()), "the guardian screen fits: %s in %s" % [screen.frame.get_rect(), screen.size])
-	check(screen.title_label.text == "Rubble Warden" and screen.number_label.text == "Guardian 1 of 10 · floor 3", screen.number_label.text)
+	check(screen.title_label.text == "Rubble Warden" and screen.number_label.text == "Guardian 1 of 90 · floor 3", screen.number_label.text)
 	check(screen.reward_label.text.begins_with("Opens: The Research screen") and screen.state_label.text == "Ready.", screen.state_label.text)
 	check(not screen.challenge_button.disabled and screen.previous_button.disabled, "ready on the first guardian")
 	for control in [screen.close_button, screen.challenge_button, screen.previous_button, screen.next_button]:
@@ -562,7 +562,7 @@ func _guardian_panel() -> void:
 	main._refresh()
 	check(panel.state_label.text.begins_with("Armour 26"), panel.state_label.text)
 	panel.open_button.pressed.emit()
-	check(main.guardian_screen.title_label.text == "Heart of the Hollow" and main.guardian_screen.next_button.disabled, "the tenth is the last")
+	check(main.guardian_screen.title_label.text == "Heart of the Hollow" and not main.guardian_screen.next_button.disabled, "the tenth is the last one that can be fought")
 	check(main.guardian_screen.challenge_button.disabled and main.guardian_screen.state_label.text.begins_with("Armour 26"), main.guardian_screen.state_label.text)
 	main.guardian_screen.close()
 	main.session = shown

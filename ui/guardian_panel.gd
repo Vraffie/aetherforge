@@ -16,8 +16,8 @@ func _init() -> void:
 	var box := StyleBoxFlat.new()
 	box.bg_color = Palette.NAVY
 	box.border_color = Palette.EDGE
-	box.set_border_width_all(1)
-	box.set_corner_radius_all(3)
+	box.set_border_width_all(0)
+	box.set_corner_radius_all(0)
 	box.set_content_margin_all(4)
 	box.content_margin_left = 10
 	add_theme_stylebox_override("panel", box)

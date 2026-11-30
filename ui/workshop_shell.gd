@@ -1,11 +1,12 @@
 extends Control
-# Warm Basalt shell. Presentation only; all mutations are requested as actions.
+# Swiss industrial workshop shell. Presentation only; all mutations are requested as actions.
 signal screen_requested(id: String)
 signal action_requested(action: String, args: Dictionary)
 signal find_requested(kind: String)
 signal guide_requested
 const P = preload("res://art/palette.gd")
 const D = preload("res://ui/design.gd")
+const PurchaseRow = preload("res://ui/purchase_row.gd")
 const IconArt = preload("res://art/workshop_icon.gd")
 const Materials = preload("res://content/materials.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
@@ -14,6 +15,7 @@ const Unlocks = preload("res://domains/unlocks.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const PILLARS: Array = [["excavation","mine","Mine"],["forge","forge","Forge"],["bastion","bastion","Bastion"],["research","research","Research"],["cultivation","garden","Garden"],["","archive","Archive"],["reforge","reforge","Reforge"]]
 var mobile: bool = false
+var stacked: bool = false
 var pages_host: VBoxContainer
 var mine_host: Control
 var inspector: PanelContainer
@@ -91,7 +93,7 @@ func _label(parent: Node, words: String = "", pixels: int = 14, color: Color = P
 	return label
 
 func _heading(parent: Node, words: String) -> Label:
-	var label := _label(parent, words.to_upper(), 12)
+	var label := _label(parent, words.to_upper(), 10)
 	var font := FontVariation.new()
 	font.base_font = load("res://art/fonts/Inter.ttf")
 	font.spacing_glyph = 1
@@ -116,7 +118,7 @@ func _button(parent: Node, words: String, callback: Callable, role: String = "Bu
 	return D.button(parent, words, callback, role)
 
 func _frame(parent: Node, fill: Color = P.NAVY, padding: int = 12) -> PanelContainer:
-	var box := preload("res://art/theme.gd")._box(fill, P.EDGE, 1)
+	var box := preload("res://art/theme.gd")._box(fill)
 	box.set_content_margin_all(padding)
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -140,10 +142,13 @@ func _build() -> void:
 	safe_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root_column = _column(safe_frame, 0)
 	var top := _frame(root_column, P.NAVY, 0)
-	top.custom_minimum_size.y = 44
+	top.custom_minimum_size.y = 40
+	var top_box := top.get_theme_stylebox("panel") as StyleBoxFlat
+	top_box.border_color = P.EDGE
+	top_box.border_width_bottom = 1
 	hud = _row(top, 0)
-	var monogram := _label(hud, "AF", 18, P.AMBER)
-	monogram.custom_minimum_size.x = 64
+	var monogram := _label(hud, "AF", 14, P.TEXT_DIM)
+	monogram.custom_minimum_size.x = 56
 	monogram.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	monogram.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	monogram.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -154,24 +159,29 @@ func _build() -> void:
 		hud_box.set_corner_radius_all(0)
 		panel.add_theme_stylebox_override("panel",hud_box)
 		var row := _row(panel, 5)
-		var icon := IconArt.new(item[0], 16)
+		var icon := IconArt.new(item[0], 14)
 		icon.ink = P.VIOLET if item[0] == "temper" else P.TEXT_DIM
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(icon)
-		var words := _column(row, 0)
-		_label(words, item[1], 9, P.TEXT_DIM)
-		hud_values[item[0]] = _label(words, "0", 14, P.TEXT, true)
+		var caption := _label(row, item[1].capitalize(), 11, P.TEXT_DIM)
+		caption.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+		panel.set_meta("caption", caption)
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		hud_values[item[0]] = _label(row, "0", 14, P.TEXT, true)
+		hud_values[item[0]].vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		hud_values[item[0]].autowrap_mode = TextServer.AUTOWRAP_OFF
 		hud_items[item[0]] = panel
 	buff = _label(hud, "", 11, P.TEXT_DIM)
-	buff.custom_minimum_size.x = 120
+	buff.custom_minimum_size.x = 0
 	buff.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	cap = _label(hud, "", 11, P.TEXT_DIM, true)
-	cap.custom_minimum_size.x = 96
+	cap.custom_minimum_size.x = 150
 	cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	body = _row(root_column, 0)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rail = _frame(body, P.NAVY, 0)
-	rail.custom_minimum_size.x = 72
+	rail.custom_minimum_size.x = 56
 	rail.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var rail_column := _column(rail, 0)
 	for item in PILLARS:
@@ -202,7 +212,7 @@ func _build() -> void:
 
 func _nav_button(parent: Node, id: String, icon_name: String, caption: String, desktop: bool) -> Dictionary:
 	var button := _button(parent, "", func(): screen_requested.emit(id), "NavButton")
-	button.custom_minimum_size = Vector2(48,72 if desktop else 64)
+	button.custom_minimum_size = Vector2(48,56 if desktop else 64)
 	button.toggle_mode = true
 	var column := _column(button, 4)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -214,6 +224,9 @@ func _nav_button(parent: Node, id: String, icon_name: String, caption: String, d
 	var label := _label(column, caption.to_upper() if desktop else caption, 10 if desktop else 11, P.TEXT_DIM)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.visible = not desktop
+	button.tooltip_text = caption
+	button.set_meta("caption", caption)
 	return {"button":button,"icon":icon,"label":label}
 
 func _build_world() -> void:
@@ -223,10 +236,11 @@ func _build_world() -> void:
 	var header := _frame(column, P.NAVY, 12)
 	var header_row := _row(header, 12)
 	var title_column := _column(header_row, 2)
-	mine_title = _label(title_column, "THE HOLLOW", 20)
+	mine_title = _label(title_column, "The Hollow", 20)
 	detail = _label(title_column, "", 12, P.TEXT_DIM)
 	var gate := _column(header_row, 5)
-	gate.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gate.size_flags_horizontal = Control.SIZE_FILL
+	gate.custom_minimum_size.x = 124
 	milestone = _label(gate, "", 11, P.TEXT_DIM, true)
 	milestone.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	clearance = _track(gate, P.TEAL)
@@ -248,6 +262,9 @@ func _build_world() -> void:
 
 func _build_inspector() -> void:
 	inspector = _frame(work_area,P.NAVY,16)
+	var inspector_box := inspector.get_theme_stylebox("panel") as StyleBoxFlat
+	inspector_box.border_color = P.EDGE
+	inspector_box.border_width_left = 1
 	var inspector_column := _column(inspector,12)
 	var tabs_row := _row(inspector_column,0)
 	for title in ["Tools","Finds","Crew"]:
@@ -262,32 +279,21 @@ func _build_inspector() -> void:
 	var stack := _column(scroll,16)
 	event_note = _label(stack,"",12,P.TEXT_DIM)
 	event_note.hide()
-	tools_view = _column(stack,16)
+	tools_view = _column(stack,4)
 	var categories := _row(tools_view,0)
 	for category in Upgrades.MENUS:
 		var button := _button(categories, "Tools" if category == "Upgrades" else category, _show_equipment.bind(category), "TabButton")
 		button.toggle_mode = true
 		button.add_theme_font_size_override("font_size",12)
 		equipment_buttons[category] = button
+	_heading(tools_view, "Equipment")
 	for id in Upgrades.TRACKS:
-		var card := _column(_frame(tools_view,P.SLATE),8)
-		var heading := _heading(card, "")
-		var delta := _label(card,"",20,P.TEAL,true)
-		var delta_font := FontVariation.new()
-		delta_font.base_font = load("res://art/fonts/Numbers.ttf")
-		delta_font.variation_embolden = 0.6
-		delta.add_theme_font_override("font",delta_font)
-		var row := _row(card,6)
-		var icon := IconArt.new("bar",16)
-		icon.ink = P.AMBER
-		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(icon)
-		var price := _label(row,"",14,P.TEXT,true)
-		var progress := _track(card,P.AMBER)
-		var buy := _button(card,"Upgrade",func():action_requested.emit("buy_upgrade",{"id":id,"limit":1}),"PrimaryButton")
-		upgrade_cards[id] = {"card":card.get_parent(),"title":heading,"delta":delta,"cost":price,"progress":progress,"buy":buy}
-	var forge := _column(_frame(tools_view),8)
-	_heading(forge,"Forge status")
+		var purchase := PurchaseRow.new()
+		tools_view.add_child(purchase)
+		purchase.pressed.connect(func():action_requested.emit("buy_upgrade",{"id":id,"limit":1}))
+		upgrade_cards[id] = {"card":purchase,"title":purchase.title,"level":purchase.rank,"delta":purchase.delta,"cost":purchase.cost,"reason":purchase.reason,"buy":purchase}
+	var forge := _column(_frame(tools_view, P.NAVY, 0),8)
+	_heading(forge,"Refining")
 	forge_note = _label(forge,"",13,P.TEXT,true)
 	forge_bar = _track(forge,P.EMBER)
 	forge_actions = _column(forge,8)
@@ -335,6 +341,7 @@ func _arrange() -> void:
 	if not _built:
 		return
 	mobile = size.x < 1000
+	stacked = mobile and not (size.x >= 600 and size.y < 600)
 	var insets := {"left":16,"right":16,"top":16,"bottom":16}
 	if OS.has_feature("mobile"):
 		insets = D.safe_margins(size, DisplayServer.screen_get_size(), DisplayServer.get_display_safe_area())
@@ -342,12 +349,14 @@ func _arrange() -> void:
 		safe_frame.add_theme_constant_override("margin_"+edge,insets[edge]-16)
 	rail.visible = not mobile
 	bottom.visible = mobile
-	work_area.vertical = mobile
+	work_area.vertical = stacked
 	for key in hud_items:
+		if hud_items[key].has_meta("caption"):
+			hud_items[key].get_meta("caption").visible = not mobile
 		hud_items[key].visible = (key in ["ore","bar","gold","floor"]) if mobile else key != "floor"
-	buff.visible = not mobile
+	buff.visible = not mobile and not buff.text.is_empty()
 	cap.visible = not mobile
-	if mobile:
+	if stacked:
 		inspector.custom_minimum_size.x = 0
 		inspector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		inspector.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -355,7 +364,8 @@ func _arrange() -> void:
 		world_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		world_frame.size_flags_vertical = Control.SIZE_FILL
 	else:
-		inspector.custom_minimum_size.x = 360
+		# Allocate whole pixels before the HBox lays out its remaining space (4.4 rounds fractional minima).
+		inspector.custom_minimum_size.x = roundf(clampf(size.x * 0.42, 300, 360) if mobile else clampf((size.x - 56) * 0.35, 360, 480))
 		inspector.size_flags_horizontal = Control.SIZE_FILL
 		inspector.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		world_frame.custom_minimum_size.y = 0
@@ -385,10 +395,10 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 		hud_values[key].tooltip_text = str(amounts[key])
 		if key in ["ore","bar"]:
 			hud_items[key].tooltip_text = "%s %s · %d" % [Materials.ORES[tier], "ore" if key == "ore" else "bars", amounts[key]]
-	mine_title.text = "THE HOLLOW  /  %02d" % model.mining.floor_number
+	mine_title.text = "The Hollow  /  Floor %d" % model.mining.floor_number
 	detail.text = "%s · %d / 30 floors reached" % [Materials.ORES[tier],model.mining.deepest]
 	var broken: int = model.mining.nodes.filter(func(value):return value == 0).size()
-	milestone.text = "%02d / 20 ROCKS" % broken
+	milestone.text = "%02d / 20 cleared" % broken
 	clearance.value = broken * 5
 	var guiding: bool = model.guide.step < model.guide.DONE and not model.guide.paused
 	secondary_guide.visible = guiding
@@ -405,16 +415,16 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	previous_button.disabled = model.mining.floor_number <= 1
 	next_button.disabled = not model.mining.can_descend()
 	var working_now: int = model.ventures.farm.slots.size()
-	buff.text = "No active preparations" if working_now == 0 else "%d active preparation%s" % [working_now, "" if working_now == 1 else "s"]
+	buff.text = "" if working_now == 0 else "%d active preparation%s" % [working_now, "" if working_now == 1 else "s"]
 	buff.tooltip_text = "Meals and tonics are made and used in Provisions"
-	cap.text = "AWAY CAP\n%d h · 50%%" % (Save.offline_limit(model)/3600)
+	cap.text = "Away cap  %d h · 50%%" % (Save.offline_limit(model)/3600)
 	hud_items.floor.tooltip_text = cap.text
 	for set in [rail_buttons,mobile_buttons]:
 		for id in set:
 			var item: Dictionary = set[id]
 			var available: bool = id == "" or (Screens.IDS.has(id) and Unlocks.open(model,id))
 			item.button.disabled = not available
-			item.button.tooltip_text = Unlocks.goal(model,id) if id != "" and not available else item.label.text.capitalize()
+			item.button.tooltip_text = "Cultivation is not available yet" if id == "cultivation" and not Screens.IDS.has(id) else (Unlocks.goal(model,id) if id != "" and not available else str(item.button.get_meta("caption")))
 			var selected: bool = id == current or (id == "" and not set.has(current))
 			item.button.set_pressed_no_signal(selected)
 			item.icon.ink = P.AMBER if selected else (P.TEXT_DIM if available else P.LOCKED)
@@ -432,40 +442,44 @@ func _refresh_cards(model) -> void:
 		var level: int = model.level(id)
 		var full: bool = level >= Upgrades.TRACKS[id].max
 		var after: int = level if full else level+1
-		card.title.text = "%s · LVL %d → %d" % [Upgrades.TRACKS[id].title.to_upper(),level,after]
+		card.title.text = Upgrades.TRACKS[id].title
+		card.level.text = str(level)
 		card.card.visible = Upgrades.TRACKS[id].menu == equipment_category and (id != "drill" or model.automation_unlocked)
 		if id == "pickaxe":
 			var now: int = model.strike_damage()
 			var next: int = model.strike_damage_at(after)
-			card.delta.text = "+%d mine power\n%d → %d  (+%.1f%%)" % [next-now,now,next,100.0*(next-now)/maxi(1,now)]
+			card.delta.text = "+%d mine power" % (next-now)
+			card.delta.tooltip_text = "%d → %d (+%.1f%%)" % [now,next,100.0*(next-now)/maxi(1,now)]
 		elif id == "drill":
 			var now: float = 20.0/model.strike_interval()
 			var next: float = 20.0/maxi(2,model.STRIKE_TICKS-after)
-			card.delta.text = "+%.2f hits/s\n%.2f → %.2f" % [next-now,now,next]
+			card.delta.text = "+%.2f hits/s" % (next-now)
 		elif id == "bellows":
-			card.delta.text = "−%.2f s base time\nper refining batch" % (model.BELLOWS_TICKS/20.0)
+			card.delta.text = "−%.2f s / batch" % (model.BELLOWS_TICKS/20.0)
 		else:
 			var effect: String = {"prospect":"ore modifier", "study":"XP modifier", "grease":"crew power", "salvage":"Cog modifier", "edge":"mine modifier", "seams":"ore modifier"}.get(id,"modifier")
-			card.delta.text = "+10 pp %s\n+%d%% → +%d%%" % [effect,level*10,after*10]
+			card.delta.text = "+10 pp %s" % effect
 		var price: Dictionary = Upgrades.cost(id,mini(level,Upgrades.TRACKS[id].max-1))
 		var held: int = model.refinery.stock[price.item]
-		card.cost.text = "%s\n%d / %d held" % [Materials.item_name(price.item,price.amount),held,price.amount]
-		card.progress.value = minf(100,100.0*held/price.amount)
+		card.cost.text = "%d %s" % [price.amount,Materials.item_name(price.item,price.amount)]
+		card.reason.text = "%s / %s held" % [D.amount(held),D.amount(price.amount)]
+		card.buy.funding = minf(1, float(held)/price.amount)
 		var can: bool = not full and model.plan(id,1).count > 0
 		card.buy.disabled = not can
-		card.buy.text = "Upgrade" if can else ("Maximum level" if full else "Short %d · %s" % [maxi(0,price.amount-held),Materials.item_name(price.item,price.amount)])
-		card.buy.tooltip_text = "Spend %d %s" % [price.amount,Materials.item_name(price.item,price.amount)]
+		card.buy.set_available(can, full)
+		card.buy.tooltip_text = "%s %d → %d\n%s\nCost: %d %s · %d held" % [Upgrades.TRACKS[id].title,level,after,card.delta.text,price.amount,Materials.item_name(price.item,price.amount),held]
 		if not full and not can and held >= price.amount:
-			card.buy.text = "Level %d required" % Upgrades.unlock_level(id) if model.player_level() < Upgrades.unlock_level(id) else "Reach deeper floors"
+			card.reason.text = "Level %d required" % Upgrades.unlock_level(id) if model.player_level() < Upgrades.unlock_level(id) else "Reach deeper floors"
 		if id not in ["pickaxe","drill"]:
 			card.delta.tooltip_text = "This is the change to this upgrade's own modifier, before other bonuses. pp = percentage points."
 		if full:
 			card.delta.text = "Maximum level"
-			card.cost.text = "All ranks acquired"
+			card.cost.text = "Complete"
+			card.reason.text = "All ranks acquired"
 	var left: int = model.refinery.remaining
 	forge_note.text = "%d bars · %04.1f s remaining" % [model.refinery.batch_size(),left/20.0] if left > 0 else "No batch in progress"
 	forge_bar.value = 100.0*(model.refinery.duration-left)/maxi(1,model.refinery.duration) if left > 0 else 0
-	health_note.text = "MINE POWER  %d\nORE / ROCK  %.2f\nLEVEL  %d" % [model.strike_damage(),model.mining.ore_percent/100.0,model.player_level()]
+	health_note.text = "Mine power  %d    Ore / rock  %.2f\nPlayer level  %d" % [model.strike_damage(),model.mining.ore_percent/100.0,model.player_level()]
 	repeat_button.set_pressed_no_signal(model.mining.repeating)
 	auto_button.set_pressed_no_signal(model.auto_enabled)
 	auto_button.visible = model.automation_unlocked

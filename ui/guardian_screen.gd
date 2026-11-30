@@ -1,22 +1,25 @@
 extends Control
 # One guardian on its own screen, popped out over the game: its art, what the fight
-# takes, what it opens and pays, and the Challenge button. Any of the ten can be
-# looked at. A fight goes on when the screen is closed. Reads the session and
+# takes, what it opens and pays, and the Challenge button. All of the roster can be
+# looked at; those past the last playable one are marked unavailable and show no
+# combat numbers. A fight goes on when the screen is closed. Reads the session and
 # changes nothing.
 signal challenge_requested
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
+const Grid = preload("res://domains/mining/grid.gd")
+const Roster = preload("res://content/guardian_roster.gd")
+const Portrait = preload("res://art/guardian_portrait.gd")
 const Materials = preload("res://content/materials.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Panel_ = preload("res://ui/guardian_panel.gd")
 const Design = preload("res://ui/design.gd")
 const Palette = preload("res://art/palette.gd")
-const Shapes = preload("res://art/shapes.gd")
-const Icon = preload("res://art/icon.gd")
 
-const MAX_WIDTH := 880.0
-const MAX_HEIGHT := 760.0
-const MARGIN := 16.0
+const MAX_WIDTH := 1100.0
+const MAX_HEIGHT := 780.0
+const SIDE_BY_SIDE := 760.0 # Narrower than this, the art goes above the facts.
+const POPUP_SPACING := 28 # Makes each list entry at least 48 px tall.
 
 var shown: int = 0 # The guardian on the screen, from 0.
 var session
@@ -24,8 +27,12 @@ var frame: PanelContainer
 var number_label: Label
 var title_label: Label
 var close_button: Button
+var chooser: OptionButton
+var body: BoxContainer
 var scroll: ScrollContainer
-var art: Icon
+var facts: VBoxContainer
+var art: Portrait
+var kind_label: Label
 var health_bar: ProgressBar
 var health_label: Label
 var state_label: Label
@@ -35,12 +42,11 @@ var reward_label: Label
 var challenge_button: Button
 var previous_button: Button
 var next_button: Button
+var _return_focus: WeakRef
 
-# The art for a guardian: "guardian.1" to "guardian.10" in art/shapes.gd. Until
-# one is drawn there, the Guardians icon stands in.
-static func art_id(index: int) -> String:
-	var id := "guardian.%d" % (index + 1)
-	return id if Shapes.IDS.has(id) else "nav.guardians"
+# Whether this roster entry can be fought in the current mine.
+static func playable(index: int) -> bool:
+	return index < Guardians.COUNT and Roster.entry(index).floor <= Grid.MAX_FLOOR
 
 func _init() -> void:
 	visible = false
@@ -68,22 +74,22 @@ func _init() -> void:
 	close_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	close_button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	close_button.custom_minimum_size = Vector2(80, Design.TOUCH)
+	_build_browse(column)
+	body = BoxContainer.new()
+	body.add_theme_constant_override("separation", Design.SPACE)
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(body)
+	art = Portrait.new()
+	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(art)
 	scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(scroll)
-	var body := Design.grid(scroll, 300.0, 2)
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var stage := PanelContainer.new()
-	stage.theme_type_variation = "ResourcePanel"
-	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_child(stage)
-	art = Icon.new("nav.guardians", 180.0)
-	art.custom_minimum_size = Vector2(0, 180)
-	stage.add_child(art)
-	var facts := Design.stack(body)
+	scroll.follow_focus = true
+	body.add_child(scroll)
+	facts = Design.stack(scroll)
+	kind_label = Design.line(facts, "", "detail")
 	health_label = Design.line(facts, "", "section")
 	health_bar = ProgressBar.new()
 	health_bar.show_percentage = false
@@ -94,11 +100,36 @@ func _init() -> void:
 	boost_label = Design.line(facts, "", "detail")
 	reward_label = Design.line(facts)
 	challenge_button = Design.button(column, "Challenge", func(): challenge_requested.emit(), "EmberButton")
+
+# Previous, the whole roster as a list, and Next.
+func _build_browse(column: Node) -> void:
 	var browse := HBoxContainer.new()
 	browse.add_theme_constant_override("separation", Design.SPACE)
 	column.add_child(browse)
-	previous_button = Design.button(browse, "‹ Previous", func(): _look(shown - 1), "QuietButton")
-	next_button = Design.button(browse, "Next ›", func(): _look(shown + 1), "QuietButton")
+	previous_button = _step_button(browse, "‹", "Previous guardian", -1)
+	chooser = OptionButton.new()
+	chooser.custom_minimum_size.y = Design.TOUCH
+	chooser.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chooser.fit_to_longest_item = false
+	chooser.clip_text = true
+	chooser.tooltip_text = "All guardians"
+	for index in range(Roster.COUNT):
+		if index == Guardians.COUNT:
+			chooser.add_separator("Not available yet")
+		var entry: Dictionary = Roster.entry(index)
+		chooser.add_item("Floor %d · %s" % [entry.floor, entry.name], index)
+	chooser.get_popup().add_theme_constant_override("v_separation", POPUP_SPACING)
+	chooser.item_selected.connect(func(row: int): _look(chooser.get_item_id(row)))
+	browse.add_child(chooser)
+	next_button = _step_button(browse, "›", "Next guardian", 1)
+
+func _step_button(row: Node, words: String, hint: String, step: int) -> Button:
+	var button := Design.button(row, words, func(): _look(shown + step), "QuietButton")
+	button.autowrap_mode = TextServer.AUTOWRAP_OFF
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	button.custom_minimum_size = Vector2(Design.TOUCH, Design.TOUCH)
+	button.tooltip_text = hint
+	return button
 
 func _ready() -> void:
 	resized.connect(_arrange)
@@ -115,13 +146,27 @@ func _input(event: InputEvent) -> void:
 		close()
 
 func _arrange() -> void:
-	var room := Vector2(maxf(0.0, size.x - MARGIN * 2), maxf(0.0, size.y - MARGIN * 2))
-	var wanted := Vector2(minf(room.x, MAX_WIDTH), minf(room.y, MAX_HEIGHT))
-	frame.position = ((size - wanted) / 2).floor()
+	var inset := {"left": 16, "right": 16, "top": 16, "bottom": 16}
+	if OS.has_feature("mobile"):
+		inset = Design.safe_margins(size, DisplayServer.screen_get_size(), DisplayServer.get_display_safe_area())
+	var corner := Vector2(inset.left, inset.top)
+	var room := (size - corner - Vector2(inset.right, inset.bottom)).max(Vector2.ZERO)
+	var wanted := room.min(Vector2(MAX_WIDTH, MAX_HEIGHT))
+	var stacked := size.x < SIDE_BY_SIDE
+	body.vertical = stacked
+	art.size_flags_vertical = Control.SIZE_FILL if stacked else Control.SIZE_EXPAND_FILL
+	art.custom_minimum_size.y = clampf(size.y * 0.29, 150.0, 300.0) if stacked else 160.0
+	facts.custom_minimum_size.x = 0.0 if stacked else minf(340.0, wanted.x * 0.42)
+	challenge_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if stacked else Control.SIZE_SHRINK_END
+	challenge_button.custom_minimum_size.x = 0.0 if stacked else 220.0
+	frame.position = (corner + (room - wanted) / 2).floor()
 	frame.size = wanted
 
-# Opens on the next guardian, or on the last once all are beaten.
+# Opens on the next guardian, or on the last playable one once all are beaten.
 func open(s) -> void:
+	if not visible:
+		var focused := get_viewport().gui_get_focus_owner()
+		_return_focus = weakref(focused) if focused != null else null
 	visible = true
 	move_to_front()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -130,11 +175,16 @@ func open(s) -> void:
 	_arrange()
 	(close_button if challenge_button.disabled or not challenge_button.visible else challenge_button).grab_focus()
 
+# Hides the screen and gives focus back to what opened it.
 func close() -> void:
 	visible = false
+	chooser.get_popup().hide()
+	var target = _return_focus.get_ref() if _return_focus != null else null
+	if target != null and target.is_visible_in_tree():
+		target.grab_focus()
 
 func _look(index: int) -> void:
-	shown = clampi(index, 0, Guardians.COUNT - 1)
+	shown = clampi(index, 0, Roster.COUNT - 1)
 	scroll.scroll_vertical = 0
 	show_state(session)
 
@@ -143,24 +193,44 @@ func show_state(s) -> void:
 	if not visible:
 		return
 	var guardians = s.guardians
+	var entry: Dictionary = Roster.entry(shown)
+	var built := playable(shown)
+	var won: bool = built and shown < guardians.beaten
+	var next: bool = built and shown == guardians.beaten
+	var row := chooser.get_item_index(shown)
+	if chooser.selected != row:
+		chooser.select(row)
+	previous_button.disabled = shown == 0
+	next_button.disabled = shown == Roster.COUNT - 1
+	number_label.text = "Guardian %d of %d · floor %d" % [shown + 1, Roster.COUNT, entry.floor]
+	title_label.text = entry.name
+	kind_label.text = entry.kind
+	art.show_guardian(shown, won, float(guardians.dealt) / Guardians.health(shown) if next else 0.0)
+	for control in [health_label, health_bar, reward_label]:
+		control.visible = built
+	var had_focus := challenge_button.has_focus()
+	challenge_button.visible = next
+	if not built:
+		fight_label.visible = false
+		boost_label.visible = false
+		state_label.text = "Not available yet. The mine ends at floor %d, so this guardian cannot be fought." % Grid.MAX_FLOOR
+	else:
+		_show_combat(s, won, next)
+	if had_focus and (challenge_button.disabled or not challenge_button.visible):
+		close_button.grab_focus()
+
+# The numbers of a guardian that exists in the mine, all taken from the fight rules.
+func _show_combat(s, won: bool, next: bool) -> void:
+	var guardians = s.guardians
 	var floor_number := Guardians.floor_of(shown)
 	var full := Guardians.health(shown)
-	var won: bool = shown < guardians.beaten
-	var next: bool = shown == guardians.beaten
 	var left: int = 0 if won else (guardians.remaining() if next else full)
-	number_label.text = "Guardian %d of %d · floor %d" % [shown + 1, Guardians.COUNT, floor_number]
-	title_label.text = Ladder.title(shown)
-	var id := art_id(shown)
-	if art.id != id:
-		art.id = id
-		art.queue_redraw()
-	art.modulate.a = 0.35 if won else 1.0
 	health_label.text = "%d / %d health" % [left, full]
 	health_bar.max_value = full
 	health_bar.value = left
 	var armour: int = guardians.armour() if next else maxi(0, Guardians.armour_of(shown) - guardians.cut)
 	fight_label.visible = not won
-	fight_label.text = "A fight lasts %s and damage stays between fights.\nArmour %d is taken off every hit. Yours does %d." % [Panel_.clock(Guardians.FIGHT_TICKS), armour, s.strike_damage()]
+	fight_label.text = "A fight lasts %s. Your pickaxe swings by itself and mining goes on.\nDamage stays between fights; a fight that ends with it standing means a %s wait.\nArmour %d is taken off every hit. Yours does %d." % [Panel_.clock(Guardians.FIGHT_TICKS), Panel_.clock(Guardians.COOLDOWN_TICKS), armour, s.strike_damage()]
 	if next:
 		fight_label.text += " A swing in the fight does %d." % guardians.blow(s)
 	boost_label.text = s.ventures.farm.banner("guardians")
@@ -182,9 +252,7 @@ func show_state(s) -> void:
 	else:
 		match refusal:
 			"depth": state_label.text = "Dig to floor %d to reach it. Deepest so far: %d." % [floor_number, s.mining.deepest]
-			"fighting": state_label.text = "Fighting: %s left. Your pickaxe swings by itself." % Panel_.clock(guardians.fight)
+			"fighting": state_label.text = "Fighting: %s left. You can close this screen." % Panel_.clock(guardians.fight)
 			"cooldown": state_label.text = "Ready again in %s. Damage stays." % Panel_.clock(guardians.cooldown)
 			"armour": state_label.text = "Armour %d is too strong for %d damage." % [armour, s.strike_damage()]
 			_: state_label.text = "Ready."
-	previous_button.disabled = shown == 0
-	next_button.disabled = shown == Guardians.COUNT - 1

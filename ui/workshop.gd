@@ -2,11 +2,13 @@ extends "res://ui/main.gd"
 # Incremental presentation adapter. Existing controller remains the action/save owner.
 const WorkshopShell = preload("res://ui/workshop_shell.gd")
 const WorkshopMine = preload("res://art/workshop_mine.gd")
+const Orientation = preload("res://ui/orientation.gd")
 var workshop: WorkshopShell
 var legacy_root: Control
 
 func _build_ui() -> void:
 	super._build_ui()
+	Orientation.lock_for_device()
 	legacy_root = shell_margin
 	legacy_root.hide()
 	# Preserve controller-owned controls and their signals; world art is replaced.

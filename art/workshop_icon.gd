@@ -66,4 +66,4 @@ func _draw() -> void:
 			_stroke([[12,6],[12,12],[17,15]])
 		_: _stroke([[4,4],[20,4],[20,20],[4,20],[4,4],[20,20]])
 	if dot.a > 0:
-		draw_circle(Vector2(size.x - 2, 2), 3, dot)
+		draw_circle(Vector2(size.x - 2.5, 2.5), 2.5, dot)

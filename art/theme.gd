@@ -6,7 +6,7 @@ static func _box(fill: Color, edge: Color = Color.TRANSPARENT, width: int = 0) -
 	box.bg_color = fill
 	box.border_color = edge
 	box.set_border_width_all(width)
-	box.set_corner_radius_all(6)
+	box.set_corner_radius_all(0)
 	box.corner_detail = 1
 	box.anti_aliasing = false
 	box.content_margin_left = 12
@@ -19,7 +19,8 @@ static func _buttons(theme: Theme, kind: String, fill: Color, ink: Color, active
 	if kind != "Button":
 		theme.set_type_variation(kind, "Button")
 	theme.set_stylebox("normal", kind, _box(fill))
-	theme.set_stylebox("hover", kind, _box(fill.lightened(0.06), Palette.AMBER, 1))
+	var hover_fill := fill.lightened(0.04) if kind in ["PrimaryButton", "EmberButton"] else Palette.SLATE
+	theme.set_stylebox("hover", kind, _box(hover_fill))
 	var pressed := _box(active)
 	pressed.content_margin_left += 1
 	pressed.content_margin_top += 1
@@ -33,7 +34,7 @@ static func _buttons(theme: Theme, kind: String, fill: Color, ink: Color, active
 	var focus := _box(Color.TRANSPARENT, Palette.AMBER, 2)
 	focus.draw_center = false
 	theme.set_stylebox("focus", kind, focus)
-	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		theme.set_color(state, kind, ink)
 	theme.set_color("font_disabled_color", kind, Palette.TEXT_DIM)
 	theme.set_font_size("font_size", kind, 16)
@@ -42,11 +43,11 @@ static func build() -> Theme:
 	var theme := Theme.new()
 	theme.default_font = load("res://art/fonts/Inter.ttf")
 	theme.default_font_size = 16
-	_buttons(theme, "Button", Palette.SLATE, Palette.TEXT, Palette.TEAL_DIM.darkened(0.3))
+	_buttons(theme, "Button", Palette.SLATE, Palette.TEXT, Palette.FUNDING)
 	_buttons(theme, "PrimaryButton", Palette.AMBER, Palette.VOID, Palette.AMBER_DIM.lightened(0.08))
 	_buttons(theme, "EmberButton", Palette.EMBER, Palette.VOID, Palette.EMBER.darkened(0.1))
 	_buttons(theme, "QuietButton", Color.TRANSPARENT, Palette.TEXT_DIM, Palette.SLATE)
-	_buttons(theme, "TabButton", Color.TRANSPARENT, Palette.TEXT, Palette.AMBER.darkened(0.65))
+	_buttons(theme, "TabButton", Color.TRANSPARENT, Palette.TEXT, Palette.SLATE)
 	_buttons(theme, "NavButton", Color.TRANSPARENT, Palette.TEXT, Palette.SLATE)
 	# The choice in force among several. It stays bright while it cannot be pressed.
 	_buttons(theme, "SelectedButton", Palette.SLATE, Palette.TEXT, Palette.SLATE)
@@ -59,6 +60,11 @@ static func build() -> Theme:
 	selected.border_width_left = 2
 	theme.set_stylebox("pressed", "NavButton", selected)
 	theme.set_stylebox("hover_pressed", "NavButton", selected)
+	var tab_selected := _box(Palette.SLATE)
+	tab_selected.border_color = Palette.AMBER
+	tab_selected.border_width_bottom = 2
+	theme.set_stylebox("pressed", "TabButton", tab_selected)
+	theme.set_stylebox("hover_pressed", "TabButton", tab_selected)
 	theme.set_color("font_color", "CheckButton", Palette.TEXT)
 	theme.set_color("font_color", "Label", Palette.TEXT)
 	theme.set_type_variation("Numbers", "Label")
@@ -69,7 +75,7 @@ static func build() -> Theme:
 	var filled := _box(Palette.TEAL_DIM)
 	for box in [track, filled]:
 		box.set_content_margin_all(0)
-		box.set_corner_radius_all(2)
+		box.set_corner_radius_all(0)
 	theme.set_stylebox("background", "ProgressBar", track)
 	theme.set_stylebox("fill", "ProgressBar", filled)
 	theme.set_stylebox("panel", "PanelContainer", _box(Palette.NAVY))

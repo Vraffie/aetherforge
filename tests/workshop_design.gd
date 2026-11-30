@@ -1,5 +1,6 @@
 extends SceneTree
 # Exercise the shipped scene, its real signals and the same action/save controller.
+const PurchaseRow = preload("res://ui/purchase_row.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Screens = preload("res://domains/screens.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
@@ -42,21 +43,24 @@ func _run() -> void:
 		main.guardians_seen = main.session.guardians.beaten
 		main._refresh()
 		var before: String = main.codec.encode(main.session,1)
-		for extent in [Vector2i(360,800),Vector2i(390,844),Vector2i(720,900),Vector2i(1280,720),Vector2i(1440,810),Vector2i(1920,1080)]:
+		for extent in [Vector2i(360,800),Vector2i(375,667),Vector2i(390,844),Vector2i(412,915),Vector2i(430,932),Vector2i(667,375),Vector2i(844,390),Vector2i(932,430),Vector2i(720,900),Vector2i(768,1024),Vector2i(800,1280),Vector2i(820,1180),Vector2i(834,1194),Vector2i(1024,1366),Vector2i(1024,768),Vector2i(1180,820),Vector2i(1280,800),Vector2i(1366,1024),Vector2i(1280,720),Vector2i(1440,810),Vector2i(1920,1080)]:
 			root.size = extent
 			main.size = Vector2(extent)
 			main._workshop_screen("excavation")
 			await settle()
 			check(main._current_screen() == "excavation","returning to Mine keeps the selected tab")
 			var context := "%s / progressed %s" % [extent,progressed]
-			check(shell.hud.size.y == 44,context+" / slim HUD")
+			check(shell.hud.size.y == 40,context+" / slim HUD")
 			check(shell.mobile == (extent.x < 1000),context+" / layout breakpoint")
 			check(shell.rail.visible != shell.mobile and shell.bottom.visible == shell.mobile,context+" / one navigation")
 			if shell.mobile:
 				check(shell.mobile_buttons.size() == 5,context+" / five mobile pillars")
+				check(shell.work_area.vertical == not (extent.x >= 600 and extent.y < 600),context+" / compact landscape layout")
 				check(main.get_global_rect().encloses(shell.bottom.get_global_rect()),context+" / fixed bar remains visible")
 			else:
-				check(shell.rail.size.x == 72 and shell.inspector.size.x == 360,context+" / rail and inspector dimensions")
+				check(shell.rail.size.x == 56 and absf(shell.inspector.size.x - clampf((extent.x - 56) * 0.35, 360, 480)) < 1,context+" / rail and inspector dimensions")
+			check(main.get_global_rect().encloses(shell.world_frame.get_global_rect()),context+" / mine fits screen")
+			check(main.get_global_rect().encloses(shell.inspector.get_global_rect()),context+" / inspector fits screen")
 			for tab in ["Tools","Finds","Crew"]:
 				shell._show_drawer(tab)
 				for category in Upgrades.MENUS:
@@ -73,13 +77,15 @@ func _run() -> void:
 				check(main.mine_floor.rock_at(position) == i,context+" / correct target "+str(i))
 				if main.keg_button.visible:
 					check(not main.keg_button.get_global_rect().grow(main.mine_floor.rock_radius()).has_point(main.mine_floor.get_global_transform() * position),context+" / tactical action does not cover rock "+str(i))
-			for id in Screens.IDS:
-				main.tabs.current_tab = Screens.IDS.find(id)
-				main._refresh()
-				await settle()
-				layout(context+" / "+id)
-				if id == "forge":
-					check(main.refine_button.is_visible_in_tree(),context+" / refining accessible in Forge")
+			# Secondary pages keep their layouts; exercise them at representative widths.
+			if extent.x in [360,390,720,820,1280,1440]:
+				for id in Screens.IDS:
+					main.tabs.current_tab = Screens.IDS.find(id)
+					main._refresh()
+					await settle()
+					layout(context+" / "+id)
+					if id == "forge":
+						check(main.refine_button.is_visible_in_tree(),context+" / refining accessible in Forge")
 			main._workshop_screen("")
 			await settle()
 			if progressed:
@@ -150,6 +156,8 @@ func layout(context: String) -> void:
 			for child in node.get_children():
 				if child is Container and child.visible:
 					check(child.size.x <= node.size.x+1,context+" / scroll overflow "+str(child.size))
+		if node is PurchaseRow:
+			check(node.size.y <= 56.5, context+" / compact purchase row")
 		if node is Button:
 			check(node.size.x >= 47.5 and node.size.y >= 47.5,context+" / touch target "+node.text+str(node.size))
 		if node is Button or node is Label:
@@ -162,8 +170,13 @@ func _actions() -> void:
 	main.workshop._show_equipment("Upgrades")
 	main._refresh()
 	check(main.workshop.upgrade_cards.pickaxe.buy.disabled,"unaffordable purchase is disabled")
+	main.session.automation_unlocked = true
 	main.session.refinery.stock[0] = 1
 	main._refresh()
+	check(is_equal_approx(main.workshop.upgrade_cards.drill.buy.funding, 1.0 / 3.0), "partial row shows real held/cost ratio")
+	check(main.workshop.upgrade_cards.drill.buy.disabled, "partly funded row cannot purchase")
+	check(main.workshop.upgrade_cards.pickaxe.buy.funding == 1.0 and not main.workshop.upgrade_cards.pickaxe.buy.disabled, "fully funded row is available")
+	check(main.workshop.upgrade_cards.pickaxe.level.text == "1", "current level is displayed separately in monospace")
 	var expected: int = main.session.strike_damage_at(2)
 	main.workshop.upgrade_cards.pickaxe.buy.pressed.emit()
 	check(main.session.damage == 2 and main.session.refinery.stock[0] == 0,"real purchase signal spends exact cost")

@@ -11,9 +11,11 @@ New games open with an optional eight-step **Getting started** guide. Mine and r
 
 The Hollow has 30 floors, ten ores and their bars, and four alloys. Hold a rock to mine, refine your ore, then spend bars on your pickaxe. Start a tier 1 Bastion run and clear wave 1. Reach floor 15 to make your first Reforge, which pays 8 Temper there and 16 at floor 30. You can continue digging before you reset to earn more Temper. One Temper buys the Founder’s Maul, which improves the next dig.
 
-The Warm Basalt shell opens on Excavation: a seven-pillar desktop rail and a fixed **Mine / Forge / Bastion / Research / More** mobile bar. Secondary screens and Settings live in **Archive** (desktop) or **More** (mobile); future discoveries and their requirements remain in its catalog. Garden is visibly locked until cultivation is implemented. Earlier saved pin preferences are preserved for compatibility. The first automaton is free. The automatic pickaxe is a separate unlock costing ten Marks.
+The Swiss Industrial Workshop shell opens on Excavation: a seven-pillar desktop rail and a fixed **Mine / Forge / Bastion / Research / More** mobile bar. Secondary screens and Settings live in **Archive** (desktop) or **More** (mobile); future discoveries and their requirements remain in its catalog. Garden is visibly locked until cultivation is implemented. Earlier saved pin preferences are preserved for compatibility. The first automaton is free. The automatic pickaxe is a separate unlock costing ten Marks.
 
-Excavation uses native geometric vector art, with **Tools / Finds / Crew** in its contextual inspector or mobile drawer. Refining is available in Tools and Forge. See the [desktop preview](docs/design-kit/previews/excavation-desktop.png), [phone preview](docs/design-kit/previews/excavation-mobile.png), and [future UI design contract](docs/UI_DESIGN.md). Secondary pages retain their existing components inside the shared shell.
+Excavation uses a 40 px HUD, an icon-only desktop rail and compact purchase rows
+with funding fills, exact costs and quantified deltas. The 35% workshop inspector
+becomes a scrollable drawer on phones. Excavation uses native geometric vector art, with **Tools / Finds / Crew** in its contextual inspector or mobile drawer. Refining is available in Tools and Forge. See the [desktop preview](docs/design-kit/previews/excavation-desktop.png), [phone preview](docs/design-kit/previews/excavation-mobile.png), and [future UI design contract](docs/UI_DESIGN.md). Secondary pages retain their existing components inside the shared shell.
 
 ### Saves and time away
 

@@ -299,7 +299,10 @@ func _build_ui() -> void:
 	_tab(tabs, "Guardians").add_child(guardians_page)
 	guardians_page.open_requested.connect(_open_guardian)
 	guardian_screen = GuardianScreen.new()
-	guardian_screen.challenge_requested.connect(func(): _do("challenge_guardian"))
+	guardian_screen.challenge_requested.connect(func():
+		# Looking at another guardian must never redirect a challenge to the next one.
+		if guardian_screen.shown == session.guardians.beaten:
+			_do("challenge_guardian"))
 	add_child(guardian_screen)
 	market_page = MarketPage.new()
 	_tab(tabs, "Market").add_child(market_page)
