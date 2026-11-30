@@ -466,3 +466,26 @@ veins can pass without each form or better. Veins buy up to ten carvings per kin
 every version found adds 1% to what veins pay: 14 kinds times 6 forms. Veins are kept
 through a Reforge. A vein is revealed when the rock breaks; rocks are not marked first.
 All names and numbers are placeholders awaiting playtests.
+
+## 2026-11-30: Bastion tiers that can all be cleared
+
+Under the first curves, tiers 6-10 could not be opened even with every permanent
+upgrade. New runs use these rules; a run saved under the first ones finishes
+under them. All numbers are provisional.
+
+- Enemy health is `8 * 1.12^(wave-1) * 1.31^(tier-1)` and damage is
+  `2 * 1.09^(wave-1) * 1.21^(tier-1)`, before the enemy kind. After wave 25 the
+  per-wave factors fall to 1.06 and 1.04.
+- The workshop cap is 20 levels, plus 3 for every tier opened after the first
+  (47 at tier 10). Levels above 20 cost 8% more each, against 25% below it.
+- Milestones are unchanged: waves 10, 25 and 50, once per tier, scaled by tier.
+
+Automated evidence (`tools/pacing.gd`, run seed 77, cheapest-first purchases):
+
+- With power 20, three sigil levels and the cap of that tier, all ten tiers reach
+  wave 50. Wave 25 needs between 0 and 12 workshop levels across tiers 1 to 10.
+- A new Bastion with power 1 and only the Marks its own runs earn opens all ten
+  tiers and reaches wave 25 on the last in 43 runs, about 9.8 hours of combat at
+  1x speed (about 2.4 hours at 4x). Bars spent on power shorten this.
+
+Neither figure is a human playtime.

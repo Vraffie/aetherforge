@@ -5,7 +5,10 @@ extends RefCounted
 const LIMIT: int = 9223372036854775807
 const STATS: Array[String] = ["force", "tempo", "bulwark", "plating", "mend", "salvage"]
 const CATEGORIES: Dictionary = {"Attack": ["force", "tempo"], "Defense": ["bulwark", "plating", "mend"], "Utility": ["salvage"]}
-const WORKSHOP_MAX: int = 20
+# Permanent workshop levels: a base cap, raised by every tier that opens.
+const WORKSHOP_BASE_MAX: int = 20
+const WORKSHOP_PER_TIER: int = 3
+const WORKSHOP_TOP: int = WORKSHOP_BASE_MAX + WORKSHOP_PER_TIER * (MAX_TIER - 1)
 const RUN_MAX: int = 40
 const MAX_TIER: int = 10
 const MAX_BEST: int = 100000
@@ -41,7 +44,14 @@ const SPEEDS: Array[int] = [1, 2, 4]
 const MAX_ENEMIES: int = 256 # Further spawns wait until there is room.
 const MAX_WAVE: int = MAX_BEST # Clearing it ends the run.
 # Spawn and stat rules a run was started with. A saved run keeps them.
-const RULES: String = "f1"
+const RULES: String = "f2"
+# Enemy growth by rules: per wave up to LATE_WAVE, per wave after it, and per
+# tier. "f1" is kept for runs saved under it: its upper tiers could not be cleared.
+const LATE_WAVE: int = 25
+const CURVES: Dictionary = {
+	"f1": {"health": [1.12, 1.12, 2.2], "damage": [1.09, 1.09, 1.8]},
+	"f2": {"health": [1.12, 1.06, 1.31], "damage": [1.09, 1.04, 1.21]},
+}
 
 # Kept between runs.
 var marks: int = 0
@@ -63,6 +73,7 @@ var running: bool:
 	get:
 		return status == RUNNING
 var run_seed: int = 0
+var rules: String = RULES # The curve set of the current run.
 var start_tick: int = 0 # Session time when the run started.
 var base_ticks: int = 0 # Session time spent in this run.
 var paid_wave: int = 0 # Last wave paid in this run.
@@ -101,13 +112,16 @@ static func _no_best() -> Array[int]:
 static func enemy_count(wave_number: int) -> int:
 	return mini(120, 4 + wave_number / 3)
 
-static func enemy_health(wave_number: int, tier_number: int, kind: String = "normal") -> int:
-	return int(ceil(minf(8.0 * pow(1.12, wave_number - 1) * pow(2.2, tier_number - 1) * KINDS[kind].hp, 1e15)))
+static func enemy_health(wave_number: int, tier_number: int, kind: String = "normal", ruleset: String = RULES) -> int:
+	return int(ceil(minf(8.0 * _growth(CURVES[ruleset].health, wave_number, tier_number) * KINDS[kind].hp, 1e15)))
 
-static func enemy_damage(wave_number: int, tier_number: int, kind: String = "normal") -> int:
-	return int(ceil(minf(2.0 * pow(1.09, wave_number - 1) * pow(1.8, tier_number - 1) * KINDS[kind].damage, 1e15)))
+static func enemy_damage(wave_number: int, tier_number: int, kind: String = "normal", ruleset: String = RULES) -> int:
+	return int(ceil(minf(2.0 * _growth(CURVES[ruleset].damage, wave_number, tier_number) * KINDS[kind].damage, 1e15)))
 
-# The last enemy of a boss wave is a boss; of an elite wave, an elite.
+static func _growth(curve: Array, wave_number: int, tier_number: int) -> float:
+	var late := maxi(0, wave_number - LATE_WAVE)
+	return pow(curve[0], wave_number - 1 - late) * pow(curve[1], late) * pow(curve[2], tier_number - 1)
+
 static func enemy_kind(wave_number: int, index: int) -> String:
 	if index == enemy_count(wave_number) - 1:
 		if wave_number % 25 == 0:
@@ -180,8 +194,18 @@ func next_milestone() -> Array:
 			return milestone
 	return []
 
+# The cap with the tiers opened so far.
+func workshop_max() -> int:
+	return workshop_max_for(unlocked_tier())
+
+static func workshop_max_for(tier_number: int) -> int:
+	return WORKSHOP_BASE_MAX + WORKSHOP_PER_TIER * (clampi(tier_number, 1, MAX_TIER) - 1)
+
+# Past the base cap the price climbs more gently, so raised caps stay reachable.
 func workshop_cost(stat: String) -> int:
-	return int(ceil(5.0 * pow(1.25, workshop[stat])))
+	var now: int = workshop[stat]
+	var steep := mini(now, WORKSHOP_BASE_MAX)
+	return int(ceil(5.0 * pow(1.25, steep) * pow(1.08, now - steep)))
 
 # In whole Charge.
 func run_cost(stat: String) -> int:
@@ -190,7 +214,7 @@ func run_cost(stat: String) -> int:
 func can_upgrade(stat: String) -> bool:
 	if has_active_run():
 		return run_levels[stat] < RUN_MAX and charge >= run_cost(stat) * 100
-	return workshop[stat] < WORKSHOP_MAX and marks >= workshop_cost(stat)
+	return workshop[stat] < workshop_max() and marks >= workshop_cost(stat)
 
 # Buys a run upgrade during a run and a workshop upgrade otherwise.
 func upgrade(stat: String) -> bool:
@@ -212,6 +236,7 @@ func start(player_seed: int = 0, now: int = 0) -> bool:
 		return false
 	run_serial += 1
 	run_seed = seed_for(player_seed, run_serial)
+	rules = RULES
 	start_tick = now
 	base_ticks = 0
 	paid_wave = 0
@@ -336,9 +361,9 @@ func _spawn() -> void:
 	var total := enemy_count(wave)
 	while spawned < total and elapsed > spawned * SPAWN_TICKS / total and enemies.size() < MAX_ENEMIES:
 		var kind := enemy_kind(wave, spawned)
-		var hp := enemy_health(wave, tier, kind)
+		var hp := enemy_health(wave, tier, kind, rules)
 		var step := spawn_step(tier, wave, spawned)
-		enemies.append({"id": next_id, "kind": kind, "hp": hp, "max_hp": hp, "damage": enemy_damage(wave, tier, kind), "distance": SPAWN_DISTANCE, "step": step, "angle": angle_of(step), "cooldown": 0, "wave": wave, "index": spawned})
+		enemies.append({"id": next_id, "kind": kind, "hp": hp, "max_hp": hp, "damage": enemy_damage(wave, tier, kind, rules), "distance": SPAWN_DISTANCE, "step": step, "angle": angle_of(step), "cooldown": 0, "wave": wave, "index": spawned})
 		next_id += 1
 		spawned += 1
 

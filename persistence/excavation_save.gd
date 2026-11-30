@@ -302,7 +302,7 @@ func decode_defense(saved: Variant, bastion) -> bool:
 			return false
 		bastion.best[i] = int(saved.best[i])
 	for stat in bastion.STATS:
-		if not bounded(saved.workshop.get(stat),0,bastion.WORKSHOP_MAX):
+		if not bounded(saved.workshop.get(stat),0,bastion.workshop_max()):
 			return false
 		bastion.workshop[stat] = int(saved.workshop[stat])
 	if not bounded(saved.get("tier"),1,bastion.unlocked_tier()):

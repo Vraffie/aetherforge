@@ -50,7 +50,8 @@ func _run() -> void:
 			options[pair[0]] = pair[1]
 	match mode:
 		"campaign": _campaigns(options)
-		"tiers": _tiers()
+		"tiers": _tiers(options)
+		"ladder": _ladder(options)
 		"offline": _offline(options)
 		_: print("unknown mode: " + mode)
 	quit()
@@ -379,10 +380,11 @@ func _bastion_run(tier: int, workshop: int, power: int, ward: int, until_wave: i
 	return {"cleared": b.best[tier - 1], "seconds": seconds, "marks": b.run_marks, "kills": b.kills}
 
 # For each tier and milestone wave: the least permanent level that gets there.
-func _tiers() -> void:
+func _tiers(options: Dictionary) -> void:
 	var probe = Bastion.new()
 	var most: int = probe.workshop_max() if probe.has_method("workshop_max") else probe.WORKSHOP_MAX
-	var power: int = Session.POWER_MAX
+	var power: int = int(options.get("power", Session.POWER_MAX))
+	var ward := int(options.get("ward", "3"))
 	var builds: Array = [""]
 	var script: Script = load("res://domains/bastion/prototype.gd")
 	var table: Dictionary = script.get_script_constant_map().get("BUILDS", {})
@@ -392,9 +394,9 @@ func _tiers() -> void:
 		for tier in range(1, Bastion.MAX_TIER + 1):
 			if probe.has_method("workshop_max_for"):
 				most = probe.workshop_max_for(tier)
-			var row := {"mode": "tier", "automated": true, "build": build, "tier": tier, "power": power, "ward": 3, "most_workshop": most}
+			var row := {"mode": "tier", "automated": true, "build": build, "tier": tier, "power": power, "ward": ward, "most_workshop": most}
 			for wave in [10, 25, 50]:
-				var full := _bastion_run(tier, most, power, 3, wave, build)
+				var full := _bastion_run(tier, most, power, ward, wave, build)
 				if full.cleared < wave:
 					row["wave %d" % wave] = {"reached": false, "best_wave": full.cleared}
 					continue
@@ -403,7 +405,7 @@ func _tiers() -> void:
 				var found := full
 				while low < high:
 					var middle := (low + high) / 2
-					var result := _bastion_run(tier, middle, power, 3, wave, build)
+					var result := _bastion_run(tier, middle, power, ward, wave, build)
 					if result.cleared >= wave:
 						high = middle
 						found = result
@@ -411,6 +413,49 @@ func _tiers() -> void:
 						low = middle + 1
 				row["wave %d" % wave] = {"reached": true, "least_workshop": high, "seconds": found.seconds, "marks": found.marks}
 			print(JSON.stringify(row))
+
+# From a new Bastion, paid for by nothing but the Marks its own runs earn: run the
+# highest open tier until the wall, then spend on the cheapest workshop level.
+func _ladder(options: Dictionary) -> void:
+	var b = Bastion.new()
+	b.power = int(options.get("power", "1"))
+	var runs := 0
+	var seconds := 0
+	var opened := 1
+	while runs < int(options.get("runs", "600")):
+		runs += 1
+		b.select_tier(b.unlocked_tier())
+		b.start(77, 0)
+		var ticks := 0
+		while b.running and ticks < 7200 and b.best[b.tier - 1] < 50:
+			_cheapest(b)
+			b.advance(20)
+			ticks += 1
+		seconds += ticks
+		b.retire()
+		_cheapest(b)
+		if b.unlocked_tier() > opened or b.best[Bastion.MAX_TIER - 1] >= 25:
+			opened = b.unlocked_tier()
+			print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best, "workshop": b.workshop["force"], "marks": b.marks}))
+			if b.best[Bastion.MAX_TIER - 1] >= 25:
+				return
+	print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best, "stopped": true}))
+
+# Buys the cheapest affordable level until nothing more can be paid for.
+func _cheapest(b) -> void:
+	for round_number in range(200):
+		var best := ""
+		var price := 0
+		for stat in b.STATS:
+			if not b.can_upgrade(stat):
+				continue
+			var cost: int = b.run_cost(stat) if b.has_active_run() else b.workshop_cost(stat)
+			if best == "" or cost < price:
+				best = stat
+				price = cost
+		if best == "":
+			return
+		b.upgrade(best)
 
 # --- time away ----------------------------------------------------------------
 

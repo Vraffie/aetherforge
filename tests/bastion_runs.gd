@@ -25,6 +25,8 @@ func _initialize() -> void:
 	_enemy_limit()
 	_largest_save()
 	_order_of_time()
+	_tier_rules()
+	_every_tier_in_reach()
 	_notices()
 	_wipe()
 	for failure in failures:
@@ -215,6 +217,72 @@ func spoil(path: String, s: Session, revision: int) -> String:
 	f.close()
 	return sealed
 
+# New runs use the current curves, a run saved under the first ones keeps them,
+# and each opened tier raises the workshop cap.
+func _tier_rules() -> void:
+	var s := sturdy()
+	check(s.start_run() and s.bastion.rules == Bastion.RULES and Bastion.RULES == "f2", "a new run uses the current rules")
+	play(s, 100)
+	var state := state_of(s)
+	state.bastion_runtime.run.rules = "f1"
+	var old: Session = Save.new().decode(JSON.stringify(state)).session
+	check(old.bastion.rules == "f1" and old.bastion.status == Bastion.PAUSED, "a run saved under the first rules resumes under them")
+	check(reload(old).bastion.rules == "f1", "and stays so through another save")
+	check(old.bastion.retire() and old.start_run() and old.bastion.rules == "f2", "the next run uses the current rules")
+	check(Bastion.enemy_health(1, 10, "normal", "f1") > 20 * Bastion.enemy_health(1, 10), "upper tiers are far weaker than before")
+	check(Bastion.enemy_health(25, 1, "normal", "f1") == Bastion.enemy_health(25, 1), "tier 1 is unchanged up to the late waves")
+	check(Bastion.enemy_health(50, 1) < Bastion.enemy_health(50, 1, "normal", "f1"), "late waves climb more gently")
+
+	var b = Session.new().bastion
+	check(b.workshop_max() == Bastion.WORKSHOP_BASE_MAX, "the first cap")
+	b.best[0] = Bastion.TIER_UNLOCK_WAVE
+	check(b.workshop_max() == Bastion.WORKSHOP_BASE_MAX + Bastion.WORKSHOP_PER_TIER, "an opened tier raises it")
+	b.best.fill(Bastion.TIER_UNLOCK_WAVE)
+	check(b.workshop_max() == Bastion.WORKSHOP_TOP, "the top cap")
+	b.workshop.force = Bastion.WORKSHOP_BASE_MAX
+	var at_base: int = b.workshop_cost("force")
+	b.workshop.force += 1
+	check(b.workshop_cost("force") > at_base and b.workshop_cost("force") < at_base * 1.25, "raised levels cost more, climbing gently")
+	b.marks = Bastion.LIMIT
+	while b.upgrade("force"):
+		pass
+	check(b.workshop.force == Bastion.WORKSHOP_TOP, "buying stops at the cap")
+
+	var raised := sturdy()
+	raised.bastion.best[0] = Bastion.TIER_UNLOCK_WAVE
+	raised.bastion.workshop.force = Bastion.WORKSHOP_BASE_MAX + Bastion.WORKSHOP_PER_TIER
+	check(reload(raised).bastion.workshop.force == raised.bastion.workshop.force, "a raised level is saved")
+	var beyond := state_of(raised)
+	beyond.defense.workshop.force += 1
+	check(Save.new().decode(JSON.stringify(beyond)).is_empty(), "a level above the cap is refused")
+
+# With every permanent level and cheapest-first run upgrades, the last tier still
+# reaches its last milestone, so no advertised reward is out of reach.
+func _every_tier_in_reach() -> void:
+	var b = Bastion.new()
+	b.best.fill(Bastion.TIER_UNLOCK_WAVE)
+	b.best[Bastion.MAX_TIER - 1] = 0
+	b.tier = Bastion.MAX_TIER
+	b.power = Session.POWER_MAX
+	b.ward = 3
+	for stat in Bastion.STATS:
+		b.workshop[stat] = b.workshop_max()
+	var goal: int = Bastion.MILESTONES[-1][0]
+	b.start(77, 0)
+	var seconds := 0
+	while b.running and seconds < 3600 and b.best[Bastion.MAX_TIER - 1] < goal:
+		for round_number in range(100):
+			var best := ""
+			for stat in Bastion.STATS:
+				if b.can_upgrade(stat) and (best == "" or b.run_cost(stat) < b.run_cost(best)):
+					best = stat
+			if best == "":
+				break
+			b.upgrade(best)
+		b.advance(20)
+		seconds += 1
+	check(b.best[Bastion.MAX_TIER - 1] >= goal, "the last milestone of the last tier is reachable (wave %d)" % b.best[Bastion.MAX_TIER - 1])
+
 func _wipe() -> void:
 	DirAccess.make_dir_recursive_absolute(FOLDER)
 	for file in DirAccess.get_files_at(FOLDER):
@@ -336,7 +404,7 @@ func _largest_save() -> void:
 	b.best.fill(Bastion.MAX_BEST)
 	b.marks = Bastion.LIMIT
 	for stat in Bastion.STATS:
-		b.workshop[stat] = Bastion.WORKSHOP_MAX
+		b.workshop[stat] = Bastion.WORKSHOP_TOP
 	b.tier = Bastion.MAX_TIER
 	b.run_serial = Bastion.LIMIT - 2
 	b.start(s.heirloom_seed, Bastion.LIMIT)

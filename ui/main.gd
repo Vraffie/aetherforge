@@ -1013,7 +1013,7 @@ func _refresh_bastion() -> void:
 	for stat in bastion.STATS:
 		var card: Dictionary = cards[stat]
 		card.title.text = "%s %d\n%s" % [stat.capitalize(), bastion.level(stat), bastion.stat_text(stat)]
-		var maxed: bool = bastion.run_levels[stat] >= bastion.RUN_MAX if running else bastion.workshop[stat] >= bastion.WORKSHOP_MAX
+		var maxed: bool = bastion.run_levels[stat] >= bastion.RUN_MAX if running else bastion.workshop[stat] >= bastion.workshop_max()
 		if maxed:
 			card.buy.text = "Maxed"
 		else:

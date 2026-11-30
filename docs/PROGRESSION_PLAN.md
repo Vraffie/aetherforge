@@ -7,6 +7,22 @@ a new system or capability, Reforge, return stronger. The Bastion stays a pillar
 mining supplies defense investment, defense funds lasting discoveries, and the
 discoveries improve mining and open combat choices.
 
+## Replay goal (owner, 2026-11-30)
+
+The game should stay replayable, so that the player keeps wanting the next run.
+Every phase is judged against this:
+
+- **Nested goals.** There is always something within minutes (a purchase), within
+  a session (a guardian, a Bastion tier) and across cycles (the later Heirloom
+  tier, challenges, mastery).
+- **The next reward is visible** before it is earned, with its requirement.
+- **A new cycle changes play,** through builds, tactics and challenge rules, not
+  only through larger numbers.
+- **Returning pays.** Time away leaves something worth spending.
+
+World 1 limits how long this can last. Whether people want to return can only be
+shown by playtests.
+
 ## Phases
 
 1. **Bastion reliability and reach.** Runs survive closing the game, pause and

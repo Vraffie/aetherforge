@@ -16,7 +16,7 @@ static func encode(b) -> Dictionary:
 		var enemies: Array = b.enemies.map(func(e: Dictionary) -> Array:
 			return [str(e.id), e.kind, str(e.hp), str(e.max_hp), str(e.damage), e.distance, e.step, e.cooldown, e.wave, e.index])
 		out["run"] = {
-			"id": str(b.run_serial), "rules": Bastion.RULES, "mode": MODE, "tier": b.tier, "seed": str(b.run_seed),
+			"id": str(b.run_serial), "rules": b.rules, "mode": MODE, "tier": b.tier, "seed": str(b.run_seed),
 			"start": str(b.start_tick), "base_ticks": str(b.base_ticks), "ticks": str(b.clock),
 			"wave": b.wave, "elapsed": str(b.elapsed), "spawned": b.spawned, "next_id": str(b.next_id), "paid": b.paid_wave,
 			"health": str(b.health), "shield": b.shield, "levels": b.run_levels.duplicate(), "reload": b.reload, "mend": b.mend_progress,
@@ -79,7 +79,7 @@ static func seed_cleared(b) -> void:
 static func _restore_run(run: Variant, b) -> String:
 	if not run is Dictionary or not run.get("rules") is String:
 		return DAMAGED
-	if run.rules != Bastion.RULES:
+	if not Bastion.CURVES.has(run.rules):
 		return UNSUPPORTED
 	for key in ["id", "seed", "start", "base_ticks", "ticks", "elapsed", "next_id", "health", "charge", "kills", "marks", "bars"]:
 		if not _counter(run.get(key)):
@@ -118,6 +118,7 @@ static func _restore_run(run: Variant, b) -> String:
 		last = enemy.id
 		enemies.append(enemy)
 	b.status = Bastion.PAUSED
+	b.rules = run.rules
 	b.run_seed = run.seed.to_int()
 	b.start_tick = run.start.to_int()
 	b.base_ticks = run.base_ticks.to_int()
@@ -182,7 +183,7 @@ static func _summary(saved: Variant, serial: int) -> Dictionary:
 		return {}
 	if not (_whole(saved.get("tier"), 1, Bastion.MAX_TIER) and _whole(saved.get("wave"), 1, Bastion.MAX_WAVE) and _whole(saved.get("cleared"), 0, int(saved.get("wave")))):
 		return {}
-	var stats := _levels(saved.get("stats"), Bastion.WORKSHOP_MAX + Bastion.RUN_MAX)
+	var stats := _levels(saved.get("stats"), Bastion.WORKSHOP_TOP + Bastion.RUN_MAX)
 	if stats.is_empty():
 		return {}
 	out.merge({"reason": reason, "source": source, "tier": int(saved.tier), "wave": int(saved.wave), "cleared": int(saved.cleared), "stats": stats})
