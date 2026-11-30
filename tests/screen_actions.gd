@@ -346,7 +346,7 @@ func _navigation() -> void:
 	check(tabs.current_tab == 1 and _lit() == "Bastion", "a pinned screen opens from the bar")
 	main.nav_bar.menu_button.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "More" and _lit() == "More", "the menu opens")
-	check(_listed() == ["guardians", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "the menu holds the rest: %s" % str(_listed()))
+	check(_listed() == ["guardians", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "collections", "statistics", "settings"], "the menu holds the rest: %s" % str(_listed()))
 	main.menu_page.tiles.skills.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "Skills" and _lit() == "More", "an unpinned screen lights the menu button")
 	check(saved() == 0, "moving between screens saves nothing")
@@ -363,7 +363,7 @@ func _navigation() -> void:
 	check(_bar() == ["Bastion", "Forge", "Skills", "More"] and _lit() == "More", "the new pin goes on the right")
 	check(main.menu_page.tiles.skills.button_pressed and not main.menu_page.tiles.excavation.button_pressed, "pinned screens are marked")
 	main.menu_page.edit_button.pressed.emit()
-	check(_listed() == ["excavation", "guardians", "market", "research", "automatons", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "the menu follows the bar")
+	check(_listed() == ["excavation", "guardians", "market", "research", "automatons", "geodes", "lodes", "veins", "reforge", "collections", "statistics", "settings"], "the menu follows the bar")
 	main.menu_page.edit_button.pressed.emit()
 	main.nav_bar.buttons.skills.pressed.emit()
 	check(not main.menu_page.editing and _lit() == "Skills", "leaving the menu ends the choosing")
@@ -386,7 +386,7 @@ func _locks() -> void:
 	main.nav_bar.menu_button.pressed.emit()
 	main._refresh()
 	var tiles: Dictionary = main.menu_page.tiles
-	check(_listed() == ["forge", "guardians", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "locked screens are listed, pinned or not: %s" % str(_listed()))
+	check(_listed() == ["forge", "guardians", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "collections", "statistics", "settings"], "locked screens are listed, pinned or not: %s" % str(_listed()))
 	for id in ["automatons", "skills", "reforge"]:
 		check(tiles[id].disabled and tiles[id].note.visible and tiles[id].note.text.begins_with("Locked: "), "%s shows its goal" % id)
 	check(not tiles.forge.disabled and not tiles.statistics.disabled, "an open screen is not greyed")

@@ -20,6 +20,7 @@ var dealt: int = 0 # Damage on the next one.
 var fight: int = 0 # Ticks left in the running fight.
 var cooldown: int = 0
 var swing: int = 0
+var cut: int = 0 # Armour taken away by what the player holds. Worked out, never saved.
 
 static func floor_of(index: int) -> int:
 	return SPACING * (index + 1)
@@ -43,7 +44,7 @@ func all_beaten() -> bool:
 	return beaten >= COUNT
 
 func armour() -> int:
-	return 0 if all_beaten() else armour_of(beaten)
+	return 0 if all_beaten() else maxi(0, armour_of(beaten) - cut)
 
 func remaining() -> int:
 	return 0 if all_beaten() else health(beaten) - dealt

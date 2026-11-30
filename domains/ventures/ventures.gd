@@ -1,0 +1,225 @@
+extends RefCounted
+# The engine behind the smaller systems listed in content/ventures.gd. It keeps
+# what they hold, applies their rules and describes their screens. Everything is
+# earned by playing and stays through a Reforge.
+const Content = preload("res://content/ventures.gd")
+const Geodes = preload("res://domains/vault/geodes.gd")
+
+const CURRENCIES: Array[String] = ["shards"]
+const NAMES: Dictionary = {"shards": "shards"}
+const LIMIT: int = 9223372036854775807
+const LEVEL_LIMIT: int = 1000000 # For items without a top level.
+const LOG_SIZE: int = 30
+const UPGRADE_SHARDS: int = 2 # Shards for each level an item already has.
+
+var owned: Dictionary = {} # Item id to level.
+var equipped: Array[String] = [] # Items working in a group with slots.
+var tries: Dictionary = {} # Group id to events rolled.
+var dry: Dictionary = {} # Group id to empty rolls since the last find.
+var found: Dictionary = {} # Group id to finds.
+var wallet: Dictionary = {} # Currency id to amount.
+var counts: Dictionary = {} # Event name to times it happened.
+var history: Array[String] = [] # The latest finds, oldest first.
+var _totals: Dictionary = {} # Effect to total, worked out from the above.
+
+static func group_of(item: String) -> Dictionary:
+	for group in Content.GROUPS:
+		for entry in group.items:
+			if entry.id == item:
+				return group
+	return {}
+
+static func item(id: String) -> Dictionary:
+	for group in Content.GROUPS:
+		for entry in group.items:
+			if entry.id == id:
+				return entry
+	return {}
+
+# What every working item adds to this effect.
+func bonus(effect: String) -> int:
+	return _totals.get(effect, 0)
+
+func level(id: String) -> int:
+	return owned.get(id, 0)
+
+func held(currency: String) -> int:
+	return wallet.get(currency, 0)
+
+func count(event: String) -> int:
+	return counts.get(event, 0)
+
+func give(currency: String, amount: int) -> void:
+	wallet[currency] = held(currency) + mini(amount, LIMIT - held(currency))
+
+func _refresh_totals() -> void:
+	_totals.clear()
+	for group in Content.GROUPS:
+		for entry in group.items:
+			if level(entry.id) == 0 or (group.slots > 0 and not equipped.has(entry.id)):
+				continue
+			_totals[entry.effect] = _totals.get(entry.effect, 0) + entry.step * level(entry.id)
+
+# One thing that happened in the game.
+func event(s, name: String) -> void:
+	counts[name] = count(name) + mini(1, LIMIT - count(name))
+	for group in Content.GROUPS:
+		if group.sources.has(name):
+			_roll(s, group)
+
+func _roll(s, group: Dictionary) -> void:
+	var id: String = group.id
+	tries[id] = tries.get(id, 0) + 1
+	dry[id] = dry.get(id, 0) + 1
+	if dry[id] < group.limit and Geodes.draw(s.heirloom_seed, "find." + id, tries[id]) >= group.percent:
+		return
+	dry[id] = 0
+	found[id] = found.get(id, 0) + 1
+	var pool: Array = group.items.filter(func(entry: Dictionary): return level(entry.id) == 0)
+	if pool.is_empty():
+		pool = group.items
+	var entry: Dictionary = pool[Geodes.draw(s.heirloom_seed, "which." + id, found[id]) % pool.size()]
+	var before := level(entry.id)
+	if before >= _top(entry):
+		give("shards", 1)
+		_note("%s again: +1 shard" % entry.title)
+		return
+	owned[entry.id] = before + 1
+	_note("%s, level %d" % [entry.title, before + 1])
+	_changed(s)
+
+static func _top(entry: Dictionary) -> int:
+	return entry.max if entry.max > 0 else LEVEL_LIMIT
+
+func _note(words: String) -> void:
+	history.append(words)
+	if history.size() > LOG_SIZE:
+		history.remove_at(0)
+
+func _changed(s) -> void:
+	_refresh_totals()
+	s.apply_bonuses()
+
+func slots_used(group: Dictionary) -> int:
+	return group.items.filter(func(entry: Dictionary): return equipped.has(entry.id)).size()
+
+# Puts an owned item in a free slot, or takes it out.
+func equip(s, id: String) -> bool:
+	var group := group_of(id)
+	if group.is_empty() or group.slots == 0 or level(id) == 0:
+		return false
+	if equipped.has(id):
+		equipped.erase(id)
+	elif slots_used(group) < group.slots:
+		equipped.append(id)
+	else:
+		return false
+	_changed(s)
+	return true
+
+# Shards for the next level of an owned item, or -1 when none is sold.
+func upgrade_price(id: String) -> int:
+	var entry := item(id)
+	if entry.is_empty() or level(id) == 0 or level(id) >= _top(entry):
+		return -1
+	return UPGRADE_SHARDS * level(id)
+
+func upgrade(s, id: String) -> bool:
+	var price := upgrade_price(id)
+	if price < 0 or held("shards") < price:
+		return false
+	wallet["shards"] -= price
+	owned[id] = level(id) + 1
+	_changed(s)
+	return true
+
+# What a screen shows: {"intro", "sections": [{"title", "note", "rows":
+# [{"title", "text", "buttons": [{"text", "enabled", "action", "args"}]}]}]}.
+func view(_s, screen: String) -> Dictionary:
+	var sections: Array = []
+	for group in Content.GROUPS:
+		if group.screen == screen:
+			sections.append(_group_view(group))
+	return {"intro": "%d shards. A copy of an item at its top level pays one, and shards buy levels." % held("shards"), "sections": sections}
+
+func _group_view(group: Dictionary) -> Dictionary:
+	var sources: Array = group.sources.map(func(name: String): return Content.SOURCES[name])
+	var note := "%d%% from each %s." % [group.percent, " or ".join(sources)]
+	if group.limit > 1:
+		note += " Certain within %d more." % (group.limit - dry.get(group.id, 0))
+	if group.slots > 0:
+		note += "\nOnly equipped ones work: %d of %d slots used." % [slots_used(group), group.slots]
+	var rows: Array = []
+	for entry in group.items:
+		var held_level := level(entry.id)
+		var row := {"title": entry.title, "text": "Not found yet. Each level: %s." % (Content.EFFECTS[entry.effect] % entry.step), "buttons": []}
+		if held_level > 0:
+			row.title = "%s · level %d%s" % [entry.title, held_level, " of %d" % entry.max if entry.max > 0 else ""]
+			row.text = Content.EFFECTS[entry.effect] % (entry.step * held_level)
+			if group.slots > 0:
+				var on := equipped.has(entry.id)
+				row.text += " · equipped" if on else " · not equipped"
+				row.buttons.append({"text": "Remove" if on else "Equip", "enabled": on or slots_used(group) < group.slots, "action": "venture_equip", "args": {"id": entry.id}})
+			var price := upgrade_price(entry.id)
+			if price >= 0:
+				row.buttons.append({"text": "Raise a level · %d shards" % price, "enabled": held("shards") >= price, "action": "venture_upgrade", "args": {"id": entry.id}})
+		rows.append(row)
+	return {"title": group.title, "note": note, "rows": rows}
+
+func _strings(values: Dictionary) -> Dictionary:
+	var out := {}
+	for key in values:
+		out[key] = str(values[key])
+	return out
+
+func encode() -> Dictionary:
+	return {"owned": owned, "equipped": equipped, "tries": _strings(tries), "dry": dry, "found": _strings(found), "wallet": _strings(wallet), "counts": _strings(counts), "history": history}
+
+static func _whole(value: Variant, high: int) -> bool:
+	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= 0 and value <= high and value == floor(value)
+
+# Saved counts for the known keys; anything else is dropped.
+static func _counters(saved: Variant, keys: Array) -> Dictionary:
+	var out := {}
+	if saved is Dictionary:
+		for key in keys:
+			var value: Variant = saved.get(key)
+			if value is String and value.is_valid_int() and value.to_int() > 0 and str(value.to_int()) == value:
+				out[key] = value.to_int()
+	return out
+
+# Missing in earlier saves. Whatever cannot be right starts from nothing: none
+# of this is a reason to refuse a save.
+func restore(saved: Variant) -> void:
+	if not saved is Dictionary:
+		return
+	var groups: Array = Content.GROUPS.map(func(group: Dictionary): return group.id)
+	var levels: Variant = saved.get("owned")
+	if levels is Dictionary:
+		for id in levels:
+			var entry := item(str(id))
+			if not entry.is_empty() and _whole(levels[id], _top(entry)) and levels[id] > 0:
+				owned[entry.id] = int(levels[id])
+	var worn: Variant = saved.get("equipped")
+	if worn is Array:
+		for id in worn:
+			if typeof(id) != TYPE_STRING or equipped.has(id) or level(id) == 0:
+				continue
+			var group := group_of(id)
+			if group.slots > slots_used(group):
+				equipped.append(id)
+	tries = _counters(saved.get("tries"), groups)
+	found = _counters(saved.get("found"), groups)
+	var empty: Variant = saved.get("dry")
+	if empty is Dictionary:
+		for group in Content.GROUPS:
+			if _whole(empty.get(group.id), group.limit - 1):
+				dry[group.id] = int(empty[group.id])
+	wallet = _counters(saved.get("wallet"), CURRENCIES)
+	counts = _counters(saved.get("counts"), Content.SOURCES.keys())
+	var lines: Variant = saved.get("history")
+	if lines is Array:
+		for line in lines.slice(-LOG_SIZE):
+			if typeof(line) == TYPE_STRING and line.length() <= 80:
+				history.append(line)
+	_refresh_totals()

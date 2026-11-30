@@ -7,14 +7,12 @@ const NEXT: Array = [
 	["Tactics and builds", "Bastion research and choices that shape a run."],
 	["Supply parcels", "A free parcel that refills on a timer."],
 	["Trials", "Short runs with a rule against you, for a lasting perk."],
-	["Mining cards", "Rare finds with a lasting bonus, with the odds shown."],
 ]
 const LATER: Array = [
 	["Run archive", "Recent Bastion runs and the next milestone."],
 	["Companions", "Helpers that grow with the way you play."],
 	["Automaton fuel", "Fuel your crew to boost the work you choose."],
 	["Task board", "Optional goals with rewards."],
-	["Relics", "Permanent finds earned by milestones."],
 	["Workshop machines", "Longer crafts that turn materials into upgrades."],
 	["Expeditions", "A small team on a timed mission."],
 	["Dig sites", "The buried history of the Hollow."],

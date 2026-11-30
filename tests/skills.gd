@@ -18,7 +18,12 @@ func with_points(points: int):
 	s.chests.rocks_broken = s.chests.coffer_total(points)
 	for i in range(points):
 		s.open_coffer()
+	forget_finds(s) # These checks are about skills alone.
 	return s
+
+func forget_finds(s) -> void:
+	s.ventures.owned.clear()
+	s.ventures._changed(s)
 
 func buy_all(s) -> int:
 	var bought := 0

@@ -2,7 +2,7 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.statistics", "nav.settings"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.statistics", "nav.settings"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -209,6 +209,10 @@ static func _build(id: String, variant: int) -> Array:
 			for i in range(12):
 				hub.append(Vector2.from_angle(TAU * i / 12.0) * 0.28)
 			return [_part(rim, P.STONE_LIGHT), _part(hub, P.NAVY, P.AMBER)]
+		"nav.collections": # Two cards, the front one holding a gem.
+			return [_part(_poly([-0.7, -0.74, 0.14, -0.9, 0.38, 0.4, -0.46, 0.56]), P.STONE_LIGHT),
+				_part(_poly([-0.18, -0.6, 0.72, -0.6, 0.72, 0.82, -0.18, 0.82]), P.NAVY, P.AMBER),
+				_part(_poly([0.27, -0.2, 0.54, 0.11, 0.27, 0.42, 0.0, 0.11]), P.TEAL_DIM, P.TEAL)]
 		"nav.reforge": # Two arrows going round.
 			var cycle: Array = []
 			for turn in [0.0, PI]:

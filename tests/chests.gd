@@ -17,6 +17,10 @@ func mine(s, rocks: int) -> void:
 			while s.chests.rocks_broken < target and s.mining.nodes[i] > 0:
 				s.strike(i)
 
+func forget_finds(s) -> void:
+	s.ventures.owned.clear()
+	s.ventures._changed(s)
+
 func _initialize() -> void:
 	var s = Session.new()
 	check(s.open_cache().is_empty() and s.open_coffer() == "", "empty chests open")
@@ -35,6 +39,7 @@ func _initialize() -> void:
 	check(s.chests.coffers_ready() == 8 and s.chests.coffer_progress() == 0.0, "nine sigil coffers")
 	while s.open_coffer() != "":
 		pass
+	forget_finds(s) # These checks are about sigils alone.
 	check(s.chests.rank("keen") == 3 and s.chests.rank("ember") == 3 and s.chests.rank("ward") == 3, "final ranks")
 	check(s.refinery.duration == 30 and s.bastion.ward == 3, "sigil effects")
 	# Past the last sigil a Coffer gives only a point and costs more rocks each time.
@@ -42,7 +47,10 @@ func _initialize() -> void:
 	mine(s, 119)
 	check(s.chests.coffers_ready() == 0, "tenth coffer early")
 	mine(s, 1)
-	check(s.chests.coffers_ready() == 1 and s.open_coffer() == "point" and s.chests.rank("keen") == 3 and s.chests.rank("ward") == 3 and s.refinery.duration == 30, "point coffer raises no sigil")
+	var waiting: int = s.chests.coffers_ready()
+	var point: String = s.open_coffer()
+	forget_finds(s)
+	check(waiting == 1 and point == "point" and s.chests.rank("keen") == 3 and s.chests.rank("ward") == 3 and s.refinery.duration == 30, "point coffer raises no sigil")
 	s.chests.rocks_broken = s.chests.coffer_total(33) + 100000
 	check(s.chests.coffers_earned() == 33 and s.chests.coffers_ready() == 23 and s.chests.coffer_progress() == 1.0, "coffers stop at the last point")
 	s.chests.rocks_broken = 660

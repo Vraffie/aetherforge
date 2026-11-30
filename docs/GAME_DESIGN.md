@@ -560,3 +560,19 @@ before. The level limit held back only the policy that leaves the game running
 between short sessions. One run that digs to floor 30 reached the last two
 guardians about 450 seconds later; the others differ by little or are faster.
 These are not human playtimes.
+
+## 2026-11-30: collections (first working version)
+
+Placeholder names and numbers, built to be played and tuned. All of it is earned
+in the game and stays through a Reforge.
+
+- Five groups: mining cards (from broken rocks, two slots), relics (one for each
+  beaten guardian), artifacts (from geodes), sigil etchings (from Sigil Coffers)
+  and rare equipment (from Bastion waves, one slot).
+- Each group shows its chance and how many more events make the next find
+  certain. A missing item comes first. A copy of an item at its top level pays a
+  shard, and shards raise the level of an owned item.
+- The Whetted Heart relic has no top level.
+- The Collections screen appears once something has been found.
+- Rules live in `domains/ventures/ventures.gd` and the tables in
+  `content/ventures.gd`, so further small systems are mostly new table entries.
