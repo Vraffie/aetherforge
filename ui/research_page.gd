@@ -9,6 +9,7 @@ const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Research = preload("res://domains/research/research.gd")
 const Materials = preload("res://content/materials.gd")
 const Palette = preload("res://art/palette.gd")
+const Save = preload("res://persistence/excavation_save.gd")
 const TICKS_PER_SECOND: int = 20
 var queue_title: Label
 var queue_rows: Array[BoxContainer] = []
@@ -16,6 +17,7 @@ var queue_labels: Array[Label] = []
 var cancel_buttons: Array[Button] = []
 var progress_bar: ProgressBar
 var note_label: Label
+var away_label: Label
 var project_buttons: Dictionary = {} # id -> Button
 var project_titles: Dictionary = {}
 var project_details: Dictionary = {}
@@ -46,7 +48,7 @@ func _init() -> void:
 			progress_bar.max_value = 1000
 			add_child(progress_bar)
 	note_label = _line(self, 12, Palette.AMBER)
-	_line(self, 14, Palette.TEXT_DIM).text = "Research survives a Reforge. Time away counts at half pace."
+	away_label = _line(self, 14, Palette.TEXT_DIM)
 	_line(self, 16, Palette.TEAL).text = "Projects"
 	for project in Research.PROJECTS:
 		var row := AdaptiveRow.new()
@@ -106,6 +108,8 @@ static func title_list(ids: Array) -> String:
 	return ", ".join(ids.map(func(id: String) -> String: return Research.find(id).title))
 
 func show_state(s) -> void:
+	var limit: int = Save.offline_limit(s)
+	away_label.text = "Research survives a Reforge. Time away counts at half pace, up to %d h %d min." % [limit / 3600, limit / 60 % 60]
 	var research = s.research
 	queued_ids.clear()
 	for entry in research.queue:

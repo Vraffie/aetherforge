@@ -6,7 +6,11 @@ const Grid = preload("res://domains/mining/grid.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Market = preload("res://domains/market/market.gd")
+const Bench = preload("res://domains/prestige/bench.gd")
+const Ladder = preload("res://domains/mining/ladder.gd")
 const GATE_FLOOR: int = 15
+const GATE_PAY: int = 8 # Temper for reaching the gate floor.
+const FULL_PAY: int = 16 # Temper for reaching the last floor.
 const TEMPER_MAX: int = 1000000 # Most unspent Temper.
 const COUNT_MAX: int = 1000000000
 
@@ -17,23 +21,30 @@ const RESET: Dictionary = {
 	"levels": ["drill", "prospect", "study", "grease", "salvage"],
 }
 const KEPT: Dictionary = {
-	"session": ["guide", "levels", "auto_enabled", "automation_unlocked", "chests", "geodes", "research", "bastion", "temper", "heirlooms", "heirloom_seed", "reforges", "skills", "automata", "guardians", "lodes", "kegs", "veins", "bench", "access", "fresh", "sim_ticks", "offline_ticks", "pins", "stats", "ventures"],
+	"session": ["guide", "levels", "auto_enabled", "automation_unlocked", "chests", "geodes", "research", "bastion", "temper", "heirlooms", "great_heirlooms", "heirloom_seed", "reforges", "skills", "automata", "guardians", "lodes", "kegs", "veins", "bench", "access", "fresh", "sim_ticks", "offline_ticks", "pins", "stats", "ventures"],
 	"levels": ["edge", "seams", "bellows"],
 }
 const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Player level and XP", "All Upgrades and Field kit levels", "Gold, market gear and filled contracts", "Repeat floor, which is switched off"]
-const KEPT_TEXT: Array[String] = ["Temper and your Heirlooms", "Workshop levels", "Sigils, chests, skills and research", "Geodes and their bad-luck counts", "Automatons, Cogs, their upgrades and shells", "Automatic mining", "Bastion progress and Marks", "Beaten guardians and damage on the next", "Lode, its upgrades and stored blast kegs", "Veins, their surveys and carvings", "Bench upgrades and automatic Reforge settings", "Collections, shards and bad-luck counts", "Trial, mastery and goal rewards, tasks, events and records", "Statistics"]
+const KEPT_TEXT: Array[String] = ["Temper, your Heirlooms and Great Heirlooms", "Workshop levels", "Sigils, chests, skills and research", "Geodes and their bad-luck counts", "Automatons, Cogs, their upgrades and shells", "Automatic mining", "Bastion progress and Marks", "Beaten guardians and damage on the next", "Lode, its upgrades and stored blast kegs", "Veins, their surveys and carvings", "Bench upgrades and automatic Reforge settings", "Collections, shards and bad-luck counts", "Trial, mastery and goal rewards, tasks, events and records", "Statistics"]
 
-# One Temper at the gate and one more for every floor past it.
+# The gate floor alone pays well, so a quick run is worth doing, and every floor
+# below it adds up to the full amount at the last floor.
 static func base_gain(deepest: int) -> int:
-	return maxi(0, deepest - GATE_FLOOR + 1)
+	if deepest < GATE_FLOOR:
+		return 0
+	return GATE_PAY + (deepest - GATE_FLOOR) * (FULL_PAY - GATE_PAY) / (Grid.MAX_FLOOR - GATE_FLOOR)
 
-# With the Quench Stone, rounded up so every level of it pays something.
-static func temper_for(deepest: int, heirlooms: Dictionary) -> int:
-	return (base_gain(deepest) * (100 + Heirlooms.bonus(heirlooms, "quench")) + 99) / 100
+# What the Quench Stone and the Colossus Anvil add, as a percentage.
+static func bonus_percent(heirlooms: Dictionary, great: Dictionary) -> int:
+	return Heirlooms.bonus(heirlooms, "quench") + Heirlooms.great_bonus(great, "anvil")
+
+# With those added, rounded up so every level of them pays something.
+static func temper_for(deepest: int, heirlooms: Dictionary, great: Dictionary = {}) -> int:
+	return (base_gain(deepest) * (100 + bonus_percent(heirlooms, great)) + 99) / 100
 
 # The most one Reforge can ever pay.
 static func most_per_reforge() -> int:
-	return temper_for(Grid.MAX_FLOOR, {"quench": Heirlooms.ITEMS.quench.max})
+	return temper_for(Grid.MAX_FLOOR, {"quench": Heirlooms.ITEMS.quench.max}, {"anvil": Heirlooms.GREAT.anvil.max})
 
 static func defense_ready(s) -> bool:
 	return s.reforges > 0 or s.bastion.best[0] >= 1
@@ -41,16 +52,69 @@ static func defense_ready(s) -> bool:
 # Changes whenever what a Reforge would pay changes. Held amounts are left out:
 # mining keeps adding to them while the player reads the preview.
 static func revision(s) -> String:
-	return "%d:%d:%d:%d:%d" % [int(defense_ready(s)), s.reforges, s.mining.deepest, temper_for(s.mining.deepest, s.heirlooms), s.temper]
+	return "%d:%d:%d:%d:%d" % [int(defense_ready(s)), s.reforges, s.mining.deepest, temper_for(s.mining.deepest, s.heirlooms, s.great_heirlooms), s.temper]
+
+# The first deeper floor that pays more than this one, or 0 when none does.
+static func next_floor(deepest: int, heirlooms: Dictionary, great: Dictionary) -> int:
+	var now := temper_for(maxi(deepest, GATE_FLOOR), heirlooms, great)
+	for floor_number in range(maxi(deepest, GATE_FLOOR) + 1, Grid.MAX_FLOOR + 1):
+		if temper_for(floor_number, heirlooms, great) > now:
+			return floor_number
+	return 0
+
+# Every purchase that `held` Temper would pay for, each on its own.
+static func affordable(s, held: int) -> Array[String]:
+	var out: Array[String] = []
+	var price := Heirlooms.unlock_price(s.heirlooms)
+	if price >= 0 and price <= held:
+		if s.heirlooms.is_empty():
+			out.append("Unlock %s, %s (%d Temper)" % [Heirlooms.ITEMS[Heirlooms.FIRST].title, Heirlooms.effect(Heirlooms.FIRST, 1), price])
+		else:
+			out.append("Unlock one of the %d locked Heirlooms, picked at random (%d Temper)" % [Heirlooms.locked(s.heirlooms).size(), price])
+	if Ladder.has(s, Heirlooms.GREAT_GATE):
+		for id in Heirlooms.GREAT:
+			var level := Heirlooms.level(s.great_heirlooms, id)
+			price = Heirlooms.great_price(s.great_heirlooms, id)
+			if price >= 0 and price <= held:
+				out.append("%s level %d, %s (%d Temper)" % [Heirlooms.GREAT[id].title, level + 1, Heirlooms.effect(id, level + 1), price])
+	for id in s.heirlooms:
+		price = Heirlooms.upgrade_price(s.heirlooms, id)
+		if price >= 0 and price <= held:
+			var level := Heirlooms.level(s.heirlooms, id)
+			out.append("%s level %d, %s (%d Temper)" % [Heirlooms.ITEMS[id].title, level + 1, Heirlooms.effect(id, level + 1), price])
+	for id in Bench.ITEMS:
+		price = s.bench.price(id)
+		if price >= 0 and price <= held and Ladder.has(s, "bench." + id):
+			out.append("Bench: %s, %s (%d Temper)" % [Bench.ITEMS[id].title, Bench.effect(id, s.bench.level(id) + 1), price])
+	return out
+
+# What this dig holds right now that a Reforge takes away.
+static func losses(s) -> String:
+	var ore := 0
+	for amount in s.mining.ores:
+		ore += amount
+	var bars := 0
+	for amount in s.refinery.stock:
+		bars += amount
+	var levels := 0
+	for id in RESET.levels:
+		levels += s.levels[id]
+	return "Right now: deepest floor %d back to 1, player level %d back to 1, pickaxe damage %d back to %d, %d ore, %d bars and alloys, %d Gold, %d Upgrade and Field kit levels." % [s.mining.deepest, s.player_level(), s.damage, 1 + s.bench.bonus("edge"), ore, bars, s.market.gold, levels]
 
 # Reads the session and changes nothing.
 static func preview(s) -> Dictionary:
-	var gain := mini(temper_for(s.mining.deepest, s.heirlooms), TEMPER_MAX - s.temper)
+	var gain := mini(temper_for(s.mining.deepest, s.heirlooms, s.great_heirlooms), TEMPER_MAX - s.temper)
 	return {
 		"revision": revision(s),
 		"available": defense_ready(s) and gain > 0 and s.reforges < COUNT_MAX,
 		"temper_gain": gain,
 		"temper_after": s.temper + gain,
+		"floor_pay": base_gain(s.mining.deepest),
+		"bonus_percent": bonus_percent(s.heirlooms, s.great_heirlooms),
+		"next_floor": next_floor(s.mining.deepest, s.heirlooms, s.great_heirlooms),
+		"next_gain": temper_for(next_floor(s.mining.deepest, s.heirlooms, s.great_heirlooms), s.heirlooms, s.great_heirlooms),
+		"buys": affordable(s, s.temper + gain),
+		"losing": losses(s),
 		"reset": RESET_TEXT.duplicate(),
 		"kept": KEPT_TEXT.duplicate(),
 	}

@@ -54,6 +54,7 @@ var held: Array[int] = []
 var carved: Array[int] = []
 var seen: Array[int] = [] # Per kind: one bit for each form ever found.
 var fraction: Array[int] = [] # Per kind: hundredths of a vein carried over.
+var charm: int = 0 # Percent more vein chance from outside the carvings. Never saved.
 var _news: Array = [] # The best find not yet announced. Never saved.
 
 func _init() -> void:
@@ -87,7 +88,7 @@ static func certain_within(kind: int) -> int:
 
 # Out of CHANCE_BASE, with the carved chance bonus counted.
 func threshold(kind: int) -> int:
-	return CHANCE_BASE * (100 + bonus("luck")) / (100 * rarity(kind))
+	return CHANCE_BASE * (100 + bonus("luck")) * (100 + charm) / (10000 * rarity(kind))
 
 # The whole of one carved effect.
 func bonus(effect: String) -> int:

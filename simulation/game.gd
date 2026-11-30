@@ -69,13 +69,14 @@ const ACTIONS: Dictionary = {
 	"seed_heirlooms": {"seed": TYPE_INT},
 	"unlock_heirloom": {},
 	"upgrade_heirloom": {"id": TYPE_STRING},
+	"buy_great_heirloom": {"id": TYPE_STRING},
 	"set_guide_paused": {"on": TYPE_BOOL},
 	"finish_guide": {},
 	"set_pins": {"ids": TYPE_ARRAY},
 	"see_screen": {"id": TYPE_STRING},
 }
 # These are saved as soon as they succeed. The rest wait for the timed save.
-const SAVE_NOW: Array[String] = ["open_coffer", "venture_raise", "venture_equip", "venture_upgrade", "goal_claim", "trial_start", "trial_stop", "venture_start", "venture_collect", "venture_trade", "venture_repeat", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen"]
+const SAVE_NOW: Array[String] = ["open_coffer", "venture_raise", "venture_equip", "venture_upgrade", "goal_claim", "trial_start", "trial_stop", "venture_start", "venture_collect", "venture_trade", "venture_repeat", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen"]
 
 var session
 var sequence: int = 0 # Numbers the events of this launch; not saved.
@@ -232,6 +233,7 @@ func _run(action: String, args: Dictionary) -> Variant:
 			return true
 		"unlock_heirloom": return s.unlock_heirloom()
 		"upgrade_heirloom": return s.upgrade_heirloom(args.id)
+		"buy_great_heirloom": return s.buy_great_heirloom(args.id)
 		"set_guide_paused":
 			s.guide.paused = args.on
 			return true

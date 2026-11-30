@@ -16,7 +16,8 @@ const RunCodec = preload("res://domains/bastion/run_codec.gd")
 # check reads, so that an older build leaves a newer save alone.
 const MAX_BYTES: int = 262144
 const NEWER_BYTES: int = 1048576
-const MAX_OFFLINE_SECONDS: int = 3600
+const BASE_OFFLINE_SECONDS: int = 4 * 3600 # Time away counted from the start.
+const MAX_OFFLINE_SECONDS: int = 8 * 3600 # The most progression can raise it to.
 const LATER_LEVELS: Array[String] = ["study", "grease", "salvage"] # Not in earlier saves.
 const HEAT_MAX: int = 10000 # Most Heat a version 5 save could hold.
 const BACKUPS: int = 5
@@ -29,7 +30,7 @@ var revision: int = 0 # Counts the saves of the open game.
 var accounted_until: int = 0
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":6,"guided_start":{"step":s.guide.step,"paused":s.guide.paused},"pins":s.pins,"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.access,"fresh":s.fresh,"temper":s.temper,"heirlooms":s.heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels.merged({"feeder":0}),"xp":s.xp,"auto_refine":false,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best},"bastion_runtime":RunCodec.encode(s.bastion)})
+	return JSON.stringify({"version":6,"guided_start":{"step":s.guide.step,"paused":s.guide.paused},"pins":s.pins,"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.access,"fresh":s.fresh,"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels.merged({"feeder":0}),"xp":s.xp,"auto_refine":false,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best},"bastion_runtime":RunCodec.encode(s.bastion)})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -294,11 +295,21 @@ func decode_reforge(d: Dictionary, s) -> bool:
 		s.heirloom_seed = int(d.heirloom_seed)
 		s.bench.restore(d.get("bench")) # Its Temper counts as spent.
 	var earned: int = int(held) + Heirlooms.spent(owned) + s.bench.spent()
-	if earned < mini(count, HEAT_MAX) or earned > count * most:
+	# Optional. What is wrong in it, or could not have been paid for, is left out.
+	var saved_great: Variant = d.get("great_heirlooms", {}) if int(d.version) > 5 else {}
+	var great := Heirlooms.restore_great(saved_great)
+	var dropped: bool = not saved_great is Dictionary or great.size() != saved_great.size()
+	if earned + Heirlooms.great_spent(great) > count * most:
+		great = {}
+		dropped = true
+	earned += Heirlooms.great_spent(great)
+	# Temper that went into something left out cannot be counted.
+	if (earned < mini(count, HEAT_MAX) and not dropped) or earned > count * most:
 		return false
 	s.reforges = count
 	s.temper = int(held)
 	s.heirlooms = owned
+	s.great_heirlooms = great
 	return true
 
 func decode_defense(saved: Variant, bastion) -> bool:
@@ -319,10 +330,10 @@ func decode_defense(saved: Variant, bastion) -> bool:
 	bastion.tier = int(saved.tier)
 	return true
 
-# Research raises it by whole hours. One finished while away counts from the next
-# time away.
+# Research raises it by whole hours and the Night Lantern by minutes, up to the
+# cap. What finishes while away counts from the next time away.
 static func offline_limit(s) -> int:
-	return MAX_OFFLINE_SECONDS + 3600 * s.research.bonus("offline")
+	return mini(MAX_OFFLINE_SECONDS, BASE_OFFLINE_SECONDS + 3600 * s.research.bonus("offline") + 60 * Heirlooms.great_bonus(s.great_heirlooms, "lantern"))
 
 func catch_up(s, saved_at: int, now: int) -> int:
 	var start := maxi(accounted_until, saved_at)

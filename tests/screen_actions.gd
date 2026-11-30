@@ -251,6 +251,14 @@ func _reforge_and_heirlooms() -> void:
 	check(saved() == 1 and main.reforge_page.news_label.visible, "an unlock is announced and saved")
 	main.reforge_page.upgrade_requested.emit("maul")
 	check(s.heirlooms.maul == 2 and saved() == 1, "raising a level saves at once")
+	var beaten: int = s.guardians.beaten
+	main.reforge_page.great_requested.emit("anvil")
+	check(s.great_heirlooms.is_empty() and saved() == 0, "no Great Heirloom before its guardian")
+	s.guardians.beaten = 8
+	main.reforge_page.great_requested.emit("anvil")
+	check(s.great_heirlooms == {"anvil": 1} and saved() == 1, "a Great Heirloom saves at once")
+	s.guardians.beaten = beaten
+	s.great_heirlooms.clear()
 
 # The bar's buttons from left to right, by their captions.
 func _bar() -> Array:

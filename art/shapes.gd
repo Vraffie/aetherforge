@@ -2,7 +2,7 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.statistics", "nav.settings"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "heirloom.anvil", "heirloom.wedge", "heirloom.dowser", "heirloom.lantern", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.statistics", "nav.settings"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -162,6 +162,15 @@ static func _build(id: String, variant: int) -> Array:
 			return [_part(_poly([-0.68, -0.86, 0.68, -0.86, 0.68, 0.86, -0.68, 0.86]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.68, -0.86, -0.42, -0.86, -0.42, 0.86, -0.68, 0.86]), P.STONE_LIGHT), _part(ring(8, 0.34, 0.0, Vector2(0.13, 0)), P.TEXT), _part(ring(4, 0.14, 0.0, Vector2(0.13, 0)), P.NAVY)]
 		"heirloom.quench":
 			return [_part(_poly([-0.95, 0.2, -0.45, -0.32, 0.95, -0.32, 0.45, 0.2]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([-0.95, 0.2, 0.45, 0.2, 0.45, 0.62, -0.95, 0.62]), P.STONE, P.TEXT_DIM), _part(_poly([0.45, 0.2, 0.95, -0.32, 0.95, 0.1, 0.45, 0.62]), P.SLATE, P.TEXT_DIM), _part(_poly([-0.3, -0.96, -0.14, -0.68, -0.3, -0.52, -0.46, -0.68]), P.TEAL), _part(_poly([0.34, -0.88, 0.5, -0.6, 0.34, -0.44, 0.18, -0.6]), P.TEAL)]
+		# The Great Heirlooms: anvil, split wedge, forked rod and lantern.
+		"heirloom.anvil":
+			return [_part(_poly([-0.95, -0.62, 0.8, -0.62, 0.8, -0.22, 0.3, -0.08, -0.45, -0.18]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.22, -0.12, 0.26, -0.08, 0.34, 0.5, -0.3, 0.5]), P.STONE, P.TEXT_DIM), _part(_poly([-0.7, 0.5, 0.74, 0.5, 0.74, 0.86, -0.7, 0.86]), P.STONE_LIGHT, P.TEXT_DIM)]
+		"heirloom.wedge":
+			return [_part(_poly([-0.72, -0.9, -0.08, -0.9, -0.08, 0.96]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([0.08, -0.9, 0.72, -0.9, 0.08, 0.96]), P.SLATE, P.TEXT_DIM), _part(_poly([-0.1, -0.98, 0.1, -0.98, 0.1, -0.5, -0.1, -0.5]), P.AMBER)]
+		"heirloom.dowser":
+			return [_part(_poly([-0.74, -0.84, -0.5, -0.84, 0, -0.16, 0.5, -0.84, 0.74, -0.84, 0.15, 0.1, 0.15, 0.96, -0.15, 0.96, -0.15, 0.1]), P.AMBER_DIM, P.AMBER), _part(ring(4, 0.26, 0.0, Vector2(0, -0.76)), P.TEAL_DIM, P.TEAL)]
+		"heirloom.lantern":
+			return [_part(_poly([-0.2, -0.96, 0.2, -0.96, 0.5, -0.6, -0.5, -0.6]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([-0.5, -0.56, 0.5, -0.56, 0.6, 0.66, -0.6, 0.66]), P.SLATE, P.TEAL), _part(_poly([0, -0.34, 0.26, 0.14, 0, 0.46, -0.26, 0.14]), P.AMBER), _part(_poly([-0.68, 0.7, 0.68, 0.7, 0.68, 0.94, -0.68, 0.94]), P.STONE_LIGHT, P.TEXT_DIM)]
 		"nav.menu":
 			var tiles: Array = []
 			for at in [Vector2(-0.46, -0.46), Vector2(0.46, -0.46), Vector2(-0.46, 0.46), Vector2(0.46, 0.46)]:

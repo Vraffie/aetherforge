@@ -4,7 +4,6 @@ extends RefCounted
 # keeps. Saves from before the ladder also keep a list of what they could already
 # use. Names are placeholders.
 const Guardians = preload("res://domains/mining/guardians.gd")
-const Reforge = preload("res://domains/prestige/reforge.gd")
 
 # Each guardian has room for a second reward. None gives anything yet.
 const SECOND_REWARD := "Second reward: not built yet"
@@ -18,7 +17,7 @@ const RUNGS: Array[Dictionary] = [
 	{"name": "Gearjaw", "opens": ["research.gears"], "gives": "Gear charts research, for more Cogs"},
 	{"name": "Lamp Eater", "opens": ["research.lamps", "research.watch"], "gives": "Lamp relays and Long watch research, for more time away"},
 	{"name": "Clockwork Sentinel", "opens": ["bench.clockwork"], "gives": "The Clockwork Hammer on the Bench, for automatic Reforge"},
-	{"name": "Deep Colossus", "opens": ["research.bits"], "gives": "Bit geometry research, for pickaxe damage"},
+	{"name": "Deep Colossus", "opens": ["research.bits", "heirlooms.great"], "gives": "Bit geometry research, for pickaxe damage, and Great Heirlooms on the Reforge screen"},
 	{"name": "Cinder Matriarch", "opens": ["research.draught"], "gives": "Forge draught research, for faster refining"},
 	{"name": "Heart of the Hollow", "opens": ["research.atlas"], "gives": "Hollow atlas research, for more ore"},
 ]
@@ -36,7 +35,7 @@ static func has(s, id: String) -> bool:
 # The screen where this id shows up.
 static func screen_of(id: String) -> String:
 	var area := id.get_slice(".", 0)
-	return "reforge" if area == "bench" else area
+	return "reforge" if area in ["bench", "heirlooms"] else area
 
 static func title(index: int) -> String:
 	return RUNGS[index].name
@@ -63,6 +62,8 @@ static func earned_before(s) -> Array[String]:
 				earned = reforged or s.best_floor() >= 5
 			elif id == "bench.clockwork":
 				earned = reforged
+			elif id == "heirlooms.great":
+				earned = false # Newer than the ladder, so no older save had it.
 			if earned and s.guardians.beaten < rung_of(id):
 				ids.append(id)
 	return ids
