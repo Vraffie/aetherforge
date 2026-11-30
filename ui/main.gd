@@ -17,6 +17,7 @@ const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillPage = preload("res://ui/skill_page.gd")
 const AutomataPage = preload("res://ui/automata_page.gd")
 const Screens = preload("res://domains/screens.gd")
+const Unlocks = preload("res://domains/unlocks.gd")
 const NavBar = preload("res://ui/nav_bar.gd")
 const MenuPage = preload("res://ui/menu_page.gd")
 var nav_bar: NavBar
@@ -233,6 +234,8 @@ func _build_navigation(parent: Control) -> void:
 		_refresh_navigation())
 
 func _open_screen(id: String) -> void:
+	if not Unlocks.open(session, id):
+		return
 	tabs.current_tab = Screens.IDS.find(id)
 
 # The id of the screen being shown, or "" on the main menu.
@@ -240,8 +243,8 @@ func _current_screen() -> String:
 	return Screens.IDS[tabs.current_tab] if tabs.current_tab < Screens.IDS.size() else ""
 
 func _refresh_navigation() -> void:
-	nav_bar.show_state(session.pins, _current_screen())
-	menu_page.show_state(session.pins)
+	nav_bar.show_state(session, _current_screen())
+	menu_page.show_state(session)
 
 func _build_excavation(page: VBoxContainer) -> void:
 	mine_floor = MineFloor.new()

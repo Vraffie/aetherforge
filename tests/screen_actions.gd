@@ -57,6 +57,7 @@ func _run() -> void:
 	_skills()
 	_reforge_and_heirlooms()
 	_navigation()
+	_locks()
 	await _layout()
 	_screens_only_read()
 	_replaced_session()
@@ -270,6 +271,42 @@ func _navigation() -> void:
 	main._refresh()
 	check(_bar() == ["Reforge", "Main menu"], "the bar follows the session shown")
 	main.session = s
+	main._refresh()
+
+func _locks() -> void:
+	var shown = main.session
+	var fresh = Session.new()
+	fresh.set_pins(["excavation", "bastion", "reforge"])
+	main.session = fresh
+	main.tabs.current_tab = 0
+	main.nav_bar.menu_button.pressed.emit()
+	main._refresh()
+	var tiles: Dictionary = main.menu_page.tiles
+	check(_listed() == ["forge", "automatons", "skills", "reforge"], "locked screens are listed, pinned or not: %s" % str(_listed()))
+	for id in ["automatons", "skills", "reforge"]:
+		check(tiles[id].disabled and tiles[id].note.visible and tiles[id].note.text.begins_with("Locked: "), "%s shows its goal" % id)
+	check(not tiles.forge.disabled, "an open screen is not greyed")
+	check(main.nav_bar.buttons.reforge.visible and main.nav_bar.buttons.reforge.disabled and not main.nav_bar.buttons.bastion.disabled, "a locked pin is greyed on the bar")
+	var page: int = main.tabs.current_tab
+	main.nav_bar.buttons.reforge.pressed.emit()
+	tiles.skills.pressed.emit()
+	check(main.tabs.current_tab == page, "a locked screen does not open")
+	var before := saved()
+	main.menu_page.edit_button.pressed.emit()
+	check(not tiles.reforge.disabled and tiles.skills.disabled, "a locked screen can leave the bar but not join it")
+	tiles.reforge.pressed.emit()
+	check(fresh.pins == ["excavation", "bastion"] and saved() == before + 1 and tiles.reforge.disabled, "it cannot be put back while locked")
+	check(tiles.automatons.disabled and not tiles.forge.disabled, "a space does not unlock anything")
+	main.menu_page.edit_button.pressed.emit()
+
+	# Time passing alone can open a screen, so the refresh has to notice.
+	fresh.chests.rocks_broken = fresh.chests.coffer_total(1)
+	main._refresh()
+	check(not tiles.skills.disabled and not tiles.skills.note.visible, "a met goal opens the screen")
+	tiles.skills.pressed.emit()
+	check(main.tabs.get_tab_title(main.tabs.current_tab) == "Skills", "and it can be visited")
+	main.session = shown
+	main.tabs.current_tab = 0
 	main._refresh()
 
 # The bar is the only way between screens, so no page may push it off screen. The

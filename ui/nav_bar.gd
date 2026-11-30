@@ -3,6 +3,7 @@ extends HBoxContainer
 signal screen_requested(id: String)
 signal menu_requested
 const Screens = preload("res://domains/screens.gd")
+const Unlocks = preload("res://domains/unlocks.gd")
 const ScreenButton = preload("res://ui/screen_button.gd")
 const HEIGHT: float = 72.0
 var buttons: Dictionary = {} # Screen id to button. Unpinned ones are hidden.
@@ -25,10 +26,13 @@ func _add(group: ButtonGroup, art_id: String, title: String) -> ScreenButton:
 	return button
 
 # `current` is the screen being shown, or "" for the main menu. A screen that is
-# not on the bar lights up the main menu, where it was opened from.
-func show_state(pins: Array[String], current: String) -> void:
+# not on the bar lights up the main menu, where it was opened from. A pinned screen
+# that is still locked is greyed out; the main menu shows its goal.
+func show_state(session, current: String) -> void:
+	var pins: Array[String] = session.pins
 	for id in Screens.IDS:
 		buttons[id].visible = pins.has(id)
+		buttons[id].set_greyed(not Unlocks.open(session, id))
 	for i in range(pins.size()):
 		move_child(buttons[pins[i]], i)
 	move_child(menu_button, -1)

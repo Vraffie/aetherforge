@@ -1,0 +1,24 @@
+extends RefCounted
+# Which screens are open, and what opens each locked one. It is worked out from
+# what the game already keeps, so nothing is saved, and a screen never locks again.
+# The goals follow the order of the guided start. They are placeholders.
+const Reforge = preload("res://domains/prestige/reforge.gd")
+
+static func open(s, id: String) -> bool:
+	match id:
+		# Reforge resets the pickaxe and the deepest floor, so it counts too.
+		"automatons": return s.damage > 1 or s.reforges > 0 or s.automata.count > 0
+		"skills": return s.chests.coffers_earned() > 0 or not s.skills.is_empty()
+		# Temper and Heirlooms also come from saves that predate the Reforge count.
+		"reforge": return s.automation_unlocked or s.mining.deepest >= Reforge.GATE_FLOOR or s.reforges > 0 or s.temper > 0 or not s.heirlooms.is_empty()
+	return true
+
+# What the player still has to do, or "" for an open screen.
+static func goal(s, id: String) -> String:
+	if open(s, id):
+		return ""
+	match id:
+		"automatons": return "Upgrade your pickaxe"
+		"skills": return "Break %d rocks (%d/%d)" % [s.chests.coffer_total(1), s.chests.rocks_broken, s.chests.coffer_total(1)]
+		"reforge": return "Research automatic mining, or reach floor %d" % Reforge.GATE_FLOOR
+	return ""

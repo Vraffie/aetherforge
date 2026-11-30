@@ -4,9 +4,11 @@ extends VBoxContainer
 signal screen_requested(id: String)
 signal pins_requested(ids: Array)
 const Screens = preload("res://domains/screens.gd")
+const Unlocks = preload("res://domains/unlocks.gd")
 const ScreenButton = preload("res://ui/screen_button.gd")
 var editing: bool = false
 var pins: Array[String] = []
+var goals: Dictionary = {} # Locked screen id to what opens it.
 var hint: Label
 var tiles: Dictionary = {} # Screen id to tile.
 var edit_button: Button
@@ -29,6 +31,7 @@ func _init() -> void:
 	add_child(grid)
 	for id in Screens.IDS:
 		var tile := ScreenButton.new("nav." + id, Screens.TITLES[id], 56.0, 132.0)
+		tile.wrap_note()
 		tile.pressed.connect(_pick.bind(id))
 		grid.add_child(tile)
 		tiles[id] = tile
@@ -41,8 +44,12 @@ func set_editing(on: bool) -> void:
 	editing = on
 	_redraw()
 
-func show_state(pinned: Array[String]) -> void:
-	pins = pinned.duplicate()
+func show_state(session) -> void:
+	pins = session.pins.duplicate()
+	goals = {}
+	for id in Screens.IDS:
+		if not Unlocks.open(session, id):
+			goals[id] = Unlocks.goal(session, id)
 	_redraw()
 
 func _pick(id: String) -> void:
@@ -61,17 +68,21 @@ func _redraw() -> void:
 	for id in Screens.IDS:
 		var tile: ScreenButton = tiles[id]
 		var pinned := pins.has(id)
-		tile.visible = editing or not pinned
+		var locked := goals.has(id)
+		# A locked screen is always listed, so that its goal can be read. It can be
+		# taken off the bar, but not put on it.
+		tile.visible = editing or not pinned or locked
 		tile.toggle_mode = editing
 		tile.set_pressed_no_signal(editing and pinned)
-		tile.disabled = editing and full and not pinned
-		tile.icon_art.modulate.a = 0.4 if tile.disabled else 1.0
+		tile.set_greyed((locked and not (editing and pinned)) or (editing and full and not pinned))
 		var words := ""
-		if editing:
+		if locked:
+			words = "Locked: " + goals[id]
+		elif editing:
 			words = "On the bar" if pinned else ("Bar is full" if full else "Tap to pin")
 		tile.set_note(words)
 	edit_button.text = "Done" if editing else "Choose bottom bar screens"
 	if editing:
 		hint.text = "%d of %d on the bar. Tap a screen to pin it or take it off. New pins go to the right." % [pins.size(), Screens.MAX_PINS]
 	else:
-		hint.text = "Screens on the bottom bar are not listed here."
+		hint.text = "Open screens on the bottom bar are not listed here."
