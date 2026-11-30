@@ -18,3 +18,11 @@ The current save format is version 6. The game can read versions 1–5. Returnin
 ### Development
 
 The next playtest follows a fresh player through the first Reforge and the first purchase with Temper. Check whether they discover the Bastion requirement and understand what they will keep before confirming. The [design history](docs/GAME_DESIGN.md) covers earlier iterations and future regions. The [headless workflow](.github/workflows/headless.yml) lists the automated suites.
+
+## Development entry points
+- [Master directive](MASTER_PROMPT.md)
+- [Active implementation plan](docs/IMPLEMENTATION.md)
+- [Expansion roadmap](docs/EXPANSIONS.md)
+- [The Hollow backlog](docs/releases/R0-THE-HOLLOW.md)
+- [Commerce](docs/COMMERCE.md)
+- [Release gates](docs/development/RELEASE_GATES.md)
