@@ -109,6 +109,17 @@ func _forge_and_chests() -> void:
 	var batch: int = s.refinery.batch_size()
 	check(batch > 0 and s.mining.ores[0] == 50 - batch * cost and s.refinery.remaining > 0, "refine all starts one batch")
 
+	# The Forge screen smelts too.
+	s.refinery.advance(s.refinery.remaining)
+	s.mining.ores[0] = cost * 2
+	var bars: int = s.refinery.stock[0]
+	main._open_screen("forge")
+	main._refresh()
+	check(not main.forge_page.refine_button.disabled and main.forge_page.refine_button.text == "Refine all (+2 bars)", "the Forge offers to smelt")
+	main.forge_page.refine_button.pressed.emit()
+	check(s.refinery.batch_size() == 2 and s.mining.ores[0] == 0 and main.forge_page.refine_button.disabled and main.forge_page.furnace_status.text.begins_with("Refining 2 bars"), "and starts the batch")
+	main._open_screen("excavation")
+
 	s.refinery.stock.fill(100000)
 	var parts: Array = Materials.ALLOYS[0].parts
 	var alloys: int = s.refinery.stock[Materials.BARS]

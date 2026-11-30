@@ -1,5 +1,6 @@
 extends VBoxContainer
 signal make_requested(alloy: int, limit: int)
+signal refine_requested
 const Materials = preload("res://content/materials.gd")
 const Palette = preload("res://art/palette.gd")
 const Icon = preload("res://art/icon.gd")
@@ -12,11 +13,16 @@ var alloy_rows: Array[Dictionary] = []
 var next_material: Label
 var alloy_hint: Label
 var archive_button: Button
+var refine_button: Button
+var furnace_status: Label
 var archive: bool = false
 var current
 
 func _init() -> void:
 	add_theme_constant_override("separation", Design.SPACE)
+	Design.line(self, "Furnace", "section")
+	furnace_status = Design.line(self, "", "detail")
+	refine_button = Design.button(self, "", func(): refine_requested.emit(), "PrimaryButton")
 	Design.line(self, "Stockpile", "section")
 	var table := Design.grid(self, 260, 2)
 	for tier in range(Materials.BARS):
@@ -52,8 +58,20 @@ func _init() -> void:
 		var all := Design.button(actions, "Make all", func(): make_requested.emit(alloy, ALL))
 		alloy_rows.append({"row": row, "title": title, "text": text, "one": one, "all": all})
 
+# What the furnace button says. The Excavation screen shows the same.
+static func refine_text(refinery, ores: Array[int]) -> String:
+	var room: int = refinery.room(ores)
+	return "Refine all (+%d %s)" % [room, "bar" if room == 1 else "bars"] if room > 0 else "Refine (%d ore per bar)" % refinery.cost
+
+static func status_text(refinery) -> String:
+	var batch: int = refinery.batch_size()
+	return "Forge idle" if refinery.remaining == 0 else "Refining %d %s: %.1f s" % [batch, "bar" if batch == 1 else "bars", refinery.remaining / 20.0]
+
 func show_state(session) -> void:
 	current = session
+	refine_button.text = refine_text(session.refinery, session.mining.ores)
+	refine_button.disabled = session.refinery.room(session.mining.ores) == 0
+	furnace_status.text = status_text(session.refinery)
 	var deepest: int = session.best_floor()
 	var next_tier: int = -1
 	for tier in range(Materials.BARS):
