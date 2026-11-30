@@ -132,3 +132,17 @@ folded behind a full-width `QuietButton` ("Show what is counted"), 48 px tall.
 Statistic rows are a dim name and a right-aligned value at 14 px, both wrapping;
 bounded values read "x of y · z%" so the percentage is never the only signal.
 The Records checklist uses the same areas and the same total as its heading.
+
+## Layout rules from the first farm review (2026-11-30)
+
+- A HUD amount of 100 or more drops its decimal, so three-digit balances are not
+  clipped at 360 px. The exact value stays in the tooltip.
+- A menu tile grows to fit its note. Do not give it a fixed height.
+- When something waits on the player, such as a run perk, say so where they are,
+  including while paused or with a full queue, and list that section first.
+- A chosen option in a set (`SelectedButton`) stays lit after focus moves away.
+- A disabled action says why in text, such as a harvest that waits because the
+  store is full.
+- Write the singular for one: "1 bar", not "1 bars". Label a list of ingredients
+  with what it is for ("To craft:").
+- Shown effect text never promises more than a run can actually carry.
