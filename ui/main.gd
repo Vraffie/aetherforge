@@ -393,6 +393,7 @@ func _build_settings(parent: Control) -> void:
 func _apply_motion(reduced: bool) -> void:
 	mine_floor.reduced_motion = reduced
 	bastion_view.reduced_motion = reduced
+	guardian_screen.art.reduced_motion = reduced
 
 func _refresh_settings() -> void:
 	if settings_page == null:

@@ -202,3 +202,32 @@ itself. The Challenge button lives only here.
 steps. Its heading, time-away readout and progress track use the shared palette and
 theme. It takes all input while the job runs, so nothing can be bought, mined or
 challenged against a partly restored session.
+
+## 2026-11-30: living guardians
+
+`art/guardian_portrait.gd` now moves, which replaces its earlier static drawing.
+A living guardian breathes (its feet stay put), and each of the ten that can be
+fought carries the element of the ore layer it closes
+(`art/guardian_element.gd`): shapes grown on the body, and particles around it.
+
+| Floor | Ore | On the body | In motion |
+| --- | --- | --- | --- |
+| 3 | Cinderite | cracked coal lumps | rising embers |
+| 6 | Mossiron | moss and sprigs | drifting spores |
+| 9 | Palecopper | copper terminals | jumping sparks |
+| 12 | Gloomsilver | hanging silver blades | passing mist |
+| 15 | Rustvein | rust veins and scabs | falling flakes |
+| 18 | Duskcobalt | cobalt studs | circling motes |
+| 21 | Boneglass | glass splinters | turning shards |
+| 24 | Emberquartz | quartz clusters | flames and cinders |
+| 27 | Voidtin | rimmed holes | rings drawn inward |
+| 30 | Hollowgold | gold crown and inlay | turning halo and glints |
+
+- The shared rules still hold: flat shapes, with no gradients, blur or glow. Fading
+  is plain opacity. The ore colour is an accent, and the screen names the floor.
+- Guardians past floor 30 only breathe. The mine has no layers there, so they have
+  no element.
+- A beaten guardian is still and loses its particles; its growths turn grey.
+- Reduced motion holds one frame, with the particles in place.
+- Nothing animates while the screen is closed. It redraws at most 30 times a second.
+  The art takes no input, so nothing that can be pressed moves.

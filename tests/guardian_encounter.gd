@@ -2,6 +2,8 @@ extends SceneTree
 const Session = preload("res://domains/excavation_session.gd")
 const Roster = preload("res://content/guardian_roster.gd")
 const Art = preload("res://art/guardian_portrait.gd")
+const Element = preload("res://art/guardian_element.gd")
+const Materials = preload("res://content/materials.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Screen = preload("res://ui/guardian_screen.gd")
 const Orientation = preload("res://ui/orientation.gd")
@@ -44,6 +46,11 @@ func _run() -> void:
 		var signature := str(parts).sha256_text()
 		check(not shapes.has(signature),"unique guardian geometry: "+str(index))
 		shapes[signature] = true
+	for index in range(Roster.COUNT):
+		var expected: int = index if index < Guardians.COUNT else -1
+		check(Element.tier(index) == expected,"element follows the mine layer, none past it: "+str(index))
+		if expected >= 0:
+			check(Materials.tier_of(Roster.entry(index).floor) == expected,"element matches the ore on its floor: "+str(index))
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	main = load("res://ui/workshop.tscn").instantiate()
 	main.codec = MemorySave.new()
@@ -73,6 +80,26 @@ func _run() -> void:
 	check(view.title_label.text == Roster.NAMES[0],"first guardian identity")
 	check(not view.challenge_button.disabled,"reached guardian can fight")
 	check(view.chooser.item_count == Roster.COUNT+1,"the list holds the whole roster and one divider")
+	# Every element draws, and only a living guardian on show moves.
+	for index in range(Guardians.COUNT+1):
+		view._look(index)
+		await process_frame
+		check(view.art.moving(),"a living guardian moves: "+str(index))
+	var before: float = view.art.clock
+	await settle()
+	check(view.art.clock > before,"the animation clock runs while shown")
+	main._apply_motion(true)
+	before = view.art.clock
+	await settle()
+	check(view.art.reduced_motion and not view.art.moving() and view.art.clock == before,"Reduced motion holds the guardian still")
+	main._apply_motion(false)
+	view.art.show_guardian(0,true)
+	before = view.art.clock
+	await settle()
+	check(not view.art.moving() and view.art.clock == before,"a beaten guardian is still")
+	view.close()
+	check(not view.art.moving(),"a closed screen does not animate")
+	main.guardian_panel.open_button.pressed.emit()
 	for extent in [Vector2i(360,800),Vector2i(375,667),Vector2i(390,844),Vector2i(720,900),Vector2i(768,1024),Vector2i(820,1180),Vector2i(1024,768),Vector2i(1280,720),Vector2i(1440,810),Vector2i(1920,1080)]:
 		root.size = extent
 		main.size = Vector2(extent)

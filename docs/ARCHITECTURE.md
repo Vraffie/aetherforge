@@ -163,7 +163,7 @@ work follows `docs/UI_DESIGN.md` and the reference kit under `docs/design-kit/`.
 ## Guardian presentation roster (2026-11-30)
 
 The 90-entry `content/guardian_roster.gd` and cached polygon generator
-`art/guardian_portrait.gd` are presentation content. The first ten names match
+`art/guardian_portrait.gd` (with `art/guardian_element.gd`) are presentation content. The first ten names match
 `Ladder.title`; the remaining entries reserve one encounter every three floors
 through floor 270. `Grid.MAX_FLOOR` and `Guardians.COUNT` remain 30 and 10.
 No new content number, save field, reward or floor is introduced.

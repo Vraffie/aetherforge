@@ -1,17 +1,42 @@
 extends Control
-## Pure polygon geometry, no raster assets or per-frame allocation/animation.
+## Pure polygon geometry, no raster assets. A living guardian breathes, and one with
+## a layer in the mine wears and gives off that layer's element (guardian_element.gd).
+## A beaten one is still, and Reduced motion holds a single frame.
 ## The roster increases silhouette height/mass monotonically at a shared scale.
 const P = preload("res://art/palette.gd")
 const Roster = preload("res://content/guardian_roster.gd")
+const Element = preload("res://art/guardian_element.gd")
+const FRAME: float = 1.0 / 30.0
+const STILL_TIME: float = 2.3 # The frame that Reduced motion holds.
+const BREATH_SECONDS: float = 4.5
+const BREATH: float = 0.012 # How much taller a full breath makes it; the feet stay.
 static var _cache: Dictionary = {}
 var guardian: int = 0
 var defeated: bool = false
 var injury: float = 0.0
+var reduced_motion: bool = false:
+	set(value):
+		reduced_motion = value
+		queue_redraw()
+var clock: float = 0.0
+var _since_frame: float = 0.0
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	custom_minimum_size = Vector2(0, 160)
+
+func moving() -> bool:
+	return not reduced_motion and not defeated and is_visible_in_tree()
+
+func _process(delta: float) -> void:
+	if not moving():
+		return
+	clock = fmod(clock + delta, 3600.0)
+	_since_frame += delta
+	if _since_frame >= FRAME:
+		_since_frame = fmod(_since_frame, FRAME)
+		queue_redraw()
 
 func show_guardian(index: int, cleared: bool = false, damage: float = 0.0) -> void:
 	if guardian == index and defeated == cleared and is_equal_approx(injury, damage):
@@ -157,15 +182,43 @@ func _draw() -> void:
 	var extent := minf(size.x*0.40,size.y*0.44)
 	var center := Vector2(size.x*0.5,size.y*0.51)
 	var colors: Array[Color] = [P.STONE,P.STONE_LIGHT,P.EMBER]
+	var item := Element.tier(guardian)
+	var accent: Color = P.material(item) if item >= 0 else P.EMBER
 	if defeated:
 		colors = [P.NAVY,P.LOCKED,P.TEXT_DIM]
-	for part in geometry(guardian):
+		accent = P.TEXT_DIM
+	var time := STILL_TIME if reduced_motion or defeated else clock
+	var breath := 0.0 if reduced_motion or defeated else (0.5-0.5*cos(time*TAU/BREATH_SECONDS))*BREATH
+	var parts := geometry(guardian)
+	var spots := PackedVector2Array()
+	var feet := 0.0
+	if item >= 0:
+		spots = Element.anchors(guardian,parts)
+		feet = maxf(spots[5].y,spots[6].y)
+		if not defeated:
+			Element.motes(self,item,spots,center,extent,accent,time,false)
+	else:
+		for part in parts:
+			for point in part.points:
+				feet = maxf(feet,point.y)
+	for part in parts:
 		var points := PackedVector2Array()
 		for point in part.points:
-			points.append(center+point*extent)
-		draw_colored_polygon(points,colors[part.tone])
+			points.append(center+Vector2(point.x,feet+(point.y-feet)*(1.0+breath))*extent)
+		var fill: Color = colors[part.tone]
+		if part.tone == 2 and item >= 0 and not defeated:
+			# The core takes the layer's colour and beats slowly.
+			fill = accent.darkened(0.18*(0.5+0.5*sin(time*2.4)))
+		draw_colored_polygon(points,fill)
 		points.append(points[0])
 		draw_polyline(points,P.TEXT_DIM if part.tone==1 else P.EDGE,1.0,true)
+	if item >= 0:
+		var risen := PackedVector2Array()
+		for spot in spots:
+			risen.append(Vector2(spot.x,feet+(spot.y-feet)*(1.0+breath)))
+		Element.growths(self,item,risen,center,extent,accent,P.LOCKED)
+		if not defeated:
+			Element.motes(self,item,risen,center,extent,accent,time,true)
 	if injury > 0 and not defeated:
 		# Persistent damage has static feedback, also under Reduced motion.
 		draw_line(center+Vector2(-0.15,-0.18)*extent,center+Vector2(0.04,0.18)*extent,P.VOID,1.5,true)
