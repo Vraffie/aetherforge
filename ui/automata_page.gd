@@ -4,27 +4,32 @@ signal automaton_requested
 signal upgrade_requested(id: String)
 signal shell_requested(id: String)
 signal wear_requested(unit: int, id: String)
+const Design = preload("res://ui/design.gd")
+const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
 const Icon = preload("res://art/icon.gd")
 const Palette = preload("res://art/palette.gd")
 var cogs_label: Label
 var info_label: Label
-var rows: Array[HBoxContainer] = []
+var rows: Array[BoxContainer] = []
 var icons: Array[Icon] = []
 var names: Array[Label] = []
 var wear_buttons: Array[Dictionary] = [] # One button per shell for each automaton.
 var buy_button: Button
 var upgrade_buttons: Dictionary = {}
+var upgrade_details: Dictionary = {}
+var shell_details: Dictionary = {}
 var shell_buttons: Dictionary = {}
 
 func _init() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 6)
 	cogs_label = _label(self, 20)
+	cogs_label.hide() # Balance lives in the page header.
 	info_label = _label(self, 14)
 	info_label.add_theme_color_override("font_color", Palette.TEXT_DIM)
 	for unit in range(Swarm.MAX_COUNT):
-		var row := HBoxContainer.new()
+		var row := AdaptiveRow.new()
 		row.custom_minimum_size.y = 48
 		add_child(row)
 		rows.append(row)
@@ -43,26 +48,34 @@ func _init() -> void:
 			choices[id] = button
 		wear_buttons.append(choices)
 	buy_button = _button(self, func(): automaton_requested.emit())
+	buy_button.theme_type_variation = "PrimaryButton"
 	_label(self, 14).text = "Upgrades (all automatons)"
-	var upgrades := HBoxContainer.new()
-	add_child(upgrades)
+	var upgrades := Design.grid(self, 180, 3)
 	for id in Swarm.TRACKS:
-		var button := _button(upgrades, func(): upgrade_requested.emit(id))
-		button.custom_minimum_size.y = 76
+		var body := Design.stack(upgrades)
+		Design.line(body, Swarm.TRACKS[id].title, "section")
+		upgrade_details[id] = Design.line(body, "", "detail")
+		var button := _button(body, func(): upgrade_requested.emit(id))
+		button.custom_minimum_size.y = 48
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		upgrade_buttons[id] = button
 	_label(self, 14).text = "Shells (one of each; move it to any automaton)"
-	var shells := HBoxContainer.new()
-	add_child(shells)
+	var shells := Design.grid(self, 240, 2)
 	for id in Swarm.SHELLS:
-		var button := _button(shells, func(): shell_requested.emit(id))
-		button.custom_minimum_size.y = 76
+		var body := Design.stack(shells)
+		Design.line(body, Swarm.SHELLS[id].title + " shell", "section")
+		shell_details[id] = Design.line(body, Swarm.SHELLS[id].effect, "detail")
+		var button := _button(body, func(): shell_requested.emit(id))
+		button.custom_minimum_size.y = 48
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		shell_buttons[id] = button
 
 func _label(parent: Control, font_size: int) -> Label:
 	var label := Label.new()
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.add_theme_font_size_override("font_size", font_size)
 	parent.add_child(label)
 	return label
@@ -70,6 +83,7 @@ func _label(parent: Control, font_size: int) -> Label:
 func _button(parent: Control, action: Callable) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size.y = 48
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
@@ -112,11 +126,12 @@ func show_state(s) -> void:
 		var cost: int = swarm.upgrade_price(id)
 		var track: Dictionary = Swarm.TRACKS[id]
 		var button: Button = upgrade_buttons[id]
-		button.text = "%s %d/%d\n%s\n%s" % [track.title, swarm.level(id), track.max, _upgrade_effect(s, id), "Maxed" if cost < 0 else _cog_text(cost)]
+		upgrade_details[id].text = "Level %d/%d · %s" % [swarm.level(id), track.max, _upgrade_effect(s, id)]
+		button.text = "Maxed" if cost < 0 else "Upgrade · " + _cog_text(cost)
 		button.disabled = swarm.count == 0 or cost < 0 or swarm.cogs < cost
 	for id in Swarm.SHELLS:
 		var shell: Dictionary = Swarm.SHELLS[id]
 		var button: Button = shell_buttons[id]
 		var owned: bool = swarm.shells.has(id)
-		button.text = "%s shell\n%s\n%s" % [shell.title, shell.effect, "Owned" if owned else _cog_text(Swarm.SHELL_PRICE)]
+		button.text = "Owned" if owned else "Buy · " + _cog_text(Swarm.SHELL_PRICE)
 		button.disabled = owned or swarm.count == 0 or swarm.cogs < Swarm.SHELL_PRICE

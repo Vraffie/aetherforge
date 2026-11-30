@@ -1,84 +1,87 @@
 extends VBoxContainer
-# Everything the player holds, and the place where two bars become an alloy.
 signal make_requested(alloy: int, limit: int)
 const Materials = preload("res://content/materials.gd")
 const Palette = preload("res://art/palette.gd")
 const Icon = preload("res://art/icon.gd")
+const Design = preload("res://ui/design.gd")
 const ALL: int = 9223372036854775807
 var ore_labels: Array[Label] = []
 var bar_labels: Array[Label] = []
+var material_rows: Array[Control] = []
 var alloy_rows: Array[Dictionary] = []
+var next_material: Label
+var alloy_hint: Label
+var archive_button: Button
+var archive: bool = false
+var current
 
 func _init() -> void:
-	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", 8)
-	_title("The Hollow  ·  ores and bars")
-	var table := GridContainer.new()
-	table.columns = 4
-	table.add_theme_constant_override("h_separation", 24)
-	table.add_theme_constant_override("v_separation", 2)
-	add_child(table)
-	for heading in ["Material", "Floors", "Ore", "Bars"]:
-		var label := _cell(table, heading)
-		label.add_theme_color_override("font_color", Palette.TEXT_DIM)
+	add_theme_constant_override("separation", Design.SPACE)
+	Design.line(self, "Stockpile", "section")
+	var table := Design.grid(self, 260, 2)
 	for tier in range(Materials.BARS):
-		var first := Materials.first_floor(tier)
+		var panel := PanelContainer.new()
+		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		table.add_child(panel)
+		material_rows.append(panel)
+		var body := Design.stack(panel)
 		var named := HBoxContainer.new()
-		named.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		table.add_child(named)
-		_icon(named, tier)
-		_cell(named, "%d  %s" % [tier + 1, Materials.ORES[tier]])
-		_cell(table, "%d–%d" % [first, first + Materials.FLOORS_PER_ORE - 1])
-		ore_labels.append(_cell(table, "0"))
-		bar_labels.append(_cell(table, "0"))
-	_title("Alloys  ·  two bars each")
+		body.add_child(named)
+		var icon := Icon.new("icon.bar", 24)
+		icon.set_accent(Palette.ORES[tier])
+		named.add_child(icon)
+		Design.line(named, Materials.ORES[tier])
+		var counts := HBoxContainer.new()
+		body.add_child(counts)
+		ore_labels.append(Design.line(counts, "", "detail"))
+		bar_labels.append(Design.line(counts, "", "detail"))
+	next_material = Design.line(self, "", "detail")
+	archive_button = Design.button(self, "View material archive", func():
+		archive = not archive
+		if current != null:
+			show_state(current), "QuietButton")
+	Design.line(self, "Alloy bench", "section")
+	alloy_hint = Design.line(self, "Discover the next material to begin making alloys.", "detail")
 	for alloy in range(Materials.ALLOYS.size()):
-		var row := HBoxContainer.new()
-		add_child(row)
-		_icon(row, Materials.BARS + alloy)
-		var text := _cell(row, "")
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		text.clip_text = true
-		var one := _make_button(row, alloy, 1)
-		var all := _make_button(row, alloy, ALL)
-		alloy_rows.append({"text": text, "one": one, "all": all})
-
-func _title(text_value: String) -> void:
-	var label := _cell(self, text_value)
-	label.add_theme_font_size_override("font_size", 18)
-
-func _cell(parent: Control, text_value: String) -> Label:
-	var label := Label.new()
-	label.text = text_value
-	label.add_theme_font_size_override("font_size", 14)
-	parent.add_child(label)
-	return label
-
-func _icon(parent: Control, item: int) -> void:
-	var icon := Icon.new("icon.bar", 24.0)
-	icon.set_accent(Palette.material(item))
-	parent.add_child(icon)
-
-func _make_button(parent: Control, alloy: int, limit: int) -> Button:
-	var button := Button.new()
-	button.custom_minimum_size = Vector2(110, 48)
-	button.pressed.connect(func(): make_requested.emit(alloy, limit))
-	parent.add_child(button)
-	return button
+		var row := Design.stack(self)
+		var title := Design.line(row, "", "section")
+		var text := Design.line(row, "", "detail")
+		var actions := HBoxContainer.new()
+		row.add_child(actions)
+		var one := Design.button(actions, "Make 1", func(): make_requested.emit(alloy, 1))
+		var all := Design.button(actions, "Make all", func(): make_requested.emit(alloy, ALL))
+		alloy_rows.append({"row": row, "title": title, "text": text, "one": one, "all": all})
 
 func show_state(session) -> void:
+	current = session
+	var deepest: int = session.best_floor()
+	var next_tier: int = -1
 	for tier in range(Materials.BARS):
-		ore_labels[tier].text = str(session.mining.ores[tier])
-		bar_labels[tier].text = str(session.refinery.stock[tier])
+		var discovered: bool = Materials.first_floor(tier) <= deepest or session.mining.ores[tier] > 0 or session.refinery.stock[tier] > 0
+		material_rows[tier].visible = archive or discovered
+		ore_labels[tier].text = "%d ore" % session.mining.ores[tier]
+		bar_labels[tier].text = "%d bars" % session.refinery.stock[tier]
+		if not discovered and next_tier < 0:
+			next_tier = tier
+	next_material.visible = next_tier >= 0 and not archive
+	if next_tier >= 0:
+		next_material.text = "Next material · %s at floor %d" % [Materials.ORES[next_tier], Materials.first_floor(next_tier)]
+	archive_button.text = "Show discovered materials" if archive else "View material archive"
+	var any := false
 	for alloy in range(alloy_rows.size()):
 		var info: Dictionary = Materials.ALLOYS[alloy]
 		var needs: Array[String] = []
+		var discovered := true
 		for part in info.parts:
-			needs.append("1 %s bar (%d)" % [Materials.ORES[part], session.refinery.stock[part]])
+			needs.append("1 %s bar · %d held" % [Materials.ORES[part], session.refinery.stock[part]])
+			discovered = discovered and (Materials.first_floor(part) <= deepest or session.refinery.stock[part] > 0)
 		var row: Dictionary = alloy_rows[alloy]
-		row.text.text = "%s: %d\n%s" % [info.name, session.refinery.stock[Materials.BARS + alloy], " + ".join(needs)]
+		row.row.visible = archive or discovered or session.refinery.stock[Materials.BARS + alloy] > 0
+		any = any or row.row.visible
+		row.title.text = "%s · %d held" % [info.name, session.refinery.stock[Materials.BARS + alloy]]
+		row.text.text = "\n".join(needs)
 		var room: int = session.alloy_room(alloy)
-		row.one.text = "Make 1"
 		row.all.text = "Make all (%d)" % room
 		row.one.disabled = room == 0
 		row.all.disabled = room == 0
+	alloy_hint.visible = not any

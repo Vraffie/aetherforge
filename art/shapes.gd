@@ -2,7 +2,7 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.reforge", "nav.statistics"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.statistics", "nav.settings"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -192,11 +192,21 @@ static func _build(id: String, variant: int) -> Array:
 			return [_part(ring(7, 0.88, 0.3), P.STONE_LIGHT, P.TEXT_DIM), _part(ring(7, 0.56, 0.3), P.NAVY, P.TEAL_DIM), _part(_crystal(Vector2(0, 0.02), 0.5, 0.2), P.TEAL, P.TEXT)]
 		"nav.lodes": # Three crystals growing from a ledge.
 			return [_part(_poly([-0.86, 0.62, 0.86, 0.62, 0.66, 0.86, -0.66, 0.86]), P.STONE_LIGHT, P.TEXT_DIM), _part(_crystal(Vector2(-0.46, 0.22), 0.4, 0.17), P.TEAL_DIM, P.TEAL), _part(_crystal(Vector2(0.46, 0.18), 0.44, 0.17), P.TEAL_DIM, P.TEAL), _part(_crystal(Vector2(0, -0.12), 0.74, 0.24), P.TEAL, P.TEXT)]
+		"nav.veins": # A boulder crossed by one bright seam.
+			return [_part(ring(8, 0.86, 0.2), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([-0.74, 0.34, -0.22, -0.02, 0.06, 0.12, 0.72, -0.42, 0.78, -0.22, 0.1, 0.38, -0.2, 0.26, -0.66, 0.56]), P.AMBER, P.TEXT)]
 		"nav.statistics": # Three rising bars on a baseline.
 			var chart: Array = [_part(_poly([-0.84, 0.68, 0.84, 0.68, 0.84, 0.84, -0.84, 0.84]), P.STONE_LIGHT)]
 			for bar in [[-0.66, 0.12], [-0.18, -0.34], [0.3, -0.8]]:
 				chart.append(_part(_poly([bar[0], 0.68, bar[0], bar[1], bar[0] + 0.36, bar[1], bar[0] + 0.36, 0.68]), P.TEAL_DIM, P.TEAL))
 			return chart
+		"nav.settings": # A cog wheel with its hub.
+			var rim := PackedVector2Array()
+			for i in range(32):
+				rim.append(Vector2.from_angle(TAU * i / 32.0) * (0.86 if i % 4 < 2 else 0.62))
+			var hub := PackedVector2Array()
+			for i in range(12):
+				hub.append(Vector2.from_angle(TAU * i / 12.0) * 0.28)
+			return [_part(rim, P.STONE_LIGHT), _part(hub, P.NAVY, P.AMBER)]
 		"nav.reforge": # Two arrows going round.
 			var cycle: Array = []
 			for turn in [0.0, PI]:

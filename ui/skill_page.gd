@@ -30,6 +30,8 @@ func _init() -> void:
 	# Room for two effect lines, so the button stays put between skills.
 	effects_label.custom_minimum_size.y = 44
 	buy_button = Button.new()
+	buy_button.theme_type_variation = "PrimaryButton"
+	buy_button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	buy_button.custom_minimum_size.y = 56
 	buy_button.pressed.connect(func(): buy_requested.emit(selected))
 	details.add_child(buy_button)

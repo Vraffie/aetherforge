@@ -29,7 +29,7 @@ func quote(s, tier: int, percent: int) -> Array[int]:
 	if tier < 0 or tier >= s.mining.ores.size() or not PORTIONS.has(percent):
 		return [0, 0] as Array[int]
 	var count := mini(portion(s.mining.ores[tier], percent), (GOLD_MAX - gold) / PRICES[tier])
-	var paid: int = count * PRICES[tier] * (100 + s.bench.bonus("scales")) / 100
+	var paid: int = count * PRICES[tier] * (100 + s.bench.bonus("scales")) / 100 * (100 + s.veins.bonus("gold")) / 100
 	return [count, mini(paid, GOLD_MAX - gold)] as Array[int]
 
 # Tier -1 sells that portion of every ore. Returns the Gold paid.

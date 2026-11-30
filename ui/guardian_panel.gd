@@ -15,7 +15,7 @@ func _init() -> void:
 	box.bg_color = Palette.NAVY
 	box.border_color = Palette.EDGE
 	box.set_border_width_all(1)
-	box.set_corner_radius_all(8)
+	box.set_corner_radius_all(3)
 	box.set_content_margin_all(4)
 	box.content_margin_left = 10
 	add_theme_stylebox_override("panel", box)
@@ -34,13 +34,14 @@ func _init() -> void:
 	state_label = _line(words, 13, Palette.TEXT)
 	challenge_button = Button.new()
 	challenge_button.text = "Challenge"
-	challenge_button.custom_minimum_size = Vector2(120, 48)
+	challenge_button.custom_minimum_size = Vector2(100, 48)
 	challenge_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	challenge_button.pressed.connect(func(): challenge_requested.emit())
 	row.add_child(challenge_button)
 
 func _line(parent: Control, font_size: int, color: Color) -> Label:
 	var label := Label.new()
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	parent.add_child(label)

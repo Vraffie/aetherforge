@@ -5,6 +5,7 @@ extends VBoxContainer
 signal sell_requested(tier: int, percent: int)
 signal gear_requested(id: String)
 signal contract_requested
+const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Market = preload("res://domains/market/market.gd")
 const Materials = preload("res://content/materials.gd")
 const Palette = preload("res://art/palette.gd")
@@ -14,7 +15,7 @@ var contract_label: Label
 var contract_note: Label
 var contract_button: Button
 var portion_buttons: Dictionary = {} # Percent to button.
-var sale_rows: Array[HBoxContainer] = []
+var sale_rows: Array[BoxContainer] = []
 var sale_labels: Array[Label] = []
 var sale_buttons: Array[Button] = []
 var none_label: Label
@@ -28,10 +29,11 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 6)
-	gold_label = _line(self, 20, Palette.AMBER)
+	gold_label = _line(self, 18, Palette.AMBER)
+	gold_label.hide() # The page header carries the balance.
 	_line(self, 16, Palette.TEAL, "Contract")
 	contract_label = _line(self, 14, Palette.TEXT)
-	contract_note = _line(self, 13, Palette.TEXT_DIM)
+	contract_note = _line(self, 14, Palette.TEXT_DIM)
 	contract_button = _button(self, func(): contract_requested.emit())
 	_line(self, 16, Palette.TEAL, "Sell ore")
 	var picks := HBoxContainer.new()
@@ -40,29 +42,31 @@ func _init() -> void:
 		var pick := _button(picks, _choose.bind(percent))
 		pick.text = "All" if percent == 100 else "%d%%" % percent
 		pick.toggle_mode = true
+		pick.theme_type_variation = "TabButton"
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		portion_buttons[percent] = pick
-	none_label = _line(self, 13, Palette.TEXT_DIM, "No ore to sell.")
+	none_label = _line(self, 14, Palette.TEXT_DIM, "No ore to sell.")
 	for tier in range(Materials.BARS):
-		var row := HBoxContainer.new()
+		var row := AdaptiveRow.new()
 		add_child(row)
 		sale_rows.append(row)
-		var label := _line(row, 13, Palette.TEXT)
+		var label := _line(row, 16, Palette.TEXT)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sale_labels.append(label)
 		var button := _button(row, _sell.bind(tier))
-		button.custom_minimum_size.x = 220
+		button.custom_minimum_size.x = 164
 		sale_buttons.append(button)
 	all_button = _button(self, _sell_all)
+	all_button.theme_type_variation = "QuietButton"
 	_line(self, 16, Palette.TEAL, "Gear")
 	for id in Market.GEAR:
-		var row := HBoxContainer.new()
+		var row := AdaptiveRow.new()
 		add_child(row)
-		var label := _line(row, 13, Palette.TEXT)
+		var label := _line(row, 16, Palette.TEXT)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		gear_labels[id] = label
 		var button := _button(row, _buy.bind(id))
-		button.custom_minimum_size.x = 220
+		button.custom_minimum_size.x = 164
 		gear_buttons[id] = button
 	_line(self, 12, Palette.TEXT_DIM, "A Reforge resets Gold, gear and filled contracts. Gold cannot be bought.")
 
@@ -78,6 +82,7 @@ func _line(parent: Control, font_size: int, color: Color, words: String = "") ->
 func _button(parent: Control, action: Callable) -> Button:
 	var button := Button.new()
 	button.custom_minimum_size = Vector2(72, 48)
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button

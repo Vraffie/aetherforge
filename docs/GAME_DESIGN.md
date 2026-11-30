@@ -417,3 +417,85 @@ button, with the same rules, pay, losses and saved result. It never runs while t
 game is closed; after coming back it can run once its conditions hold. Switching it
 on or changing a setting restarts the wait, so it never fires at once. It does not
 buy Upgrades, so a run may stall below the chosen floor until the player does.
+
+## 2026-11-30: workshop interface direction
+
+The owner approved the complete UI review and asked for future changes to follow
+one design system. The interface now follows [UI_DESIGN.md](UI_DESIGN.md): charcoal
+workshop surfaces, brass primary actions, mineral progress accents, texture within
+the world views, a compact current objective and contextual page headers. Materials
+and future systems are progressively disclosed with their full catalogs available.
+This supersedes earlier navy/star-field presentation guidance. It changes no game
+rules, unlock thresholds, stored screen IDs or saved progression.
+
+## Smelting is done at the Forge (2026-11-30)
+
+Bars are no longer smelted automatically. The Auto-feed upgrade and its switch are removed, so the sections above that mention Auto-feed are out of date on that point. Ore becomes bars only when the player starts a batch at the Forge. A save that had bought Auto-feed gets its 8 Cinderite bars back once. Bars received as rewards (guardians, caches, geodes, Bastion milestones and cancelled research) are unchanged.
+
+## 2026-11-30: Settings screen
+
+Settings is its own screen, reached from the menu and pinnable like any other. It holds
+reduced motion, which is now kept on the device across restarts in a preferences file
+apart from the game save; the save state with a Save now button; the switch that pauses
+or resumes the getting-started guide; and, in debug builds only, the developer speed. A
+failed save also shows a retry button above every screen. The menu no longer carries
+these controls.
+
+## 2026-11-30: planned features on the menu
+
+The menu lists planned features greyed out under "Coming next" and "Further down", each
+marked "Not built yet" with one line about it. They are placeholders: nothing about them
+is saved, unlocked or promised, and an entry leaves the list when its feature arrives.
+Later regions, online features, events and a shop are not listed.
+
+## 2026-11-30: Open all
+
+"Open all" opens every waiting Salvage Cache, Sigil Coffer and geode in one tap, with the same
+results as opening them one at a time, saves at once and shows the totals. The button appears on
+the mine and Geodes screens when two or more wait. One tap opens at most 1,000 of each kind.
+
+## 2026-11-30: Veins
+
+The Veins screen opens at floor 4. Surveying a kind costs bars of its material, and from
+the second ore onward 15 veins of the ore before it; an alloy vein needs both parts
+surveyed. A surveyed kind then turns up when rocks break on its floors: one rock in
+15 to 42 for ore veins and one in 60 to 120 for alloy veins, and always within three
+times that wait. Each vein is Plain, Banded, Sunlit, Prismatic, Starlit or Eclipse
+(70, 19, 7, 3, 0.9 and 0.1 percent), paying 1 to 500, with a shown limit on how many
+veins can pass without each form or better. Veins buy up to ten carvings per kind, and
+every version found adds 1% to what veins pay: 14 kinds times 6 forms. Veins are kept
+through a Reforge. A vein is revealed when the rock breaks; rocks are not marked first.
+All names and numbers are placeholders awaiting playtests.
+
+## 2026-11-30: Bastion tiers that can all be cleared
+
+Under the first curves, tiers 6-10 could not be opened even with every permanent
+upgrade. New runs use these rules; a run saved under the first ones finishes
+under them. All numbers are provisional.
+
+- Enemy health is `8 * 1.12^(wave-1) * 1.31^(tier-1)` and damage is
+  `2 * 1.09^(wave-1) * 1.21^(tier-1)`, before the enemy kind. After wave 25 the
+  per-wave factors fall to 1.06 and 1.04.
+- The workshop cap is 20 levels, plus 3 for every tier opened after the first
+  (47 at tier 10). Levels above 20 cost 8% more each, against 25% below it.
+- Milestones are unchanged: waves 10, 25 and 50, once per tier, scaled by tier.
+
+Automated evidence (`tools/pacing.gd`, run seed 77, cheapest-first purchases):
+
+- With power 20, three sigil levels and the cap of that tier, all ten tiers reach
+  wave 50. Wave 25 needs between 0 and 12 workshop levels across tiers 1 to 10.
+- A new Bastion with power 1 and only the Marks its own runs earn opens all ten
+  tiers and reaches wave 25 on the last in 43 runs, about 9.8 hours of combat at
+  1x speed (about 2.4 hours at 4x). Bars spent on power shorten this.
+
+Neither figure is a human playtime.
+
+## 2026-11-30: Bastion run controls
+
+The Bastion screen starts, pauses, resumes and retires a run. Closing the game or
+sending it to the background pauses the run, and it waits until the player
+resumes it. A finished run shows its tier, waves cleared, kills, Marks and bars.
+A Workshop stat at its cap names the tier that raises it. A save whose run cannot
+be used asks the player to load an earlier save or to go on without the run, and
+nothing runs or is written before the choice. This replaces the earlier note that
+the screen does not offer pause or recovery.

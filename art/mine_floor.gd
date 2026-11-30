@@ -14,6 +14,7 @@ const LEFT_LANE: float = 52.0 # Kept clear for the floating meters.
 const RIGHT_LANE: float = 76.0 # Kept clear for the floating floor controls.
 const TOP: float = 28.0
 const WALL: float = 22.0
+var compact: bool = false
 var reduced_motion: bool = false
 var nodes: Array[int] = []
 var max_hp: int = 1
@@ -48,7 +49,7 @@ var _slots: Array[int] = []
 var _slot_key := Vector2i(-1, -1)
 
 func _init() -> void:
-	custom_minimum_size = Vector2(560, 260) # Room for both chest meters.
+	custom_minimum_size = Vector2(0, 260) # Room for both chest meters.
 	clip_contents = true
 	focus_mode = Control.FOCUS_ALL
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -126,7 +127,7 @@ func rock_radius() -> float:
 	return maxf(8.0, minf(cell.x, cell.y) * 0.34)
 
 func _cell() -> Vector2:
-	return Vector2((size.x - 2 * WALL - LEFT_LANE - RIGHT_LANE) / LATTICE.x, (size.y - 2 * WALL - TOP - bottom_lane) / LATTICE.y)
+	return Vector2((size.x - 2 * WALL - (0.0 if compact else LEFT_LANE + RIGHT_LANE)) / LATTICE.x, (size.y - 2 * WALL - TOP - bottom_lane) / LATTICE.y)
 
 func _slot(index: int) -> int:
 	var key := Vector2i(floor_number, nodes.size())
@@ -146,7 +147,7 @@ func rock_position(index: int) -> Vector2:
 	var key := floor_number * 100 + index
 	var jitter := Vector2(Shapes.noise(key, 1) - 0.5, Shapes.noise(key, 2) - 0.5) * 0.26
 	jitter.x += 0.12 if row % 2 == 1 else -0.12
-	return Vector2(WALL + LEFT_LANE, WALL + TOP) + cell * (Vector2(slot % LATTICE.x, row) + Vector2(0.5, 0.5) + jitter)
+	return Vector2(WALL + (0.0 if compact else LEFT_LANE), WALL + TOP) + cell * (Vector2(slot % LATTICE.x, row) + Vector2(0.5, 0.5) + jitter)
 
 # Nearest rock in a direction, for keyboard movement over the scattered layout.
 func neighbor(from: int, direction: Vector2) -> int:

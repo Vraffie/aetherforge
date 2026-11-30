@@ -3,17 +3,21 @@ extends VBoxContainer
 # needs and what it gives. Reads the session and changes nothing.
 signal start_requested(id: String)
 signal cancel_requested(id: String)
+const Design = preload("res://ui/design.gd")
+const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Research = preload("res://domains/research/research.gd")
 const Materials = preload("res://content/materials.gd")
 const Palette = preload("res://art/palette.gd")
 const TICKS_PER_SECOND: int = 20
 var queue_title: Label
-var queue_rows: Array[HBoxContainer] = []
+var queue_rows: Array[BoxContainer] = []
 var queue_labels: Array[Label] = []
 var cancel_buttons: Array[Button] = []
 var progress_bar: ProgressBar
 var note_label: Label
 var project_buttons: Dictionary = {} # id -> Button
+var project_titles: Dictionary = {}
+var project_details: Dictionary = {}
 var project_labels: Dictionary = {} # id -> Label
 var queued_ids: Array[String] = []
 var armed: String = "" # A cancel that has been tapped once.
@@ -23,14 +27,14 @@ func _init() -> void:
 	add_theme_constant_override("separation", 8)
 	queue_title = _line(self, 16, Palette.TEAL)
 	for i in range(Research.QUEUE_MAX):
-		var row := HBoxContainer.new()
+		var row := AdaptiveRow.new()
 		add_child(row)
 		queue_rows.append(row)
-		var label := _line(row, 13, Palette.TEXT)
+		var label := _line(row, 14, Palette.TEXT)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		queue_labels.append(label)
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(150, 48)
+		button.custom_minimum_size = Vector2(132, 48)
 		button.pressed.connect(_cancel.bind(i))
 		row.add_child(button)
 		cancel_buttons.append(button)
@@ -41,18 +45,22 @@ func _init() -> void:
 			progress_bar.max_value = 1000
 			add_child(progress_bar)
 	note_label = _line(self, 12, Palette.AMBER)
-	_line(self, 12, Palette.TEXT_DIM).text = "One project is worked on at a time, and a Reforge keeps all research. Time away counts at half pace. Cancelling returns the price, unless it was paid before your last Reforge; progress is lost."
+	_line(self, 14, Palette.TEXT_DIM).text = "Research survives a Reforge. Time away counts at half pace."
 	_line(self, 16, Palette.TEAL).text = "Projects"
 	for project in Research.PROJECTS:
-		var row := HBoxContainer.new()
+		var row := AdaptiveRow.new()
 		add_child(row)
-		var label := _line(row, 12, Palette.TEXT)
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var words := Design.stack(row)
+		words.add_theme_constant_override("separation", 4)
+		project_titles[project.id] = Design.line(words, project.title, "section")
+		var label := Design.line(words, "")
 		project_labels[project.id] = label
+		project_details[project.id] = Design.line(words, "", "detail")
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(150, 48)
+		button.custom_minimum_size = Vector2(132, 48)
 		button.pressed.connect(func(): start_requested.emit(project.id))
 		row.add_child(button)
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		project_buttons[project.id] = button
 
 func _line(parent: Control, font_size: int, color: Color) -> Label:
@@ -103,7 +111,7 @@ func show_state(s) -> void:
 		queued_ids.append(entry.id)
 	if not queued_ids.has(armed):
 		armed = ""
-	queue_title.text = "Queue  %d of %d" % [queued_ids.size(), Research.QUEUE_MAX] if not queued_ids.is_empty() else "Nothing in progress. Choose a project below."
+	queue_title.text = "Queue · %d of %d" % [queued_ids.size(), Research.QUEUE_MAX] if not queued_ids.is_empty() else "Choose your next discovery"
 	progress_bar.visible = not queued_ids.is_empty()
 	progress_bar.value = 0 if queued_ids.is_empty() else research.progress * 1000 / Research.ticks_for(queued_ids[0])
 	note_label.text = ""
@@ -119,12 +127,12 @@ func show_state(s) -> void:
 			var others: Array = research.cancelled_with(id).slice(1)
 			var warning: String = "" if others.is_empty() else " This also cancels %s." % title_list(others)
 			var kept: String = "The price comes back." if research.queue[i].paid == s.reforges else "Paid before a Reforge: the price does not come back."
-			note_label.text = "%s%s" % [kept, warning]
+			note_label.text = "Progress will be lost. %s%s" % [kept, warning]
 	note_label.visible = note_label.text != ""
 	for project in Research.PROJECTS:
 		var id: String = project.id
 		var need: Array = research.missing(id)
-		var text := "%s  ·  %s\n" % [project.title, Research.effect_text(id)]
+		var text := ""
 		var button: Button = project_buttons[id]
 		var label: Label = project_labels[id]
 		if research.done.has(id):
@@ -143,5 +151,6 @@ func show_state(s) -> void:
 			else:
 				button.text = "Research" if research.queue.is_empty() else "Add to queue"
 		button.disabled = not research.can_start(s, id)
-		label.text = text
-		label.add_theme_color_override("font_color", Palette.AMBER if research.done.has(id) else (Palette.TEXT if need.is_empty() else Palette.TEXT_DIM))
+		label.text = Research.effect_text(id)
+		project_details[id].text = text
+		project_titles[id].add_theme_color_override("font_color", Palette.TEXT if need.is_empty() else Palette.TEXT_DIM)

@@ -93,7 +93,7 @@ func _effects() -> void:
 	check(s.open_cache() == ["ore", 10] and s.mining.ores[tier] == held + 10, "pockets doubles the cache and says so")
 	check(s.buy_skill("motherlode") and s.mining.ore_percent == ore * 132 / 100 and s.strike_damage() == ((damage + 2) * 110 + 99) / 100, "motherlode")
 	check(s.refinery.duration == duration and s.buy_skill("crucible") and s.refinery.duration == duration * 75 / 100, "crucible")
-	check(s.cap("edge") == edge and s.buy_skill("patterns") and s.cap("edge") == edge + 2 and s.cap("feeder") == plain.cap("feeder"), "patterns raises workshop limits")
+	check(s.cap("edge") == edge and s.buy_skill("patterns") and s.cap("edge") == edge + 2 and s.cap("drill") == plain.cap("drill"), "patterns raises workshop limits only")
 	s.refinery.stock.fill(100000)
 	check(s.buy("edge", 100) == edge + 2, "extra levels can be bought")
 	s.mining.deepest = 30

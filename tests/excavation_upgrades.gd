@@ -37,21 +37,28 @@ func _queue() -> void:
 	big.advance(60)
 	check(big.refinery.stock[0] == 804 and big.mining.ores[0] == 0, "large batch takes one bar's time")
 	s.mining.ores[0] = 50
-	s.advance(120)
-	check(s.mining.ores[0] == 50, "nothing refines by itself without Auto-feed")
-	s.refinery.stock[0] = 8
-	s.mining.deepest = 2
-	s.guardians.beaten = s.guardians.passed_by(2)
-	check(s.buy("feeder") == 0, "Auto-feed waits for floor 3")
-	s.mining.deepest = 3
-	s.guardians.beaten = s.guardians.passed_by(3)
-	check(s.buy("feeder") == 1 and s.refinery.stock[0] == 0 and s.auto_refine, "Auto-feed bought")
-	s.advance(60)
-	check(s.refinery.stock[0] == 10 and s.mining.ores[0] == 0, "Auto-feed refines all")
-	s.auto_refine = false
+	s.advance(1200)
+	check(s.mining.ores[0] == 50 and s.refinery.batch_size() == 0, "nothing refines by itself")
+	check(s.buy("feeder") == 0, "Auto-feed is no longer sold")
+	_removed_feeder()
+
+# A save from before Auto-feed was removed: it stops smelting and the price comes
+# back once.
+func _removed_feeder() -> void:
+	var codec := Save.new()
+	var s := Session.new()
+	s.refinery.stock[0] = 3
 	s.mining.ores[0] = 40
-	s.advance(120)
-	check(s.refinery.stock[0] == 10, "Auto-feed can be switched off")
+	var state: Dictionary = JSON.parse_string(codec.encode(s, 0))
+	state.levels.feeder = 1
+	state.auto_refine = true
+	var loaded: Session = codec.decode(JSON.stringify(state)).session
+	check(loaded.refinery.stock[0] == 11, "Auto-feed is refunded")
+	loaded.advance(1200)
+	check(loaded.mining.ores[0] == 40 and loaded.refinery.stock[0] == 11, "and no longer smelts")
+	var again: Dictionary = JSON.parse_string(codec.encode(loaded, 0))
+	check(again.levels.feeder == 0 and again.auto_refine == false, "older builds find the fields they need")
+	check(codec.decode(JSON.stringify(again)).session.refinery.stock[0] == 11, "refunded only once")
 
 func _buying() -> void:
 	var one = Session.new()
@@ -128,7 +135,7 @@ func _saves() -> void:
 	var no_batch: Array = []
 	no_batch.resize(10)
 	no_batch.fill("0")
-	for broken in [["levels", {}], ["ores", negative], ["ores", "0"], ["stock", short_list], ["batch", no_batch], ["remaining", 0], ["ore_fraction", 100], ["damage", 41], ["floor", 31], ["auto_refine", 1]]:
+	for broken in [["levels", {}], ["ores", negative], ["ores", "0"], ["stock", short_list], ["batch", no_batch], ["remaining", 0], ["ore_fraction", 100], ["damage", 41], ["floor", 31]]:
 		var copy := data.duplicate(true)
 		copy[broken[0]] = broken[1]
 		check(codec.decode(JSON.stringify(copy)).is_empty(), "rejects bad " + broken[0])

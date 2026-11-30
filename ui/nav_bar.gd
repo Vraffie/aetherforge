@@ -5,7 +5,7 @@ signal menu_requested
 const Screens = preload("res://domains/screens.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const ScreenButton = preload("res://ui/screen_button.gd")
-const HEIGHT: float = 72.0
+const HEIGHT: float = 64.0
 var buttons: Dictionary = {} # Screen id to button. Unpinned ones are hidden.
 var menu_button: ScreenButton
 
@@ -15,11 +15,11 @@ func _init() -> void:
 	for id in Screens.IDS:
 		buttons[id] = _add(group, "nav." + id, Screens.TITLES[id])
 		buttons[id].pressed.connect(func(): screen_requested.emit(id))
-	menu_button = _add(group, "nav.menu", "Main menu")
+	menu_button = _add(group, "nav.menu", "More")
 	menu_button.pressed.connect(func(): menu_requested.emit())
 
 func _add(group: ButtonGroup, art_id: String, title: String) -> ScreenButton:
-	var button := ScreenButton.new(art_id, title, 32.0, HEIGHT)
+	var button := ScreenButton.new(art_id, title, 24.0, HEIGHT)
 	button.toggle_mode = true
 	button.button_group = group
 	add_child(button)

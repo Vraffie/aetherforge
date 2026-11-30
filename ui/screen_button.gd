@@ -7,6 +7,7 @@ var caption: Label
 var note: Label # A second, quieter line, hidden while empty.
 
 func _init(art_id: String, title: String, icon_pixels: float, height: float) -> void:
+	theme_type_variation = "NavButton"
 	custom_minimum_size = Vector2(48, height)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var column := VBoxContainer.new()
@@ -18,13 +19,15 @@ func _init(art_id: String, title: String, icon_pixels: float, height: float) -> 
 	icon_art = Icon.new(art_id, icon_pixels)
 	icon_art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(icon_art)
-	caption = _line(column, title, 14, Palette.TEXT)
+	caption = _line(column, title, 13, Palette.TEXT)
 	note = _line(column, "", 12, Palette.TEXT_DIM)
 	note.hide()
 
 func _line(parent: Control, words: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = words
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)

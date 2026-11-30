@@ -38,7 +38,7 @@ func played(deepest: int = 20):
 	s.mining.ore_fraction = 55
 	s.refinery.stock.fill(300)
 	s.automation_unlocked = true
-	for id in ["pickaxe", "drill", "prospect", "edge", "seams", "bellows", "feeder"]:
+	for id in ["pickaxe", "drill", "prospect", "edge", "seams", "bellows"]:
 		s.buy(id, 5)
 	s.mining.ores[1] = 50
 	s.refine_all()
@@ -149,7 +149,7 @@ func _preview_and_apply() -> void:
 	check(s.damage == 1 and s.levels.drill == 0 and s.levels.prospect == 0 and s.auto_ticks == 0 and s.respawn_ticks == 0, "upgrades start over")
 	for id in Reforge.KEPT.levels:
 		check(s.levels[id] == kept.levels[id] and s.levels[id] > 0, "keeps " + id)
-	check(s.auto_refine and s.auto_enabled and s.automation_unlocked, "keeps automation")
+	check(s.auto_enabled and s.automation_unlocked, "keeps automation")
 	check(s.chests == chests and chests.rocks_broken == 130 and chests.caches_opened == 2 and chests.coffers_opened == 2, "keeps chests and sigils")
 	check(s.bastion == bastion and bastion.marks == kept.marks and bastion.power == kept.power and bastion.best == kept.best and bastion.workshop == kept.workshop and bastion.tier == 2, "keeps the Bastion")
 	check(s.temper == 10 and s.reforges == 1, "pays Temper on top of what is held")
@@ -325,7 +325,7 @@ func _heirloom_page() -> void:
 	check(page.rows.size() == Heirlooms.ITEMS.size() and page.rows.maul.buy.disabled and page.rows.maul.title.text.contains("locked"), "locked rows are listed")
 	s.temper = 10
 	page.show_state(s)
-	check(not page.unlock_button.disabled and page.heirloom_tab.text.contains("10 Temper"), "can unlock")
+	check(not page.unlock_button.disabled and page.held_label.text.contains("10 Temper"), "can unlock")
 	page.unlock_button.pressed.emit()
 	check(unlocks.size() == 1, "unlock is asked for")
 	page.announce(s.unlock_heirloom())
