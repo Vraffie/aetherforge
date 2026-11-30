@@ -4,11 +4,12 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, stage 10 built on `stage10/reforge-shop`, on top of
-`stage9/lodes`, `stage8/guardians`, `stage7/market`, `stage6/research` and
-`stage5/finds`. The owner asked for
-work through stage 10 without stopping to ask, then a push and a merge of what
-passes the checks. That does not cover stage 11 or later.
+Last updated: 2026-11-30, on `progression/world1`: the shared UI design
+(`docs/UI_DESIGN.md`), Forge-only smelting, saved Bastion runs with pause, resume
+and recovery, Settings, Open all, veins, and Bastion tiers that can all be
+cleared. Progression work is limited to World 1 and follows
+`docs/PROGRESSION_PLAN.md`: phase 1 is built, phases 2-6 are not. Godot checks
+run on the pull request in CI (4.4.1).
 
 ## Where things stand
 
@@ -21,12 +22,12 @@ stages, each its own branch and pull request.
 | 2 | Stronger save format and time tracking | Merged (#29) |
 | 3 | Unlocks, statistics, navigation | Merged (#30, #31) |
 | 4 | Player level and XP (first stage a player will notice) | Merged (#32) |
-| 5 | Geodes: earned-only random drops, shown odds, bad-luck limits | Built |
-| 6 | Timed jobs (built as Research) | Built |
-| 7 | Selling for gold, contracts | Built |
-| 8 | Guardian fights | Built |
-| 9 | Bombs and veins (blast kegs and Lode) | Built and tested locally; not pushed |
-| 10 | Rest of the prestige shop (the Bench), automatic Reforge | Built and tested locally; not pushed |
+| 5 | Geodes: earned-only random drops, shown odds, bad-luck limits | Merged (#33) |
+| 6 | Timed jobs (built as Research) | Merged (#34) |
+| 7 | Selling for gold, contracts | Merged (#35) |
+| 8 | Guardian fights | Merged (#36) |
+| 9 | Bombs and veins (blast kegs and Lode) | Merged (#37) |
+| 10 | Rest of the prestige shop (the Bench), automatic Reforge | Merged (#38) |
 | 11–17 | Remaining systems, listed below | |
 | 18 | Written plan for payments and cloud saves; connect nothing | |
 

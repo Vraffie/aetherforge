@@ -1,6 +1,9 @@
 extends SceneTree
 # The Settings screen: choices kept on the device, and the state of the save.
 const Preferences = preload("res://persistence/preferences.gd")
+const Save = preload("res://persistence/excavation_save.gd")
+const Envelope = preload("res://persistence/save_envelope.gd")
+const Session = preload("res://domains/excavation_session.gd")
 const SCRATCH: String = "user://preferences_test.json"
 var failures: Array[String] = []
 
@@ -14,6 +17,7 @@ func _initialize() -> void:
 func _run() -> void:
 	_file()
 	await _screen()
+	await _recovery()
 	for failure in failures:
 		push_error(failure)
 	print(JSON.stringify({"suite": "settings", "passed": failures.is_empty()}))
@@ -86,6 +90,53 @@ func _screen() -> void:
 	main.free()
 	_clear_slot("user://excavation_save.json")
 	_remove(Preferences.PATH)
+
+# A save whose Bastion run cannot be used asks first, and writes nothing until then.
+func _recovery() -> void:
+	var slot := "user://excavation_save.json"
+	for use_backup in [true, false]:
+		_clear_slot(slot)
+		var codec := Save.new()
+		var s := Session.new()
+		s.heirloom_seed = 5
+		s.bastion.marks = 7
+		s.start_run()
+		var now := int(Time.get_unix_time_from_system())
+		codec.save_slot(slot, s, now)
+		s.bastion.marks = 32
+		codec.save_slot(slot, s, now)
+		var state: Dictionary = JSON.parse_string(codec.encode(s, now))
+		state.bastion_runtime.run.rules = "f9"
+		var spoilt: String = Envelope.pack(JSON.stringify(state), 3, s.sim_ticks, s.offline_ticks)
+		_put_at(slot, spoilt)
+		var main = await _open()
+		check(main.recovery_panel != null and main.game == null, "the player is asked before the game opens")
+		main._process(60.0)
+		main._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+		main._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+		check(FileAccess.get_file_as_string(slot) == spoilt, "nothing is written while waiting")
+		var buttons: Array = main.recovery_panel.find_children("*", "Button", true, false)
+		check(buttons.size() == 2 and buttons.all(func(b): return b.custom_minimum_size.y >= 48), "two choices")
+		buttons[0 if use_backup else 1].pressed.emit()
+		check(main.game != null and main.recovery_panel == null and main.can_save, "the choice opens the game")
+		var bastion = main.session.bastion
+		if use_backup:
+			check(bastion.marks == 7 and bastion.status == bastion.PAUSED and main.defense_start.text == "Resume run", "the earlier save comes back with its run paused")
+		else:
+			check(bastion.marks == 32 and bastion.status == bastion.IDLE, "the latest save goes on without the run")
+		main.free()
+		_remove_rejected()
+	_clear_slot(slot)
+
+func _put_at(path: String, text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+func _remove_rejected() -> void:
+	for file in DirAccess.get_files_at("user://"):
+		if file.begins_with("excavation_save.json") and file.contains(".rejected."):
+			DirAccess.remove_absolute("user://" + file)
 
 func _clear_slot(slot: String) -> void:
 	for suffix in ["", ".bak", ".tmp"]:

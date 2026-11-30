@@ -73,8 +73,6 @@ var core_bar: ProgressBar
 var wave_label: Label
 var wave_bar: ProgressBar
 var power_value: Label
-const SPEEDS: Array[int] = [1, 2, 4]
-var speed: int = 1
 var category: String = "Attack"
 var tier_label: Label
 var tier_down: Button
@@ -91,6 +89,9 @@ var repeat_button: Button
 var previous_button: Button
 var defense_status: Label
 var defense_start: Button
+var retire_button: Button
+var run_note: Label
+var recovery_panel: Control # Shown instead of the game until the player has chosen.
 var defense_upgrade: Button
 const SLOT = "user://excavation_save.json"
 # Newest first. Read once when there is no newer save, and never written, so older
@@ -137,12 +138,19 @@ var level_label: Label
 var floor_button: Button
 var accumulator: float = 0.0
 # Testing aid: speeds up the game clock. Never saved and no effect on offline time.
+const RunCodec = preload("res://domains/bastion/run_codec.gd")
 const DEV_SPEED: int = 10
 var dev_speed: int = 1
 var dev_button: Button
 
 func _ready() -> void:
 	var opened: Dictionary = codec.open_slots(SLOT, LEGACY_SLOTS, int(Time.get_unix_time_from_system()))
+	if opened.has("recovery"):
+		_ask_recovery(opened.recovery)
+	else:
+		_start(opened)
+
+func _start(opened: Dictionary) -> void:
 	can_save = opened.can_save
 	save_notice = opened.notice
 	var loaded: Dictionary = opened.loaded
@@ -158,6 +166,37 @@ func _ready() -> void:
 		game.act("seed_heirlooms", {"seed": randi_range(1, Heirlooms.SEED_MAX)})
 	_build_ui()
 	_refresh()
+
+# Nothing runs and nothing is written until the player has chosen.
+func _ask_recovery(recovery: Dictionary) -> void:
+	theme = ArtTheme.build()
+	var margin := MarginContainer.new()
+	recovery_panel = margin
+	add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 16)
+	var page := Design.stack(margin)
+	page.alignment = BoxContainer.ALIGNMENT_CENTER
+	Design.line(page, "Your Bastion run could not be loaded", "title")
+	if recovery.problem == RunCodec.UNSUPPORTED:
+		Design.line(page, "It was saved under run rules this version of the game does not have.")
+	else:
+		Design.line(page, "That part of your save is damaged.")
+	if recovery.backup >= 0:
+		Design.line(page, "Load an earlier save: everything goes back to how it was then.", "detail")
+		Design.button(page, "Load the earlier save", _recover.bind(recovery, true), "PrimaryButton")
+	Design.line(page, "Continue without the run: the rest of your latest save is kept. The run and its unspent Charge are lost; Marks and milestones already earned stay.", "detail")
+	Design.button(page, "Continue without the run", _recover.bind(recovery, false))
+	Design.line(page, "The file that could not be loaded is kept under a new name.", "detail")
+
+func _recover(recovery: Dictionary, use_backup: bool) -> void:
+	var opened: Dictionary = codec.recover(SLOT, recovery, use_backup, int(Time.get_unix_time_from_system()))
+	if opened.is_empty():
+		return
+	recovery_panel.queue_free()
+	recovery_panel = null
+	_start(opened)
 
 func _build_ui() -> void:
 	theme = ArtTheme.build()
@@ -685,6 +724,14 @@ func _build_bastion(page: VBoxContainer) -> void:
 	wave_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	waves.add_child(wave_label)
 	wave_bar = _bar(waves)
+	run_note = Design.line(page, "", "detail")
+	var controls := _row(page)
+	defense_start = _button(controls, "", _toggle_run)
+	defense_start.theme_type_variation = "PrimaryButton"
+	defense_start.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	retire_button = _button(controls, "Retire (keeps earnings)", func(): _do("retire_run"))
+	retire_button.custom_minimum_size.y = Design.TOUCH
+	defense_start.custom_minimum_size.y = Design.TOUCH
 	var tiers := _row(page)
 	tier_down = _small_button(tiers, "◀", "Lower tier", func(): _do("select_tier", {"tier": session.bastion.tier - 1}))
 	tier_label = Label.new()
@@ -709,8 +756,6 @@ func _build_bastion(page: VBoxContainer) -> void:
 	forge.add_child(power_value)
 	defense_upgrade = _button(forge, "", func(): _do("raise_power"))
 	cards["power"] = {"group": "Attack", "panel": forge.get_parent()}
-	defense_start = _button(page, "", _toggle_run)
-	defense_start.theme_type_variation = "PrimaryButton"
 	_show_category(category)
 
 func _build_categories(parent: Control) -> void:
@@ -746,11 +791,17 @@ func _small_button(parent: Control, text_value: String, hint: String, action: Ca
 	return button
 
 func _cycle_speed() -> void:
-	speed = SPEEDS[(SPEEDS.find(speed) + 1) % SPEEDS.size()]
-	speed_button.text = "×%d" % speed
+	var bastion = session.bastion
+	_do("set_bastion_speed", {"speed": bastion.SPEEDS[(bastion.SPEEDS.find(bastion.speed) + 1) % bastion.SPEEDS.size()]})
 
 func _toggle_run() -> void:
-	_do("retire_run" if session.bastion.running else "start_run")
+	var bastion = session.bastion
+	if bastion.status == bastion.RUNNING:
+		_do("pause_run")
+	elif bastion.status == bastion.PAUSED:
+		_do("resume_run")
+	else:
+		_do("start_run")
 
 func _panel(parent: Control) -> PanelContainer:
 	var panel := PanelContainer.new()
@@ -899,7 +950,7 @@ func _strike(index: int) -> void:
 	_do("strike", {"index": index})
 
 func _process(delta: float) -> void:
-	if suspended:
+	if suspended or recovery_panel != null:
 		return
 	if skip_resume_delta:
 		skip_resume_delta = false
@@ -917,9 +968,13 @@ func _process(delta: float) -> void:
 # Runs the clock. An automatic Reforge is saved at once and called out.
 func _advance(ticks: int) -> void:
 	var temper: int = session.temper
-	if game.step(ticks, speed).get("save", false):
+	var reforged: Dictionary = game.step(ticks, session.bastion.speed)
+	var wanted: bool = game.take_save_request()
+	if reforged.get("save", false):
 		_save()
 		mine_floor.announce("Automatic Reforge: +%d Temper" % (session.temper - temper))
+	elif wanted:
+		_save()
 	_refresh()
 
 func _refresh() -> void:
@@ -986,20 +1041,31 @@ func _unlock_heirloom() -> void:
 
 func _refresh_bastion() -> void:
 	var bastion = session.bastion
-	var running: bool = bastion.running
-	if running:
+	var active: bool = bastion.has_active_run()
+	var paused: bool = bastion.status == bastion.PAUSED
+	var note := ""
+	if active:
 		core_label.text = "Core %d / %d  ·  Shield %d" % [bastion.health, bastion.max_health(), bastion.shield]
-		wave_label.text = "Wave %d  ·  %d destroyed" % [bastion.wave, bastion.kills]
+		wave_label.text = "%s %d  ·  %d destroyed" % ["Paused at wave" if paused else "Wave", bastion.wave, bastion.kills]
+		if paused:
+			note = "The run waits for you. The Bastion does not fight while the game is closed."
+		elif bastion.spawns_waiting():
+			note = "The field is full. More enemies are waiting."
 	else:
 		core_label.text = "Core %d" % bastion.max_health()
-		if bastion.clock == 0:
+		var result: Dictionary = bastion.summary
+		if result.is_empty():
 			wave_label.text = "Bastion idle"
 		else:
-			wave_label.text = "%s wave %d  ·  +%d Marks" % ["Fell at" if bastion.health <= 0 else "Retired at", bastion.wave, bastion.run_marks]
+			var endings := {bastion.DEFEATED: "Fell at wave", bastion.RETIRED: "Retired at wave", bastion.LIMIT_REACHED: "Reached the limit at wave"}
+			wave_label.text = "%s %d" % [endings[result.reason], result.wave]
+			note = "Last run, tier %d: %d waves cleared, %d destroyed, +%d Marks, +%d %s." % [result.tier, result.cleared, result.kills, result.marks, result.bars, Materials.item_name(0, result.bars)]
+	run_note.text = note
+	run_note.visible = note != ""
 	core_bar.max_value = bastion.max_health()
-	core_bar.value = bastion.health if running else bastion.max_health()
+	core_bar.value = bastion.health if active else bastion.max_health()
 	wave_bar.max_value = bastion.SPAWN_TICKS + bastion.CLEANUP_TICKS
-	wave_bar.value = bastion.elapsed if running else 0
+	wave_bar.value = bastion.elapsed if active else 0
 	var goal: Array = bastion.next_milestone()
 	var reward := "all milestones earned"
 	if not goal.is_empty():
@@ -1007,24 +1073,33 @@ func _refresh_bastion() -> void:
 		if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier == bastion.unlocked_tier() and bastion.tier < bastion.MAX_TIER:
 			reward += " + tier %d" % (bastion.tier + 1)
 	tier_label.text = "Tier %d  ·  best wave %d\nNext %s" % [bastion.tier, bastion.best[bastion.tier - 1], reward]
-	tier_down.disabled = running or bastion.tier <= 1
-	tier_up.disabled = running or bastion.tier >= bastion.unlocked_tier()
-	defense_status.text = "Run upgrades  ·  %d Charge" % (bastion.charge / 100) if running else "Workshop  ·  permanent, costs Marks"
+	tier_down.disabled = active or bastion.tier <= 1
+	tier_up.disabled = active or bastion.tier >= bastion.unlocked_tier()
+	speed_button.text = "×%d" % bastion.speed
+	defense_status.text = "Run upgrades  ·  %d Charge" % (bastion.charge / 100) if active else "Workshop  ·  permanent, costs Marks"
 	for stat in bastion.STATS:
 		var card: Dictionary = cards[stat]
 		card.title.text = "%s %d\n%s" % [stat.capitalize(), bastion.level(stat), bastion.stat_text(stat)]
-		var maxed: bool = bastion.run_levels[stat] >= bastion.RUN_MAX if running else bastion.workshop[stat] >= bastion.workshop_max()
+		var maxed: bool = bastion.run_levels[stat] >= bastion.RUN_MAX if active else bastion.workshop[stat] >= bastion.workshop_max()
 		if maxed:
-			card.buy.text = "Maxed"
+			# A higher tier raises the Workshop cap.
+			var more: bool = not active and bastion.workshop_max() < bastion.WORKSHOP_TOP
+			card.buy.text = "Maxed until tier %d" % (bastion.unlocked_tier() + 1) if more else "Maxed"
 		else:
-			card.buy.text = "%d %s" % [bastion.run_cost(stat) if running else bastion.workshop_cost(stat), "Charge" if running else "Marks"]
+			card.buy.text = "%d %s" % [bastion.run_cost(stat) if active else bastion.workshop_cost(stat), "Charge" if active else "Marks"]
 		card.buy.disabled = not bastion.can_upgrade(stat)
 	power_value.text = "Power %d / %d\n+%d%% damage" % [bastion.power, session.POWER_MAX, 10 * (bastion.power + bastion.ward - 1)]
 	if bastion.ward > 0:
 		power_value.text += " (%d sigil)" % bastion.ward
 	defense_upgrade.text = "Maxed" if bastion.power >= session.POWER_MAX else "%d %s" % [session.POWER_BARS, Materials.item_name(0, session.POWER_BARS)]
 	defense_upgrade.disabled = not session.can_raise_power()
-	defense_start.text = "Retire (keeps earnings)" if running else "Start tier %d run" % bastion.tier
+	if paused:
+		defense_start.text = "Resume run"
+	elif active:
+		defense_start.text = "Pause run"
+	else:
+		defense_start.text = "Start tier %d run" % bastion.tier
+	retire_button.visible = active
 	bastion_view.show_state(bastion)
 
 func _draw() -> void:
@@ -1041,10 +1116,12 @@ func _save() -> void:
 	_refresh_settings()
 
 func _notification(what: int) -> void:
-	if not is_node_ready():
+	if not is_node_ready() or game == null:
 		return
 	if what == NOTIFICATION_APPLICATION_PAUSED and not suspended:
 		suspended = true
+		# Left in the background, a run waits until the player resumes it.
+		game.act("pause_run")
 		codec.accounted_until = maxi(codec.accounted_until, int(Time.get_unix_time_from_system()))
 		_save()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and suspended:

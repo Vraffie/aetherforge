@@ -489,3 +489,13 @@ Automated evidence (`tools/pacing.gd`, run seed 77, cheapest-first purchases):
   1x speed (about 2.4 hours at 4x). Bars spent on power shorten this.
 
 Neither figure is a human playtime.
+
+## 2026-11-30: Bastion run controls
+
+The Bastion screen starts, pauses, resumes and retires a run. Closing the game or
+sending it to the background pauses the run, and it waits until the player
+resumes it. A finished run shows its tier, waves cleared, kills, Marks and bars.
+A Workshop stat at its cap names the tier that raises it. A save whose run cannot
+be used asks the player to load an earlier save or to go on without the run, and
+nothing runs or is written before the choice. This replaces the earlier note that
+the screen does not offer pause or recovery.

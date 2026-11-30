@@ -27,7 +27,7 @@ shown by playtests.
 
 1. **Bastion reliability and reach.** Runs survive closing the game, pause and
    retire are explicit, and every tier offered has a demonstrated path. Closed-app
-   combat stays off.
+   combat stays off. *Built 2026-11-30; not yet played by a person.*
 2. **Guardian ladder.** Each guardian has a name and a first-defeat unlock that is
    shown before the fight. Saves keep every screen they had already opened. The
    Reforge gate stays floor 15 plus a first defense.
