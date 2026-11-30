@@ -18,6 +18,8 @@ const Bastion = preload("res://domains/bastion/prototype.gd")
 # Each action with the arguments it needs, all required, and their types.
 const ACTIONS: Dictionary = {
 	"strike": {"index": TYPE_INT},
+	# The same swing from a screen that knows which rocks lie beside this one.
+	"wide_strike": {"index": TYPE_INT, "near": TYPE_ARRAY},
 	"previous_floor": {},
 	"next_floor": {},
 	"set_repeat": {"on": TYPE_BOOL},
@@ -182,6 +184,7 @@ func _run(action: String, args: Dictionary) -> Variant:
 	var s = session
 	match action:
 		"strike": return s.strike(args.index)
+		"wide_strike": return s.strike(args.index, args.near)
 		"previous_floor": return s.mining.previous_floor()
 		"next_floor": return s.mining.next_floor()
 		"set_repeat":

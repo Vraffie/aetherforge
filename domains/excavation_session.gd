@@ -23,6 +23,7 @@ const Large = preload("res://core/large.gd")
 const Statistics = preload("res://domains/statistics.gd")
 const Ventures = preload("res://domains/ventures/ventures.gd")
 const Tactics = preload("res://domains/bastion/tactics.gd")
+const Swing = preload("res://domains/mining/swing.gd")
 const FarmContent = preload("res://content/farm.gd")
 const STRIKE_TICKS: int = 10 # Automatic mining interval before Drill speed.
 const BELLOWS_TICKS: int = 2
@@ -127,7 +128,9 @@ func make_alloy(alloy: int, limit: int = 1) -> int:
 	return count
 
 # The pickaxe level is `damage`; the other levels live here.
-var levels: Dictionary = {"drill": 0, "prospect": 0, "study": 0, "grease": 0, "salvage": 0, "edge": 0, "seams": 0, "bellows": 0}
+var levels: Dictionary = {"drill": 0, "swing": 0, "sweep": 0, "aim": 0, "impact": 0, "prospect": 0, "study": 0, "grease": 0, "salvage": 0, "edge": 0, "seams": 0, "bellows": 0}
+# Pickaxe swings drawn for a critical hit, and those since the last one.
+var crit: Dictionary = {"rolls": 0, "dry": 0}
 # Hundredths of XP earned since the last Reforge. The player level comes from it.
 var xp: int = 0
 
@@ -327,23 +330,35 @@ func respawn_delay() -> int:
 func strike_interval() -> int:
 	return maxi(2, STRIKE_TICKS - levels.drill)
 
-# A provision may make it a critical strike, or let it reach more rocks: the
-# next ones still standing after this one take half.
-func strike(index: int) -> bool:
+# One swing of the pickaxe at a rock. `near` are the rocks beside it, nearest
+# first: a wide swing also hits as many as its level allows, just as hard. The
+# swing may be critical, by the pickaxe's own chance or a provision's, or both.
+# A provision may also let it reach more rocks: the next ones still standing after
+# this one take half.
+func strike(index: int, near: Array = []) -> bool:
 	if index < 0 or index >= mining.nodes.size() or mining.nodes[index] <= 0:
 		return false
 	var amount := strike_damage()
+	if Swing.draw_crit(crit, heirloom_seed, Swing.crit_chance(levels.aim)):
+		amount = Large.down(amount, Swing.crit_force(levels.impact))
 	if ventures.farm.roll(self, "crit"):
 		amount = Large.down(amount, FarmContent.CRIT_PERCENT)
 	if not _hit(index, amount):
 		return false
+	var struck: Array[int] = [index]
+	for other in near:
+		if struck.size() > levels.sweep:
+			break
+		if other is int and other >= 0 and other < mining.nodes.size() and not other in struck and mining.nodes[other] > 0:
+			_hit(other, amount)
+			struck.append(other)
 	var more: int = ventures.farm.effect("reach")
 	var size: int = mining.nodes.size()
 	for step in range(1, size):
 		if more <= 0:
 			break
 		var other: int = (index + step) % size
-		if mining.nodes[other] > 0:
+		if not other in struck and mining.nodes[other] > 0:
 			_hit(other, maxf(1.0, floor(amount / 2.0)))
 			more -= 1
 	return true

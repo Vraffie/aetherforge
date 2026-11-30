@@ -9,6 +9,7 @@ const Icon = preload("res://art/icon.gd")
 const MineFloor = preload("res://art/mine_floor.gd")
 const BastionView = preload("res://art/bastion_view.gd")
 const ChestMeter = preload("res://art/chest_meter.gd")
+const Swing = preload("res://domains/mining/swing.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Materials = preload("res://content/materials.gd")
@@ -641,10 +642,20 @@ func _buy_limit() -> int:
 func _buy(id: String) -> void:
 	_do("buy_upgrade", {"id": id, "limit": _buy_limit()})
 
+func _crit_odds(level: int) -> String:
+	var chance := Swing.crit_chance(level)
+	if chance == 0:
+		return "No critical swings yet"
+	return "%d%% critical, certain within %d swings" % [chance, Swing.certain_within(chance)]
+
 func _effect_text(id: String) -> String:
 	match id:
 		"pickaxe": return "%s damage" % Design.full(session.strike_damage())
 		"drill": return "%.1f hits/s" % (20.0 / session.strike_interval())
+		"swing": return "%.2f held swings/s" % (Swing.rate(session.level(id)) / 100.0)
+		"sweep": return "Up to %d more %s a swing" % [session.level(id), "rock" if session.level(id) == 1 else "rocks"]
+		"aim": return _crit_odds(session.level(id))
+		"impact": return "Critical swings do %d%%" % Swing.crit_force(session.level(id))
 		"prospect", "seams": return "+%d%% ore" % (10 * session.level(id))
 		"edge": return "+%d%% damage" % (10 * session.level(id))
 		"study": return "+%d%% XP" % (10 * session.level(id))
@@ -1070,7 +1081,10 @@ func _do(action: String, args: Dictionary = {}) -> Dictionary:
 	return result
 
 func _strike(index: int) -> void:
-	_do("strike", {"index": index})
+	var drawn: int = session.crit.rolls
+	if _do("wide_strike", {"index": index, "near": mine_floor.footprint(index)}).ok:
+		if session.crit.rolls > drawn and session.crit.dry == 0:
+			mine_floor.mark_crit()
 
 func _process(delta: float) -> void:
 	if suspended or recovery_panel != null:
@@ -1151,6 +1165,8 @@ func _refresh() -> void:
 	values.mark.tooltip_text = str(session.bastion.marks)
 	values.damage.text = Design.amount(session.strike_damage())
 	values.damage.tooltip_text = Design.full(session.strike_damage())
+	mine_floor.width = session.level("sweep")
+	mine_floor.hold_interval = Swing.hold_interval(session.level("swing"))
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
 	mine_floor.show_automata(session.automata.worn, session.automata.targets, session.automata.swings)
 	_refresh_lodes()

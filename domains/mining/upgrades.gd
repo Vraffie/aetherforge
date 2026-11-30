@@ -8,6 +8,10 @@ const Materials = preload("res://content/materials.gd")
 const TRACKS: Dictionary = {
 	"pickaxe": {"menu": "Upgrades", "title": "Pickaxe", "max": 40},
 	"drill": {"menu": "Upgrades", "title": "Drill speed", "max": 8},
+	"swing": {"menu": "Upgrades", "title": "Swing speed", "max": 8},
+	"sweep": {"menu": "Upgrades", "title": "Swing width", "max": 8, "unlock": 4},
+	"aim": {"menu": "Upgrades", "title": "Critical chance", "max": 10, "unlock": 2},
+	"impact": {"menu": "Upgrades", "title": "Critical force", "max": 10, "unlock": 5},
 	"prospect": {"menu": "Upgrades", "title": "Prospecting", "max": 20, "unlock": 3},
 	"study": {"menu": "Field kit", "title": "Field notes", "max": 10, "unlock": 7},
 	"grease": {"menu": "Field kit", "title": "Gear grease", "max": 10, "unlock": 11},
@@ -24,6 +28,11 @@ static func cost(id: String, level: int) -> Dictionary:
 		# Four levels per bar, from the first bar to the last.
 		"pickaxe": return {"item": (level - 1) / 4, "amount": 1 + (level - 1) % 4}
 		"drill": return {"item": level, "amount": 3 + level}
+		"swing": return {"item": level / 2, "amount": 3 + 2 * (level % 2)}
+		# A new bar for every extra rock.
+		"sweep": return {"item": level, "amount": 5 + level / 2}
+		"aim": return {"item": level / 2, "amount": 2 + 2 * (level % 2)}
+		"impact": return {"item": 1 + level / 2, "amount": 3 + level % 2}
 		"prospect": return {"item": level / 2, "amount": 2 + level % 2}
 		"study": return {"item": 1 + level / 2, "amount": 3 + level % 2}
 		"grease": return {"item": 2 + level / 2, "amount": 3 + level % 2}

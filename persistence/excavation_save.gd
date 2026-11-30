@@ -19,7 +19,7 @@ const MAX_BYTES: int = 262144
 const NEWER_BYTES: int = 1048576
 const BASE_OFFLINE_SECONDS: int = 4 * 3600 # Time away counted from the start.
 const MAX_OFFLINE_SECONDS: int = 8 * 3600 # The most progression can raise it to.
-const LATER_LEVELS: Array[String] = ["study", "grease", "salvage"] # Not in earlier saves.
+const LATER_LEVELS: Array[String] = ["swing", "sweep", "aim", "impact", "study", "grease", "salvage"] # Not in earlier saves.
 const HEAT_MAX: int = 10000 # Most Heat a version 5 save could hold.
 const BACKUPS: int = 5
 const VERSION: int = 7 # The save version written here. 7 stores rock health as text.
@@ -32,7 +32,7 @@ var revision: int = 0 # Counts the saves of the open game.
 var accounted_until: int = 0
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":VERSION,"guided_start":{"step":s.guide.step,"paused":s.guide.paused},"pins":s.pins,"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.access,"fresh":s.fresh,"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels.merged({"feeder":0}),"xp":s.xp,"auto_refine":false,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes.map(Large.to_text),"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best},"bastion_runtime":RunCodec.encode(s.bastion)})
+	return JSON.stringify({"version":VERSION,"crit":{"rolls":str(s.crit.rolls),"dry":s.crit.dry},"guided_start":{"step":s.guide.step,"paused":s.guide.paused},"pins":s.pins,"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.access,"fresh":s.fresh,"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels.merged({"feeder":0}),"xp":s.xp,"auto_refine":false,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes.map(Large.to_text),"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best},"bastion_runtime":RunCodec.encode(s.bastion)})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -217,6 +217,14 @@ func decode_single_material(d: Dictionary, s) -> bool:
 	s.refinery.batch[0] = 1 + queued
 	return true
 
+# The critical hit counts. Saves from before them, and unreadable ones, start at none.
+func _decode_crit(saved: Variant, s) -> void:
+	if not saved is Dictionary:
+		return
+	var drawn: Variant = saved.get("rolls")
+	if drawn is String and drawn.length() <= 18 and drawn.is_valid_int() and drawn.to_int() >= 0 and bounded(saved.get("dry"), 0, 100):
+		s.crit = {"rolls": drawn.to_int(), "dry": int(saved.dry)}
+
 func decode_forge(d: Dictionary, s) -> bool:
 	var saved = d.get("levels")
 	if not saved is Dictionary or not bounded(d.get("ore_fraction"),0,99):
@@ -227,6 +235,7 @@ func decode_forge(d: Dictionary, s) -> bool:
 				continue
 			return false
 		s.levels[id] = int(saved[id])
+	_decode_crit(d.get("crit"), s)
 	# Auto-feed has been removed; bars come only from the Forge. Whoever bought it
 	# gets the price back. It is saved as unbought, so this happens once.
 	if bounded(saved.get("feeder"),1,1):

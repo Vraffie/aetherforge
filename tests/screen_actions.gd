@@ -986,7 +986,7 @@ func _levels() -> void:
 	main._refresh()
 	check(main.level_label.text == "Level 1  ·  0 / 15 XP", "level bar at the start: %s" % main.level_label.text)
 	var prospect: Dictionary = main.shop.prospect
-	check(not prospect.card.visible and prospect.button.disabled and main.shop_hint.text.contains("Prospecting opens at level 3"), "unavailable upgrades have a next-discovery hint")
+	check(not prospect.card.visible and prospect.button.disabled and main.shop_hint.text.contains("Critical chance opens at level 2"), "unavailable upgrades have a next-discovery hint")
 	s.xp = PlayerLevel.total_for(3) + PlayerLevel.cost(3) * PlayerLevel.POINT / 2
 	main._refresh()
 	check(prospect.card.modulate.a == 1.0 and prospect.button.text != "Player level 3", "reaching the level opens it")

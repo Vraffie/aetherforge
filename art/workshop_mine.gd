@@ -27,6 +27,10 @@ func _draw() -> void:
 	_draw_cave()
 	var r := rock_radius()
 	var hovered := rock_at(pointer)
+	var aimed: int = cursor if keyboard and has_focus() else hovered
+	var reached: Array[int] = []
+	if aimed >= 0 and aimed < nodes.size() and nodes[aimed] > 0:
+		reached = footprint(aimed)
 	var font := preload("res://art/fonts/Numbers.ttf")
 	for i in range(nodes.size()):
 		var at := rock_position(i)
@@ -41,6 +45,8 @@ func _draw() -> void:
 		_polygon(PackedVector2Array([at+Vector2(-r*0.35,-r*0.6),at+Vector2(r*0.35,-r*0.45),at+Vector2(r*0.1,r*0.6),at+Vector2(-r*0.5,r*0.2)]),Palette.TEAL.darkened(0.2),Palette.TEAL)
 		draw_line(at+Vector2(-r,-r*0.35),at+Vector2(r*0.1,0),Palette.VOID,1)
 		draw_line(at+Vector2(r*0.1,0),at+Vector2(r*(0.25+tilt*0.3),r),Palette.VOID,1)
+		if i in reached:
+			draw_rect(Rect2(at-Vector2.ONE*(r+3),Vector2.ONE*(r+3)*2),Color(Palette.AMBER,0.45),false,1)
 		if nodes[i] < max_hp:
 			_draw_damage(at,r,floor_number*100+i,nodes[i])
 		if i < lode_marks.size() and lode_marks[i] >= 0:
@@ -54,7 +60,7 @@ func _draw() -> void:
 	for popup in popups:
 		var at := rock_position(popup.index)+Vector2(-r,-r-8)
 		var alpha: float = 1.0-popup.age/POPUP_LIFE
-		draw_string(font,at,popup.text,HORIZONTAL_ALIGNMENT_CENTER,r*2,14,Color(Palette.TEXT,alpha))
+		draw_string(font,at,popup.text,HORIZONTAL_ALIGNMENT_CENTER,r*2,18 if popup.crit else 14,Color(Palette.AMBER if popup.crit else Palette.TEXT,alpha))
 func _draw_crew() -> void:
 	for unit in range(automata_worn.size()):
 		var at := automaton_position(unit)

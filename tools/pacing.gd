@@ -14,6 +14,7 @@ const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Game = preload("res://simulation/game.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
+const Swing = preload("res://domains/mining/swing.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
@@ -67,6 +68,8 @@ func _begin(seed_value: int) -> void:
 	defeated = 0
 	_act("seed_heirlooms", {"seed": seed_value})
 	_act("set_guide_paused", {"on": true})
+
+var held: int = 0 # Swing time not yet used, in hundredths.
 
 func _act(id: String, args: Dictionary = {}) -> bool:
 	if not Game.ACTIONS.has(id):
@@ -233,11 +236,19 @@ func _navigate() -> void:
 	if s.mining.repeating != farm:
 		_act("set_repeat", {"on": farm})
 
+# `count` is swings a second while held, at the starting swing speed. The rocks
+# lie as on a phone, five to a row, with no scatter.
 func _tap(count: int) -> void:
-	for hit in range(count):
+	held += count * Swing.rate(s.level("swing"))
+	var swings: int = held / Swing.BASE_RATE
+	held %= Swing.BASE_RATE
+	for hit in range(swings):
 		for i in range(s.mining.nodes.size()):
 			if s.mining.nodes[i] > 0:
-				_act("strike", {"index": i})
+				var places: Array[Vector2] = []
+				for other in range(s.mining.nodes.size()):
+					places.append(Vector2(other % 5, other / 5))
+				_act("wide_strike", {"index": i, "near": Swing.around(places, s.mining.nodes, i, s.level("sweep"))})
 				break
 
 # What holds the dig back this second.

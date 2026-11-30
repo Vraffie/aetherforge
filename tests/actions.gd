@@ -98,6 +98,7 @@ func _play_everything() -> String:
 		done[action] = true
 	run.call("seed_heirlooms", {"seed": 1234})
 	run.call("strike", {"index": 0})
+	run.call("wide_strike", {"index": 1, "near": [2]})
 	s.mining.deepest = 20
 	s.mining.floor_number = 5
 	run.call("previous_floor")

@@ -9,6 +9,13 @@ const D = preload("res://ui/design.gd")
 const PurchaseRow = preload("res://ui/purchase_row.gd")
 const IconArt = preload("res://art/workshop_icon.gd")
 const Materials = preload("res://content/materials.gd")
+const Swing = preload("res://domains/mining/swing.gd")
+const SWING_TIPS: Dictionary = {
+	"swing": "How often a held pickaxe swings. Taps are not limited.",
+	"sweep": "A swing also hits rocks in the square around its target, just as hard.",
+	"aim": "One draw per swing. After twice the average wait, the next is certain.",
+	"impact": "What a critical swing does, as a share of a normal one.",
+}
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Screens = preload("res://domains/screens.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
@@ -454,6 +461,14 @@ func _refresh_cards(model) -> void:
 			var now: float = 20.0/model.strike_interval()
 			var next: float = 20.0/maxi(2,model.STRIKE_TICKS-after)
 			card.delta.text = "+%.2f hits/s" % (next-now)
+		elif id == "swing":
+			card.delta.text = "+%.2f held swings/s" % (Swing.RATE_STEP/100.0)
+		elif id == "sweep":
+			card.delta.text = "+1 rock a swing"
+		elif id == "aim":
+			card.delta.text = "%d%% → %d%% critical" % [Swing.crit_chance(level),Swing.crit_chance(after)]
+		elif id == "impact":
+			card.delta.text = "+%d pp critical force" % Swing.FORCE_STEP
 		elif id == "bellows":
 			card.delta.text = "−%.2f s / batch" % (model.BELLOWS_TICKS/20.0)
 		else:
@@ -470,7 +485,9 @@ func _refresh_cards(model) -> void:
 		card.buy.tooltip_text = "%s %d → %d\n%s\nCost: %d %s · %d held" % [Upgrades.TRACKS[id].title,level,after,card.delta.text,price.amount,Materials.item_name(price.item,price.amount),held]
 		if not full and not can and held >= price.amount:
 			card.reason.text = "Level %d required" % Upgrades.unlock_level(id) if model.player_level() < Upgrades.unlock_level(id) else "Reach deeper floors"
-		if id not in ["pickaxe","drill"]:
+		if id in SWING_TIPS:
+			card.delta.tooltip_text = SWING_TIPS[id]
+		elif id not in ["pickaxe","drill"]:
 			card.delta.tooltip_text = "This is the change to this upgrade's own modifier, before other bonuses. pp = percentage points."
 		if full:
 			card.delta.text = "Maximum level"

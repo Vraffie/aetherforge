@@ -921,3 +921,23 @@ Also measured, with nothing changed:
   two, with one run going from wave 25 to 40. A larger number alone does not fix
   it.
 
+
+## 2026-12-01: held pickaxe
+
+Four upgrade tracks, paid in bars, change how the held pickaxe plays. At level 0 it
+plays as before: one rock, two swings a second, no critical hits.
+
+| Track | Levels | Per level | Opens at player level |
+| --- | --- | --- | --- |
+| Swing speed | 8 | +0.25 held swings a second | start |
+| Swing width | 8 | one more nearby rock, at full damage | 4 |
+| Critical chance | 10 | +4% | 2 |
+| Critical force | 10 | +10%, from 150% | 5 |
+
+- Nearby means within a square around the struck rock, as the screen lays the rocks
+  out, nearest first.
+- There is one critical draw per swing. A critical hit is certain within twice the
+  average wait (200 divided by the chance, rounded up).
+- Automatons and time away are not affected.
+- Reforge resets the four levels and keeps the critical hit counts.
+- The new save field is optional and the save version is unchanged.

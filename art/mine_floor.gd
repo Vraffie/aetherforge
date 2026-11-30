@@ -6,9 +6,9 @@ const Design = preload("res://ui/design.gd")
 const Shapes = preload("res://art/shapes.gd")
 const Palette = preload("res://art/palette.gd")
 const Materials = preload("res://content/materials.gd")
+const Swing = preload("res://domains/mining/swing.gd")
 # Rocks take a floor-seeded subset of a finer lattice, which leaves irregular gaps.
 const LATTICE := Vector2i(5, 6)
-const HOLD_INTERVAL: float = 0.5 # Two hits a second while held.
 const MAX_POPUPS: int = 24
 const POPUP_LIFE: float = 0.7
 const LEFT_LANE: float = 52.0 # Kept clear for the floating meters.
@@ -23,6 +23,8 @@ var floor_number: int = 0
 var pointer := Vector2(-1000, -1000)
 var holding: bool = false
 var hold_time: float = 0.0
+var hold_interval: float = Swing.hold_interval(0) # Seconds between held swings.
+var width: int = 0 # How many rocks beside the target a swing also reaches.
 var time_scale: float = 1.0 # How fast the game clock runs; holding keeps up with it.
 var swing: float = 0.0
 var cursor: int = 0
@@ -100,7 +102,7 @@ func _draw_automata() -> void:
 func _feedback(index: int, amount: float) -> void:
 	if popups.size() >= MAX_POPUPS:
 		popups.pop_front()
-	popups.append({"index": index, "text": "-%s" % Design.full(amount), "age": 0.0})
+	popups.append({"index": index, "text": "-%s" % Design.full(amount), "age": 0.0, "crit": false})
 	shake[index] = 0.18
 
 func show_lodes(grades: Array[int]) -> void:
@@ -150,6 +152,23 @@ func rock_position(index: int) -> Vector2:
 	jitter.x += 0.12 if row % 2 == 1 else -0.12
 	return Vector2(WALL + (0.0 if compact else LEFT_LANE), WALL + TOP) + cell * (Vector2(slot % LATTICE.x, row) + Vector2(0.5, 0.5) + jitter)
 
+# The rocks a swing at this one also reaches, nearest first, as laid out here.
+func footprint(index: int) -> Array[int]:
+	if width <= 0:
+		return []
+	var cell := _cell()
+	var places: Array[Vector2] = []
+	for i in range(nodes.size()):
+		places.append(rock_position(i) / cell)
+	return Swing.around(places, nodes, index, width)
+
+# The swing just shown was critical: say so over the rocks it hit.
+func mark_crit() -> void:
+	for popup in popups:
+		if popup.age == 0.0 and not popup.text.ends_with("!"):
+			popup.text += "!"
+			popup.crit = true
+
 # Nearest rock in a direction, for keyboard movement over the scattered layout.
 func neighbor(from: int, direction: Vector2) -> int:
 	var best := from
@@ -186,8 +205,8 @@ func advance_hold(delta: float) -> void:
 	if not holding:
 		return
 	# At most one hit per update, so a stalled frame cannot release a burst.
-	hold_time = minf(hold_time + delta, HOLD_INTERVAL)
-	if hold_time >= HOLD_INTERVAL:
+	hold_time = minf(hold_time + delta, hold_interval)
+	if hold_time >= hold_interval:
 		var target := rock_at(pointer)
 		if target >= 0:
 			hold_time = 0.0
@@ -289,8 +308,9 @@ func _draw() -> void:
 		var rise: float = 0.0 if reduced_motion else 28.0 * popup.age / POPUP_LIFE
 		var at := rock_position(popup.index) + Vector2(-radius, -radius - rise)
 		var alpha: float = 1.0 - popup.age / POPUP_LIFE
-		draw_string_outline(font, at, popup.text, HORIZONTAL_ALIGNMENT_CENTER, radius * 2, 18, 4, Color(Palette.VOID, alpha))
-		draw_string(font, at, popup.text, HORIZONTAL_ALIGNMENT_CENTER, radius * 2, 18, Color(Palette.AMBER, alpha))
+		var size_px: int = 22 if popup.crit else 18
+		draw_string_outline(font, at, popup.text, HORIZONTAL_ALIGNMENT_CENTER, radius * 2, size_px, 4, Color(Palette.VOID, alpha))
+		draw_string(font, at, popup.text, HORIZONTAL_ALIGNMENT_CENTER, radius * 2, size_px, Color(Palette.TEXT if popup.crit else Palette.AMBER, alpha))
 	if holding or swing > 0.0:
 		var tilt := -0.5 if reduced_motion else -1.0 + 1.6 * (swing / 0.18)
 		Shapes.draw(self, "icon.damage", pointer + Vector2(18, -18), 18.0, 0, tilt)
