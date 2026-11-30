@@ -4,7 +4,7 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, stage 6 built on `stage6/research`, on top of
+Last updated: 2026-11-30, stage 7 built on `stage7/market`, on top of `stage6/research` and
 `stage5/finds`. The owner asked for
 work through stage 10 without stopping to ask, then a push and a merge of what
 passes the checks. That does not cover stage 11 or later.
@@ -22,7 +22,7 @@ stages, each its own branch and pull request.
 | 4 | Player level and XP (first stage a player will notice) | Merged (#32) |
 | 5 | Geodes: earned-only random drops, shown odds, bad-luck limits | Built |
 | 6 | Timed jobs (built as Research) | Built |
-| 7 | Selling for gold, contracts | |
+| 7 | Selling for gold, contracts | Built |
 | 8 | Guardian fights | |
 | 9 | Bombs and veins | |
 | 10 | Rest of the prestige shop, automatic Reforge (Heirlooms are done) | |
@@ -309,6 +309,24 @@ rename or reuse an id: saves hold ids. A new kind of effect also needs words in
 document's research graph with a timed queue. Nothing here is confirmed by the
 owner: the whole shape, the numbers, the floor 4 unlock and the refund rule.
 Not tried on a phone.
+
+## Stage 7: Market
+
+Rules and numbers are in the dated Market sections of `docs/GAME_DESIGN.md` and
+`docs/ARCHITECTURE.md`.
+
+| File | Role |
+|---|---|
+| `domains/market/market.gd` | Prices, selling, gear, contracts and saving |
+| `domains/excavation_session.gd` | The three actions and where the bonuses apply |
+| `domains/prestige/reforge.gd` | Resets the market |
+| `ui/market_page.gd` | The Market screen |
+| `tests/market.gd` | Selling, gear, contracts, Reforge and saves |
+
+To add gear, add a line to `GEAR` with an effect the session already reads. Saves
+hold gear ids, so never rename one. Nothing here is confirmed by the owner. There
+is no separate contract currency: a filled contract gives its bonus directly.
+The balance has not been played through. Not tried on a phone.
 
 ## How to test
 

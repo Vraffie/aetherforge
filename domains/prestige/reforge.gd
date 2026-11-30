@@ -5,6 +5,7 @@ extends RefCounted
 const Grid = preload("res://domains/mining/grid.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
+const Market = preload("res://domains/market/market.gd")
 const GATE_FLOOR: int = 15
 const TEMPER_MAX: int = 1000000 # Most unspent Temper.
 const COUNT_MAX: int = 1000000000
@@ -12,14 +13,14 @@ const COUNT_MAX: int = 1000000000
 # Every session field is named in exactly one list, and tests/reforge.gd fails
 # when a new field is in none, so nothing is reset or kept by accident.
 const RESET: Dictionary = {
-	"session": ["mining", "refinery", "damage", "respawn_ticks", "auto_ticks", "xp"],
+	"session": ["mining", "refinery", "damage", "respawn_ticks", "auto_ticks", "xp", "market"],
 	"levels": ["drill", "prospect", "study", "grease", "salvage"],
 }
 const KEPT: Dictionary = {
 	"session": ["guide", "levels", "auto_refine", "auto_enabled", "automation_unlocked", "chests", "geodes", "research", "bastion", "temper", "heirlooms", "heirloom_seed", "reforges", "skills", "automata", "sim_ticks", "offline_ticks", "pins", "stats"],
 	"levels": ["edge", "seams", "bellows", "feeder"],
 }
-const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Player level and XP", "All Upgrades and Field kit levels","Repeat floor, which is switched off"]
+const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Player level and XP", "All Upgrades and Field kit levels", "Gold, market gear and filled contracts", "Repeat floor, which is switched off"]
 const KEPT_TEXT: Array[String] = ["Temper and your Heirlooms", "Workshop levels and Auto-feed", "Sigils, chests, skills and research", "Geodes and their bad-luck counts", "Automatons, Cogs, their upgrades and shells", "Automatic mining", "Bastion progress and Marks", "Statistics"]
 
 # One Temper at the gate and one more for every floor past it.
@@ -65,6 +66,7 @@ static func apply(s, seen: String) -> bool:
 	s.stats.best_level = s.best_level()
 	s.mining = Grid.new()
 	s.refinery = Refinery.new()
+	s.market = Market.new()
 	s.damage = 1
 	s.xp = 0
 	s.respawn_ticks = 0

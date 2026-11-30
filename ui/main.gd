@@ -16,6 +16,7 @@ const ForgePage = preload("res://ui/forge_page.gd")
 const GeodePage = preload("res://ui/geode_page.gd")
 const ReforgePage = preload("res://ui/reforge_page.gd")
 const ResearchPage = preload("res://ui/research_page.gd")
+const MarketPage = preload("res://ui/market_page.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillPage = preload("res://ui/skill_page.gd")
 const AutomataPage = preload("res://ui/automata_page.gd")
@@ -30,6 +31,7 @@ var forge_page: ForgePage
 var geode_page: GeodePage
 var reforge_page: ReforgePage
 var research_page: ResearchPage
+var market_page: MarketPage
 var statistics_page: StatisticsPage
 var skill_page: SkillPage
 var automata_page: AutomataPage
@@ -162,6 +164,11 @@ func _build_ui() -> void:
 	forge_page = ForgePage.new()
 	_tab(tabs, "Forge").add_child(forge_page)
 	forge_page.make_requested.connect(func(alloy: int, limit: int): _do("make_alloy", {"alloy": alloy, "limit": limit}))
+	market_page = MarketPage.new()
+	_tab(tabs, "Market").add_child(market_page)
+	market_page.sell_requested.connect(func(tier: int, percent: int): _do("sell_ore", {"tier": tier, "percent": percent}))
+	market_page.gear_requested.connect(func(id: String): _do("buy_gear", {"id": id}))
+	market_page.contract_requested.connect(func(): _do("fill_contract"))
 	research_page = ResearchPage.new()
 	_tab(tabs, "Research").add_child(research_page)
 	research_page.start_requested.connect(func(id: String): _do("start_research", {"id": id}))
@@ -720,6 +727,7 @@ func _refresh() -> void:
 	automata_page.show_state(session)
 	statistics_page.show_state(session)
 	research_page.show_state(session)
+	market_page.show_state(session)
 	values.mark.text = str(session.bastion.marks)
 	values.damage.text = str(session.strike_damage())
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)

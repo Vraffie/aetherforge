@@ -2,7 +2,7 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.reforge", "nav.statistics"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.reforge", "nav.statistics"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -169,6 +169,12 @@ static func _build(id: String, variant: int) -> Array:
 			return [_part(_poly([-0.62, 0.92, -0.46, -0.3, 0.46, -0.3, 0.62, 0.92]), P.STONE, P.STONE_LIGHT), _part(_poly([-0.72, -0.3, -0.72, -0.92, -0.42, -0.92, -0.42, -0.66, -0.15, -0.66, -0.15, -0.92, 0.15, -0.92, 0.15, -0.66, 0.42, -0.66, 0.42, -0.92, 0.72, -0.92, 0.72, -0.3]), P.TEAL_DIM, P.TEAL), _part(_poly([-0.18, 0.92, -0.18, 0.46, 0, 0.28, 0.18, 0.46, 0.18, 0.92]), P.AMBER)]
 		"nav.forge": # An anvil with a spark.
 			return [_part(_poly([-0.98, -0.28, -0.5, -0.4, 0.86, -0.4, 0.86, -0.04, 0.34, 0.08, 0.26, 0.44, 0.62, 0.62, 0.62, 0.92, -0.46, 0.92, -0.46, 0.62, -0.1, 0.44, -0.18, 0.08, -0.52, 0]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([0.2, -0.98, 0.32, -0.76, 0.54, -0.66, 0.32, -0.56, 0.2, -0.46, 0.08, -0.56, -0.14, -0.66, 0.08, -0.76]), P.AMBER)]
+		"nav.market": # Two stacks of coins.
+			var coins: Array = []
+			for at in [Vector2(-0.42, 0.62), Vector2(-0.42, 0.28), Vector2(-0.42, -0.06), Vector2(0.46, 0.62), Vector2(0.46, 0.28)]:
+				coins.append(_part(_poly([at.x - 0.42, at.y - 0.1, at.x - 0.24, at.y - 0.22, at.x + 0.24, at.y - 0.22, at.x + 0.42, at.y - 0.1, at.x + 0.42, at.y + 0.08, at.x + 0.24, at.y + 0.2, at.x - 0.24, at.y + 0.2, at.x - 0.42, at.y + 0.08]), P.AMBER, P.TEXT_DIM))
+			coins.append(_part(ring(10, 0.3, 0.0, Vector2(0.44, -0.46)), P.AMBER, P.TEXT))
+			return coins
 		"nav.research": # A flask with something brewing in it.
 			return [_part(_poly([-0.2, -0.9, 0.2, -0.9, 0.2, -0.3, 0.72, 0.72, 0.56, 0.94, -0.56, 0.94, -0.72, 0.72, -0.2, -0.3]), P.SLATE, P.TEXT_DIM), _part(_poly([-0.42, 0.16, 0.42, 0.16, 0.66, 0.68, 0.52, 0.86, -0.52, 0.86, -0.66, 0.68]), P.VIOLET_DIM, P.VIOLET), _part(ring(6, 0.1, 0.0, Vector2(0.06, -0.08)), P.TEAL)]
 		"nav.automatons": # An automaton's head.

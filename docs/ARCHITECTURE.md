@@ -81,3 +81,16 @@ cancelling returns the price.
 The optional `research` field is in the state. It is restored before bonuses are
 applied. Anything inconsistent is left out, with whatever depended on it, and
 never rejects a save. The envelope's `CONTENT` is now 4. `FORMAT` is unchanged.
+
+## 2026-11-30: market
+
+`domains/market/market.gd` holds the prices, the gear table, Gold, gear levels
+and the open contract. The actions `sell_ore`, `buy_gear` and `fill_contract`
+go through `Game.act` and save at once. Gear and contract bonuses are applied
+last to the finished damage, ore and XP values. Gold is a ledger balance.
+
+The optional `market` field is in the state, with Gold stored as a string like
+other large whole numbers. A value that cannot be right is ignored and never
+rejects a save. A Reforge replaces the whole object. The envelope's `CONTENT` is
+now 5. `FORMAT` is unchanged.
+
