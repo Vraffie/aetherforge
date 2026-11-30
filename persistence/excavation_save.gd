@@ -7,8 +7,13 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
+const Envelope = preload("res://persistence/save_envelope.gd")
 const MAX_OFFLINE_SECONDS: int = 3600
 const HEAT_MAX: int = 10000 # Most Heat a version 5 save could hold.
+const BACKUPS: int = 5
+const SNAPSHOT_TICKS: int = 12000 # Play kept between the older backups: ten minutes.
+
+var revision: int = 0 # Counts the saves of the open game.
 
 # A codec follows one open game. All save sources share its offline time cursor.
 var accounted_until: int = 0
@@ -117,6 +122,28 @@ func decode(raw: String) -> Dictionary:
 	else:
 		s.guide.paused = true
 	return {"session":s,"saved_at":d.saved_at.to_int()}
+
+# A file on disk is the game state in an envelope. Files from before the envelope
+# hold the bare state.
+func decode_file(raw: String) -> Dictionary:
+	var json := JSON.new()
+	if json.parse(raw) != OK or not json.data is Dictionary:
+		return {}
+	if not json.data.has(Envelope.KEY):
+		var bare := decode(raw)
+		if not bare.is_empty():
+			bare["revision"] = 0
+		return bare
+	var opened := Envelope.unpack(json.data)
+	if opened.is_empty():
+		return {}
+	var loaded := decode(opened.state)
+	if loaded.is_empty():
+		return {}
+	loaded.session.sim_ticks = opened.sim_ticks
+	loaded.session.offline_ticks = opened.offline_ticks
+	loaded["revision"] = opened.revision
+	return loaded
 
 # Before version 4 there was one ore and one bar; both become the first material.
 func decode_single_material(d: Dictionary, s) -> bool:
@@ -266,7 +293,7 @@ func read_valid(path: String) -> Dictionary:
 	var f := FileAccess.open(path,FileAccess.READ)
 	if f == null or f.get_length() > 65536:
 		return {}
-	return decode(f.get_as_text())
+	return decode_file(f.get_as_text())
 
 func load_slot(path: String) -> Dictionary:
 	var data := read_valid(path)
@@ -278,35 +305,70 @@ func load_slot(path: String) -> Dictionary:
 # the slot is safe to write, and what the player should be told.
 func open_slots(slot: String, older: Array[String], timestamp: int) -> Dictionary:
 	var loaded: Dictionary = {}
-	var rejected := false
+	var found := -1 # Which of the slot's files was loaded: 0 is the slot itself.
+	var rejected: Array[int] = []
 	var can_save := true
-	for path in [slot, slot+".bak"]:
-		if not FileAccess.file_exists(path):
+	var files := slot_files(slot)
+	for i in range(files.size()):
+		if not FileAccess.file_exists(files[i]):
 			continue
-		var data := read_valid(path)
+		var data := read_valid(files[i])
 		if data.is_empty():
-			rejected = true
-			if not set_aside(path,timestamp):
+			rejected.append(i)
+			if not set_aside(files[i],timestamp):
 				can_save = false
 		elif loaded.is_empty():
 			loaded = data
+			found = i
 	var from_older := false
 	for path in older:
 		if loaded.is_empty():
 			loaded = load_slot(path)
 			from_older = not loaded.is_empty()
+	revision = int(loaded.get("revision", 0))
 	var notice := ""
-	if rejected:
-		notice = "Your latest save could not be read. "
+	if not rejected.is_empty():
+		notice = "Your latest save could not be read. " if rejected.has(0) else "A backup could not be read. "
 		if loaded.is_empty():
 			notice += "A new game was started. "
 		elif from_older:
 			notice += "An older save was loaded. "
-		else:
+		elif found == 1:
 			notice += "The backup was loaded. "
+		elif found > 1:
+			notice += "An earlier backup was loaded. "
 		notice += "The unreadable file was kept under a new name." if can_save else "It could not be moved, so saving is off."
 	accounted_until = timestamp if loaded.is_empty() else int(loaded.saved_at)
 	return {"loaded":loaded,"can_save":can_save,"notice":notice}
+
+# The slot, then its backups from newest to oldest.
+func slot_files(slot: String) -> Array[String]:
+	var files: Array[String] = [slot, slot+".bak"]
+	for n in range(2, BACKUPS+1):
+		files.append("%s.bak%d" % [slot, n])
+	return files
+
+func copy_file(from: String, to: String) -> bool:
+	return DirAccess.copy_absolute(ProjectSettings.globalize_path(from),ProjectSettings.globalize_path(to)) == OK
+
+func move_file(from: String, to: String) -> bool:
+	return DirAccess.rename_absolute(ProjectSettings.globalize_path(from),ProjectSettings.globalize_path(to)) == OK
+
+# .bak is always the previous save. The older backups are spaced by play time, so
+# that saving every few seconds does not push all of them past a recent mistake.
+# This runs before .bak is replaced. A failure here does not stop the save.
+func keep_history(slot: String) -> void:
+	var files := slot_files(slot)
+	var newest := read_valid(files[1])
+	if newest.is_empty():
+		return
+	var kept := read_valid(files[2])
+	if not kept.is_empty() and absi(newest.session.sim_ticks - kept.session.sim_ticks) < SNAPSHOT_TICKS:
+		return
+	for i in range(BACKUPS, 2, -1):
+		if FileAccess.file_exists(files[i-1]) and not move_file(files[i-1], files[i]):
+			return
+	copy_file(files[1], files[2])
 
 func set_aside(path: String, timestamp: int) -> bool:
 	var target := "%s.rejected.%d" % [path,timestamp]
@@ -321,17 +383,22 @@ func save_slot(path: String, s, timestamp: int) -> bool:
 	var raw := encode(s,accounted_until)
 	if decode(raw).is_empty():
 		return false
+	var sealed := Envelope.pack(raw, revision+1, s.sim_ticks, s.offline_ticks)
 	var temp := path+".tmp"
 	var f := FileAccess.open(temp,FileAccess.WRITE)
 	if f == null:
 		return false
-	f.store_string(raw)
+	f.store_string(sealed)
 	f.flush()
 	var error := f.get_error()
 	f.close()
 	if error != OK or read_valid(temp).is_empty():
 		return false
 	if not read_valid(path).is_empty():
-		if DirAccess.copy_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(path+".bak")) != OK:
+		keep_history(path)
+		if not copy_file(path, path+".bak"):
 			return false
-	return DirAccess.rename_absolute(ProjectSettings.globalize_path(temp),ProjectSettings.globalize_path(path)) == OK
+	if not move_file(temp, path):
+		return false
+	revision += 1
+	return true
