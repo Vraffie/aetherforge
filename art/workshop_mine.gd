@@ -1,5 +1,10 @@
 extends "res://art/mine_floor.gd"
 # Same input and state contract as MineFloor; original flat drafting geometry.
+const HollowBackdrop = preload("res://art/hollow_backdrop.gd")
+var backdrop := HollowBackdrop.new()
+func _init() -> void:
+	super._init()
+	add_child(backdrop)
 func _cell() -> Vector2:
 	var columns := 5
 	var rows := 4 if size.x < 600 else 6
@@ -15,23 +20,9 @@ func _polygon(points: PackedVector2Array, fill: Color, edge: Color = Palette.EDG
 	var outline := points.duplicate()
 	outline.append(points[0])
 	draw_polyline(outline, edge, 1.0, true)
+# The Hollow is drawn on its own layer behind this one.
 func _draw_cave() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Palette.VOID)
-	# Continuous cut walls, split into broad flat planes. No surface texture.
-	for side in [0, 1]:
-		var origin_x := 0.0 if side == 0 else size.x
-		var inward := 1.0 if side == 0 else -1.0
-		var inner := PackedVector2Array()
-		for layer in range(7):
-			var reach := size.x * (0.035 + Shapes.noise(floor_number + side * 37, layer) * 0.055)
-			inner.append(Vector2(origin_x + inward * reach, size.y * layer / 6.0))
-		var wall := PackedVector2Array([Vector2(origin_x, 0)])
-		wall.append_array(inner)
-		wall.append(Vector2(origin_x, size.y))
-		draw_colored_polygon(wall, Palette.NAVY)
-		for layer in range(6):
-			var plane := PackedVector2Array([Vector2(origin_x, inner[layer].y), inner[layer], inner[layer+1]])
-			draw_colored_polygon(plane, Palette.SLATE.darkened(0.15 if layer % 2 else 0.3))
+	backdrop.show_floor(floor_number)
 func _draw() -> void:
 	_draw_cave()
 	var r := rock_radius()

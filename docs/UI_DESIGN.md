@@ -250,3 +250,20 @@ the tenth carries them everywhere.
 - Reduced motion holds one frame, with the particles in place.
 - Nothing animates while the screen is closed. It redraws at most 30 times a second.
   The art takes no input, so nothing that can be pressed moves.
+
+## 2026-11-30: the Hollow behind the rocks
+
+The mine of World 1 has its own backdrop (`art/hollow_backdrop.gd`): an old forge
+cut into columnar basalt, with soot-stained iron straps, bronze rivets and a
+sagging lintel. It follows the world view rules above: flat shapes, mostly
+neutral, no input.
+
+Each of the ten ore layers adds its own growths on the side walls, in its ore
+colour, and its own slow motion: vents, moss, pipes, blades, chains, studs, ribs,
+quartz, hollows and gilding. Floors deeper in a layer carry more of them. The
+quartz layer has a channel along the floor and the last layer an arch. Growths and
+motion stay at the sides so that rocks read clearly.
+
+Motion is drawn on its own layer, 20 times a second, so the stonework is not
+redrawn. With Reduced motion it holds still. Frame cost on a phone is not
+measured. Another world needs its own backdrop.
