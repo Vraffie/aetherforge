@@ -15,7 +15,7 @@ Excavation, Bastion, Forge, Automatons, Skills and Reforge each have a tab. The 
 
 ### Saves and time away
 
-The game saves to `excavation_save.json`: the version 6 game state inside a checked envelope. It keeps the previous save and four older backups spaced by ten minutes of simulated time. Saves of versions 1–6 made before the envelope are read when there is no newer save, and are never rewritten, so an older build keeps its own save and does not see later progress. Returning after ten minutes advances mining and refining by five minutes of simulation, provided the relevant production was active. Up to one hour of absence counts per return. An active Bastion battle ends when the process closes. Permanent Bastion rewards survive a save.
+The game saves to `excavation_save.json`: the version 6 game state inside a checked envelope. It keeps the previous save and four older backups spaced by ten minutes of simulated time. Saves of versions 1–6 made before the envelope are read when there is no newer save, and are never rewritten, so a build from before the envelope keeps its own save and does not see later progress. A later build's save with a newer format or content version is left alone, and saving is off until the game is updated. Returning after ten minutes advances mining and refining by five minutes of simulation, provided the relevant production was active. Up to one hour of absence counts per return. An active Bastion battle ends when the process closes. Permanent Bastion rewards survive a save.
 
 ### Development
 

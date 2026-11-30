@@ -295,20 +295,35 @@ func read_valid(path: String) -> Dictionary:
 		return {}
 	return decode_file(f.get_as_text())
 
+func is_newer(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var f := FileAccess.open(path,FileAccess.READ)
+	# A newer build may allow larger files than this one reads.
+	if f == null or f.get_length() > 1048576:
+		return false
+	var json := JSON.new()
+	return json.parse(f.get_as_text()) == OK and json.data is Dictionary and Envelope.is_newer(json.data)
+
 func load_slot(path: String) -> Dictionary:
 	var data := read_valid(path)
 	return read_valid(path+".bak") if data.is_empty() else data
 
 # Opens the newest readable save. `slot` is the file the game writes; `older`
 # files are only read. A file in the slot that cannot be read is renamed, never
-# deleted, so that saving cannot write over it. Returns what was loaded, whether
-# the slot is safe to write, and what the player should be told.
+# deleted, so that saving cannot write over it. If a newer build wrote any of the
+# slot's files, nothing is loaded or renamed and saving is off. Returns what was
+# loaded, whether the slot is safe to write, and what the player should be told.
 func open_slots(slot: String, older: Array[String], timestamp: int) -> Dictionary:
 	var loaded: Dictionary = {}
 	var found := -1 # Which of the slot's files was loaded: 0 is the slot itself.
 	var rejected: Array[int] = []
 	var can_save := true
 	var files := slot_files(slot)
+	if files.any(is_newer):
+		revision = 0
+		accounted_until = timestamp
+		return {"loaded":{},"can_save":false,"notice":"This save is from a newer version of the game. Update the game to continue. Saving is off."}
 	for i in range(files.size()):
 		if not FileAccess.file_exists(files[i]):
 			continue
@@ -365,10 +380,14 @@ func keep_history(slot: String) -> void:
 	var kept := read_valid(files[2])
 	if not kept.is_empty() and absi(newest.session.sim_ticks - kept.session.sim_ticks) < SNAPSHOT_TICKS:
 		return
+	# Copy first, so that a failed copy does not cost the oldest backup.
+	var staged := files[2]+".tmp"
+	if not copy_file(files[1], staged):
+		return
 	for i in range(BACKUPS, 2, -1):
 		if FileAccess.file_exists(files[i-1]) and not move_file(files[i-1], files[i]):
 			return
-	copy_file(files[1], files[2])
+	move_file(staged, files[2])
 
 func set_aside(path: String, timestamp: int) -> bool:
 	var target := "%s.rejected.%d" % [path,timestamp]

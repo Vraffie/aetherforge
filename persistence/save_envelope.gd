@@ -12,8 +12,20 @@ static func pack(state: String, revision: int, sim_ticks: int, offline_ticks: in
 	fields["checksum"] = _checksum(CONTENT, fields.revision, fields.sim_ticks, fields.offline_ticks, state)
 	return JSON.stringify(fields)
 
+# True for a file that a newer build wrote. It is not damaged, so it must be left
+# alone. A newer format may seal files differently, so its checksum is not checked.
+static func is_newer(file: Dictionary) -> bool:
+	if _above(file.get(KEY), FORMAT):
+		return true
+	if not _whole(file.get(KEY), FORMAT, FORMAT) or not _above(file.get("content"), CONTENT):
+		return false
+	for name in ["revision", "sim_ticks", "offline_ticks", "state", "checksum"]:
+		if not file.get(name) is String:
+			return false
+	return file.checksum == _checksum(int(file.content), file.revision, file.sim_ticks, file.offline_ticks, file.state)
+
 # Takes a parsed file. Returns {state, revision, sim_ticks, offline_ticks}, or
-# nothing when the file is damaged or from a newer build.
+# nothing when the file cannot be used by this build.
 static func unpack(file: Dictionary) -> Dictionary:
 	if not _whole(file.get(KEY), FORMAT, FORMAT) or not _whole(file.get("content"), 1, CONTENT):
 		return {}
@@ -38,6 +50,9 @@ static func _checksum(content: int, revision: String, sim_ticks: String, offline
 # JSON numbers load as floats.
 static func _whole(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
+
+static func _above(value: Variant, limit: int) -> bool:
+	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value > limit and value == floor(value)
 
 # Large numbers are kept as text so none of their digits are lost.
 static func _count(value: Variant) -> bool:

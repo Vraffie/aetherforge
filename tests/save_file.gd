@@ -4,6 +4,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
+const Main = preload("res://ui/main.gd")
 const FOLDER = "user://save_file_test"
 const SLOT = FOLDER + "/now.json"
 const OLDER: Array[String] = [FOLDER + "/old.json"]
@@ -21,6 +22,9 @@ func _initialize() -> void:
 	_largest()
 	_backups()
 	_recovery()
+	_failed_copy()
+	_newer_build()
+	_screen_files()
 	_clear()
 	for failure in failures:
 		push_error(failure)
@@ -157,3 +161,59 @@ func _recovery() -> void:
 	_put(files[4], "broken again")
 	opened = codec.open_slots(SLOT, OLDER, 902)
 	check(opened.loaded.session.bastion.marks == 7 and opened.notice.begins_with("A backup could not be read. The unreadable"), "a bad old backup is not the latest save: " + opened.notice)
+
+class NoCopy extends "res://persistence/excavation_save.gd":
+	func copy_file(from: String, to: String) -> bool:
+		return false if to.contains(".bak2") else super(from, to)
+
+func _failed_copy() -> void:
+	_backups()
+	var codec = NoCopy.new()
+	var s = Session.new()
+	for n in range(11, 15):
+		s.bastion.marks = n
+		s.sim_ticks = n * Save.SNAPSHOT_TICKS
+		check(codec.save_slot(SLOT, s, n), "saving carries on without snapshots %d" % n)
+	check(_held(codec) == [14, 13, 8, 7, 6, 5], "a failed copy keeps the older backups: %s" % str(_held(codec)))
+
+# Going back to an older build must not trade a newer save for stale progress.
+func _newer_build() -> void:
+	var s = Session.new()
+	var codec = Save.new()
+	var state: String = codec.encode(s, 100)
+	_clear()
+	check(codec.save_slot(SLOT, s, 100), "makes a current file")
+	var current: String = FileAccess.get_file_as_string(SLOT)
+	var fields: Dictionary = _fields(SLOT)
+	fields.content = Envelope.CONTENT + 1
+	fields.checksum = Envelope._checksum(fields.content, fields.revision, fields.sim_ticks, fields.offline_ticks, fields.state)
+	var content := JSON.stringify(fields)
+	var format := JSON.stringify({Envelope.KEY: Envelope.FORMAT + 1, "anything": "else"})
+	# In the slot, and in a backup behind a file this build can read.
+	for case in [[content, ""], [format, ""], [format + " ".repeat(70000), ""], [current, content]]:
+		_clear()
+		_put(SLOT, case[0])
+		if case[1] != "":
+			_put(SLOT + ".bak", case[1])
+		_put(OLDER[0], state)
+		var before := DirAccess.get_files_at(FOLDER)
+		var opened: Dictionary = codec.open_slots(SLOT, OLDER, 200)
+		check(not opened.can_save and opened.loaded.is_empty() and opened.notice.begins_with("This save is from a newer version"), "a newer save stops loading: " + opened.notice)
+		check(DirAccess.get_files_at(FOLDER) == before and FileAccess.get_file_as_string(SLOT) == case[0], "a newer save is left alone")
+
+# The names the screen uses. They are mapped into the test folder, so that no
+# real save is touched.
+func _screen_files() -> void:
+	check(Main.SLOT == "user://excavation_save.json", "the screen writes the enveloped file")
+	check(Main.LEGACY_SLOTS == ["user://excavation_v6.json", "user://excavation_v5.json", "user://excavation_v4.json", "user://excavation_v3.json", "user://excavation.json"], "the screen reads every earlier file, newest first")
+	var older: Array[String] = []
+	for path in Main.LEGACY_SLOTS:
+		older.append(FOLDER + "/" + path.get_file())
+	var codec = Save.new()
+	var s = Session.new()
+	s.bastion.marks = 12
+	for suffix in ["", ".bak"]:
+		_clear()
+		_put(older[0] + suffix, codec.encode(s, 100))
+		var opened: Dictionary = codec.open_slots(FOLDER + "/" + Main.SLOT.get_file(), older, 200)
+		check(opened.can_save and not opened.loaded.is_empty() and opened.loaded.session.bastion.marks == 12, "a version 6 save%s carries over" % suffix)

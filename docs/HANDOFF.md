@@ -147,13 +147,14 @@ of issue #7; export and import are not done.
 - Raise `CONTENT` in the envelope when an older build could not load the new
   content.
 - Migration: the game now writes `user://excavation_save.json`. The earlier
-  `excavation_v6.json` is read once and left unchanged.
-- Downgrade: an older build opens its own old file and does not see progress
-  made afterwards.
+  `excavation_v6.json` is read until a new file exists, and is left unchanged.
+- Downgrade: a build from before the envelope opens its own old file and does
+  not see progress made afterwards. From this build on, a newer save is left
+  alone and saving is off. That depends on raising `CONTENT` or `FORMAT`.
 - Files over 65,536 bytes are rejected. A test keeps a game with very large
   numbers under half of that; check it when adding saved fields.
-- Backups are spaced by simulated time, so they only help against recent
-  mistakes if someone restores them. The game has no screen for choosing one.
+- A backup loads by itself only when every newer file is unreadable. Undoing a
+  mistake means restoring one by hand; the game has no screen for it.
 - A new `Reforge` field must be listed as reset or kept in
   `domains/prestige/reforge.gd`.
 
