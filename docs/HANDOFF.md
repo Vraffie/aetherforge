@@ -14,7 +14,7 @@ stages, each its own branch and pull request.
 | Stage | Content | Status |
 |---|---|---|
 | 1 | One entry point for player actions | Merged (#28) |
-| 2 | Stronger save format and time tracking | Built (this change) |
+| 2 | Stronger save format and time tracking | Merged |
 | 3 | Unlocks, statistics, navigation | **Next** |
 | 4 | Player level and XP (first stage a player will notice) | |
 | 5 | Earned-only random drops, shown odds, bad-luck limit | |
@@ -119,15 +119,10 @@ start) are on `main`. The guided start's buttons now go through `Game`.
 the guide there; it is a good candidate to move into `Game`. #22 is still an open
 draft with a failing check; leave it alone.
 
-The roadmap added by #25 disagrees with two owner decisions above. Settle both
-with the owner before relying on it:
-
-- It gives The Hollow 15 floors and five ores, and proposes floors 16-30 for a
-  later expansion. The owner locked the game to world 1 as floors 1-30, which the
-  build ships.
-- It defers expansion work until that release is active, and puts several systems
-  from the stages above (relics, random equipment, companions, expeditions) in
-  later releases. The owner asked for every missing system to be added.
+The roadmap added by #25 disagreed with two owner decisions. On 2026-11-30 the
+owner confirmed that those decisions stand: world 1 is floors 1-30, and every
+missing system is to be added. See the dated correction at the end of
+`docs/IMPLEMENTATION.md`.
 
 ## Stage 2: what changed
 
@@ -165,8 +160,7 @@ and can feed statistics, but progress made by time sends no events and the
 ledger covers currencies and materials only (see the stage 1 limits).
 `sim_ticks` and `offline_ticks` give played and away time. The tab bar in
 `ui/main.gd` is already full on a phone screen, so decide how new screens are
-reached before adding any. Settle the roadmap disagreements above with the owner
-first.
+reached before adding any.
 
 ## How to test
 
