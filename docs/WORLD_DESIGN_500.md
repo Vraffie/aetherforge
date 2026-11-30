@@ -224,3 +224,9 @@ materials and balance.
 
 1. Number approach: big-number type (recommended) or a capped depth.
 2. End the current plan at floor 510 (recommended) or 480, with no finale exception.
+
+## 2026-11-30: number type
+
+[BIG_NUMBERS.md](BIG_NUMBERS.md) replaces the big-number type recommended above.
+Compounding values will use ordinary 64-bit decimals, which hold 16% a floor to
+about floor 4,750. The rest of the section above still stands as a draft.
