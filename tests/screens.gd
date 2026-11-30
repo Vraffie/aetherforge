@@ -8,6 +8,8 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Game = preload("res://simulation/game.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
+const Ladder = preload("res://domains/mining/ladder.gd")
+const Guardians = preload("res://domains/mining/guardians.gd")
 
 var failures: Array[String] = []
 var codec = Save.new()
@@ -20,6 +22,7 @@ func _initialize() -> void:
 	_pinning()
 	_saving()
 	_unlocking()
+	_ladder()
 	_upcoming()
 	for failure in failures:
 		push_error(failure)
@@ -67,6 +70,55 @@ func _saving() -> void:
 func _locked(s) -> Array:
 	return Screens.IDS.filter(func(id): return not Unlocks.open(s, id))
 
+func _ladder() -> void:
+	var opened := {}
+	for rung in Ladder.RUNGS:
+		check(rung.name != "" and rung.gives != "" and not rung.opens.is_empty(), "%s opens something named" % rung.name)
+		for id in rung.opens:
+			check(not opened.has(id), "%s is opened once" % id)
+			opened[id] = true
+	check(Ladder.RUNGS.size() == Guardians.COUNT, "a rung for every guardian")
+	var s = Session.new()
+	check(not Ladder.has(s, "bench.clockwork") and Ladder.goal(s, "research.atlas") == "Beat the Heart of the Hollow on floor 30", "closed ids say who holds them")
+	check(Ladder.has(s, "research.survey"), "what no guardian holds is open")
+	s.temper = 1000
+	s.research.done.assign(["survey"])
+	s.bastion.marks = 100000
+	s.refinery.stock.fill(100000)
+	check(not s.buy_bench("clockwork") and not s.research.can_start(s, "lodes"), "the bench and research wait for their guardian")
+	s.guardians.beaten = 6
+	s._reward_guardian(5)
+	check(s.fresh == ["research"], "two projects on one screen mark it once")
+	s.guardians.beaten = 7
+	s._reward_guardian(6)
+	check(s.fresh == ["research", "reforge"] and s.buy_bench("clockwork"), "the bench item opens and marks Reforge")
+	s.temper = 0
+	s.refinery.stock.fill(0)
+	s.bastion.marks = 0
+	s.reforges = 1
+	var loaded = codec.decode(codec.encode(s, 1)).session
+	check(loaded.fresh == s.fresh and loaded.access.is_empty(), "the marks survive a reload")
+	check(s.see_screen("research") and not s.see_screen("research") and s.fresh == ["reforge"], "a mark goes once")
+	# A save from before the ladder keeps what it could already use.
+	var old = Session.new()
+	old.mining.deepest = 4
+	var state: Dictionary = JSON.parse_string(codec.encode(old, 1))
+	state.erase("access")
+	state.erase("fresh")
+	var kept = codec.decode(JSON.stringify(state)).session
+	check(Unlocks.open(kept, "research") and Unlocks.open(kept, "veins") and not Unlocks.open(kept, "market"), "floor 4 had Research and Veins")
+	check(Ladder.has(kept, "research.atlas") and not Ladder.has(kept, "bench.clockwork"), "every project, no bench yet")
+	kept.guardians.beaten = 2
+	kept._reward_guardian(1)
+	check(kept.fresh == ["market"], "a new opening is marked")
+	kept._reward_guardian(2)
+	check(kept.fresh == ["market"], "what the save already had is not")
+	check(Array(codec.decode(codec.encode(kept, 1)).session.access) == Array(kept.access), "kept access survives a reload")
+	state.access = ["market", "nothing", 4, "market"]
+	state.fresh = ["skills", "nothing", 4, "skills"]
+	var odd = codec.decode(JSON.stringify(state)).session
+	check(Array(odd.access) == ["market"] and Array(odd.fresh) == ["skills"], "odd lists never cost the save")
+
 # Planned features are listed greyed, and nothing about them can be pressed.
 func _upcoming() -> void:
 	var names: Array = []
@@ -96,15 +148,17 @@ func _unlocking() -> void:
 	s.damage = 2
 	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge"], "the first pickaxe upgrade opens Automatons")
 	s.mining.deepest = Reforge.GATE_FLOOR - 1
-	check(_locked(s) == ["lodes", "reforge"], "one floor short")
+	check(Unlocks.goal(s, "lodes") == "Beat the Lodestone Brute on floor 12", Unlocks.goal(s, "lodes"))
+	s.guardians.beaten = 4
+	check(_locked(s) == ["lodes", "reforge"], "four guardians, one floor short")
 	s.mining.deepest = Reforge.GATE_FLOOR
 	check(_locked(s) == ["lodes"], "the Reforge floor opens Reforge")
 	s.mining.deepest = 1
 	s.automation_unlocked = true
-	check(_locked(s) == ["market", "research", "lodes", "veins"], "so does automatic mining")
+	check(_locked(s) == ["lodes"], "so does automatic mining, and guardians stay beaten")
 	check(Unlocks.goal(s, "lodes") == "Research Lode reading", Unlocks.goal(s, "lodes"))
 	s.research.done.assign(["survey", "lodes"])
-	check(_locked(s) == ["market", "research", "veins"], "the research opens Lode")
+	check(_locked(s) == [], "the research opens Lode")
 	# What was open stays open after a Reforge resets the pickaxe and the floor.
 	s.mining.deepest = Reforge.GATE_FLOOR
 	s.bastion.best[0] = 1

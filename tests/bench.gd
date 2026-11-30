@@ -20,6 +20,7 @@ func reforged(count: int, temper: int) -> Session:
 	s.heirloom_seed = 77
 	s.reforges = count
 	s.temper = temper
+	s.guardians.beaten = 7 # The Clockwork Hammer is open.
 	return s
 
 # Puts the dig on a floor past every guardian before it.

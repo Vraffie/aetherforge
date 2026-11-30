@@ -94,14 +94,15 @@ func _reforge() -> void:
 	s.market.wanted = 1
 	s.mining.deepest = Reforge.GATE_FLOOR
 	s.bastion.best[0] = 1
+	s.guardians.beaten = 4
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")
 	check(s.market.gold == 0 and s.market.gear.whetstone == 0 and s.market.contracts == 0 and s.market.wanted == 0 and s.market.bonus("damage") == 0, "Reforge resets the market")
 	check(Unlocks.open(s, "market"), "and the market stays open")
 	var fresh = Session.new()
-	fresh.mining.deepest = Unlocks.MARKET_FLOOR - 1
-	check(not Unlocks.open(fresh, "market") and Unlocks.goal(fresh, "market") == "Reach floor 5", "locked until floor 5")
-	fresh.mining.deepest = Unlocks.MARKET_FLOOR
-	check(Unlocks.open(fresh, "market"), "open at floor 5")
+	fresh.guardians.beaten = 1
+	check(not Unlocks.open(fresh, "market") and Unlocks.goal(fresh, "market") == "Beat the Ledger Golem on floor 6", "locked until the second guardian")
+	fresh.guardians.beaten = 2
+	check(Unlocks.open(fresh, "market"), "open once it is beaten")
 
 func _saves() -> void:
 	var codec = Save.new()

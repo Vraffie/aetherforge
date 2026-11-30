@@ -471,6 +471,7 @@ func due_soon() -> Session:
 	var s := sturdy()
 	s.reforges = 40
 	s.temper = 100
+	s.access.assign(["bench.clockwork"])
 	s.buy_bench("clockwork")
 	s.sim_ticks = 5000
 	s.set_auto_reforge(true, 15, 5)

@@ -8,6 +8,7 @@ const Geodes = preload("res://domains/vault/geodes.gd")
 const Research = preload("res://domains/research/research.gd")
 const Market = preload("res://domains/market/market.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
+const Ladder = preload("res://domains/mining/ladder.gd")
 const Lodes = preload("res://domains/mining/lodes.gd")
 const Kegs = preload("res://domains/mining/kegs.gd")
 const Veins = preload("res://domains/mining/veins.gd")
@@ -39,6 +40,8 @@ var kegs = Kegs.new()
 var veins = Veins.new()
 var bench = Bench.new()
 var bastion = Bastion.new()
+var access: Array[String] = [] # Ladder ids a save from before the ladder keeps.
+var fresh: Array[String] = [] # Screens a guardian added something to, not opened since.
 var automation_unlocked: bool = false
 var temper: int = 0 # Unspent; Reforge pays it.
 var heirlooms: Dictionary = {} # Unlocked ones, id to level.
@@ -75,7 +78,7 @@ func upgrade_heirloom(id: String) -> bool:
 
 func buy_bench(id: String) -> bool:
 	var price: int = bench.price(id)
-	if price < 0 or temper < price:
+	if price < 0 or temper < price or not Ladder.has(self, "bench." + id):
 		return false
 	temper -= price
 	bench.levels[id] = bench.level(id) + 1
@@ -225,6 +228,17 @@ func _reward_guardian(index: int) -> void:
 	refinery.add(reward.item, reward.bars)
 	automata.cogs += mini(guardian_cogs(index), LIMIT - automata.cogs)
 	mining.ceiling = guardians.ceiling()
+	for id in Ladder.RUNGS[index].opens:
+		var screen := Ladder.screen_of(id)
+		if not access.has(id) and not fresh.has(screen):
+			fresh.append(screen)
+
+# Drops the "New" mark of a screen the player has opened.
+func see_screen(id: String) -> bool:
+	if not fresh.has(id):
+		return false
+	fresh.erase(id)
+	return true
 
 func start_research(id: String) -> bool:
 	return research.start(self, id)

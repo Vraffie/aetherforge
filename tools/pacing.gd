@@ -115,7 +115,7 @@ func _decide(target: int, stall: bool) -> void:
 	for id in _ids("res://domains/research/research.gd", "PROJECTS"):
 		if Unlocks.open(s, "research"):
 			_act("start_research", {"id": id})
-	if Game.ACTIONS.has("survey_vein"):
+	if Unlocks.open(s, "veins"):
 		for kind in range(14):
 			_act("survey_vein", {"kind": kind})
 			_act("carve_vein", {"kind": kind})

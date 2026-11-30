@@ -7,7 +7,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 # Written out again on purpose: changing what saves at once should need both.
-const SAVES: Array[String] = ["open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
+const SAVES: Array[String] = ["open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen"]
 
 var failures: Array[String] = []
 var codec = Save.new()
@@ -49,7 +49,7 @@ func _refusals() -> void:
 		"upgrade_automata": {"id": "nothing"}, "buy_shell": {"id": "nothing"}, "wear_shell": {"unit": 5, "id": ""},
 		"buy_skill": {"id": "nothing"}, "reforge": {"revision": "stale"}, "seed_heirlooms": {"seed": 0},
 		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"}, "finish_guide": {},
-		"set_pins": {"ids": ["excavation", "bastion", "forge"]},
+		"set_pins": {"ids": ["excavation", "bastion", "forge"]}, "see_screen": {"id": "research"},
 	}
 	for action in requests:
 		var result: Dictionary = game.act(action, requests[action])
@@ -121,6 +121,8 @@ func _play_everything() -> String:
 	run.call("fill_contract")
 	run.call("challenge_guardian") # The first one, with floor 20 reached.
 	run.call("throw_keg") # Open, with floor 20 reached.
+	s.fresh.assign(["research"])
+	run.call("see_screen", {"id": "research"})
 	s.lodes.held = 100
 	run.call("buy_lode_upgrade", {"id": "edge"})
 	s.refinery.stock[0] += 5
@@ -149,6 +151,7 @@ func _play_everything() -> String:
 	s.temper = 100
 	run.call("unlock_heirloom")
 	run.call("upgrade_heirloom", {"id": Heirlooms.FIRST})
+	s.guardians.beaten = 7
 	run.call("buy_bench", {"id": "clockwork"})
 	run.call("set_auto_reforge", {"on": true, "floor": 20, "minutes": 15})
 	run.call("set_guide_paused", {"on": true})

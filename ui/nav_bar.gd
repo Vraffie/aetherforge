@@ -5,6 +5,7 @@ signal menu_requested
 const Screens = preload("res://domains/screens.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const ScreenButton = preload("res://ui/screen_button.gd")
+const Palette = preload("res://art/palette.gd")
 const HEIGHT: float = 64.0
 var buttons: Dictionary = {} # Screen id to button. Unpinned ones are hidden.
 var menu_button: ScreenButton
@@ -32,9 +33,16 @@ func show_state(session, current: String) -> void:
 	var pins: Array[String] = session.pins
 	for id in Screens.IDS:
 		buttons[id].visible = pins.has(id)
-		buttons[id].set_greyed(not Unlocks.open(session, id))
+		var open := Unlocks.open(session, id)
+		buttons[id].set_greyed(not open)
+		_mark(buttons[id], open and session.fresh.has(id))
+	# What is not on the bar is found through the menu, so the menu carries its mark.
+	_mark(menu_button, session.fresh.any(func(id): return not pins.has(id) and Unlocks.open(session, id)))
 	for i in range(pins.size()):
 		move_child(buttons[pins[i]], i)
 	move_child(menu_button, -1)
 	var lit: ScreenButton = buttons[current] if pins.has(current) else menu_button
 	lit.button_pressed = true
+
+func _mark(button: ScreenButton, on: bool) -> void:
+	button.set_note("New" if on else "", Palette.AMBER)
