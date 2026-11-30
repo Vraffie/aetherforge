@@ -16,11 +16,11 @@ const RESET: Dictionary = {
 	"levels": ["drill", "prospect"],
 }
 const KEPT: Dictionary = {
-	"session": ["guide", "levels", "auto_refine", "auto_enabled", "automation_unlocked", "chests", "bastion", "temper", "heirlooms", "heirloom_seed", "reforges", "skills", "automata", "sim_ticks", "offline_ticks", "pins"],
+	"session": ["guide", "levels", "auto_refine", "auto_enabled", "automation_unlocked", "chests", "bastion", "temper", "heirlooms", "heirloom_seed", "reforges", "skills", "automata", "sim_ticks", "offline_ticks", "pins", "stats"],
 	"levels": ["edge", "seams", "bellows", "feeder"],
 }
 const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Pickaxe, Drill speed and Prospecting levels","Repeat floor, which is switched off"]
-const KEPT_TEXT: Array[String] = ["Temper and your Heirlooms", "Workshop levels and Auto-feed", "Sigils, chest progress and skills", "Automatons, Cogs, their upgrades and shells", "Automatic mining", "Bastion progress and Marks"]
+const KEPT_TEXT: Array[String] = ["Temper and your Heirlooms", "Workshop levels and Auto-feed", "Sigils, chest progress and skills", "Automatons, Cogs, their upgrades and shells", "Automatic mining", "Bastion progress and Marks", "Statistics"]
 
 # One Temper at the gate and one more for every floor past it.
 static func base_gain(deepest: int) -> int:
@@ -61,6 +61,7 @@ static func apply(s, seen: String) -> bool:
 		return false
 	s.temper = offer.temper_after
 	s.reforges += 1
+	s.stats.best_floor = s.best_floor()
 	s.mining = Grid.new()
 	s.refinery = Refinery.new()
 	s.damage = 1

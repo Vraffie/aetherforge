@@ -9,6 +9,7 @@ const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
 const Screens = preload("res://domains/screens.gd")
+const Statistics = preload("res://domains/statistics.gd")
 const STRIKE_TICKS: int = 10 # Automatic mining interval before Drill speed.
 const BELLOWS_TICKS: int = 2
 const EMBER_TICKS: int = 10
@@ -28,8 +29,13 @@ var reforges: int = 0
 var skills: Array[String] = [] # Owned skills, in the order bought.
 var automata = Swarm.new()
 var pins: Array[String] = Screens.DEFAULT_PINS.duplicate() # Screens on the bottom bar, in order.
+var stats = Statistics.new()
 var mining = Grid.new()
 var refinery = Refinery.new()
+
+# The deepest floor of any cycle; Reforge resets the one in `mining`.
+func best_floor() -> int:
+	return maxi(stats.best_floor, mining.deepest)
 
 func set_pins(ids: Array) -> bool:
 	if not Screens.valid(ids) or Array(pins) == ids:
@@ -72,6 +78,7 @@ func make_alloy(alloy: int, limit: int = 1) -> int:
 	for part in Materials.ALLOYS[alloy].parts:
 		refinery.stock[part] -= count
 	refinery.add(Materials.BARS + alloy, count)
+	stats.add("bars", count)
 	return count
 
 # The pickaxe level is `damage`; the other levels live here.
@@ -159,6 +166,7 @@ func _hit(index: int, amount: int, ore_bonus: int = 100) -> bool:
 		return false
 	if mining.ores[tier] > ore_before:
 		chests.record_rock()
+		stats.add("ore", mining.ores[tier] - ore_before)
 	return true
 
 func automaton_damage(unit: int) -> int:
@@ -196,7 +204,9 @@ func _advance_automata() -> void:
 			if _hit(index, amount, ore_bonus):
 				hit.append(index)
 				if mining.nodes[index] == 0:
+					var cogs_before: int = automata.cogs
 					automata.earn(mining.floor_number, cog_percent)
+					stats.add("cogs", automata.cogs - cogs_before)
 		automata.targets.append(hit)
 
 func open_cache() -> Array:
@@ -220,7 +230,9 @@ func open_coffer() -> String:
 
 # Bastion milestones pay the first bar into the refinery stock.
 func advance_bastion(ticks: int) -> void:
+	var marks_before: int = bastion.marks
 	bastion.advance(ticks)
+	stats.add("marks", bastion.marks - marks_before)
 	if bastion.pending_bars > 0:
 		refinery.add(0, bastion.pending_bars)
 		bastion.pending_bars = 0
@@ -242,7 +254,9 @@ func advance(ticks: int) -> bool:
 	for i in range(ticks):
 		if auto_refine and levels.feeder > 0 and refinery.remaining == 0:
 			refine_all()
+		var finishing: int = refinery.batch_size() if refinery.remaining == 1 else 0
 		refinery.advance(1)
+		stats.add("bars", finishing)
 		if mining.cleared():
 			respawn_ticks += 1
 			if respawn_ticks >= respawn_delay():

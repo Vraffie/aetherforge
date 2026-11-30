@@ -117,6 +117,9 @@ func _largest() -> void:
 	s.refinery.stock.fill(most)
 	s.bastion.marks = most
 	s.automata.cogs = most
+	for total in s.stats.TOTALS:
+		s.stats.set(total, most)
+	s.stats.best_floor = 30
 	check(codec.save_slot(SLOT, s, most), "a very large game saves")
 	check(FileAccess.get_file_as_string(SLOT).length() < 32768, "with plenty of room under the limit")
 

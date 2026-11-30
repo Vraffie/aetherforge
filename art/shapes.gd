@@ -2,7 +2,7 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.automatons", "nav.skills", "nav.reforge"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.automatons", "nav.skills", "nav.reforge", "nav.statistics"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -178,6 +178,11 @@ static func _build(id: String, variant: int) -> Array:
 			for at in [Vector2(0, -0.56), Vector2(-0.62, 0.52), Vector2(0.62, 0.52)]:
 				links.append(_part(ring(8, 0.36, PI / 8, at), P.VIOLET_DIM, P.VIOLET))
 			return links
+		"nav.statistics": # Three rising bars on a baseline.
+			var chart: Array = [_part(_poly([-0.84, 0.68, 0.84, 0.68, 0.84, 0.84, -0.84, 0.84]), P.STONE_LIGHT)]
+			for bar in [[-0.66, 0.12], [-0.18, -0.34], [0.3, -0.8]]:
+				chart.append(_part(_poly([bar[0], 0.68, bar[0], bar[1], bar[0] + 0.36, bar[1], bar[0] + 0.36, 0.68]), P.TEAL_DIM, P.TEAL))
+			return chart
 		"nav.reforge": # Two arrows going round.
 			var cycle: Array = []
 			for turn in [0.0, PI]:

@@ -18,12 +18,14 @@ const SkillPage = preload("res://ui/skill_page.gd")
 const AutomataPage = preload("res://ui/automata_page.gd")
 const Screens = preload("res://domains/screens.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
+const StatisticsPage = preload("res://ui/statistics_page.gd")
 const NavBar = preload("res://ui/nav_bar.gd")
 const MenuPage = preload("res://ui/menu_page.gd")
 var nav_bar: NavBar
 var menu_page: MenuPage
 var forge_page: ForgePage
 var reforge_page: ReforgePage
+var statistics_page: StatisticsPage
 var skill_page: SkillPage
 var automata_page: AutomataPage
 var chip_titles: Dictionary = {}
@@ -166,6 +168,8 @@ func _build_ui() -> void:
 	reforge_page.reforge_requested.connect(func(revision: String): _do("reforge", {"revision": revision}))
 	reforge_page.unlock_requested.connect(_unlock_heirloom)
 	reforge_page.upgrade_requested.connect(func(id: String): _do("upgrade_heirloom", {"id": id}))
+	statistics_page = StatisticsPage.new()
+	_tab(tabs, "Statistics").add_child(statistics_page)
 	menu_page = MenuPage.new()
 	_tab(tabs, "Main menu").add_child(menu_page)
 	_build_navigation(root)
@@ -648,6 +652,7 @@ func _refresh() -> void:
 	reforge_page.show_state(session)
 	skill_page.show_state(session)
 	automata_page.show_state(session)
+	statistics_page.show_state(session)
 	values.mark.text = str(session.bastion.marks)
 	values.damage.text = str(session.strike_damage())
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
