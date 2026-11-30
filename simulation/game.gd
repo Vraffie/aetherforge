@@ -39,9 +39,11 @@ const ACTIONS: Dictionary = {
 	"seed_heirlooms": {"seed": TYPE_INT},
 	"unlock_heirloom": {},
 	"upgrade_heirloom": {"id": TYPE_STRING},
+	"set_guide_paused": {"on": TYPE_BOOL},
+	"finish_guide": {},
 }
 # These are saved as soon as they succeed. The rest wait for the timed save.
-const SAVE_NOW: Array[String] = ["open_coffer", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom"]
+const SAVE_NOW: Array[String] = ["open_coffer", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide"]
 
 var session
 var sequence: int = 0 # Numbers the events of this launch; not saved.
@@ -134,4 +136,12 @@ func _run(action: String, args: Dictionary) -> Variant:
 			return true
 		"unlock_heirloom": return s.unlock_heirloom()
 		"upgrade_heirloom": return s.upgrade_heirloom(args.id)
+		"set_guide_paused":
+			s.guide.paused = args.on
+			return true
+		"finish_guide":
+			if s.guide.step != s.guide.PREVIEW:
+				return false
+			s.guide.step = s.guide.DONE
+			return true
 	return null

@@ -44,6 +44,7 @@ func _run() -> void:
 	main.codec = recorder
 	root.add_child(main)
 	main.set_process(false)
+	main.session.guide.step = main.session.guide.DONE # The guide saves as it advances; tests/guided_start.gd covers it.
 	await process_frame
 	check(main.session.heirloom_seed > 0, "a new game gets an unlock order")
 	check(saved() == 0, "opening saves nothing")

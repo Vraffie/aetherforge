@@ -179,16 +179,13 @@ func _build_guide(parent: Control) -> void:
 	guide_panel.add_child(guide_hint)
 
 func _toggle_guide() -> void:
-	session.guide.paused = not session.guide.paused
-	_refresh_guide()
-	_save()
+	_do("set_guide_paused", {"on": not session.guide.paused})
 
 func _guide_action() -> void:
 	var guide = session.guide
 	var target: String = guide.destination(session)
 	if guide.step == guide.PREVIEW and tabs.get_tab_title(tabs.current_tab) == target:
-		guide.step = guide.DONE
-		_save()
+		_do("finish_guide")
 	else:
 		for i in range(tabs.get_tab_count()):
 			if tabs.get_tab_title(i) == target:
