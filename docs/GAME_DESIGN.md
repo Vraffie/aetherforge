@@ -317,3 +317,23 @@ Research is the timed job system the earlier sections ask for: a graph with visi
 - **Speed-ups:** none are sold or offered.
 
 The earlier "Research automatic mining" button is separate and unchanged.
+
+## Market (2026-11-30, provisional)
+
+The Market is a second sink for ore and bars during one Reforge cycle. The owner asked for the stage without defining its numbers, so everything below was chosen while building and is not confirmed.
+
+- **Opening:** the Market screen opens at floor 5, or after a Reforge, and stays open.
+- **Selling:** only ore sells, never bars or alloys. Each ore pays a fixed price per piece: 1, 2, 3, 4, 6, 8, 11, 14, 18 and 23 Gold from Cinderite to Crownmetal. The player sells 10%, 25%, 50% or all of one ore, rounded up, or of every ore at once. Selling every ore takes a second tap.
+- **Gear:** bought with Gold. A level costs its base price times 1, 3, 6, 10 and so on.
+
+| Gear | Each level | Levels | Base price |
+|---|---|---:|---:|
+| Whetstone | +5% pickaxe damage | 20 | 40 |
+| Deep Sacks | +4% ore from rocks | 10 | 60 |
+| Field Notes | +5% XP | 10 | 50 |
+
+- **Contracts:** one is open at a time. The first asks for 2 bars and each later one asks for 1 more. The material rotates through those the player has reached. A filled contract adds 2% pickaxe damage. There are at most 200. No timer, refusal or reroll.
+- **Order of bonuses:** gear and contracts apply on top of the finished damage, ore and XP numbers.
+- **Reforge:** resets Gold, gear and filled contracts.
+- **Money:** Gold only comes from selling ore. It is not sold and buys nothing outside the Market.
+

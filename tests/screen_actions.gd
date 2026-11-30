@@ -251,6 +251,28 @@ func _navigation() -> void:
 	main._refresh()
 	main.geode_page.open_button.pressed.emit()
 	check(s.geodes.opened == opened + 1 and saved() == 1 and main.geode_page.result_label.text.contains("geode: +"), "opening a geode saves and says what was inside")
+	main._open_screen("market")
+	var held: int = s.mining.ores[0]
+	var stock: int = s.refinery.stock[s.market.wanted]
+	s.mining.ores[0] = 100
+	s.refinery.stock[s.market.wanted] = 50
+	s.market.gold = 40
+	main._refresh()
+	main.market_page.portion_buttons[10].pressed.emit()
+	check(main.market_page.portion == 10 and saved() == 0, "choosing a portion changes nothing")
+	main.market_page.sale_buttons[0].pressed.emit()
+	check(s.mining.ores[0] == 90 and s.market.gold == 50 and saved() == 1, "selling saves")
+	main.market_page.all_button.pressed.emit()
+	check(s.mining.ores[0] == 90 and main.market_page.all_button.text.begins_with("Tap again") and saved() == 0, "one tap does not sell everything")
+	main.market_page.all_button.pressed.emit()
+	check(s.mining.ores[0] == 81 and saved() == 1, "the second tap sells")
+	main.market_page.gear_buttons.whetstone.pressed.emit()
+	check(s.market.gear.whetstone == 1 and saved() == 1, "buying gear saves")
+	var filled: int = s.market.contracts
+	main.market_page.contract_button.pressed.emit()
+	check(s.market.contracts == filled + 1 and saved() == 1, "delivering saves")
+	s.mining.ores[0] = held
+	s.refinery.stock[0] = stock
 	main._open_screen("research")
 	var bars: int = s.refinery.stock[0]
 	s.refinery.stock[0] = 20
@@ -267,7 +289,7 @@ func _navigation() -> void:
 	check(tabs.current_tab == 1 and _lit() == "Bastion", "a pinned screen opens from the bar")
 	main.nav_bar.menu_button.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "Main menu" and _lit() == "Main menu", "the menu opens")
-	check(_listed() == ["research", "automatons", "skills", "geodes", "reforge", "statistics"], "the menu holds the rest: %s" % str(_listed()))
+	check(_listed() == ["market", "research", "automatons", "skills", "geodes", "reforge", "statistics"], "the menu holds the rest: %s" % str(_listed()))
 	main.menu_page.tiles.skills.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "Skills" and _lit() == "Main menu", "an unpinned screen lights the menu button")
 	check(saved() == 0, "moving between screens saves nothing")
@@ -284,7 +306,7 @@ func _navigation() -> void:
 	check(_bar() == ["Bastion", "Forge", "Skills", "Main menu"] and _lit() == "Main menu", "the new pin goes on the right")
 	check(main.menu_page.tiles.skills.button_pressed and not main.menu_page.tiles.excavation.button_pressed, "pinned screens are marked")
 	main.menu_page.edit_button.pressed.emit()
-	check(_listed() == ["excavation", "research", "automatons", "geodes", "reforge", "statistics"], "the menu follows the bar")
+	check(_listed() == ["excavation", "market", "research", "automatons", "geodes", "reforge", "statistics"], "the menu follows the bar")
 	main.menu_page.edit_button.pressed.emit()
 	main.nav_bar.buttons.skills.pressed.emit()
 	check(not main.menu_page.editing and _lit() == "Skills", "leaving the menu ends the choosing")
@@ -306,7 +328,7 @@ func _locks() -> void:
 	main.nav_bar.menu_button.pressed.emit()
 	main._refresh()
 	var tiles: Dictionary = main.menu_page.tiles
-	check(_listed() == ["forge", "research", "automatons", "skills", "geodes", "reforge", "statistics"], "locked screens are listed, pinned or not: %s" % str(_listed()))
+	check(_listed() == ["forge", "market", "research", "automatons", "skills", "geodes", "reforge", "statistics"], "locked screens are listed, pinned or not: %s" % str(_listed()))
 	for id in ["automatons", "skills", "reforge"]:
 		check(tiles[id].disabled and tiles[id].note.visible and tiles[id].note.text.begins_with("Locked: "), "%s shows its goal" % id)
 	check(not tiles.forge.disabled and not tiles.statistics.disabled, "an open screen is not greyed")
