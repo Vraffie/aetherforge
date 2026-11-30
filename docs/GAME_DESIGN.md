@@ -509,3 +509,14 @@ chamfered frames. The Hollow's existing underground forge setting is retained.
 See `docs/UI_DESIGN.md` for the binding tokens, layout and future-change rules.
 Garden is a visibly locked pillar until cultivation gameplay is implemented;
 this presentation change does not introduce farming or buff mechanics.
+
+## 2026-11-30: Waves without end
+
+- A run has no last wave. It ends when the core falls or the player retires. This
+  replaces the earlier limit of 100,000 waves.
+- Milestones continue after wave 50: one every 25 waves, 100 Marks times the tier,
+  each paid once per tier.
+- Enemy health and damage grow with every wave until they reach 10^15, a limit that
+  keeps the numbers safe. A boss gets there between waves 440 and 490, far beyond what the
+  present upgrade caps can reach.
+- Upgrades still have caps, so they decide how far a run gets.

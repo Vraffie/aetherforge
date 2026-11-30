@@ -86,7 +86,7 @@ static func _restore_run(run: Variant, b) -> String:
 			return DAMAGED
 	if run.id.to_int() != b.run_serial or b.run_serial < 1 or run.get("mode") != MODE:
 		return DAMAGED
-	if not _whole(run.get("tier"), b.tier, b.tier) or not _whole(run.get("wave"), 1, Bastion.MAX_WAVE):
+	if not _whole(run.get("tier"), b.tier, b.tier) or not _whole(run.get("wave"), 1, Bastion.MAX_BEST):
 		return DAMAGED
 	var wave := int(run.wave)
 	# Every earlier wave of the run has been paid, and the record shows it.
@@ -181,7 +181,7 @@ static func _summary(saved: Variant, serial: int) -> Dictionary:
 		return {}
 	if out.run < 1 or out.run > serial or out.health > out.max_health:
 		return {}
-	if not (_whole(saved.get("tier"), 1, Bastion.MAX_TIER) and _whole(saved.get("wave"), 1, Bastion.MAX_WAVE) and _whole(saved.get("cleared"), 0, int(saved.get("wave")))):
+	if not (_whole(saved.get("tier"), 1, Bastion.MAX_TIER) and _whole(saved.get("wave"), 1, Bastion.MAX_BEST) and _whole(saved.get("cleared"), 0, int(saved.get("wave")))):
 		return {}
 	var stats := _levels(saved.get("stats"), Bastion.WORKSHOP_TOP + Bastion.RUN_MAX)
 	if stats.is_empty():

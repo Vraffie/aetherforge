@@ -11,9 +11,12 @@ const WORKSHOP_PER_TIER: int = 3
 const WORKSHOP_TOP: int = WORKSHOP_BASE_MAX + WORKSHOP_PER_TIER * (MAX_TIER - 1)
 const RUN_MAX: int = 40
 const MAX_TIER: int = 10
-const MAX_BEST: int = 100000
-# [wave cleared, resource, amount per tier]. Each is paid once per tier.
+const MAX_BEST: int = 1000000000 # Bounds what a save may hold; waves have no end.
+# [wave cleared, resource, amount per tier]. Each is paid once per tier. After
+# the last one, REPEAT is paid every MILESTONE_STEP waves, without end.
 const MILESTONES: Array = [[10, "marks", 20], [25, "bars", 5], [50, "marks", 100]]
+const MILESTONE_STEP: int = 25
+const REPEAT: Array = ["marks", 100]
 const TIER_UNLOCK_WAVE: int = 25
 const SPAWN_TICKS: int = 600
 const CLEANUP_TICKS: int = 300
@@ -38,11 +41,9 @@ const PAUSED: String = "paused"
 const FINISHED: String = "finished"
 const DEFEATED: String = "defeated"
 const RETIRED: String = "retired"
-const LIMIT_REACHED: String = "limit_reached"
-const REASONS: Array[String] = [DEFEATED, RETIRED, LIMIT_REACHED]
+const REASONS: Array[String] = [DEFEATED, RETIRED]
 const SPEEDS: Array[int] = [1, 2, 4]
 const MAX_ENEMIES: int = 256 # Further spawns wait until there is room.
-const MAX_WAVE: int = MAX_BEST # Clearing it ends the run.
 # Spawn and stat rules a run was started with. A saved run keeps them.
 const RULES: String = "f2"
 # Enemy growth by rules: per wave up to LATE_WAVE, per wave after it, and per
@@ -187,12 +188,24 @@ func select_tier(value: int) -> bool:
 	tier = value
 	return true
 
-# The next unpaid milestone for the selected tier, or an empty array.
+# The next unpaid milestone for the selected tier. There is always one.
 func next_milestone() -> Array:
 	for milestone in MILESTONES:
 		if best[tier - 1] < milestone[0]:
 			return milestone
-	return []
+	return [_repeat_after(best[tier - 1]), REPEAT[0], REPEAT[1]]
+
+# Milestones first reached when a tier's record rises from one wave to another.
+static func milestones_between(record: int, reached: int) -> Array:
+	var out: Array = MILESTONES.filter(func(m: Array) -> bool: return record < m[0] and reached >= m[0])
+	for at in range(_repeat_after(record), reached + 1, MILESTONE_STEP):
+		out.append([at, REPEAT[0], REPEAT[1]])
+	return out
+
+# The first repeating milestone above a record.
+static func _repeat_after(record: int) -> int:
+	var last: int = MILESTONES[-1][0]
+	return last + MILESTONE_STEP * (maxi(0, record - last) / MILESTONE_STEP + 1)
 
 # The cap with the tiers opened so far.
 func workshop_max() -> int:
@@ -425,20 +438,16 @@ static func wave_reward(wave_number: int, tier_number: int) -> int:
 func _clear_wave() -> void:
 	_pay_marks(wave_reward(wave, tier))
 	if wave > best[tier - 1]:
-		for milestone in MILESTONES:
-			if best[tier - 1] < milestone[0] and wave >= milestone[0]:
-				if milestone[1] == "bars":
-					var bars: int = milestone[2] * tier
-					pending_bars += bars
-					run_bars += bars
-				else:
-					_pay_marks(milestone[2] * tier)
+		for milestone in milestones_between(best[tier - 1], wave):
+			if milestone[1] == "bars":
+				var bars: int = milestone[2] * tier
+				pending_bars += bars
+				run_bars += bars
+			else:
+				_pay_marks(milestone[2] * tier)
 		best[tier - 1] = mini(wave, MAX_BEST)
 	paid_wave = wave
 	cleared_waves += mini(1, LIMIT - cleared_waves)
-	if wave >= MAX_WAVE:
-		_finish(LIMIT_REACHED, "")
-		return
 	wave += 1
 	_begin_wave()
 
