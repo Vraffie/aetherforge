@@ -7,7 +7,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 # Written out again on purpose: changing what saves at once should need both.
-const SAVES: Array[String] = ["open_coffer", "open_geode", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "buy_bench", "set_auto_reforge", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
+const SAVES: Array[String] = ["open_coffer", "open_geode", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
 
 var failures: Array[String] = []
 var codec = Save.new()
@@ -45,7 +45,7 @@ func _refusals() -> void:
 	var requests := {
 		"strike": {"index": -1}, "previous_floor": {}, "next_floor": {}, "research_auto_mine": {}, "refine_all": {},
 		"make_alloy": {"alloy": 99, "limit": 1}, "buy_upgrade": {"id": "nothing", "limit": 1}, "raise_power": {},
-		"open_cache": {}, "open_coffer": {}, "open_geode": {}, "start_research": {"id": "nothing"}, "sell_ore": {"tier": 0, "percent": 100}, "buy_gear": {"id": "nothing"}, "fill_contract": {}, "throw_keg": {}, "buy_lode_upgrade": {"id": "nothing"}, "buy_bench": {"id": "nothing"}, "set_auto_reforge": {"on": true, "floor": 20, "minutes": 15}, "challenge_guardian": {}, "cancel_research": {"id": "survey"}, "select_tier": {"tier": 9}, "retire_run": {}, "upgrade_defense": {"stat": "nothing"},
+		"open_cache": {}, "open_coffer": {}, "open_geode": {}, "start_research": {"id": "nothing"}, "sell_ore": {"tier": 0, "percent": 100}, "buy_gear": {"id": "nothing"}, "fill_contract": {}, "throw_keg": {}, "buy_lode_upgrade": {"id": "nothing"}, "buy_bench": {"id": "nothing"}, "set_auto_reforge": {"on": true, "floor": 20, "minutes": 15}, "challenge_guardian": {}, "cancel_research": {"id": "survey"}, "select_tier": {"tier": 9}, "pause_run": {}, "resume_run": {}, "retire_run": {}, "set_bastion_speed": {"speed": 3}, "upgrade_defense": {"stat": "nothing"},
 		"upgrade_automata": {"id": "nothing"}, "buy_shell": {"id": "nothing"}, "wear_shell": {"unit": 5, "id": ""},
 		"buy_skill": {"id": "nothing"}, "reforge": {"revision": "stale"}, "seed_heirlooms": {"seed": 0},
 		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"}, "finish_guide": {},
@@ -100,7 +100,6 @@ func _play_everything() -> String:
 	s.bastion.marks = 10
 	run.call("research_auto_mine")
 	run.call("set_auto_mine", {"on": true})
-	run.call("set_auto_refine", {"on": true})
 	s.mining.ores[0] = 100
 	run.call("refine_all")
 	s.refinery.stock.fill(100000)
@@ -130,6 +129,9 @@ func _play_everything() -> String:
 	var stat: String = s.bastion.STATS[0]
 	run.call("upgrade_defense", {"stat": stat})
 	run.call("start_run")
+	run.call("pause_run")
+	run.call("resume_run")
+	run.call("set_bastion_speed", {"speed": 4})
 	run.call("retire_run")
 	s.automata.cogs = 1000000
 	run.call("buy_automaton")
@@ -164,7 +166,8 @@ func _time() -> void:
 	game.session.refine_all()
 	plain.refine_all()
 	game.step(400, 4)
-	plain.advance(400)
-	plain.advance_bastion(1600)
+	for i in range(400):
+		plain.advance(1)
+		plain.advance_bastion_tick(4)
 	check(codec.encode(game.session, 0) == codec.encode(plain, 0) and game.session.bastion.kills == plain.bastion.kills and game.session.bastion.wave == plain.bastion.wave, "step matches the session clock")
 	check(game.sequence == 0, "time sends no events")

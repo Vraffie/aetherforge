@@ -15,10 +15,8 @@ const TRACKS: Dictionary = {
 	"edge": {"menu": "Workshop", "title": "Tempered edge", "max": 20, "base": 1},
 	"seams": {"menu": "Workshop", "title": "Rich seams", "max": 20, "base": 2},
 	"bellows": {"menu": "Workshop", "title": "Bellows", "max": 10, "base": 1},
-	"feeder": {"menu": "Workshop", "title": "Auto-feed", "max": 1},
 }
 const MENUS: Array[String] = ["Upgrades", "Field kit", "Workshop"]
-const FEEDER_FLOOR: int = 3
 
 # The price of going from this level to the next: one material and an amount.
 static func cost(id: String, level: int) -> Dictionary:
@@ -30,7 +28,6 @@ static func cost(id: String, level: int) -> Dictionary:
 		"study": return {"item": 1 + level / 2, "amount": 3 + level % 2}
 		"grease": return {"item": 2 + level / 2, "amount": 3 + level % 2}
 		"salvage": return {"item": 3 + level / 2, "amount": 3 + level % 2}
-		"feeder": return {"item": 0, "amount": 8}
 	# The other workshop tracks climb through the four alloys, restarting the count.
 	var alloys := Materials.ALLOYS.size()
 	var size: int = TRACKS[id].max
@@ -55,8 +52,6 @@ static func next_unlock(player_level: int) -> String:
 static func cap(id: String, deepest: int, extra: int = 0) -> int:
 	if TRACKS[id].menu != "Workshop":
 		return TRACKS[id].max
-	if id == "feeder":
-		return 1 if deepest >= FEEDER_FLOOR else 0
 	return mini(TRACKS[id].max, 3 + (deepest - 1) / 2 + extra)
 
 # How many levels the stock buys from this level, and what they cost per material.

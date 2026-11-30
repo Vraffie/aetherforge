@@ -99,7 +99,7 @@ func alloy_room(alloy: int) -> int:
 		count = mini(count, refinery.stock[part])
 	return count
 
-# Alloys are made at once, so Auto-feed keeping the forge busy never blocks them.
+# Alloys are made at once, so a running batch never blocks them.
 func make_alloy(alloy: int, limit: int = 1) -> int:
 	if alloy < 0 or alloy >= Materials.ALLOYS.size():
 		return 0
@@ -111,10 +111,9 @@ func make_alloy(alloy: int, limit: int = 1) -> int:
 	return count
 
 # The pickaxe level is `damage`; the other levels live here.
-var levels: Dictionary = {"drill": 0, "prospect": 0, "study": 0, "grease": 0, "salvage": 0, "edge": 0, "seams": 0, "bellows": 0, "feeder": 0}
+var levels: Dictionary = {"drill": 0, "prospect": 0, "study": 0, "grease": 0, "salvage": 0, "edge": 0, "seams": 0, "bellows": 0}
 # Hundredths of XP earned since the last Reforge. The player level comes from it.
 var xp: int = 0
-var auto_refine: bool = false
 
 func level(id: String) -> int:
 	return damage if id == "pickaxe" else levels[id]
@@ -151,8 +150,6 @@ func buy(id: String, limit: int = 1) -> int:
 			damage += deal.count
 		else:
 			levels[id] += deal.count
-		if id == "feeder":
-			auto_refine = true
 		apply_bonuses()
 	return deal.count
 
@@ -374,13 +371,25 @@ func open_coffer() -> String:
 	apply_bonuses()
 	return sigil
 
+func start_run() -> bool:
+	return bastion.start(heirloom_seed, sim_ticks)
+
+# One tick of session time for the Bastion, at its chosen speed.
+func advance_bastion_tick(run_speed: int) -> void:
+	bastion.count_base_tick()
+	advance_bastion(run_speed)
+
 # Bastion milestones pay the first bar into the refinery stock.
 func advance_bastion(ticks: int) -> void:
 	var marks_before: int = bastion.marks
 	bastion.advance(ticks)
 	stats.add("marks", bastion.marks - marks_before)
 	if bastion.pending_bars > 0:
-		refinery.add(0, bastion.pending_bars)
+		# The stock and a running batch must still fit one number together.
+		var paid: int = clampi(bastion.pending_bars, 0, LIMIT - refinery.stock[0] - refinery.batch[0])
+		refinery.add(0, paid)
+		if paid < bastion.pending_bars:
+			bastion.return_bars(bastion.pending_bars - paid)
 		bastion.pending_bars = 0
 
 # Effects are derived from sigils, levels, skills and Heirlooms, never stored twice.
@@ -406,8 +415,6 @@ func advance(ticks: int) -> bool:
 		var beaten: int = guardians.advance_tick(self)
 		if beaten >= 0:
 			_reward_guardian(beaten)
-		if auto_refine and levels.feeder > 0 and refinery.remaining == 0:
-			refine_all()
 		var finishing: int = refinery.batch_size() if refinery.remaining == 1 else 0
 		refinery.advance(1)
 		stats.add("bars", finishing)

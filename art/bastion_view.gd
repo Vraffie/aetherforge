@@ -36,7 +36,7 @@ func _draw() -> void:
 	# Weapon range.
 	draw_arc(center, ring_radius(Bastion.RANGE, core, reach), 0, TAU, 72, Color(Palette.TEAL_DIM, 0.7), 1.5, true)
 	Shapes.draw(self, "bastion.platform", center, core)
-	if bastion.running:
+	if bastion.has_active_run():
 		for enemy in bastion.enemies:
 			_draw_enemy(center + Vector2.from_angle(enemy.angle) * ring_radius(enemy.distance, core, reach), enemy)
 		_draw_shot(center, core, reach)
@@ -45,13 +45,13 @@ func _draw() -> void:
 				var age: float = float(bastion.clock - dead.tick) / Bastion.EFFECT_TICKS
 				if age < 1.0:
 					_draw_burst(center + Vector2.from_angle(dead.angle) * ring_radius(dead.distance, core, reach), age, ENEMY_SIZE[dead.kind] / 13.0)
-	Shapes.draw(self, "bastion.turret", center, core * 0.6, 0, bastion.aim if bastion.running else -PI / 2)
+	Shapes.draw(self, "bastion.turret", center, core * 0.6, 0, bastion.aim if bastion.has_active_run() else -PI / 2)
 	# Core integrity and shield: arc length carries the value, colour is secondary.
 	var fraction := clampf(float(bastion.health) / bastion.max_health(), 0.0, 1.0)
 	draw_arc(center, core + 6, 0, TAU, 72, Palette.SLATE, 5.0, true)
 	if fraction > 0.0:
 		draw_arc(center, core + 6, -PI / 2, -PI / 2 + TAU * fraction, 72, Palette.TEAL if fraction > 0.35 else Palette.DANGER, 5.0, true)
-	if bastion.running and bastion.shield > 0:
+	if bastion.has_active_run() and bastion.shield > 0:
 		draw_arc(center, core + 12, -PI / 2, -PI / 2 + TAU * bastion.shield / Bastion.SHIELD, 72, Palette.VIOLET, 2.0, true)
 
 # Elites and bosses differ by size and by one or two rings, not only colour.

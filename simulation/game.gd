@@ -6,10 +6,14 @@ extends RefCounted
 
 # Sent after every action that succeeds.
 signal acted(event: Dictionary)
+# What time did in the Bastion, sent after the step is settled: {kind, run, ...}
+# where kind is "wave", "milestone" or "finished". Listeners must not act.
+signal progressed(event: Dictionary)
 
 const Ledger = preload("res://simulation/ledger.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
+const Bastion = preload("res://domains/bastion/prototype.gd")
 
 # Each action with the arguments it needs, all required, and their types.
 const ACTIONS: Dictionary = {
@@ -18,7 +22,6 @@ const ACTIONS: Dictionary = {
 	"next_floor": {},
 	"set_repeat": {"on": TYPE_BOOL},
 	"set_auto_mine": {"on": TYPE_BOOL},
-	"set_auto_refine": {"on": TYPE_BOOL},
 	"research_auto_mine": {},
 	"sell_ore": {"tier": TYPE_INT, "percent": TYPE_INT},
 	"buy_gear": {"id": TYPE_STRING},
@@ -39,7 +42,10 @@ const ACTIONS: Dictionary = {
 	"open_geode": {},
 	"select_tier": {"tier": TYPE_INT},
 	"start_run": {},
+	"pause_run": {},
+	"resume_run": {},
 	"retire_run": {},
+	"set_bastion_speed": {"speed": TYPE_INT},
 	"upgrade_defense": {"stat": TYPE_STRING},
 	"buy_automaton": {},
 	"upgrade_automata": {"id": TYPE_STRING},
@@ -55,10 +61,11 @@ const ACTIONS: Dictionary = {
 	"set_pins": {"ids": TYPE_ARRAY},
 }
 # These are saved as soon as they succeed. The rest wait for the timed save.
-const SAVE_NOW: Array[String] = ["open_coffer", "open_geode", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "buy_bench", "set_auto_reforge", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
+const SAVE_NOW: Array[String] = ["open_coffer", "open_geode", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
 
 var session
 var sequence: int = 0 # Numbers the events of this launch; not saved.
+var save_wanted: bool = false # Time did something that should be saved.
 
 func _init(played) -> void:
 	session = played
@@ -82,16 +89,50 @@ func act(action: String, args: Dictionary = {}) -> Dictionary:
 	acted.emit(event)
 	return {"ok": true, "error": "", "value": value, "save": SAVE_NOW.has(action), "event": event}
 
-# Time passing. The caller owns the clock. The Bastion can run faster than the
-# rest. What time earns is not reported as events.
+# Time passing, up to 1200 ticks. The caller owns the clock. The Bastion can run
+# faster than the rest. Each tick settles the world, then the Bastion, then any
+# automatic Reforge, so splitting the same time differently changes nothing.
+# Returns the automatic Reforge's action result, or {}.
 func step(ticks: int, run_speed: int = 1) -> Dictionary:
-	session.advance(ticks)
-	session.advance_bastion(ticks * run_speed)
-	# The same action as the button, at most once a step. Time away is credited
-	# without passing through here, so nothing reforges while the game is closed.
-	if ticks > 0 and Reforge.due(session):
-		return act("reforge", {"revision": Reforge.revision(session)})
-	return {}
+	if ticks < 0 or ticks > 1200 or not Bastion.SPEEDS.has(run_speed):
+		return {}
+	var reforged := {}
+	var progress: Array[Dictionary] = []
+	for i in range(ticks):
+		session.advance(1)
+		_advance_run(run_speed, progress)
+		# The same action as the button, at most once a step. Time away is
+		# credited without passing through here, so nothing reforges while the
+		# game is closed.
+		if reforged.is_empty() and Reforge.due(session):
+			reforged = act("reforge", {"revision": Reforge.revision(session)})
+	for event in progress:
+		if event.kind != "wave":
+			save_wanted = true
+		progressed.emit(event)
+	return reforged
+
+# Whether time passing asked for a save since the last call.
+func take_save_request() -> bool:
+	var wanted := save_wanted
+	save_wanted = false
+	return wanted
+
+func _advance_run(run_speed: int, progress: Array[Dictionary]) -> void:
+	var b = session.bastion
+	if not b.running:
+		return
+	var paid: int = b.paid_wave
+	var tier: int = b.tier
+	var record: int = b.best[tier - 1]
+	session.advance_bastion_tick(run_speed)
+	if b.paid_wave > paid:
+		progress.append({"kind": "wave", "run": b.run_serial, "tier": tier, "wave": b.paid_wave})
+	for milestone in b.MILESTONES:
+		if record < milestone[0] and b.best[tier - 1] >= milestone[0]:
+			progress.append({"kind": "milestone", "run": b.run_serial, "tier": tier, "wave": milestone[0]})
+	if b.status == b.FINISHED:
+		progress.append({"kind": "finished", "run": b.run_serial, "reason": b.summary.reason})
 
 func _failure(error: String, value: Variant = null) -> Dictionary:
 	return {"ok": false, "error": error, "value": value, "save": false, "event": {}}
@@ -125,9 +166,6 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"set_auto_mine":
 			s.auto_enabled = args.on
 			return true
-		"set_auto_refine":
-			s.auto_refine = args.on
-			return true
 		"research_auto_mine": return s.unlock_automation()
 		"sell_ore": return s.sell_ore(args.tier, args.percent)
 		"buy_gear": return s.buy_gear(args.id)
@@ -147,8 +185,11 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"open_coffer": return s.open_coffer()
 		"open_geode": return s.open_geode()
 		"select_tier": return s.bastion.select_tier(args.tier)
-		"start_run": return s.bastion.start()
+		"start_run": return s.start_run()
+		"pause_run": return s.bastion.pause()
+		"resume_run": return s.bastion.resume()
 		"retire_run": return s.bastion.retire()
+		"set_bastion_speed": return s.bastion.set_speed(args.speed)
 		"upgrade_defense": return s.bastion.upgrade(args.stat)
 		"buy_automaton": return s.automata.buy_automaton()
 		"upgrade_automata": return s.automata.buy_upgrade(args.id)

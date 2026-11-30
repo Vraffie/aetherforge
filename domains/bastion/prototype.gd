@@ -15,6 +15,7 @@ const TIER_UNLOCK_WAVE: int = 25
 const SPAWN_TICKS: int = 600
 const CLEANUP_TICKS: int = 300
 const SPAWN_DISTANCE: int = 1000
+const ANGLE_STEPS: int = 3600
 const RANGE: int = 700
 const CORE_DISTANCE: int = 150
 const STRIKE_INTERVAL: int = 20
@@ -27,6 +28,20 @@ const KINDS: Dictionary = {
 }
 const EFFECT_TICKS: int = 8
 const MAX_FALLEN: int = 24
+# One status is authoritative. A run is active while it runs and while paused.
+const IDLE: String = "idle"
+const RUNNING: String = "running"
+const PAUSED: String = "paused"
+const FINISHED: String = "finished"
+const DEFEATED: String = "defeated"
+const RETIRED: String = "retired"
+const LIMIT_REACHED: String = "limit_reached"
+const REASONS: Array[String] = [DEFEATED, RETIRED, LIMIT_REACHED]
+const SPEEDS: Array[int] = [1, 2, 4]
+const MAX_ENEMIES: int = 256 # Further spawns wait until there is room.
+const MAX_WAVE: int = MAX_BEST # Clearing it ends the run.
+# Spawn and stat rules a run was started with. A saved run keeps them.
+const RULES: String = "f1"
 
 # Kept between runs.
 var marks: int = 0
@@ -35,10 +50,23 @@ var ward: int = 0 # Bonus power from sigils.
 var tier: int = 1
 var workshop: Dictionary = _levels()
 var best: Array[int] = _no_best()
+var speed: int = 1 # Chosen run speed.
+var run_serial: int = 0 # Numbers every run ever started.
+var cleared_waves: int = 0 # All waves ever cleared.
 var pending_bars: int = 0 # Collected by the session.
+# The last run that ended, or empty. Only a record: reading it pays nothing.
+var summary: Dictionary = {}
 
-# Current or last run. Not saved.
-var running: bool = false
+# Current or last run.
+var status: String = IDLE
+var running: bool:
+	get:
+		return status == RUNNING
+var run_seed: int = 0
+var start_tick: int = 0 # Session time when the run started.
+var base_ticks: int = 0 # Session time spent in this run.
+var paid_wave: int = 0 # Last wave paid in this run.
+var run_bars: int = 0
 var wave: int = 1
 var health: int = 100
 var shield: int = SHIELD
@@ -89,13 +117,22 @@ static func enemy_kind(wave_number: int, index: int) -> String:
 	return "normal"
 
 # Approach direction depends only on tier, wave and index, so waves replay exactly.
-static func spawn_angle(tier_number: int, wave_number: int, index: int) -> float:
+static func spawn_step(tier_number: int, wave_number: int, index: int) -> int:
 	var n := (tier_number * 73856093 + wave_number * 19349663 + index * 83492791) & 0x7fffffff
 	n = ((n ^ (n >> 13)) * 1274126177) & 0x7fffffff
-	return TAU * float((n ^ (n >> 16)) % 3600) / 3600.0
+	return (n ^ (n >> 16)) % ANGLE_STEPS
+
+static func angle_of(step: int) -> float:
+	return TAU * float(step) / ANGLE_STEPS
+
+static func spawn_angle(tier_number: int, wave_number: int, index: int) -> float:
+	return angle_of(spawn_step(tier_number, wave_number, index))
+
+func has_active_run() -> bool:
+	return status == RUNNING or status == PAUSED
 
 func level(stat: String) -> int:
-	return workshop[stat] + (run_levels[stat] if running else 0)
+	return workshop[stat] + (run_levels[stat] if has_active_run() else 0)
 
 func weapon_damage() -> int:
 	return (5 + 2 * level("force")) * (100 + 10 * (power + ward - 1)) / 100
@@ -104,7 +141,10 @@ func attacks_per_second() -> float:
 	return 20.0 * (100 + 5 * level("tempo")) / CHARGE_UNIT
 
 func max_health() -> int:
-	return 100 + 20 * level("bulwark")
+	return max_health_for(level("bulwark"))
+
+static func max_health_for(bulwark: int) -> int:
+	return 100 + 20 * bulwark
 
 func armor() -> int:
 	return 10 * level("plating")
@@ -128,7 +168,7 @@ func unlocked_tier() -> int:
 	return out
 
 func select_tier(value: int) -> bool:
-	if running or value < 1 or value > unlocked_tier():
+	if has_active_run() or value < 1 or value > unlocked_tier():
 		return false
 	tier = value
 	return true
@@ -148,7 +188,7 @@ func run_cost(stat: String) -> int:
 	return int(ceil(8.0 * pow(1.18, run_levels[stat])))
 
 func can_upgrade(stat: String) -> bool:
-	if running:
+	if has_active_run():
 		return run_levels[stat] < RUN_MAX and charge >= run_cost(stat) * 100
 	return workshop[stat] < WORKSHOP_MAX and marks >= workshop_cost(stat)
 
@@ -157,7 +197,7 @@ func upgrade(stat: String) -> bool:
 	if not STATS.has(stat) or not can_upgrade(stat):
 		return false
 	var core_before := max_health()
-	if running:
+	if has_active_run():
 		charge -= run_cost(stat) * 100
 		run_levels[stat] += 1
 		health += max_health() - core_before
@@ -166,17 +206,23 @@ func upgrade(stat: String) -> bool:
 		workshop[stat] += 1
 	return true
 
-func start() -> bool:
-	if running:
+# `player_seed` and `now` are the session's; both are 0 in a bare Bastion.
+func start(player_seed: int = 0, now: int = 0) -> bool:
+	if has_active_run() or run_serial == LIMIT:
 		return false
+	run_serial += 1
+	run_seed = seed_for(player_seed, run_serial)
+	start_tick = now
+	base_ticks = 0
+	paid_wave = 0
+	run_bars = 0
 	run_levels = _levels()
-	running = true
+	status = RUNNING
 	wave = 1
 	health = max_health()
 	charge = 0
 	enemies.clear()
-	fallen.clear()
-	last_shot = {}
+	_clear_effects()
 	kills = 0
 	run_marks = 0
 	clock = 0
@@ -186,18 +232,74 @@ func start() -> bool:
 	_begin_wave()
 	return true
 
-# Ends the run. Marks and milestones already earned are kept.
-func retire() -> bool:
-	if not running:
+# Fixed when a run starts and saved with it.
+static func seed_for(player_seed: int, serial: int) -> int:
+	return ("bastion.run.1:%d:%d" % [player_seed, serial]).sha256_text().left(15).hex_to_int()
+
+# Pausing stops the Bastion only.
+func pause() -> bool:
+	if status != RUNNING:
 		return false
-	running = false
+	status = PAUSED
 	return true
 
+func resume() -> bool:
+	if status != PAUSED:
+		return false
+	status = RUNNING
+	return true
+
+func set_speed(value: int) -> bool:
+	if value == speed or not SPEEDS.has(value):
+		return false
+	speed = value
+	return true
+
+# Ends the run. Marks and milestones already earned are kept.
+func retire() -> bool:
+	if not has_active_run():
+		return false
+	_finish(RETIRED, "")
+	return true
+
+# Runs `ticks` combat ticks of a running run.
 func advance(ticks: int) -> void:
 	for i in range(ticks):
-		if not running:
+		if status != RUNNING:
 			return
 		_tick()
+
+# One step of session time, counted for a run that is fighting.
+func count_base_tick() -> void:
+	if status == RUNNING:
+		base_ticks += 1
+
+# Records the run once, with the core as it was, and drops unspent Charge.
+func _finish(reason: String, source: String) -> void:
+	var final_health := max_health()
+	var final_stats := {}
+	for stat in STATS:
+		final_stats[stat] = level(stat)
+	summary = {
+		"run": run_serial, "reason": reason, "source": source, "tier": tier,
+		"wave": wave, "cleared": paid_wave, "kills": kills,
+		"base_ticks": base_ticks, "combat_ticks": clock,
+		"marks": run_marks, "bars": run_bars, "unspent": charge,
+		"health": health, "max_health": final_health, "stats": final_stats,
+	}
+	status = FINISHED
+	charge = 0
+
+# Bars the session had no room for were never earned.
+func return_bars(lost: int) -> void:
+	run_bars -= lost
+	if status == FINISHED and not summary.is_empty():
+		summary.bars = run_bars
+
+func _clear_effects() -> void:
+	aim = -PI / 2
+	last_shot = {}
+	fallen.clear()
 
 func _begin_wave() -> void:
 	elapsed = 0
@@ -209,7 +311,7 @@ func _tick() -> void:
 	elapsed += 1
 	_spawn()
 	_move_and_strike()
-	if not running:
+	if status != RUNNING:
 		return
 	_fire()
 	_mend()
@@ -217,13 +319,26 @@ func _tick() -> void:
 	if spawned >= total and ((enemies.is_empty() and elapsed >= SPAWN_TICKS) or elapsed >= SPAWN_TICKS + CLEANUP_TICKS):
 		_clear_wave()
 
+# How many of a wave's enemies are scheduled to have appeared after `ticks`.
+static func due_spawns(wave_number: int, ticks: int) -> int:
+	var total := enemy_count(wave_number)
+	var out := 0
+	while out < total and ticks > out * SPAWN_TICKS / total:
+		out += 1
+	return out
+
+# Whether a full field is holding enemies back.
+func spawns_waiting() -> bool:
+	return has_active_run() and enemies.size() >= MAX_ENEMIES and spawned < due_spawns(wave, elapsed)
+
 # Spawns are spread evenly over the spawn window, the first one immediately.
 func _spawn() -> void:
 	var total := enemy_count(wave)
-	while spawned < total and elapsed > spawned * SPAWN_TICKS / total:
+	while spawned < total and elapsed > spawned * SPAWN_TICKS / total and enemies.size() < MAX_ENEMIES:
 		var kind := enemy_kind(wave, spawned)
 		var hp := enemy_health(wave, tier, kind)
-		enemies.append({"id": next_id, "kind": kind, "hp": hp, "max_hp": hp, "damage": enemy_damage(wave, tier, kind), "distance": SPAWN_DISTANCE, "angle": spawn_angle(tier, wave, spawned), "cooldown": 0})
+		var step := spawn_step(tier, wave, spawned)
+		enemies.append({"id": next_id, "kind": kind, "hp": hp, "max_hp": hp, "damage": enemy_damage(wave, tier, kind), "distance": SPAWN_DISTANCE, "step": step, "angle": angle_of(step), "cooldown": 0, "wave": wave, "index": spawned})
 		next_id += 1
 		spawned += 1
 
@@ -241,7 +356,7 @@ func _move_and_strike() -> void:
 			health -= hit - absorbed
 			if health <= 0:
 				health = 0
-				running = false
+				_finish(DEFEATED, enemy.kind)
 				return
 
 # Targets the closest enemy in range; the older enemy wins ties.
@@ -263,7 +378,7 @@ func _fire() -> void:
 	last_shot = {"tick": clock, "angle": enemy.angle, "distance": enemy.distance}
 	if enemy.hp <= 0:
 		kills += 1
-		charge += KINDS[enemy.kind].charge * (100 + 10 * level("salvage"))
+		charge += mini(KINDS[enemy.kind].charge * (100 + 10 * level("salvage")), LIMIT - charge)
 		fallen.append({"tick": clock, "angle": enemy.angle, "distance": enemy.distance, "kind": enemy.kind})
 		if fallen.size() > MAX_FALLEN:
 			fallen.pop_front()
@@ -281,16 +396,24 @@ static func wave_reward(wave_number: int, tier_number: int) -> int:
 	return tier_number * (1 + wave_number / 5)
 
 # Enemies still alive stay on the field when the cleanup time runs out.
+# Pays the wave once. The best record marks which milestones are already paid.
 func _clear_wave() -> void:
 	_pay_marks(wave_reward(wave, tier))
 	if wave > best[tier - 1]:
 		for milestone in MILESTONES:
 			if best[tier - 1] < milestone[0] and wave >= milestone[0]:
 				if milestone[1] == "bars":
-					pending_bars += milestone[2] * tier
+					var bars: int = milestone[2] * tier
+					pending_bars += bars
+					run_bars += bars
 				else:
 					_pay_marks(milestone[2] * tier)
 		best[tier - 1] = mini(wave, MAX_BEST)
+	paid_wave = wave
+	cleared_waves += mini(1, LIMIT - cleared_waves)
+	if wave >= MAX_WAVE:
+		_finish(LIMIT_REACHED, "")
+		return
 	wave += 1
 	_begin_wave()
 

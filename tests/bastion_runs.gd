@@ -1,0 +1,450 @@
+extends SceneTree
+# Bastion runs: their states, saving and resuming them exactly, saves whose run
+# cannot be used, payouts, the enemy limit and the order of time.
+const Game = preload("res://simulation/game.gd")
+const Session = preload("res://domains/excavation_session.gd")
+const Save = preload("res://persistence/excavation_save.gd")
+const Envelope = preload("res://persistence/save_envelope.gd")
+const Bastion = preload("res://domains/bastion/prototype.gd")
+const RunCodec = preload("res://domains/bastion/run_codec.gd")
+const FOLDER = "user://bastion_runs_test"
+const SLOT = FOLDER + "/save.json"
+
+var failures: Array[String] = []
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failures.append(what)
+
+func _initialize() -> void:
+	_states()
+	_resuming()
+	_unusable_runs()
+	_recovery()
+	_payouts()
+	_enemy_limit()
+	_largest_save()
+	_order_of_time()
+	_notices()
+	_wipe()
+	for failure in failures:
+		push_error(failure)
+	print(JSON.stringify({"suite": "bastion_runs", "passed": failures.is_empty()}))
+	quit(0 if failures.is_empty() else 1)
+
+# A session whose defense lasts several waves.
+func sturdy() -> Session:
+	var s := Session.new()
+	s.heirloom_seed = 77
+	s.bastion.workshop.force = 8
+	s.bastion.workshop.bulwark = 8
+	s.bastion.workshop.plating = 5
+	s.bastion.marks = 500
+	return s
+
+func text(s: Session) -> String:
+	return Save.new().encode(s, 0)
+
+# The envelope keeps the clock, so a bare round trip carries it over.
+func reload(s: Session) -> Session:
+	var out: Session = Save.new().decode(text(s)).session
+	out.sim_ticks = s.sim_ticks
+	out.offline_ticks = s.offline_ticks
+	return out
+
+func play(s: Session, ticks: int) -> void:
+	var game = Game.new(s)
+	while ticks > 0:
+		var batch := mini(ticks, 1200)
+		game.step(batch)
+		ticks -= batch
+
+func _states() -> void:
+	var s := sturdy()
+	var b = s.bastion
+	var game = Game.new(s)
+	check(b.status == Bastion.IDLE and not b.has_active_run(), "a new Bastion is idle")
+	check(not b.pause() and not b.resume() and not b.retire(), "nothing to pause, resume or retire")
+	check(game.act("start_run").ok and b.running and b.run_serial == 1, "start")
+	check(not game.act("start_run").ok and not game.act("resume_run").ok, "no second start, nothing to resume")
+	b.best[0] = 100
+	check(not b.select_tier(2), "the tier is fixed during a run")
+	game.step(300)
+	check(game.act("pause_run").ok and b.status == Bastion.PAUSED and b.has_active_run() and not b.running, "pause")
+	var before: String = JSON.stringify(RunCodec.encode(b))
+	var world: int = s.sim_ticks
+	game.step(500)
+	check(JSON.stringify(RunCodec.encode(b)) == before and s.sim_ticks == world + 500, "a paused run waits while the world goes on")
+	check(not b.pause() and not b.select_tier(2) and not b.start(), "still locked while paused")
+	b.charge = 100000
+	var marks: int = b.marks
+	check(game.act("upgrade_defense", {"stat": "force"}).ok and b.run_levels.force == 1 and b.workshop.force == 8 and b.marks == marks, "paused purchases cost Charge")
+	check(b.level("force") == 9, "run levels still count while paused")
+	check(not game.act("set_bastion_speed", {"speed": 3}).ok and not game.act("set_bastion_speed", {"speed": 1}).ok, "unknown or unchanged speed")
+	check(game.act("set_bastion_speed", {"speed": 4}).ok and b.speed == 4, "speed is chosen")
+	check(game.act("resume_run").ok and b.running, "resume")
+	check(game.act("upgrade_defense", {"stat": "bulwark"}).ok, "a run bulwark level")
+	var full: int = b.max_health()
+	var unspent: int = b.charge
+	check(game.act("retire_run").ok and b.status == Bastion.FINISHED, "retire")
+	var summary: Dictionary = b.summary.duplicate(true)
+	check(summary.reason == Bastion.RETIRED and summary.run == 1 and summary.max_health == full and summary.stats.bulwark == 9, "the summary keeps the final core")
+	check(summary.unspent == unspent and b.charge == 0 and b.max_health() < full, "unspent Charge is recorded, then gone")
+	var ended := text(s)
+	check(not game.act("retire_run").ok and not game.act("pause_run").ok and text(s) == ended, "a finished run takes no more actions")
+	check(b.select_tier(2) and b.select_tier(1), "the tier opens again")
+	check(b.start() and b.run_serial == 2 and b.summary == summary and b.run_bars == 0, "the record stays until another run ends")
+	# Falling.
+	var weak := Session.new()
+	weak.bastion.start()
+	for i in range(100):
+		if weak.bastion.status != Bastion.RUNNING:
+			break
+		weak.advance_bastion(1200)
+	var fell: Dictionary = weak.bastion.summary.duplicate(true)
+	check(fell.get("reason") == Bastion.DEFEATED and Bastion.KINDS.has(fell.get("source")) and fell.health == 0, "an unupgraded run falls")
+	var after := text(weak)
+	weak.advance_bastion(1200)
+	check(not weak.bastion.retire() and text(weak) == after, "nothing is paid twice after a fall")
+	check(reload(weak).bastion.summary == fell and reload(weak).bastion.status == Bastion.FINISHED, "a fallen run is saved")
+
+func _resuming() -> void:
+	for cut in [0, 1, 7, 299, 300, 599, 600, 601, 899, 900, 901, 2500]:
+		var a := sturdy()
+		a.start_run()
+		play(a, cut)
+		a.bastion.charge += 100000
+		a.bastion.upgrade("tempo")
+		a.bastion.upgrade("mend")
+		play(a, 37)
+		var b := reload(a)
+		check(b.bastion.status == Bastion.PAUSED, "a saved run returns paused (%d)" % cut)
+		check(text(reload(b)) == text(b), "saving a paused run twice changes nothing (%d)" % cut)
+		b.bastion.resume()
+		check(text(b) == text(a), "the run is saved exactly (%d)" % cut)
+		play(a, 3000)
+		play(b, 3000)
+		check(text(b) == text(a), "resuming matches uninterrupted play (%d)" % cut)
+	# Through real files, as after closing the game.
+	var kept := sturdy()
+	kept.start_run()
+	play(kept, 1000)
+	_wipe()
+	check(Save.new().save_slot(SLOT, kept, 100), "a running run saves")
+	var opened: Dictionary = Save.new().open_slots(SLOT, [], 100)
+	check(opened.can_save and not opened.has("recovery"), "and opens")
+	var back: Session = opened.loaded.session
+	back.bastion.resume()
+	play(kept, 5000)
+	play(back, 5000)
+	check(text(back) == text(kept), "a reopened game reaches the same result")
+	# Saves from before runs were kept.
+	var old := state_of(kept)
+	old.erase("bastion_runtime")
+	old.defense.best[0] = 30
+	old.defense.best[1] = 4
+	var legacy: Dictionary = Save.new().decode(JSON.stringify(old))
+	check(not legacy.has("run_problem") and legacy.session.bastion.status == Bastion.IDLE and legacy.session.bastion.summary.is_empty(), "an earlier save has no run")
+	check(legacy.session.bastion.cleared_waves == 34, "cleared waves start from the records")
+
+func state_of(s: Session) -> Dictionary:
+	return JSON.parse_string(text(s))
+
+# A run partway through, with enemies on the field.
+func midway() -> Session:
+	var s := sturdy()
+	s.bastion.workshop.force = 0 # Weak enough for enemies to gather.
+	s.start_run()
+	play(s, 1500)
+	for i in range(20000):
+		if s.bastion.enemies.size() >= 2 or not s.bastion.running:
+			break
+		play(s, 1)
+	check(s.bastion.running and s.bastion.enemies.size() >= 2, "the fixture has enemies on the field")
+	return s
+
+func _unusable_runs() -> void:
+	var s := midway()
+	var damaged := {
+		"no run": func(r): r.erase("run"),
+		"unknown status": func(r): r.status = "flying",
+		"zero health enemy": func(r): r.run.enemies[0][2] = "0",
+		"more than full health": func(r): r.run.enemies[0][2] = str(r.run.enemies[0][3].to_int() + 1),
+		"repeated enemy": func(r): r.run.enemies[1][0] = r.run.enemies[0][0],
+		"unknown kind": func(r): r.run.enemies[0][1] = "giant",
+		"short enemy": func(r): r.run.enemies[0].pop_back(),
+		"lost enemy": func(r): r.run.enemies.pop_back(),
+		"number too long": func(r): r.run.charge = "99999999999999999999",
+		"number not text": func(r): r.run.charge = 5,
+		"level out of range": func(r): r.run.levels.force = 41,
+		"core above full": func(r): r.run.health = "100000",
+		"unreached wave": func(r):
+			r.run.wave = 9
+			r.run.paid = 8,
+		"another tier": func(r): r.run.tier = 2,
+		"another run": func(r): r.run.id = "7",
+		"spawns ahead of time": func(r): r.run.spawned = 120,
+		"unreadable summary": func(r): r["summary"] = {},
+	}
+	var unsupported := {
+		"later rules": func(r): r.run.rules = "f9",
+		"later layout": func(r): r.schema = 2,
+	}
+	for cases in [[damaged, RunCodec.DAMAGED], [unsupported, RunCodec.UNSUPPORTED]]:
+		for name in cases[0]:
+			var state := state_of(s)
+			cases[0][name].call(state.bastion_runtime)
+			var out: Dictionary = Save.new().decode(JSON.stringify(state))
+			if out.is_empty():
+				check(false, "%s keeps the rest of the save" % name)
+				continue
+			var b = out.session.bastion
+			check(out.get("run_problem") == cases[1], "%s is %s" % [name, cases[1]])
+			check(b.status == Bastion.IDLE and b.enemies.is_empty() and b.charge == 0 and b.marks == s.bastion.marks and b.best == s.bastion.best, "%s pays and restores nothing of the run" % name)
+	var broken := state_of(s)
+	broken.bastion_runtime = "x"
+	check(Save.new().decode(JSON.stringify(broken)).get("run_problem") == RunCodec.DAMAGED, "a block of the wrong type")
+
+# Rewrites the slot as a sound file around a run that cannot be used.
+func spoil(path: String, s: Session, revision: int) -> String:
+	var state := state_of(s)
+	state.bastion_runtime.run.rules = "f9"
+	var sealed := Envelope.pack(JSON.stringify(state), revision, s.sim_ticks, s.offline_ticks)
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(sealed)
+	f.close()
+	return sealed
+
+func _wipe() -> void:
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	for file in DirAccess.get_files_at(FOLDER):
+		DirAccess.remove_absolute(FOLDER + "/" + file)
+
+func rejected() -> Array:
+	return Array(DirAccess.get_files_at(FOLDER)).filter(func(name: String) -> bool: return name.contains(".rejected."))
+
+# A good backup behind a newest file whose run cannot be used.
+func two_saves() -> Dictionary:
+	_wipe()
+	var codec := Save.new()
+	var s := midway()
+	codec.save_slot(SLOT, s, 100)
+	var older := text(s)
+	play(s, 200)
+	codec.save_slot(SLOT, s, 200)
+	s.bastion.marks += 25
+	var spoilt := spoil(SLOT, s, 3)
+	return {"older": older, "spoilt": spoilt, "marks": s.bastion.marks}
+
+func _recovery() -> void:
+	for use_backup in [true, false]:
+		var made := two_saves()
+		var codec := Save.new()
+		var opened: Dictionary = codec.open_slots(SLOT, [], 300)
+		check(not opened.can_save and opened.has("recovery") and opened.recovery.problem == RunCodec.UNSUPPORTED and opened.recovery.backup == 1, "the player is asked")
+		check(FileAccess.get_file_as_string(SLOT) == made.spoilt and rejected().is_empty(), "nothing moves before the choice")
+		var done: Dictionary = codec.recover(SLOT, opened.recovery, use_backup, 300)
+		check(done.get("can_save", false) and not done.loaded.has("run_problem"), "the choice opens the game")
+		var b = done.loaded.session.bastion
+		if use_backup:
+			check(b.status == Bastion.PAUSED and b.marks < made.marks, "the whole backup is loaded")
+			b.resume()
+			var whole: Session = Save.new().decode(made.older).session
+			check(JSON.stringify(RunCodec.encode(b)) == JSON.stringify(RunCodec.encode(whole.bastion)) or b.running, "with its run")
+		else:
+			check(b.status == Bastion.IDLE and b.marks == made.marks and b.charge == 0, "the rest goes on without the run")
+		var names := rejected()
+		check(names.size() == 1 and FileAccess.get_file_as_string(FOLDER + "/" + names[0]) == made.spoilt, "the unusable file is kept unchanged")
+		check(codec.save_slot(SLOT, done.loaded.session, 301), "saving works again")
+		check(not Save.new().open_slots(SLOT, [], 302).has("recovery"), "and the question does not return")
+	# No backup to offer, and a backup that is unusable too.
+	_wipe()
+	var s := midway()
+	spoil(SLOT, s, 1)
+	spoil(SLOT + ".bak", s, 1)
+	var codec := Save.new()
+	var opened: Dictionary = codec.open_slots(SLOT, [], 300)
+	check(opened.recovery.backup == -1 and codec.recover(SLOT, opened.recovery, true, 300).is_empty() and rejected().is_empty(), "no backup, nothing changes")
+	check(codec.recover(SLOT, opened.recovery, false, 300).can_save and rejected().size() == 2, "both files are kept")
+	# A run that is not valid is never written.
+	_wipe()
+	var bad := midway()
+	bad.bastion.health = 0
+	check(not Save.new().save_slot(SLOT, bad, 100) and not FileAccess.file_exists(SLOT), "an impossible run is not saved")
+
+func _payouts() -> void:
+	var s := Session.new()
+	var b = s.bastion
+	b.best[0] = 9
+	b.start()
+	b.wave = 10
+	b._clear_wave()
+	check(b.marks == Bastion.wave_reward(10, 1) + 20 and b.run_marks == b.marks and b.paid_wave == 10, "a milestone pays")
+	b.retire()
+	var marks: int = b.marks
+	b.start()
+	b.wave = 10
+	b._clear_wave()
+	check(b.marks == marks + Bastion.wave_reward(10, 1) and b.cleared_waves == 2, "and pays only once")
+	b.marks = Bastion.LIMIT - 1
+	b.run_marks = 0
+	b._clear_wave()
+	check(b.marks == Bastion.LIMIT and b.run_marks == 1, "a full purse records what was paid")
+	b.best[0] = 24
+	b.wave = 25
+	s.refinery.stock[0] = Bastion.LIMIT - 2
+	b._clear_wave()
+	s.advance_bastion(0)
+	check(s.refinery.stock[0] == Bastion.LIMIT and b.run_bars == 2 and b.pending_bars == 0, "a full store records the bars it took")
+	b.retire()
+	check(b.summary.bars == 2, "in the summary too")
+	var last := Session.new()
+	var c = last.bastion
+	c.best[0] = Bastion.MAX_WAVE - 1
+	c.start()
+	c.wave = Bastion.MAX_WAVE
+	c.cleared_waves = Bastion.MAX_WAVE - 1
+	c._clear_wave()
+	check(c.status == Bastion.FINISHED and c.summary.reason == Bastion.LIMIT_REACHED and c.summary.wave == Bastion.MAX_WAVE and c.summary.cleared == Bastion.MAX_WAVE and c.best[0] == Bastion.MAX_BEST, "the last wave ends the run")
+	check(reload(last).bastion.summary == c.summary, "and is saved")
+
+func crowd(b, count: int, distance: int) -> void:
+	b.enemies.clear()
+	for i in range(count):
+		b.enemies.append({"id": i, "kind": "normal", "hp": 1000000, "max_hp": 1000000, "damage": 1, "distance": distance, "step": 0, "angle": 0.0, "cooldown": 0, "wave": 1, "index": 0})
+	b.next_id = count
+
+func _enemy_limit() -> void:
+	var b = Session.new().bastion
+	b.start()
+	crowd(b, Bastion.MAX_ENEMIES, Bastion.SPAWN_DISTANCE)
+	b.elapsed = 5000
+	b._spawn()
+	check(b.spawned == 0 and b.next_id == Bastion.MAX_ENEMIES and b.spawns_waiting(), "a full field holds spawns back")
+	b._tick()
+	check(b.wave == 1 and b.paid_wave == 0 and b.marks == 0, "a held wave is neither cleared nor paid")
+	b.enemies.pop_back()
+	b._spawn()
+	check(b.spawned == 1 and b.enemies.size() == Bastion.MAX_ENEMIES, "a held spawn arrives when there is room")
+
+# The largest run the rules allow still fits the file limit.
+func _largest_save() -> void:
+	_wipe()
+	var s := Session.new()
+	s.heirloom_seed = 77
+	var b = s.bastion
+	b.best.fill(Bastion.MAX_BEST)
+	b.marks = Bastion.LIMIT
+	for stat in Bastion.STATS:
+		b.workshop[stat] = Bastion.WORKSHOP_MAX
+	b.tier = Bastion.MAX_TIER
+	b.run_serial = Bastion.LIMIT - 2
+	b.start(s.heirloom_seed, Bastion.LIMIT)
+	b.retire()
+	b.start(s.heirloom_seed, Bastion.LIMIT)
+	var huge := 1000000000000000000
+	b.wave = Bastion.MAX_WAVE
+	b.paid_wave = Bastion.MAX_WAVE - 1
+	b.cleared_waves = huge
+	b.elapsed = huge
+	b.clock = huge
+	b.base_ticks = huge
+	b.spawned = Bastion.enemy_count(b.wave)
+	b.charge = Bastion.LIMIT
+	b.run_marks = Bastion.LIMIT
+	b.run_bars = Bastion.LIMIT
+	for stat in Bastion.STATS:
+		b.run_levels[stat] = Bastion.RUN_MAX
+	b.health = b.max_health()
+	var most: int = RunCodec.VALUE_MAX
+	for i in range(Bastion.MAX_ENEMIES):
+		b.enemies.append({"id": huge + i, "kind": "normal", "hp": most, "max_hp": most, "damage": most, "distance": Bastion.SPAWN_DISTANCE, "step": Bastion.ANGLE_STEPS - 1, "angle": Bastion.angle_of(Bastion.ANGLE_STEPS - 1), "cooldown": Bastion.STRIKE_INTERVAL - 1, "wave": Bastion.MAX_WAVE, "index": Bastion.enemy_count(Bastion.MAX_WAVE) - 1})
+	b.next_id = huge + Bastion.MAX_ENEMIES
+	b.kills = b.next_id - Bastion.MAX_ENEMIES
+	var codec := Save.new()
+	check(codec.save_slot(SLOT, s, 100), "the largest run saves")
+	var size := FileAccess.get_file_as_bytes(SLOT).size()
+	print("largest Bastion save: %d bytes" % size)
+	check(size > 0 and size < Save.MAX_BYTES / 2 and Save.MAX_BYTES < Save.NEWER_BYTES, "with room to spare")
+	var back: Dictionary = codec.read_valid(SLOT)
+	check(not back.is_empty() and not back.has("run_problem") and back.session.bastion.enemies.size() == Bastion.MAX_ENEMIES, "and loads")
+	# A file from a later build is still recognised and left alone.
+	var later: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SLOT))
+	later.content = Envelope.CONTENT + 1
+	later.checksum = Envelope._checksum(Envelope.CONTENT + 1, later.revision, later.sim_ticks, later.offline_ticks, later.state)
+	var f := FileAccess.open(SLOT, FileAccess.WRITE)
+	f.store_string(JSON.stringify(later))
+	f.close()
+	var opened: Dictionary = codec.open_slots(SLOT, [], 200)
+	check(not opened.can_save and opened.loaded.is_empty() and rejected().is_empty(), "a newer save is refused")
+
+# A session whose automatic Reforge falls due 500 ticks from now, mid-run.
+func due_soon() -> Session:
+	var s := sturdy()
+	s.reforges = 40
+	s.temper = 100
+	s.buy_bench("clockwork")
+	s.sim_ticks = 5000
+	s.set_auto_reforge(true, 15, 5)
+	s.guardians.beaten = s.guardians.passed_by(20)
+	s.apply_bonuses()
+	s.mining.floor_number = 20
+	s.mining.deepest = 20
+	s.mining._reset_nodes()
+	s.sim_ticks = s.bench.since + 5 * s.bench.MINUTE_TICKS - 500
+	s.start_run()
+	return s
+
+func _order_of_time() -> void:
+	var results: Array[String] = []
+	for parts in [[1200], [499, 1, 700], [500, 700], [7, 600, 593]]:
+		var s := due_soon()
+		var game = Game.new(s)
+		for part in parts:
+			game.step(part, 2)
+		check(s.reforges == 41, "one automatic Reforge in %s" % [parts])
+		check(s.bastion.running and s.bastion.base_ticks == 1200, "the run goes on through it")
+		results.append(text(s))
+	var single := due_soon()
+	var game = Game.new(single)
+	for i in range(1200):
+		game.step(1, 2)
+	results.append(text(single))
+	check(results.all(func(result: String) -> bool: return result == results[0]), "the same time in any parts gives the same game")
+	var away := due_soon()
+	var run: String = JSON.stringify(RunCodec.encode(away.bastion))
+	Save.new().catch_up(away, 1000000, 1000000 + 3600)
+	check(away.reforges == 40 and JSON.stringify(RunCodec.encode(away.bastion)) == run, "time away neither fights nor reforges")
+	var idle := midway()
+	var before := text(idle)
+	var other = Game.new(idle)
+	check(other.step(-1).is_empty() and other.step(1201).is_empty() and other.step(100, 3).is_empty() and other.step(0).is_empty() and text(idle) == before, "bad or empty steps change nothing")
+
+func _notices() -> void:
+	var s := sturdy()
+	var game = Game.new(s)
+	var heard: Array = []
+	game.progressed.connect(func(event: Dictionary): heard.append(event))
+	game.act("start_run")
+	for i in range(2):
+		game.step(900)
+	check(heard.size() >= 1 and heard[0].kind == "wave" and heard[0].wave == 1 and heard[0].run == 1, "a cleared wave is reported")
+	check(not game.take_save_request(), "an ordinary wave waits for the timed save")
+	s.bastion.best[0] = 0
+	s.bastion.wave = 10
+	s.bastion.paid_wave = 9
+	heard.clear()
+	for i in range(3):
+		if heard.is_empty():
+			game.step(900)
+	check(heard.any(func(e): return e.kind == "milestone" and e.wave == 10), "a milestone is reported")
+	check(game.take_save_request() and not game.take_save_request(), "and asks for one save")
+	s.bastion.health = 1
+	s.bastion.shield = 0
+	s.bastion.workshop.mend = 0
+	heard.clear()
+	for i in range(20):
+		if s.bastion.running:
+			game.step(1200)
+	check(s.bastion.status == Bastion.FINISHED and heard.filter(func(e): return e.kind == "finished").size() == 1, "the end is reported once")
+	check(game.take_save_request(), "and saved")

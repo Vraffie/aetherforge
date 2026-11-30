@@ -427,3 +427,7 @@ the world views, a compact current objective and contextual page headers. Materi
 and future systems are progressively disclosed with their full catalogs available.
 This supersedes earlier navy/star-field presentation guidance. It changes no game
 rules, unlock thresholds, stored screen IDs or saved progression.
+
+## Smelting is done at the Forge (2026-11-30)
+
+Bars are no longer smelted automatically. The Auto-feed upgrade and its switch are removed, so the sections above that mention Auto-feed are out of date on that point. Ore becomes bars only when the player starts a batch at the Forge. A save that had bought Auto-feed gets its 8 Cinderite bars back once. Bars received as rewards (guardians, caches, geodes, Bastion milestones and cancelled research) are unchanged.

@@ -116,7 +116,6 @@ var guide_go: Button
 var guide_toggle: Button
 var notice_button: Button
 var refine_button: Button
-var feed_toggle: CheckButton
 var forge_status: Label
 var forge_menu: String = "Upgrades"
 var menu_buttons: Dictionary = {}
@@ -371,11 +370,6 @@ func _build_excavation(page: VBoxContainer) -> void:
 	refine_button.theme_type_variation = "PrimaryButton"
 	keg_button = _button(crafting, "", func(): _do("throw_keg"))
 	keg_button.tooltip_text = "Blast keg: hits every rock on the floor"
-	feed_toggle = CheckButton.new()
-	feed_toggle.custom_minimum_size.y = Design.TOUCH
-	feed_toggle.text = "Auto-feed"
-	feed_toggle.toggled.connect(func(enabled: bool): _do("set_auto_refine", {"on": enabled}))
-	crafting.add_child(feed_toggle)
 	forge_status = Design.line(forge, "", "detail")
 	equipment_toggle = _button(page, "Equipment & upgrades", func(): pass)
 	equipment_toggle.toggled.connect(_toggle_equipment)
@@ -514,8 +508,6 @@ func _refresh_shop() -> void:
 			button.text = "Needs Auto"
 		elif waiting:
 			button.text = "Player level %d" % Upgrades.unlock_level(id)
-		elif id == "feeder" and cap == 0:
-			button.text = "Floor %d" % Upgrades.FEEDER_FLOOR
 		elif level >= cap:
 			button.text = "Go deeper"
 		elif deal.count > 1:
@@ -548,8 +540,6 @@ func _refresh_forge() -> void:
 	var room: int = refinery.room(session.mining.ores)
 	refine_button.text = "Refine all (+%d %s)" % [room, "bar" if room == 1 else "bars"] if room > 0 else "Refine (%d ore per bar)" % refinery.cost
 	refine_button.disabled = room == 0
-	feed_toggle.visible = session.levels.feeder > 0
-	feed_toggle.set_pressed_no_signal(session.auto_refine)
 	var batch: int = refinery.batch_size()
 	forge_status.text = "Forge idle" if refinery.remaining == 0 else "Refining %d %s: %.1f s" % [batch, "bar" if batch == 1 else "bars", refinery.remaining / 20.0]
 

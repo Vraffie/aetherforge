@@ -107,10 +107,6 @@ func _forge_and_chests() -> void:
 	main.refine_button.pressed.emit()
 	var batch: int = s.refinery.batch_size()
 	check(batch > 0 and s.mining.ores[0] == 50 - batch * cost and s.refinery.remaining > 0, "refine all starts one batch")
-	main.feed_toggle.button_pressed = true
-	check(s.auto_refine, "auto-feed on")
-	main.feed_toggle.button_pressed = false
-	check(not s.auto_refine, "auto-feed off")
 
 	s.refinery.stock.fill(100000)
 	var parts: Array = Materials.ALLOYS[0].parts
@@ -176,7 +172,7 @@ func _bastion() -> void:
 	check(not bastion.running, "retires the run")
 	main.speed_button.pressed.emit()
 	check(main.speed == 2, "run speed cycles")
-	check(saved() == 0, "Bastion actions do not save at once")
+	check(saved() == 4, "each run change and defense purchase saves at once")
 
 func _automata() -> void:
 	var s = main.session
