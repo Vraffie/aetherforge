@@ -237,6 +237,7 @@ func _build_ui() -> void:
 	_build_bastion(_tab(tabs, "Bastion"))
 	forge_page = ForgePage.new()
 	_tab(tabs, "Forge").add_child(forge_page)
+	forge_page.refine_requested.connect(func(): _do("refine_all"))
 	forge_page.make_requested.connect(func(alloy: int, limit: int): _do("make_alloy", {"alloy": alloy, "limit": limit}))
 	market_page = MarketPage.new()
 	_tab(tabs, "Market").add_child(market_page)
@@ -610,11 +611,9 @@ func _cost_hint(id: String, level: int, deal: Dictionary) -> String:
 
 func _refresh_forge() -> void:
 	var refinery = session.refinery
-	var room: int = refinery.room(session.mining.ores)
-	refine_button.text = "Refine all (+%d %s)" % [room, "bar" if room == 1 else "bars"] if room > 0 else "Refine (%d ore per bar)" % refinery.cost
-	refine_button.disabled = room == 0
-	var batch: int = refinery.batch_size()
-	forge_status.text = "Forge idle" if refinery.remaining == 0 else "Refining %d %s: %.1f s" % [batch, "bar" if batch == 1 else "bars", refinery.remaining / 20.0]
+	refine_button.text = ForgePage.refine_text(refinery, session.mining.ores)
+	refine_button.disabled = refinery.room(session.mining.ores) == 0
+	forge_status.text = ForgePage.status_text(refinery)
 
 func _build_meters(parent: Control) -> void:
 	var meters := BoxContainer.new()
