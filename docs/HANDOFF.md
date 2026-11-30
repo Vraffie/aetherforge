@@ -4,7 +4,7 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, end of stage 1.
+Last updated: 2026-11-30, end of stage 2.
 
 ## Where things stand
 
@@ -14,8 +14,8 @@ stages, each its own branch and pull request.
 | Stage | Content | Status |
 |---|---|---|
 | 1 | One entry point for player actions | Merged (#28) |
-| 2 | Stronger save format and time tracking | **Next** |
-| 3 | Unlocks, statistics, navigation | |
+| 2 | Stronger save format and time tracking | Merged |
+| 3 | Unlocks, statistics, navigation | **Next** |
 | 4 | Player level and XP (first stage a player will notice) | |
 | 5 | Earned-only random drops, shown odds, bad-luck limit | |
 | 6 | Timed jobs | |
@@ -37,7 +37,7 @@ stages above:
   defense rings with sockets, and the Vault, Milestones, Daily, Presets and
   History screens.
 - **Design doc gaps:** research graph, equipment, companions, longer offline
-  progress, five rotating backups, anomalies, astronomy, spellcraft,
+  progress, anomalies, astronomy, spellcraft,
   expeditions, sigils and artifacts.
 - **Known conflicts to settle:** automation that is free at startup goes against
   the owner's direction, and two automatic miners overlap.
@@ -119,26 +119,48 @@ start) are on `main`. The guided start's buttons now go through `Game`.
 the guide there; it is a good candidate to move into `Game`. #22 is still an open
 draft with a failing check; leave it alone.
 
-The roadmap added by #25 disagrees with two owner decisions below. Settle both
-with the owner before relying on it:
+The roadmap added by #25 disagreed with two owner decisions. On 2026-11-30 the
+owner confirmed that those decisions stand: world 1 is floors 1-30, and every
+missing system is to be added. See the dated correction at the end of
+`docs/IMPLEMENTATION.md`.
 
-- It gives The Hollow 15 floors and five ores, and proposes floors 16-30 for a
-  later expansion. The owner locked the game to world 1 as floors 1-30, which the
-  build ships.
-- It defers expansion work until that release is active, and puts several systems
-  from the stages above (relics, random equipment, companions, expeditions) in
-  later releases. The owner asked for every missing system to be added.
+## Stage 2: what changed
 
-## Next: stage 2
+Details are in the dated save section of `docs/ARCHITECTURE.md`. This covers part
+of issue #7; export and import are not done.
 
-Strengthen the save format and time tracking. Start from
-`persistence/excavation_save.gd` (save version 6, with older versions read once
-and never rewritten) and the offline handling in `ui/main.gd`. Look at #26
-first, because it changes how offline time is accounted for. Offline progress
-already runs at half the online rate. The design document
-asks for five rotating backups, and the v0.5 section of `docs/ARCHITECTURE.md`
-describes the proposed offline and clock rules. Server time is an unsettled
-owner decision: do not decide it in code.
+| File | Role |
+|---|---|
+| `persistence/save_envelope.gd` | Wraps and checks the save file |
+| `persistence/excavation_save.gd` | `decode_file`, the save counter, five backups, offline tick count |
+| `domains/excavation_session.gd` | `sim_ticks` and `offline_ticks` |
+| `tests/save_file.gd` | Clock, damaged files, older saves, size, backups, recovery |
+
+- `encode()` and `decode()` still handle the bare version 6 state. Only files on
+  disk have the envelope. Add new saved fields to the state, and make them
+  optional so existing saves still load.
+- Raise `CONTENT` in the envelope when an older build could not load the new
+  content.
+- Migration: the game now writes `user://excavation_save.json`. The earlier
+  `excavation_v6.json` is read until a new file exists, and is left unchanged.
+- Downgrade: a build from before the envelope opens its own old file and does
+  not see progress made afterwards. From this build on, a newer save is left
+  alone and saving is off. That depends on raising `CONTENT` or `FORMAT`.
+- Files over 65,536 bytes are rejected. A test keeps a game with very large
+  numbers under half of that; check it when adding saved fields.
+- A backup loads by itself only when every newer file is unreadable. Undoing a
+  mistake means restoring one by hand; the game has no screen for it.
+- A new `Reforge` field must be listed as reset or kept in
+  `domains/prestige/reforge.gd`.
+
+## Next: stage 3
+
+Unlocks, statistics and navigation. `Game.acted` reports each successful action
+and can feed statistics, but progress made by time sends no events and the
+ledger covers currencies and materials only (see the stage 1 limits).
+`sim_ticks` and `offline_ticks` give played and away time. The tab bar in
+`ui/main.gd` is already full on a phone screen, so decide how new screens are
+reached before adding any.
 
 ## How to test
 

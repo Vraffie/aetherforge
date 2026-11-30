@@ -1,5 +1,8 @@
 # Aetherforge — expansion roadmap
 
+Owner correction, 2026-11-30: world 1 is floors 1-30 and missing systems are not deferred. See [the correction](IMPLEMENTATION.md#2026-11-30-owner-corrections-to-this-roadmap).
+
+
 ## Release strategy
 Deliver a standalone base game followed by seven free expansions. The Hollow is the only active product scope; later expansions are backlog, not commitments. Preserve the existing architecture and design vision, but defer implementation until the preceding release is playable, tested and reviewed. Each expansion introduces a distinct environment, gameplay mechanic and progression goal. Player feedback may change future scope.
 

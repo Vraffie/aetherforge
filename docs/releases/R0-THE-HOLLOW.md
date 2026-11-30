@@ -1,4 +1,7 @@
 # R0 — The Hollow
+
+Owner correction, 2026-11-30: world 1 is floors 1-30 and missing systems are not deferred. See [the correction](../IMPLEMENTATION.md#2026-11-30-owner-corrections-to-this-roadmap).
+
 All tasks are planning acceptance items, not verified completion or GitHub issues. Group into focused PRs after baseline audit. P0 for commercial release; real billing not needed for private alpha. See release gates and decisions.
 
 ## Audit

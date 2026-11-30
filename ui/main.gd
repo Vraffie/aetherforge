@@ -50,10 +50,10 @@ var previous_button: Button
 var defense_status: Label
 var defense_start: Button
 var defense_upgrade: Button
-const SLOT = "user://excavation_v6.json"
+const SLOT = "user://excavation_save.json"
 # Newest first. Read once when there is no newer save, and never written, so older
 # builds keep their own.
-const LEGACY_SLOTS: Array[String] = ["user://excavation_v5.json", "user://excavation_v4.json", "user://excavation_v3.json", "user://excavation.json"]
+const LEGACY_SLOTS: Array[String] = ["user://excavation_v6.json", "user://excavation_v5.json", "user://excavation_v4.json", "user://excavation_v3.json", "user://excavation.json"]
 var codec = Save.new()
 var suspended: bool = false
 var skip_resume_delta: bool = false

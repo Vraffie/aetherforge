@@ -6,3 +6,12 @@ Separate floor unlock/first-clear ledger from repeatable farming; fixed resource
 
 ## 2026-11-30: one entry point for player actions
 Screens read the session. Player actions and the passing of time change it through `simulation/game.gd`: `act(action, args)` for player actions and `step(ticks, run_speed)` for time. Loading and offline catch-up still change it directly. Argument names and types are checked first and ranges by the rules, a refused action changes nothing, and each successful action produces a numbered event listing the currencies, ore and bars lost and gained (`simulation/ledger.gd`). Rules stay in the domains. The caller owns the clock, saving and any random seed. Events are not stored, their numbers restart at each launch, and progress made by time produces none. Details and how to add an action are in `docs/HANDOFF.md`.
+
+## 2026-11-30: save envelope, backups and the simulation clock
+The save file is an envelope around the version 6 game state (`persistence/save_envelope.gd`): file format number, content version, save counter, `sim_ticks`, `offline_ticks`, the state as text and a SHA-256 checksum over those values. A file with a wrong checksum or impossible counters is treated as unreadable: it is renamed and never deleted. If the slot or a backup has a newer format, or newer content with a correct checksum, nothing is loaded or renamed, saving is off and the player is told to update. The checksum detects damage only. It is not protection against editing.
+
+`sim_ticks` counts every tick the session has simulated, including `offline_ticks`, the part simulated for time away. Both survive Reforge. They are not wall-clock time and do not include Bastion ticks added by run speed. Games saved before the envelope start both at zero.
+
+A save is written to a temporary file, read back, and moved over the slot. The previous save is first copied to `.bak`. `.bak2` to `.bak5` are older copies spaced by at least 12,000 simulated ticks (ten minutes of play). Opening takes the first readable file in that order, then the files of earlier builds.
+
+Clock rollback is handled by the offline cursor from #26. A trusted server clock, export and import (#7) and saved random streams are not part of this change.

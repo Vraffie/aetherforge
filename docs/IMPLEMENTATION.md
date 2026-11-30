@@ -6,3 +6,23 @@ M0: #18 engine/numerics, #1 bootstrap/CI, #2 Amount/RNG, #3 registry, #4 simulat
 ## Hollow compatibility
 
 Use the [current build](../README.md) as the baseline for release planning. Floor 15 is the first prestige milestone. Floors 16–30, their materials, crafted alloys and existing upgrades already ship in the repository. A release scoped to the first 15 floors for new content must still load a floor-24 save with its inventory, upgrades and unlocked floors intact. Include that case in release acceptance.
+
+## 2026-11-30: owner corrections to this roadmap
+
+The owner confirmed that two earlier decisions stand. Where this file,
+`EXPANSIONS.md`, `ACCELERATED_PLAN.md`, the release checklists or the roadmap line
+in `AGENTS.md` say otherwise, this section applies.
+
+1. **World 1 is The Hollow, floors 1-30.** This replaces the budget of 15 floors
+   and five ores/bars. Floors 16-30 and their materials belong to The Hollow, not
+   to Emberdeep. The game stays in world 1 for now, so no Emberdeep floors are to
+   be built.
+2. **Every missing system is to be added.** The stages in
+   [HANDOFF.md](HANDOFF.md) are in scope now, including systems that the release
+   plan puts in a later release (relics, random equipment, companions,
+   expeditions and others). Deferral of expansions does not hold those stages
+   back. It does not lift the world 1 limit.
+
+Release gates, independent review and the commerce rules still apply. Nothing
+online or paid is connected without the owner's approval, and the proposed paid
+gameplay boosts remain unapproved.
