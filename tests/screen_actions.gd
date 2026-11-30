@@ -62,6 +62,7 @@ func _run() -> void:
 	_locks()
 	await _layout()
 	await _levels()
+	await _guardian_panel()
 	_screens_only_read()
 	_replaced_session()
 	main.free()
@@ -380,6 +381,78 @@ func _layout() -> void:
 				if button.visible:
 					check(button.size.x >= 48 and button.size.y >= 48, "%s bar target %s" % [title, button.caption.text])
 	main.session = shown
+	main._refresh()
+
+# The guardian panel: when it shows, what it says and how a win is announced. It
+# must never cover a rock or either floating column.
+func _guardian_panel() -> void:
+	var shown = main.session
+	var fresh = Session.new()
+	main.session = fresh
+	main.game.session = fresh
+	main.tabs.current_tab = 0
+	var panel = main.guardian_panel
+	var view = main.mine_floor
+	fresh.mining.floor_number = 2
+	fresh.mining.deepest = 2
+	main._refresh()
+	check(not panel.visible and view.bottom_lane == 0.0, "no panel above the first gate")
+	fresh.mining.floor_number = 3
+	fresh.mining.deepest = 3
+	fresh.mining._reset_nodes()
+	fresh.mining.nodes.fill(0)
+	for paused in [false, true]:
+		fresh.guide.paused = paused
+		fresh.guide.step = fresh.guide.DONE if paused else 0
+		main._refresh()
+		await process_frame
+		await process_frame
+		check(panel.visible and view.bottom_lane > 0.0, "the panel shows at a gate")
+		var box: Rect2 = panel.get_global_rect()
+		check(view.get_global_rect().encloses(box), "the panel stays on the mine floor %s %s" % [str(box), str(view.get_global_rect())])
+		for i in range(fresh.mining.nodes.size()):
+			var low: float = view.global_position.y + view.rock_position(i).y + view.rock_radius()
+			check(low <= box.position.y, "rock %d is clear of the panel, guide paused %s" % [i, paused])
+		for control in [main.cache_meter, main.geode_meter, main.previous_button, main.floor_button, main.auto]:
+			check(not box.intersects(control.get_global_rect()), "the panel covers no floating control, guide paused %s" % paused)
+		check(panel.challenge_button.size.y >= 48, "challenge button target")
+	check(main.floor_button.disabled, "the way down is shut at a gate")
+	check(panel.title_label.text.begins_with("Guardian of floor 3"), panel.title_label.text)
+	check(not panel.challenge_button.disabled and panel.state_label.text.begins_with("A fight lasts 0:30"), panel.state_label.text)
+	saved()
+	panel.challenge_button.pressed.emit()
+	check(fresh.guardians.fight > 0, "challenge starts a fight")
+	check(saved() == 1, "a challenge saves at once")
+	check(panel.challenge_button.disabled and panel.state_label.text.begins_with("Fighting"), panel.state_label.text)
+	fresh.guardians.fight = 1
+	fresh.guardians.swing = 0
+	main.game.step(1, 1)
+	main._refresh()
+	check(panel.challenge_button.disabled and panel.state_label.text.begins_with("Ready again in 5:00"), panel.state_label.text)
+	fresh.guardians.cooldown = 0
+	fresh.guardians.dealt = fresh.guardians.health(0) - 1
+	main._refresh()
+	panel.challenge_button.pressed.emit()
+	fresh.guardians.swing = fresh.strike_interval() - 1
+	var cogs: int = fresh.automata.cogs
+	main.game.step(1, 1)
+	main._refresh()
+	check(fresh.guardians.beaten == 1, "the guardian falls")
+	check(view.notice.begins_with("Floor 3 guardian beaten: +4 "), view.notice)
+	check(view.notice.ends_with("+%d Cogs" % (fresh.automata.cogs - cogs)), view.notice)
+	check(not panel.visible and view.bottom_lane == 0.0, "the panel leaves until the next gate")
+	check(not main.floor_button.disabled, "the way down opens")
+	view.announce("")
+	main._refresh()
+	check(view.notice == "", "a win is announced once")
+	fresh.guardians.beaten = 9
+	fresh.mining.floor_number = 30
+	fresh.mining.deepest = 30
+	main._refresh()
+	check(panel.challenge_button.disabled and panel.state_label.text.begins_with("Armour 26"), panel.state_label.text)
+	main.session = shown
+	main.game.session = shown
+	main.guardians_seen = shown.guardians.beaten
 	main._refresh()
 
 # The level bar, the Upgrades it opens and the single row each shop tab keeps.

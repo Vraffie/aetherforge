@@ -1,0 +1,71 @@
+extends PanelContainer
+# The next guardian, floating on the mine floor once the dig has reached it.
+# Reads the session and changes nothing.
+signal challenge_requested
+const Guardians = preload("res://domains/mining/guardians.gd")
+const Palette = preload("res://art/palette.gd")
+var title_label: Label
+var health_bar: ProgressBar
+var state_label: Label
+var challenge_button: Button
+
+func _init() -> void:
+	# Thinner than other panels above and below: every pixel here comes off the rocks.
+	var box := StyleBoxFlat.new()
+	box.bg_color = Palette.NAVY
+	box.border_color = Palette.EDGE
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(8)
+	box.set_content_margin_all(4)
+	box.content_margin_left = 10
+	add_theme_stylebox_override("panel", box)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	add_child(row)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 0)
+	row.add_child(words)
+	title_label = _line(words, 15, Palette.AMBER)
+	health_bar = ProgressBar.new()
+	health_bar.show_percentage = false
+	health_bar.custom_minimum_size = Vector2(0, 6)
+	words.add_child(health_bar)
+	state_label = _line(words, 13, Palette.TEXT)
+	challenge_button = Button.new()
+	challenge_button.text = "Challenge"
+	challenge_button.custom_minimum_size = Vector2(120, 48)
+	challenge_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	challenge_button.pressed.connect(func(): challenge_requested.emit())
+	row.add_child(challenge_button)
+
+func _line(parent: Control, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	parent.add_child(label)
+	return label
+
+# "0:30" for a number of ticks, rounded up to whole seconds.
+static func clock(ticks: int) -> String:
+	var seconds := ceili(ticks / 20.0)
+	return "%d:%02d" % [seconds / 60, seconds % 60]
+
+func show_state(s) -> void:
+	var guardians = s.guardians
+	visible = guardians.reached(s)
+	if not visible:
+		return
+	var full := Guardians.health(guardians.beaten)
+	title_label.text = "Guardian of floor %d  ·  %d / %d health" % [Guardians.floor_of(guardians.beaten), guardians.remaining(), full]
+	health_bar.max_value = full
+	health_bar.value = guardians.remaining()
+	var refusal: String = guardians.refusal(s)
+	challenge_button.disabled = refusal != ""
+	match refusal:
+		"fighting": state_label.text = "Fighting: %s left" % clock(guardians.fight)
+		"cooldown": state_label.text = "Ready again in %s  ·  damage stays" % clock(guardians.cooldown)
+		"armour": state_label.text = "Armour %d is too strong for %d damage" % [guardians.armour(), s.strike_damage()]
+		_:
+			var armoured := "" if guardians.armour() == 0 else "  ·  armour %d" % guardians.armour()
+			state_label.text = "A fight lasts %s%s" % [clock(Guardians.FIGHT_TICKS), armoured]

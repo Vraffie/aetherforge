@@ -104,3 +104,6 @@ now 5. `FORMAT` is unchanged.
 - Saves hold an optional `guardians` object (content version 6). On load, every
   guardian above the deepest floor ever reached counts as beaten, so a game from
   before guardians keeps its progress. Bad values never reject a save.
+- `ui/guardian_panel.gd` reads the session and sends one signal for the
+  `challenge_guardian` action. The mine floor is told how much of its bottom edge
+  the panel covers (`bottom_lane`), so no rock sits under it.

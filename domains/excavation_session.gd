@@ -192,12 +192,15 @@ func fill_contract() -> bool:
 func challenge_guardian() -> bool:
 	return guardians.start(self)
 
+# Cogs for the first defeat of one guardian.
+func guardian_cogs(index: int) -> int:
+	return Guardians.REWARD_COG_ROCKS * Swarm.rock_cogs(Guardians.floor_of(index))
+
 # Bars and Cogs for the first defeat, and the way down opens.
 func _reward_guardian(index: int) -> void:
 	var reward: Dictionary = Guardians.reward(index)
 	refinery.add(reward.item, reward.bars)
-	var cogs: int = Guardians.REWARD_COG_ROCKS * Swarm.rock_cogs(Guardians.floor_of(index))
-	automata.cogs += mini(cogs, LIMIT - automata.cogs)
+	automata.cogs += mini(guardian_cogs(index), LIMIT - automata.cogs)
 	mining.ceiling = guardians.ceiling()
 
 func start_research(id: String) -> bool:

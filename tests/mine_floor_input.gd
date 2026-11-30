@@ -9,8 +9,11 @@ func _initialize() -> void:
 	var values: Array[int] = []
 	values.resize(20)
 	values.fill(8)
-	for area in [Vector2(560, 380), Vector2(688, 520), Vector2(1200, 700)]:
+	# The last two leave room for a floating panel along the bottom.
+	for case in [[Vector2(560, 380), 0.0], [Vector2(688, 520), 0.0], [Vector2(1200, 700), 0.0], [Vector2(560, 260), 40.0], [Vector2(688, 520), 40.0]]:
+		var area: Vector2 = case[0]
 		view.size = area
+		view.bottom_lane = case[1]
 		for floor_number in range(1, 11):
 			view.show_state(values, 8, floor_number)
 			for i in range(20):
@@ -18,11 +21,14 @@ func _initialize() -> void:
 				if view.rock_at(at) != i:
 					failures.append("hit test %s floor %d rock %d" % [area, floor_number, i])
 				var open := Rect2(MineFloor.LEFT_LANE, 0, area.x - MineFloor.LEFT_LANE - MineFloor.RIGHT_LANE, area.y)
+				if at.y + view.rock_radius() > area.y - view.bottom_lane:
+					failures.append("rock under the bottom panel %s floor %d" % [area, floor_number])
 				if not open.grow(-view.rock_radius()).has_point(at):
 					failures.append("rock under a wall or control lane %s floor %d" % [area, floor_number])
 				for j in range(i):
 					if at.distance_to(view.rock_position(j)) < view.rock_radius() * 2:
 						failures.append("rocks overlap %s floor %d" % [area, floor_number])
+	view.bottom_lane = 0.0
 	for direction in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 		for i in range(20):
 			var next: int = view.neighbor(i, direction)
