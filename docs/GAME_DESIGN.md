@@ -247,3 +247,21 @@ This replaces Heat, at the owner's request. Heat gave an automatic bonus and cou
 - **Saves:** version 6 in a new slot. A version 5 save turns each Heat into 1 unspent Temper and starts with no Heirlooms, so it is weaker until the Temper is spent. Older files are not overwritten. Loading refuses unknown Heirlooms, levels out of range, owned Heirlooms without Founder's Maul, and more Temper, held plus spent, than the Reforge count could have paid.
 - **Not measured:** pace with Heirlooms. The Heat-per-minute figures above included the old automatic bonus and do not describe this version.
 - **Not built:** automatic Reforge and later prestige layers.
+
+## Player level (2026-11-30, provisional)
+The player has a level from 1 to 100. Names and numbers are our own placeholders and need tuning. This section adds to the Excavation upgrades and Reforge sections above.
+
+- **XP:** each broken rock gives XP by the material of its floor: 1, 2, 3, 4, 6, 8, 11, 15, 20 and 27, from the first material to the last. Rocks broken by automatons, automatic mining and offline catch-up count. Chests and refining give none.
+- **Cost:** going from level L to the next costs 15 + 5(L − 1) + (L − 1)² XP.
+- **What levels open:** purchases only. They never open or lock a screen. Pickaxe, Drill speed and the Workshop need no level. A level gives no reward by itself.
+
+| Purchase | Level | Effect per level | Max | Tab | Paid in |
+|---|---|---|---|---|---|
+| Prospecting | 3 | +10% ore | 20 | Upgrades | As before |
+| Field notes | 7 | +10% XP | 10 | Field kit | Bars, from the 2nd material |
+| Gear grease | 11 | +10% automaton damage | 10 | Field kit | Bars, from the 3rd material |
+| Cog salvage | 15 | +10% Cogs | 10 | Field kit | Bars, from the 4th material |
+
+- **Reforge:** resets the level and XP (owner decision, 2026-11-30), and all Upgrades and Field kit levels. Statistics keeps the highest level reached.
+- **Pace:** digging each floor once, without repeating, gives level 12 on reaching floor 15 and level 23 on reaching floor 30. This is calculated from the numbers above and is not playtesting. Cog salvage therefore needs repeated floors before the first Reforge.
+- **Save:** optional `xp` and three new upgrade levels in version 6. Older saves start at level 1. Prospecting levels they own keep working, and buying more waits for level 3.

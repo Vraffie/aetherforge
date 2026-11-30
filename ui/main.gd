@@ -10,6 +10,7 @@ const MineFloor = preload("res://art/mine_floor.gd")
 const BastionView = preload("res://art/bastion_view.gd")
 const ChestMeter = preload("res://art/chest_meter.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
+const PlayerLevel = preload("res://domains/player_level.gd")
 const Materials = preload("res://content/materials.gd")
 const ForgePage = preload("res://ui/forge_page.gd")
 const ReforgePage = preload("res://ui/reforge_page.gd")
@@ -90,6 +91,8 @@ var forge_menu: String = "Upgrades"
 var menu_buttons: Dictionary = {}
 var buy_mode: Button
 var shop: Dictionary = {}
+var level_bar: ProgressBar
+var level_label: Label
 var floor_button: Button
 var accumulator: float = 0.0
 # Testing aid: speeds up the game clock. Never saved and no effect on offline time.
@@ -258,6 +261,7 @@ func _build_excavation(page: VBoxContainer) -> void:
 	_build_meters(mine_floor)
 	_build_floor_controls(mine_floor)
 	var forge := _column(_panel(page))
+	_build_level(forge)
 	var crafting := _row(forge)
 	refine_button = _button(crafting, "", func(): _do("refine_all"))
 	feed_toggle = CheckButton.new()
@@ -275,6 +279,35 @@ func _build_excavation(page: VBoxContainer) -> void:
 	sigil_label.add_theme_font_size_override("font_size", 14)
 	forge.add_child(sigil_label)
 
+# The player level, with the XP towards the next one written over the bar.
+func _build_level(parent: Control) -> void:
+	level_bar = _bar(parent)
+	level_bar.custom_minimum_size.y = 18
+	level_label = Label.new()
+	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	level_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	level_label.add_theme_font_size_override("font_size", 13)
+	level_label.add_theme_constant_override("outline_size", 4)
+	level_label.add_theme_color_override("font_outline_color", Palette.NAVY)
+	level_label.clip_text = true
+	level_bar.add_child(level_label)
+	level_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _refresh_level() -> void:
+	var level: int = session.player_level()
+	if level >= PlayerLevel.MAX_LEVEL:
+		level_bar.value = level_bar.max_value
+		level_label.text = "Level %d  ·  Top level" % level
+		return
+	var into: int = session.xp - PlayerLevel.total_for(level)
+	var need: int = PlayerLevel.cost(level)
+	level_bar.value = 100.0 * into / (need * PlayerLevel.POINT)
+	var words := "Level %d  ·  %d / %d XP" % [level, into / PlayerLevel.POINT, need]
+	var next: String = Upgrades.next_unlock(level)
+	if next != "":
+		words += "  ·  %s at level %d" % [Upgrades.TRACKS[next].title, Upgrades.unlock_level(next)]
+	level_label.text = words
+
 func _build_shop(parent: Control) -> void:
 	var row := _row(parent)
 	var group := ButtonGroup.new()
@@ -288,9 +321,9 @@ func _build_shop(parent: Control) -> void:
 	buy_mode.custom_minimum_size = Vector2(110, 40)
 	buy_mode.toggle_mode = true
 	buy_mode.toggled.connect(func(_enabled: bool): _refresh())
-	var cards_row := _row(parent)
+	var cards := _row(parent)
 	for id in Upgrades.TRACKS:
-		var card := _column(cards_row)
+		var card := _column(cards)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.add_theme_constant_override("separation", 2)
 		var labels: Array[Label] = []
@@ -325,6 +358,9 @@ func _effect_text(id: String) -> String:
 		"drill": return "%.1f hits/s" % (20.0 / session.strike_interval())
 		"prospect", "seams": return "+%d%% ore" % (10 * session.level(id))
 		"edge": return "+%d%% damage" % (10 * session.level(id))
+		"study": return "+%d%% XP" % (10 * session.level(id))
+		"grease": return "+%d%% automaton damage" % (10 * session.level(id))
+		"salvage": return "+%d%% Cogs" % (10 * session.level(id))
 		"bellows": return "%.1f s per batch" % (session.refinery.duration / 20.0)
 	return "Refines alone"
 
@@ -335,8 +371,10 @@ func _refresh_shop() -> void:
 		var track: Dictionary = Upgrades.TRACKS[id]
 		var level: int = session.level(id)
 		var cap: int = session.cap(id)
+		var waiting: bool = session.player_level() < Upgrades.unlock_level(id)
 		card.title.text = track.title
 		card.level.text = "Locked" if cap == 0 and level == 0 else "Level %d / %d" % [level, maxi(level, cap)]
+		card.card.modulate.a = 0.55 if waiting and level == 0 else 1.0
 		card.effect.text = _effect_text(id)
 		var deal: Dictionary = session.plan(id, _buy_limit())
 		var button: Button = card.button
@@ -345,6 +383,8 @@ func _refresh_shop() -> void:
 			button.text = "Maxed"
 		elif id == "drill" and not session.automation_unlocked:
 			button.text = "Needs Auto"
+		elif waiting:
+			button.text = "Player level %d" % Upgrades.unlock_level(id)
 		elif id == "feeder" and cap == 0:
 			button.text = "Floor %d" % Upgrades.FEEDER_FLOOR
 		elif level >= cap:
@@ -657,6 +697,7 @@ func _refresh() -> void:
 	values.damage.text = str(session.strike_damage())
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
 	mine_floor.show_automata(session.automata.worn, session.automata.targets, session.automata.swings)
+	_refresh_level()
 	_refresh_forge()
 	_refresh_shop()
 	floor_button.disabled = not session.mining.can_descend()

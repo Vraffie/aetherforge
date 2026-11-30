@@ -4,7 +4,8 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, stage 3 built. Stage 4 is next.
+Last updated: 2026-11-30, stage 4 merged from `stage4/levels` after the owner
+approved it. Stage 5 is next.
 
 ## Where things stand
 
@@ -16,7 +17,7 @@ stages, each its own branch and pull request.
 | 1 | One entry point for player actions | Merged (#28) |
 | 2 | Stronger save format and time tracking | Merged (#29) |
 | 3 | Unlocks, statistics, navigation | Merged (#30, #31) |
-| 4 | Player level and XP (first stage a player will notice) | |
+| 4 | Player level and XP (first stage a player will notice) | Merged |
 | 5 | Earned-only random drops, shown odds, bad-luck limit | |
 | 6 | Timed jobs | |
 | 7 | Selling for gold, contracts | |
@@ -51,6 +52,7 @@ stages above:
   written plan. Connect nothing without the owner's approval.
 - The game stays in world 1: floors 1–30.
 - Skills are separate from prestige.
+- A Reforge resets the player level.
 - Locked features are shown greyed out, with the goal needed to unlock them.
 - Cleared floors repeat or advance according to the toggle, and earlier floors
   stay reachable.
@@ -229,6 +231,63 @@ screen.
 
 The thresholds, the rows shown and what counts were chosen while building and
 the owner has not confirmed them.
+
+## Stage 4: player level
+
+The rules and numbers are in the dated player level sections of
+`docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md`.
+
+| File | Role |
+|---|---|
+| `domains/player_level.gd` | XP per rock and level costs |
+| `domains/mining/upgrades.gd` | `unlock` levels, the three new tracks and the Field kit tab |
+| `domains/excavation_session.gd` | `xp`, earning it and the new bonuses |
+| `ui/main.gd` | Level bar, greyed waiting cards and the new tab |
+| `tests/player_level.gd` | Rules, earning, gates, effects, Reforge and saves |
+| `tests/screen_actions.gd` | Level bar, greyed cards and one row for each tab |
+
+To add something that a level opens: give its track an `unlock` level. Do not use
+the level for a screen or anything else that must stay open, because a Reforge
+lowers it. A new track also needs an effect text in `ui/main.gd`, a place in
+`Reforge.RESET` or `KEPT`, and a name in `LATER_LEVELS` in
+`persistence/excavation_save.gd` so that older saves still load.
+
+The new purchases have their own tab because six cards in two rows put the second
+row below the fold. At 720 x 900 (Godot 4.7.2, a game with level 16 and deepest floor 28),
+no shop tab scrolls with the guide paused, and each scrolls 32 units with it open.
+
+The owner decided that a Reforge resets the level. These were chosen while
+building and are not confirmed: the unlock levels, the three new purchases and
+their effects and prices, which purchases need no level, the XP numbers, the tab
+name, and having no level-up message (the bar names what opens next). Not tried
+on a phone.
+
+## Stage 5: looked into, not built
+
+Everything here is a proposal. The owner has approved only that drops are earned
+by playing, that odds are shown and that bad luck has a limit.
+
+- **Source:** broken rocks. The pickaxe, automatons and offline catch-up all
+  break rocks through `_hit` in `domains/excavation_session.gd`, so one roll
+  there treats all three the same.
+- **Odds:** 1 in 50 for each rock, and certain on the 100th rock since the last
+  find. That averages one find in 43 rocks, and about 13.5% of finds come from
+  the guarantee. Show the odds, the average and the rocks left to the guarantee.
+- **No rerolls:** work each roll out from a saved seed and a saved count, as
+  `domains/prestige/heirlooms.gd` does, with the caller picking the seed. Pin a
+  few results in a test, so that an engine upgrade cannot silently change them.
+- **Floor choice:** the result for a given count is then fixed, but the floor it
+  is broken on is not. Pay by deepest floor, as Salvage Caches do, so that
+  restoring a backup to break a winning rock deeper gains nothing.
+- **Delivery:** `Game.step` sends no events, so let finds wait to be opened, as
+  chests do, and nothing found by automatons or offline goes unnoticed.
+- **Reforge and saves:** keep the seed, the count towards the guarantee and
+  unopened finds. New fields are optional, and `CONTENT` becomes 3.
+- **Chests:** unchanged and predictable (still an open question below).
+- **Tests:** the guarantee over many seeds, the same results after a reload, the
+  same results offline and online, and Reforge keeping the count.
+- **Not decided:** what a find holds. Either supplies the game already has (bars,
+  Cogs, XP) in rarity tiers, or the first items of one of the two card systems.
 
 ## How to test
 
