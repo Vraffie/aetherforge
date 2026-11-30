@@ -2,7 +2,7 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.automatons", "nav.skills", "nav.reforge"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -156,4 +156,40 @@ static func _build(id: String, variant: int) -> Array:
 			return [_part(_poly([-0.68, -0.86, 0.68, -0.86, 0.68, 0.86, -0.68, 0.86]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.68, -0.86, -0.42, -0.86, -0.42, 0.86, -0.68, 0.86]), P.STONE_LIGHT), _part(ring(8, 0.34, 0.0, Vector2(0.13, 0)), P.TEXT), _part(ring(4, 0.14, 0.0, Vector2(0.13, 0)), P.NAVY)]
 		"heirloom.quench":
 			return [_part(_poly([-0.95, 0.2, -0.45, -0.32, 0.95, -0.32, 0.45, 0.2]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([-0.95, 0.2, 0.45, 0.2, 0.45, 0.62, -0.95, 0.62]), P.STONE, P.TEXT_DIM), _part(_poly([0.45, 0.2, 0.95, -0.32, 0.95, 0.1, 0.45, 0.62]), P.SLATE, P.TEXT_DIM), _part(_poly([-0.3, -0.96, -0.14, -0.68, -0.3, -0.52, -0.46, -0.68]), P.TEAL), _part(_poly([0.34, -0.88, 0.5, -0.6, 0.34, -0.44, 0.18, -0.6]), P.TEAL)]
+		"nav.menu":
+			var tiles: Array = []
+			for at in [Vector2(-0.46, -0.46), Vector2(0.46, -0.46), Vector2(-0.46, 0.46), Vector2(0.46, 0.46)]:
+				tiles.append(_part(ring(4, 0.52, PI / 4, at), P.TEAL_DIM, P.TEAL))
+			return tiles
+		"nav.excavation": # A pickaxe.
+			return [_part(_poly([-0.13, -0.45, 0.13, -0.45, 0.13, 0.98, -0.13, 0.98]), P.STONE_LIGHT), _part(_poly([-0.98, -0.18, -0.55, -0.72, 0, -0.9, 0.55, -0.72, 0.98, -0.18, 0.45, -0.46, 0, -0.52, -0.45, -0.46]), P.AMBER_DIM, P.AMBER)]
+		"nav.bastion": # A tower with battlements.
+			return [_part(_poly([-0.62, 0.92, -0.46, -0.3, 0.46, -0.3, 0.62, 0.92]), P.STONE, P.STONE_LIGHT), _part(_poly([-0.72, -0.3, -0.72, -0.92, -0.42, -0.92, -0.42, -0.66, -0.15, -0.66, -0.15, -0.92, 0.15, -0.92, 0.15, -0.66, 0.42, -0.66, 0.42, -0.92, 0.72, -0.92, 0.72, -0.3]), P.TEAL_DIM, P.TEAL), _part(_poly([-0.18, 0.92, -0.18, 0.46, 0, 0.28, 0.18, 0.46, 0.18, 0.92]), P.AMBER)]
+		"nav.forge": # An anvil with a spark.
+			return [_part(_poly([-0.98, -0.28, -0.5, -0.4, 0.86, -0.4, 0.86, -0.04, 0.34, 0.08, 0.26, 0.44, 0.62, 0.62, 0.62, 0.92, -0.46, 0.92, -0.46, 0.62, -0.1, 0.44, -0.18, 0.08, -0.52, 0]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([0.2, -0.98, 0.32, -0.76, 0.54, -0.66, 0.32, -0.56, 0.2, -0.46, 0.08, -0.56, -0.14, -0.66, 0.08, -0.76]), P.AMBER)]
+		"nav.automatons": # An automaton's head.
+			return [_part(_poly([-0.07, -0.98, 0.07, -0.98, 0.07, -0.55, -0.07, -0.55]), P.STONE_LIGHT), _part(ring(8, 0.17, 0.0, Vector2(0, -0.82)), P.AMBER), _part(_poly([-0.72, -0.55, 0.72, -0.55, 0.88, -0.3, 0.88, 0.62, 0.62, 0.86, -0.62, 0.86, -0.88, 0.62, -0.88, -0.3]), P.SLATE, P.TEAL), _part(ring(8, 0.2, 0.0, Vector2(-0.38, 0.02)), P.TEAL), _part(ring(8, 0.2, 0.0, Vector2(0.38, 0.02)), P.TEAL), _part(_poly([-0.45, 0.44, 0.45, 0.44, 0.45, 0.6, -0.45, 0.6]), P.TEXT_DIM)]
+		"nav.skills": # Three joined nodes.
+			var links: Array = []
+			for end in [Vector2(-0.62, 0.52), Vector2(0.62, 0.52)]:
+				var from := Vector2(0, -0.56)
+				var side: Vector2 = (end - from).normalized().orthogonal() * 0.08
+				links.append(_part(PackedVector2Array([from + side, end + side, end - side, from - side]), P.STONE_LIGHT))
+			for at in [Vector2(0, -0.56), Vector2(-0.62, 0.52), Vector2(0.62, 0.52)]:
+				links.append(_part(ring(8, 0.36, PI / 8, at), P.VIOLET_DIM, P.VIOLET))
+			return links
+		"nav.reforge": # Two arrows going round.
+			var cycle: Array = []
+			for turn in [0.0, PI]:
+				var band := PackedVector2Array()
+				for i in range(7):
+					band.append(Vector2.from_angle(turn + 0.25 + i * 0.32) * 0.82)
+				for i in range(6, -1, -1):
+					band.append(Vector2.from_angle(turn + 0.25 + i * 0.32) * 0.52)
+				cycle.append(_part(band, P.AMBER_DIM, P.AMBER))
+				var end: float = turn + 0.25 + 6 * 0.32
+				var along := Vector2.from_angle(end + PI / 2)
+				var base := Vector2.from_angle(end) * 0.67
+				cycle.append(_part(PackedVector2Array([base + Vector2.from_angle(end) * 0.38, base + along * 0.5, base - Vector2.from_angle(end) * 0.38]), P.AMBER))
+			return cycle
 	return []

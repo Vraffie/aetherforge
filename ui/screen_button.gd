@@ -1,0 +1,36 @@
+extends Button
+# A button that names a screen with its icon and a caption under it.
+const Icon = preload("res://art/icon.gd")
+const Palette = preload("res://art/palette.gd")
+var icon_art: Control
+var caption: Label
+var note: Label # A second, quieter line, hidden while empty.
+
+func _init(art_id: String, title: String, icon_pixels: float, height: float) -> void:
+	custom_minimum_size = Vector2(48, height)
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_theme_constant_override("separation", 2)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(column)
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	icon_art = Icon.new(art_id, icon_pixels)
+	icon_art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	column.add_child(icon_art)
+	caption = _line(column, title, 14, Palette.TEXT)
+	note = _line(column, "", 12, Palette.TEXT_DIM)
+	note.hide()
+
+func _line(parent: Control, words: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = words
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	parent.add_child(label)
+	return label
+
+func set_note(words: String) -> void:
+	note.text = words
+	note.visible = words != ""

@@ -8,6 +8,7 @@ const Materials = preload("res://content/materials.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
+const Screens = preload("res://domains/screens.gd")
 const STRIKE_TICKS: int = 10 # Automatic mining interval before Drill speed.
 const BELLOWS_TICKS: int = 2
 const EMBER_TICKS: int = 10
@@ -26,8 +27,15 @@ var heirloom_seed: int = 0 # Fixes the unlock order. The screen picks it once.
 var reforges: int = 0
 var skills: Array[String] = [] # Owned skills, in the order bought.
 var automata = Swarm.new()
+var pins: Array[String] = Screens.DEFAULT_PINS.duplicate() # Screens on the bottom bar, in order.
 var mining = Grid.new()
 var refinery = Refinery.new()
+
+func set_pins(ids: Array) -> bool:
+	if not Screens.valid(ids) or Array(pins) == ids:
+		return false
+	pins.assign(ids)
+	return true
 
 func buy_skill(id: String) -> bool:
 	return SkillTree.buy(self, id)

@@ -15,3 +15,8 @@ The save file is an envelope around the version 6 game state (`persistence/save_
 A save is written to a temporary file, read back, and moved over the slot. The previous save is first copied to `.bak`. `.bak2` to `.bak5` are older copies spaced by at least 12,000 simulated ticks (ten minutes of play). Opening takes the first readable file in that order, then the files of earlier builds.
 
 Clock rollback is handled by the offline cursor from #26. A trusted server clock, export and import (#7) and saved random streams are not part of this change.
+
+## 2026-11-30: main menu and pinned screens
+The bottom bar holds up to three pinned screens and the Main menu button (`ui/nav_bar.gd`). The menu (`ui/menu_page.gd`) lists every screen that is not pinned and is where pins are chosen. Screen ids, titles and pin rules are in `domains/screens.gd`. Pins change only through the `set_pins` action, are saved at once and survive Reforge. `pins` is an optional field of the version 6 state, so the envelope's content number is unchanged. A missing or malformed value never rejects a save: a missing value or one that is not a list gives the default pins, and unknown, repeated and extra ids are dropped. The build before this change loads such a save and drops the pins when it saves again.
+
+Each page is inside a scroll container, so a tall page scrolls instead of pushing the bar off the screen.

@@ -12,7 +12,7 @@ var reduced_motion: bool = false:
 var bastion
 
 func _init() -> void:
-	custom_minimum_size = Vector2(0, 200)
+	custom_minimum_size = Vector2(0, 140)
 	clip_contents = true
 
 func show_state(state) -> void:

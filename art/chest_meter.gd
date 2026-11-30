@@ -13,7 +13,7 @@ func _init(art_id: String = "chest.cache", label: String = "", color: Color = Co
 	caption = label
 	fill = color
 	flat = true
-	custom_minimum_size = Vector2(50, 150)
+	custom_minimum_size = Vector2(50, 120)
 	disabled = true
 
 func show_state(progress: float, count: int) -> void:

@@ -16,6 +16,11 @@ const ReforgePage = preload("res://ui/reforge_page.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillPage = preload("res://ui/skill_page.gd")
 const AutomataPage = preload("res://ui/automata_page.gd")
+const Screens = preload("res://domains/screens.gd")
+const NavBar = preload("res://ui/nav_bar.gd")
+const MenuPage = preload("res://ui/menu_page.gd")
+var nav_bar: NavBar
+var menu_page: MenuPage
 var forge_page: ForgePage
 var reforge_page: ReforgePage
 var skill_page: SkillPage
@@ -160,7 +165,8 @@ func _build_ui() -> void:
 	reforge_page.reforge_requested.connect(func(revision: String): _do("reforge", {"revision": revision}))
 	reforge_page.unlock_requested.connect(_unlock_heirloom)
 	reforge_page.upgrade_requested.connect(func(id: String): _do("upgrade_heirloom", {"id": id}))
-	tabs.tab_changed.connect(func(_index: int): reforge_page.disarm())
+	menu_page = MenuPage.new()
+	_tab(tabs, "Main menu").add_child(menu_page)
 	_build_navigation(root)
 
 func _build_guide(parent: Control) -> void:
@@ -213,17 +219,29 @@ func _refresh_guide() -> void:
 	guide_title.text = "First 15 min · %s min · %s" % [guide.MINUTES[guide.step], guide.TITLES[guide.step]]
 	guide_hint.text = guide.instruction(session)
 
+# Screen pages come first, in the order of Screens.IDS, and the main menu last.
 func _build_navigation(parent: Control) -> void:
-	var bar := _row(parent)
-	var group := ButtonGroup.new()
-	for i in range(tabs.get_tab_count()):
-		var button := _button(bar, tabs.get_tab_title(i), func(): tabs.current_tab = i)
-		button.custom_minimum_size.y = 56
-		button.toggle_mode = true
-		button.button_group = group
-		button.button_pressed = i == tabs.current_tab
-	# Keeps the bar in step when the page changes by other means.
-	tabs.tab_changed.connect(func(index: int): (bar.get_child(index) as Button).button_pressed = true)
+	nav_bar = NavBar.new()
+	parent.add_child(nav_bar)
+	nav_bar.screen_requested.connect(_open_screen)
+	nav_bar.menu_requested.connect(func(): tabs.current_tab = Screens.IDS.size())
+	menu_page.screen_requested.connect(_open_screen)
+	menu_page.pins_requested.connect(func(ids: Array): _do("set_pins", {"ids": ids}))
+	tabs.tab_changed.connect(func(_index: int):
+		reforge_page.disarm()
+		menu_page.set_editing(false)
+		_refresh_navigation())
+
+func _open_screen(id: String) -> void:
+	tabs.current_tab = Screens.IDS.find(id)
+
+# The id of the screen being shown, or "" on the main menu.
+func _current_screen() -> String:
+	return Screens.IDS[tabs.current_tab] if tabs.current_tab < Screens.IDS.size() else ""
+
+func _refresh_navigation() -> void:
+	nav_bar.show_state(session.pins, _current_screen())
+	menu_page.show_state(session.pins)
 
 func _build_excavation(page: VBoxContainer) -> void:
 	mine_floor = MineFloor.new()
@@ -498,9 +516,16 @@ func _column(parent: Control) -> VBoxContainer:
 	parent.add_child(column)
 	return column
 
+# A page scrolls when it is short of room, for example while the guide is open, so
+# that it can never push the bottom bar off the screen.
 func _tab(tabs: TabContainer, title: String) -> VBoxContainer:
-	var page := _column(tabs)
-	page.name = title
+	var scroll := ScrollContainer.new()
+	scroll.name = title
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	tabs.add_child(scroll)
+	var page := _column(scroll)
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	return page
 
 func _row(parent: Control) -> HBoxContainer:
@@ -594,6 +619,7 @@ func _process(delta: float) -> void:
 
 func _refresh() -> void:
 	_refresh_guide()
+	_refresh_navigation()
 	auto.disabled = not session.automation_unlocked
 	var chests = session.chests
 	cache_meter.show_state(chests.cache_progress(), chests.caches_ready())

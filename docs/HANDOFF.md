@@ -4,7 +4,7 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, end of stage 2.
+Last updated: 2026-11-30, stage 3 partly done (navigation).
 
 ## Where things stand
 
@@ -15,7 +15,7 @@ stages, each its own branch and pull request.
 |---|---|---|
 | 1 | One entry point for player actions | Merged (#28) |
 | 2 | Stronger save format and time tracking | Merged |
-| 3 | Unlocks, statistics, navigation | **Next** |
+| 3 | Unlocks, statistics, navigation | **In progress**: navigation done |
 | 4 | Player level and XP (first stage a player will notice) | |
 | 5 | Earned-only random drops, shown odds, bad-luck limit | |
 | 6 | Timed jobs | |
@@ -153,14 +153,45 @@ of issue #7; export and import are not done.
 - A new `Reforge` field must be listed as reset or kept in
   `domains/prestige/reforge.gd`.
 
-## Next: stage 3
+## Stage 3: navigation done, unlocks and statistics to do
 
-Unlocks, statistics and navigation. `Game.acted` reports each successful action
+Branch `stage3/navigation`. The owner asked for a main menu button, three other
+screens that can be pinned to the bottom bar and told apart by their icons, and
+every other screen inside the main menu.
+
+| File | Role |
+|---|---|
+| `domains/screens.gd` | Screen ids, titles, default pins and pin rules |
+| `ui/nav_bar.gd` | Bottom bar: the pinned screens, then Main menu |
+| `ui/menu_page.gd` | Lists unpinned screens and chooses the pins |
+| `ui/screen_button.gd` | Icon, caption and note, used by both |
+| `art/shapes.gd` | The `nav.*` icons |
+| `tests/screens.gd` | Pin rules and saving |
+| `tests/screen_actions.gd` | Bar and menu controls, and that the bar stays on screen |
+
+To add a screen:
+
+1. Add its id and title to `domains/screens.gd`.
+2. Add its page in `_build_ui` in `ui/main.gd`, in the same order as `IDS` and
+   before Main menu. The tab title must match.
+3. Add a `nav.<id>` icon to `art/shapes.gd`.
+4. The menu grid has three columns, and each tile is 132 high. Check the layout.
+
+Choices made while building it, which the owner has not confirmed: the default
+pins are Excavation, Bastion and Forge; Main menu sits at the right end; new pins
+go to the right; the bar may hold fewer than three; buttons show a caption under
+the icon.
+
+Each page scrolls when short of room. With the guide open in a new game on a
+720 x 900 view (Godot 4.7.2), Excavation scrolls 62 units, Skills 21, Bastion 8
+and Forge 5. With the guide paused, a game on floor 28 needs no scrolling. Touch
+scrolling has not been tried on a device.
+
+Still to do: unlocks and statistics. `Game.acted` reports each successful action
 and can feed statistics, but progress made by time sends no events and the
 ledger covers currencies and materials only (see the stage 1 limits).
-`sim_ticks` and `offline_ticks` give played and away time. The tab bar in
-`ui/main.gd` is already full on a phone screen, so decide how new screens are
-reached before adding any.
+`sim_ticks` and `offline_ticks` give played and away time. How locked features
+should look is undecided.
 
 ## How to test
 
@@ -196,3 +227,5 @@ Suggested answers are in brackets. None of them is approved.
 - Is an alloy the intended two-ore bar, and is it fine that Palecopper and
   Duskcobalt are in no alloy?
 - Balance and pacing numbers are placeholders.
+- In a new game, are locked features shown greyed out with their goal, or hidden?
+  (Greyed out.)
