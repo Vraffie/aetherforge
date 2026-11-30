@@ -253,7 +253,7 @@ lowers it. A new track also needs an effect text in `ui/main.gd`, a place in
 `persistence/excavation_save.gd` so that older saves still load.
 
 The new purchases have their own tab because six cards in two rows put the second
-row below the fold. At 720 x 900 (Godot 4.7.2, a game with level 16 and floor 28),
+row below the fold. At 720 x 900 (Godot 4.7.2, a game with level 16 and deepest floor 28),
 no shop tab scrolls with the guide paused, and each scrolls 32 units with it open.
 
 The owner decided that a Reforge resets the level. These were chosen while
