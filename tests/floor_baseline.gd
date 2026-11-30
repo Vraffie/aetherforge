@@ -1,12 +1,13 @@
 extends SceneTree
 ## Floors 1-30 as they were before the mine grew past them (docs/FLOORS_250.md).
-## A change here changes the Hollow for existing players.
+## A change here changes the Hollow for existing players. Rock health was raised
+## to 220% on the owner's order to slow the mine; guardians did not change.
 const Grid = preload("res://domains/mining/grid.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Session = preload("res://domains/excavation_session.gd")
 
-const ROCKS: Array = [8, 10, 11, 13, 15, 17, 20, 23, 27, 31, 36, 41, 48, 56, 64, 75, 86, 100, 116, 135, 156, 181, 210, 244, 282, 327, 380, 441, 511, 593]
+const ROCKS: Array = [18, 22, 25, 29, 33, 38, 44, 51, 60, 69, 80, 91, 106, 124, 141, 165, 190, 220, 256, 297, 344, 399, 462, 537, 621, 720, 836, 971, 1125, 1305]
 const GUARDIAN_HEALTH: Array = [165, 255, 405, 615, 960, 1500, 2340, 3660, 5700, 8895]
 const GUARDIAN_ARMOUR: Array = [0, 1, 1, 2, 3, 4, 7, 11, 17, 26]
 

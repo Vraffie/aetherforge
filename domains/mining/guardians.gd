@@ -27,7 +27,7 @@ static func floor_of(index: int) -> int:
 	return SPACING * (index + 1)
 
 static func health(index: int) -> float:
-	return HEALTH_ROCKS * Grid.health_for(floor_of(index))
+	return HEALTH_ROCKS * Grid.base_health_for(floor_of(index))
 
 # Taken off every hit.
 static func armour_of(index: int) -> float:

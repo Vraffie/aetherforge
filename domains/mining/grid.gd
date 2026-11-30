@@ -24,8 +24,15 @@ func node_health() -> float:
 	return health_for(floor_number)
 
 # Candidate curve from docs/GAME_DESIGN.md.
-static func health_for(value: int) -> float:
+static func base_health_for(value: int) -> float:
 	return ceil(8.0 * pow(1.16, value - 1))
+
+# Rocks hold this percentage of the curve, to set the pace of the mine. Guardians
+# stay on the curve itself.
+const ROCK_PERCENT: int = 220
+
+static func health_for(value: int) -> float:
+	return ceil(base_health_for(value) * ROCK_PERCENT / 100.0)
 
 # Every rock on a floor holds the same ore; deeper floors hold better ore.
 func tier() -> int:

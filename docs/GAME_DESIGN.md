@@ -941,3 +941,23 @@ plays as before: one rock, two swings a second, no critical hits.
 - Automatons and time away are not affected.
 - Reforge resets the four levels and keeps the critical hit counts.
 - The new save field is optional and the save version is unchanged.
+
+## 2026-12-01: slower mine, first pacing step
+
+Rocks hold 220% of the health curve. Guardians stay on the curve, so their health
+and armour are unchanged. Older saves keep their rock health.
+
+Measured with the automated player (`tools/pacing.gd`), not a person: three seeds,
+mean minutes to floor 30.
+
+| Reforge run | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Active | 8.9 | 4.5 | 5.0 | 4.0 | 2.9 | 2.2 | 2.0 | 1.7 |
+| Hands off | 17.3 | 7.5 | 6.1 | 4.2 | 2.4 | 1.9 | 1.9 | 1.3 |
+
+The first run averages about 13 minutes across the two. The later runs are not
+finished: the goal is for each run to take about 80 to 85 percent as long as the
+one before, and these shorten far faster, above all from the first run to the
+second.
+
+Lowering rock health later needs saves written at this step to be clamped on load.

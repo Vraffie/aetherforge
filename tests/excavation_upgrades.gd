@@ -111,7 +111,7 @@ func _effects() -> void:
 	check(s.mining.ores[0] == 24 and s.mining.ore_fraction == 20, "ore fractions carry over")
 	s.buy("bellows")
 	check(s.refinery.duration == 58, "bellows shorten refining")
-	check(s.mining.health_for(1) == 8 and s.mining.health_for(2) == 10 and s.mining.health_for(30) == 593, "rock health curve")
+	check(s.mining.health_for(1) == 18 and s.mining.health_for(2) == 22 and s.mining.health_for(30) == 1305, "rock health curve")
 
 func _saves() -> void:
 	var codec = Save.new()
@@ -166,6 +166,6 @@ func _saves() -> void:
 	migrated = codec.decode(JSON.stringify(old))
 	check(not migrated.is_empty() and migrated.session.damage == 5 and migrated.session.mining.nodes[0] == 26 and migrated.session.mining.ores[0] == 7 and migrated.session.refinery.stock[0] == 3 and migrated.session.refinery.batch_size() == 0, "version 2 loads")
 	old.floor = 3
-	old.nodes.fill(12)
+	old.nodes.fill(12) # The most a floor 3 rock had then, and less than it has now.
 	migrated = codec.decode(JSON.stringify(old))
-	check(not migrated.is_empty() and migrated.session.mining.nodes[0] == 11, "old rock health is clamped")
+	check(not migrated.is_empty() and migrated.session.mining.nodes[0] == 12, "old rock health is kept")
