@@ -4,6 +4,7 @@ extends SceneTree
 const Save = preload("res://persistence/excavation_save.gd")
 const Materials = preload("res://content/materials.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
+const Session = preload("res://domains/excavation_session.gd")
 # Text that means a screen changes the game itself instead of asking for an
 # action. It cannot catch everything, so review screen changes too.
 const FORBIDDEN: Dictionary = {
@@ -52,6 +53,7 @@ func _run() -> void:
 	_skills()
 	_reforge_and_heirlooms()
 	_screens_only_read()
+	_replaced_session()
 	main.free()
 	for failure in failures:
 		push_error(failure)
@@ -203,6 +205,16 @@ func _reforge_and_heirlooms() -> void:
 	check(saved() == 1 and main.reforge_page.news_label.visible, "an unlock is announced and saved")
 	main.reforge_page.upgrade_requested.emit("maul")
 	check(s.heirlooms.maul == 2 and saved() == 1, "raising a level saves at once")
+
+# Actions must reach whichever session the screen is showing.
+func _replaced_session() -> void:
+	var old = main.session
+	var held: int = old.mining.nodes[0]
+	main.session = Session.new()
+	main._refresh()
+	var health: int = main.session.mining.nodes[0]
+	main.mine_floor.strike_requested.emit(0)
+	check(main.session.mining.nodes[0] < health and old.mining.nodes[0] == held, "controls act on a replaced session")
 
 func _screens_only_read() -> void:
 	for what in FORBIDDEN:

@@ -56,7 +56,12 @@ const SLOT = "user://excavation_v6.json"
 const LEGACY_SLOTS: Array[String] = ["user://excavation_v5.json", "user://excavation_v4.json", "user://excavation_v3.json", "user://excavation.json"]
 var codec = Save.new()
 var save_elapsed: float = 0.0
-var session = Session.new() # For reading. Change it through _do().
+# Screens read this and change it through _do().
+var session = Session.new():
+	set(value):
+		session = value
+		if game != null:
+			game.session = value
 var game
 var mine_floor: MineFloor
 var status: Label
