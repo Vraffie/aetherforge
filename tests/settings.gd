@@ -56,6 +56,7 @@ func _screen() -> void:
 	var main = await _open()
 	var page = main.settings_page
 	main._open_screen("settings")
+	await process_frame # Godot 4.4 shows the new tab a frame later.
 	check(main._current_screen() == "settings" and page.is_visible_in_tree(), "Settings is its own screen")
 	check(main.status.text == "Settings", "and is named in the header")
 	check(not page.motion_toggle.button_pressed and not main.mine_floor.reduced_motion, "motion is on to start with")
