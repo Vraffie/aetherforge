@@ -1,6 +1,6 @@
 extends Control
-## Pure polygon geometry, no raster assets. A living guardian breathes, and one with
-## a layer in the mine wears and gives off that layer's element (guardian_element.gd).
+## Pure polygon geometry, no raster assets. A living guardian breathes, and wears and
+## gives off its element (guardian_element.gd).
 ## A beaten one is still, and Reduced motion holds a single frame.
 ## The roster increases silhouette height/mass monotonically at a shared scale.
 const P = preload("res://art/palette.gd")
@@ -177,48 +177,51 @@ static func geometry(index: int) -> Array:
 	_cache[index] = parts
 	return parts
 
+func _motes(item: int, theme_kind: int, spots: PackedVector2Array, center: Vector2, extent: float, reach: float, accent: Color, time: float, front: bool) -> void:
+	if item >= 0:
+		Element.motes(self,item,spots,center,extent,accent,time,front)
+	else:
+		Element.theme_motes(self,theme_kind,Element.step_of(guardian),spots,center,extent,reach,accent,time,front)
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),P.VOID)
 	var extent := minf(size.x*0.40,size.y*0.44)
 	var center := Vector2(size.x*0.5,size.y*0.51)
 	var colors: Array[Color] = [P.STONE,P.STONE_LIGHT,P.EMBER]
 	var item := Element.tier(guardian)
-	var accent: Color = P.material(item) if item >= 0 else P.EMBER
+	var theme_kind := Element.theme(guardian)
+	var accent := Element.accent(guardian)
 	if defeated:
 		colors = [P.NAVY,P.LOCKED,P.TEXT_DIM]
 		accent = P.TEXT_DIM
 	var time := STILL_TIME if reduced_motion or defeated else clock
 	var breath := 0.0 if reduced_motion or defeated else (0.5-0.5*cos(time*TAU/BREATH_SECONDS))*BREATH
 	var parts := geometry(guardian)
-	var spots := PackedVector2Array()
-	var feet := 0.0
-	if item >= 0:
-		spots = Element.anchors(guardian,parts)
-		feet = maxf(spots[5].y,spots[6].y)
-		if not defeated:
-			Element.motes(self,item,spots,center,extent,accent,time,false)
-	else:
-		for part in parts:
-			for point in part.points:
-				feet = maxf(feet,point.y)
+	var reach := (0.85+float(guardian)/(Roster.COUNT-1)*1.05)*0.5
+	var spots := Element.anchors(guardian,parts)
+	var feet := maxf(spots[5].y,spots[6].y)
+	if not defeated:
+		_motes(item,theme_kind,spots,center,extent,reach,accent,time,false)
 	for part in parts:
 		var points := PackedVector2Array()
 		for point in part.points:
 			points.append(center+Vector2(point.x,feet+(point.y-feet)*(1.0+breath))*extent)
 		var fill: Color = colors[part.tone]
-		if part.tone == 2 and item >= 0 and not defeated:
-			# The core takes the layer's colour and beats slowly.
+		if part.tone == 2 and not defeated:
+			# The core takes the element's colour and beats slowly.
 			fill = accent.darkened(0.18*(0.5+0.5*sin(time*2.4)))
 		draw_colored_polygon(points,fill)
 		points.append(points[0])
 		draw_polyline(points,P.TEXT_DIM if part.tone==1 else P.EDGE,1.0,true)
+	var risen := PackedVector2Array()
+	for spot in spots:
+		risen.append(Vector2(spot.x,feet+(spot.y-feet)*(1.0+breath)))
 	if item >= 0:
-		var risen := PackedVector2Array()
-		for spot in spots:
-			risen.append(Vector2(spot.x,feet+(spot.y-feet)*(1.0+breath)))
 		Element.growths(self,item,risen,center,extent,accent,P.LOCKED)
-		if not defeated:
-			Element.motes(self,item,risen,center,extent,accent,time,true)
+	else:
+		Element.theme_growths(self,theme_kind,Element.step_of(guardian),risen,center,extent,reach,accent,P.LOCKED)
+	if not defeated:
+		_motes(item,theme_kind,risen,center,extent,reach,accent,time,true)
 	if injury > 0 and not defeated:
 		# Persistent damage has static feedback, also under Reduced motion.
 		draw_line(center+Vector2(-0.15,-0.18)*extent,center+Vector2(0.04,0.18)*extent,P.VOID,1.5,true)

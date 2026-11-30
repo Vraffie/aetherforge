@@ -206,9 +206,9 @@ challenged against a partly restored session.
 ## 2026-11-30: living guardians
 
 `art/guardian_portrait.gd` now moves, which replaces its earlier static drawing.
-A living guardian breathes (its feet stay put), and each of the ten that can be
-fought carries the element of the ore layer it closes
-(`art/guardian_element.gd`): shapes grown on the body, and particles around it.
+A living guardian breathes (its feet stay put) and carries an element
+(`art/guardian_element.gd`). Each of the ten that can be fought has the element of
+the ore layer it closes: shapes grown on the body, and particles around it.
 
 | Floor | Ore | On the body | In motion |
 | --- | --- | --- | --- |
@@ -224,9 +224,26 @@ fought carries the element of the ore layer it closes
 | 30 | Hollowgold | gold crown and inlay | turning halo and glints |
 
 - The shared rules still hold: flat shapes, with no gradients, blur or glow. Fading
-  is plain opacity. The ore colour is an accent, and the screen names the floor.
-- Guardians past floor 30 only breathe. The mine has no layers there, so they have
-  no element.
+  is plain opacity. The element colour is an accent, and the screen names the floor.
+
+Past floor 30 the mine has no layers, so the other 80 take one of eight themes made
+for the art alone, ten guardians to each. They name no world, ore or reward.
+
+| Floors | Theme | On the body | In motion |
+| --- | --- | --- | --- |
+| 33–60 | frost | ice crystals and icicles | falling snow |
+| 63–90 | venom | swollen sacs with drips | bubbles that rise and burst |
+| 93–120 | storm | lightning rods | rain and bolts striking the rods |
+| 123–150 | tide | branching coral | spreading rings and thrown drops |
+| 153–180 | bloom | thorned blossoms | petals carried round the body |
+| 183–210 | ash | charred plates with hot cracks | climbing smoke and cinders |
+| 213–240 | stars | joined stars | twinkling and falling stars |
+| 243–270 | aether | held rune stones | ribbons winding upward |
+
+Within a theme the colour shifts a little from one guardian to the next, the
+particles grow in number and pace, and the growths change places and grow larger;
+the tenth carries them everywhere.
+
 - A beaten guardian is still and loses its particles; its growths turn grey.
 - Reduced motion holds one frame, with the particles in place.
 - Nothing animates while the screen is closed. It redraws at most 30 times a second.

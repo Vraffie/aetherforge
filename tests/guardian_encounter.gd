@@ -48,7 +48,10 @@ func _run() -> void:
 		shapes[signature] = true
 	for index in range(Roster.COUNT):
 		var expected: int = index if index < Guardians.COUNT else -1
-		check(Element.tier(index) == expected,"element follows the mine layer, none past it: "+str(index))
+		check(Element.tier(index) == expected,"ore element follows the mine layer: "+str(index))
+		var themed: int = -1 if expected >= 0 else (index-Guardians.COUNT)/Element.PER_THEME
+		check(Element.theme(index) == themed,"below the mine, ten guardians to a theme: "+str(index))
+		check(Element.accent(index).a == 1.0,"every guardian has an element colour: "+str(index))
 		if expected >= 0:
 			check(Materials.tier_of(Roster.entry(index).floor) == expected,"element matches the ore on its floor: "+str(index))
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
@@ -81,7 +84,7 @@ func _run() -> void:
 	check(not view.challenge_button.disabled,"reached guardian can fight")
 	check(view.chooser.item_count == Roster.COUNT+1,"the list holds the whole roster and one divider")
 	# Every element draws, and only a living guardian on show moves.
-	for index in range(Guardians.COUNT+1):
+	for index in range(Roster.COUNT):
 		view._look(index)
 		await process_frame
 		check(view.art.moving(),"a living guardian moves: "+str(index))

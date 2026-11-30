@@ -22,6 +22,9 @@ const TEXT_DIM := Color("#8e877d")
 # One colour per material, in the order of content/materials.gd. Colour is never the
 # only cue: floors, costs and the Forge page always name the material too.
 const ORES: Array[Color] = [Color("#ff9d47"), Color("#8fcf6a"), Color("#e8a07a"), Color("#b9c6e8"), Color("#d9603f"), Color("#5f8dff"), Color("#e9e2c8"), Color("#ff5f6d"), Color("#8770b5"), Color("#ffd447")]
+# One colour for each group of ten guardians below the mine, in the order of the
+# themes in art/guardian_element.gd. Art only: no such worlds exist yet.
+const GUARDIAN_THEMES: Array[Color] = [Color("#8fd8e8"), Color("#a9c93e"), Color("#a79bff"), Color("#3fb8a9"), Color("#e27aa6"), Color("#b5a69a"), Color("#e8dfae"), Color("#58d6c0")]
 const ALLOYS: Array[Color] = [Color("#7fd4ff"), Color("#c9a227"), Color("#4fe0b5"), Color("#ff8fd8")]
 
 static func material(item: int) -> Color:

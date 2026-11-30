@@ -153,6 +153,8 @@ godot --path . --script res://tools/capture_guardians.gd -- /tmp/guardian-previe
 
 ## 2026-11-30: elements and motion
 
-The ten playable designs breathe and carry the element of their ore layer; the
-other 80 only breathe. The silhouettes are unchanged. The table and rules are in
-`docs/UI_DESIGN.md`, section "living guardians".
+All 90 designs breathe and carry an element: the ten playable ones that of their
+ore layer, the other 80 one of eight art-only themes, ten to each. Those themes add
+no world, ore, stat or reward, and the 80 stay unavailable. The silhouettes are
+unchanged. The tables and rules are in `docs/UI_DESIGN.md`, section "living
+guardians".
