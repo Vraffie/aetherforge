@@ -8,7 +8,8 @@ const Session = preload("res://domains/excavation_session.gd")
 # Text that means a screen changes the game itself instead of asking for an
 # action. It cannot catch everything, so review screen changes too.
 const FORBIDDEN: Dictionary = {
-	"calls a rule that changes the game": "\\.(strike|buy|buy_skill|buy_automaton|buy_upgrade|buy_shell|wear|upgrade|open_cache|open_coffer|unlock_automation|unlock_heirloom|upgrade_heirloom|refine_all|make_alloy|raise_power|advance|advance_bastion|previous_floor|next_floor|select_tier|start|retire|apply)\\(",
+	"calls a rule that changes the game": "\\.(strike|buy|buy_skill|buy_automaton|buy_upgrade|buy_shell|wear|upgrade|open_cache|open_coffer|unlock_automation|unlock_heirloom|upgrade_heirloom|refine_all|make_alloy|raise_power|advance|advance_bastion|previous_floor|next_floor|select_tier|start|retire|apply|unlock|repeat_floor|record_rock|earn|apply_bonuses)\\(",
+	"changes something the game holds": "\\b(session|bastion|mining|refinery|chests|automata)(\\.\\w+|\\[[^\\]]*\\])*\\.(append|erase|clear|add|set|push_back|remove_at|fill|merge)\\(",
 	"writes to the game": "\\b(session|bastion|mining|refinery|chests|automata)(\\.\\w+|\\[[^\\]]*\\])+\\s*([-+*/]?=)(?!=)",
 }
 
@@ -219,10 +220,11 @@ func _replaced_session() -> void:
 func _screens_only_read() -> void:
 	for what in FORBIDDEN:
 		var pattern := RegEx.create_from_string(FORBIDDEN[what])
-		for file in DirAccess.get_files_at("res://ui"):
-			if not file.ends_with(".gd"):
-				continue
-			var lines := FileAccess.get_file_as_string("res://ui/" + file).split("\n")
-			for i in range(lines.size()):
-				if pattern.search(lines[i]) != null:
-					failures.append("ui/%s:%d %s: %s" % [file, i + 1, what, lines[i].strip_edges()])
+		for folder in ["ui", "art"]:
+			for file in DirAccess.get_files_at("res://" + folder):
+				if not file.ends_with(".gd"):
+					continue
+				var lines := FileAccess.get_file_as_string("res://%s/%s" % [folder, file]).split("\n")
+				for i in range(lines.size()):
+					if pattern.search(lines[i]) != null:
+						failures.append("%s/%s:%d %s: %s" % [folder, file, i + 1, what, lines[i].strip_edges()])

@@ -66,7 +66,7 @@ headless command-line runner is not done.
 | File | Role |
 |---|---|
 | `simulation/game.gd` | `act(action, args)` and `step(ticks, run_speed)` |
-| `simulation/ledger.gd` | Reads every balance under a stable id and compares two readings |
+| `simulation/ledger.gd` | Reads currency, ore and bar balances under stable ids and compares two readings |
 | `domains/excavation_session.gd` | Gained `can_raise_power()` and `raise_power()` |
 | `ui/main.gd` | All controls go through `_do()` |
 | `tests/screen_actions.gd` | Every screen control, what saves at once, and a scan for screens that write to the game |
@@ -98,8 +98,14 @@ To add an action:
 - Nothing stores events or listens for them yet. `sequence` restarts at each
   launch.
 - Progress made by time passing (`step`) sends no events.
-- The screen scan is two regular expressions. It cannot see a write through a
-  local alias (`var m = session.mining`), so review screen changes by hand.
+- `lost` and `gained` cover Marks, charge, Cogs, Temper, ore and bars only.
+  Levels, skills and skill points, power, shells, automatons and Heirlooms are
+  not listed, so some events have both empty.
+- Loading and offline catch-up (`codec.catch_up` in `ui/main.gd`) still change
+  the session outside `Game`.
+- The scan of `ui/` and `art/` is a few regular expressions over known names.
+  It cannot see a write through a local alias (`var m = session.mining`) or a
+  rule it does not list, so review screen changes by hand.
 - `domains/excavation_session.gd` is still the object that holds every domain,
   Bastion included.
 - Which actions save at once is the same mix as before. Whether all purchases
@@ -180,9 +186,10 @@ timeout 60 godot --headless --path . --quit-after 2
 - The full suite list is in `.github/workflows/headless.yml`. A suite passes
   when it prints `"passed": true` with no error lines.
 - A script error usually makes a suite hang, so keep the timeout.
-- CI uses Godot 4.4.1. Stage 1 was developed on 4.7.2. Layout tests set
-  `root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED`, because 4.4.1
-  headless inflates line heights.
+- CI uses Godot 4.4.1. Stage 1 was developed on 4.7.2. Headless 4.4.1
+  inflates line heights, so a layout check may need
+  `root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED` (see
+  `tests/automata.gd`).
 - Numbers loaded from JSON are floats.
 
 ## Open questions for the owner

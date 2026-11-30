@@ -1,6 +1,6 @@
 extends RefCounted
-# Everything the player can hold, each under one stable id. Actions report what
-# they used up and what they gave by comparing two readings.
+# The currencies, ore and bars the player holds, each under one stable id. Actions
+# report what they used up and gave of these by comparing two readings.
 
 static func balances(s) -> Dictionary:
 	# Charge is the Bastion's run currency, counted in hundredths.
