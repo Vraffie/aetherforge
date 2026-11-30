@@ -4,7 +4,7 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, stage 3 partly done (navigation).
+Last updated: 2026-11-30, stage 3 built. Stage 4 is next.
 
 ## Where things stand
 
@@ -14,8 +14,8 @@ stages, each its own branch and pull request.
 | Stage | Content | Status |
 |---|---|---|
 | 1 | One entry point for player actions | Merged (#28) |
-| 2 | Stronger save format and time tracking | Merged |
-| 3 | Unlocks, statistics, navigation | **In progress**: navigation done |
+| 2 | Stronger save format and time tracking | Merged (#29) |
+| 3 | Unlocks, statistics, navigation | Merged (#30, #31) |
 | 4 | Player level and XP (first stage a player will notice) | |
 | 5 | Earned-only random drops, shown odds, bad-luck limit | |
 | 6 | Timed jobs | |
@@ -51,6 +51,7 @@ stages above:
   written plan. Connect nothing without the owner's approval.
 - The game stays in world 1: floors 1–30.
 - Skills are separate from prestige.
+- Locked features are shown greyed out, with the goal needed to unlock them.
 - Cleared floors repeat or advance according to the toggle, and earlier floors
   stay reachable.
 - Original names and code-drawn art only (issue #19). No reference titles,
@@ -153,9 +154,11 @@ of issue #7; export and import are not done.
 - A new `Reforge` field must be listed as reset or kept in
   `domains/prestige/reforge.gd`.
 
-## Stage 3: navigation done, unlocks and statistics to do
+## Stage 3: navigation, unlocks and statistics
 
-Branch `stage3/navigation`. The owner asked for a main menu button, three other
+### Navigation
+
+The owner asked for a main menu button, three other
 screens that can be pinned to the bottom bar and told apart by their icons, and
 every other screen inside the main menu.
 
@@ -166,7 +169,7 @@ every other screen inside the main menu.
 | `ui/menu_page.gd` | Lists unpinned screens and chooses the pins |
 | `ui/screen_button.gd` | Icon, caption and note, used by both |
 | `art/shapes.gd` | The `nav.*` icons |
-| `tests/screens.gd` | Pin rules and saving |
+| `tests/screens.gd` | Pin rules, saving and unlock goals |
 | `tests/screen_actions.gd` | Bar and menu controls, and that the bar stays on screen |
 
 To add a screen:
@@ -174,8 +177,10 @@ To add a screen:
 1. Add its id and title to `domains/screens.gd`.
 2. Add its page in `_build_ui` in `ui/main.gd`, in the same order as `IDS` and
    before Main menu. The tab title must match.
-3. Add a `nav.<id>` icon to `art/shapes.gd`.
+3. Add a `nav.<id>` icon to `art/shapes.gd`, and list its id in `IDS` there. No
+   point may be further than 1.2 from the centre.
 4. The menu grid has three columns, and each tile is 132 high. Check the layout.
+5. If it should start locked, add its rule and goal to `domains/unlocks.gd`.
 
 Choices made while building it, which the owner has not confirmed: the default
 pins are Excavation, Bastion and Forge; Main menu sits at the right end; new pins
@@ -187,11 +192,43 @@ Each page scrolls when short of room. With the guide open in a new game on a
 and Forge 5. With the guide paused, a game on floor 28 needs no scrolling. Touch
 scrolling has not been tried on a device.
 
-Still to do: unlocks and statistics. `Game.acted` reports each successful action
-and can feed statistics, but progress made by time sends no events and the
-ledger covers currencies and materials only (see the stage 1 limits).
-`sim_ticks` and `offline_ticks` give played and away time. How locked features
-should look is undecided.
+### Unlocks
+
+`domains/unlocks.gd` holds every rule. Nothing about unlocking is saved: it is
+worked out from the game, so a rule must never become false again. That includes
+after a Reforge, which resets the pickaxe and the floor.
+
+| Screen | Opens after | Goal shown |
+|---|---|---|
+| Automatons | The first pickaxe upgrade | Upgrade your pickaxe |
+| Skills | The first Sigil Coffer (60 rocks) | Break 60 rocks, with progress |
+| Reforge | Automatic mining or floor 15 | Research automatic mining, or reach floor 15 |
+
+Every other screen is always open. A locked screen cannot be opened from the bar
+or the menu, and cannot be newly pinned. One already on the bar stays there,
+greyed, and can be taken off. This locks screens only, not controls inside a
+screen.
+
+### Statistics
+
+| File | Role |
+|---|---|
+| `domains/statistics.gd` | Saved totals: ore, bars, Cogs, Marks and deepest floor ever |
+| `ui/statistics_page.gd` | The screen; the other rows are read from the game |
+| `tests/statistics.gd` | What counts, saving, Reforge and the screen |
+
+- Totals are counted in `domains/excavation_session.gd` where the amounts are
+  earned. They do not use `Game.acted`, which misses progress made by time.
+  A new source of ore, bars, Cogs or Marks must call `stats.add`, or be left out
+  on purpose.
+- Salvage Cache supplies and the bars paid for Bastion milestones are not counted.
+- Totals start at zero in earlier saves, and so do the two time rows in saves
+  from before stage 2. The screen says so.
+- "Time played" is simulated time, so developer speed counts ten times over.
+- Reforge keeps all of it.
+
+The thresholds, the rows shown and what counts were chosen while building and
+the owner has not confirmed them.
 
 ## How to test
 
@@ -227,5 +264,3 @@ Suggested answers are in brackets. None of them is approved.
 - Is an alloy the intended two-ore bar, and is it fine that Palecopper and
   Duskcobalt are in no alloy?
 - Balance and pacing numbers are placeholders.
-- In a new game, are locked features shown greyed out with their goal, or hidden?
-  (Greyed out.)

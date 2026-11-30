@@ -31,6 +31,18 @@ func _line(parent: Control, words: String, font_size: int, color: Color) -> Labe
 	parent.add_child(label)
 	return label
 
+# For tiles wide enough to hold a long note on two or three lines.
+func wrap_note() -> void:
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+# Disabled, with the icon and caption faded to match.
+func set_greyed(on: bool) -> void:
+	if disabled == on:
+		return
+	disabled = on
+	icon_art.modulate.a = 0.4 if on else 1.0
+	caption.add_theme_color_override("font_color", Palette.TEXT_DIM if on else Palette.TEXT)
+
 func set_note(words: String) -> void:
 	note.text = words
 	note.visible = words != ""

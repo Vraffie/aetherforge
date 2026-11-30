@@ -1,8 +1,8 @@
 extends RefCounted
 # The game's screens and which of them are pinned to the bottom bar. Every screen
 # that is not pinned is reached through the main menu. Ids are saved, so keep them.
-const IDS: Array[String] = ["excavation", "bastion", "forge", "automatons", "skills", "reforge"]
-const TITLES: Dictionary = {"excavation": "Excavation", "bastion": "Bastion", "forge": "Forge", "automatons": "Automatons", "skills": "Skills", "reforge": "Reforge"}
+const IDS: Array[String] = ["excavation", "bastion", "forge", "automatons", "skills", "reforge", "statistics"]
+const TITLES: Dictionary = {"excavation": "Excavation", "bastion": "Bastion", "forge": "Forge", "automatons": "Automatons", "skills": "Skills", "reforge": "Reforge", "statistics": "Statistics"}
 const MAX_PINS: int = 3
 const DEFAULT_PINS: Array[String] = ["excavation", "bastion", "forge"]
 
