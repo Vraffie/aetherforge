@@ -7,7 +7,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 # Written out again on purpose: changing what saves at once should need both.
-const SAVES: Array[String] = ["open_coffer", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide"]
+const SAVES: Array[String] = ["open_coffer", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
 
 var failures: Array[String] = []
 var codec = Save.new()
@@ -49,6 +49,7 @@ func _refusals() -> void:
 		"upgrade_automata": {"id": "nothing"}, "buy_shell": {"id": "nothing"}, "wear_shell": {"unit": 5, "id": ""},
 		"buy_skill": {"id": "nothing"}, "reforge": {"revision": "stale"}, "seed_heirlooms": {"seed": 0},
 		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"}, "finish_guide": {},
+		"set_pins": {"ids": ["excavation", "bastion", "forge"]},
 	}
 	for action in requests:
 		var result: Dictionary = game.act(action, requests[action])
@@ -129,6 +130,7 @@ func _play_everything() -> String:
 	run.call("set_guide_paused", {"on": true})
 	s.guide.step = s.guide.PREVIEW
 	run.call("finish_guide")
+	run.call("set_pins", {"ids": ["skills", "forge"]})
 	for action in Game.ACTIONS:
 		check(done.has(action), "%s is exercised" % action)
 	for action in SAVES:

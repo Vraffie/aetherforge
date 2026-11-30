@@ -20,7 +20,7 @@ jobs:
       - name: Run smoke suites
         run: |
           set -e
-          for suite in smoke core_smoke replay_smoke registry_scheduler_smoke amount_extended streams_powers mining_content excavation_slice persistence_smoke bastion_slice art_geometry mine_floor_input bastion_view chests core_loop excavation_upgrades materials reforge skills automata dev_speed guided_start screen_actions actions save_file; do
+          for suite in smoke core_smoke replay_smoke registry_scheduler_smoke amount_extended streams_powers mining_content excavation_slice persistence_smoke bastion_slice art_geometry mine_floor_input bastion_view chests core_loop excavation_upgrades materials reforge skills automata dev_speed guided_start screen_actions actions save_file screens; do
             timeout 60 godot --headless --path . --script "res://tests/$suite.gd" > suite.log 2>&1 || { cat suite.log; exit 1; }
             cat suite.log
             if grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:' suite.log; then exit 1; fi
