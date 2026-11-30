@@ -154,3 +154,111 @@ example Furnace Magistrate on floor 111); renaming is not proposed.
 [WORLD_DESIGN_500.md](WORLD_DESIGN_500.md) drafts floors 241–500. If it is adopted,
 it answers the question above: floors 241–270 become The Last Forge, a full region,
 and frost, venom, tide and bloom are kept for later regions instead of dropped.
+
+## 2026-11-30: subthemes for every five floors (draft)
+
+Status: draft for review. None of these is drawn or approved. A region keeps its
+accent, guardian motif and motion. A subtheme adds one place inside the region:
+one large, flat shape behind the rocks, with at most a small change to the
+motion. The middle stays dark, and Reduced motion holds a still frame. The names
+are for design and need not be shown in the game.
+
+### Hollow (1–30)
+
+The ore growths already drawn stay as they are. The subtheme sits behind them.
+
+| Floors | Subtheme | Behind the rocks | Small motion |
+| --- | --- | --- | --- |
+| 1–5 | The Cold Intake | leaning timber props and a crossbeam; an unlit hanging lamp | the lamp sways |
+| 6–10 | The Rootbound Gallery | thick roots coming through the roof and down the walls | root tips stir |
+| 11–15 | The Quench Channels | a riveted pipe run emptying into stone troughs | slow drips and one ripple |
+| 16–20 | The Haulage Shaft | cart rails along the floor, a pulley wheel and hanging rope | the rope swings |
+| 21–25 | The Banked Furnaces | two arched furnace mouths, low at the sides, with a thin ember slit | the slit brightens and dims |
+| 26–30 | The Throne Approach | stepped pillars at both sides, torn banners, the stairs of a dais | banner edges move |
+
+### Emberdeep (31–60)
+
+| Floors | Subtheme | Behind the rocks | Small motion |
+| --- | --- | --- | --- |
+| 31–35 | The Stoking Halls | rows of fire doors and coal chutes | doors glow in turn |
+| 36–40 | The Bellows Gallery | pleated bellows and wide air ducts | slow breathing |
+| 41–45 | The Slag Runs | open gutters carrying slag along the floor | a crust drifts |
+| 46–50 | The Casting Floor | hanging ladles over rows of empty moulds | one ladle tips a little |
+| 51–55 | The Chimney Roots | the bases of huge flues rising out of view | smoke drawn upward |
+| 56–60 | The Great Crucible | the rim of one vessel as wide as the screen | heat lines along the rim |
+
+### The Forgotten Reach (61–90)
+
+| Floors | Subtheme | Behind the rocks | Small motion |
+| --- | --- | --- | --- |
+| 61–65 | The Broken Gate | a fallen gateway and a split lintel | grit falls from the break |
+| 66–70 | The Pennant Walk | a colonnade with torn pennants | pennants stir |
+| 71–75 | The Reliquary Shelves | niches cut in tiers, most of them empty | one niche lights briefly |
+| 76–80 | The Toppled Colossi | huge stone hands and a face lying half buried | slow falling dust |
+| 81–85 | The Sealed Tombs | slab doors bound with old straps | a seam shows light |
+| 86–90 | The Empty Treasury | open strongroom arches and bare plinths | one socket after another lights |
+
+### Resonant Expanse (91–120)
+
+| Floors | Subtheme | Behind the rocks | Small motion |
+| --- | --- | --- | --- |
+| 91–95 | The Humming Flats | short tuning rods standing in rows | rods tremble |
+| 96–100 | The Chime Galleries | hanging crystal chimes of mixed length | chimes swing apart and back |
+| 101–105 | The String Chasm | taut cables crossing from wall to wall | one string vibrates at a time |
+| 106–110 | The Echo Wells | ringed shafts sunk in the floor | rings spread outward |
+| 111–115 | The Shatterfield | cracked crystals and their fallen halves | short arcs across the cracks |
+| 116–120 | The Choir Spire | a single tall crystal ringed by smaller ones | rings pulse from its centre |
+
+### Astral Vault (121–150)
+
+| Floors | Subtheme | Behind the rocks | Small motion |
+| --- | --- | --- | --- |
+| 121–125 | The Skylight Shafts | openings in the roof showing set stars | slow twinkling |
+| 126–130 | The Chart Room | lines and circles of a star map cut into the walls | one line traces itself |
+| 131–135 | The Orrery Hall | large nested rings holding small spheres | the spheres creep along |
+| 136–140 | The Fallen Stars | impact bowls with cooling fragments | an occasional falling star |
+| 141–145 | The Lens Galleries | tall framed lenses on stands | a glint crosses each lens |
+| 146–150 | The Keystone Dome | a ribbed dome with one great set star | constellations light in turn |
+
+### Aether Rift (151–180)
+
+| Floors | Subtheme | Behind the rocks | Small motion |
+| --- | --- | --- | --- |
+| 151–155 | The First Tear | a thin split running down one wall | a ribbon leaks from it |
+| 156–160 | The Floating Shelves | slabs of floor hanging in the air | slabs rise and settle |
+| 161–165 | The Runestone Circle | standing stones, some held above their bases | runes light in order |
+| 166–170 | The Braided Currents | wide channels crossing one another overhead | ribbons wind along them |
+| 171–175 | The Folded Halls | arches repeated at mismatched angles | the farthest arch drifts |
+| 176–180 | The Open Wound | one broad rift framed by broken stone | everything near it winds upward |
+
+### Clockwork Dominion (181–210)
+
+| Floors | Subtheme | Behind the rocks | Small motion |
+| --- | --- | --- | --- |
+| 181–185 | The Winding Gate | a huge coiled spring and ratchet | one click at a time |
+| 186–190 | The Gear Galleries | meshed wheels set into both walls | wheels turn in step |
+| 191–195 | The Piston Banks | rows of cylinders along the floor | strokes in sequence |
+| 196–200 | The Boiler Decks | riveted drums, gauges and pipes | short puffs of steam |
+| 201–205 | The Assembly Line | belts and jointed arms holding unfinished parts | the belt steps forward |
+| 206–210 | The Master Escapement | one pendulum and escape wheel filling the back wall | a slow, even swing |
+
+### Origin (211–240)
+
+| Floors | Subtheme | Behind the rocks | Small motion |
+| --- | --- | --- | --- |
+| 211–215 | The Blank Stone | smooth walls with a few drawn guide lines | lines appear slowly |
+| 216–220 | The Outline Halls | arches drawn as outline and only partly filled | one part fills in |
+| 221–225 | The Pattern Moulds | hollow forms shaped like earlier ores and tools | fragments drift toward them |
+| 226–230 | The Gathering | broken pieces held in the air around a gap | pieces converge |
+| 231–235 | The Last Steps | a plain white stair leading down | a teal pulse climbs it |
+| 236–240 | The First Light | a single ring around one teal core | everything locks into place |
+
+### The Last Forge (241–250, first part)
+
+This uses the ninth-region proposal in [WORLD_DESIGN_500.md](WORLD_DESIGN_500.md),
+which is also a draft.
+
+| Floors | Subtheme | Behind the rocks | Small motion |
+| --- | --- | --- | --- |
+| 241–245 | The Anvil Plateaus | stepped anvil-shaped shelves | falling sparks |
+| 246–250 | The Feeding Channels | channels bringing metal in each earlier accent | the colours flow in turn |
