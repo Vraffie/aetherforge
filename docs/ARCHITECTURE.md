@@ -52,3 +52,17 @@ open, such as a screen, may depend on it.
 state, and a missing or unusable value never rejects a save. The envelope's
 `CONTENT` is now 2, so an earlier build leaves a newer save alone instead of
 dropping the level when it saves. `FORMAT` is unchanged.
+
+## 2026-11-30: geodes
+
+`domains/vault/geodes.gd` keeps counts only: rocks that have had their chance,
+rocks since the last find, geodes found and opened, and opens since the last of
+the best rarity. Each result is a SHA-256 hash of the session's saved seed, a
+stream name and a count, so it is the same on every engine version, after a
+reload, and online or offline. The seed is the one that fixes the Heirloom order.
+`tests/geodes.gd` pins results for one seed. Changing the hash input, an odd or
+the order of rewards changes what existing saves will find.
+
+The optional `geodes` field is in the state. A missing or inconsistent value
+starts from nothing and never rejects a save. The envelope's `CONTENT` is now 3.
+`FORMAT` is unchanged.
