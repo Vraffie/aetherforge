@@ -140,3 +140,22 @@ content without rebuilding controls. UI views still read the session and request
 changes through the existing actions. Disclosure (equipment, material archive,
 future discoveries) is view state only. See [UI_DESIGN.md](UI_DESIGN.md) for the
 required presentation and review rules. Save schema and unlock rules are unchanged.
+
+## 2026-11-30: Warm Basalt presentation shell
+
+`ui/workshop.tscn` is the default entry point. `ui/workshop.gd` extends the
+established main controller and preserves its action/save ownership, page
+instances, dialogs and signals. Its hidden original shell is a compatibility
+bridge; new presentation lives in `ui/workshop_shell.gd`, and the original
+`ui/main.tscn` remains available for the existing controller tests. Native
+`art/workshop_mine.gd` replaces only the mine drawing and geometry, retaining
+MineFloor's hold, keyboard, hit and motion contracts. This deliberately avoids
+a simultaneous rewrite of every secondary page.
+
+`ExcavationSession.strike_damage_at(level)` is a pure projection, shared by
+`strike_damage()` and the displayed next-level benefit. Its formula, rounding
+and save schema are unchanged. The new shell requests existing actions rather
+than changing authoritative state. Saved pins remain intact; Archive uses a
+presentation-only primary list so older custom pins cannot strand screens.
+Safe areas are converted with the existing Design helper. All new UI design
+work follows `docs/UI_DESIGN.md` and the reference kit under `docs/design-kit/`.

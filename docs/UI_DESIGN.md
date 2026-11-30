@@ -1,95 +1,125 @@
 # Aetherforge interface design
 
-This is the presentation contract for new screens and changes to existing screens.
-The owner approved the complete UI review on 2026-11-30 and requested that future
-work follow the same design. This dated direction supersedes earlier references
-to navy dashboard panels or a star field behind the interface. World art remains
-procedural, and gameplay, content IDs and saved progression remain independent.
+This is the presentation contract for all future UI changes. The owner's
+2026-11-30 Warm Basalt brief and Downloads design kit supersede the earlier
+workshop review. Excavation is the first fully adapted screen, on desktop and
+mobile. Other screens use the shared shell and theme while retaining their
+existing page components. Do not represent those pages as fully redesigned.
 
-## Character
+## Workshop clarity
 
-An underground mining workshop: charcoal, stone, brass and mineral light. Use the
-existing procedural silhouettes and material colors. Keep texture in the mine and
-combat views. Data, menus and inventories have a quiet, solid background. Do not
-add decorative stars, gradients, glow, floating dashboard cards or new color
-palettes to make a page look finished. Give each screen a specific player purpose.
+The Hollow is an ancient underground forge: cut basalt, soot-stained iron,
+burnished bronze and restrained mineral light. Keep chrome matte, architectural
+and quiet. Atmosphere belongs inside the world viewport. No raster textures,
+blur, gradients, shadows, bevels or decorative glow behind readouts. References
+are layout/art direction, never runtime backgrounds or invented gameplay data.
+The reference specification and web token mapping live in `docs/design-kit/`.
 
-## Shared implementation
+## Semantic tokens
 
-- `art/palette.gd` owns all semantic colors. Charcoal is the ground; warm brass
-  marks the main action and selected navigation; mineral green signals progress;
-  violet belongs to resonance and rare rewards. Label every status; color alone
-  must never carry meaning.
-- `art/theme.gd` owns surfaces, states and focus. Default buttons are secondary.
-  `PrimaryButton` identifies the main action, `QuietButton` is a low-emphasis
-  utility, `TabButton` switches local views, and `NavButton` switches screens.
-  `ResourcePanel` is a borderless HUD grouping. Reuse these roles; do not recreate
-  styles inside a page. World overlays may use a thin border for legibility.
-- `ui/design.gd` owns text roles, spacing, touch targets and common constructors.
-  Use title 26, section 18, body 16 and detail 14 logical pixels. The brand and HUD
-  captions may use 12; instructions, costs and benefits must remain readable.
-  Spacing follows 4/8/12/16/24. Corners are 3 px, not pill-shaped.
-- `ui/adaptive_grid.gd` and `ui/adaptive_row.gd` own responsive arrangements.
-  Prefer containers over manual offsets; absolute positioning is reserved for
-  world overlays and the procedural views.
+`art/palette.gd` is the runtime source of truth. Existing constant names are
+aliases retained for compatibility; use their semantic role consistently.
 
-## Hierarchy and navigation
+| Role | Hex | Runtime token |
+| --- | --- | --- |
+| World canvas | #121110 | VOID |
+| Basalt chrome | #1B1917 | NAVY |
+| Elevated cards | #24211E | SLATE |
+| Hairline dividers | #38332E | EDGE |
+| Primary bone text | #E4DFD7 | TEXT |
+| Secondary ash text | #8F887F | TEXT_DIM |
+| Disabled silhouettes | #4A453F | LOCKED |
+| Active navigation, affordable purchase, unlock | #B88A4D | AMBER |
+| Heat, timers, Blast Keg, temporary combat economy | #D96B27 | EMBER |
+| Ore veins, positive deltas, growth, completion | #4E8C75 | TEAL |
+| Aether, Sigils, rare anomalies, prestige | #7E6AA8 | VIOLET |
+| Warning or shortfall, always paired with text/icon | #A84A3E | DANGER |
 
-Each screen has one clear title in the persistent shell, a brief contextual
-subtitle, then its work area. Never substitute a balance or empty-state message
-for the page title. Balances belong beside the decision they affect; do not show
-unrelated mining balances on every page. Keep one dominant action per work area.
-Use clear verbs: Refine, Research, Deliver, Claim. Keep names, benefits and prices
-in separate text roles. Avoid paragraphs embedded in buttons.
+Aim for 60% surfaces, 30% neutral information and 10% functional accents.
+Material-specific colors are reserved for identifiable ore/alloy artwork in
+existing inventory pages. Never use them for unrelated interface decoration.
+Bone and ash support ordinary text on basalt. Verdigris deltas use large bold
+text (20 logical px); use bone/ash for smaller descriptions. Rust and locked
+colors must not be the sole means of reading an instruction or requirement.
 
-The mine is the main surface on Excavation. Equipment is expandable, settings
-live under More, and the guide is one current objective with optional instructions.
-Detailed cancellation consequences belong at the confirmation interaction.
-Reforge must always display losses, retained progress and its separate confirmation.
-Do not hide odds, guarantees, prices, unlock requirements or irreversible effects.
+## Shared components
 
-The bottom bar contains the saved pins and More. More lists available unpinned
-screens, previews the next discovery and exposes the complete future-discovery
-list on demand. Customization still exposes every screen and preserves pin rules.
-Do not rename saved screen IDs when changing visible navigation labels.
+- `art/theme.gd` owns theme roles and states. `PrimaryButton` is bronze with soot
+  text, `EmberButton` is the tactical/heat action, `QuietButton` is utility,
+  `TabButton` switches local content and `NavButton` changes screens.
+- Use 6 px chamfers with one straight segment per corner, 1 px borders, no
+  shadows. Progress tracks are flat 2 px rectangles. Hover lifts the surface by
+  6% with a bronze hairline; pressed surfaces change clearly; focus has a visible
+  2 px bronze outline. Disabled purchases show a written reason and held/cost.
+- Inter is the bundled sans-serif; `Numbers` uses bundled DejaVu Sans Mono.
+  Their licenses are alongside the fonts. All ticking currencies, costs, deltas,
+  timers and counts use monospaced numerals. Uppercase panel headings have
+  approximately 0.06 em added spacing. Prefer sentence case for explanations.
+- `ui/design.gd` supplies buttons, text, amounts and safe-area conversion.
+  Spacing uses 4/8/12/16/24. Body text is normally 16 px; costs 14 px, contextual
+  labels 12 px. Only short HUD captions and rail labels may use 9–11 px.
+- `art/workshop_icon.gd` supplies named 16/24 px monoline icons, 1.5 px strokes,
+  sharp joins and optional 6 px status dots. Pair icons with labels/tooltips.
+- Use containers and existing adaptive primitives. Reserve absolute geometry
+  for world art and tactical overlays; never manually position page text.
 
-## Progressive disclosure
+Every upgrade follows the same three beats: title and current→next level;
+quantified benefit; named resource cost with held/required, affordability track
+and action. Use domain calculations for costs and damage previews. Percentage
+points must be labeled `pp`; a local modifier must not imply the final total
+benefit after all multipliers. Maximum levels must never request an invalid
+next material. No fictional queue, buff, balance, unlock or price may appear.
 
-Show discovered materials and owned inventory by default, with the next material
-and its floor as a hint. The material archive exposes all materials and recipes.
-Never hide inventory merely because a Reforge moved the player to an earlier
-floor. Gate presentation from existing domain state; do not introduce new unlocks
-or change costs. Never discard unavailable controls or content from the game:
-keep them discoverable through the appropriate archive, prerequisite or catalog.
+## Layout and navigation
 
-## Responsive and accessible behavior
+The default scene is `ui/workshop.tscn`. Its adapter retains the established
+action/save controller, screens and confirmation flows. `ui/workshop_shell.gd`
+is presentation only. Do not mutate progression when resizing, switching tabs
+or calculating previews. Do not rename saved screen IDs.
 
-The base canvas is 390 × 844 with `canvas_items` and `expand`; the desktop window
-opens at 720 × 900. Layouts must reflow, not shrink a fixed desktop dashboard.
-Below 560 logical px the mine controls move above the rocks, freeing both side
-lanes. Description/action rows stack below 500 px. Grids choose columns from
-available width and visible content. Navigation remains outside page scrolling. On mobile, display safe-area insets
-are converted from physical pixels to logical margins around the shell.
-Keep interactive targets at least 48 × 48 logical px, explicit keyboard focus,
-wrapping descriptions, named icons, and the Reduced motion preference. Abbreviate
-long HUD values with the exact value available in a tooltip. Do not clip costs or
-prerequisite text. Use a scrollable page for long content rather than shrinking
-text. Do not add nested scroll areas without a specific interaction need.
+Desktop at 1000 logical px and above: 44 px HUD, 72 px rail, fluid world and
+360 px inspector. The seven pillars are Mine, Forge, Bastion, Research, Garden,
+Archive and Reforge. Garden stays disabled until a real cultivation screen is
+implemented. Archive exposes secondary screens and Settings. Status dots
+indicate actual work/encounters and retain text/tooltips explaining state.
+
+Below 1000 px: compact Ore/Bars/Gold/Floor strip, world about 45% of usable
+height, then a scrollable action drawer. A fixed five-slot Mine/Forge/Bastion/
+Research/More bar remains outside scrolling. Drawer tabs are Tools, Finds and
+Crew; Tools groups equipment into Tools, Field kit and Workshop. Every actual
+upgrade remains reachable, including locked and maximum-level states. The
+Blast Keg stays bottom-right inside the world, clear of rock targets.
+
+Primary navigation is fixed in this shell. Saved pin preferences remain intact
+for compatibility but do not hide secondary screens from Archive/More. Keep
+refining reachable from the Excavation Tools drawer and the Forge page. Guide
+links must open the appropriate drawer; secondary pages retain their current
+objective and the Reforge guide-completion action. Guardian controls belong in Tools.
+Unbuilt systems must remain explicitly unavailable, with no simulated action.
+
+## Accessibility and disclosure
+
+Minimum button targets are 48×48 logical px, with keyboard focus and wrapping
+text. Mine targets retain the original pointer/hold and keyboard input model.
+Use opacity feedback and static damage badges; never move hit targets or add
+shake for feedback. Respect Reduced motion, including the automaton pose.
+On mobile, physical display safe areas are converted to logical shell insets.
+Long page/drawer content scrolls vertically; horizontal overflow is a defect.
+Large HUD amounts abbreviate with exact tooltip values. Keep owned inventory
+visible after Reforge, and expose complete materials/recipes through archives.
+Reforge retains its loss/retention ledger and confirmation. Preserve all odds,
+guarantees, costs, unlock requirements and irreversible-effect disclosures.
+Save failures and newer-save notices must remain visible and lead to Settings.
 
 ## Acceptance for future changes
 
-Before delivering a UI change:
-
-1. Read this file and reuse the theme, text roles and adaptive layout primitives.
-2. Check fresh progression, unavailable content, owned content and large balances.
-3. Render at 360 × 800, 390 × 844, 720 × 900 and a wide desktop viewport. Resize
-   an already-open page to catch stale layouts. Expand equipment and catalogs.
-4. Check title/context, primary action, focus visibility, wrapped costs, touch
-   targets, scrolling and bottom navigation. Check running combat and guardian
-   states when affected. Preserve disclosure of odds and destructive consequences.
-5. Run `tests/ui_design.gd` and the affected action/regression suites. Attach
-   representative screenshots to the review. A successful headless test does not
-   establish physical-device usability; record device testing separately.
-
-Any new component role belongs in the shared theme/design API and this document,
-not in a one-off per-screen style. Preserve game actions and persistence contracts.
+1. Read this contract and reuse its tokens/components. Add any new reusable
+   component role here and in the theme, instead of creating an isolated style.
+2. Verify fresh, progressed, unavailable, maximum-level and large-balance states.
+3. Resize the running UI through 360×800, 390×844, 720×900, 1280×720, 1440×810
+   and 1920×1080. Check every affected drawer/category, long content and archive.
+4. Check real purchases, mining, refining, recruitment, finds, guide links and
+   fixed navigation. Keep browsing and previews free of save-state mutations.
+5. Run `tests/workshop_design.gd`, `tests/ui_design.gd` and affected action suites.
+   Render desktop/mobile screenshots. Headless layout checks and Linux renders
+   do not establish physical Android/iOS device usability; report it separately.

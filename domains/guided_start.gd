@@ -17,16 +17,16 @@ func destination(s) -> String:
 func instruction(s) -> String:
 	match step:
 		ORE: return "Hold a rock until it breaks, then move to the next. Rocks broken: %d/5." % mini(5, s.chests.rocks_broken)
-		BAR: return "Tap Refine all below the mine. Five Cinderite ore make one bar in three seconds."
+		BAR: return "In Excavation, open Tools and tap Refine all, or use the Forge. Five Cinderite ore make one bar in three seconds."
 		PICK: return "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage."
 		HELPER: return "Claim your free automaton. It keeps mining while you defend the forge."
 		WAVE: return "Start a tier 1 run and survive wave 1. Cleared waves pay Marks. The run continues when you change tabs."
-		CACHE: return "Break 20 rocks in total, then tap Cache on the left of the mine to collect the supplies. Rocks: %d/20." % mini(20, s.chests.rocks_broken)
+		CACHE: return "Break 20 rocks in total, then open Excavation → Finds → Salvage Cache to collect the supplies. Rocks: %d/20." % mini(20, s.chests.rocks_broken)
 		DRILL:
 			if s.automation_unlocked:
-				return "Switch on Auto at the right of the mine to start the automatic pickaxe."
+				return "Switch on Auto mine in the Excavation Tools drawer to start the automatic pickaxe."
 			if s.bastion.marks >= 10:
-				return "In Excavation, spend 10 Marks on Research automatic mining, then switch on Auto."
+				return "In Excavation → Tools, spend 10 Marks on Automatic mining, then switch on Auto mine."
 			return "Earn 10 Marks from cleared waves. Start another run if the core falls. Save your Marks for mining research (%d/10)." % s.bastion.marks
 		PREVIEW: return "Read what Reforge resets and keeps. At floor 15 your first Temper can buy the Founder’s Maul. Finish the guide whenever you’re ready."
 	return ""
