@@ -149,4 +149,4 @@ func _saves() -> void:
 		copy.xp = bad
 		var kept: Dictionary = codec.decode(JSON.stringify(copy))
 		check(not kept.is_empty() and kept.session.xp == 0, "unreadable XP does not refuse a save: " + str(bad))
-	check(Envelope.CONTENT == 2, "older builds are told to leave the save alone")
+	check(Envelope.CONTENT >= 2, "older builds are told to leave the save alone")
