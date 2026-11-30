@@ -22,7 +22,7 @@ var revision: int = 0 # Counts the saves of the open game.
 var accounted_until: int = 0
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":6,"guided_start":{"step":s.guide.step,"paused":s.guide.paused},"pins":s.pins,"stats":s.stats.encode(),"geodes":s.geodes.encode(),"research":s.research.encode(),"market":s.market.encode(),"temper":s.temper,"heirlooms":s.heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels,"xp":s.xp,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
+	return JSON.stringify({"version":6,"guided_start":{"step":s.guide.step,"paused":s.guide.paused},"pins":s.pins,"stats":s.stats.encode(),"geodes":s.geodes.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"temper":s.temper,"heirlooms":s.heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels,"xp":s.xp,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -133,6 +133,9 @@ func decode(raw: String) -> Dictionary:
 	s.pins = Screens.restore(d.get("pins"))
 	s.geodes.restore(d.get("geodes"))
 	s.stats.restore(d.get("stats"), Grid.MAX_FLOOR, PlayerLevel.MAX_LEVEL)
+	# After the floors reached are known. It sets the deepest floor the dig may reach.
+	s.guardians.restore(d.get("guardians"), s.best_floor())
+	s.apply_bonuses()
 	return {"session":s,"saved_at":d.saved_at.to_int()}
 
 # A file on disk is the game state in an envelope. Files from before the envelope

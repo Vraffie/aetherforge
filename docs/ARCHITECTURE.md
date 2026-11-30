@@ -94,3 +94,13 @@ other large whole numbers. A value that cannot be right is ignored and never
 rejects a save. A Reforge replaces the whole object. The envelope's `CONTENT` is
 now 5. `FORMAT` is unchanged.
 
+## 2026-11-30: guardians
+
+- `domains/mining/guardians.gd` holds the rules and state. The session advances it
+  once a tick, so a fight also runs on offline catch-up ticks.
+- `Grid.ceiling` is the deepest floor the dig may reach. The session sets it from
+  the guardians and never saves it. The grid does not know about guardians.
+- The `challenge_guardian` action saves at once.
+- Saves hold an optional `guardians` object (content version 6). On load, every
+  guardian above the deepest floor ever reached counts as beaten, so a game from
+  before guardians keeps its progress. Bad values never reject a save.

@@ -29,6 +29,7 @@ func _init() -> void:
 func played(deepest: int = 20):
 	var s = Session.new()
 	s.mining.deepest = deepest
+	s.guardians.beaten = s.guardians.passed_by(deepest)
 	s.mining.floor_number = deepest - 2
 	s.mining.repeating = true
 	s.mining._reset_nodes()
@@ -93,6 +94,7 @@ func first_cycle(batch: int) -> String:
 			while s.mining.nodes[index] > 0:
 				s.strike(index)
 		s.refine_all()
+		s.challenge_guardian() # Refused until the next one is reached and ready.
 		for tick in range(0, 60, batch):
 			s.advance(mini(batch, 60 - tick))
 		s.buy("pickaxe", 100)
@@ -115,6 +117,7 @@ func _first_cycle() -> void:
 	var veteran = Session.new()
 	veteran.reforges = 1
 	veteran.mining.deepest = Reforge.GATE_FLOOR
+	veteran.guardians.beaten = veteran.guardians.passed_by(Reforge.GATE_FLOOR)
 	check(Reforge.preview(veteran).available, "existing prestige players keep access")
 
 func _preview_and_apply() -> void:
@@ -125,6 +128,7 @@ func _preview_and_apply() -> void:
 	check(codec.encode(s, 1) == before, "preview changes nothing")
 	check(offer.available and offer.temper_gain == 6 and offer.reset == Reforge.RESET_TEXT and offer.kept == Reforge.KEPT_TEXT, "preview lists the offer")
 	s.mining.deepest = 21
+	s.guardians.beaten = s.guardians.passed_by(21)
 	var deeper: String = codec.encode(s, 1)
 	check(not Reforge.apply(s, offer.revision) and codec.encode(s, 1) == deeper, "an old preview is refused")
 	s.temper = 3
@@ -289,6 +293,7 @@ func _page() -> void:
 	page.show_state(s)
 	check(page.start_button.disabled, "button locked below the gate")
 	s.mining.deepest = 15
+	s.guardians.beaten = s.guardians.passed_by(15)
 	page.show_state(s)
 	page.start_button.pressed.emit()
 	check(seen.is_empty() and page.confirm_button.visible and not page.start_button.visible, "first press only asks")
@@ -296,6 +301,7 @@ func _page() -> void:
 	check(seen.is_empty() and page.start_button.visible, "cancel backs out")
 	page.start_button.pressed.emit()
 	s.mining.deepest = 16
+	s.guardians.beaten = s.guardians.passed_by(16)
 	page.show_state(s)
 	check(page.start_button.visible and page.notice_label.text != "", "changed offer asks again")
 	page.start_button.pressed.emit()

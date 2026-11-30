@@ -337,3 +337,21 @@ The Market is a second sink for ore and bars during one Reforge cycle. The owner
 - **Reforge:** resets Gold, gear and filled contracts.
 - **Money:** Gold only comes from selling ore. It is not sold and buys nothing outside the Market.
 
+## Guardians (2026-11-30, provisional)
+
+All numbers here are placeholders. The owner has not confirmed them.
+
+- World 1 has ten guardians, on floors 3, 6, 9 and so on to 30. An unbeaten
+  guardian stops the dig from going below its floor. Its floor can still be mined.
+- A guardian can be challenged once its floor has been reached.
+- Health is 15 rocks of its floor. Armour is 0, 1, 2, 3, 5, 7, 10, 14, 19 and 26,
+  taken off every hit. A fight that cannot get through the armour does not start.
+- A fight lasts 30 seconds and runs by itself at the pickaxe's speed. Automatons
+  do not join it. Mining carries on.
+- Damage stays on the guardian between fights. A fight that does not finish it
+  starts a 5-minute wait.
+- The first defeat gives 3 bars plus the guardian's number, in its floor's
+  material, and Cogs worth 20 rocks of that floor. No bonus changes either.
+- Beaten guardians stay beaten through a Reforge. A Reforge stops a running fight
+  and keeps the damage dealt.
+- This puts the guardians below floor 15 in the way of the first Reforge.

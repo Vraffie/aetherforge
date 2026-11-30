@@ -7,6 +7,7 @@ const Chests = preload("res://domains/vault/chests.gd")
 const Geodes = preload("res://domains/vault/geodes.gd")
 const Research = preload("res://domains/research/research.gd")
 const Market = preload("res://domains/market/market.gd")
+const Guardians = preload("res://domains/mining/guardians.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
@@ -27,6 +28,7 @@ var chests = Chests.new()
 var geodes = Geodes.new()
 var research = Research.new()
 var market = Market.new()
+var guardians = Guardians.new()
 var bastion = Bastion.new()
 var automation_unlocked: bool = false
 var temper: int = 0 # Unspent; Reforge pays it.
@@ -39,6 +41,9 @@ var pins: Array[String] = Screens.DEFAULT_PINS.duplicate() # Screens on the bott
 var stats = Statistics.new()
 var mining = Grid.new()
 var refinery = Refinery.new()
+
+func _init() -> void:
+	mining.ceiling = guardians.ceiling()
 
 # The deepest floor of any cycle; Reforge resets the one in `mining`.
 func best_floor() -> int:
@@ -184,6 +189,17 @@ func buy_gear(id: String) -> bool:
 func fill_contract() -> bool:
 	return market.fill(self)
 
+func challenge_guardian() -> bool:
+	return guardians.start(self)
+
+# Bars and Cogs for the first defeat, and the way down opens.
+func _reward_guardian(index: int) -> void:
+	var reward: Dictionary = Guardians.reward(index)
+	refinery.add(reward.item, reward.bars)
+	var cogs: int = Guardians.REWARD_COG_ROCKS * Swarm.rock_cogs(Guardians.floor_of(index))
+	automata.cogs += mini(cogs, LIMIT - automata.cogs)
+	mining.ceiling = guardians.ceiling()
+
 func start_research(id: String) -> bool:
 	return research.start(self, id)
 
@@ -317,6 +333,7 @@ func apply_bonuses() -> void:
 	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * _heirloom_percent("compass") * skill_ore * _research_percent("ore") / 10000000000 * (100 + market.bonus("ore")) / 100
 	refinery.cost = SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, refinery.COST)
 	bastion.ward = chests.rank("ward")
+	mining.ceiling = guardians.ceiling()
 
 func advance(ticks: int) -> bool:
 	if ticks < 0 or ticks > 1200:
@@ -325,6 +342,9 @@ func advance(ticks: int) -> bool:
 	for i in range(ticks):
 		if research.advance_tick() != "":
 			apply_bonuses()
+		var beaten: int = guardians.advance_tick(self)
+		if beaten >= 0:
+			_reward_guardian(beaten)
 		if auto_refine and levels.feeder > 0 and refinery.remaining == 0:
 			refine_all()
 		var finishing: int = refinery.batch_size() if refinery.remaining == 1 else 0

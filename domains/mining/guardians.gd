@@ -1,0 +1,131 @@
+extends RefCounted
+# Guardians: ten gates in world 1, one on every third floor. An unbeaten guardian
+# stops the dig from going below its floor. A fight lasts a fixed time with the
+# pickaxe swinging by itself, and damage stays on the guardian between fights.
+# Beaten guardians stay beaten through a Reforge. Every number here is a placeholder.
+const Grid = preload("res://domains/mining/grid.gd")
+const Materials = preload("res://content/materials.gd")
+
+const SPACING: int = 3
+const COUNT: int = 10
+const HEALTH_ROCKS: int = 15 # Health, in rocks of the guardian's floor.
+const ARMOUR: Array[int] = [0, 1, 2, 3, 5, 7, 10, 14, 19, 26] # Taken off every hit.
+const FIGHT_TICKS: int = 600
+const COOLDOWN_TICKS: int = 6000 # After a fight that did not finish it.
+const REWARD_BARS: int = 3 # Plus the guardian's number.
+const REWARD_COG_ROCKS: int = 20 # Cogs worth this many rocks of its floor.
+
+var beaten: int = 0 # Beaten ones, always from the first up.
+var dealt: int = 0 # Damage on the next one.
+var fight: int = 0 # Ticks left in the running fight.
+var cooldown: int = 0
+var swing: int = 0
+
+static func floor_of(index: int) -> int:
+	return SPACING * (index + 1)
+
+static func health(index: int) -> int:
+	return HEALTH_ROCKS * Grid.health_for(floor_of(index))
+
+# How many guardians stand on floors above this one.
+static func passed_by(floor_number: int) -> int:
+	return clampi((floor_number - 1) / SPACING, 0, COUNT)
+
+# The deepest floor the dig may reach for now.
+func ceiling() -> int:
+	return floor_of(beaten) if beaten < COUNT else Grid.MAX_FLOOR
+
+func all_beaten() -> bool:
+	return beaten >= COUNT
+
+func armour() -> int:
+	return 0 if all_beaten() else ARMOUR[beaten]
+
+func remaining() -> int:
+	return 0 if all_beaten() else health(beaten) - dealt
+
+# What one hit of this strength takes off.
+func pierce(strike: int) -> int:
+	return maxi(0, strike - armour())
+
+# Whether the dig has reached the next guardian.
+func reached(s) -> bool:
+	return not all_beaten() and s.mining.deepest >= floor_of(beaten)
+
+# "" when a fight can start, otherwise the reason it cannot.
+func refusal(s) -> String:
+	if all_beaten():
+		return "done"
+	if not reached(s):
+		return "depth"
+	if fight > 0:
+		return "fighting"
+	if cooldown > 0:
+		return "cooldown"
+	if pierce(s.strike_damage()) == 0:
+		return "armour"
+	return ""
+
+func start(s) -> bool:
+	if refusal(s) != "":
+		return false
+	fight = FIGHT_TICKS
+	swing = 0
+	return true
+
+# Ends a running fight without a cooldown.
+func stop() -> void:
+	fight = 0
+	swing = 0
+
+# First-defeat rewards for one guardian. No bonus changes them.
+static func reward(index: int) -> Dictionary:
+	return {"item": Materials.tier_of(floor_of(index)), "bars": REWARD_BARS + index + 1}
+
+# One tick. Returns the index of a guardian beaten on it, or -1.
+func advance_tick(s) -> int:
+	if cooldown > 0:
+		cooldown -= 1
+	if fight == 0:
+		return -1
+	swing += 1
+	if swing >= s.strike_interval():
+		swing = 0
+		dealt += mini(pierce(s.strike_damage()), remaining())
+		if remaining() == 0:
+			var index := beaten
+			beaten += 1
+			dealt = 0
+			stop()
+			return index
+	fight -= 1
+	if fight == 0:
+		swing = 0
+		cooldown = COOLDOWN_TICKS
+	return -1
+
+func encode() -> Dictionary:
+	return {"beaten": beaten, "dealt": str(dealt), "fight": fight, "cooldown": cooldown, "swing": swing}
+
+static func _whole(value: Variant, high: int) -> bool:
+	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= 0 and value <= high and value == floor(value)
+
+# `deepest` is the deepest floor ever reached: a game that dug past a guardian
+# before they existed has beaten it. Bad values never reject a save.
+func restore(saved: Variant, deepest: int) -> void:
+	if saved is Dictionary:
+		if _whole(saved.get("beaten"), COUNT):
+			beaten = int(saved.beaten)
+		var hurt: Variant = saved.get("dealt")
+		if not all_beaten() and hurt is String and hurt.length() <= 12 and hurt.is_valid_int() and hurt.to_int() >= 0 and hurt.to_int() < health(beaten):
+			dealt = hurt.to_int()
+		if _whole(saved.get("cooldown"), COOLDOWN_TICKS):
+			cooldown = int(saved.cooldown)
+		if not all_beaten() and _whole(saved.get("fight"), FIGHT_TICKS) and _whole(saved.get("swing"), 1000):
+			fight = int(saved.fight)
+			swing = int(saved.swing)
+	if passed_by(deepest) > beaten:
+		beaten = passed_by(deepest)
+		dealt = 0
+		cooldown = 0
+		stop()

@@ -5,6 +5,7 @@ const MAX_FLOOR: int = 30
 var floor_number: int = 1
 var deepest: int = 1 # Highest floor reached; any floor up to it can be revisited.
 var repeating: bool = false # Stay on this floor instead of moving deeper.
+var ceiling: int = MAX_FLOOR # Set by the session: an unbeaten guardian's floor.
 var ores: Array[int] = [] # Raw ore held, one count per material.
 var ore_percent: int = 100 # Bonus from upgrades; set by the session.
 var ore_fraction: int = 0 # Hundredths of ore carried to the next rock.
@@ -52,7 +53,7 @@ func cleared() -> bool:
 
 # Open without clearing when the next floor has been reached before.
 func can_descend() -> bool:
-	return floor_number < MAX_FLOOR and (floor_number < deepest or cleared())
+	return floor_number < MAX_FLOOR and (floor_number < deepest or (floor_number < ceiling and cleared()))
 
 func next_floor() -> bool:
 	if not can_descend():
@@ -81,6 +82,6 @@ func repeat_floor() -> bool:
 func respawn() -> bool:
 	if not cleared():
 		return false
-	if repeating or floor_number >= MAX_FLOOR:
+	if repeating or not can_descend():
 		return repeat_floor()
 	return next_floor()

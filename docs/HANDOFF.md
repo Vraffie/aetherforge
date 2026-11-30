@@ -4,8 +4,10 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, stage 7 built on `stage7/market`, on top of `stage6/research` and
-`stage5/finds`. The owner asked for
+Last updated: 2026-11-30, stage 8 half built on `stage8/guardians`, on top of `stage7/market`,
+`stage6/research` and `stage5/finds`. **Do not merge `stage8/guardians` until the
+challenge button exists: without it a new game cannot go below floor 3.**
+The owner asked for
 work through stage 10 without stopping to ask, then a push and a merge of what
 passes the checks. That does not cover stage 11 or later.
 
@@ -23,7 +25,7 @@ stages, each its own branch and pull request.
 | 5 | Geodes: earned-only random drops, shown odds, bad-luck limits | Built |
 | 6 | Timed jobs (built as Research) | Built |
 | 7 | Selling for gold, contracts | Built |
-| 8 | Guardian fights | |
+| 8 | Guardian fights | Rules built and tested; no screen yet |
 | 9 | Bombs and veins | |
 | 10 | Rest of the prestige shop, automatic Reforge (Heirlooms are done) | |
 | 11–17 | Remaining systems, listed below | |
@@ -327,6 +329,36 @@ To add gear, add a line to `GEAR` with an effect the session already reads. Save
 hold gear ids, so never rename one. Nothing here is confirmed by the owner. There
 is no separate contract currency: a filled contract gives its bonus directly.
 The balance has not been played through. Not tried on a phone.
+
+## Stage 8: Guardians (unfinished)
+
+Rules and numbers are in the dated Guardians sections of `docs/GAME_DESIGN.md` and
+`docs/ARCHITECTURE.md`.
+
+| File | Role |
+|---|---|
+| `domains/mining/guardians.gd` | Rules, fight, rewards and saving |
+| `domains/mining/grid.gd` | The `ceiling` that stops the dig at a gate |
+| `domains/excavation_session.gd` | The action, the tick and the reward |
+| `domains/prestige/reforge.gd` | Keeps beaten guardians and stops a fight |
+| `tests/guardians.gd` | Gate, fights, rewards, saves and Reforge |
+
+Done: everything above, content version 6 and the `challenge_guardian` action.
+Tests that jump to a deep floor now mark the guardians above it as beaten.
+
+Left to do:
+
+1. In `ui/main.gd`, add a small floating panel on the mine floor, next to the
+   meters (`_build_meters`) and floor buttons (`_build_floor_controls`), and
+   update it in `_refresh()`. Show it only while the next guardian is reached and
+   unbeaten: its name ("Guardian of floor N"), health left and a Challenge button
+   at least 48 high. Show the fight time left, the wait, or that the armour is too
+   strong, using `guardians.refusal(session)`. Announce a win and its reward.
+2. Check that the down button is disabled at a gate.
+3. Take a screenshot and check the Excavation tab still fits without scrolling.
+4. No new screen and no statistics rows, because that screen is full.
+
+The numbers are placeholders and the balance has not been played through.
 
 ## How to test
 
