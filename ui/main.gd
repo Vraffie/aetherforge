@@ -14,7 +14,6 @@ const Materials = preload("res://content/materials.gd")
 const ForgePage = preload("res://ui/forge_page.gd")
 const ReforgePage = preload("res://ui/reforge_page.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
-const Reforge = preload("res://domains/prestige/reforge.gd")
 const SkillPage = preload("res://ui/skill_page.gd")
 const AutomataPage = preload("res://ui/automata_page.gd")
 var forge_page: ForgePage
@@ -136,18 +135,18 @@ func _build_ui() -> void:
 	forge_page.make_requested.connect(func(alloy: int, limit: int): _do("make_alloy", {"alloy": alloy, "limit": limit}))
 	automata_page = AutomataPage.new()
 	_tab(tabs, "Automatons").add_child(automata_page)
-	automata_page.automaton_requested.connect(func(): _bought(session.automata.buy_automaton()))
-	automata_page.upgrade_requested.connect(func(id: String): _bought(session.automata.buy_upgrade(id)))
-	automata_page.shell_requested.connect(func(id: String): _bought(session.automata.buy_shell(id)))
-	automata_page.wear_requested.connect(func(unit: int, id: String): _bought(session.automata.wear(unit, id)))
+	automata_page.automaton_requested.connect(func(): _do("buy_automaton"))
+	automata_page.upgrade_requested.connect(func(id: String): _do("upgrade_automata", {"id": id}))
+	automata_page.shell_requested.connect(func(id: String): _do("buy_shell", {"id": id}))
+	automata_page.wear_requested.connect(func(unit: int, id: String): _do("wear_shell", {"unit": unit, "id": id}))
 	skill_page = SkillPage.new()
 	_tab(tabs, "Skills").add_child(skill_page)
-	skill_page.buy_requested.connect(_buy_skill)
+	skill_page.buy_requested.connect(func(id: String): _do("buy_skill", {"id": id}))
 	reforge_page = ReforgePage.new()
 	_tab(tabs, "Reforge").add_child(reforge_page)
-	reforge_page.reforge_requested.connect(_reforge)
+	reforge_page.reforge_requested.connect(func(revision: String): _do("reforge", {"revision": revision}))
 	reforge_page.unlock_requested.connect(_unlock_heirloom)
-	reforge_page.upgrade_requested.connect(func(id: String): _bought(session.upgrade_heirloom(id)))
+	reforge_page.upgrade_requested.connect(func(id: String): _do("upgrade_heirloom", {"id": id}))
 	tabs.tab_changed.connect(func(_index: int): reforge_page.disarm())
 	_build_navigation(root)
 
@@ -352,13 +351,13 @@ func _build_bastion(page: VBoxContainer) -> void:
 	waves.add_child(wave_label)
 	wave_bar = _bar(waves)
 	var tiers := _row(page)
-	tier_down = _small_button(tiers, "◀", "Lower tier", func(): session.bastion.select_tier(session.bastion.tier - 1); _refresh())
+	tier_down = _small_button(tiers, "◀", "Lower tier", func(): _do("select_tier", {"tier": session.bastion.tier - 1}))
 	tier_label = Label.new()
 	tier_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tier_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tier_label.add_theme_font_size_override("font_size", 14)
 	tiers.add_child(tier_label)
-	tier_up = _small_button(tiers, "▶", "Higher tier", func(): session.bastion.select_tier(session.bastion.tier + 1); _refresh())
+	tier_up = _small_button(tiers, "▶", "Higher tier", func(): _do("select_tier", {"tier": session.bastion.tier + 1}))
 	speed_button = _small_button(tiers, "×1", "Run speed", _cycle_speed)
 	var upgrades := _column(_panel(page))
 	defense_status = _heading(upgrades)
@@ -393,7 +392,7 @@ func _stat_card(parent: Control, group: String, stat: String) -> void:
 	var title := Label.new()
 	title.add_theme_font_size_override("font_size", 14)
 	card.add_child(title)
-	var buy := _button(card, "", func(): session.bastion.upgrade(stat); _refresh())
+	var buy := _button(card, "", func(): _do("upgrade_defense", {"stat": stat}))
 	cards[stat] = {"group": group, "panel": card.get_parent(), "title": title, "buy": buy}
 
 func _show_category(title: String) -> void:
@@ -414,11 +413,7 @@ func _cycle_speed() -> void:
 	speed_button.text = "×%d" % speed
 
 func _toggle_run() -> void:
-	if session.bastion.running:
-		session.bastion.retire()
-	else:
-		session.bastion.start()
-	_refresh()
+	_do("retire_run" if session.bastion.running else "start_run")
 
 func _panel(parent: Control) -> PanelContainer:
 	var panel := PanelContainer.new()
@@ -563,28 +558,10 @@ func _refresh() -> void:
 	_refresh_shop()
 	floor_button.disabled = not session.mining.can_descend()
 
-func _buy_skill(id: String) -> void:
-	if session.buy_skill(id):
-		_save()
-	_refresh()
-
-# Anything bought or changed is saved at once.
-func _bought(done: bool) -> void:
-	if done:
-		_save()
-	_refresh()
-
 func _unlock_heirloom() -> void:
-	var id: String = session.unlock_heirloom()
-	if id != "":
-		reforge_page.announce(id)
-	_bought(id != "")
-
-# Saved at once, so closing the game cannot bring the old dig back.
-func _reforge(revision: String) -> void:
-	if Reforge.apply(session, revision):
-		_save()
-	_refresh()
+	var result := _do("unlock_heirloom")
+	if result.ok:
+		reforge_page.announce(result.value)
 
 func _refresh_bastion() -> void:
 	var bastion = session.bastion

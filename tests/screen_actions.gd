@@ -4,6 +4,12 @@ extends SceneTree
 const Save = preload("res://persistence/excavation_save.gd")
 const Materials = preload("res://content/materials.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
+# Text that means a screen changes the game itself instead of asking for an
+# action. It cannot catch everything, so review screen changes too.
+const FORBIDDEN: Dictionary = {
+	"calls a rule that changes the game": "\\.(strike|buy|buy_skill|buy_automaton|buy_upgrade|buy_shell|wear|upgrade|open_cache|open_coffer|unlock_automation|unlock_heirloom|upgrade_heirloom|refine_all|make_alloy|raise_power|advance|advance_bastion|previous_floor|next_floor|select_tier|start|retire|apply)\\(",
+	"writes to the game": "\\b(session|bastion|mining|refinery|chests|automata)(\\.\\w+|\\[[^\\]]*\\])+\\s*([-+*/]?=)(?!=)",
+}
 
 class Recorder extends "res://persistence/excavation_save.gd":
 	var saves: int = 0
@@ -45,6 +51,7 @@ func _run() -> void:
 	_automata()
 	_skills()
 	_reforge_and_heirlooms()
+	_screens_only_read()
 	main.free()
 	for failure in failures:
 		push_error(failure)
@@ -196,3 +203,14 @@ func _reforge_and_heirlooms() -> void:
 	check(saved() == 1 and main.reforge_page.news_label.visible, "an unlock is announced and saved")
 	main.reforge_page.upgrade_requested.emit("maul")
 	check(s.heirlooms.maul == 2 and saved() == 1, "raising a level saves at once")
+
+func _screens_only_read() -> void:
+	for what in FORBIDDEN:
+		var pattern := RegEx.create_from_string(FORBIDDEN[what])
+		for file in DirAccess.get_files_at("res://ui"):
+			if not file.ends_with(".gd"):
+				continue
+			var lines := FileAccess.get_file_as_string("res://ui/" + file).split("\n")
+			for i in range(lines.size()):
+				if pattern.search(lines[i]) != null:
+					failures.append("ui/%s:%d %s: %s" % [file, i + 1, what, lines[i].strip_edges()])
