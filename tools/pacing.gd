@@ -291,6 +291,7 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 	var deepest_at := 0
 	var gate_at := -1
 	var guardian_times: Array[int] = []
+	var guardian_facts: Array = []
 	var snapshots := {}
 	while clock < limit and cycles.size() < wanted_cycles:
 		clock += 1
@@ -299,13 +300,14 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 			var before_deepest: int = s.mining.deepest
 			var before_temper: int = Reforge.preview(s).temper_gain
 			var before_best: int = s.bastion.best.max()
+			var before_level: int = s.player_level()
 			if clock % int(policy.think) == 0:
 				_decide(target, clock - deepest_at >= stall_after)
 			if s.reforges > reforges:
 				reforges = s.reforges
 				var length := clock - start
 				var gain: int = before_temper
-				cycles.append({"cycle": cycles.size() + 1, "ended_at": clock, "seconds": length, "deepest": before_deepest, "gate_floor_after": gate_at, "temper": gain, "temper_per_minute": snappedf(gain * 60.0 / maxi(1, length), 0.01), "guardians": s.guardians.beaten, "best_wave": before_best, "blocked_seconds": held})
+				cycles.append({"cycle": cycles.size() + 1, "level": before_level, "ended_at": clock, "seconds": length, "deepest": before_deepest, "gate_floor_after": gate_at, "temper": gain, "temper_per_minute": snappedf(gain * 60.0 / maxi(1, length), 0.01), "guardians": s.guardians.beaten, "best_wave": before_best, "blocked_seconds": held})
 				held = {}
 				start = clock
 				deepest = 1
@@ -333,13 +335,14 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 		while s.guardians.beaten > defeated:
 			defeated += 1
 			guardian_times.append(clock)
+			guardian_facts.append({"guardian": defeated, "at": clock, "level": s.player_level(), "strike": s.strike_damage(), "reforges": s.reforges})
 			_mark(milestones, "guardian %d" % defeated, true)
 		for tier in range(1, s.bastion.unlocked_tier() + 1):
 			_mark(milestones, "bastion tier %d" % tier, true)
 		for minute in [15, 30, 60, 120, 180]:
 			if clock == minute * 60:
 				snapshots["%d min" % minute] = _snapshot()
-	return {"mode": "campaign", "automated": true, "policy": name, "seed": seed_value, "reforge_target": target, "seconds_played": clock, "milestones": milestones, "cycles": cycles, "guardian_times": guardian_times, "first_15_min": _gaps(noticed, 0, mini(900, clock)), "first_60_min": _gaps(noticed, 0, mini(3600, clock)), "run_upgrades": run_buys, "snapshots": snapshots, "end": _snapshot(), "open_blocked_seconds": held}
+	return {"mode": "campaign", "automated": true, "policy": name, "seed": seed_value, "reforge_target": target, "seconds_played": clock, "milestones": milestones, "cycles": cycles, "guardian_times": guardian_times, "guardian_facts": guardian_facts, "first_15_min": _gaps(noticed, 0, mini(900, clock)), "first_60_min": _gaps(noticed, 0, mini(3600, clock)), "run_upgrades": run_buys, "snapshots": snapshots, "end": _snapshot(), "open_blocked_seconds": held}
 
 func _mark(milestones: Dictionary, id: String, reached: bool) -> void:
 	if reached and not milestones.has(id):

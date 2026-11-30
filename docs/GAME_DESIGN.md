@@ -547,3 +547,26 @@ placements are placeholders.
 - A screen that gains something is marked "New" until it is opened.
 - A save from before the ladder keeps everything it could already use.
 - The Reforge gate is unchanged: floor 15 and a first defense.
+
+## 2026-11-30: Level limit, one armour curve, second rewards
+
+- **Level limit:** XP is earned up to level 5, and each beaten guardian raises
+  the limit by 5, to 55 after the tenth. This replaces the fixed top level of 100.
+  Beaten guardians stay beaten through a Reforge, so the limit does too. A save
+  with a higher level keeps it until the next Reforge and earns no more XP until
+  the limit passes it. An XP geode opened at the limit gives 0 XP and says so.
+  The upgrade tracks that need a level (3, 7, 11 and 15) now also depend on the
+  first two guardians.
+- **Armour:** each guardian's armour is its health divided by 340, rounded. Health
+  is unchanged at 15 rocks of its floor, so both grow by the same factor from one
+  guardian to the next. From the first guardian down: 0, 1, 1, 2, 3, 4, 7, 11,
+  17 and 26.
+- **Second reward:** each guardian shows a place for a second reward, marked as
+  not built. It gives nothing yet.
+
+Numbers are placeholders and not tested with players. In the automated runs
+(`tools/pacing.gd`, seeds 77, 1 and 2024) cycle lengths were mostly the same as
+before. The level limit held back only the policy that leaves the game running
+between short sessions. One run that digs to floor 30 reached the last two
+guardians about 450 seconds later; the others differ by little or are faster.
+These are not human playtimes.

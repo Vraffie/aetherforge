@@ -9,7 +9,7 @@ const Materials = preload("res://content/materials.gd")
 const SPACING: int = 3
 const COUNT: int = 10
 const HEALTH_ROCKS: int = 15 # Health, in rocks of the guardian's floor.
-const ARMOUR: Array[int] = [0, 1, 2, 3, 5, 7, 10, 14, 19, 26] # Taken off every hit.
+const ARMOUR_SHARE: int = 340 # Health for each point of armour, so both grow alike.
 const FIGHT_TICKS: int = 600
 const COOLDOWN_TICKS: int = 6000 # After a fight that did not finish it.
 const REWARD_BARS: int = 3 # Plus the guardian's number.
@@ -27,6 +27,10 @@ static func floor_of(index: int) -> int:
 static func health(index: int) -> int:
 	return HEALTH_ROCKS * Grid.health_for(floor_of(index))
 
+# Taken off every hit.
+static func armour_of(index: int) -> int:
+	return roundi(float(health(index)) / ARMOUR_SHARE)
+
 # How many guardians stand on floors above this one.
 static func passed_by(floor_number: int) -> int:
 	return clampi((floor_number - 1) / SPACING, 0, COUNT)
@@ -39,7 +43,7 @@ func all_beaten() -> bool:
 	return beaten >= COUNT
 
 func armour() -> int:
-	return 0 if all_beaten() else ARMOUR[beaten]
+	return 0 if all_beaten() else armour_of(beaten)
 
 func remaining() -> int:
 	return 0 if all_beaten() else health(beaten) - dealt

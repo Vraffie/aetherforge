@@ -496,17 +496,19 @@ func _build_level(parent: Control) -> void:
 
 func _refresh_level() -> void:
 	var level: int = session.player_level()
-	if level >= PlayerLevel.MAX_LEVEL:
+	if level >= session.level_limit():
 		level_bar.value = level_bar.max_value
-		level_label.text = "Level %d  ·  Top level" % level
+		var beaten: int = session.guardians.beaten
+		var top: bool = level >= PlayerLevel.MAX_LEVEL or session.guardians.all_beaten()
+		level_label.text = "Level %d  ·  %s" % [level, "Top level" if top else "Limit: beat %s" % Ladder.title(beaten)]
+		level_bar.tooltip_text = "" if top else "Beat the %s to raise the level limit to %d" % [Ladder.title(beaten), PlayerLevel.limit(beaten + 1)]
 		return
 	var into: int = session.xp - PlayerLevel.total_for(level)
 	var need: int = PlayerLevel.cost(level)
 	level_bar.value = 100.0 * into / (need * PlayerLevel.POINT)
 	var words := "Level %d  ·  %d / %d XP" % [level, into / PlayerLevel.POINT, need]
 	var next: String = Upgrades.next_unlock(level)
-	if next != "":
-		level_bar.tooltip_text = "%s at level %d" % [Upgrades.TRACKS[next].title, Upgrades.unlock_level(next)]
+	level_bar.tooltip_text = "%s at level %d" % [Upgrades.TRACKS[next].title, Upgrades.unlock_level(next)] if next != "" else ""
 	level_label.text = words
 
 func _build_shop(parent: Control) -> void:
@@ -568,6 +570,8 @@ func _effect_text(id: String) -> String:
 func _refresh_shop() -> void:
 	var next: String = Upgrades.next_unlock(session.player_level())
 	shop_hint.text = "%s opens at level %d" % [Upgrades.TRACKS[next].title, Upgrades.unlock_level(next)] if next != "" else "All equipment tracks discovered"
+	if next != "" and Upgrades.unlock_level(next) > session.level_limit() and not session.guardians.all_beaten():
+		shop_hint.text += " · beat the %s to raise your level limit" % Ladder.title(session.guardians.beaten)
 	buy_mode.text = "Buy max" if buy_mode.button_pressed else "Buy ×1"
 	for id in shop:
 		var card: Dictionary = shop[id]
@@ -708,7 +712,7 @@ func _refresh_guardian() -> void:
 		var reward: Dictionary = Guardians.reward(index)
 		var opens: Array = Ladder.RUNGS[index].opens
 		var gained := "" if opens.all(func(id): return session.access.has(id)) else "\nOpened: %s" % Ladder.RUNGS[index].gives
-		mine_floor.announce("%s beaten!\n+%d %s, +%d Cogs%s" % [Ladder.title(index), reward.bars, Materials.item_name(reward.item, reward.bars), session.guardian_cogs(index), gained])
+		mine_floor.announce("%s beaten!\n+%d %s, +%d Cogs\nLevel limit %d%s" % [Ladder.title(index), reward.bars, Materials.item_name(reward.item, reward.bars), session.guardian_cogs(index), session.level_limit(), gained])
 	guardians_seen = session.guardians.beaten
 
 func _floor_control(parent: Control, text_value: String, hint: String, action: Callable) -> Button:

@@ -496,7 +496,7 @@ func _guardian_panel() -> void:
 	main._refresh()
 	check(fresh.guardians.beaten == 1, "the guardian falls")
 	check(view.notice.begins_with("Rubble Warden beaten!\n+4 "), view.notice)
-	check(view.notice.ends_with("+%d Cogs\nOpened: The Research screen" % (fresh.automata.cogs - cogs)), view.notice)
+	check(view.notice.ends_with("+%d Cogs\nLevel limit 10\nOpened: The Research screen" % (fresh.automata.cogs - cogs)), view.notice)
 	check(not panel.visible and view.bottom_lane == 0.0, "the panel leaves until the next gate")
 	check(not main.floor_button.disabled, "the way down opens")
 	view.announce("")
@@ -508,7 +508,7 @@ func _guardian_panel() -> void:
 	check(fresh.fresh.is_empty() and saved() == 1 and main.nav_bar.menu_button.note.text == "", "opening it clears the mark")
 	main._open_screen("guardians")
 	var ladder = main.guardians_page
-	check(ladder.next_title.text == "Next: Ledger Golem · floor 6" and ladder.next_opens.text == "Opens: The Market", ladder.next_title.text)
+	check(ladder.next_title.text == "Next: Ledger Golem · floor 6" and ladder.next_opens.text == "Opens: The Market\nRaises the level limit from 10 to 15." and ladder.next_second.text == "Second reward: not built yet", ladder.next_title.text)
 	check(ladder.behind[0].visible and not ladder.behind[1].visible and ladder.ahead[2].visible and not ladder.ahead[1].visible, "the ladder shows what is behind and ahead")
 	main._open_screen("excavation")
 	fresh.guardians.beaten = 9
@@ -691,6 +691,14 @@ func _levels() -> void:
 	s.xp = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL)
 	main._refresh()
 	check(main.level_label.text == "Level %d  ·  Top level" % PlayerLevel.MAX_LEVEL, "top level")
+	s.xp = PlayerLevel.total_for(s.level_limit())
+	main._refresh()
+	check(main.level_label.text == "Level 5  ·  Limit: beat Rubble Warden", "at the limit: %s" % main.level_label.text)
+	check(main.shop_hint.text == "Field notes opens at level 7 · beat the Rubble Warden to raise your level limit", main.shop_hint.text)
+	s.guardians.beaten = 10
+	s.xp = PlayerLevel.total_for(s.level_limit())
+	main._refresh()
+	check(main.level_label.text == "Level 55  ·  Top level", "the last limit: %s" % main.level_label.text)
 	main.upgrades_archive.button_pressed = true
 	var listed: Array = []
 	for title in Upgrades.MENUS:
