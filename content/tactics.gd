@@ -213,5 +213,6 @@ static func effects_text(effects: Dictionary) -> String:
 	var parts: Array[String] = []
 	for effect in EFFECTS:
 		if effects.get(effect, 0) != 0:
-			parts.append(EFFECTS[effect].text % effects[effect] if EFFECTS[effect].text.contains("%") else EFFECTS[effect].text)
+			var shown := clampi(effects[effect], EFFECTS[effect].low, EFFECTS[effect].high)
+			parts.append(EFFECTS[effect].text % shown if EFFECTS[effect].text.contains("%") else EFFECTS[effect].text)
 	return ", ".join(parts) if not parts.is_empty() else "No effect"

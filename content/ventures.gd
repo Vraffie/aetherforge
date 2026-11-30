@@ -60,8 +60,17 @@ const EFFECTS: Dictionary = {
 	"tinker": "The Tinker shell brings %d%% more Cogs",
 }
 
+# The wording for exactly one, where the usual one would read wrong.
+const SINGLE: Dictionary = {
+	"keg_bars": "Each keg thrown gives %d bar",
+	"keg_store": "Carry %d more keg",
+	"star_store": "Room for %d more shooting star",
+	"plots": "+%d plot",
+	"burner": "+%d place on the bench",
+}
+
 static func effect_text(effect: String, amount: int) -> String:
-	var words: String = EFFECTS[effect]
+	var words: String = SINGLE[effect] if amount == 1 and SINGLE.has(effect) else EFFECTS[effect]
 	return words % amount if words.contains("%") else words
 
 # One event of each kind, as the chance line names it.

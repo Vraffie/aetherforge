@@ -78,7 +78,7 @@ func show_state(session) -> void:
 		var discovered: bool = Materials.first_floor(tier) <= deepest or session.mining.ores[tier] > 0 or session.refinery.stock[tier] > 0
 		material_rows[tier].visible = archive or discovered
 		ore_labels[tier].text = "%d ore" % session.mining.ores[tier]
-		bar_labels[tier].text = "%d bars" % session.refinery.stock[tier]
+		bar_labels[tier].text = "%d %s" % [session.refinery.stock[tier], "bar" if session.refinery.stock[tier] == 1 else "bars"]
 		if not discovered and next_tier < 0:
 			next_tier = tier
 	next_material.visible = next_tier >= 0 and not archive

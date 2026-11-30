@@ -37,6 +37,12 @@ static func build() -> Theme:
 	_buttons(theme, "QuietButton", Color.TRANSPARENT, Palette.TEXT_DIM, Palette.SLATE)
 	_buttons(theme, "TabButton", Color.TRANSPARENT, Palette.TEXT, Palette.TEAL_DIM.darkened(0.25))
 	_buttons(theme, "NavButton", Color.TRANSPARENT, Palette.TEXT, Palette.SLATE)
+	# The choice in force among several. It stays bright while it cannot be pressed.
+	_buttons(theme, "SelectedButton", Palette.SLATE, Palette.TEXT, Palette.SLATE)
+	var chosen := _box(Palette.SLATE, Palette.AMBER, 2)
+	theme.set_stylebox("normal", "SelectedButton", chosen)
+	theme.set_stylebox("disabled", "SelectedButton", chosen)
+	theme.set_color("font_disabled_color", "SelectedButton", Palette.TEXT)
 	var selected := _box(Palette.SLATE)
 	selected.border_color = Palette.AMBER
 	selected.border_width_top = 2

@@ -390,8 +390,12 @@ func _plot_section(s) -> Dictionary:
 			continue
 		var entry := crop(plot.crop)
 		if ripe(index):
-			rows.append({"title": "%s · %s, ripe" % [title, entry.title], "text": "Ready: %d %s." % [entry.yields, entry.title], "buttons": [
-				_button("Harvest", can_harvest(index), "farm_harvest", {"plot": index}),
+			var room := can_harvest(index)
+			var ready := "Ready: %d %s." % [entry.yields, entry.title]
+			if not room:
+				ready += " The store has no room for them: use some first."
+			rows.append({"title": "%s · %s, ripe" % [title, entry.title], "text": ready, "buttons": [
+				_button("Harvest" if room else "Store full", room, "farm_harvest", {"plot": index}),
 				_button("Harvest and replant · %s" % Jobs.items_text(s, {"ore": entry.ore}), can_replant(s, index), "farm_replant", {"plot": index})]})
 		else:
 			var ticks: int = (plot.left + growth(s) - 1) / growth(s)
@@ -422,7 +426,7 @@ func _working_section(s) -> Dictionary:
 		var row := {"title": "%s: nothing working" % slot.title, "text": "Use one from the list below.", "buttons": []}
 		if slots.has(slot.id):
 			var entry := item(slots[slot.id].id)
-			row.title = "%s: %s" % [slot.title, entry.title]
+			row.title = "%s: %s" % [slot.one, entry.title]
 			row.text = "%s. %s left, used up by %s." % [effect_text(entry), _time_left(entry, slots[slot.id].left), Content.CLOCKS[entry.clock]]
 		rows.append(row)
 	var note := "Time away: nothing works and nothing is used up."
@@ -456,7 +460,7 @@ func _item_section(s, slot: Dictionary) -> Dictionary:
 		var lasts := ""
 		if entry.slot != "flask":
 			lasts = "\nLasts %s." % _time_left(entry, entry.ticks)
-		var text := "%s.%s\nTakes %s: %s, %s." % [effect_text(entry), lasts, Jobs.time_text(entry.craft), _crops_text(entry.crops), Jobs.items_text(s, entry.cost)]
+		var text := "%s.%s\nTo craft: %s, %s, %s." % [effect_text(entry), lasts, Jobs.time_text(entry.craft), _crops_text(entry.crops), Jobs.items_text(s, entry.cost)]
 		var refusal := use_refusal(s, entry.id)
 		var label := "Use" if refusal == "" or item_held(entry.id) == 0 else refusal
 		var warning := ""
