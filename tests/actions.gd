@@ -7,7 +7,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 # Written out again on purpose: changing what saves at once should need both.
-const SAVES: Array[String] = ["venture_equip", "venture_upgrade", "open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen"]
+const SAVES: Array[String] = ["venture_equip", "venture_upgrade", "venture_start", "venture_collect", "venture_trade", "venture_repeat", "open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen"]
 
 var failures: Array[String] = []
 var codec = Save.new()
@@ -51,6 +51,7 @@ func _refusals() -> void:
 		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"}, "finish_guide": {},
 		"set_pins": {"ids": ["excavation", "bastion", "forge"]}, "see_screen": {"id": "research"},
 		"venture_equip": {"id": "card_pickman"}, "venture_upgrade": {"id": "card_pickman"},
+		"venture_start": {"id": "cast"}, "venture_collect": {"id": "cast"}, "venture_trade": {"id": "visitor"}, "venture_repeat": {"id": "cast"},
 	}
 	for action in requests:
 		var result: Dictionary = game.act(action, requests[action])
@@ -163,6 +164,15 @@ func _play_everything() -> String:
 	run.call("venture_equip", {"id": "card_pickman"})
 	s.ventures.wallet["shards"] = 10
 	run.call("venture_upgrade", {"id": "card_pickman"})
+	s.stats.best_floor = 20
+	run.call("venture_start", {"id": "cast"})
+	s.ventures.jobs.ready["cast"] = 1
+	run.call("venture_collect", {"id": "cast"})
+	s.ventures.jobs.ready["visitor"] = 1
+	s.mining.ores.fill(1000)
+	run.call("venture_trade", {"id": "visitor"})
+	s.ventures.jobs.runs["cast"] = 3
+	run.call("venture_repeat", {"id": "cast"})
 	for action in Game.ACTIONS:
 		check(done.has(action), "%s is exercised" % action)
 	for action in SAVES:

@@ -112,7 +112,7 @@ func _upgrades() -> void:
 		while s.buy_lode_upgrade(id):
 			pass
 		check(s.lodes.level(id) == Lodes.UPGRADES[id].max, "%s stops at its limit" % id)
-	check(Kegs.capacity(s.lodes) == 8 and Kegs.refill_ticks(s.lodes) == 1800, "kegs hold more and refill sooner")
+	check(s.kegs.capacity(s.lodes) == 8 and Kegs.refill_ticks(s.lodes) == 1800, "kegs hold more and refill sooner")
 
 func _kegs() -> void:
 	var early := Session.new()

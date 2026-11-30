@@ -4,9 +4,9 @@ extends RefCounted
 # earned by playing and stays through a Reforge.
 const Content = preload("res://content/ventures.gd")
 const Geodes = preload("res://domains/vault/geodes.gd")
+const Jobs = preload("res://domains/ventures/jobs.gd")
 
-const CURRENCIES: Array[String] = ["shards"]
-const NAMES: Dictionary = {"shards": "shards"}
+const CURRENCIES: Array[String] = ["shards", "scrip", "fuel", "reagent"]
 const LIMIT: int = 9223372036854775807
 const LEVEL_LIMIT: int = 1000000 # For items without a top level.
 const LOG_SIZE: int = 30
@@ -20,6 +20,8 @@ var found: Dictionary = {} # Group id to finds.
 var wallet: Dictionary = {} # Currency id to amount.
 var counts: Dictionary = {} # Event name to times it happened.
 var history: Array[String] = [] # The latest finds, oldest first.
+var growth: Dictionary = {} # Item id to events counted towards its next level.
+var jobs = Jobs.new()
 var _totals: Dictionary = {} # Effect to total, worked out from the above.
 
 static func group_of(item: String) -> Dictionary:
@@ -36,9 +38,9 @@ static func item(id: String) -> Dictionary:
 				return entry
 	return {}
 
-# What every working item adds to this effect.
+# What every working item and running job adds to this effect.
 func bonus(effect: String) -> int:
-	return _totals.get(effect, 0)
+	return _totals.get(effect, 0) + jobs.running_bonus(effect)
 
 func level(id: String) -> int:
 	return owned.get(id, 0)
@@ -48,6 +50,31 @@ func held(currency: String) -> int:
 
 func count(event: String) -> int:
 	return counts.get(event, 0)
+
+# Items owned in a group, and their levels added up.
+func owned_in(group_id: String) -> int:
+	return _group(group_id).items.filter(func(entry: Dictionary): return level(entry.id) > 0).size()
+
+func levels_in(group_id: String) -> int:
+	var total := 0
+	for entry in _group(group_id).items:
+		total += level(entry.id)
+	return total
+
+static func _group(id: String) -> Dictionary:
+	for group in Content.GROUPS:
+		if group.id == id:
+			return group
+	return {"items": []}
+
+# Whether one of the engine's screens is open. A screen never locks again.
+func screen_open(s, screen: String) -> bool:
+	if Content.SCREEN_FLOORS.has(screen):
+		return s.best_floor() >= Content.SCREEN_FLOORS[screen]
+	for group in Content.GROUPS:
+		if group.screen == screen and owned_in(group.id) > 0:
+			return true
+	return false
 
 func give(currency: String, amount: int) -> void:
 	wallet[currency] = held(currency) + mini(amount, LIMIT - held(currency))
@@ -64,8 +91,23 @@ func _refresh_totals() -> void:
 func event(s, name: String) -> void:
 	counts[name] = count(name) + mini(1, LIMIT - count(name))
 	for group in Content.GROUPS:
+		if group.has("grows") and group.grows.event == name:
+			_grow(s, group)
 		if group.sources.has(name):
 			_roll(s, group)
+
+# An equipped item of a group that grows gains from what happens around it.
+func _grow(s, group: Dictionary) -> void:
+	for entry in group.items:
+		var held_level := level(entry.id)
+		if not equipped.has(entry.id) or held_level >= _top(entry):
+			continue
+		growth[entry.id] = growth.get(entry.id, 0) + 1
+		if growth[entry.id] >= group.grows.per * held_level:
+			growth.erase(entry.id)
+			owned[entry.id] = held_level + 1
+			_note("%s grew to level %d" % [entry.title, held_level + 1])
+			_changed(s)
 
 func _roll(s, group: Dictionary) -> void:
 	var id: String = group.id
@@ -135,12 +177,19 @@ func upgrade(s, id: String) -> bool:
 
 # What a screen shows: {"intro", "sections": [{"title", "note", "rows":
 # [{"title", "text", "buttons": [{"text", "enabled", "action", "args"}]}]}]}.
-func view(_s, screen: String) -> Dictionary:
-	var sections: Array = []
+func view(s, screen: String) -> Dictionary:
+	var sections: Array = jobs.view(s, screen)
 	for group in Content.GROUPS:
 		if group.screen == screen:
 			sections.append(_group_view(group))
-	return {"intro": "%d shards. A copy of an item at its top level pays one, and shards buy levels." % held("shards"), "sections": sections}
+	return {"intro": _intro(screen), "sections": sections}
+
+func _intro(screen: String) -> String:
+	var parts: Array = Content.SCREEN_WALLET.get(screen, []).map(func(kind: String): return "%d %s" % [held(kind), kind])
+	var words := "Held: %s." % ", ".join(parts)
+	if screen == "collections":
+		words += " A copy of an item at its top level pays a shard, and shards buy levels."
+	return words
 
 func _group_view(group: Dictionary) -> Dictionary:
 	var sources: Array = group.sources.map(func(name: String): return Content.SOURCES[name])
@@ -149,6 +198,8 @@ func _group_view(group: Dictionary) -> Dictionary:
 		note += " Certain within %d more." % (group.limit - dry.get(group.id, 0))
 	if group.slots > 0:
 		note += "\nOnly equipped ones work: %d of %d slots used." % [slots_used(group), group.slots]
+	if group.has("grows"):
+		note += "\nAn equipped one also grows: %d %ss for each level it has." % [group.grows.per, Content.SOURCES[group.grows.event]]
 	var rows: Array = []
 	for entry in group.items:
 		var held_level := level(entry.id)
@@ -173,7 +224,7 @@ func _strings(values: Dictionary) -> Dictionary:
 	return out
 
 func encode() -> Dictionary:
-	return {"owned": owned, "equipped": equipped, "tries": _strings(tries), "dry": dry, "found": _strings(found), "wallet": _strings(wallet), "counts": _strings(counts), "history": history}
+	return {"owned": owned, "equipped": equipped, "tries": _strings(tries), "dry": dry, "found": _strings(found), "wallet": _strings(wallet), "counts": _strings(counts), "history": history, "growth": growth, "jobs": jobs.encode()}
 
 static func _whole(value: Variant, high: int) -> bool:
 	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= 0 and value <= high and value == floor(value)
@@ -222,4 +273,13 @@ func restore(saved: Variant) -> void:
 		for line in lines.slice(-LOG_SIZE):
 			if typeof(line) == TYPE_STRING and line.length() <= 80:
 				history.append(line)
+	var grown: Variant = saved.get("growth")
+	if grown is Dictionary:
+		for group in Content.GROUPS:
+			if not group.has("grows"):
+				continue
+			for entry in group.items:
+				if level(entry.id) > 0 and _whole(grown.get(entry.id), group.grows.per * level(entry.id) - 1):
+					growth[entry.id] = int(grown[entry.id])
+	jobs.restore(saved.get("jobs"))
 	_refresh_totals()
