@@ -18,6 +18,7 @@ func check(ok: bool, what: String) -> void:
 
 func _initialize() -> void:
 	_clock()
+	_stepped()
 	_envelope()
 	_older_files()
 	_largest()
@@ -59,6 +60,25 @@ func _put(path: String, text: String) -> void:
 
 func _fields(path: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
+
+# Cutting the catch-up into steps changes nothing about its result.
+func _stepped() -> void:
+	var start = Session.new()
+	start.damage = 20
+	start.automation_unlocked = true
+	var raw: String = Save.new().encode(start, 0)
+	var whole = Save.new().decode(raw).session
+	var cut = Save.new().decode(raw).session
+	check(Save.new().catch_up(whole, 0, 2000) == 2000, "all at once")
+	var codec = Save.new()
+	var job: Dictionary = codec.start_catch_up(cut, 0, 2000)
+	var steps := 0
+	while not codec.step_catch_up(cut, job, 137):
+		steps += 1
+		check(cut.offline_ticks == 0, "not counted until finished")
+	check(steps > 100 and job.left == 0, "it took many steps")
+	check(codec.step_catch_up(cut, job, 137) and cut.offline_ticks == 20000, "a finished job adds nothing more")
+	check(codec.encode(cut, 0) == codec.encode(whole, 0), "stepped and whole give the same state")
 
 func _envelope() -> void:
 	_clear()

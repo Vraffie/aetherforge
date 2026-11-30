@@ -150,6 +150,12 @@ const RunCodec = preload("res://domains/bastion/run_codec.gd")
 const DEV_SPEED: int = 10
 var dev_speed: int = 1
 var dev_button: Button
+const CatchUpView = preload("res://ui/catch_up_view.gd")
+# Longer times away are worked through over several frames, with progress shown.
+const STEPPED_SECONDS: int = 900
+const STEP_TICKS: int = 100
+const FRAME_MS: int = 30
+var catching: Dictionary = {} # While stepping: {job, view, then, again}.
 
 func _ready() -> void:
 	var opened: Dictionary = codec.open_slots(SLOT, LEGACY_SLOTS, int(Time.get_unix_time_from_system()))
@@ -165,15 +171,52 @@ func _start(opened: Dictionary) -> void:
 	if not loaded.is_empty():
 		session = loaded.session
 		guardians_seen = session.guardians.beaten
-		codec.catch_up(session,loaded.saved_at,int(Time.get_unix_time_from_system()))
-		lodes_seen = session.lodes.held # Lode mined while away is no single find.
-		session.veins.take_news()
+		_credit_away(loaded.saved_at, _finish_start)
+	else:
+		_finish_start()
+
+func _finish_start() -> void:
 	game = Game.new(session)
 	# Picked once and saved, so each player gets their own Heirloom unlock order.
 	if session.heirloom_seed == 0:
 		game.act("seed_heirlooms", {"seed": randi_range(1, Heirlooms.SEED_MAX)})
 	_build_ui()
 	_refresh()
+
+# Credits the time since `since`, then calls `then`.
+func _credit_away(since: int, then: Callable) -> void:
+	var job: Dictionary = codec.start_catch_up(session, since, int(Time.get_unix_time_from_system()))
+	if job.seconds <= STEPPED_SECONDS:
+		codec.step_catch_up(session, job, job.left)
+		_after_away(then)
+		return
+	var view := CatchUpView.new()
+	add_child(view)
+	view.show_job(job)
+	catching = {"job": job, "view": view, "then": then, "again": false}
+
+func _step_away() -> void:
+	var until: int = Time.get_ticks_msec() + FRAME_MS
+	var done := false
+	while not done and Time.get_ticks_msec() < until:
+		done = codec.step_catch_up(session, catching.job, STEP_TICKS)
+	catching.view.show_job(catching.job)
+	if not done:
+		return
+	var finished: Dictionary = catching
+	catching = {}
+	finished.view.queue_free()
+	skip_resume_delta = true
+	# Left in the background partway through: that time is still owed.
+	if finished.again:
+		_credit_away(codec.accounted_until, finished.then)
+	else:
+		_after_away(finished.then)
+
+func _after_away(then: Callable) -> void:
+	lodes_seen = session.lodes.held # Lode mined while away is no single find.
+	session.veins.take_news()
+	then.call()
 
 # Nothing runs and nothing is written until the player has chosen.
 func _ask_recovery(recovery: Dictionary) -> void:
@@ -1007,6 +1050,9 @@ func _strike(index: int) -> void:
 func _process(delta: float) -> void:
 	if suspended or recovery_panel != null:
 		return
+	if not catching.is_empty():
+		_step_away()
+		return
 	if skip_resume_delta:
 		skip_resume_delta = false
 		return
@@ -1158,11 +1204,16 @@ func _refresh_bastion() -> void:
 	retire_button.visible = active
 	bastion_view.show_state(bastion)
 
+func _finish_resume() -> void:
+	_save()
+	_refresh()
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.VOID)
 
 func _save() -> void:
-	if not can_save:
+	# Half caught up, the file on disk stays as it was.
+	if not can_save or not catching.is_empty():
 		return
 	save_failed = not codec.save_slot(SLOT,session,int(Time.get_unix_time_from_system()))
 	if save_failed:
@@ -1174,6 +1225,13 @@ func _save() -> void:
 func _notification(what: int) -> void:
 	if not is_node_ready() or game == null:
 		return
+	if not catching.is_empty():
+		if what == NOTIFICATION_APPLICATION_PAUSED:
+			suspended = true
+			catching.again = true
+		elif what == NOTIFICATION_APPLICATION_RESUMED:
+			suspended = false
+		return
 	if what == NOTIFICATION_APPLICATION_PAUSED and not suspended:
 		suspended = true
 		# Left in the background, a run waits until the player resumes it.
@@ -1183,10 +1241,6 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_APPLICATION_RESUMED and suspended:
 		suspended = false
 		skip_resume_delta = true
-		codec.catch_up(session, codec.accounted_until, int(Time.get_unix_time_from_system()))
-		lodes_seen = session.lodes.held
-		session.veins.take_news()
-		_save()
-		_refresh()
+		_credit_away(codec.accounted_until, _finish_resume)
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST and not suspended:
 		_save()

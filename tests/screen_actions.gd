@@ -69,6 +69,7 @@ func _run() -> void:
 	await _cultivation()
 	await _provisions()
 	await _working_notes()
+	_long_away()
 	_screens_only_read()
 	_replaced_session()
 	main.free()
@@ -734,6 +735,37 @@ func _tap(at: Vector2) -> void:
 		event.position = at
 		event.global_position = at
 		root.push_input(event, true)
+
+# A long time away is worked through over several frames. Nothing is saved or
+# played until it is done.
+func _long_away() -> void:
+	var s = main.session
+	var before: int = s.offline_ticks
+	saved()
+	main.suspended = true
+	main.codec.accounted_until = int(Time.get_unix_time_from_system()) - 3600
+	main._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(not main.catching.is_empty(), "an hour away is stepped")
+	if main.catching.is_empty():
+		return
+	var view: Control = main.catching.view
+	check(view.is_inside_tree() and view.get_index() == main.get_child_count() - 1, "progress covers the screen")
+	main._save()
+	check(saved() == 0 and s.offline_ticks == before, "nothing is saved partway")
+	# Sent to the background partway: still nothing is written.
+	main._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	main._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var left: int = main.catching.job.left
+	main._process(0.016)
+	check(saved() == 0 and main.catching.job.left == left, "it waits while in the background")
+	main._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	var frames := 0
+	while not main.catching.is_empty() and frames < 100000:
+		main._process(0.016)
+		frames += 1
+	check(main.catching.is_empty() and view.is_queued_for_deletion(), "it finishes and the cover goes")
+	check(s.offline_ticks >= before + 36000 and saved() == 1, "the hour is counted and saved once")
+	main.skip_resume_delta = false
 
 func _cultivation() -> void:
 	var shown = main.session

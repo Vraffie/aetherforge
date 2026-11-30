@@ -337,20 +337,37 @@ func decode_defense(saved: Variant, bastion) -> bool:
 static func offline_limit(s) -> int:
 	return mini(MAX_OFFLINE_SECONDS, BASE_OFFLINE_SECONDS + 3600 * s.research.bonus("offline") + 60 * Heirlooms.great_bonus(s.great_heirlooms, "lantern"))
 
+# All of it at once.
 func catch_up(s, saved_at: int, now: int) -> int:
+	var job := start_catch_up(s, saved_at, now)
+	step_catch_up(s, job, job.left)
+	return job.seconds
+
+# In steps: start once, then step until it returns true. The session is only half
+# caught up in between, so it must not be saved or played until then.
+func start_catch_up(s, saved_at: int, now: int) -> Dictionary:
 	var start := maxi(accounted_until, saved_at)
 	accounted_until = maxi(start, now)
 	var seconds := clampi(accounted_until - start, 0, offline_limit(s))
-	var ticks := seconds*10
 	# Provisions rest while away unless meals are allowed to work then.
 	s.ventures.farm.set_away(s, true)
-	while ticks > 0:
-		var batch := mini(ticks,1200)
+	return {"seconds": seconds, "left": seconds*10, "done": false}
+
+# Works through up to `ticks` more. The result is the same however it is cut up.
+func step_catch_up(s, job: Dictionary, ticks: int) -> bool:
+	if job.done:
+		return true
+	var wanted := mini(ticks, job.left)
+	while wanted > 0:
+		var batch := mini(wanted,1200)
 		s.advance(batch)
-		ticks -= batch
-	s.ventures.farm.set_away(s, false)
-	s.offline_ticks += seconds*10
-	return seconds
+		wanted -= batch
+		job.left -= batch
+	if job.left == 0:
+		s.ventures.farm.set_away(s, false)
+		s.offline_ticks += job.seconds*10
+		job.done = true
+	return job.done
 
 func read_valid(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
