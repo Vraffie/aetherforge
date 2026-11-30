@@ -6,6 +6,7 @@ const Effects = preload("res://content/ventures.gd")
 const Materials = preload("res://content/materials.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
+const RankTable = preload("res://content/ranks.gd")
 
 const LIMIT: int = 9223372036854775807
 const RUNS_MAX: int = 1000000
@@ -15,6 +16,7 @@ var ready: Dictionary = {} # Job id to finished runs not collected.
 var queued: Dictionary = {} # Job id to paid starts waiting behind the running one.
 var runs: Dictionary = {} # Work job id to runs ever finished.
 var repeating: Array[String] = []
+var cooling: Dictionary = {} # Job id to ticks until it can start again.
 static var _stocks: Array = Content.JOBS.filter(func(entry: Dictionary): return entry.kind == "stock")
 
 static func job(id: String) -> Dictionary:
@@ -37,6 +39,8 @@ func running_bonus(effect: String) -> int:
 	return total
 
 func available(s, entry: Dictionary) -> bool:
+	if entry.has("rank") and s.ventures.ranks.level(entry.rank[0]) < entry.rank[1]:
+		return false
 	return s.ventures.screen_open(s, screen_of(entry)) and s.ventures.owned_in("companions") >= entry.get("companions", 0)
 
 static func _held(s, kind: String) -> int:
@@ -51,12 +55,19 @@ static func can_pay(s, cost: Dictionary) -> bool:
 			return false
 	return true
 
-static func _pay(s, cost: Dictionary) -> void:
+static func pay(s, cost: Dictionary) -> void:
 	for kind in cost:
 		if kind == "ore":
 			s.mining.ores[Materials.tier_of(s.mining.deepest)] -= cost[kind]
 		else:
 			s.ventures.wallet[kind] -= cost[kind]
+
+static func _most(effect: String) -> int:
+	var total := 0
+	for entry in RankTable.RANKS:
+		if entry.effect == effect:
+			total += entry.step * entry.max
+	return total
 
 func _pool_busy(entry: Dictionary) -> bool:
 	if not entry.has("pool"):
@@ -68,7 +79,7 @@ func _pool_busy(entry: Dictionary) -> bool:
 
 func can_start(s, id: String) -> bool:
 	var entry := job(id)
-	if entry.is_empty() or entry.kind != "work" or not available(s, entry) or not can_pay(s, entry.get("cost", {})):
+	if entry.is_empty() or entry.kind != "work" or cooling.has(id) or not available(s, entry) or not can_pay(s, entry.get("cost", {})):
 		return false
 	if left.has(id):
 		return queued.get(id, 0) < entry.get("queue", 0)
@@ -79,7 +90,7 @@ func start(s, id: String) -> bool:
 	if not can_start(s, id):
 		return false
 	var entry := job(id)
-	_pay(s, entry.get("cost", {}))
+	pay(s, entry.get("cost", {}))
 	if left.has(id):
 		queued[id] = queued.get(id, 0) + 1
 	else:
@@ -87,20 +98,36 @@ func start(s, id: String) -> bool:
 	return true
 
 func _begin(s, entry: Dictionary) -> void:
-	left[entry.id] = entry.ticks
+	left[entry.id] = duration(s, entry)
 	if entry.has("while"):
-		s.ventures._changed(s)
+		s.ventures.changed(s)
+
+# Spells last longer with a trained arcanist.
+static func duration(s, entry: Dictionary) -> int:
+	if entry.get("pool", "") != "spell":
+		return entry.ticks
+	return entry.ticks * (100 + s.ventures.bonus("arcane")) / 100
+
+# How many finished fills a stock holds.
+static func store(s, entry: Dictionary) -> int:
+	return entry.store + (s.ventures.bonus(entry.store_effect) if entry.has("store_effect") else 0)
 
 # Starts what may start without being asked: stocks with room, and repeats.
 func _wake(s) -> void:
 	for entry in _stocks:
-		if not left.has(entry.id) and ready.get(entry.id, 0) < entry.store and available(s, entry):
+		if entry.has("auto") and ready.get(entry.id, 0) > 0 and s.ventures.bonus(entry.auto) > 0:
+			collect(s, entry.id)
+		if not left.has(entry.id) and available(s, entry) and ready.get(entry.id, 0) < store(s, entry):
 			left[entry.id] = entry.ticks
 	for id in repeating:
 		if not left.has(id) and can_start(s, id):
 			start(s, id)
 
 func advance_tick(s) -> void:
+	for id in cooling.keys():
+		cooling[id] -= 1
+		if cooling[id] <= 0:
+			cooling.erase(id)
 	_wake(s)
 	var done: Array = []
 	for id in left:
@@ -118,9 +145,11 @@ func _finish(s, id: String) -> void:
 		ready[id] = ready.get(id, 0) + 1
 	if entry.kind == "work":
 		runs[id] = mini(runs.get(id, 0) + 1, RUNS_MAX)
+		if entry.has("cool"):
+			cooling[id] = entry.cool
 		_resume(s, entry)
 	if not left.has(id) and entry.has("while"):
-		s.ventures._changed(s)
+		s.ventures.changed(s)
 
 # Counts never hold a zero, so a save reads back the same.
 static func _take(counts: Dictionary, id: String, amount: int) -> void:
@@ -181,7 +210,7 @@ func trade(s, id: String) -> bool:
 	if not can_trade(s, id):
 		return false
 	var entry := job(id)
-	_pay(s, entry.trade.cost)
+	pay(s, entry.trade.cost)
 	_pay_out(s, entry, entry.trade.reward, 1)
 	return true
 
@@ -227,7 +256,7 @@ static func time_text(ticks: int) -> String:
 		return "%dm %02ds" % [seconds / 60, seconds % 60]
 	return "%ds" % seconds
 
-static func _items(s, values: Dictionary) -> String:
+static func items_text(s, values: Dictionary) -> String:
 	var tier: int = Materials.tier_of(s.mining.deepest)
 	var parts: Array = []
 	for kind in values:
@@ -260,18 +289,21 @@ static func _button(text: String, enabled: bool, action: String, id: String) -> 
 func _stock_row(s, entry: Dictionary) -> Dictionary:
 	var id: String = entry.id
 	var count: int = ready.get(id, 0)
-	var lines: Array = ["Each: %s." % _items(s, amounts(s, entry, entry.reward))]
+	var most := store(s, entry)
+	var lines: Array = ["Each: %s." % items_text(s, amounts(s, entry, entry.reward))]
 	if entry.has("events"):
 		lines[0] += " May bring a find."
-	if count >= entry.store:
+	if entry.has("auto") and s.ventures.bonus(entry.auto) > 0:
+		lines.append("Collected by itself.")
+	if count >= most:
 		lines.append("Full. Collect to fill again.")
 	else:
 		lines.append("Next in %s." % time_text(left.get(id, entry.ticks)))
 	var buttons: Array = [_button("Collect %d" % count if count > 0 else "Collect", count > 0, "venture_collect", id)]
 	if entry.has("trade"):
-		var words := "Trade %s for %s" % [_items(s, entry.trade.cost), _items(s, entry.trade.reward)]
+		var words := "Trade %s for %s" % [items_text(s, entry.trade.cost), items_text(s, entry.trade.reward)]
 		buttons.append(_button(words, can_trade(s, id), "venture_trade", id))
-	return {"title": "%s · %d of %d ready" % [entry.title, count, entry.store], "text": "\n".join(lines), "buttons": buttons}
+	return {"title": "%s · %d of %d ready" % [entry.title, count, most], "text": "\n".join(lines), "buttons": buttons}
 
 func _work_row(s, entry: Dictionary) -> Dictionary:
 	var id: String = entry.id
@@ -279,19 +311,26 @@ func _work_row(s, entry: Dictionary) -> Dictionary:
 	var count: int = ready.get(id, 0)
 	var lines: Array = []
 	if not entry.reward.is_empty():
-		lines.append("Gives %s.%s" % [_items(s, amounts(s, entry, entry.reward)), " May bring a find." if entry.has("events") else ""])
+		lines.append("Gives %s.%s" % [items_text(s, amounts(s, entry, entry.reward)), " May bring a find." if entry.has("events") else ""])
 	for effect in entry.get("while", {}):
-		lines.append("While it runs: %s." % (Effects.EFFECTS[effect] % entry["while"][effect]))
+		lines.append("While it runs: %s." % Effects.effect_text(effect, entry["while"][effect]))
 	var cost: Dictionary = entry.get("cost", {})
-	lines.append("Takes %s%s." % [time_text(entry.ticks), "" if cost.is_empty() else ", costs " + _items(s, cost)])
-	if s.ventures.owned_in("companions") < entry.get("companions", 0):
+	var spell: bool = entry.has("cool")
+	lines.append("%s %s%s." % ["Lasts" if spell else "Takes", time_text(duration(s, entry)), "" if cost.is_empty() else ", costs " + items_text(s, cost)])
+	if spell:
+		lines.append("Rests %s afterwards." % time_text(entry.cool))
+	if entry.has("rank") and s.ventures.ranks.level(entry.rank[0]) < entry.rank[1]:
+		lines.append("Needs Arcanist training at level %d." % entry.rank[1])
+	elif cooling.has(id):
+		lines.append("Resting, %s left." % time_text(cooling[id]))
+	elif s.ventures.owned_in("companions") < entry.get("companions", 0):
 		lines.append("Needs %d companion%s." % [entry.companions, "" if entry.companions == 1 else "s"])
 	elif running:
 		var waiting: int = queued.get(id, 0)
 		lines.append("Running, %s left%s." % [time_text(left[id]), " · %d queued" % waiting if waiting > 0 else ""])
 	else:
 		lines.append("Idle.")
-	var words := "Start"
+	var words: String = "Cast" if spell else "Start"
 	if running:
 		words = "Queue one more" if entry.get("queue", 0) > 0 else "Running"
 	var buttons: Array = [_button(words, can_start(s, id), "venture_start", id)]
@@ -305,7 +344,7 @@ func _work_row(s, entry: Dictionary) -> Dictionary:
 	return {"title": entry.title if count == 0 else "%s · %d ready" % [entry.title, count], "text": "\n".join(lines), "buttons": buttons}
 
 func encode() -> Dictionary:
-	return {"left": left, "ready": ready, "queued": queued, "runs": runs, "repeating": repeating}
+	return {"left": left, "ready": ready, "queued": queued, "runs": runs, "repeating": repeating, "cooling": cooling}
 
 static func _whole(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= low and value <= high and value == floor(value)
@@ -316,7 +355,10 @@ func restore(saved: Variant) -> void:
 		return
 	for entry in Content.JOBS:
 		var work: bool = entry.kind == "work"
-		var limits := {"left": [left, 1, entry.ticks], "ready": [ready, 1, Content.WORK_STORE if work else entry.store], "queued": [queued, 1, entry.get("queue", 0)], "runs": [runs, 1, RUNS_MAX if work else 0]}
+		# The most a rank can add; the ranks themselves may not be what filled it.
+		var longest: int = entry.ticks * (100 + _most("arcane")) / 100 if entry.get("pool", "") == "spell" else entry.ticks
+		var fills: int = Content.WORK_STORE if work else entry.store + (_most(entry.store_effect) if entry.has("store_effect") else 0)
+		var limits := {"left": [left, 1, longest], "ready": [ready, 1, fills], "queued": [queued, 1, entry.get("queue", 0)], "runs": [runs, 1, RUNS_MAX if work else 0], "cooling": [cooling, 1, entry.get("cool", 0)]}
 		for key in limits:
 			var values: Variant = saved.get(key)
 			if values is Dictionary and _whole(values.get(entry.id), limits[key][1], limits[key][2]):

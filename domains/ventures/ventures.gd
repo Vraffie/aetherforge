@@ -5,8 +5,9 @@ extends RefCounted
 const Content = preload("res://content/ventures.gd")
 const Geodes = preload("res://domains/vault/geodes.gd")
 const Jobs = preload("res://domains/ventures/jobs.gd")
+const Ranks = preload("res://domains/ventures/ranks.gd")
 
-const CURRENCIES: Array[String] = ["shards", "scrip", "fuel", "reagent"]
+const CURRENCIES: Array[String] = ["shards", "scrip", "fuel", "reagent", "fragments"]
 const LIMIT: int = 9223372036854775807
 const LEVEL_LIMIT: int = 1000000 # For items without a top level.
 const LOG_SIZE: int = 30
@@ -22,6 +23,7 @@ var counts: Dictionary = {} # Event name to times it happened.
 var history: Array[String] = [] # The latest finds, oldest first.
 var growth: Dictionary = {} # Item id to events counted towards its next level.
 var jobs = Jobs.new()
+var ranks = Ranks.new()
 var _totals: Dictionary = {} # Effect to total, worked out from the above.
 
 static func group_of(item: String) -> Dictionary:
@@ -38,7 +40,7 @@ static func item(id: String) -> Dictionary:
 				return entry
 	return {}
 
-# What every working item and running job adds to this effect.
+# What every working item, rank and running job adds to this effect.
 func bonus(effect: String) -> int:
 	return _totals.get(effect, 0) + jobs.running_bonus(effect)
 
@@ -86,6 +88,7 @@ func _refresh_totals() -> void:
 			if level(entry.id) == 0 or (group.slots > 0 and not equipped.has(entry.id)):
 				continue
 			_totals[entry.effect] = _totals.get(entry.effect, 0) + entry.step * level(entry.id)
+	ranks.add_to(_totals)
 
 # One thing that happened in the game.
 func event(s, name: String) -> void:
@@ -107,7 +110,7 @@ func _grow(s, group: Dictionary) -> void:
 			growth.erase(entry.id)
 			owned[entry.id] = held_level + 1
 			_note("%s grew to level %d" % [entry.title, held_level + 1])
-			_changed(s)
+			changed(s)
 
 func _roll(s, group: Dictionary) -> void:
 	var id: String = group.id
@@ -128,7 +131,7 @@ func _roll(s, group: Dictionary) -> void:
 		return
 	owned[entry.id] = before + 1
 	_note("%s, level %d" % [entry.title, before + 1])
-	_changed(s)
+	changed(s)
 
 static func _top(entry: Dictionary) -> int:
 	return entry.max if entry.max > 0 else LEVEL_LIMIT
@@ -138,7 +141,8 @@ func _note(words: String) -> void:
 	if history.size() > LOG_SIZE:
 		history.remove_at(0)
 
-func _changed(s) -> void:
+# Something that gives an effect changed.
+func changed(s) -> void:
 	_refresh_totals()
 	s.apply_bonuses()
 
@@ -156,7 +160,7 @@ func equip(s, id: String) -> bool:
 		equipped.append(id)
 	else:
 		return false
-	_changed(s)
+	changed(s)
 	return true
 
 # Shards for the next level of an owned item, or -1 when none is sold.
@@ -172,13 +176,14 @@ func upgrade(s, id: String) -> bool:
 		return false
 	wallet["shards"] -= price
 	owned[id] = level(id) + 1
-	_changed(s)
+	changed(s)
 	return true
 
 # What a screen shows: {"intro", "sections": [{"title", "note", "rows":
 # [{"title", "text", "buttons": [{"text", "enabled", "action", "args"}]}]}]}.
 func view(s, screen: String) -> Dictionary:
 	var sections: Array = jobs.view(s, screen)
+	sections.append_array(ranks.view(s, screen))
 	for group in Content.GROUPS:
 		if group.screen == screen:
 			sections.append(_group_view(group))
@@ -203,10 +208,10 @@ func _group_view(group: Dictionary) -> Dictionary:
 	var rows: Array = []
 	for entry in group.items:
 		var held_level := level(entry.id)
-		var row := {"title": entry.title, "text": "Not found yet. Each level: %s." % (Content.EFFECTS[entry.effect] % entry.step), "buttons": []}
+		var row := {"title": entry.title, "text": "Not found yet. Each level: %s." % (Content.effect_text(entry.effect, entry.step)), "buttons": []}
 		if held_level > 0:
 			row.title = "%s · level %d%s" % [entry.title, held_level, " of %d" % entry.max if entry.max > 0 else ""]
-			row.text = Content.EFFECTS[entry.effect] % (entry.step * held_level)
+			row.text = Content.effect_text(entry.effect, entry.step * held_level)
 			if group.slots > 0:
 				var on := equipped.has(entry.id)
 				row.text += " · equipped" if on else " · not equipped"
@@ -224,7 +229,7 @@ func _strings(values: Dictionary) -> Dictionary:
 	return out
 
 func encode() -> Dictionary:
-	return {"owned": owned, "equipped": equipped, "tries": _strings(tries), "dry": dry, "found": _strings(found), "wallet": _strings(wallet), "counts": _strings(counts), "history": history, "growth": growth, "jobs": jobs.encode()}
+	return {"owned": owned, "equipped": equipped, "tries": _strings(tries), "dry": dry, "found": _strings(found), "wallet": _strings(wallet), "counts": _strings(counts), "history": history, "growth": growth, "jobs": jobs.encode(), "ranks": ranks.encode()}
 
 static func _whole(value: Variant, high: int) -> bool:
 	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= 0 and value <= high and value == floor(value)
@@ -281,5 +286,6 @@ func restore(saved: Variant) -> void:
 			for entry in group.items:
 				if level(entry.id) > 0 and _whole(grown.get(entry.id), group.grows.per * level(entry.id) - 1):
 					growth[entry.id] = int(grown[entry.id])
+	ranks.restore(saved.get("ranks"))
 	jobs.restore(saved.get("jobs"))
 	_refresh_totals()

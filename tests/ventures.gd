@@ -7,6 +7,10 @@ const Ventures = preload("res://domains/ventures/ventures.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Screens = preload("res://domains/screens.gd")
 const Work = preload("res://content/jobs.gd")
+const RankTable = preload("res://content/ranks.gd")
+const Ranks = preload("res://domains/ventures/ranks.gd")
+const Swarm = preload("res://domains/automata/swarm.gd")
+const SkillTree = preload("res://domains/skills/skill_tree.gd")
 var passed: int = 0
 var failed: int = 0
 
@@ -29,6 +33,10 @@ func _initialize() -> void:
 	_teams_and_trades()
 	_kegs_and_growth()
 	_job_saving()
+	_rank_tables()
+	_ranks()
+	_spells_and_stars()
+	_shells_and_study()
 	_pages()
 	print(JSON.stringify({"suite": "ventures", "passed": failed == 0, "checks": passed + failed, "failed": failed}))
 	quit(0 if failed == 0 else 1)
@@ -105,21 +113,21 @@ func _effects() -> void:
 	var ore: int = s.mining.ore_percent
 	v.owned["card_pickman"] = 2
 	v.owned["relic_lantern"] = 1
-	v._changed(s)
+	v.changed(s)
 	check(s.strike_damage() == strike and s.mining.ore_percent == ore * 104 / 100, "a card waits for its slot, a relic works at once")
 	v.equip(s, "card_pickman")
 	check(s.strike_damage() == strike * 110 / 100, "an equipped card adds damage")
 	v.owned["relic_whetheart"] = 7
-	v._changed(s)
+	v.changed(s)
 	check(s.strike_damage() == ((strike + 7) * 110 + 99) / 100, "the uncapped relic adds flat damage")
 	s.guardians.beaten = 6
 	var armour: int = s.guardians.armour()
 	v.owned["relic_seal"] = 2
-	v._changed(s)
+	v.changed(s)
 	check(s.guardians.armour() == armour - 2, "armour is cut")
 	var refine: int = s.refinery.duration
 	v.owned["artifact_ember"] = 2
-	v._changed(s)
+	v.changed(s)
 	check(s.refinery.duration == refine * 100 / 110, "refining is faster")
 
 func _saving() -> void:
@@ -330,6 +338,124 @@ func _job_saving() -> void:
 	s.mining.deepest = Reforge.GATE_FLOOR
 	var running: Dictionary = jobs.left.duplicate()
 	check(Reforge.apply(s, Reforge.preview(s).revision) and jobs.left == running, "a Reforge keeps the work")
+
+func _rank_tables() -> void:
+	var sections: Dictionary = {}
+	for section in RankTable.SECTIONS:
+		check(Content.SCREENS.has(section.screen) and Screens.IDS.has(section.screen), "%s has a screen" % section.id)
+		sections[section.id] = true
+	var seen: Dictionary = {}
+	for entry in RankTable.RANKS:
+		check(sections.has(entry.section) and not seen.has(entry.id) and Content.EFFECTS.has(entry.effect), "%s rank" % entry.id)
+		check(entry.step > 0 and entry.max > 0 and not entry.cost.is_empty(), "%s sizes" % entry.id)
+		for kind in entry.cost:
+			check(kind == "ore" or Ventures.CURRENCIES.has(kind), "%s cost" % entry.id)
+		var need: Dictionary = entry.get("need", {})
+		if need.has("rank"):
+			check(seen.has(need.rank[0]), "%s needs an earlier rank" % entry.id)
+		if need.has("shell"):
+			check(Swarm.SHELLS.has(need.shell), "%s shell" % entry.id)
+		seen[entry.id] = true
+	for job in Work.JOBS:
+		if job.has("rank"):
+			check(not Ranks.rank(job.rank[0]).is_empty(), "%s trainer" % job.id)
+
+func _ranks() -> void:
+	var s = Session.new()
+	var v = s.ventures
+	s.mining.ores[0] = 100000
+	check(not s.raise_rank("statue_miner"), "no screen yet")
+	v.owned["card_pickman"] = 1
+	var before: int = s.strike_damage()
+	var ore: int = s.mining.ores[0]
+	check(s.raise_rank("statue_miner") and v.bonus("damage") == 2 and s.mining.ores[0] == ore - 150, "a statue level")
+	check(s.raise_rank("statue_miner") and s.mining.ores[0] == ore - 450, "each level costs more")
+	v.give("shards", 100)
+	check(not s.raise_rank("gild_miner") and v.ranks.missing(s, Ranks.rank("gild_miner")) != "", "gilding waits")
+	for i in range(8):
+		s.raise_rank("statue_miner")
+	check(v.ranks.level("statue_miner") == 10 and not s.raise_rank("statue_miner"), "statues have a top level")
+	check(s.raise_rank("gild_miner") and s.strike_damage() >= before, "gilding opens")
+	v.give("scrip", 100)
+	check(s.raise_rank("monument_gate") and s.guardians.cut == 3, "a monument cuts armour at once")
+	v.owned["fish_eel"] = 1
+	s.stats.best_floor = 30
+	check(s.raise_rank("tribute_tide") and not s.raise_rank("tribute_tide"), "each tribute needs more fish")
+	var codec = Codec.new()
+	var raw: String = codec.encode(s, 0)
+	var back: Dictionary = Codec.new().decode(raw)
+	check(not back.is_empty() and back.session.ventures.ranks.levels == v.ranks.levels, "ranks survive a save")
+	check(back.session.guardians.cut == s.guardians.cut and back.session.strike_damage() == s.strike_damage(), "and work after it")
+	var data: Dictionary = JSON.parse_string(raw)
+	data.ventures.ranks = {"statue_miner": 99, "nothing": 2, "monument_gate": "yes"}
+	var odd: Dictionary = Codec.new().decode(JSON.stringify(data))
+	check(not odd.is_empty() and odd.session.ventures.ranks.levels.is_empty(), "bad ranks are dropped")
+	var levels: Dictionary = v.ranks.levels.duplicate()
+	s.reforges = 0
+	s.bastion.best[0] = 1
+	s.mining.deepest = Reforge.GATE_FLOOR
+	check(Reforge.apply(s, Reforge.preview(s).revision) and v.ranks.levels == levels, "a Reforge keeps ranks")
+
+func _spells_and_stars() -> void:
+	var s = Session.new()
+	var v = s.ventures
+	var jobs = v.jobs
+	s.stats.best_floor = 30
+	s.mining.ores[0] = 100000
+	v.give("reagent", 100)
+	check(not jobs.start(s, "spell_edge"), "a spell needs the arcanist")
+	check(s.raise_rank("arcanist") and jobs.start(s, "spell_edge") and v.bonus("damage") == 30, "casting")
+	check(jobs.left["spell_edge"] == 6600, "training makes it last longer")
+	check(s.raise_rank("arcanist") and not jobs.start(s, "spell_seam"), "one spell at a time")
+	_run(s, 6600)
+	check(v.bonus("damage") == 0 and jobs.cooling.has("spell_edge") and not jobs.start(s, "spell_edge"), "then it rests")
+	check(jobs.start(s, "spell_seam") and v.bonus("ore") == 50, "another can be cast")
+	var back: Dictionary = Codec.new().decode(Codec.new().encode(s, 0))
+	check(not back.is_empty() and back.session.ventures.jobs.encode() == jobs.encode(), "a spell survives a save")
+	_run(s, 18000)
+	check(not jobs.cooling.has("spell_edge") and jobs.start(s, "spell_edge"), "rested")
+	_run(s, 4 * 9000 + 10)
+	check(jobs.ready["star"] == 4, "four stars wait")
+	check(s.raise_rank("scope_mirror") and s.raise_rank("scope_mirror"), "a wider mirror")
+	_run(s, 2 * 9000 + 10)
+	check(jobs.ready["star"] == 6, "room for more")
+	back = Codec.new().decode(Codec.new().encode(s, 0))
+	check(not back.is_empty() and back.session.ventures.jobs.ready.get("star", 0) == 6, "the extra stars load")
+	var caught: int = v.count("star")
+	check(s.raise_rank("scope_clock"), "the clock")
+	_run(s, 1)
+	check(not jobs.ready.has("star") and v.count("star") == caught + 6, "stars collect themselves")
+
+func _shells_and_study() -> void:
+	var s = Session.new()
+	var v = s.ventures
+	s.stats.best_floor = 30
+	v.give("fuel", 100)
+	check(not s.raise_rank("tune_breaker"), "needs the shell")
+	s.automata.count = 1
+	s.automata.worn.assign(["breaker"])
+	s.automata.shells.assign(["breaker"])
+	s.damage = 10
+	var plain: int = s.automaton_damage(0)
+	check(s.raise_rank("tune_breaker") and s.automaton_damage(0) > plain, "plating adds to the shell")
+	# The two newer shells change what their wearer brings back.
+	var gains: Dictionary = {}
+	for shell in ["", "scholar", "tinker"]:
+		var each = Session.new()
+		each.damage = 100
+		each.automata.count = 1
+		each.automata.worn.assign([shell])
+		for i in range(each.automaton_interval()):
+			each._advance_automata()
+		gains[shell] = [each.xp, each.automata.cogs * 100 + each.automata.cog_fraction]
+	check(gains["scholar"][0] > gains[""][0] and gains["scholar"][1] == gains[""][1], "a scholar learns more")
+	check(gains["tinker"][1] > gains[""][1] and gains["tinker"][0] == gains[""][0], "a tinker brings more Cogs")
+	var points: int = SkillTree.available(s)
+	v.give("fragments", 4)
+	check(s.raise_rank("study_skill") and SkillTree.available(s) == points + 1, "study gives a skill point")
+	check(SkillTree.buy(s, SkillTree.ROOT), "and it buys a skill")
+	var back: Dictionary = Codec.new().decode(Codec.new().encode(s, 0))
+	check(not back.is_empty() and back.session.skills == s.skills, "a studied skill loads")
 
 # Every screen the engine draws describes itself, and its buttons name actions.
 func _pages() -> void:

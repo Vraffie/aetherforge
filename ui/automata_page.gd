@@ -40,10 +40,14 @@ func _init() -> void:
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		names.append(title)
+		var wrap := HFlowContainer.new()
+		wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		wrap.size_flags_stretch_ratio = 3.0
+		row.add_child(wrap)
 		var choices := {}
 		for id in Swarm.SHELLS:
-			var button := _button(row, func(): wear_requested.emit(unit, id if wear_buttons[unit][id].button_pressed else ""))
-			button.custom_minimum_size = Vector2(150, 48)
+			var button := _button(wrap, func(): wear_requested.emit(unit, id if wear_buttons[unit][id].button_pressed else ""))
+			button.custom_minimum_size = Vector2(108, 48)
 			button.toggle_mode = true
 			choices[id] = button
 		wear_buttons.append(choices)
@@ -61,7 +65,7 @@ func _init() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		upgrade_buttons[id] = button
 	_label(self, 14).text = "Shells (one of each; move it to any automaton)"
-	var shells := Design.grid(self, 240, 2)
+	var shells := Design.grid(self, 150, 4)
 	for id in Swarm.SHELLS:
 		var body := Design.stack(shells)
 		Design.line(body, Swarm.SHELLS[id].title + " shell", "section")

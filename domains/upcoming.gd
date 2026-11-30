@@ -10,6 +10,5 @@ const NEXT: Array = [
 const LATER: Array = [
 	["Run archive", "Recent Bastion runs and the next milestone."],
 	["Task board", "Optional goals with rewards."],
-	["Spellcraft", "Runes and spells prepared before you need them."],
 	["Raids", "A hard encounter for a prepared team."],
 ]

@@ -12,8 +12,10 @@ const TRACKS: Dictionary = {
 const TRACK_PRICES: Array[int] = [20, 35, 60, 100, 160, 260, 420, 650, 1000, 1500] # Power and Speed, by level.
 const REACH_PRICES: Array[int] = [400, 2500, 12000]
 const SHELLS: Dictionary = {
-	"breaker": {"title": "Breaker", "effect": "wearer hits 50% harder"},
-	"hauler": {"title": "Hauler", "effect": "wearer's rocks give 50% more ore"},
+	"breaker": {"title": "Breaker", "effect": "hits 50% harder"},
+	"hauler": {"title": "Hauler", "effect": "50% more ore"},
+	"scholar": {"title": "Scholar", "effect": "50% more XP"},
+	"tinker": {"title": "Tinker", "effect": "50% more Cogs"},
 }
 const SHELL_PRICE: int = 600
 const DAMAGE_PERCENT: int = 20 # Share of the pickaxe's damage.
@@ -22,6 +24,8 @@ const SWING_TICKS: int = 30
 const SWING_STEP: int = 2
 const BREAKER_PERCENT: int = 150
 const HAULER_PERCENT: int = 150
+const SCHOLAR_PERCENT: int = 150
+const TINKER_PERCENT: int = 150
 const LIMIT: int = 9223372036854775807
 
 var cogs: int = 0

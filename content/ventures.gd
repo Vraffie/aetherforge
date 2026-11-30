@@ -8,18 +8,20 @@ const SCREENS: Dictionary = {
 	"supplies": "Parcels, machines and kegs",
 	"companions": "Helpers that grow and travel",
 	"exploration": "Digs, visitors, stars and deep water",
+	"arcanum": "Spells, runes and specialization",
 }
 
 # The deepest floor, in any cycle, that opens a screen. Companions opens with the
 # first companion, Collections with its first find.
-const SCREEN_FLOORS: Dictionary = {"supplies": 4, "exploration": 7}
+const SCREEN_FLOORS: Dictionary = {"supplies": 4, "exploration": 7, "arcanum": 10}
 
 # The currencies each screen names at its top.
 const SCREEN_WALLET: Dictionary = {
 	"collections": ["shards"],
 	"supplies": ["scrip", "fuel"],
 	"companions": ["scrip", "fuel", "shards", "reagent"],
-	"exploration": ["scrip", "reagent"],
+	"exploration": ["scrip", "reagent", "fragments"],
+	"arcanum": ["reagent", "shards"],
 }
 
 # What one level of an item gives. "%d" is the total of all levels.
@@ -37,7 +39,19 @@ const EFFECTS: Dictionary = {
 	"keg_bars": "Each keg thrown gives %d bars",
 	"keg_scrip": "Each keg thrown gives %d scrip",
 	"keg_store": "Carry %d more kegs",
+	"star_store": "Room for %d more shooting stars",
+	"auto_star": "Shooting stars are collected by themselves",
+	"arcane": "Spells last %d%% longer",
+	"skill_points": "%d more to spend on skills",
+	"breaker": "The Breaker shell hits %d%% harder still",
+	"hauler": "The Hauler shell brings %d%% more ore",
+	"scholar": "The Scholar shell brings %d%% more XP",
+	"tinker": "The Tinker shell brings %d%% more Cogs",
 }
+
+static func effect_text(effect: String, amount: int) -> String:
+	var words: String = EFFECTS[effect]
+	return words % amount if words.contains("%") else words
 
 # One event of each kind, as the chance line names it.
 const SOURCES: Dictionary = {

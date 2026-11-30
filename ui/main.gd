@@ -283,7 +283,7 @@ func _build_ui() -> void:
 	reforge_page.upgrade_requested.connect(func(id: String): _do("upgrade_heirloom", {"id": id}))
 	reforge_page.bench_requested.connect(func(id: String): _do("buy_bench", {"id": id}))
 	reforge_page.auto_requested.connect(func(on: bool, floor_number: int, minutes: int): _do("set_auto_reforge", {"on": on, "floor": floor_number, "minutes": minutes}))
-	for id in ["collections", "supplies", "companions", "exploration"]:
+	for id in ["collections", "supplies", "companions", "exploration", "arcanum"]:
 		_build_venture_page(id)
 	statistics_page = StatisticsPage.new()
 	_tab(tabs, "Statistics").add_child(statistics_page)

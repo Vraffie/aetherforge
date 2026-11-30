@@ -1,5 +1,6 @@
 extends RefCounted
-# One-time skills bought with skill points. Each Sigil Coffer opened gives one point.
+# One-time skills bought with skill points. Each Sigil Coffer opened gives one point,
+# and so does each level of skill study.
 # Nothing here belongs to Reforge: skills and points are never reset.
 # Every number here is a placeholder.
 const ROOT: String = "spark"
@@ -46,7 +47,10 @@ static func total_cost() -> int:
 
 # Points are worked out from what has happened, so they can never disagree with it.
 static func available(s) -> int:
-	return s.chests.coffers_opened - spent(s.skills)
+	return earned(s) - spent(s.skills)
+
+static func earned(s) -> int:
+	return s.chests.coffers_opened + s.ventures.bonus("skill_points")
 
 # "owned", "locked" (parent missing), "short" (not enough points) or "ready".
 static func state(s, id: String) -> String:
