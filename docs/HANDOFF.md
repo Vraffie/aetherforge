@@ -262,6 +262,33 @@ their effects and prices, which purchases need no level, the XP numbers, the tab
 name, and having no level-up message (the bar names what opens next). Not tried
 on a phone.
 
+## Stage 5: looked into, not built
+
+Everything here is a proposal. The owner has approved only that drops are earned
+by playing, that odds are shown and that bad luck has a limit.
+
+- **Source:** broken rocks. The pickaxe, automatons and offline catch-up all
+  break rocks through `_hit` in `domains/excavation_session.gd`, so one roll
+  there treats all three the same.
+- **Odds:** 1 in 50 for each rock, and certain on the 100th rock since the last
+  find. That averages one find in 43 rocks, and about 13.5% of finds come from
+  the guarantee. Show the odds, the average and the rocks left to the guarantee.
+- **No rerolls:** work each roll out from a saved seed and a saved count, as
+  `domains/prestige/heirlooms.gd` does, with the caller picking the seed. Pin a
+  few results in a test, so that an engine upgrade cannot silently change them.
+- **Floor choice:** the result for a given count is then fixed, but the floor it
+  is broken on is not. Pay by deepest floor, as Salvage Caches do, so that
+  restoring a backup to break a winning rock deeper gains nothing.
+- **Delivery:** `Game.step` sends no events, so let finds wait to be opened, as
+  chests do, and nothing found by automatons or offline goes unnoticed.
+- **Reforge and saves:** keep the seed, the count towards the guarantee and
+  unopened finds. New fields are optional, and `CONTENT` becomes 3.
+- **Chests:** unchanged and predictable (still an open question below).
+- **Tests:** the guarantee over many seeds, the same results after a reload, the
+  same results offline and online, and Reforge keeping the count.
+- **Not decided:** what a find holds. Either supplies the game already has (bars,
+  Cogs, XP) in rarity tiers, or the first items of one of the two card systems.
+
 ## How to test
 
 Never run tests against your real save directory. Use a throwaway home:
