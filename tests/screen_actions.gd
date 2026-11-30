@@ -768,8 +768,11 @@ func _cultivation() -> void:
 	_tap(page.intro.get_global_rect().get_center())
 	check(uproot.text == "Uproot" and page.armed.is_empty() and saved() == 0, "a tap elsewhere drops it")
 	uproot.pressed.emit()
+	# A frame after each switch: the page must really have been hidden.
 	main._open_screen("provisions")
+	await _settle()
 	main._open_screen("cultivation")
+	await _settle()
 	check(uproot.text == "Uproot" and page.armed.is_empty(), "leaving the page drops it")
 	scroll.ensure_control_visible(uproot)
 	await _settle()
