@@ -106,6 +106,7 @@ func _reforge() -> void:
 	for id in ["spark", "quiet", "crucible"]:
 		s.buy_skill(id)
 	s.mining.deepest = 15
+	s.bastion.best[0] = 1
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")
 	check(s.skills == (["spark", "quiet", "crucible"] as Array[String]) and SkillTree.available(s) == 7 and s.chests.coffers_opened == 12, "skills and points kept")
 	# Pickaxe 1, three Keen ranks, Spark Core and Quiet Strata. Temper adds nothing.

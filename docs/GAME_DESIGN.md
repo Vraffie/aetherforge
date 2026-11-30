@@ -1,5 +1,5 @@
 # Aetherforge — Game design baseline v0.5
-Status: proposed, not implemented or balance validated. Original design; reference research is static and incomplete. Priority targets: Linux, Android, iOS; Windows and macOS later. All gameplay art drawn by code.
+This document records design revisions. See the [current build](../README.md) for playable features, progression and offline rules. Balance targets remain provisional. Original design; reference research is static and incomplete. Priority targets: Linux, Android, iOS; Windows and macOS later. All gameplay art drawn by code.
 
 ## Vision and player loop
 Awaken an underground forge, excavate materials, refine and manufacture, defend infrastructure with the Bastion, research new technologies and unlock deeper regions. Active decisions complement idle production. Monetization: all core content and expansions free, no ads, optional permanent paid upgrades, cosmetics and supporter membership; see docs/MONETIZATION.md. All finite objectives are discoverable; endless records are separate.
@@ -227,7 +227,7 @@ The owner chose a full automaton system on this date, with its own tab, its own 
 
 This replaces Heat, at the owner's request. Heat gave an automatic bonus and could not be spent. Temper gives nothing until it is spent. All names and numbers here are placeholders.
 
-- **Reward:** Reforge pays Temper by the same rule Heat used: 1 at floor 15 and 1 more for each deeper floor, so 16 at floor 30. The gate, the reset list and the kept list are unchanged, with Temper and Heirlooms kept. Unspent Temper is capped at 1,000,000.
+- **Reward:** Reforge pays Temper by the same rule Heat used: 1 at floor 15 and 1 more for each deeper floor, so 16 at floor 30. The first Reforge requires floor 15 and one cleared wave in Bastion tier 1. The existing best-wave record supplies credit. Players who have already reforged retain access at floor 15. The reset and kept lists still apply, with Temper and Heirlooms kept. Unspent Temper is capped at 1,000,000.
 - **Heirlooms:** permanent leveled upgrades bought with Temper, on a second view in the Reforge tab.
 - **Unlocking:** each unlock costs twice the one before: 1, 2, 4, 8, 16, 32, 64. It starts the Heirloom at level 1.
 - **Order:** the first is always Founder's Maul. After that each locked Heirloom is equally likely and none repeats. The screen shows the odds before buying. Nobody can pay money for an unlock, and after seven unlocks a player owns them all, so bad luck is limited. The order comes from a seed kept in the save, so reloading cannot change the next pick, and it uses no simulation randomness. This is an earned-only random result, approved by the owner. Chests stay as described under Chests, with no random rolls.

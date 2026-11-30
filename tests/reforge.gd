@@ -13,6 +13,7 @@ func check(condition: bool, label: String) -> void:
 func _init() -> void:
 	_classified()
 	_gate()
+	_first_cycle()
 	_preview_and_apply()
 	_bonus()
 	_heirlooms()
@@ -81,6 +82,40 @@ func _gate() -> void:
 	check(Reforge.temper_for(15, {}) == 1 and Reforge.temper_for(30, {}) == 16 and Reforge.temper_for(1, {}) == 0, "one Temper per floor from the gate")
 	check(Reforge.temper_for(15, {"quench": 1}) == 2 and Reforge.temper_for(24, {"quench": 1}) == 11 and Reforge.temper_for(30, {"quench": 10}) == 32 and Reforge.temper_for(14, {"quench": 10}) == 0, "Quench Stone raises the pay, rounded up")
 	check(Reforge.most_per_reforge() == 32, "largest single payment")
+
+# Exercise the same domain actions used by the UI from a fresh game.
+# With a fixed Heirloom seed, a repeat run must produce the same saved state.
+func first_cycle(batch: int) -> String:
+	var s = Session.new()
+	s.heirloom_seed = 17
+	while s.mining.deepest < Reforge.GATE_FLOOR:
+		for index in range(s.mining.nodes.size()):
+			while s.mining.nodes[index] > 0:
+				s.strike(index)
+		s.refine_all()
+		for tick in range(0, 60, batch):
+			s.advance(mini(batch, 60 - tick))
+		s.buy("pickaxe", 100)
+	var locked := Reforge.preview(s)
+	check(not locked.available and not Reforge.apply(s, locked.revision), "excavation alone cannot open the first Reforge")
+	s.bastion.start()
+	for tick in range(0, 600, batch):
+		s.advance_bastion(mini(batch, 600 - tick))
+	check(s.bastion.best[0] == 1 and s.bastion.marks == 1, "first defense wave clears and pays")
+	s.bastion.retire()
+	check(not Reforge.apply(s, locked.revision), "old locked preview cannot confirm an unlocked offer")
+	check(Reforge.apply(s, Reforge.revision(s)), "first defense and excavation unlock Reforge")
+	check(s.unlock_heirloom() == Heirlooms.FIRST and s.strike_damage() > 1, "first Temper improves the next dig")
+	s.strike(0)
+	return Save.new().encode(s, 100)
+
+func _first_cycle() -> void:
+	var first := first_cycle(60)
+	check(first == first_cycle(7), "fresh first-cycle action sequence reproduces the same persistent state")
+	var veteran = Session.new()
+	veteran.reforges = 1
+	veteran.mining.deepest = Reforge.GATE_FLOOR
+	check(Reforge.preview(veteran).available, "existing prestige players keep access")
 
 func _preview_and_apply() -> void:
 	var codec = Save.new()

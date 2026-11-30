@@ -34,17 +34,20 @@ static func temper_for(deepest: int, heirlooms: Dictionary) -> int:
 static func most_per_reforge() -> int:
 	return temper_for(Grid.MAX_FLOOR, {"quench": Heirlooms.ITEMS.quench.max})
 
+static func defense_ready(s) -> bool:
+	return s.reforges > 0 or s.bastion.best[0] >= 1
+
 # Changes whenever what a Reforge would pay changes. Held amounts are left out:
 # mining keeps adding to them while the player reads the preview.
 static func revision(s) -> String:
-	return "%d:%d:%d:%d" % [s.reforges, s.mining.deepest, temper_for(s.mining.deepest, s.heirlooms), s.temper]
+	return "%d:%d:%d:%d:%d" % [int(defense_ready(s)), s.reforges, s.mining.deepest, temper_for(s.mining.deepest, s.heirlooms), s.temper]
 
 # Reads the session and changes nothing.
 static func preview(s) -> Dictionary:
 	var gain := mini(temper_for(s.mining.deepest, s.heirlooms), TEMPER_MAX - s.temper)
 	return {
 		"revision": revision(s),
-		"available": gain > 0 and s.reforges < COUNT_MAX,
+		"available": defense_ready(s) and gain > 0 and s.reforges < COUNT_MAX,
 		"temper_gain": gain,
 		"temper_after": s.temper + gain,
 		"reset": RESET_TEXT.duplicate(),

@@ -55,6 +55,8 @@ const SLOT = "user://excavation_v6.json"
 # builds keep their own.
 const LEGACY_SLOTS: Array[String] = ["user://excavation_v5.json", "user://excavation_v4.json", "user://excavation_v3.json", "user://excavation.json"]
 var codec = Save.new()
+var suspended: bool = false
+var skip_resume_delta: bool = false
 var save_elapsed: float = 0.0
 # Screens read this and change it through _do().
 var session = Session.new():
@@ -518,6 +520,11 @@ func _strike(index: int) -> void:
 	_do("strike", {"index": index})
 
 func _process(delta: float) -> void:
+	if suspended:
+		return
+	if skip_resume_delta:
+		skip_resume_delta = false
+		return
 	save_elapsed += delta
 	if save_elapsed >= 30.0:
 		save_elapsed = 0.0
@@ -625,5 +632,17 @@ func _save() -> void:
 		push_warning("Excavation save failed")
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+	if not is_node_ready():
+		return
+	if what == NOTIFICATION_APPLICATION_PAUSED and not suspended:
+		suspended = true
+		codec.accounted_until = maxi(codec.accounted_until, int(Time.get_unix_time_from_system()))
+		_save()
+	elif what == NOTIFICATION_APPLICATION_RESUMED and suspended:
+		suspended = false
+		skip_resume_delta = true
+		codec.catch_up(session, codec.accounted_until, int(Time.get_unix_time_from_system()))
+		_save()
+		_refresh()
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST and not suspended:
 		_save()

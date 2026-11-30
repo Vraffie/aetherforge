@@ -198,10 +198,14 @@ func show_state(session) -> void:
 	temper_label.text = "%d Temper unspent  ·  reforged %d %s\nTemper does nothing until you spend it on Heirlooms." % [session.temper, session.reforges, "time" if session.reforges == 1 else "times"]
 	if shown.available:
 		offer_label.text = "Reforge now: +%d Temper, for %d unspent.\nThe deeper you dig, the more it pays." % [shown.temper_gain, shown.temper_after]
+	elif not Reforge.defense_ready(session):
+		offer_label.text = "First Reforge: reach floor %d (%d/%d) and clear Bastion tier 1, wave 1." % [Reforge.GATE_FLOOR, mini(session.mining.deepest, Reforge.GATE_FLOOR), Reforge.GATE_FLOOR]
 	elif session.mining.deepest < Reforge.GATE_FLOOR:
 		offer_label.text = "Reach floor %d to Reforge. Deepest so far: %d." % [Reforge.GATE_FLOOR, session.mining.deepest]
+	elif session.reforges >= Reforge.COUNT_MAX:
+		offer_label.text = "Reforge limit reached."
 	else:
-		offer_label.text = "You cannot hold more Temper."
+		offer_label.text = "Spend Temper on Heirlooms to make room for more."
 	start_button.disabled = not shown.available
 	start_button.text = "Reforge for +%d Temper…" % shown.temper_gain if shown.available else "Reforge"
 	confirm_button.text = "Confirm: reforge for +%d Temper" % shown.temper_gain

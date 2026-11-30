@@ -7,13 +7,13 @@ Related: issue #19. All gameplay art here is original and drawn by GDScript. No 
 - art/mine_floor.gd, art/icon.gd, art/bastion_view.gd: views. They read simulation state and never change it. The mine floor only requests hits through a signal.
 
 ## Screen layout
-A bottom bar switches between Excavation and Bastion. The Bastion page stacks the battlefield, core and wave bars, then tier and speed controls, upgrade cards in Attack, Defense and Utility groups, and the run button. The cards sell run upgrades during a run and workshop upgrades otherwise.
+A bottom bar switches between Excavation, Bastion, Forge, Automatons, Skills and Reforge. The Bastion page stacks the battlefield, core and wave bars, then tier and speed controls, upgrade cards in Attack, Defense and Utility groups, and the run button. The cards sell run upgrades during a run and workshop upgrades otherwise.
 
 ## Bastion battle
 The view draws the simulated run: each wraith sits at its own distance and direction, the beam follows the last shot, the turret faces it, and a burst marks each kill. Elites and bosses are larger and carry one or two rings; damaged enemies show a health bar. The inner teal ring is weapon range. The arcs around the platform show core integrity and shield. With reduced motion, kill bursts are left out and the beam does not fade; enemies still move, because their positions are game state.
 
 ## Mining interaction
-Rocks sit scattered on a walled cave floor. Tapping hits a rock once; holding hits two times a second and can be dragged between rocks. Arrow keys and accept work when the floor has focus. Floating controls sit on the right edge: up (previous floor; this also turns Repeat on), down (next floor), the Repeat switch and the automation switch. A cleared floor returns after one second: the next floor when Repeat is off, the same floor when it is on. Floating chest meters on the left show progress toward the next Salvage Cache and Sigil Coffer, and open them when ready; the crate and the pointed casket differ in shape as well as colour. Crafting sits in a panel under the floor. Crystal colour changes by floor for orientation only; there is still one ore resource.
+Rocks sit scattered on a walled cave floor. Tapping hits a rock once; holding hits two times a second and can be dragged between rocks. Arrow keys and accept work when the floor has focus. Floating controls sit on the right edge: up (previous floor; this also turns Repeat on), down (next floor), the Repeat switch and the automation switch. A cleared floor returns after one second: the next floor when Repeat is off, the same floor when it is on. Floating chest meters on the left show progress toward the next Salvage Cache and Sigil Coffer, and open them when ready; the crate and the pointed casket differ in shape as well as colour. Crafting sits in a panel under the floor. Each group of three floors yields one of the Hollow’s ten ores.
 - art/gallery.tscn: preview of every registered id. tests/art_geometry.gd: registry geometry checks.
 
 ## Readability

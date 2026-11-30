@@ -160,6 +160,7 @@ func _kept_and_saved() -> void:
 	var codec = Save.new()
 	var before: Dictionary = codec.encode_automata(s.automata).duplicate(true)
 	s.mining.deepest = 15
+	s.bastion.best[0] = 1
 	check(Reforge.apply(s, Reforge.preview(s).revision) and codec.encode_automata(s.automata) == before, "Reforge keeps automatons")
 	s.advance(17)
 	var raw: String = codec.encode(s, 100)

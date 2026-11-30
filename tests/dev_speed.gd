@@ -26,6 +26,18 @@ func _run() -> void:
 	main._process(0.05)
 	check(s.respawn_ticks == 13 and main.mine_floor.time_scale == 1.0, "switches off again")
 	check(main.dev_button.custom_minimum_size.y >= 48, "touch target")
+	# Exercise mobile lifecycle notifications without touching the user's save slot.
+	main.can_save = false
+	main._notification(MainLoop.NOTIFICATION_APPLICATION_PAUSED)
+	main._process(30)
+	check(s.respawn_ticks == 13, "foreground clock stops during suspension")
+	main.codec.accounted_until = int(Time.get_unix_time_from_system()) - 2
+	main._notification(MainLoop.NOTIFICATION_APPLICATION_RESUMED)
+	var after_resume: int = s.mining.deepest
+	check(after_resume == 2, "returning from suspension advances the offline clock")
+	main._process(30)
+	main._notification(MainLoop.NOTIFICATION_APPLICATION_RESUMED)
+	check(main.accumulator < 0.05 and not main.skip_resume_delta, "resume delta and duplicate notification do not replay time")
 	main.free()
 	for failure in failures:
 		push_error(failure)

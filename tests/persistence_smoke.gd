@@ -95,6 +95,24 @@ func _slots() -> void:
 	check(opened.loaded.session.bastion.marks == 5 and opened.notice != "" and FileAccess.file_exists(SLOT + ".bak.rejected.900"), "a bad backup is also kept")
 	_clear()
 
+func _rollback() -> void:
+	_clear()
+	var codec = Save.new()
+	var s = Session.new()
+	s.automata.buy_automaton()
+	check(codec.save_slot(SLOT, s, 7200), "saved at the later time")
+	var loaded: Dictionary = codec.open_slots(SLOT, OLDER, 3600).loaded
+	s = loaded.session
+	check(codec.catch_up(s, loaded.saved_at, 3600) == 0, "rollback earns nothing")
+	check(codec.save_slot(SLOT, s, 3600), "save after rollback succeeds")
+	codec = Save.new()
+	loaded = codec.open_slots(SLOT, OLDER, 7200).loaded
+	s = loaded.session
+	check(loaded.saved_at == 7200 and codec.catch_up(s, loaded.saved_at, 7200) == 0, "rolled-back hour stays consumed across restart")
+	check(s.chests.rocks_broken == 0 and codec.catch_up(s, loaded.saved_at, 7260) == 60 and s.chests.rocks_broken > 0, "only new time produces ore")
+	check(codec.catch_up(s, loaded.saved_at, 7260) == 0, "duplicate resume earns nothing")
+	_clear()
+
 func _initialize() -> void:
 	var codec = Save.new()
 	var s = Session.new()
@@ -114,6 +132,7 @@ func _initialize() -> void:
 		ok = ok and codec.catch_up(restored,106,102) == 0
 	_countdown()
 	_slots()
+	_rollback()
 	for failure in failures:
 		push_error(failure)
 	ok = ok and failures.is_empty()

@@ -1,9 +1,17 @@
-# M0 bootstrap
-Provisional Godot 4 compatibility renderer for broad device support. Exact engine version and exports remain to be validated. Run from repository root:
+# Running Aetherforge
+
+The project uses Godot 4 with the compatibility renderer. Use Godot 4.4.1 to match the CI container. From the repository root:
+
 ```sh
 godot --headless --path . --editor --import
-godot --headless --path . --script res://tests/smoke.gd
-godot --headless --path . --quit-after 2
 godot --path .
 ```
-No engine installed in authoring environment; commands not executed. Smoke test covers tick partitioning and invalid counts, not complete gameplay. Linked issues #1, #4, #18, #19. CI and independent review pending.
+
+For headless verification, run the first-cycle suite and load the main scene:
+
+```sh
+godot --headless --path . --script res://tests/reforge.gd
+godot --headless --path . --quit-after 2
+```
+
+The [CI workflow](../.github/workflows/headless.yml) runs the full suite and checks each JSON result. On Linux, set `XDG_DATA_HOME` to a temporary directory when running scene tests to isolate test saves from your game.
