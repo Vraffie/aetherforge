@@ -165,3 +165,62 @@ as not yet approved.
 
 Names for the 76 new guardians, ore names, mine art, sound, Bastion enemies, new
 systems for Acts II and III, rewards and pacing.
+
+## 2026-11-30: expansion past 500
+
+The owner may want to go further still. So 500 should be a milestone and not a
+wall, and no floor count should be built in. Where this section differs from the
+text above, it replaces it. It is a draft too.
+
+### Numbers
+
+Option A is no longer the recommendation. It only moves the wall: at 7% a floor,
+guardian health stops fitting a 64-bit whole number at floor 542. At 5% it lasts
+to floor 725, and at 3% to floor 1144. Any growth that compounds on every floor
+reaches such a limit.
+
+**Recommended: option B, a big-number type** (a mantissa and an exponent) for
+health, damage, prices, stocks and anything else that grows with depth, saved as
+text, with short forms on screen. It removes the depth limit. How fast values grow
+then becomes a balance choice, and 16% or 7% can be decided by simulation. Floors
+1–30 keep their formula and should give the same results, which tests must show.
+The type changes saves and much of the simulation, so it is cheapest to do first,
+while only 30 floors depend on the old one. Its cost on phones, above all in
+offline catch-up, has to be measured.
+
+### Shape
+
+- Every region is 30 floors with 10 guardians, and every act ends a story but
+  never the game.
+- Drop the 20-floor finale and the exception at floor 500. In its place, region 17,
+  **The First Strike**, covers floors 481–510 as an ordinary region. That gives
+  **170 guardians**, one every third floor with no exception (80 not yet named or
+  drawn), and passes 500. The alternative is to stop at 480.
+- At 4 ores and 2 alloys for each region after 240, the totals at floor 510 are
+  **136 ores and 78 alloys**.
+- Later acts are added after the last one. Existing floors, guardians and saves are
+  never renumbered.
+
+### What must not be final
+
+- **Names and titles:** keep "last" and "final" off anything that may be followed.
+  Leave "Aetherforge, the Last Titan" unassigned until there is a true ending, and
+  give floor 270 a new name. Existing names such as "The Final Sentinel" can stay.
+- **Completion:** each act has its own total. There is no single "100% of the game"
+  that a later act would lower.
+- **Genesis:** it closes Act I and does not claim to end the game.
+
+### Adding a region
+
+A region should be data and art, with no change to the rules: its floor range,
+names, ores, accent, motif, motion and ten guardians. Ids come from the region and
+a place within it, not from a position in one long list. Tests should build a made-up
+region far down and check that the game, saves and screens still work. Past about
+17 regions, accent colours will repeat, so a region's identity has to rest on
+shape and motion. Hand-made content is the real limit: each region needs new art,
+materials and balance.
+
+### Decisions, replacing 1 and 2 above
+
+1. Number approach: big-number type (recommended) or a capped depth.
+2. End the current plan at floor 510 (recommended) or 480, with no finale exception.
