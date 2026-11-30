@@ -258,18 +258,23 @@ func buy(s, id: String) -> bool:
 # --- the screen --------------------------------------------------------------
 
 static func _button(text: String, enabled: bool, op: String, id: String) -> Dictionary:
-	return {"text": text, "enabled": enabled, "action": "tactics", "args": {"op": op, "id": id}}
+	return {"text": text, "enabled": enabled, "selected": false, "action": "tactics", "args": {"op": op, "id": id}}
 
 func view(s) -> Dictionary:
 	var now := usable(s, loadout)
 	var next := kit(s)
 	var b = s.bastion
 	var intro := "Your next run starts with this loadout; a run keeps what it started with. Targeting also changes a run that is going."
+	# Perks only appear during a run, so say beforehand that they will.
+	if not b.has_active_run():
+		intro += " Every %d waves, a run offers a perk to choose here." % b.PERK_EVERY
 	var sections: Array = []
 	var top: Array = []
 	var aim: Array = []
 	for target in Content.TARGETS:
-		aim.append(_button(target.capitalize(), now.targeting != target or (b.has_active_run() and b.kit.targeting != target), "target", target))
+		var choice := _button(target.capitalize(), now.targeting != target or (b.has_active_run() and b.kit.targeting != target), "target", target)
+		choice.selected = now.targeting == target
+		aim.append(choice)
 	top.append({"title": "Targeting: %s" % now.targeting.capitalize(), "text": Content.TARGET_TEXT[now.targeting], "buttons": aim})
 	top.append({"title": "Next run", "text": Content.effects_text(next.effects), "buttons": []})
 	if b.has_active_run():
@@ -283,7 +288,8 @@ func view(s) -> Dictionary:
 		var taken: Array = b.perks.map(func(id: String) -> String: return Content.perk(id).title)
 		var note := "Taken: %s." % ", ".join(taken) if not taken.is_empty() else "None taken yet."
 		note += " Choose one now; it lasts until the run ends." if not b.offer.is_empty() else " The next choice comes after wave %d." % ((b.wave - 1) / b.PERK_EVERY * b.PERK_EVERY + b.PERK_EVERY)
-		sections.append({"title": "Run perks", "note": note, "rows": picks})
+		# A waiting choice goes first, so it is on the first screenful.
+		sections.insert(0 if not b.offer.is_empty() else sections.size(), {"title": "Run perks", "note": note, "rows": picks})
 
 	var rows: Array = []
 	for i in range(Content.PRESETS):

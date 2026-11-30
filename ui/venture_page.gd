@@ -89,6 +89,7 @@ func _show_row(row: Dictionary, data: Dictionary, place: String) -> void:
 		button.set_meta("call", [wanted.action, wanted.args])
 		button.set_meta("words", [wanted.text, confirm])
 		button.set_meta("key", [place, wanted.action, wanted.args, confirm])
+		button.set_meta("selected", wanted.get("selected", false))
 		if wanted.enabled and _waiting(button):
 			_armed_shown = true
 		_face(button)
@@ -101,7 +102,8 @@ func _face(button: Button) -> void:
 	var words: Array = button.get_meta("words")
 	var waiting := _waiting(button) and not button.disabled
 	button.text = words[1] if waiting else words[0]
-	button.theme_type_variation = "PrimaryButton" if waiting else "Button"
+	var plain := "SelectedButton" if button.get_meta("selected", false) else "Button"
+	button.theme_type_variation = "PrimaryButton" if waiting else plain
 
 # Drops a half-made confirmation.
 func disarm() -> void:

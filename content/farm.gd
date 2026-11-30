@@ -22,9 +22,9 @@ const CROPS: Array = [
 
 # A meal and a tonic can work at once. A flask acts the moment it is used.
 const SLOTS: Array = [
-	{"id": "meal", "title": "Meals"},
-	{"id": "tonic", "title": "Tonics"},
-	{"id": "flask", "title": "Flasks"},
+	{"id": "meal", "title": "Meals", "one": "Meal"},
+	{"id": "tonic", "title": "Tonics", "one": "Tonic"},
+	{"id": "flask", "title": "Flasks", "one": "Flask"},
 ]
 
 # What uses up a working item's time.

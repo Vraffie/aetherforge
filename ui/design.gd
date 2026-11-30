@@ -45,6 +45,9 @@ static func button(parent: Node, words: String, action: Callable, role: String =
 static func amount(value: int) -> String:
 	for entry in [[1000000000000000000, "Qn"], [1000000000000000, "Qd"], [1000000000000, "t"], [1000000000, "b"], [1000000, "m"], [1000, "k"]]:
 		if value >= entry[0]:
+			# From a hundred up the decimal goes, so the chip stays four characters wide.
+			if value / entry[0] >= 100:
+				return "%d%s" % [value / entry[0], entry[1]]
 			return "%.1f%s" % [float(value) / entry[0], entry[1]]
 	return str(value)
 

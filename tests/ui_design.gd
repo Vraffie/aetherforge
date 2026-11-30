@@ -98,7 +98,7 @@ func _run() -> void:
 			_check_layout("%s / pin editing" % extent)
 			main.menu_page.set_editing(false)
 		check(before == main.codec.encode(s, 1), "resizing and browsing must preserve game state")
-	check(Design.amount(123456789) == "123.5m", "large HUD balances stay compact")
+	check(Design.amount(123456789) == "123m" and Design.amount(12345678) == "12.3m" and Design.amount(999999) == "999k", "large HUD balances stay compact")
 	var safe: Dictionary = Design.safe_margins(Vector2(360, 800), Vector2i(1080, 2400), Rect2i(0, 138, 1080, 2160))
 	check(safe.top == 62 and safe.bottom == 50, "physical safe areas map to logical margins")
 	main.free()
