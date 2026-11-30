@@ -5,7 +5,7 @@ const Palette = preload("res://art/palette.gd")
 const ROWS: Dictionary = {
 	"Time": [["played", "Time played *"], ["away", "Time away counted *"]],
 	"Excavation": [["floor", "Deepest floor ever"], ["level", "Highest player level"], ["rocks", "Rocks broken"], ["ore", "Ore mined *"], ["bars", "Bars and alloys made *"]],
-	"Chests and skills": [["caches", "Salvage Caches opened"], ["coffers", "Sigil Coffers opened"], ["skills", "Skills learned"]],
+	"Chests, geodes and skills": [["caches", "Salvage Caches opened"], ["coffers", "Sigil Coffers opened"], ["geodes", "Geodes found and opened"], ["skills", "Skills learned"]],
 	"Automatons": [["automata", "Automatons"], ["cogs", "Cogs earned *"]],
 	"Bastion": [["wave", "Best wave"], ["marks", "Marks earned in runs *"]],
 	"Reforge": [["reforges", "Reforges"], ["heirlooms", "Heirlooms unlocked"], ["temper", "Temper spent"]],
@@ -14,7 +14,7 @@ var values: Dictionary = {}
 
 func _init() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", 2)
+	add_theme_constant_override("separation", 0)
 	for section in ROWS:
 		_line(self, section, 16, Palette.TEAL)
 		for entry in ROWS[section]:
@@ -50,7 +50,7 @@ func show_state(s) -> void:
 		# The clock runs at twenty ticks a second. Time away is credited at ten.
 		"played": span((s.sim_ticks - s.offline_ticks) / 20), "away": span(s.offline_ticks / 10),
 		"floor": str(s.best_floor()), "level": str(s.best_level()), "rocks": str(s.chests.rocks_broken), "ore": str(s.stats.ore), "bars": str(s.stats.bars),
-		"caches": str(s.chests.caches_opened), "coffers": str(s.chests.coffers_opened), "skills": str(s.skills.size()),
+		"caches": str(s.chests.caches_opened), "coffers": str(s.chests.coffers_opened), "geodes": "%d, %d opened" % [s.geodes.found, s.geodes.opened], "skills": str(s.skills.size()),
 		"automata": str(s.automata.count), "cogs": str(s.stats.cogs),
 		"wave": "None yet" if tier == 0 else "Tier %d, wave %d" % [tier, wave], "marks": str(s.stats.marks),
 		"reforges": str(s.reforges), "heirlooms": str(s.heirlooms.size()), "temper": str(Heirlooms.spent(s.heirlooms)),
