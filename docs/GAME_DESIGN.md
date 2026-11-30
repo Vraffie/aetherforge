@@ -601,3 +601,18 @@ is earned by playing and stays through a Reforge.
 - **Exploration** (opens past floor 6): dig sites (idols), passing visitors (take a gift or trade
   ore for scrip), shooting stars (constellations) and fishing (fish cards). Anomalies turn up
   rarely among them. Every find shows its chance and its certain-after limit.
+
+## Levels, spells and study (2026-11-30)
+
+First working versions; every name and number is a placeholder.
+
+- **Levels bought once** (`content/ranks.gd`): statues and monuments (Collections), shell tuning
+  (Supplies), telescope, fish tributes and skill study (Exploration), arcanist training, runes and
+  three specialization paths (Arcanum). The next level costs the base price times its number. A
+  Reforge keeps them.
+- **Arcanum** opens after the floor 9 guardian. A spell is cast with reagent, works while it lasts,
+  one at a time, and rests afterwards. Arcanist training opens the spells and lengthens them.
+- **Telescope:** room for more waiting shooting stars, then collection by itself.
+- **Skill study:** fragments from the old gallery and long descents buy extra skill points, still
+  outside Reforge.
+- **Shells:** Scholar (50% more XP) and Tinker (50% more Cogs) join Breaker and Hauler.

@@ -231,6 +231,9 @@ func fill_contract() -> bool:
 	ventures.event(self, "contract")
 	return true
 
+func raise_rank(id: String) -> bool:
+	return ventures.ranks.raise(self, id)
+
 func equip_venture(id: String) -> bool:
 	return ventures.equip(self, id)
 
@@ -294,7 +297,7 @@ func strike(index: int) -> bool:
 
 # One hit from the pickaxe or an automaton. A broken rock counts for the chests
 # and has its chance of a geode.
-func _hit(index: int, amount: int, ore_bonus: int = 100) -> bool:
+func _hit(index: int, amount: int, ore_bonus: int = 100, xp_bonus: int = 100) -> bool:
 	var tier: int = mining.tier()
 	var ore_before: int = mining.ores[tier]
 	if not mining.strike(index, amount, ore_bonus):
@@ -305,7 +308,7 @@ func _hit(index: int, amount: int, ore_bonus: int = 100) -> bool:
 		lodes.collect(heirloom_seed, index, lode_percent())
 		veins.collect(heirloom_seed, tier)
 		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study) * _research_percent("xp") / 100 * (100 + market.bonus("xp")) / 100 * (100 + bench.bonus("lessons")) / 100 * (100 + veins.bonus("xp")) / 100
-		gain_xp(gained * (100 + ventures.bonus("xp")) / 100)
+		gain_xp(gained * (100 + ventures.bonus("xp")) / 100 * xp_bonus / 100)
 		stats.add("ore", mining.ores[tier] - ore_before)
 		ventures.event(self, "rock")
 	return true
@@ -366,7 +369,7 @@ func throw_keg() -> bool:
 func automaton_damage(unit: int) -> int:
 	var claws: int = SkillTree.pick(skills, "claws", SkillTree.CLAWS_PERCENT, 100)
 	var breaker: bool = unit >= 0 and unit < automata.count and automata.worn[unit] == "breaker"
-	var shell: int = Swarm.BREAKER_PERCENT if breaker else 100
+	var shell: int = Swarm.BREAKER_PERCENT + ventures.bonus("breaker") if breaker else 100
 	var grease: int = 100 + 10 * levels.grease
 	var amount: int = (strike_damage() * automata.power_percent() * claws * shell * _heirloom_percent("spring") * grease + 9999999999) / 10000000000
 	amount = (amount * (100 + veins.bonus("crew")) + 99) / 100
@@ -394,15 +397,18 @@ func _advance_automata() -> void:
 			if mining.nodes[index] > 0:
 				alive.append(index)
 		var amount := automaton_damage(unit)
-		var ore_bonus: int = Swarm.HAULER_PERCENT if automata.worn[unit] == "hauler" else 100
+		var worn: String = automata.worn[unit]
+		var ore_bonus: int = Swarm.HAULER_PERCENT + ventures.bonus("hauler") if worn == "hauler" else 100
+		var xp_bonus: int = Swarm.SCHOLAR_PERCENT + ventures.bonus("scholar") if worn == "scholar" else 100
+		var tinker: int = Swarm.TINKER_PERCENT + ventures.bonus("tinker") if worn == "tinker" else 100
 		var hit: Array[int] = []
 		for step in range(mini(reach, alive.size())):
 			var index: int = alive[(unit * reach + step) % alive.size()]
-			if _hit(index, amount, ore_bonus):
+			if _hit(index, amount, ore_bonus, xp_bonus):
 				hit.append(index)
 				if mining.nodes[index] == 0:
 					var cogs_before: int = automata.cogs
-					automata.earn(mining.floor_number, cog_percent)
+					automata.earn(mining.floor_number, cog_percent * tinker / 100)
 					stats.add("cogs", automata.cogs - cogs_before)
 		automata.targets.append(hit)
 

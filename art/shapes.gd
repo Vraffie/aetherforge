@@ -2,7 +2,7 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.supplies", "nav.companions", "nav.exploration", "nav.statistics", "nav.settings"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.statistics", "nav.settings"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -98,6 +98,10 @@ static func _build(id: String, variant: int) -> Array:
 			return _automaton_body(P.AMBER_DIM, P.AMBER_DIM.lightened(0.5)) + [_part(_poly([-0.62, -0.4, -0.72, -0.94, -0.22, -0.45]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([0.22, -0.45, 0.34, -0.92, 0.46, -0.45]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([0.5, -0.28, 0.78, -0.55, 1.15, -0.15, 0.78, 0.25, 0.5, -0.02]), P.STONE_LIGHT, P.TEXT)]
 		"automaton.hauler":
 			return _automaton_body(P.VIOLET_DIM, P.VIOLET) + [_part(_poly([-0.92, -0.76, -0.72, -0.76, -0.62, -0.58, 0.62, -0.58, 0.72, -0.76, 0.92, -0.76, 0.72, -0.4, -0.72, -0.4]), P.STONE_LIGHT, P.TEXT_DIM), _part(ring(5, 0.2, 0.0, Vector2(-0.34, -0.76)), P.TEXT_DIM), _part(ring(4, 0.24, 0.0, Vector2(0.2, -0.78)), P.TEXT)]
+		"automaton.scholar": # A single wide lens held above the head.
+			return _automaton_body(P.TEAL_DIM, P.TEXT) + [_part(_poly([-0.07, -0.45, -0.07, -0.62, 0.07, -0.62, 0.07, -0.45]), P.STONE_LIGHT), _part(ring(12, 0.34, 0.0, Vector2(0, -0.82)), P.NAVY, P.TEXT), _part(ring(8, 0.17, 0.0, Vector2(0, -0.82)), P.TEAL)]
+		"automaton.tinker": # A forked tool raised on each side.
+			return _automaton_body(P.AMBER_DIM, P.TEAL) + [_part(_poly([-0.84, -0.78, -0.72, -0.84, -0.66, -0.66, -0.56, -0.86, -0.42, -0.84, -0.44, -0.6, -0.58, -0.46, -0.58, -0.24, -0.74, -0.24, -0.74, -0.46, -0.86, -0.58]), P.STONE_LIGHT, P.TEXT_DIM), _part(ring(6, 0.26, 0.0, Vector2(0.62, -0.66)), P.AMBER_DIM, P.AMBER), _part(ring(6, 0.09, 0.0, Vector2(0.62, -0.66)), P.NAVY)]
 		"chest.cache":
 			return [_part(_poly([-0.9, -0.45, 0.9, -0.45, 0.9, 0.75, -0.9, 0.75]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.94, -0.7, 0.94, -0.7, 0.94, -0.35, -0.94, -0.35]), P.AMBER_DIM.lightened(0.15), P.AMBER), _part(_poly([-0.55, -0.72, -0.33, -0.72, -0.33, 0.75, -0.55, 0.75]), P.STONE_LIGHT), _part(_poly([0.33, -0.72, 0.55, -0.72, 0.55, 0.75, 0.33, 0.75]), P.STONE_LIGHT), _part(ring(4, 0.2, 0.0, Vector2(0, -0.1)), P.TEXT)]
 		"chest.coffer":
@@ -233,6 +237,9 @@ static func _build(id: String, variant: int) -> Array:
 			return [_part(ring, P.NAVY, P.STONE_LIGHT),
 				_part(_poly([0.0, -0.74, 0.24, 0.0, -0.24, 0.0]), P.AMBER_DIM, P.AMBER),
 				_part(_poly([0.0, 0.74, -0.24, 0.0, 0.24, 0.0]), P.TEAL_DIM, P.TEAL)]
+		"nav.arcanum": # A standing rune stone.
+			return [_part(_poly([0.0, -0.95, 0.68, -0.38, 0.54, 0.86, -0.54, 0.86, -0.68, -0.38]), P.VIOLET_DIM, P.VIOLET),
+				_part(_poly([0.0, -0.5, 0.3, 0.06, 0.0, 0.6, -0.3, 0.06]), P.NAVY, P.TEAL)]
 		"nav.reforge": # Two arrows going round.
 			var cycle: Array = []
 			for turn in [0.0, PI]:

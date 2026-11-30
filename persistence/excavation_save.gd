@@ -106,6 +106,8 @@ func decode(raw: String) -> Dictionary:
 		s.chests.coffers_opened = int(c.coffers)
 	if current and not decode_forge(d, s):
 		return {}
+	# Before the skills, which skill study helps to pay for.
+	s.ventures.restore(d.get("ventures"))
 	if int(d.version) >= 5 and not (decode_reforge(d, s) and decode_skills(d, s) and decode_automata(d, s.automata)):
 		return {}
 	s.research.restore(d.get("research"), s.reforges) # Before the bonuses it feeds.
@@ -146,7 +148,6 @@ func decode(raw: String) -> Dictionary:
 	s.guardians.restore(d.get("guardians"), s.best_floor())
 	s.lodes.restore(d.get("lodes"))
 	s.veins.restore(d.get("veins"))
-	s.ventures.restore(d.get("ventures"))
 	# After the Lode upgrades and fillings that size them.
 	s.kegs.extra = s.ventures.bonus("keg_store")
 	s.kegs.restore(d.get("kegs"), s.lodes)
@@ -221,7 +222,7 @@ func decode_forge(d: Dictionary, s) -> bool:
 # "skills"; that key is no longer read, so every point spent in it is free again.
 func decode_skills(d: Dictionary, s) -> bool:
 	var owned: Variant = d.get("tree", [])
-	if not SkillTree.valid(owned, s.chests.coffers_opened):
+	if not SkillTree.valid(owned, SkillTree.earned(s)):
 		return false
 	s.skills.assign(owned)
 	return true

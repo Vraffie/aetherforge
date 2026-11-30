@@ -19,7 +19,7 @@ func mine(s, rocks: int) -> void:
 
 func forget_finds(s) -> void:
 	s.ventures.owned.clear()
-	s.ventures._changed(s)
+	s.ventures.changed(s)
 
 func _initialize() -> void:
 	var s = Session.new()

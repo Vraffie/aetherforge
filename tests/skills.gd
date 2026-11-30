@@ -23,7 +23,7 @@ func with_points(points: int):
 
 func forget_finds(s) -> void:
 	s.ventures.owned.clear()
-	s.ventures._changed(s)
+	s.ventures.changed(s)
 
 func buy_all(s) -> int:
 	var bought := 0
