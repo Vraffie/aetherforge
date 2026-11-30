@@ -15,7 +15,7 @@ stages, each its own branch and pull request.
 |---|---|---|
 | 1 | One entry point for player actions | Merged (#28) |
 | 2 | Stronger save format and time tracking | Merged (#29) |
-| 3 | Unlocks, statistics, navigation | Navigation merged (#30). Unlocks and statistics are on `stage3/unlocks`; check its pull request |
+| 3 | Unlocks, statistics, navigation | Merged (#30, #31) |
 | 4 | Player level and XP (first stage a player will notice) | |
 | 5 | Earned-only random drops, shown odds, bad-luck limit | |
 | 6 | Timed jobs | |
