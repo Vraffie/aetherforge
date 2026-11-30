@@ -1,5 +1,6 @@
 extends RefCounted
 const Grid = preload("res://domains/mining/grid.gd")
+const PlayerLevel = preload("res://domains/player_level.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
 const Chests = preload("res://domains/vault/chests.gd")
@@ -82,7 +83,9 @@ func make_alloy(alloy: int, limit: int = 1) -> int:
 	return count
 
 # The pickaxe level is `damage`; the other levels live here.
-var levels: Dictionary = {"drill": 0, "prospect": 0, "edge": 0, "seams": 0, "bellows": 0, "feeder": 0}
+var levels: Dictionary = {"drill": 0, "prospect": 0, "study": 0, "grease": 0, "salvage": 0, "edge": 0, "seams": 0, "bellows": 0, "feeder": 0}
+# Hundredths of XP earned since the last Reforge. The player level comes from it.
+var xp: int = 0
 var auto_refine: bool = false
 
 func level(id: String) -> int:
@@ -92,11 +95,21 @@ func cap(id: String) -> int:
 	# Drill speed only changes automatic mining, so it waits for that research.
 	if id == "drill" and not automation_unlocked:
 		return 0
+	# Levels already owned keep working below the player level; no more are sold.
+	if player_level() < Upgrades.unlock_level(id):
+		return 0
 	return Upgrades.cap(id, mining.deepest, extra_cap())
 
 func plan(id: String, limit: int = 1) -> Dictionary:
 	var allowed := clampi(cap(id) - level(id), 0, maxi(0, limit))
 	return Upgrades.plan(id, level(id), mining.deepest, refinery.stock, allowed, extra_cap())
+
+func player_level() -> int:
+	return PlayerLevel.level_for(xp)
+
+# The highest player level ever reached.
+func best_level() -> int:
+	return maxi(stats.best_level, player_level())
 
 # Buys up to `limit` levels at once and returns how many were bought.
 func buy(id: String, limit: int = 1) -> int:
@@ -166,6 +179,8 @@ func _hit(index: int, amount: int, ore_bonus: int = 100) -> bool:
 		return false
 	if mining.ores[tier] > ore_before:
 		chests.record_rock()
+		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study)
+		xp = mini(xp + gained, PlayerLevel.total_for(PlayerLevel.MAX_LEVEL))
 		stats.add("ore", mining.ores[tier] - ore_before)
 	return true
 
@@ -173,7 +188,8 @@ func automaton_damage(unit: int) -> int:
 	var claws: int = SkillTree.pick(skills, "claws", SkillTree.CLAWS_PERCENT, 100)
 	var breaker: bool = unit >= 0 and unit < automata.count and automata.worn[unit] == "breaker"
 	var shell: int = Swarm.BREAKER_PERCENT if breaker else 100
-	return (strike_damage() * automata.power_percent() * claws * shell * _heirloom_percent("spring") + 99999999) / 100000000
+	var grease: int = 100 + 10 * levels.grease
+	return (strike_damage() * automata.power_percent() * claws * shell * _heirloom_percent("spring") * grease + 9999999999) / 10000000000
 
 func automaton_interval() -> int:
 	return (Swarm.SWING_TICKS - Swarm.SWING_STEP * automata.speed) * SkillTree.pick(skills, "springs", SkillTree.SPRINGS_PERCENT, 100) / 100
@@ -190,7 +206,7 @@ func _advance_automata() -> void:
 	automata.targets.clear()
 	automata.swings += 1
 	var reach: int = automata.rocks_per_swing()
-	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") / 100
+	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") * (100 + 10 * levels.salvage) / 10000
 	for unit in range(automata.count):
 		var alive: Array[int] = []
 		for index in range(mining.nodes.size() - 1, -1, -1):

@@ -12,14 +12,14 @@ const COUNT_MAX: int = 1000000000
 # Every session field is named in exactly one list, and tests/reforge.gd fails
 # when a new field is in none, so nothing is reset or kept by accident.
 const RESET: Dictionary = {
-	"session": ["mining", "refinery", "damage", "respawn_ticks", "auto_ticks"],
-	"levels": ["drill", "prospect"],
+	"session": ["mining", "refinery", "damage", "respawn_ticks", "auto_ticks", "xp"],
+	"levels": ["drill", "prospect", "study", "grease", "salvage"],
 }
 const KEPT: Dictionary = {
 	"session": ["guide", "levels", "auto_refine", "auto_enabled", "automation_unlocked", "chests", "bastion", "temper", "heirlooms", "heirloom_seed", "reforges", "skills", "automata", "sim_ticks", "offline_ticks", "pins", "stats"],
 	"levels": ["edge", "seams", "bellows", "feeder"],
 }
-const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Pickaxe, Drill speed and Prospecting levels","Repeat floor, which is switched off"]
+const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Player level and XP", "All Upgrades, such as Pickaxe and Drill speed","Repeat floor, which is switched off"]
 const KEPT_TEXT: Array[String] = ["Temper and your Heirlooms", "Workshop levels and Auto-feed", "Sigils, chest progress and skills", "Automatons, Cogs, their upgrades and shells", "Automatic mining", "Bastion progress and Marks", "Statistics"]
 
 # One Temper at the gate and one more for every floor past it.
@@ -62,9 +62,11 @@ static func apply(s, seen: String) -> bool:
 	s.temper = offer.temper_after
 	s.reforges += 1
 	s.stats.best_floor = s.best_floor()
+	s.stats.best_level = s.best_level()
 	s.mining = Grid.new()
 	s.refinery = Refinery.new()
 	s.damage = 1
+	s.xp = 0
 	s.respawn_ticks = 0
 	s.automata.targets.clear() # The rocks they pointed at are gone.
 	s.auto_ticks = 0

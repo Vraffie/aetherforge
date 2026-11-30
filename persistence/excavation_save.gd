@@ -4,12 +4,14 @@ const Session = preload("res://domains/excavation_session.gd")
 const Grid = preload("res://domains/mining/grid.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
+const PlayerLevel = preload("res://domains/player_level.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
 const MAX_OFFLINE_SECONDS: int = 3600
+const LATER_LEVELS: Array[String] = ["study", "grease", "salvage"] # Not in earlier saves.
 const HEAT_MAX: int = 10000 # Most Heat a version 5 save could hold.
 const BACKUPS: int = 5
 const SNAPSHOT_TICKS: int = 12000 # Play kept between the older backups: ten minutes.
@@ -20,7 +22,7 @@ var revision: int = 0 # Counts the saves of the open game.
 var accounted_until: int = 0
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":6,"guided_start":{"step":s.guide.step,"paused":s.guide.paused},"pins":s.pins,"stats":s.stats.encode(),"temper":s.temper,"heirlooms":s.heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
+	return JSON.stringify({"version":6,"guided_start":{"step":s.guide.step,"paused":s.guide.paused},"pins":s.pins,"stats":s.stats.encode(),"temper":s.temper,"heirlooms":s.heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels,"xp":s.xp,"auto_refine":s.auto_refine,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes,"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best}})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -123,8 +125,11 @@ func decode(raw: String) -> Dictionary:
 	else:
 		s.guide.paused = true
 	# Optional, and never a reason to refuse a save.
+	var xp: Variant = d.get("xp")
+	if bounded(xp,0,PlayerLevel.total_for(PlayerLevel.MAX_LEVEL)):
+		s.xp = int(xp)
 	s.pins = Screens.restore(d.get("pins"))
-	s.stats.restore(d.get("stats"), Grid.MAX_FLOOR)
+	s.stats.restore(d.get("stats"), Grid.MAX_FLOOR, PlayerLevel.MAX_LEVEL)
 	return {"session":s,"saved_at":d.saved_at.to_int()}
 
 # A file on disk is the game state in an envelope. Files from before the envelope
@@ -173,6 +178,8 @@ func decode_forge(d: Dictionary, s) -> bool:
 		return false
 	for id in s.levels:
 		if not bounded(saved.get(id),0,Upgrades.TRACKS[id].max):
+			if id in LATER_LEVELS:
+				continue
 			return false
 		s.levels[id] = int(saved[id])
 	s.auto_refine = d.auto_refine and s.levels.feeder > 0

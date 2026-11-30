@@ -9,20 +9,21 @@ var bars: int = 0 # Refined bars and alloys made.
 var cogs: int = 0 # Brought back by automatons.
 var marks: int = 0 # Paid by Bastion runs.
 var best_floor: int = 1 # Deepest floor before an earlier Reforge reset it.
+var best_level: int = 1 # Highest player level before an earlier Reforge reset it.
 
 func add(total: String, amount: int) -> void:
 	var held: int = get(total)
 	set(total, held + clampi(amount, 0, LIMIT - held))
 
 func encode() -> Dictionary:
-	var out: Dictionary = {"best_floor": best_floor}
+	var out: Dictionary = {"best_floor": best_floor, "best_level": best_level}
 	for total in TOTALS:
 		out[total] = str(get(total))
 	return out
 
 # Missing in earlier saves. A total that cannot be read starts again from zero:
 # no statistic is worth refusing a save over.
-func restore(saved: Variant, floors: int) -> void:
+func restore(saved: Variant, floors: int, max_level: int) -> void:
 	if not saved is Dictionary:
 		return
 	for total in TOTALS:
@@ -32,3 +33,6 @@ func restore(saved: Variant, floors: int) -> void:
 	var floor_value: Variant = saved.get("best_floor")
 	if (typeof(floor_value) == TYPE_FLOAT or typeof(floor_value) == TYPE_INT) and floor_value >= 1 and floor_value <= floors:
 		best_floor = int(floor_value)
+	var level_value: Variant = saved.get("best_level")
+	if (typeof(level_value) == TYPE_FLOAT or typeof(level_value) == TYPE_INT) and level_value >= 1 and level_value <= max_level:
+		best_level = int(level_value)

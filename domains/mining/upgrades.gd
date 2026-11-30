@@ -7,7 +7,10 @@ const Materials = preload("res://content/materials.gd")
 const TRACKS: Dictionary = {
 	"pickaxe": {"menu": "Upgrades", "title": "Pickaxe", "max": 40},
 	"drill": {"menu": "Upgrades", "title": "Drill speed", "max": 8},
-	"prospect": {"menu": "Upgrades", "title": "Prospecting", "max": 20},
+	"prospect": {"menu": "Upgrades", "title": "Prospecting", "max": 20, "unlock": 3},
+	"study": {"menu": "Upgrades", "title": "Field notes", "max": 10, "unlock": 7},
+	"grease": {"menu": "Upgrades", "title": "Gear grease", "max": 10, "unlock": 11},
+	"salvage": {"menu": "Upgrades", "title": "Cog salvage", "max": 10, "unlock": 15},
 	"edge": {"menu": "Workshop", "title": "Tempered edge", "max": 20, "base": 1},
 	"seams": {"menu": "Workshop", "title": "Rich seams", "max": 20, "base": 2},
 	"bellows": {"menu": "Workshop", "title": "Bellows", "max": 10, "base": 1},
@@ -23,6 +26,9 @@ static func cost(id: String, level: int) -> Dictionary:
 		"pickaxe": return {"item": (level - 1) / 4, "amount": 1 + (level - 1) % 4}
 		"drill": return {"item": level, "amount": 3 + level}
 		"prospect": return {"item": level / 2, "amount": 2 + level % 2}
+		"study": return {"item": 1 + level / 2, "amount": 3 + level % 2}
+		"grease": return {"item": 2 + level / 2, "amount": 3 + level % 2}
+		"salvage": return {"item": 3 + level / 2, "amount": 3 + level % 2}
 		"feeder": return {"item": 0, "amount": 8}
 	# The other workshop tracks climb through the four alloys, restarting the count.
 	var alloys := Materials.ALLOYS.size()
@@ -30,6 +36,10 @@ static func cost(id: String, level: int) -> Dictionary:
 	var alloy := level * alloys / size
 	var first := (alloy * size + alloys - 1) / alloys
 	return {"item": Materials.BARS + alloy, "amount": TRACKS[id].base + level - first}
+
+# The player level that must be reached before a track can be bought.
+static func unlock_level(id: String) -> int:
+	return TRACKS[id].get("unlock", 1)
 
 # Highest level that can be bought at this depth. `extra` raises the Workshop's
 # depth limits, never the top level of a track.

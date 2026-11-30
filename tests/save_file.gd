@@ -1,5 +1,6 @@
 extends SceneTree
 # The save file around the game state, and the simulation clock it carries.
+const PlayerLevel = preload("res://domains/player_level.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
@@ -120,6 +121,8 @@ func _largest() -> void:
 	for total in s.stats.TOTALS:
 		s.stats.set(total, most)
 	s.stats.best_floor = 30
+	s.stats.best_level = PlayerLevel.MAX_LEVEL
+	s.xp = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL)
 	check(codec.save_slot(SLOT, s, most), "a very large game saves")
 	check(FileAccess.get_file_as_string(SLOT).length() < 32768, "with plenty of room under the limit")
 
