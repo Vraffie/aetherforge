@@ -4,8 +4,8 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, stage 4 built on `stage4/levels`, not yet pushed or
-merged: ask the owner first. Stage 5 is next.
+Last updated: 2026-11-30, stage 4 merged from `stage4/levels` after the owner
+approved it. Stage 5 is next.
 
 ## Where things stand
 
@@ -17,7 +17,7 @@ stages, each its own branch and pull request.
 | 1 | One entry point for player actions | Merged (#28) |
 | 2 | Stronger save format and time tracking | Merged (#29) |
 | 3 | Unlocks, statistics, navigation | Merged (#30, #31) |
-| 4 | Player level and XP (first stage a player will notice) | Built, not merged |
+| 4 | Player level and XP (first stage a player will notice) | Merged |
 | 5 | Earned-only random drops, shown odds, bad-luck limit | |
 | 6 | Timed jobs | |
 | 7 | Selling for gold, contracts | |
