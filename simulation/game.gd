@@ -131,8 +131,8 @@ func _advance_run(run_speed: int, progress: Array[Dictionary]) -> void:
 	session.advance_bastion_tick(run_speed)
 	if b.paid_wave > paid:
 		progress.append({"kind": "wave", "run": b.run_serial, "tier": tier, "wave": b.paid_wave})
-	for milestone in b.MILESTONES:
-		if record < milestone[0] and b.best[tier - 1] >= milestone[0]:
+	if b.best[tier - 1] > record:
+		for milestone in b.milestones_between(record, b.best[tier - 1]):
 			progress.append({"kind": "milestone", "run": b.run_serial, "tier": tier, "wave": milestone[0]})
 	if b.status == b.FINISHED:
 		progress.append({"kind": "finished", "run": b.run_serial, "reason": b.summary.reason})

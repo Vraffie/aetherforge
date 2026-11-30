@@ -1056,7 +1056,7 @@ func _refresh_bastion() -> void:
 		if result.is_empty():
 			wave_label.text = "Bastion idle"
 		else:
-			var endings := {bastion.DEFEATED: "Fell at wave", bastion.RETIRED: "Retired at wave", bastion.LIMIT_REACHED: "Reached the limit at wave"}
+			var endings := {bastion.DEFEATED: "Fell at wave", bastion.RETIRED: "Retired at wave"}
 			wave_label.text = "%s %d" % [endings[result.reason], result.wave]
 			note = "Last run, tier %d: %d waves cleared, %d destroyed, +%d Marks, +%d %s." % [result.tier, result.cleared, result.kills, result.marks, result.bars, Materials.item_name(0, result.bars)]
 	run_note.text = note
@@ -1066,11 +1066,9 @@ func _refresh_bastion() -> void:
 	wave_bar.max_value = bastion.SPAWN_TICKS + bastion.CLEANUP_TICKS
 	wave_bar.value = bastion.elapsed if active else 0
 	var goal: Array = bastion.next_milestone()
-	var reward := "all milestones earned"
-	if not goal.is_empty():
-		reward = "wave %d: %d %s" % [goal[0], goal[2] * bastion.tier, Materials.item_name(0, goal[2] * bastion.tier) if goal[1] == "bars" else "Marks"]
-		if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier == bastion.unlocked_tier() and bastion.tier < bastion.MAX_TIER:
-			reward += " + tier %d" % (bastion.tier + 1)
+	var reward := "wave %d: %d %s" % [goal[0], goal[2] * bastion.tier, Materials.item_name(0, goal[2] * bastion.tier) if goal[1] == "bars" else "Marks"]
+	if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier == bastion.unlocked_tier() and bastion.tier < bastion.MAX_TIER:
+		reward += " + tier %d" % (bastion.tier + 1)
 	tier_label.text = "Tier %d  ·  best wave %d\nNext %s" % [bastion.tier, bastion.best[bastion.tier - 1], reward]
 	tier_down.disabled = active or bastion.tier <= 1
 	tier_up.disabled = active or bastion.tier >= bastion.unlocked_tier()

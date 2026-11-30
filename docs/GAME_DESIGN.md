@@ -499,3 +499,14 @@ A Workshop stat at its cap names the tier that raises it. A save whose run canno
 be used asks the player to load an earlier save or to go on without the run, and
 nothing runs or is written before the choice. This replaces the earlier note that
 the screen does not offer pause or recovery.
+
+## 2026-11-30: Waves without end
+
+- A run has no last wave. It ends when the core falls or the player retires. This
+  replaces the earlier limit of 100,000 waves.
+- Milestones continue after wave 50: one every 25 waves, 100 Marks times the tier,
+  each paid once per tier.
+- Enemy health and damage grow with every wave until they reach 10^15, a limit that
+  keeps the numbers safe. A boss gets there between waves 440 and 490, far beyond what the
+  present upgrade caps can reach.
+- Upgrades still have caps, so they decide how far a run gets.

@@ -366,15 +366,35 @@ func _payouts() -> void:
 	check(s.refinery.stock[0] == Bastion.LIMIT and b.run_bars == 2 and b.pending_bars == 0, "a full store records the bars it took")
 	b.retire()
 	check(b.summary.bars == 2, "in the summary too")
-	var last := Session.new()
-	var c = last.bastion
-	c.best[0] = Bastion.MAX_WAVE - 1
+	_endless()
+
+# Waves have no end: milestones keep coming and a deep run goes on.
+func _endless() -> void:
+	var waves := func(list: Array) -> Array: return list.map(func(m: Array) -> int: return m[0])
+	check(waves.call(Bastion.milestones_between(0, 100)) == [10, 25, 50, 75, 100], "one milestone follows another")
+	check(Bastion.milestones_between(75, 99).is_empty() and waves.call(Bastion.milestones_between(74, 75)) == [75], "each only when reached")
+	var far := Session.new()
+	var c = far.bastion
+	c.best[0] = 25 # Opens tier 2.
+	c.best[1] = 74
+	c.tier = 2
 	c.start()
-	c.wave = Bastion.MAX_WAVE
-	c.cleared_waves = Bastion.MAX_WAVE - 1
+	c.wave = 75
+	c.cleared_waves = 74
+	var marks: int = c.marks
 	c._clear_wave()
-	check(c.status == Bastion.FINISHED and c.summary.reason == Bastion.LIMIT_REACHED and c.summary.wave == Bastion.MAX_WAVE and c.summary.cleared == Bastion.MAX_WAVE and c.best[0] == Bastion.MAX_BEST, "the last wave ends the run")
-	check(reload(last).bastion.summary == c.summary, "and is saved")
+	check(c.marks == marks + Bastion.wave_reward(75, 2) + 200 and c.next_milestone() == [100, "marks", 100], "a later milestone pays by tier")
+	c.wave = 75
+	marks = c.marks
+	c._clear_wave()
+	check(c.marks == marks + Bastion.wave_reward(75, 2), "and only once")
+	c.best[1] = 99999
+	c.wave = 100000
+	c.cleared_waves = 99999
+	c._clear_wave()
+	check(c.status == Bastion.RUNNING and c.wave == 100001 and c.best[1] == 100000, "no wave is the last")
+	var back = reload(far).bastion
+	check(back.has_active_run() and back.wave == 100001 and back.best[1] == 100000, "and a deep run is saved")
 
 func crowd(b, count: int, distance: int) -> void:
 	b.enemies.clear()
@@ -411,8 +431,8 @@ func _largest_save() -> void:
 	b.retire()
 	b.start(s.heirloom_seed, Bastion.LIMIT)
 	var huge := 1000000000000000000
-	b.wave = Bastion.MAX_WAVE
-	b.paid_wave = Bastion.MAX_WAVE - 1
+	b.wave = Bastion.MAX_BEST
+	b.paid_wave = Bastion.MAX_BEST - 1
 	b.cleared_waves = huge
 	b.elapsed = huge
 	b.clock = huge
@@ -426,7 +446,7 @@ func _largest_save() -> void:
 	b.health = b.max_health()
 	var most: int = RunCodec.VALUE_MAX
 	for i in range(Bastion.MAX_ENEMIES):
-		b.enemies.append({"id": huge + i, "kind": "normal", "hp": most, "max_hp": most, "damage": most, "distance": Bastion.SPAWN_DISTANCE, "step": Bastion.ANGLE_STEPS - 1, "angle": Bastion.angle_of(Bastion.ANGLE_STEPS - 1), "cooldown": Bastion.STRIKE_INTERVAL - 1, "wave": Bastion.MAX_WAVE, "index": Bastion.enemy_count(Bastion.MAX_WAVE) - 1})
+		b.enemies.append({"id": huge + i, "kind": "normal", "hp": most, "max_hp": most, "damage": most, "distance": Bastion.SPAWN_DISTANCE, "step": Bastion.ANGLE_STEPS - 1, "angle": Bastion.angle_of(Bastion.ANGLE_STEPS - 1), "cooldown": Bastion.STRIKE_INTERVAL - 1, "wave": Bastion.MAX_BEST, "index": Bastion.enemy_count(Bastion.MAX_BEST) - 1})
 	b.next_id = huge + Bastion.MAX_ENEMIES
 	b.kills = b.next_id - Bastion.MAX_ENEMIES
 	var codec := Save.new()
