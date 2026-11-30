@@ -20,6 +20,7 @@ const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
 const Screens = preload("res://domains/screens.gd")
 const Statistics = preload("res://domains/statistics.gd")
+const Ventures = preload("res://domains/ventures/ventures.gd")
 const STRIKE_TICKS: int = 10 # Automatic mining interval before Drill speed.
 const BELLOWS_TICKS: int = 2
 const EMBER_TICKS: int = 10
@@ -51,6 +52,7 @@ var skills: Array[String] = [] # Owned skills, in the order bought.
 var automata = Swarm.new()
 var pins: Array[String] = Screens.DEFAULT_PINS.duplicate() # Screens on the bottom bar, in order.
 var stats = Statistics.new()
+var ventures = Ventures.new() # The smaller systems: collections and the like.
 var mining = Grid.new()
 var refinery = Refinery.new()
 
@@ -201,10 +203,11 @@ func strike_damage() -> int:
 # Pure preview shared by gameplay and UI; never changes the session.
 func strike_damage_at(pickaxe_level: int) -> int:
 	# Rounded up, so the first workshop level always adds something.
-	var base: int = pickaxe_level + chests.rank("keen") + SkillTree.pick(skills, "spark", SkillTree.SPARK_DAMAGE, 0) + SkillTree.pick(skills, "quiet", SkillTree.QUIET_DAMAGE, 0)
+	var base: int = pickaxe_level + ventures.bonus("sharp") + chests.rank("keen") + SkillTree.pick(skills, "spark", SkillTree.SPARK_DAMAGE, 0) + SkillTree.pick(skills, "quiet", SkillTree.QUIET_DAMAGE, 0)
 	var vein: int = SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_DAMAGE, 100)
 	var damage: int = (base * (100 + 10 * levels.edge) * _heirloom_percent("maul") * vein * _research_percent("damage") + 99999999) / 100000000
 	# Applied last, on the finished number, so the product above cannot overflow.
+	damage = (damage * (100 + ventures.bonus("damage")) + 99) / 100
 	damage = (damage * (100 + market.bonus("damage")) + 99) / 100
 	damage = (damage * (100 + lodes.bonus("edge")) + 99) / 100
 	return (damage * (100 + veins.bonus("damage")) + 99) / 100
@@ -223,7 +226,16 @@ func buy_gear(id: String) -> bool:
 	return true
 
 func fill_contract() -> bool:
-	return market.fill(self)
+	if not market.fill(self):
+		return false
+	ventures.event(self, "contract")
+	return true
+
+func equip_venture(id: String) -> bool:
+	return ventures.equip(self, id)
+
+func upgrade_venture(id: String) -> bool:
+	return ventures.upgrade(self, id)
 
 func challenge_guardian() -> bool:
 	return guardians.start(self)
@@ -236,6 +248,7 @@ func guardian_cogs(index: int) -> int:
 func _reward_guardian(index: int) -> void:
 	var reward: Dictionary = Guardians.reward(index)
 	refinery.add(reward.item, reward.bars)
+	ventures.event(self, "guardian")
 	automata.cogs += mini(guardian_cogs(index), LIMIT - automata.cogs)
 	mining.ceiling = guardians.ceiling()
 	for id in Ladder.RUNGS[index].opens:
@@ -280,8 +293,9 @@ func _hit(index: int, amount: int, ore_bonus: int = 100) -> bool:
 		lodes.collect(heirloom_seed, index, lode_percent())
 		veins.collect(heirloom_seed, tier)
 		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study) * _research_percent("xp") / 100 * (100 + market.bonus("xp")) / 100 * (100 + bench.bonus("lessons")) / 100 * (100 + veins.bonus("xp")) / 100
-		gain_xp(gained)
+		gain_xp(gained * (100 + ventures.bonus("xp")) / 100)
 		stats.add("ore", mining.ores[tier] - ore_before)
+		ventures.event(self, "rock")
 	return true
 
 # Surveying a kind of vein costs bars, and veins of what it grows from.
@@ -355,7 +369,7 @@ func _advance_automata() -> void:
 	automata.targets.clear()
 	automata.swings += 1
 	var reach: int = automata.rocks_per_swing()
-	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") * (100 + 10 * levels.salvage) * _research_percent("cogs") / 1000000 * (100 + veins.bonus("cogs")) / 100
+	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") * (100 + 10 * levels.salvage) * _research_percent("cogs") / 1000000 * (100 + veins.bonus("cogs")) / 100 * (100 + ventures.bonus("cogs")) / 100
 	for unit in range(automata.count):
 		var alive: Array[int] = []
 		for index in range(mining.nodes.size() - 1, -1, -1):
@@ -394,6 +408,7 @@ func open_geode() -> Array:
 	var result: Array = geodes.open(heirloom_seed)
 	if result.is_empty():
 		return result
+	ventures.event(self, "geode")
 	var amount := geode_amount(result[0], result[1])
 	match result[1]:
 		"bars": refinery.add(Materials.tier_of(mining.deepest), amount)
@@ -412,6 +427,8 @@ func geode_amount(grade: int, kind: String) -> int:
 
 func open_coffer() -> String:
 	var sigil: String = chests.open_coffer()
+	if sigil != "":
+		ventures.event(self, "coffer")
 	apply_bonuses()
 	return sigil
 
@@ -464,8 +481,11 @@ func advance_bastion_tick(run_speed: int) -> void:
 # Bastion milestones pay the first bar into the refinery stock.
 func advance_bastion(ticks: int) -> void:
 	var marks_before: int = bastion.marks
+	var waves_before: int = bastion.paid_wave
 	bastion.advance(ticks)
 	stats.add("marks", bastion.marks - marks_before)
+	for i in range(maxi(0, bastion.paid_wave - waves_before)):
+		ventures.event(self, "wave")
 	if bastion.pending_bars > 0:
 		# The stock and a running batch must still fit one number together.
 		var paid: int = clampi(bastion.pending_bars, 0, LIMIT - refinery.stock[0] - refinery.batch[0])
@@ -479,12 +499,14 @@ func apply_bonuses() -> void:
 	refinery.duration = refinery.DURATION_TICKS - EMBER_TICKS * chests.rank("ember") - BELLOWS_TICKS * levels.bellows
 	refinery.duration = refinery.duration * SkillTree.pick(skills, "crucible", SkillTree.CRUCIBLE_PERCENT, 100) / 100
 	refinery.duration = refinery.duration * (100 - Heirlooms.bonus(heirlooms, "coal")) / 100
-	refinery.duration = maxi(1, refinery.duration * (100 - research.bonus("refine")) / 100)
+	refinery.duration = refinery.duration * (100 - research.bonus("refine")) / 100
+	refinery.duration = maxi(1, refinery.duration * 100 / (100 + ventures.bonus("refine")))
 	var skill_ore: int = SkillTree.pick(skills, "pockets", SkillTree.POCKETS_PERCENT, 100) * SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_PERCENT, 100)
-	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * _heirloom_percent("compass") * skill_ore * _research_percent("ore") / 10000000000 * (100 + market.bonus("ore")) / 100 * (100 + veins.bonus("ore")) / 100
+	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * _heirloom_percent("compass") * skill_ore * _research_percent("ore") / 10000000000 * (100 + market.bonus("ore")) / 100 * (100 + veins.bonus("ore")) / 100 * (100 + ventures.bonus("ore")) / 100
 	refinery.cost = SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, refinery.COST)
 	bastion.ward = chests.rank("ward")
 	mining.ceiling = guardians.ceiling()
+	guardians.cut = ventures.bonus("armour")
 
 func advance(ticks: int) -> bool:
 	if ticks < 0 or ticks > 1200:

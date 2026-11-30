@@ -7,7 +7,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 # Written out again on purpose: changing what saves at once should need both.
-const SAVES: Array[String] = ["open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen"]
+const SAVES: Array[String] = ["venture_equip", "venture_upgrade", "open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen"]
 
 var failures: Array[String] = []
 var codec = Save.new()
@@ -50,6 +50,7 @@ func _refusals() -> void:
 		"buy_skill": {"id": "nothing"}, "reforge": {"revision": "stale"}, "seed_heirlooms": {"seed": 0},
 		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"}, "finish_guide": {},
 		"set_pins": {"ids": ["excavation", "bastion", "forge"]}, "see_screen": {"id": "research"},
+		"venture_equip": {"id": "card_pickman"}, "venture_upgrade": {"id": "card_pickman"},
 	}
 	for action in requests:
 		var result: Dictionary = game.act(action, requests[action])
@@ -158,6 +159,10 @@ func _play_everything() -> String:
 	s.guide.step = s.guide.PREVIEW
 	run.call("finish_guide")
 	run.call("set_pins", {"ids": ["skills", "forge"]})
+	s.ventures.owned["card_pickman"] = 1
+	run.call("venture_equip", {"id": "card_pickman"})
+	s.ventures.wallet["shards"] = 10
+	run.call("venture_upgrade", {"id": "card_pickman"})
 	for action in Game.ACTIONS:
 		check(done.has(action), "%s is exercised" % action)
 	for action in SAVES:

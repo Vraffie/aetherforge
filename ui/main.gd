@@ -14,6 +14,8 @@ const PlayerLevel = preload("res://domains/player_level.gd")
 const Materials = preload("res://content/materials.gd")
 const ForgePage = preload("res://ui/forge_page.gd")
 const GeodePage = preload("res://ui/geode_page.gd")
+const VenturePage = preload("res://ui/venture_page.gd")
+const Ventures = preload("res://content/ventures.gd")
 const Openings = preload("res://ui/openings.gd")
 const ReforgePage = preload("res://ui/reforge_page.gd")
 const ResearchPage = preload("res://ui/research_page.gd")
@@ -55,6 +57,7 @@ var nav_bar: NavBar
 var menu_page: MenuPage
 var forge_page: ForgePage
 var geode_page: GeodePage
+var venture_pages: Dictionary = {} # Screen id to the page the engine fills.
 var reforge_page: ReforgePage
 var research_page: ResearchPage
 var market_page: MarketPage
@@ -280,6 +283,7 @@ func _build_ui() -> void:
 	reforge_page.upgrade_requested.connect(func(id: String): _do("upgrade_heirloom", {"id": id}))
 	reforge_page.bench_requested.connect(func(id: String): _do("buy_bench", {"id": id}))
 	reforge_page.auto_requested.connect(func(on: bool, floor_number: int, minutes: int): _do("set_auto_reforge", {"on": on, "floor": floor_number, "minutes": minutes}))
+	_build_venture_page("collections")
 	statistics_page = StatisticsPage.new()
 	_tab(tabs, "Statistics").add_child(statistics_page)
 	_build_settings(_tab(tabs, "Settings"))
@@ -400,6 +404,13 @@ func _refresh_guide() -> void:
 	if guide.step == guide.ORE:
 		guide_title.text = "Hold a rock to mine  ·  %d/5" % mini(5, session.chests.rocks_broken)
 	guide_hint.text = guide.instruction(session)
+
+# Screens drawn by the venture engine. Add them in the order of Screens.IDS.
+func _build_venture_page(id: String) -> void:
+	var page := VenturePage.new(id)
+	_tab(tabs, Screens.TITLES[id]).add_child(page)
+	page.action_requested.connect(func(action: String, args: Dictionary): _do(action, args))
+	venture_pages[id] = page
 
 func _build_navigation(parent: Control) -> void:
 	nav_bar = NavBar.new()
@@ -905,7 +916,9 @@ func _refresh_context() -> void:
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
 		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.held, "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.temper,
 		"statistics": "Your progress through the Hollow", "settings": "Display, saving & help", "": "Discoveries & navigation"}
-	page_context.text = captions.get(current, "")
+	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))
+	if venture_pages.has(current): # Only the one being looked at is kept up to date.
+		venture_pages[current].show_state(session)
 	mining_footer.visible = current == "excavation"
 	resource_strip.visible = current in ["excavation", "bastion", "forge"]
 	resource_panels.ore.visible = current != "bastion"

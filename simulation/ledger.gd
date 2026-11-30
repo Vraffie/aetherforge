@@ -9,6 +9,8 @@ static func balances(s) -> Dictionary:
 		out["ore:%d" % tier] = s.mining.ores[tier]
 	for item in range(s.refinery.stock.size()):
 		out["bar:%d" % item] = s.refinery.stock[item]
+	for currency in s.ventures.CURRENCIES:
+		out[currency] = s.ventures.held(currency)
 	return out
 
 # {"lost": {id: amount}, "gained": {id: amount}}, with only what changed. "Lost"

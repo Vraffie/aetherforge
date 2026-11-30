@@ -138,32 +138,32 @@ func _upcoming() -> void:
 
 func _unlocking() -> void:
 	var s = Session.new()
-	check(_locked(s) == ["market", "research", "automatons", "skills", "lodes", "veins", "reforge"], "a new game has locked screens: %s" % str(_locked(s)))
+	check(_locked(s) == ["market", "research", "automatons", "skills", "lodes", "veins", "reforge", "collections"], "a new game has locked screens: %s" % str(_locked(s)))
 	for id in Screens.IDS:
 		check((Unlocks.goal(s, id) == "") == Unlocks.open(s, id), "%s has a goal only while locked" % id)
 	s.chests.rocks_broken = 59
 	check(Unlocks.goal(s, "skills") == "Break 60 rocks (59/60)", "the goal shows progress: " + Unlocks.goal(s, "skills"))
 	s.chests.rocks_broken = 60
-	check(_locked(s) == ["market", "research", "automatons", "lodes", "veins", "reforge"], "the first Sigil Coffer opens Skills")
+	check(_locked(s) == ["market", "research", "automatons", "lodes", "veins", "reforge", "collections"], "the first Sigil Coffer opens Skills")
 	s.damage = 2
-	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge"], "the first pickaxe upgrade opens Automatons")
+	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge", "collections"], "the first pickaxe upgrade opens Automatons")
 	s.mining.deepest = Reforge.GATE_FLOOR - 1
 	check(Unlocks.goal(s, "lodes") == "Beat the Lodestone Brute on floor 12", Unlocks.goal(s, "lodes"))
 	s.guardians.beaten = 4
-	check(_locked(s) == ["lodes", "reforge"], "four guardians, one floor short")
+	check(_locked(s) == ["lodes", "reforge", "collections"], "four guardians, one floor short")
 	s.mining.deepest = Reforge.GATE_FLOOR
-	check(_locked(s) == ["lodes"], "the Reforge floor opens Reforge")
+	check(_locked(s) == ["lodes", "collections"], "the Reforge floor opens Reforge")
 	s.mining.deepest = 1
 	s.automation_unlocked = true
-	check(_locked(s) == ["lodes"], "so does automatic mining, and guardians stay beaten")
+	check(_locked(s) == ["lodes", "collections"], "so does automatic mining, and guardians stay beaten")
 	check(Unlocks.goal(s, "lodes") == "Research Lode reading", Unlocks.goal(s, "lodes"))
 	s.research.done.assign(["survey", "lodes"])
-	check(_locked(s) == [], "the research opens Lode")
+	check(_locked(s) == ["collections"], "the research opens Lode")
 	# What was open stays open after a Reforge resets the pickaxe and the floor.
 	s.mining.deepest = Reforge.GATE_FLOOR
 	s.bastion.best[0] = 1
-	check(Reforge.apply(s, Reforge.preview(s).revision) and _locked(s) == [], "Reforge locks nothing")
-	check(_locked(codec.decode(codec.encode(s, 1)).session) == [], "nor does a reload")
+	check(Reforge.apply(s, Reforge.preview(s).revision) and _locked(s) == ["collections"], "Reforge locks nothing")
+	check(_locked(codec.decode(codec.encode(s, 1)).session) == ["collections"], "nor does a reload")
 	# Games from before the Reforge count.
 	for field in ["temper", "heirlooms"]:
 		var old = Session.new()

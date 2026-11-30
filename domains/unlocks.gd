@@ -9,6 +9,7 @@ const Ladder = preload("res://domains/mining/ladder.gd")
 static func open(s, id: String) -> bool:
 	match id:
 		# Reforge resets the pickaxe and the deepest floor, so it counts too.
+		"collections": return not s.ventures.owned.is_empty()
 		"automatons": return s.damage > 1 or s.reforges > 0 or s.automata.count > 0
 		"skills": return s.chests.coffers_earned() > 0 or not s.skills.is_empty()
 		"market", "research", "veins": return Ladder.has(s, id)
@@ -24,6 +25,7 @@ static func goal(s, id: String) -> String:
 	match id:
 		"market", "research", "veins": return Ladder.goal(s, id)
 		"lodes": return "Research %s" % Research.find("lodes").title if Ladder.has(s, "research.lodes") else Ladder.goal(s, "research.lodes")
+		"collections": return "Find a collectible by breaking rocks"
 		"automatons": return "Upgrade your pickaxe"
 		"skills": return "Break %d rocks (%d/%d)" % [s.chests.coffer_total(1), s.chests.rocks_broken, s.chests.coffer_total(1)]
 		"reforge": return "Research automatic mining, or reach floor %d" % Reforge.GATE_FLOOR
