@@ -27,6 +27,8 @@ func _initialize() -> void:
 	_choices()
 	_saving()
 	_screen()
+	_perks()
+	_powers()
 	_builds()
 	for failure in failures:
 		push_error(failure)
@@ -150,7 +152,7 @@ func _saved_runs() -> void:
 	s.bastion.workshop.force = 10
 	s.bastion.workshop.bulwark = 10
 	s.tactics.cards = {"entrench": 3}
-	s.tactics.loadout = {"targeting": "toughest", "cards": ["entrench"], "modules": {}}
+	s.tactics.loadout = {"targeting": "toughest", "cards": ["entrench"], "modules": {}, "power": ""}
 	s.start_run()
 	s.advance_bastion(4000)
 	var copy := reload(s)
@@ -238,7 +240,7 @@ func _saving() -> void:
 	s.tactics.cards = {"pierce": 2}
 	s.tactics.modules.assign(["breech"])
 	s.tactics.research.assign(["slot2"])
-	s.tactics.loadout = {"targeting": "weakest", "cards": ["pierce"], "modules": {"weapon": "breech"}}
+	s.tactics.loadout = {"targeting": "weakest", "cards": ["pierce"], "modules": {"weapon": "breech"}, "power": ""}
 	s.tactics.presets[2] = s.tactics.loadout.duplicate(true)
 	s.tactics.rolls.cards = 41
 	s.tactics.dry.cards = 7
@@ -250,7 +252,7 @@ func _saving() -> void:
 	var odd: Dictionary = Save.new().decode(JSON.stringify(state))
 	check(odd.has("session"), "an odd tactics block never refuses a save")
 	var t = odd.session.tactics
-	check(t.cards == {"tithe": 1} and t.modules == ["breech"] and t.research.is_empty() and t.loadout == {"targeting": "closest", "cards": ["pierce"], "modules": {}}, "and keeps what reads soundly")
+	check(t.cards == {"tithe": 1} and t.modules == ["breech"] and t.research.is_empty() and t.loadout == {"targeting": "closest", "cards": ["pierce"], "modules": {}, "power": ""}, "and keeps what reads soundly")
 	check(t.presets[0].is_empty() and t.presets[2].cards == ["tithe"] and t.rolls.cards == 0 and t.dry.cards == 0 and t.history == ["ok"], "the rest starts over")
 	state.erase("tactics")
 	check(Save.new().decode(JSON.stringify(state)).session.tactics.encode() == Session.new().tactics.encode(), "a save from before tactics has none")
@@ -312,3 +314,92 @@ func _builds() -> void:
 	check(low.economy.marks > low[""].marks and low.economy.marks > low.damage.marks and low.economy.marks > low.survival.marks, "economy earns the most Marks: " + text)
 	check(low.survival.wave > low.damage.wave and low.survival.wave > low[""].wave and low.survival.wave > low.economy.wave, "survival lasts longest in a long run: " + text)
 	check(high.damage.wave > high.survival.wave and high.damage.wave > high[""].wave and high.damage.wave > high.economy.wave, "damage breaks a boss wall: " + text)
+
+# A run that reaches wave 11 of tier 1 with ease.
+func strong() -> Session:
+	var s := Session.new()
+	s.heirloom_seed = 9
+	for stat in ["force", "bulwark", "plating", "mend"]:
+		s.bastion.workshop[stat] = 16
+	return s
+
+func _perks() -> void:
+	var s := strong()
+	var game = Game.new(s)
+	s.start_run()
+	while s.bastion.paid_wave < 9:
+		s.advance_bastion(200)
+	check(s.bastion.offer.is_empty(), "no perk before wave 10")
+	while s.bastion.paid_wave < 10:
+		s.advance_bastion(20)
+	var offer: Array[String] = s.bastion.offer.duplicate()
+	check(offer.size() == Bastion.PERK_CHOICES and offer[0] != offer[1] and offer[1] != offer[2], "three perks are offered: %s" % [offer])
+	var other := strong()
+	other.start_run()
+	while other.bastion.paid_wave < 10:
+		other.advance_bastion(20)
+	check(other.bastion.offer == offer, "the offer is seeded by the run")
+	var copy := reload(s)
+	check(copy.bastion.offer == offer, "a saved run keeps its offer")
+	check(not game.act("tactics", {"op": "perk", "id": "nothing"}).ok, "only an offered perk is taken")
+	var gained: Dictionary = Content.perk(offer[0]).effects
+	var effect: String = gained.keys()[0]
+	var before: int = s.bastion.kit.effects.get(effect, 0)
+	check(game.act("tactics", {"op": "perk", "id": offer[0]}).ok and s.bastion.kit.effects[effect] == before + gained[effect], "a taken perk joins the run")
+	check(s.bastion.offer.is_empty() and s.bastion.perks == [offer[0]], "and the offer is used up")
+	copy = reload(s)
+	check(copy.bastion.perks == s.bastion.perks and copy.bastion.kit == s.bastion.kit, "a saved run keeps its perks")
+	var state: Dictionary = JSON.parse_string(Save.new().encode(s, 0))
+	state.bastion_runtime.run.perks = ["nothing"]
+	check(Save.new().decode(JSON.stringify(state)).get("run_problem") == RunCodec.DAMAGED, "an unknown perk is damaged")
+	state = JSON.parse_string(Save.new().encode(s, 0))
+	state.bastion_runtime.run.timers = {"power": 99999}
+	check(Save.new().decode(JSON.stringify(state)).get("run_problem") == RunCodec.DAMAGED, "a timer out of range is damaged")
+	check(s.bastion.retire() and s.start_run() and s.bastion.perks.is_empty() and s.bastion.kit.effects.get(effect, 0) == 0, "perks end with the run")
+	var old := strong()
+	old.start_run()
+	old.bastion.rules = "f2"
+	while old.bastion.paid_wave < 10:
+		old.advance_bastion(20)
+	check(old.bastion.offer.is_empty(), "runs under older rules offer none")
+
+func _powers() -> void:
+	var s := Session.new()
+	var game = Game.new(s)
+	check(not game.act("tactics", {"op": "power", "id": "shockwave"}).ok, "a power is earned first")
+	s.bastion.best[0] = 25
+	check(game.act("tactics", {"op": "power", "id": "shockwave"}).ok and s.tactics.kit(s).effects.get("shockwave") == 1, "then carried")
+	check(not game.act("tactics", {"op": "power", "id": "overdrive"}).ok, "Overdrive needs more waves")
+	s.bastion.cleared_waves = 300
+	check(game.act("tactics", {"op": "power", "id": "overdrive"}).ok and not s.tactics.kit(s).effects.has("shockwave"), "one power at a time")
+	var crowd := []
+	for i in range(Bastion.SHOCK_CROWD):
+		crowd.append(["normal", 1000, 200 + i * 10])
+	crowd.append(["normal", 1000, 800])
+	var b := field({"shockwave": 1}, crowd)
+	b._powers()
+	check(b.enemies[0].distance == Bastion.SHOCK_BACK and b.enemies[5].distance == 800 and b.timers.power == Bastion.TIMERS.power, "a Shockwave throws the crowd back")
+	b = field({"shockwave": 1}, crowd.slice(1))
+	b._powers()
+	check(b.enemies[0].distance == 210, "a smaller crowd stays")
+	b = field({"overdrive": 1}, [])
+	var rate := b.reload_rate()
+	b._powers()
+	check(b.reload_rate() == rate * 2, "Overdrive doubles the fire rate")
+	for i in range(Bastion.TIMERS.burst):
+		b._powers()
+	check(b.reload_rate() == rate, "for a while")
+	b = field({"laststand": 1}, [["normal", 1000, Bastion.CORE_DISTANCE]])
+	b.enemies[0].damage = 1000000
+	b.health = b.max_health()
+	b.shield = 0
+	b.enemies[0].damage = b.max_health() * 75 / 100 * (100 + b.armor()) / 100
+	b._move_and_strike()
+	check(b.has_active_run() and b.shield >= b.max_health() / 4 and b.timers.stand == 1, "Last stand raises a shield: %d" % b.shield)
+	var before := b.shield
+	b.health = 5
+	b.shield = 0
+	b.enemies[0].cooldown = 0
+	b.enemies[0].damage = 1
+	b._move_and_strike()
+	check(b.shield == 0, "once a wave")

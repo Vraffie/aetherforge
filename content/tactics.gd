@@ -26,7 +26,31 @@ const EFFECTS: Dictionary = {
 	"range": {"text": "%+d range", "low": -300, "high": 1000},
 	"pierce": {"text": "%d%% of carapace ignored", "low": 0, "high": 100},
 	"scatter": {"text": "%d%% of each shot hits a second enemy", "low": 0, "high": 100},
+	"shockwave": {"text": "Shockwave", "low": 0, "high": 1},
+	"laststand": {"text": "Last stand", "low": 0, "high": 1},
+	"overdrive": {"text": "Overdrive", "low": 0, "high": 1},
 }
+
+# Run-only perks: one of three is offered after every tenth wave of a run and
+# lasts until the run ends.
+const PERKS: Array = [
+	{"id": "hot", "title": "Hot barrels", "effects": {"tempo": 15}},
+	{"id": "walls", "title": "Thick walls", "effects": {"health": 20}},
+	{"id": "spoils", "title": "Spoils", "effects": {"charge": 25}},
+	{"id": "bounty", "title": "Bounty", "effects": {"marks": 15}},
+	{"id": "sight", "title": "Keen sight", "effects": {"range": 80}},
+	{"id": "shatter", "title": "Shatter", "effects": {"pierce": 30}},
+	{"id": "splinters", "title": "Splinters", "effects": {"scatter": 15}},
+	{"id": "repairs", "title": "Field repairs", "effects": {"mend": 3}},
+]
+
+# Automatic powers: one is carried, and it goes off by itself. `unlock` says what
+# earns it: the best wave on any tier, the open tier, or all waves ever cleared.
+const POWERS: Array = [
+	{"id": "shockwave", "title": "Shockwave", "text": "When %d enemies crowd the core, throws them back. Every 30 s at most.", "unlock": ["best", 25]},
+	{"id": "laststand", "title": "Last stand", "text": "Once a wave, below 30%% core, raises a shield of a quarter of the core.", "unlock": ["tier", 3]},
+	{"id": "overdrive", "title": "Overdrive", "text": "Doubles the fire rate for 3 s in every 30.", "unlock": ["cleared", 300]},
+]
 
 # Tactic cards. A level adds `gain` once more; `cost` is paid once, whatever the level.
 const CARD_MAX: int = 3
@@ -77,13 +101,25 @@ const PRESETS: int = 3
 
 # Example builds for the pacing probe, with every part at its top level.
 const BUILDS: Dictionary = {
-	"economy": {"targeting": "weakest", "cards": ["tithe", "entrench"], "modules": {"weapon": "breech", "utility": "ledger", "shield": "capacitor"}},
-	"survival": {"targeting": "closest", "cards": ["entrench", "pierce"], "modules": {"weapon": "breech", "core": "ironheart", "shield": "dynamo", "utility": "salvager"}},
-	"damage": {"targeting": "toughest", "cards": ["overcharge", "scavenger"], "modules": {"weapon": "breech", "core": "regulator", "shield": "dynamo", "utility": "salvager"}},
+	"economy": {"targeting": "weakest", "power": "shockwave", "cards": ["tithe", "entrench"], "modules": {"weapon": "breech", "utility": "ledger", "shield": "capacitor"}},
+	"survival": {"targeting": "closest", "power": "laststand", "cards": ["entrench", "pierce"], "modules": {"weapon": "breech", "core": "ironheart", "shield": "dynamo", "utility": "salvager"}},
+	"damage": {"targeting": "toughest", "power": "overdrive", "cards": ["overcharge", "scavenger"], "modules": {"weapon": "breech", "core": "regulator", "shield": "dynamo", "utility": "salvager"}},
 }
 
 static func is_target(value: Variant) -> bool:
 	return value is String and TARGETS.has(value)
+
+static func perk(id: String) -> Dictionary:
+	for entry in PERKS:
+		if entry.id == id:
+			return entry
+	return {}
+
+static func power(id: String) -> Dictionary:
+	for entry in POWERS:
+		if entry.id == id:
+			return entry
+	return {}
 
 static func card(id: String) -> Dictionary:
 	for entry in CARDS:
@@ -124,6 +160,8 @@ static func kit_for(loadout: Dictionary, levels: Dictionary) -> Dictionary:
 	var sockets: Dictionary = loadout.get("modules", {})
 	for socket in sockets:
 		_add(effects, module(sockets[socket]).get("effects", {}))
+	if not power(loadout.get("power", "")).is_empty():
+		effects[loadout.power] = 1
 	for effect in effects.keys():
 		effects[effect] = clampi(effects[effect], EFFECTS[effect].low, EFFECTS[effect].high)
 		if effects[effect] == 0:
@@ -138,5 +176,5 @@ static func effects_text(effects: Dictionary) -> String:
 	var parts: Array[String] = []
 	for effect in EFFECTS:
 		if effects.get(effect, 0) != 0:
-			parts.append(EFFECTS[effect].text % effects[effect])
+			parts.append(EFFECTS[effect].text % effects[effect] if EFFECTS[effect].text.contains("%") else EFFECTS[effect].text)
 	return ", ".join(parts) if not parts.is_empty() else "No effect"

@@ -68,6 +68,14 @@ const CURVES: Dictionary = {
 	"f3": {"health": [1.12, 1.06, 1.31], "damage": [1.09, 1.04, 1.21]},
 }
 const NO_KIT: Dictionary = {"targeting": "closest", "effects": {}}
+# Run counters of automatic powers and helpers, with the most each may hold.
+const TIMERS: Dictionary = {"power": 600, "burst": 60, "stand": 1}
+const SHOCK_CROWD: int = 5 # Enemies within SHOCK_NEAR that set off a Shockwave.
+const SHOCK_NEAR: int = 300
+const SHOCK_REACH: int = 400
+const SHOCK_BACK: int = 600 # Where it throws them.
+const PERK_EVERY: int = 10 # A perk is offered after every tenth wave.
+const PERK_CHOICES: int = 3
 
 # Kept between runs.
 var marks: int = 0
@@ -111,6 +119,9 @@ var spawned: int = 0
 var next_id: int = 0
 var reload: int = 0
 var mend_progress: int = 0
+var timers: Dictionary = {} # See TIMERS; a missing one is 0.
+var perks: Array[String] = [] # Run-only perks taken, in order.
+var offer: Array[String] = [] # Perks to choose from now, or none.
 # Read by the view only.
 var aim: float = -PI / 2
 var last_shot: Dictionary = {}
@@ -181,7 +192,8 @@ func weapon_damage() -> int:
 	return maxi(1, (5 + 2 * level("force")) * (100 + 10 * (power + ward - 1)) / 100 * (100 + fx("damage")) / 100)
 
 func reload_rate() -> int:
-	return maxi(10, (100 + 5 * level("tempo")) * (100 + fx("tempo")) / 100)
+	var rate := maxi(10, (100 + 5 * level("tempo")) * (100 + fx("tempo")) / 100)
+	return rate * 2 if timers.get("burst", 0) > 0 else rate
 
 func attacks_per_second() -> float:
 	return 20.0 * reload_rate() / CHARGE_UNIT
@@ -311,6 +323,9 @@ func start(player_seed: int = 0, now: int = 0) -> bool:
 	clock = 0
 	reload = 0
 	mend_progress = 0
+	timers = {}
+	perks.clear()
+	offer.clear()
 	next_id = 0
 	_begin_wave()
 	return true
@@ -326,6 +341,47 @@ static func checked_kit(wanted: Variant) -> Dictionary:
 		if Tactics.EFFECTS.has(effect) and (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT):
 			effects[effect] = clampi(int(value), Tactics.EFFECTS[effect].low, Tactics.EFFECTS[effect].high)
 	return {"targeting": wanted.targeting, "effects": effects}
+
+# Automatic powers of the loadout. Shockwave throws a crowd at the core back;
+# Overdrive doubles the fire rate for 3 seconds in every 30.
+func _powers() -> void:
+	if timers.get("burst", 0) > 0:
+		timers.burst -= 1
+	if fx("shockwave") == 0 and fx("overdrive") == 0:
+		return
+	if timers.get("power", 0) > 0:
+		timers.power -= 1
+		return
+	if fx("overdrive") > 0:
+		timers.burst = TIMERS.burst
+		timers.power = TIMERS.power
+	elif enemies.filter(func(e: Dictionary) -> bool: return e.distance <= SHOCK_NEAR).size() >= SHOCK_CROWD:
+		for enemy in enemies:
+			if enemy.distance <= SHOCK_REACH:
+				enemy.distance = SHOCK_BACK
+		timers.power = TIMERS.power
+
+# Perks offered after a wave: a seeded pick of those not yet taken.
+func _offer_perks() -> void:
+	var left: Array = Tactics.PERKS.filter(func(p: Dictionary) -> bool: return not perks.has(p.id))
+	offer.clear()
+	var n := ("bastion.perk:%d:%d" % [run_seed, wave]).sha256_text().left(8).hex_to_int()
+	while not left.is_empty() and offer.size() < PERK_CHOICES:
+		offer.append(left.pop_at(n % left.size()).id)
+		n /= 7
+
+# Takes one offered perk: its effects join the run's for the rest of it.
+func take_perk(id: String) -> bool:
+	if not has_active_run() or not offer.has(id):
+		return false
+	var core_before := max_health()
+	var gained: Dictionary = Tactics.perk(id).effects
+	for effect in gained:
+		kit.effects[effect] = clampi(kit.effects.get(effect, 0) + gained[effect], Tactics.EFFECTS[effect].low, Tactics.EFFECTS[effect].high)
+	health += maxi(0, max_health() - core_before)
+	perks.append(id)
+	offer.clear()
+	return true
 
 # The pacing probe's way to try an example build with every part at its top.
 func equip_build(id: String) -> bool:
@@ -420,6 +476,7 @@ func _begin_wave() -> void:
 	elapsed = 0
 	spawned = 0
 	shield = max_shield()
+	timers.erase("stand")
 
 func _tick() -> void:
 	clock += 1
@@ -428,6 +485,7 @@ func _tick() -> void:
 	_move_and_strike()
 	if status != RUNNING:
 		return
+	_powers()
 	_fire()
 	_mend()
 	var total := enemy_count(wave)
@@ -473,6 +531,9 @@ func _move_and_strike() -> void:
 			var absorbed := mini(shield, hit)
 			shield -= absorbed
 			health -= hit - absorbed
+			if fx("laststand") > 0 and health > 0 and health * 100 < max_health() * 30 and timers.get("stand", 0) == 0:
+				timers.stand = 1 # Last stand: once a wave, a shield of a quarter of the core.
+				shield = max_shield() + max_health() / 4
 			if health <= 0:
 				health = 0
 				_finish(DEFEATED, enemy.kind)
@@ -570,6 +631,8 @@ func _clear_wave() -> void:
 				_pay_marks(milestone[2] * tier)
 		best[tier - 1] = mini(wave, MAX_BEST)
 	paid_wave = wave
+	if rules != "f1" and rules != "f2" and wave % PERK_EVERY == 0:
+		_offer_perks()
 	cleared_waves += mini(1, LIMIT - cleared_waves)
 	wave += 1
 	_begin_wave()

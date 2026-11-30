@@ -713,3 +713,14 @@ in the Bastion and stays through a Reforge.
   example economy build earned the most Marks and reached the fewest waves, the
   damage build broke boss walls the others could not, and the survival build went
   furthest in long runs. These are automated runs, not human playtimes.
+
+### Run perks and automatic powers
+
+- After every tenth wave of an "f3" run, three run-only perks are offered (seeded by
+  the run); taking one adds its effect until the run ends. The Bastion screen says
+  when one is waiting; the choice is made on the Tactics screen.
+- One automatic power is carried in the loadout: Shockwave (earned at wave 25 on
+  any tier) throws a crowd at the core back, at most every 30 seconds; Last stand
+  (earned when tier 3 opens) raises a shield of a quarter of the core once a wave
+  below 30% core; Overdrive (earned after 300 cleared waves) doubles the fire rate
+  for 3 seconds in every 30. Perks, power timers and the offer are saved with the run.

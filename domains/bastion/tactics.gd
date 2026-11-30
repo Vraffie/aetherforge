@@ -22,7 +22,7 @@ func _init() -> void:
 		presets.append({})
 
 static func blank() -> Dictionary:
-	return {"targeting": Content.TARGETS[0], "cards": [], "modules": {}}
+	return {"targeting": Content.TARGETS[0], "cards": [], "modules": {}, "power": ""}
 
 func slots() -> int:
 	var out := Content.BASE_SLOTS
@@ -45,6 +45,22 @@ static func ring_of(socket: String) -> Dictionary:
 			return ring
 	return {}
 
+# Whether play has earned a power.
+func power_open(s, id: String) -> bool:
+	var entry := Content.power(id)
+	if entry.is_empty():
+		return false
+	match entry.unlock[0]:
+		"best": return s.bastion.best.max() >= entry.unlock[1]
+		"tier": return s.bastion.unlocked_tier() >= entry.unlock[1]
+	return s.bastion.cleared_waves >= entry.unlock[1]
+
+static func power_goal(entry: Dictionary) -> String:
+	match entry.unlock[0]:
+		"best": return "Reach wave %d on any tier" % entry.unlock[1]
+		"tier": return "Open tier %d" % entry.unlock[1]
+	return "Clear %d waves in all" % entry.unlock[1]
+
 # The part of a wanted loadout that can be used now: found items, open sockets,
 # no more cards than the slots.
 func usable(s, wanted: Dictionary) -> Dictionary:
@@ -61,6 +77,9 @@ func usable(s, wanted: Dictionary) -> Dictionary:
 			var id: Variant = sockets[socket]
 			if id is String and modules.has(id) and open.has(socket) and Content.module(id).socket == socket:
 				out.modules[socket] = id
+	var power: Variant = wanted.get("power", "")
+	if power is String and power_open(s, power):
+		out.power = power
 	return out
 
 # What the next run takes along.
@@ -137,6 +156,16 @@ func act(s, op: String, id: String) -> bool:
 			return true
 		"research":
 			return buy(s, id)
+		"power":
+			if id != "" and loadout.get("power", "") == id:
+				loadout.power = ""
+				return true
+			if not power_open(s, id):
+				return false
+			loadout.power = id
+			return true
+		"perk":
+			return s.bastion.take_perk(id)
 		"save":
 			var index := _preset(id)
 			if index < 0:
@@ -189,6 +218,15 @@ func view(s) -> Dictionary:
 	if b.has_active_run():
 		top.append({"title": "This run", "text": "%s · %s" % [b.kit.targeting.capitalize(), Content.effects_text(b.kit.effects)], "buttons": []})
 	sections.append({"title": "Loadout", "note": "", "rows": top})
+	if b.has_active_run():
+		var picks: Array = []
+		for id in b.offer:
+			var perk := Content.perk(id)
+			picks.append({"title": perk.title, "text": Content.effects_text(perk.effects), "buttons": [_button("Take", true, "perk", id)]})
+		var taken: Array = b.perks.map(func(id: String) -> String: return Content.perk(id).title)
+		var note := "Taken: %s." % ", ".join(taken) if not taken.is_empty() else "None taken yet."
+		note += " Choose one now; it lasts until the run ends." if not b.offer.is_empty() else " The next choice comes after wave %d." % ((b.wave - 1) / b.PERK_EVERY * b.PERK_EVERY + b.PERK_EVERY)
+		sections.append({"title": "Run perks", "note": note, "rows": picks})
 
 	var rows: Array = []
 	for i in range(Content.PRESETS):
@@ -224,6 +262,16 @@ func view(s) -> Dictionary:
 	sections.append({"title": "Rings and modules", "note": "Open sockets: %s. %s: %d%% chance of a module, certain within %d more. A copy pays %d Marks." % [", ".join(open), drop.text, drop.percent, drop.limit - dry.modules, drop.marks], "rows": rows})
 
 	rows = []
+	for entry in Content.POWERS:
+		var earned := power_open(s, entry.id)
+		var on: bool = now.power == entry.id
+		var text: String = entry.text % b.SHOCK_CROWD if entry.text.contains("%d") else entry.text.replace("%%", "%")
+		if not earned:
+			text += " " + power_goal(entry) + "."
+		rows.append({"title": entry.title + ("" if earned else " · locked"), "text": text, "buttons": [_button("Remove" if on else "Carry", earned, "power", entry.id)]})
+	sections.append({"title": "Automatic powers", "note": "One is carried into each run and goes off by itself.", "rows": rows})
+
+	rows = []
 	for entry in Content.RESEARCH:
 		var owned := research.has(entry.id)
 		var text := "Done" if owned else ("%d Marks" % entry.marks if b.unlocked_tier() >= entry.tier else "Open tier %d first" % entry.tier)
@@ -252,6 +300,8 @@ func _describe(wanted: Dictionary) -> String:
 	for socket in Content.SOCKETS:
 		if sockets.has(socket):
 			parts.append(Content.module(sockets[socket]).get("title", sockets[socket]))
+	if wanted.get("power", "") != "":
+		parts.append(Content.power(wanted.power).get("title", ""))
 	return ", ".join(parts)
 
 # --- saving ------------------------------------------------------------------
@@ -319,4 +369,6 @@ static func _loadout(saved: Variant) -> Dictionary:
 			var id: Variant = sockets[socket]
 			if id is String and Content.module(id).get("socket") == socket:
 				out.modules[socket] = id
+	if saved.get("power") is String and not Content.power(saved.power).is_empty():
+		out.power = saved.power
 	return out
