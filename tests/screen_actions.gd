@@ -63,6 +63,7 @@ func _run() -> void:
 	await _layout()
 	await _levels()
 	await _guardian_panel()
+	await _lodes()
 	_screens_only_read()
 	_replaced_session()
 	main.free()
@@ -290,7 +291,7 @@ func _navigation() -> void:
 	check(tabs.current_tab == 1 and _lit() == "Bastion", "a pinned screen opens from the bar")
 	main.nav_bar.menu_button.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "Main menu" and _lit() == "Main menu", "the menu opens")
-	check(_listed() == ["market", "research", "automatons", "skills", "geodes", "reforge", "statistics"], "the menu holds the rest: %s" % str(_listed()))
+	check(_listed() == ["market", "research", "automatons", "skills", "geodes", "lodes", "reforge", "statistics"], "the menu holds the rest: %s" % str(_listed()))
 	main.menu_page.tiles.skills.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "Skills" and _lit() == "Main menu", "an unpinned screen lights the menu button")
 	check(saved() == 0, "moving between screens saves nothing")
@@ -307,7 +308,7 @@ func _navigation() -> void:
 	check(_bar() == ["Bastion", "Forge", "Skills", "Main menu"] and _lit() == "Main menu", "the new pin goes on the right")
 	check(main.menu_page.tiles.skills.button_pressed and not main.menu_page.tiles.excavation.button_pressed, "pinned screens are marked")
 	main.menu_page.edit_button.pressed.emit()
-	check(_listed() == ["excavation", "market", "research", "automatons", "geodes", "reforge", "statistics"], "the menu follows the bar")
+	check(_listed() == ["excavation", "market", "research", "automatons", "geodes", "lodes", "reforge", "statistics"], "the menu follows the bar")
 	main.menu_page.edit_button.pressed.emit()
 	main.nav_bar.buttons.skills.pressed.emit()
 	check(not main.menu_page.editing and _lit() == "Skills", "leaving the menu ends the choosing")
@@ -329,7 +330,7 @@ func _locks() -> void:
 	main.nav_bar.menu_button.pressed.emit()
 	main._refresh()
 	var tiles: Dictionary = main.menu_page.tiles
-	check(_listed() == ["forge", "market", "research", "automatons", "skills", "geodes", "reforge", "statistics"], "locked screens are listed, pinned or not: %s" % str(_listed()))
+	check(_listed() == ["forge", "market", "research", "automatons", "skills", "geodes", "lodes", "reforge", "statistics"], "locked screens are listed, pinned or not: %s" % str(_listed()))
 	for id in ["automatons", "skills", "reforge"]:
 		check(tiles[id].disabled and tiles[id].note.visible and tiles[id].note.text.begins_with("Locked: "), "%s shows its goal" % id)
 	check(not tiles.forge.disabled and not tiles.statistics.disabled, "an open screen is not greyed")
@@ -453,6 +454,59 @@ func _guardian_panel() -> void:
 	main.session = shown
 	main.game.session = shown
 	main.guardians_seen = shown.guardians.beaten
+	main._refresh()
+
+# The keg button, the marked rocks and the Lode screen.
+func _lodes() -> void:
+	var shown = main.session
+	var fresh = Session.new()
+	fresh.heirloom_seed = 77
+	fresh.guide.paused = true
+	main.session = fresh
+	main.game.session = fresh
+	main.lodes_seen = 0
+	main.tabs.current_tab = 0
+	main._refresh()
+	check(main.keg_button.disabled and main.keg_button.text == "Kegs: floor 6", main.keg_button.text)
+	check(main.mine_floor.lode_marks.max() == -1, "no marked rocks before the research")
+	fresh.research.done.assign(["survey", "lodes"])
+	fresh.mining.deepest = 6
+	fresh.guardians.beaten = 1
+	main._refresh()
+	await process_frame
+	check(main.mine_floor.lode_marks == fresh.lode_grades(), "the floor marks the rocks that hold Lode")
+	check(not main.keg_button.disabled and main.keg_button.text == "Blast keg 3/3", main.keg_button.text)
+	check(main.keg_button.size.y >= 48, "keg button target")
+	saved()
+	var health: int = fresh.mining.nodes[19]
+	main.keg_button.pressed.emit()
+	check(fresh.kegs.stored == 2 and fresh.mining.nodes[19] < health, "the button throws a keg")
+	check(saved() == 1, "a throw saves at once")
+	fresh.lodes.held = 0 # The throw above paid some.
+	main._open_screen("lodes")
+	main._refresh()
+	check(main._current_screen() == "lodes", "the Lode screen opens")
+	var row: Dictionary = main.lode_page.rows.edge
+	check(row.button.disabled and row.button.text == "3 Lode" and row.words.text.contains("Next: +5%"), row.words.text)
+	fresh.lodes.held += 5
+	main._refresh()
+	check(main.mine_floor.notice == "Rich find: +5 Lode", main.mine_floor.notice)
+	saved()
+	row.button.pressed.emit()
+	check(fresh.lodes.level("edge") == 1 and fresh.lodes.held == 2, "the upgrade is bought")
+	check(saved() == 1, "an upgrade saves at once")
+	for id in main.lode_page.rows:
+		check(main.lode_page.rows[id].button.custom_minimum_size.y >= 48, "%s target" % id)
+	check(main.lode_page.chance_label.text.begins_with("8% of rocks"), main.lode_page.chance_label.text)
+	await process_frame
+	await process_frame
+	var page: Control = main.tabs.get_current_tab_control()
+	check(main.lode_page.get_combined_minimum_size().y <= page.size.y, "the Lode screen fits: %s in %s" % [main.lode_page.get_combined_minimum_size().y, page.size.y])
+	main.session = shown
+	main.game.session = shown
+	main.lodes_seen = shown.lodes.held
+	main.guardians_seen = shown.guardians.beaten
+	main.tabs.current_tab = 0
 	main._refresh()
 
 # The level bar, the Upgrades it opens and the single row each shop tab keeps.
