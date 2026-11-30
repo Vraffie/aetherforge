@@ -287,3 +287,33 @@ Geodes are random finds that are only earned. The owner approved that random dro
 - **Screen:** the Geodes screen shows the number waiting, the odds, the average, both limits and what each rarity gives. A meter on the mine floor opens it.
 - **Reforge:** keeps geodes and both limit counts.
 - **Cards:** not part of geodes yet. They can be added when a card system exists.
+
+## Research (2026-11-30, provisional)
+
+Research is the timed job system the earlier sections ask for: a graph with visible prerequisites, a timed queue and explicit cancelling. Defense feeds it through Marks. The owner asked for the stage without defining it, so the projects, prices, times and rules below were chosen while building and are not confirmed.
+
+| Project | Needs | Bars | Marks | Minutes | Bonus |
+|---|---|---|---:|---:|---|
+| Rock survey | | 20 Cinderite | | 5 | +10% ore |
+| Furnace notes | | 20 Mossiron | | 10 | Refining takes 10% less time |
+| Night shift | Rock survey | 30 Mossiron | 10 | 20 | +1 h of time away |
+| Hardened tips | Rock survey | 30 Palecopper | | 30 | +10% pickaxe damage |
+| Tally boards | Furnace notes | 40 Palecopper | | 30 | +10% XP |
+| Gear charts | Furnace notes | 30 Gloomsilver | 20 | 45 | +15% Cogs |
+| Lamp relays | Night shift | 40 Rustvein | 30 | 60 | +1 h of time away |
+| Strata maps | Hardened tips, Tally boards | 40 Duskcobalt | | 90 | +15% ore |
+| Forge draught | Tally boards | 20 Kilnsteel | | 90 | Refining takes 10% less time |
+| Bit geometry | Hardened tips, Gear charts | 40 Starquartz | 40 | 120 | +15% pickaxe damage |
+| Long watch | Lamp relays, Strata maps | 20 Gravebrass | 60 | 180 | +1 h of time away |
+| Hollow atlas | Strata maps, Forge draught, Bit geometry | 15 Crownmetal | 100 | 240 | +20% ore |
+
+- **Opening:** the Research screen opens at floor 4, or after a Reforge, and stays open.
+- **Queue:** up to three projects. Only the first makes progress. A queued project may need one queued ahead of it. A finished project's bonus applies at once.
+- **Price:** taken when a project joins the queue.
+- **Time:** follows the game's clock at twenty ticks a second, never the device clock. Time away counts at half pace, like the rest of the game, so a project takes twice as long away.
+- **Time away:** one hour counts to begin with, and four with all three projects that raise it. A project finished while away raises the limit from the next time away.
+- **Cancelling:** takes a second tap. Progress is lost, queued projects that need the cancelled one are cancelled too, and the price returns. A price paid before the last Reforge does not return, so bars cannot be carried through a Reforge in the queue.
+- **Reforge:** keeps finished research, the queue and progress.
+- **Speed-ups:** none are sold or offered.
+
+The earlier "Research automatic mining" button is separate and unchanged.

@@ -5,6 +5,7 @@ const Refinery = preload("res://domains/industry/refinery.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
 const Chests = preload("res://domains/vault/chests.gd")
 const Geodes = preload("res://domains/vault/geodes.gd")
+const Research = preload("res://domains/research/research.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
@@ -23,6 +24,7 @@ var respawn_ticks: int = 0
 var guide = preload("res://domains/guided_start.gd").new()
 var chests = Chests.new()
 var geodes = Geodes.new()
+var research = Research.new()
 var bastion = Bastion.new()
 var automation_unlocked: bool = false
 var temper: int = 0 # Unspent; Reforge pays it.
@@ -160,7 +162,17 @@ func strike_damage() -> int:
 	# Rounded up, so the first workshop level always adds something.
 	var base: int = damage + chests.rank("keen") + SkillTree.pick(skills, "spark", SkillTree.SPARK_DAMAGE, 0) + SkillTree.pick(skills, "quiet", SkillTree.QUIET_DAMAGE, 0)
 	var vein: int = SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_DAMAGE, 100)
-	return (base * (100 + 10 * levels.edge) * _heirloom_percent("maul") * vein + 999999) / 1000000
+	return (base * (100 + 10 * levels.edge) * _heirloom_percent("maul") * vein * _research_percent("damage") + 99999999) / 100000000
+
+func _research_percent(effect: String) -> int:
+	return 100 + research.bonus(effect)
+
+# Paid for now, finished later. Its bonus applies when it is done.
+func start_research(id: String) -> bool:
+	return research.start(self, id)
+
+func cancel_research(id: String) -> int:
+	return research.cancel(self, id)
 
 # Ticks a cleared floor takes to refill.
 func respawn_delay() -> int:
@@ -183,7 +195,7 @@ func _hit(index: int, amount: int, ore_bonus: int = 100) -> bool:
 	if mining.ores[tier] > ore_before:
 		chests.record_rock()
 		geodes.record_rock(heirloom_seed)
-		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study)
+		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study) * _research_percent("xp") / 100
 		xp = mini(xp + gained, PlayerLevel.total_for(PlayerLevel.MAX_LEVEL))
 		stats.add("ore", mining.ores[tier] - ore_before)
 	return true
@@ -210,7 +222,7 @@ func _advance_automata() -> void:
 	automata.targets.clear()
 	automata.swings += 1
 	var reach: int = automata.rocks_per_swing()
-	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") * (100 + 10 * levels.salvage) / 10000
+	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") * (100 + 10 * levels.salvage) * _research_percent("cogs") / 1000000
 	for unit in range(automata.count):
 		var alive: Array[int] = []
 		for index in range(mining.nodes.size() - 1, -1, -1):
@@ -283,9 +295,10 @@ func advance_bastion(ticks: int) -> void:
 func apply_bonuses() -> void:
 	refinery.duration = refinery.DURATION_TICKS - EMBER_TICKS * chests.rank("ember") - BELLOWS_TICKS * levels.bellows
 	refinery.duration = refinery.duration * SkillTree.pick(skills, "crucible", SkillTree.CRUCIBLE_PERCENT, 100) / 100
-	refinery.duration = maxi(1, refinery.duration * (100 - Heirlooms.bonus(heirlooms, "coal")) / 100)
+	refinery.duration = refinery.duration * (100 - Heirlooms.bonus(heirlooms, "coal")) / 100
+	refinery.duration = maxi(1, refinery.duration * (100 - research.bonus("refine")) / 100)
 	var skill_ore: int = SkillTree.pick(skills, "pockets", SkillTree.POCKETS_PERCENT, 100) * SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_PERCENT, 100)
-	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * _heirloom_percent("compass") * skill_ore / 100000000
+	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * _heirloom_percent("compass") * skill_ore * _research_percent("ore") / 10000000000
 	refinery.cost = SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, refinery.COST)
 	bastion.ward = chests.rank("ward")
 
@@ -294,6 +307,8 @@ func advance(ticks: int) -> bool:
 		return false
 	sim_ticks += ticks
 	for i in range(ticks):
+		if research.advance_tick() != "":
+			apply_bonuses()
 		if auto_refine and levels.feeder > 0 and refinery.remaining == 0:
 			refine_all()
 		var finishing: int = refinery.batch_size() if refinery.remaining == 1 else 0

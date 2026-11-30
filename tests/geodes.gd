@@ -178,4 +178,4 @@ func _saves() -> void:
 			copy.geodes[key] = bad
 			var kept: Dictionary = codec.decode(JSON.stringify(copy))
 			check(not kept.is_empty() and kept.session.geodes.rolls == 0 and kept.session.geodes.found == 0, "bad %s starts again: %s" % [key, bad])
-	check(Envelope.CONTENT == 3, "older builds are told to leave the save alone")
+	check(Envelope.CONTENT >= 3, "older builds are told to leave the save alone")

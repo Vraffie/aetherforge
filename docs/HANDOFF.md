@@ -4,7 +4,8 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, stage 5 built on `stage5/finds`. The owner asked for
+Last updated: 2026-11-30, stage 6 built on `stage6/research`, on top of
+`stage5/finds`. The owner asked for
 work through stage 10 without stopping to ask, then a push and a merge of what
 passes the checks. That does not cover stage 11 or later.
 
@@ -20,7 +21,7 @@ stages, each its own branch and pull request.
 | 3 | Unlocks, statistics, navigation | Merged (#30, #31) |
 | 4 | Player level and XP (first stage a player will notice) | Merged (#32) |
 | 5 | Geodes: earned-only random drops, shown odds, bad-luck limits | Built |
-| 6 | Timed jobs | |
+| 6 | Timed jobs (built as Research) | Built |
 | 7 | Selling for gold, contracts | |
 | 8 | Guardian fights | |
 | 9 | Bombs and veins | |
@@ -286,6 +287,28 @@ seed is picked. Opening a geode saves at once, which keeps the seed.
 The owner approved earned-only drops, shown odds and a bad-luck limit. The name,
 rarity levels, odds, limits and rewards were chosen while building and are not
 confirmed. Not tried on a phone.
+
+## Stage 6: Research
+
+The projects and rules are in the dated research sections of
+`docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md`.
+
+| File | Role |
+|---|---|
+| `domains/research/research.gd` | Projects, queue, cancelling, progress and saving |
+| `domains/excavation_session.gd` | Advances research and applies its bonuses |
+| `persistence/excavation_save.gd` | `offline_limit()` and the optional field |
+| `ui/research_page.gd` | The Research screen |
+| `tests/research.gd` | Queue, prerequisites, refunds, effects, Reforge, saves and time away |
+
+To add a project, add a line to `PROJECTS` after everything it needs. Never
+rename or reuse an id: saves hold ids. A new kind of effect also needs words in
+`EFFECT_TEXT` and a place in the session that reads `research.bonus()`.
+
+"Timed jobs" in the stage plan had no definition. It was built as the design
+document's research graph with a timed queue. Nothing here is confirmed by the
+owner: the whole shape, the numbers, the floor 4 unlock and the refund rule.
+Not tried on a phone.
 
 ## How to test
 

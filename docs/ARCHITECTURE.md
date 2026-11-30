@@ -66,3 +66,18 @@ the order of rewards changes what existing saves will find.
 The optional `geodes` field is in the state. A missing or inconsistent value
 starts from nothing and never rejects a save. The envelope's `CONTENT` is now 3.
 `FORMAT` is unchanged.
+
+## 2026-11-30: research
+
+`domains/research/research.gd` holds the project table, the finished ids, the
+queue and the progress of its first entry. `session.advance()` adds one tick of
+work at the start of each tick, so online play and offline catch-up behave the
+same in any batch size, and recalculates bonuses when a project finishes. Each
+queue entry records the Reforge count at payment, which decides whether
+cancelling returns the price.
+
+`Save.offline_limit(session)` replaces the fixed one-hour limit on time away.
+
+The optional `research` field is in the state. It is restored before bonuses are
+applied. Anything inconsistent is left out, with whatever depended on it, and
+never rejects a save. The envelope's `CONTENT` is now 4. `FORMAT` is unchanged.

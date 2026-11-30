@@ -20,6 +20,8 @@ const ACTIONS: Dictionary = {
 	"set_auto_mine": {"on": TYPE_BOOL},
 	"set_auto_refine": {"on": TYPE_BOOL},
 	"research_auto_mine": {},
+	"start_research": {"id": TYPE_STRING},
+	"cancel_research": {"id": TYPE_STRING},
 	"refine_all": {},
 	"make_alloy": {"alloy": TYPE_INT, "limit": TYPE_INT},
 	"buy_upgrade": {"id": TYPE_STRING, "limit": TYPE_INT},
@@ -45,7 +47,7 @@ const ACTIONS: Dictionary = {
 	"set_pins": {"ids": TYPE_ARRAY},
 }
 # These are saved as soon as they succeed. The rest wait for the timed save.
-const SAVE_NOW: Array[String] = ["open_coffer", "open_geode", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
+const SAVE_NOW: Array[String] = ["open_coffer", "open_geode", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
 
 var session
 var sequence: int = 0 # Numbers the events of this launch; not saved.
@@ -114,6 +116,8 @@ func _run(action: String, args: Dictionary) -> Variant:
 			s.auto_refine = args.on
 			return true
 		"research_auto_mine": return s.unlock_automation()
+		"start_research": return s.start_research(args.id)
+		"cancel_research": return s.cancel_research(args.id)
 		"refine_all": return s.refine_all()
 		"make_alloy": return s.make_alloy(args.alloy, args.limit)
 		"buy_upgrade": return s.buy(args.id, args.limit)
