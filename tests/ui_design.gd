@@ -68,6 +68,11 @@ func _run() -> void:
 				_check_layout("%s / prestige view %s" % [extent, view_button.text])
 			if progressed:
 				await _farm_states(extent)
+			main.tabs.current_tab = Screens.IDS.find("statistics")
+			main.statistics_page.areas_button.pressed.emit()
+			await settle()
+			_check_layout("%s / statistics areas" % extent)
+			main.statistics_page.areas_button.pressed.emit()
 			# Check expanded content as well as the default collapsed view.
 			main.tabs.current_tab = 0
 			main.equipment_toggle.button_pressed = true

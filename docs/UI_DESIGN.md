@@ -123,3 +123,12 @@ Save failures and newer-save notices must remain visible and lead to Settings.
 5. Run `tests/workshop_design.gd`, `tests/ui_design.gd` and affected action suites.
    Render desktop/mobile screenshots. Headless layout checks and Linux renders
    do not establish physical Android/iOS device usability; report it separately.
+
+## Statistics and completion (2026-11-30)
+
+Statistics opens with the World 1 completion total in the title text role, a
+progress bar and a detail line that says what is counted. The per-area list is
+folded behind a full-width `QuietButton` ("Show what is counted"), 48 px tall.
+Statistic rows are a dim name and a right-aligned value at 14 px, both wrapping;
+bounded values read "x of y · z%" so the percentage is never the only signal.
+The Records checklist uses the same areas and the same total as its heading.

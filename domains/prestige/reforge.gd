@@ -132,6 +132,7 @@ static func apply(s, seen: String) -> bool:
 	s.reforges += 1
 	s.stats.best_floor = s.best_floor()
 	s.stats.best_level = s.best_level()
+	s.stats.record_reforge(s, offer.temper_gain)
 	s.ventures.goals.record_reforge(s, offer.temper_gain)
 	s.mining = Grid.new()
 	s.refinery = Refinery.new()
