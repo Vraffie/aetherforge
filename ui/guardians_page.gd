@@ -8,6 +8,8 @@ const Materials = preload("res://content/materials.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Design = preload("res://ui/design.gd")
 const Palette = preload("res://art/palette.gd")
+signal open_requested
+var open_button: Button
 var summary_label: Label
 var next_panel: PanelContainer
 var next_title: Label
@@ -34,6 +36,7 @@ func _init() -> void:
 	next_second = Design.line(card, Ladder.SECOND_REWARD, "detail")
 	next_needs = Design.line(card, "", "detail")
 	next_pays = Design.line(card, "", "detail")
+	open_button = Design.button(self, "Open guardian screen", func(): open_requested.emit(), "PrimaryButton")
 	ahead_heading = Design.line(self, "Further down", "section")
 	_rows(ahead)
 	beaten_heading = Design.line(self, "Beaten", "section")
@@ -55,7 +58,7 @@ func show_state(s) -> void:
 		next_opens.text = "Opens: %s\nRaises the level limit from %d to %d." % [Ladder.RUNGS[beaten].gives, PlayerLevel.limit(beaten), PlayerLevel.limit(beaten + 1)]
 		var depth := "Dig to floor %d (deepest now %d)." % [floor_number, s.mining.deepest]
 		if guardians.reached(s):
-			depth = "Reached. Challenge it on the Excavation screen."
+			depth = "Reached. Open its screen to challenge it."
 		var hit := "Your hit does %d damage." % s.strike_damage()
 		if guardians.armour() > 0:
 			hit = "Armour takes %d from every hit, and yours does %d." % [guardians.armour(), s.strike_damage()]

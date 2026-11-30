@@ -29,6 +29,7 @@ const GuardianPanel = preload("res://ui/guardian_panel.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const GuardiansPage = preload("res://ui/guardians_page.gd")
+const GuardianScreen = preload("res://ui/guardian_screen.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillPage = preload("res://ui/skill_page.gd")
 const AutomataPage = preload("res://ui/automata_page.gd")
@@ -125,6 +126,7 @@ var keg_button: Button
 var lodes_seen: int = 0 # Lode held at the last redraw.
 var guardians_page: GuardiansPage
 var guardian_panel: GuardianPanel
+var guardian_screen: GuardianScreen
 var guardians_seen: int = 0 # Beaten ones already announced.
 var status: Label
 var can_save: bool = true # False when a file in the slot must not be written over.
@@ -295,6 +297,10 @@ func _build_ui() -> void:
 	forge_page.make_requested.connect(func(alloy: int, limit: int): _do("make_alloy", {"alloy": alloy, "limit": limit}))
 	guardians_page = GuardiansPage.new()
 	_tab(tabs, "Guardians").add_child(guardians_page)
+	guardians_page.open_requested.connect(_open_guardian)
+	guardian_screen = GuardianScreen.new()
+	guardian_screen.challenge_requested.connect(func(): _do("challenge_guardian"))
+	add_child(guardian_screen)
 	market_page = MarketPage.new()
 	_tab(tabs, "Market").add_child(market_page)
 	market_page.sell_requested.connect(func(tier: int, percent: int): _do("sell_ore", {"tier": tier, "percent": percent}))
@@ -765,11 +771,15 @@ func _refresh_veins() -> void:
 func _build_guardian(parent: Control) -> void:
 	guardian_panel = GuardianPanel.new()
 	guardian_panel.visible = false
-	guardian_panel.challenge_requested.connect(func(): _do("challenge_guardian"))
+	guardian_panel.open_requested.connect(_open_guardian)
 	parent.add_child(guardian_panel)
+
+func _open_guardian() -> void:
+	guardian_screen.open(session)
 
 func _refresh_guardian() -> void:
 	guardian_panel.show_state(session)
+	guardian_screen.show_state(session)
 	# Guardian information never consumes the mine's interaction area.
 	mine_floor.bottom_lane = 0.0
 	if session.guardians.beaten > guardians_seen:

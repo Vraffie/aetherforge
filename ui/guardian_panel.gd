@@ -1,7 +1,7 @@
 extends PanelContainer
 # The next guardian and what it opens, below the mine once the dig has reached it.
 # Reads the session and changes nothing.
-signal challenge_requested
+signal open_requested
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const Palette = preload("res://art/palette.gd")
@@ -9,7 +9,7 @@ var title_label: Label
 var health_bar: ProgressBar
 var state_label: Label
 var opens_label: Label
-var challenge_button: Button
+var open_button: Button
 
 func _init() -> void:
 	# Thinner than other panels above and below: every pixel here comes off the rocks.
@@ -35,12 +35,13 @@ func _init() -> void:
 	words.add_child(health_bar)
 	state_label = _line(words, 13, Palette.TEXT)
 	opens_label = _line(words, 13, Palette.TEXT_DIM)
-	challenge_button = Button.new()
-	challenge_button.text = "Challenge"
-	challenge_button.custom_minimum_size = Vector2(100, 48)
-	challenge_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	challenge_button.pressed.connect(func(): challenge_requested.emit())
-	row.add_child(challenge_button)
+	open_button = Button.new()
+	open_button.text = "Open"
+	open_button.tooltip_text = "Open the guardian's screen to challenge it"
+	open_button.custom_minimum_size = Vector2(100, 48)
+	open_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	open_button.pressed.connect(func(): open_requested.emit())
+	row.add_child(open_button)
 
 func _line(parent: Control, font_size: int, color: Color) -> Label:
 	var label := Label.new()
@@ -65,9 +66,7 @@ func show_state(s) -> void:
 	opens_label.text = "Opens: %s" % Ladder.RUNGS[guardians.beaten].gives
 	health_bar.max_value = full
 	health_bar.value = guardians.remaining()
-	var refusal: String = guardians.refusal(s)
-	challenge_button.disabled = refusal != ""
-	match refusal:
+	match guardians.refusal(s):
 		"fighting": state_label.text = "Fighting: %s left" % clock(guardians.fight)
 		"cooldown": state_label.text = "Ready again in %s  ·  damage stays" % clock(guardians.cooldown)
 		"armour": state_label.text = "Armour %d is too strong for %d damage" % [guardians.armour(), s.strike_damage()]

@@ -157,3 +157,18 @@ Provisions are reached through More.
 Active meals and tonics are named above the mine, on Guardians and on Bastion, in
 both layouts, using the same text as before (names and time only above a phone's
 mine). The top bar's preparations slot counts them on desktop.
+
+## 2026-11-30: the guardian screen
+
+One guardian on a screen that pops out over the game (`ui/guardian_screen.gd`). It opens
+from the guardian panel under Tools and from the Guardians page, never by itself. The
+Challenge button lives only here; the panel's button now reads Open.
+
+- Shows number, floor, name, art, health, fight timer or cooldown, armour, what the win
+  opens and pays, and **Close**. **Previous** and **Next** look at any of the ten; only
+  the next unbeaten one can be fought. Beaten ones are dimmed.
+- One column on a phone, art beside the facts when wide, at most 880 x 760 with a 16 px
+  margin. The facts scroll vertically if they do not fit; the buttons stay in place.
+- Close and Escape hide it. A running fight goes on. Fight rules are unchanged.
+- Art: add `guardian.1` (floor 3) to `guardian.10` (floor 30) to `art/shapes.gd`,
+  `IDS` included. Until an id is there, the Guardians icon stands in.

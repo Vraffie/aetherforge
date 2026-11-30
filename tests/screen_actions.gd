@@ -484,29 +484,62 @@ func _guardian_panel() -> void:
 			check(low <= box.position.y, "rock %d is clear of the panel, guide paused %s" % [i, paused])
 		for control in [main.cache_meter, main.geode_meter, main.previous_button, main.floor_button, main.auto]:
 			check(not box.intersects(control.get_global_rect()), "the panel covers no floating control, guide paused %s" % paused)
-		check(panel.challenge_button.size.y >= 48, "challenge button target")
+		check(panel.open_button.size.y >= 48, "open button target")
 	check(main.floor_button.disabled, "the way down is shut at a gate")
 	check(panel.title_label.text.begins_with("Rubble Warden · floor 3") and panel.opens_label.text == "Opens: The Research screen", panel.title_label.text)
-	check(not panel.challenge_button.disabled and panel.state_label.text.begins_with("A fight lasts 0:30"), panel.state_label.text)
+	check(panel.state_label.text.begins_with("A fight lasts 0:30"), panel.state_label.text)
+	var screen = main.guardian_screen
+	check(not screen.visible, "the guardian screen waits to be opened")
 	saved()
-	panel.challenge_button.pressed.emit()
+	panel.open_button.pressed.emit()
+	await process_frame
+	check(screen.visible and screen.get_index() == main.get_child_count() - 1, "it pops out over everything")
+	check(saved() == 0 and fresh.guardians.fight == 0, "opening starts no fight")
+	for i in range(4):
+		await process_frame
+	check(Rect2(Vector2.ZERO, screen.size).encloses(screen.frame.get_rect()), "the guardian screen fits: %s in %s" % [screen.frame.get_rect(), screen.size])
+	check(screen.title_label.text == "Rubble Warden" and screen.number_label.text == "Guardian 1 of 10 · floor 3", screen.number_label.text)
+	check(screen.reward_label.text.begins_with("Opens: The Research screen") and screen.state_label.text == "Ready.", screen.state_label.text)
+	check(not screen.challenge_button.disabled and screen.previous_button.disabled, "ready on the first guardian")
+	for control in [screen.close_button, screen.challenge_button, screen.previous_button, screen.next_button]:
+		check(control.size.y >= 48 and control.size.x >= 48, "guardian screen target %s" % control.text)
+	screen.next_button.pressed.emit()
+	check(screen.title_label.text == "Ledger Golem" and not screen.challenge_button.visible, "a later one can be looked at, not fought")
+	check(screen.state_label.text == "Beat the Rubble Warden first.", screen.state_label.text)
+	screen.previous_button.pressed.emit()
+	panel.open_button.grab_focus()
+	await process_frame
+	check(screen.is_ancestor_of(root.gui_get_focus_owner()), "focus stays on the guardian screen")
+	var cancel := InputEventAction.new()
+	cancel.action = "ui_cancel"
+	cancel.pressed = true
+	screen._input(cancel)
+	check(not screen.visible, "Escape closes it")
+	panel.open_button.pressed.emit()
+	screen.challenge_button.pressed.emit()
 	check(fresh.guardians.fight > 0, "challenge starts a fight")
 	check(saved() == 1, "a challenge saves at once")
-	check(panel.challenge_button.disabled and panel.state_label.text.begins_with("Fighting"), panel.state_label.text)
+	check(screen.challenge_button.disabled and panel.state_label.text.begins_with("Fighting") and screen.state_label.text.begins_with("Fighting"), screen.state_label.text)
+	screen.close_button.pressed.emit()
+	check(not screen.visible and fresh.guardians.fight > 0, "closing leaves the fight running")
+	panel.open_button.pressed.emit()
 	fresh.guardians.fight = 1
 	fresh.guardians.swing = 0
 	main.game.step(1, 1)
 	main._refresh()
-	check(panel.challenge_button.disabled and panel.state_label.text.begins_with("Ready again in 5:00"), panel.state_label.text)
+	check(screen.challenge_button.disabled and panel.state_label.text.begins_with("Ready again in 5:00") and screen.state_label.text.begins_with("Ready again in 5:00"), screen.state_label.text)
 	fresh.guardians.cooldown = 0
 	fresh.guardians.dealt = fresh.guardians.health(0) - 1
 	main._refresh()
-	panel.challenge_button.pressed.emit()
+	screen.challenge_button.pressed.emit()
 	fresh.guardians.swing = fresh.strike_interval() - 1
 	var cogs: int = fresh.automata.cogs
 	main.game.step(1, 1)
 	main._refresh()
 	check(fresh.guardians.beaten == 1, "the guardian falls")
+	check(screen.visible and screen.title_label.text == "Rubble Warden" and screen.state_label.text.begins_with("Beaten"), "the screen shows the win")
+	check(not screen.challenge_button.visible and screen.reward_label.text.begins_with("Opened: The Research screen"), screen.reward_label.text)
+	screen.close_button.pressed.emit()
 	check(view.notice.begins_with("Rubble Warden beaten!\n+4 "), view.notice)
 	check(view.notice.ends_with("+%d Cogs\nLevel limit 10\nOpened: The Research screen" % (fresh.automata.cogs - cogs)), view.notice)
 	check(not panel.visible and view.bottom_lane == 0.0, "the panel leaves until the next gate")
@@ -527,7 +560,11 @@ func _guardian_panel() -> void:
 	fresh.mining.floor_number = 30
 	fresh.mining.deepest = 30
 	main._refresh()
-	check(panel.challenge_button.disabled and panel.state_label.text.begins_with("Armour 26"), panel.state_label.text)
+	check(panel.state_label.text.begins_with("Armour 26"), panel.state_label.text)
+	panel.open_button.pressed.emit()
+	check(main.guardian_screen.title_label.text == "Heart of the Hollow" and main.guardian_screen.next_button.disabled, "the tenth is the last")
+	check(main.guardian_screen.challenge_button.disabled and main.guardian_screen.state_label.text.begins_with("Armour 26"), main.guardian_screen.state_label.text)
+	main.guardian_screen.close()
 	main.session = shown
 	main.game.session = shown
 	main.guardians_seen = shown.guardians.beaten
@@ -930,7 +967,9 @@ func _working_notes() -> void:
 	main._do("provision_use", {"id": "gatebreaker", "replace": true})
 	main._open_screen("excavation")
 	check(not main.working_note.text.contains("Gatebreaker"), "no fight, so the tonic is idle on Excavation")
-	main.guardian_panel.challenge_button.pressed.emit()
+	main.guardian_panel.open_button.pressed.emit()
+	main.guardian_screen.challenge_button.pressed.emit()
+	main.guardian_screen.close()
 	check(s.guardians.fight > 0 and main.working_note.text.contains("\nGatebreaker tonic: +40% damage to guardians · "), "a fight names its tonic: " + main.working_note.text)
 	main.size = Vector2(360, 800)
 	main._refresh()
