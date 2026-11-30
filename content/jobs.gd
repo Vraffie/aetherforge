@@ -1,5 +1,6 @@
 extends RefCounted
-# Timed work for domains/ventures/jobs.gd. Times are in ticks, ten a second.
+# Timed work for domains/ventures/jobs.gd. Times are in ticks, twenty a second
+# while playing and ten a second of time away.
 # These are first working versions: every name and number is a placeholder.
 #
 # A "stock" job fills on its own, up to `store`, and is collected. A "work" job is

@@ -257,7 +257,7 @@ func toggle_repeat(s, id: String) -> bool:
 	return true
 
 static func time_text(ticks: int) -> String:
-	var seconds: int = (ticks + 9) / 10
+	var seconds: int = (ticks + 19) / 20 # Playing; time away counts half.
 	if seconds >= 3600:
 		return "%dh %02dm" % [seconds / 3600, seconds % 3600 / 60]
 	if seconds >= 60:
