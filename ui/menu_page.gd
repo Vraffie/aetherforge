@@ -40,6 +40,8 @@ func _init() -> void:
 func _build_upcoming() -> void:
 	upcoming = Design.stack(self)
 	for group in [["Coming next", Upcoming.NEXT], ["Further down", Upcoming.LATER]]:
+		if group[1].is_empty():
+			continue
 		Design.line(upcoming, group[0], "section")
 		var entries := Design.grid(upcoming, 240, 2)
 		for entry in group[1]:
@@ -100,5 +102,5 @@ func _redraw() -> void:
 	archive_button.visible = not editing and not goals.is_empty()
 	archive_button.text = "Hide future discoveries" if show_locked else "View future discoveries"
 	edit_button.text = "Done" if editing else "Customize bottom bar"
-	upcoming.visible = not editing
+	upcoming.visible = not editing and not planned.is_empty()
 	hint.text = "%d of %d pinned · tap a screen to change it" % [pins.size(), Screens.MAX_PINS] if editing else "Discoveries"

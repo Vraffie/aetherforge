@@ -131,7 +131,7 @@ func _upcoming() -> void:
 	menu.show_state(Session.new())
 	check(menu.planned.size() == names.size(), "every planned feature is on the menu")
 	check(menu.planned.all(func(tile): return tile.disabled and tile.custom_minimum_size.y >= 48 and tile.text.contains("Not built yet")), "greyed and marked as not built")
-	check(menu.upcoming.visible, "shown on the menu")
+	check(menu.upcoming.visible == not names.is_empty(), "shown on the menu while something is planned")
 	menu.set_editing(true)
 	check(not menu.upcoming.visible, "put away while choosing pins")
 	menu.free()
