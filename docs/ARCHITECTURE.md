@@ -35,3 +35,20 @@ state, with large totals saved as strings. A missing or unreadable value loads a
 its default and never rejects a save. The envelope's `FORMAT` and `CONTENT` are
 unchanged. A build from before this field opens such a save, and drops the
 totals when it next saves.
+
+## 2026-11-30: player level
+
+`domains/player_level.gd` holds the XP table and level costs. The session stores
+only `xp`, in hundredths of a point so that a percentage bonus loses nothing, and
+works the level out from it. XP is added where a rock breaks, so it covers
+automatons and offline catch-up as well as player strikes.
+
+An upgrade track may name the level it needs (`unlock` in
+`domains/mining/upgrades.gd`). Below that level its cap is zero. Levels already
+owned keep working. The level can fall at a Reforge, so nothing that must stay
+open, such as a screen, may depend on it.
+
+`xp` and the upgrade levels `study`, `grease` and `salvage` are optional in the
+state, and a missing or unusable value never rejects a save. The envelope's
+`CONTENT` is now 2, so an earlier build leaves a newer save alone instead of
+dropping the level when it saves. `FORMAT` is unchanged.

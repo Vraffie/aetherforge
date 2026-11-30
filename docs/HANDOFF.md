@@ -4,7 +4,8 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, stage 3 built. Stage 4 is next.
+Last updated: 2026-11-30, stage 4 built on `stage4/levels`, not yet pushed or
+merged: ask the owner first. Stage 5 is next.
 
 ## Where things stand
 
@@ -16,7 +17,7 @@ stages, each its own branch and pull request.
 | 1 | One entry point for player actions | Merged (#28) |
 | 2 | Stronger save format and time tracking | Merged (#29) |
 | 3 | Unlocks, statistics, navigation | Merged (#30, #31) |
-| 4 | Player level and XP (first stage a player will notice) | |
+| 4 | Player level and XP (first stage a player will notice) | Built, not merged |
 | 5 | Earned-only random drops, shown odds, bad-luck limit | |
 | 6 | Timed jobs | |
 | 7 | Selling for gold, contracts | |
@@ -51,6 +52,7 @@ stages above:
   written plan. Connect nothing without the owner's approval.
 - The game stays in world 1: floors 1–30.
 - Skills are separate from prestige.
+- A Reforge resets the player level.
 - Locked features are shown greyed out, with the goal needed to unlock them.
 - Cleared floors repeat or advance according to the toggle, and earlier floors
   stay reachable.
@@ -229,6 +231,36 @@ screen.
 
 The thresholds, the rows shown and what counts were chosen while building and
 the owner has not confirmed them.
+
+## Stage 4: player level
+
+The rules and numbers are in the dated player level sections of
+`docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md`.
+
+| File | Role |
+|---|---|
+| `domains/player_level.gd` | XP per rock and level costs |
+| `domains/mining/upgrades.gd` | `unlock` levels, the three new tracks and the Field kit tab |
+| `domains/excavation_session.gd` | `xp`, earning it and the new bonuses |
+| `ui/main.gd` | Level bar, greyed waiting cards and the new tab |
+| `tests/player_level.gd` | Rules, earning, gates, effects, Reforge and saves |
+| `tests/screen_actions.gd` | Level bar, greyed cards and one row for each tab |
+
+To add something that a level opens: give its track an `unlock` level. Do not use
+the level for a screen or anything else that must stay open, because a Reforge
+lowers it. A new track also needs an effect text in `ui/main.gd`, a place in
+`Reforge.RESET` or `KEPT`, and a name in `LATER_LEVELS` in
+`persistence/excavation_save.gd` so that older saves still load.
+
+The new purchases have their own tab because six cards in two rows put the second
+row below the fold. At 720 x 900 (Godot 4.7.2, a game with level 16 and floor 28),
+no shop tab scrolls with the guide paused, and each scrolls 32 units with it open.
+
+The owner decided that a Reforge resets the level. These were chosen while
+building and are not confirmed: the unlock levels, the three new purchases and
+their effects and prices, which purchases need no level, the XP numbers, the tab
+name, and having no level-up message (the bar names what opens next). Not tried
+on a phone.
 
 ## How to test
 
