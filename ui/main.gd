@@ -15,6 +15,7 @@ const Materials = preload("res://content/materials.gd")
 const ForgePage = preload("res://ui/forge_page.gd")
 const GeodePage = preload("res://ui/geode_page.gd")
 const VenturePage = preload("res://ui/venture_page.gd")
+const TacticsPage = preload("res://ui/tactics_page.gd")
 const Ventures = preload("res://content/ventures.gd")
 const Openings = preload("res://ui/openings.gd")
 const ReforgePage = preload("res://ui/reforge_page.gd")
@@ -286,6 +287,10 @@ func _build_ui() -> void:
 	reforge_page.auto_requested.connect(func(on: bool, floor_number: int, minutes: int): _do("set_auto_reforge", {"on": on, "floor": floor_number, "minutes": minutes}))
 	for id in ["collections", "supplies", "companions", "exploration", "arcanum", "challenges", "mastery", "records"]:
 		_build_venture_page(id)
+	var tactics_page := TacticsPage.new()
+	_tab(tabs, Screens.TITLES["tactics"]).add_child(tactics_page)
+	tactics_page.action_requested.connect(func(action: String, args: Dictionary): _do(action, args))
+	venture_pages["tactics"] = tactics_page
 	statistics_page = StatisticsPage.new()
 	_tab(tabs, "Statistics").add_child(statistics_page)
 	_build_settings(_tab(tabs, "Settings"))
@@ -917,7 +922,7 @@ func _refresh_context() -> void:
 		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs,
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
 		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.held, "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.temper,
-		"statistics": "Your progress through the Hollow", "settings": "Display, saving & help", "": "Discoveries & navigation"}
+		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout.targeting, "settings": "Display, saving & help", "": "Discoveries & navigation"}
 	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))
 	if current == "excavation" and not session.ventures.goals.run.is_empty():
 		page_context.text = session.ventures.goals.banner()

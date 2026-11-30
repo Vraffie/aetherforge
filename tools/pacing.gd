@@ -402,7 +402,7 @@ func _tiers(options: Dictionary) -> void:
 	var script: Script = load("res://domains/bastion/prototype.gd")
 	var table: Dictionary = script.get_script_constant_map().get("BUILDS", {})
 	if not table.is_empty():
-		builds = table.keys()
+		builds = [""] + table.keys() # An empty loadout first.
 	for build in builds:
 		for tier in range(1, Bastion.MAX_TIER + 1):
 			if probe.has_method("workshop_max_for"):

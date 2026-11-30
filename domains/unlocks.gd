@@ -7,6 +7,7 @@ const Research = preload("res://domains/research/research.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const MASTERY_GATES: int = 3
+const TACTICS_WAVES: int = 10
 
 static func _beat(index: int) -> String:
 	return "Beat the %s on floor %d" % [Ladder.title(index), Guardians.floor_of(index)]
@@ -17,6 +18,7 @@ static func open(s, id: String) -> bool:
 		"collections", "supplies", "companions", "exploration", "arcanum": return s.ventures.screen_open(s, id)
 		"challenges", "records": return s.guardians.beaten >= 1
 		"mastery": return s.guardians.beaten >= MASTERY_GATES
+		"tactics": return s.bastion.cleared_waves >= TACTICS_WAVES or not s.tactics.cards.is_empty() or not s.tactics.modules.is_empty()
 		"automatons": return s.damage > 1 or s.reforges > 0 or s.automata.count > 0
 		"skills": return s.chests.coffers_earned() > 0 or not s.skills.is_empty()
 		"market", "research", "veins": return Ladder.has(s, id)
@@ -39,6 +41,7 @@ static func goal(s, id: String) -> String:
 		"arcanum": return "Beat the guardian on floor 9"
 		"challenges", "records": return _beat(0)
 		"mastery": return _beat(MASTERY_GATES - 1)
+		"tactics": return "Clear %d Bastion waves (%d/%d)" % [TACTICS_WAVES, s.bastion.cleared_waves, TACTICS_WAVES]
 		"automatons": return "Upgrade your pickaxe"
 		"skills": return "Break %d rocks (%d/%d)" % [s.chests.coffer_total(1), s.chests.rocks_broken, s.chests.coffer_total(1)]
 		"reforge": return "Research automatic mining, or reach floor %d" % Reforge.GATE_FLOOR

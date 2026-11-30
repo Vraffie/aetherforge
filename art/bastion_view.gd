@@ -3,7 +3,7 @@ extends Control
 const Bastion = preload("res://domains/bastion/prototype.gd")
 const Shapes = preload("res://art/shapes.gd")
 const Palette = preload("res://art/palette.gd")
-const ENEMY_SIZE: Dictionary = {"normal": 13.0, "elite": 19.0, "boss": 28.0}
+const ENEMY_SIZE: Dictionary = {"normal": 13.0, "elite": 19.0, "boss": 28.0, "skitter": 9.0, "carapace": 15.0, "veiler": 14.0}
 const BEAM_TICKS: int = 4
 var reduced_motion: bool = false:
 	set(value):
@@ -52,7 +52,7 @@ func _draw() -> void:
 	if fraction > 0.0:
 		draw_arc(center, core + 6, -PI / 2, -PI / 2 + TAU * fraction, 72, Palette.TEAL if fraction > 0.35 else Palette.DANGER, 5.0, true)
 	if bastion.has_active_run() and bastion.shield > 0:
-		draw_arc(center, core + 12, -PI / 2, -PI / 2 + TAU * bastion.shield / Bastion.SHIELD, 72, Palette.VIOLET, 2.0, true)
+		draw_arc(center, core + 12, -PI / 2, -PI / 2 + TAU * bastion.shield / maxf(1.0, bastion.max_shield()), 72, Palette.VIOLET, 2.0, true)
 
 # Elites and bosses differ by size and by one or two rings, not only colour.
 func _draw_enemy(at: Vector2, enemy: Dictionary) -> void:
@@ -62,6 +62,10 @@ func _draw_enemy(at: Vector2, enemy: Dictionary) -> void:
 		draw_arc(at, radius + 3, 0, TAU, 32, Palette.VIOLET, 2.0, true)
 	if enemy.kind == "boss":
 		draw_arc(at, radius + 8, 0, TAU, 32, Palette.AMBER, 2.0, true)
+	if Bastion.KINDS[enemy.kind].has("guard"): # A carapace: a thick plate ring.
+		draw_arc(at, radius + 3, 0, TAU, 32, Palette.STONE_LIGHT, 4.0, true)
+	if enemy.kind == "veiler": # A veil: a wide faint ring.
+		draw_arc(at, radius + 12, 0, TAU, 32, Color(Palette.VIOLET, 0.5), 1.5, true)
 	if enemy.hp < enemy.max_hp:
 		var bar := Rect2(at.x - radius, at.y - radius - 7, radius * 2, 3)
 		draw_rect(bar, Palette.SLATE)

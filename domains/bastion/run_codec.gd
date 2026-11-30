@@ -2,6 +2,7 @@ extends RefCounted
 # The Bastion run as it stands, saved exactly so that it can be resumed. Large
 # numbers are text. Nothing is changed unless the whole block holds together.
 const Bastion = preload("res://domains/bastion/prototype.gd")
+const Tactics = preload("res://content/tactics.gd")
 const SCHEMA: int = 1
 const MODE: String = "tier"
 const VALUE_MAX: int = 1000000000000000 # Enemy health and damage stop here.
@@ -23,6 +24,8 @@ static func encode(b) -> Dictionary:
 			"charge": str(b.charge), "kills": str(b.kills), "marks": str(b.run_marks), "bars": str(b.run_bars),
 			"enemies": enemies,
 		}
+		if b.rules != "f1" and b.rules != "f2":
+			out.run["kit"] = {"targeting": b.kit.targeting, "effects": b.kit.effects.duplicate()}
 	return out
 
 # Fills a Bastion whose permanent upgrades, tier and records are already loaded.
@@ -98,13 +101,20 @@ static func _restore_run(run: Variant, b) -> String:
 	var next_id: int = run.next_id.to_int()
 	if next_id < int(run.spawned):
 		return DAMAGED
-	if not (_whole(run.get("shield"), 0, Bastion.SHIELD) and _whole(run.get("reload"), 0, Bastion.CHARGE_UNIT) and _whole(run.get("mend"), 0, 19)):
+	# Runs from before loadouts carry none.
+	var saved_kit: Variant = run.get("kit")
+	if saved_kit is Dictionary and saved_kit.get("effects") is Dictionary and saved_kit.effects.keys().any(func(effect: Variant) -> bool: return not Tactics.EFFECTS.has(effect)):
+		return UNSUPPORTED # Effects of a later build.
+	var kit := _kit(saved_kit) if run.has("kit") else Bastion.NO_KIT.duplicate(true)
+	if kit.is_empty():
+		return DAMAGED
+	if not (_whole(run.get("shield"), 0, Bastion.shield_cap(kit.effects.get("shield", 0))) and _whole(run.get("reload"), 0, Bastion.CHARGE_UNIT) and _whole(run.get("mend"), 0, 19)):
 		return DAMAGED
 	var levels := _levels(run.get("levels"), Bastion.RUN_MAX)
 	if levels.is_empty():
 		return DAMAGED
 	var health: int = run.health.to_int()
-	if health < 1 or health > b.max_health_for(b.workshop.bulwark + levels.bulwark):
+	if health < 1 or health > Bastion.health_cap(b.workshop.bulwark + levels.bulwark, kit.effects.get("health", 0)):
 		return DAMAGED
 	var saved_enemies: Variant = run.get("enemies")
 	if not saved_enemies is Array or saved_enemies.size() > Bastion.MAX_ENEMIES or run.kills.to_int() != next_id - saved_enemies.size():
@@ -119,6 +129,7 @@ static func _restore_run(run: Variant, b) -> String:
 		enemies.append(enemy)
 	b.status = Bastion.PAUSED
 	b.rules = run.rules
+	b.kit = kit
 	b.run_seed = run.seed.to_int()
 	b.start_tick = run.start.to_int()
 	b.base_ticks = run.base_ticks.to_int()
@@ -139,6 +150,17 @@ static func _restore_run(run: Variant, b) -> String:
 	b.run_bars = run.bars.to_int()
 	b.enemies = enemies
 	return ""
+
+# A saved loadout exactly as the run carried it, or {} when it is not one.
+static func _kit(saved: Variant) -> Dictionary:
+	if not saved is Dictionary or not Tactics.is_target(saved.get("targeting")) or not saved.get("effects") is Dictionary:
+		return {}
+	var effects := {}
+	for effect in saved.effects:
+		if not Tactics.EFFECTS.has(effect) or not _whole(saved.effects[effect], Tactics.EFFECTS[effect].low, Tactics.EFFECTS[effect].high):
+			return {}
+		effects[effect] = int(saved.effects[effect])
+	return {"targeting": saved.targeting, "effects": effects}
 
 static func _enemy(entry: Variant, wave: int) -> Dictionary:
 	if not entry is Array or entry.size() != 10 or not entry[1] is String or not Bastion.KINDS.has(entry[1]):
