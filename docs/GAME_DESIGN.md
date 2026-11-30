@@ -886,3 +886,38 @@ at floors 22 and 30. Deeper materials are scarcer than this sum assumes.
 
 Cultivation gameplay now exists, so the Garden entry that the art direction
 update kept locked opens with it, at floor 7.
+
+## 2026-11-30: cultivation balance, first tuning
+
+Two values changed. Measured with the automated player, not by a person: three
+seeds, from the states where it first reached floors 7, 13, 22 and 30, five
+minutes with no purchases, kegs thrown when ready, compared with no item. Items
+were tried even below the floor that unlocks them. The figures are the median
+extra ore at each of those four points.
+
+| Item | Change | Before | After |
+|---|---|---|---|
+| Moss pottage | triple-ore chance 25% to 40% | 44 to 48% | 68 to 76% |
+| Deepbrew, tapping twice a second | mining speed 20% to 35% | 12 to 18% | 8 to 25% |
+| Deepbrew, no tapping, Repeat on | the same | 16 to 20% | 11 to 31% |
+
+Cave loaf gave 43 to 58% while tapping. Moss pottage now gives more than that,
+for twice the cost. At floor 7, below its unlock, it gave less than Cave loaf
+when nobody tapped.
+
+Deepbrew is still uneven: at one of the four points in each test, the faster
+value gave less than the old one, and 50% was no steadier. The reason has not
+been found. It is still weaker for ore than an Embercap ration, which costs half
+as much.
+
+Also measured, with nothing changed:
+
+- Gatebreaker tonic: guardian fights took 7 to 12 seconds without it and 5 to 9
+  with it. The guardians in this test had little armour (3 at most).
+- Blast salts: three or four kegs in five minutes instead of one or two, but
+  only 0 to 10% extra ore.
+- Bulwark draught, working for a whole Bastion run (tiers 1 to 3, four Workshop
+  levels): at 25% it added at most one wave. At 60% it usually added no more than
+  two, with one run going from wave 25 to 40. A larger number alone does not fix
+  it.
+

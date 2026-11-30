@@ -37,8 +37,8 @@ const CLOCKS: Dictionary = {
 const ITEMS: Array = [
 	{"id": "embercap_ration", "title": "Embercap ration", "slot": "meal", "floor": 7, "craft": 1200, "crops": {"embercap": 4}, "cost": {"ore": 50}, "ticks": 6000, "clock": "play", "effects": {"ore": 30}},
 	{"id": "cave_loaf", "title": "Cave loaf", "slot": "meal", "floor": 7, "craft": 1800, "crops": {"embercap": 6}, "cost": {"ore": 80}, "ticks": 4800, "clock": "play", "effects": {"reach": 1}},
-	{"id": "deepbrew", "title": "Deepbrew", "slot": "meal", "floor": 10, "craft": 2400, "crops": {"lampmoss": 2, "embercap": 2}, "cost": {"ore": 100}, "ticks": 4800, "clock": "play", "effects": {"speed": 20}},
-	{"id": "moss_pottage", "title": "Moss pottage", "slot": "meal", "floor": 13, "craft": 2400, "crops": {"lampmoss": 3, "ironroot": 1}, "cost": {"ore": 150}, "ticks": 4800, "clock": "play", "effects": {"rich": 25}},
+	{"id": "deepbrew", "title": "Deepbrew", "slot": "meal", "floor": 10, "craft": 2400, "crops": {"lampmoss": 2, "embercap": 2}, "cost": {"ore": 100}, "ticks": 4800, "clock": "play", "effects": {"speed": 35}},
+	{"id": "moss_pottage", "title": "Moss pottage", "slot": "meal", "floor": 13, "craft": 2400, "crops": {"lampmoss": 3, "ironroot": 1}, "cost": {"ore": 150}, "ticks": 4800, "clock": "play", "effects": {"rich": 40}},
 	{"id": "scholar_stew", "title": "Scholar stew", "slot": "meal", "floor": 13, "craft": 2400, "crops": {"lampmoss": 2, "embercap": 4}, "cost": {"ore": 150}, "ticks": 3600, "clock": "play", "effects": {"xp": 100}},
 	{"id": "glimmer_cake", "title": "Glimmer cake", "slot": "meal", "floor": 19, "craft": 3600, "crops": {"rimecap": 2, "lampmoss": 2}, "cost": {"bar2": 5}, "ticks": 6000, "clock": "play", "effects": {"vein": 50, "gleam": 20}},
 	{"id": "hearth_pie", "title": "Hearth pie", "slot": "meal", "floor": 22, "craft": 4800, "crops": {"sunthread": 2, "embercap": 6}, "cost": {"bar3": 5}, "ticks": 6000, "clock": "play", "effects": {"ore": 30}, "permanent": 1},
