@@ -115,6 +115,12 @@ const RESEARCH: Array = [
 	{"id": "tuning", "title": "Drone tuning", "marks": 800, "tier": 4},
 ]
 const BASE_SLOTS: int = 1
+# Local raids: a seal for every RAID_WAVES cleared waves, at most RAID_SEALS kept.
+# One opens a raid; winning it brings a certain card, a certain module and
+# RAID_MARKS Marks times the tier.
+const RAID_WAVES: int = 25
+const RAID_SEALS: int = 3
+const RAID_MARKS: int = 50
 const PRESETS: int = 3
 
 # Example builds for the pacing probe, with every part at its top level.

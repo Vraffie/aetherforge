@@ -31,6 +31,8 @@ func _initialize() -> void:
 	_perks()
 	_powers()
 	_helpers()
+	_bosses()
+	_raids()
 	_builds()
 	for failure in failures:
 		push_error(failure)
@@ -283,10 +285,10 @@ func _screen() -> void:
 
 # Each build pays off somewhere: Marks for economy, boss walls for damage, long
 # runs for survival. None is best at everything. Runs buy their cheapest upgrade.
-func probe(build: String, tier: int, workshop: int) -> Dictionary:
+func probe(build: String, tier: int, workshop: int, power: int) -> Dictionary:
 	var b := Bastion.new()
 	b.tier = tier
-	b.power = 20
+	b.power = power
 	for stat in b.STATS:
 		b.workshop[stat] = workshop
 	if build != "":
@@ -310,8 +312,8 @@ func _builds() -> void:
 	var low := {}
 	var high := {}
 	for build in ["", "economy", "damage", "survival"]:
-		low[build] = probe(build, 1, 8)
-		high[build] = probe(build, 5, 4)
+		low[build] = probe(build, 1, 16, 1)
+		high[build] = probe(build, 5, 4, 20)
 	var text := "%s / %s" % [low, high]
 	check(low.economy.marks > low[""].marks and low.economy.marks > low.damage.marks and low.economy.marks > low.survival.marks, "economy earns the most Marks: " + text)
 	check(low.survival.wave > low.damage.wave and low.survival.wave > low[""].wave and low.survival.wave > low.economy.wave, "survival lasts longest in a long run: " + text)
@@ -438,3 +440,56 @@ func _helpers() -> void:
 	for wave in range(1, 51):
 		s.tactics.wave_cleared(s, wave)
 	check(s.tactics.hound_level() == 2 and reload(s).tactics.hound_waves == 50, "the hound levels with waves and is saved")
+
+func _bosses() -> void:
+	check(Bastion.enemy_kind(50, Bastion.enemy_count(50) - 1, 1, "f3") == "titan" and Bastion.enemy_kind(75, Bastion.enemy_count(75) - 1, 1, "f3") == "siege", "bosses take turns")
+	check(Bastion.enemy_kind(50, Bastion.enemy_count(50) - 1, 1, "f2") == "boss", "but not under older rules")
+	var b := field({}, [["brood", 1, 400]])
+	var ids: int = b.next_id
+	b.next_id = 1
+	shot(b)
+	check(b.enemies.size() == 2 and b.enemies[0].kind == "skitter" and b.kills == 1 and b.next_id == 3, "a brood carrier breaks into skitters")
+	b = field({}, [["siege", 1000, Bastion.CORE_DISTANCE]])
+	b.enemies[0].damage = 5
+	var shield := b.shield
+	b._move_and_strike()
+	check(b.shield == shield and b.health < b.max_health(), "a Siege engine strikes past the shield")
+	b = field({}, [["titan", 1000, 400]])
+	var damage := b.weapon_damage()
+	shot(b)
+	check(b.enemies[0].hp == 1000 - damage / 2, "a Titan wears a carapace")
+
+func _raids() -> void:
+	var s := strong()
+	s.bastion.power = 20
+	var game = Game.new(s)
+	check(not game.act("tactics", {"op": "raid", "id": "1"}).ok, "a raid needs a seal and a tier past wave 25")
+	for wave in range(1, Content.RAID_WAVES + 1):
+		s.tactics.wave_cleared(s, wave)
+	check(s.tactics.seals == 1, "a seal every %d waves" % Content.RAID_WAVES)
+	check(not game.act("tactics", {"op": "raid", "id": "1"}).ok and s.tactics.seals == 1, "the tier must be past its waves")
+	s.bastion.best[0] = 30
+	s.bastion.cleared_waves = 30
+	check(game.act("tactics", {"op": "raid", "id": "1"}).ok and s.tactics.seals == 0 and s.bastion.mode == "raid" and s.bastion.wave == Bastion.RAID_FIRST, "a raid starts at wave %d" % Bastion.RAID_FIRST)
+	check(not game.act("tactics", {"op": "raid", "id": "1"}).ok, "one at a time")
+	s.advance_bastion(200)
+	var elites: int = s.bastion.enemies.filter(func(e: Dictionary) -> bool: return e.kind == "elite").size()
+	check(elites > 0, "a raid brings elites")
+	var copy := reload(s)
+	check(copy.bastion.mode == "raid" and copy.bastion.wave == s.bastion.wave, "a saved raid resumes as a raid")
+	var cards: int = 0
+	for level in s.tactics.cards.values():
+		cards += level
+	var modules: int = s.tactics.modules.size()
+	var marks: int = s.bastion.marks
+	for i in range(60):
+		if not s.bastion.has_active_run():
+			break
+		s.advance_bastion(1200)
+	check(s.bastion.summary.get("reason") == Bastion.RAIDED and s.bastion.summary.wave == Bastion.RAID_LAST, "clearing wave %d wins the raid: %s" % [Bastion.RAID_LAST, s.bastion.summary])
+	var after: int = 0
+	for level in s.tactics.cards.values():
+		after += level
+	check(after > cards and s.tactics.modules.size() > modules and s.bastion.marks >= marks + Content.RAID_MARKS, "and pays a card, a module and Marks")
+	check(reload(s).bastion.summary.reason == Bastion.RAIDED, "the won raid is remembered")
+	check(s.start_run() and s.bastion.mode == "tier" and s.bastion.wave == 1, "the next run is a normal one")

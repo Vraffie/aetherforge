@@ -502,6 +502,13 @@ func start_run() -> bool:
 		bastion.loadout = tactics.kit(self)
 	return bastion.start(heirloom_seed, sim_ticks)
 
+# A raid takes the loadout along as a run does.
+func start_raid(tier_number: int) -> bool:
+	if bastion.has_active_run():
+		return false
+	bastion.loadout = tactics.kit(self)
+	return bastion.start_raid(heirloom_seed, sim_ticks, tier_number)
+
 func act_tactics(op: String, id: String) -> bool:
 	return tactics.act(self, op, id)
 
