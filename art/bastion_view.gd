@@ -3,7 +3,7 @@ extends Control
 const Bastion = preload("res://domains/bastion/prototype.gd")
 const Shapes = preload("res://art/shapes.gd")
 const Palette = preload("res://art/palette.gd")
-const ENEMY_SIZE: Dictionary = {"normal": 13.0, "elite": 19.0, "boss": 28.0, "skitter": 9.0, "carapace": 15.0, "veiler": 14.0}
+const ENEMY_SIZE: Dictionary = {"normal": 13.0, "elite": 19.0, "boss": 28.0, "skitter": 9.0, "carapace": 15.0, "veiler": 14.0, "brood": 16.0, "titan": 28.0, "siege": 30.0}
 const BEAM_TICKS: int = 4
 var reduced_motion: bool = false:
 	set(value):
@@ -60,10 +60,13 @@ func _draw_enemy(at: Vector2, enemy: Dictionary) -> void:
 	Shapes.draw(self, "enemy.wraith", at, radius, 0, enemy.angle + PI)
 	if enemy.kind != "normal":
 		draw_arc(at, radius + 3, 0, TAU, 32, Palette.VIOLET, 2.0, true)
-	if enemy.kind == "boss":
+	if enemy.kind == "boss" or Bastion.KINDS[enemy.kind].get("boss", false):
 		draw_arc(at, radius + 8, 0, TAU, 32, Palette.AMBER, 2.0, true)
 	if Bastion.KINDS[enemy.kind].has("guard"): # A carapace: a thick plate ring.
 		draw_arc(at, radius + 3, 0, TAU, 32, Palette.STONE_LIGHT, 4.0, true)
+	if enemy.kind == "brood": # A brood carrier: two small rings, its young.
+		draw_arc(at + Vector2(-radius * 0.4, 0), radius * 0.3, 0, TAU, 16, Palette.AMBER, 1.5, true)
+		draw_arc(at + Vector2(radius * 0.4, 0), radius * 0.3, 0, TAU, 16, Palette.AMBER, 1.5, true)
 	if enemy.kind == "veiler": # A veil: a wide faint ring.
 		draw_arc(at, radius + 12, 0, TAU, 32, Color(Palette.VIOLET, 0.5), 1.5, true)
 	if enemy.hp < enemy.max_hp:

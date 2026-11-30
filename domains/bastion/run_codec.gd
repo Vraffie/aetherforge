@@ -5,6 +5,7 @@ const Bastion = preload("res://domains/bastion/prototype.gd")
 const Tactics = preload("res://content/tactics.gd")
 const SCHEMA: int = 1
 const MODE: String = "tier"
+const RAID: String = "raid"
 const VALUE_MAX: int = 1000000000000000 # Enemy health and damage stop here.
 const DAMAGED: String = "damaged"
 const UNSUPPORTED: String = "unsupported" # Rules or a layout this build lacks.
@@ -17,7 +18,7 @@ static func encode(b) -> Dictionary:
 		var enemies: Array = b.enemies.map(func(e: Dictionary) -> Array:
 			return [str(e.id), e.kind, str(e.hp), str(e.max_hp), str(e.damage), e.distance, e.step, e.cooldown, e.wave, e.index])
 		out["run"] = {
-			"id": str(b.run_serial), "rules": b.rules, "mode": MODE, "tier": b.tier, "seed": str(b.run_seed),
+			"id": str(b.run_serial), "rules": b.rules, "mode": b.mode, "tier": b.tier, "seed": str(b.run_seed),
 			"start": str(b.start_tick), "base_ticks": str(b.base_ticks), "ticks": str(b.clock),
 			"wave": b.wave, "elapsed": str(b.elapsed), "spawned": b.spawned, "next_id": str(b.next_id), "paid": b.paid_wave,
 			"health": str(b.health), "shield": b.shield, "levels": b.run_levels.duplicate(), "reload": b.reload, "mend": b.mend_progress,
@@ -90,7 +91,7 @@ static func _restore_run(run: Variant, b) -> String:
 	for key in ["id", "seed", "start", "base_ticks", "ticks", "elapsed", "next_id", "health", "charge", "kills", "marks", "bars"]:
 		if not _counter(run.get(key)):
 			return DAMAGED
-	if run.id.to_int() != b.run_serial or b.run_serial < 1 or run.get("mode") != MODE:
+	if run.id.to_int() != b.run_serial or b.run_serial < 1 or not (run.get("mode") == MODE or (run.get("mode") == RAID and run.rules == "f3")):
 		return DAMAGED
 	if not _whole(run.get("tier"), b.tier, b.tier) or not _whole(run.get("wave"), 1, Bastion.MAX_BEST):
 		return DAMAGED
@@ -140,6 +141,7 @@ static func _restore_run(run: Variant, b) -> String:
 	b.status = Bastion.PAUSED
 	b.rules = run.rules
 	b.kit = kit
+	b.mode = run.mode
 	b.timers = timers
 	b.perks.assign(perks)
 	b.offer.assign(offer)

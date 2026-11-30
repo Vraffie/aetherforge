@@ -36,11 +36,18 @@ const KINDS: Dictionary = {
 	"skitter": {"hp": 0.4, "damage": 0.5, "speed": 9, "charge": 3},
 	"carapace": {"hp": 0.6, "damage": 0.8, "speed": 3, "charge": 6, "guard": 50},
 	"veiler": {"hp": 0.8, "damage": 1.0, "speed": 4, "charge": 8, "hold": 600},
+	# Breaks into `brood` skitters when it falls.
+	"brood": {"hp": 0.6, "damage": 0.6, "speed": 4, "charge": 4, "brood": 2},
+	# Bosses of the "f3" rules take turns with the first: a Titan wears a carapace,
+	# a Siege engine's strikes go past the shield.
+	"titan": {"hp": 10.0, "damage": 4.0, "speed": 3, "charge": 60, "guard": 50, "boss": true},
+	"siege": {"hp": 16.0, "damage": 3.0, "speed": 3, "charge": 60, "breach": true, "boss": true},
 }
+const BOSSES: Array[String] = ["siege", "boss", "titan"] # By (wave / 25) % 3.
 # While a Veiler lives, every other enemy takes this percent less damage.
 const VEIL: int = 15
 # Waves from which each threat joins, and its share of a wave in percent.
-const THREATS: Array = [["skitter", 11, 15], ["carapace", 16, 10], ["veiler", 21, 5]]
+const THREATS: Array = [["skitter", 11, 15], ["carapace", 16, 10], ["veiler", 21, 5], ["brood", 26, 5]]
 const Tactics = preload("res://content/tactics.gd")
 # Example loadouts the pacing probe can try; see equip_build.
 const BUILDS: Dictionary = Tactics.BUILDS
@@ -53,7 +60,13 @@ const PAUSED: String = "paused"
 const FINISHED: String = "finished"
 const DEFEATED: String = "defeated"
 const RETIRED: String = "retired"
-const REASONS: Array[String] = [DEFEATED, RETIRED]
+const RAIDED: String = "raided" # A raid's last wave was cleared.
+const REASONS: Array[String] = [DEFEATED, RETIRED, RAIDED]
+# A local raid: waves RAID_FIRST to RAID_LAST of a tier already past them, with an
+# elite in every RAID_ELITE enemies. Clearing the last ends it.
+const RAID_FIRST: int = 21
+const RAID_LAST: int = 25
+const RAID_ELITE: int = 3
 const SPEEDS: Array[int] = [1, 2, 4]
 const MAX_ENEMIES: int = 256 # Further spawns wait until there is room.
 # Spawn and stat rules a run was started with. A saved run keeps them.
@@ -103,6 +116,7 @@ var running: bool:
 var run_seed: int = 0
 var rules: String = RULES # The curve set of the current run.
 var kit: Dictionary = NO_KIT.duplicate(true) # The loadout this run started with.
+var mode: String = "tier" # Or "raid".
 var start_tick: int = 0 # Session time when the run started.
 var base_ticks: int = 0 # Session time spent in this run.
 var paid_wave: int = 0 # Last wave paid in this run.
@@ -157,7 +171,7 @@ static func _growth(curve: Array, wave_number: int, tier_number: int) -> float:
 static func enemy_kind(wave_number: int, index: int, tier_number: int = 1, ruleset: String = RULES) -> String:
 	if index == enemy_count(wave_number) - 1:
 		if wave_number % 25 == 0:
-			return "boss"
+			return BOSSES[(wave_number / 25) % 3] if ruleset == "f3" else "boss"
 		if wave_number % 10 == 0:
 			return "elite"
 	if ruleset == "f3":
@@ -308,6 +322,7 @@ func start(player_seed: int = 0, now: int = 0) -> bool:
 	run_serial += 1
 	run_seed = seed_for(player_seed, run_serial)
 	rules = RULES
+	mode = "tier"
 	kit = checked_kit(loadout)
 	start_tick = now
 	base_ticks = 0
@@ -329,6 +344,19 @@ func start(player_seed: int = 0, now: int = 0) -> bool:
 	perks.clear()
 	offer.clear()
 	next_id = 0
+	_begin_wave()
+	return true
+
+# A raid on a tier whose record is past its waves.
+func start_raid(player_seed: int, now: int, tier_number: int) -> bool:
+	if has_active_run() or tier_number < 1 or tier_number > MAX_TIER or best[tier_number - 1] < RAID_LAST:
+		return false
+	tier = tier_number
+	if not start(player_seed, now):
+		return false
+	mode = "raid"
+	wave = RAID_FIRST
+	paid_wave = RAID_FIRST - 1
 	_begin_wave()
 	return true
 
@@ -536,6 +564,8 @@ func _spawn() -> void:
 	var total := enemy_count(wave)
 	while spawned < total and elapsed > spawned * SPAWN_TICKS / total and enemies.size() < MAX_ENEMIES:
 		var kind := enemy_kind(wave, spawned, tier, rules)
+		if mode == "raid" and kind == "normal" and spawned % RAID_ELITE == RAID_ELITE - 1:
+			kind = "elite"
 		var hp := enemy_health(wave, tier, kind, rules)
 		var step := spawn_step(tier, wave, spawned)
 		enemies.append({"id": next_id, "kind": kind, "hp": hp, "max_hp": hp, "damage": enemy_damage(wave, tier, kind, rules), "distance": SPAWN_DISTANCE, "step": step, "angle": angle_of(step), "cooldown": 0, "wave": wave, "index": spawned})
@@ -558,7 +588,7 @@ func _move_and_strike() -> void:
 			if fx("hound") > 0 and timers.get("hound", 0) == 0:
 				timers.hound = 20 * (12 - fx("hound")) # The hound catches this one.
 				continue
-			var absorbed := mini(shield, hit)
+			var absorbed := 0 if KINDS[enemy.kind].get("breach", false) else mini(shield, hit)
 			shield -= absorbed
 			health -= hit - absorbed
 			if fx("laststand") > 0 and health > 0 and health * 100 < max_health() * 30 and timers.get("stand", 0) == 0:
@@ -626,6 +656,11 @@ func _hit(enemy: Dictionary, damage: int, veiled: bool) -> bool:
 	enemy.hp -= maxi(1, damage)
 	if enemy.hp > 0:
 		return false
+	for i in range(KINDS[enemy.kind].get("brood", 0)):
+		if enemies.size() < MAX_ENEMIES:
+			var hp := enemy_health(enemy.wave, tier, "skitter", rules)
+			enemies.append({"id": next_id, "kind": "skitter", "hp": hp, "max_hp": hp, "damage": enemy_damage(enemy.wave, tier, "skitter", rules), "distance": enemy.distance, "step": enemy.step, "angle": enemy.angle, "cooldown": 0, "wave": enemy.wave, "index": enemy.index})
+			next_id += 1
 	kills += 1
 	charge += mini(KINDS[enemy.kind].charge * maxi(0, 100 + 10 * level("salvage") + fx("charge")), LIMIT - charge)
 	fallen.append({"tick": clock, "angle": enemy.angle, "distance": enemy.distance, "kind": enemy.kind})
@@ -661,6 +696,10 @@ func _clear_wave() -> void:
 				_pay_marks(milestone[2] * tier)
 		best[tier - 1] = mini(wave, MAX_BEST)
 	paid_wave = wave
+	if mode == "raid" and wave >= RAID_LAST:
+		cleared_waves += mini(1, LIMIT - cleared_waves)
+		_finish(RAIDED, "")
+		return
 	if rules != "f1" and rules != "f2" and wave % PERK_EVERY == 0:
 		_offer_perks()
 	cleared_waves += mini(1, LIMIT - cleared_waves)

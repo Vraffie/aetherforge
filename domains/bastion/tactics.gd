@@ -17,6 +17,8 @@ var rolls: Dictionary = {"cards": 0, "modules": 0} # Draws made, which seed the 
 var dry: Dictionary = {"cards": 0, "modules": 0} # Empty draws since the last find.
 var history: Array[String] = []
 var hound_waves: int = 0 # Waves cleared with the hound along.
+var seals: int = 0 # Raid seals held.
+var seal_waves: int = 0 # Waves cleared toward the next seal.
 
 func _init() -> void:
 	for i in range(Content.PRESETS):
@@ -105,19 +107,37 @@ func kit(s) -> Dictionary:
 
 # Called once for each wave a run clears.
 func wave_cleared(s, wave_number: int) -> void:
+	if seals < Content.RAID_SEALS:
+		seal_waves += 1
+		if seal_waves >= Content.RAID_WAVES:
+			seal_waves = 0
+			seals += 1
+			_note("A raid seal is ready")
+	if s.bastion.mode == "raid" and wave_number == s.bastion.RAID_LAST:
+		_roll(s, "cards", Content.CARDS, true)
+		_roll(s, "modules", Content.MODULES, true)
+		var paid: int = mini(Content.RAID_MARKS * s.bastion.tier, LIMIT - s.bastion.marks)
+		s.bastion.marks += paid
+		s.bastion.run_marks += paid
+		if not s.bastion.summary.is_empty():
+			s.bastion.summary.marks = s.bastion.run_marks
+		s.stats.add("marks", paid)
+		_note("Raid on tier %d won: %d Marks" % [s.bastion.tier, paid])
+		return
 	if s.bastion.kit.effects.get("hound", 0) > 0 and hound_waves < LIMIT:
 		hound_waves += 1
 	_roll(s, "cards", Content.CARDS)
 	if wave_number % 10 == 0:
 		_roll(s, "modules", Content.MODULES)
 
-func _roll(s, group: String, table: Array) -> void:
+# `certain` finds without a roll, as a won raid does.
+func _roll(s, group: String, table: Array, certain: bool = false) -> void:
 	var drop: Dictionary = Content.DROPS[group]
 	if rolls[group] >= LIMIT:
 		return
 	var draw := Geodes.draw(s.heirloom_seed, "tactics." + group, rolls[group])
 	rolls[group] += 1
-	if dry[group] < drop.limit - 1 and draw >= drop.percent:
+	if not certain and dry[group] < drop.limit - 1 and draw >= drop.percent:
 		dry[group] += 1
 		return
 	dry[group] = 0
@@ -185,6 +205,11 @@ func act(s, op: String, id: String) -> bool:
 			return true
 		"perk":
 			return s.bastion.take_perk(id)
+		"raid":
+			if seals < 1 or not id.is_valid_int() or not s.start_raid(id.to_int()):
+				return false
+			seals -= 1
+			return true
 		"drone":
 			if id != "" and loadout.get("drone", "") == id:
 				loadout.drone = ""
@@ -323,6 +348,16 @@ func view(s) -> Dictionary:
 	sections.append({"title": "Drones and companion", "note": "One defense drone flies with a run; mining automatons stay in the mine.", "rows": rows})
 
 	rows = []
+	for tier_number in range(1, b.MAX_TIER + 1):
+		if b.best[tier_number - 1] >= b.RAID_LAST:
+			rows.append({"title": "Raid tier %d" % tier_number, "text": "Waves %d to %d, an elite in every %d. Wins a card, a module and %d Marks." % [b.RAID_FIRST, b.RAID_LAST, b.RAID_ELITE, Content.RAID_MARKS * tier_number],
+				"buttons": [_button("Raid", seals > 0 and not b.has_active_run(), "raid", str(tier_number))]})
+	if rows.is_empty():
+		rows.append({"title": "No tier to raid yet", "text": "Reach wave %d on a tier to raid it." % b.RAID_LAST, "buttons": [_button("Raid", false, "raid", "1")]})
+	var seal_note := "%d of %d raid seals. One comes with every %d cleared waves%s." % [seals, Content.RAID_SEALS, Content.RAID_WAVES, "" if seals >= Content.RAID_SEALS else " (%d more)" % (Content.RAID_WAVES - seal_waves)]
+	sections.append({"title": "Local raids", "note": seal_note, "rows": rows})
+
+	rows = []
 	for entry in Content.RESEARCH:
 		var owned := research.has(entry.id)
 		var text := "Done" if owned else ("%d Marks" % entry.marks if b.unlocked_tier() >= entry.tier else "Open tier %d first" % entry.tier)
@@ -332,6 +367,7 @@ func view(s) -> Dictionary:
 	rows = []
 	for threat in b.THREATS:
 		rows.append({"title": threat[0].capitalize(), "text": THREAT_TEXT[threat[0]] + " From wave %d." % threat[1], "buttons": []})
+	rows.append({"title": "Titan and Siege engine", "text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).", "buttons": []})
 	sections.append({"title": "Threats and counters", "note": "", "rows": rows})
 	if not history.is_empty():
 		sections.append({"title": "Recent finds", "note": "\n".join(history.slice(maxi(0, history.size() - 5))), "rows": []})
@@ -340,6 +376,7 @@ func view(s) -> Dictionary:
 const THREAT_TEXT: Dictionary = {
 	"skitter": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting.",
 	"carapace": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots.",
+	"brood": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting.",
 	"veiler": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range.",
 }
 
@@ -363,7 +400,7 @@ func _describe(wanted: Dictionary) -> String:
 
 func encode() -> Dictionary:
 	return {"cards": cards.duplicate(), "modules": modules.duplicate(), "research": research.duplicate(), "loadout": loadout.duplicate(true), "presets": presets.duplicate(true),
-		"rolls": {"cards": str(rolls.cards), "modules": str(rolls.modules)}, "dry": dry.duplicate(), "history": history.duplicate(), "hound": str(hound_waves)}
+		"rolls": {"cards": str(rolls.cards), "modules": str(rolls.modules)}, "dry": dry.duplicate(), "history": history.duplicate(), "hound": str(hound_waves), "seals": seals, "seal_waves": seal_waves}
 
 static func _whole(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -400,6 +437,10 @@ func restore(saved: Variant) -> void:
 			rolls[group] = counts[group].to_int()
 		if empties is Dictionary and _whole(empties.get(group), 0, Content.DROPS[group].limit - 1):
 			dry[group] = int(empties[group])
+	if _whole(saved.get("seals"), 0, Content.RAID_SEALS):
+		seals = int(saved.seals)
+	if _whole(saved.get("seal_waves"), 0, Content.RAID_WAVES - 1):
+		seal_waves = int(saved.seal_waves)
 	if _counter(saved.get("hound")):
 		hound_waves = saved.hound.to_int()
 	var notes: Variant = saved.get("history")

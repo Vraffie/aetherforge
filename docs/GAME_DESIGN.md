@@ -735,3 +735,21 @@ in the Bastion and stays through a Reforge.
 - The Ember hound, the defense companion, is earned at wave 25 on any tier. It
   catches one strike meant for the core every 11 seconds, a second faster per level,
   and gains a level for every 50 waves cleared while it comes along (top level 10).
+
+### More enemies, bosses and local raids
+
+- Brood carriers (from wave 26) break into two skitters when they fall.
+- Under "f3" the boss of every 25th wave takes turns: the first boss, a Titan that
+  wears a carapace (wave 50, 125, ...) and a Siege engine whose strikes go past the
+  shield (wave 75, 150, ...).
+- Local raids: a raid seal comes with every 25 cleared waves, at most 3 kept. A seal
+  opens a raid on a tier already past wave 25: waves 21 to 25 with an elite in every
+  third enemy. Clearing wave 25 ends the raid as won and brings a certain tactic
+  card, a certain module and 50 Marks times the tier. A raid is saved and resumed
+  like any run. A lost raid keeps the Marks of its waves.
+
+Automated evidence after all of the above (`tools/pacing.gd`, run seed 77, empty
+loadout): every tier reaches waves 10, 25 and 50 with no more workshop levels than
+before, and up to 3 fewer. The `ladder` probe from a new Bastion opens all ten
+tiers and reaches wave 25 on the last in 29 runs and about 6.6 hours of combat at
+1x speed, against 43 runs and 9.8 hours before. Not human playtimes.

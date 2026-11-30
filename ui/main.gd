@@ -1094,7 +1094,7 @@ func _refresh_bastion() -> void:
 		if result.is_empty():
 			wave_label.text = "Bastion idle"
 		else:
-			var endings := {bastion.DEFEATED: "Fell at wave", bastion.RETIRED: "Retired at wave"}
+			var endings := {bastion.DEFEATED: "Fell at wave", bastion.RETIRED: "Retired at wave", bastion.RAIDED: "Raid won at wave"}
 			wave_label.text = "%s %d" % [endings[result.reason], result.wave]
 			note = "Last run, tier %d: %d waves cleared, %d destroyed, +%d Marks, +%d %s." % [result.tier, result.cleared, result.kills, result.marks, result.bars, Materials.item_name(0, result.bars)]
 	run_note.text = note
