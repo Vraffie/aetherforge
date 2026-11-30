@@ -34,10 +34,11 @@ func run_ticks(s: Session, ticks: int) -> void:
 
 func _initialize() -> void:
 	check(Guardians.floor_of(0) == 3 and Guardians.floor_of(Guardians.COUNT - 1) == Grid.MAX_FLOOR, "ten guardians, the last on the last floor")
-	check(Guardians.ARMOUR.size() == Guardians.COUNT, "every guardian has armour")
+	var armour := range(Guardians.COUNT).map(func(k): return Guardians.armour_of(k))
+	check(armour == [0, 1, 1, 2, 3, 4, 7, 11, 17, 26], "armour follows health: %s" % str(armour))
 	var beatable := true
 	for k in range(Guardians.COUNT):
-		beatable = beatable and Guardians.ARMOUR[k] < 41 and (k == 0 or Guardians.health(k) > Guardians.health(k - 1))
+		beatable = beatable and Guardians.armour_of(k) < 41 and (k == 0 or Guardians.health(k) > Guardians.health(k - 1))
 	check(beatable, "the best pickaxe gets through every armour, and health rises")
 	var passed := [Guardians.passed_by(1), Guardians.passed_by(3), Guardians.passed_by(4), Guardians.passed_by(30)]
 	check(passed == [0, 0, 1, 9], "a guardian is passed only below its floor")
@@ -58,12 +59,12 @@ func _initialize() -> void:
 	check(s.guardians.refusal(s) == "" and s.challenge_guardian(), "a fight starts at its floor")
 	check(not s.challenge_guardian() and s.guardians.refusal(s) == "fighting", "only one fight at a time")
 	var hard := at_floor(30)
-	hard.damage = Guardians.ARMOUR[9]
+	hard.damage = Guardians.armour_of(9)
 	check(hard.guardians.refusal(hard) == "armour" and not hard.challenge_guardian(), "no fight that cannot get through the armour")
 
 	# A lost fight keeps its damage and starts a cooldown.
 	var weak := at_floor(30)
-	weak.damage = Guardians.ARMOUR[9] + 1
+	weak.damage = Guardians.armour_of(9) + 1
 	weak.automation_unlocked = false
 	weak.challenge_guardian()
 	run_ticks(weak, Guardians.FIGHT_TICKS)

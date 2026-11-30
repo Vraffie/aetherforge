@@ -140,6 +140,16 @@ func plan(id: String, limit: int = 1) -> Dictionary:
 func player_level() -> int:
 	return PlayerLevel.level_for(xp)
 
+# No XP is earned past this level.
+func level_limit() -> int:
+	return PlayerLevel.limit(guardians.beaten)
+
+# Adds hundredths of XP up to the level limit and returns how many were added.
+func gain_xp(hundredths: int) -> int:
+	var added := clampi(hundredths, 0, maxi(0, PlayerLevel.total_for(level_limit()) - xp))
+	xp += added
+	return added
+
 # The highest player level ever reached.
 func best_level() -> int:
 	return maxi(stats.best_level, player_level())
@@ -266,7 +276,7 @@ func _hit(index: int, amount: int, ore_bonus: int = 100) -> bool:
 		lodes.collect(heirloom_seed, index, lode_percent())
 		veins.collect(heirloom_seed, tier)
 		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study) * _research_percent("xp") / 100 * (100 + market.bonus("xp")) / 100 * (100 + bench.bonus("lessons")) / 100 * (100 + veins.bonus("xp")) / 100
-		xp = mini(xp + gained, PlayerLevel.total_for(PlayerLevel.MAX_LEVEL))
+		gain_xp(gained)
 		stats.add("ore", mining.ores[tier] - ore_before)
 	return true
 
@@ -384,7 +394,7 @@ func open_geode() -> Array:
 	match result[1]:
 		"bars": refinery.add(Materials.tier_of(mining.deepest), amount)
 		"cogs": automata.cogs += mini(amount, LIMIT - automata.cogs)
-		"xp": xp = mini(xp + amount * PlayerLevel.POINT, PlayerLevel.total_for(PlayerLevel.MAX_LEVEL))
+		"xp": amount = gain_xp(amount * PlayerLevel.POINT) / PlayerLevel.POINT # Report what arrived.
 	result.append(amount)
 	return result
 

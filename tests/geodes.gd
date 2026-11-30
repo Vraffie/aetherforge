@@ -115,6 +115,7 @@ func _opening() -> void:
 	check(s.open_geode().is_empty(), "nothing to open")
 	s.heirloom_seed = 17
 	s.mining.deepest = 30
+	s.guardians.beaten = 10 # Room for the XP.
 	var seen := {}
 	var codec = Save.new()
 	for i in range(40):
@@ -135,11 +136,11 @@ func _opening() -> void:
 	check(seen.size() == 3, "all three rewards appear")
 	var full = Session.new()
 	full.heirloom_seed = 17
-	full.xp = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL)
+	full.xp = PlayerLevel.total_for(full.level_limit())
 	full.geodes.found = 20
 	while full.geodes.waiting() > 0:
 		full.open_geode()
-	check(full.xp == PlayerLevel.total_for(PlayerLevel.MAX_LEVEL), "XP stops at the last level")
+	check(full.xp == PlayerLevel.total_for(full.level_limit()), "XP stops at the level limit")
 
 func _reforge() -> void:
 	var s = Session.new()

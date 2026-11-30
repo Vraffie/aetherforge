@@ -60,11 +60,20 @@ func _earning() -> void:
 	while noted.mining.nodes[0] > 0:
 		noted.strike(0)
 	check(noted.xp == 130, "Field notes add parts of a point")
+	check(PlayerLevel.limit(0) == 5 and PlayerLevel.limit(1) == 10 and PlayerLevel.limit(10) == 55, "five more levels for each guardian")
 	var full = Session.new()
-	full.xp = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL) - 1
+	full.xp = PlayerLevel.total_for(full.level_limit()) - 1
 	while full.mining.nodes[0] > 0:
 		full.strike(0)
-	check(full.xp == PlayerLevel.total_for(PlayerLevel.MAX_LEVEL), "XP stops at the last level")
+	check(full.player_level() == 5 and full.xp == PlayerLevel.total_for(5), "XP stops at the level limit")
+	full.guardians.beaten = 1
+	check(full.gain_xp(PlayerLevel.POINT) == PlayerLevel.POINT and full.level_limit() == 10, "a guardian raises the limit")
+	# A level earned before the limit existed is kept, and gains nothing more.
+	var veteran = Session.new()
+	veteran.xp = PlayerLevel.total_for(40) + 7
+	var codec = Save.new()
+	var kept = codec.decode(codec.encode(veteran, 1)).session
+	check(kept.player_level() == 40 and kept.gain_xp(PlayerLevel.POINT) == 0 and kept.xp == veteran.xp, "earned levels are kept")
 	var idle = Session.new()
 	_add_automaton(idle)
 	idle.advance(600)
