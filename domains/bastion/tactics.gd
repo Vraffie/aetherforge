@@ -16,13 +16,14 @@ var presets: Array = [] # PRESETS saved loadouts; {} is an empty one.
 var rolls: Dictionary = {"cards": 0, "modules": 0} # Draws made, which seed the next.
 var dry: Dictionary = {"cards": 0, "modules": 0} # Empty draws since the last find.
 var history: Array[String] = []
+var hound_waves: int = 0 # Waves cleared with the hound along.
 
 func _init() -> void:
 	for i in range(Content.PRESETS):
 		presets.append({})
 
 static func blank() -> Dictionary:
-	return {"targeting": Content.TARGETS[0], "cards": [], "modules": {}, "power": ""}
+	return {"targeting": Content.TARGETS[0], "cards": [], "modules": {}, "power": "", "drone": "", "hound": 0}
 
 func slots() -> int:
 	var out := Content.BASE_SLOTS
@@ -44,6 +45,15 @@ static func ring_of(socket: String) -> Dictionary:
 		if ring.sockets.has(socket):
 			return ring
 	return {}
+
+func hound_earned(s) -> bool:
+	return s.bastion.best.max() >= 25
+
+func hound_level() -> int:
+	return mini(Content.HOUND_MAX, 1 + hound_waves / Content.HOUND_WAVES)
+
+func drone_ready(id: String) -> bool:
+	return research.has("bay") and research.has(id) and not Content.drone(id).is_empty()
 
 # Whether play has earned a power.
 func power_open(s, id: String) -> bool:
@@ -80,14 +90,23 @@ func usable(s, wanted: Dictionary) -> Dictionary:
 	var power: Variant = wanted.get("power", "")
 	if power is String and power_open(s, power):
 		out.power = power
+	var helper: Variant = wanted.get("drone", "")
+	if helper is String and drone_ready(helper):
+		out.drone = helper
+	if wanted.get("hound", 0) and hound_earned(s):
+		out.hound = hound_level()
 	return out
 
 # What the next run takes along.
 func kit(s) -> Dictionary:
-	return Content.kit_for(usable(s, loadout), cards)
+	var parts := usable(s, loadout)
+	parts["tuned"] = research.has("tuning")
+	return Content.kit_for(parts, cards)
 
 # Called once for each wave a run clears.
 func wave_cleared(s, wave_number: int) -> void:
+	if s.bastion.kit.effects.get("hound", 0) > 0 and hound_waves < LIMIT:
+		hound_waves += 1
 	_roll(s, "cards", Content.CARDS)
 	if wave_number % 10 == 0:
 		_roll(s, "modules", Content.MODULES)
@@ -166,6 +185,19 @@ func act(s, op: String, id: String) -> bool:
 			return true
 		"perk":
 			return s.bastion.take_perk(id)
+		"drone":
+			if id != "" and loadout.get("drone", "") == id:
+				loadout.drone = ""
+				return true
+			if not drone_ready(id):
+				return false
+			loadout.drone = id
+			return true
+		"hound":
+			if not hound_earned(s):
+				return false
+			loadout.hound = 0 if loadout.get("hound", 0) else 1
+			return true
 		"save":
 			var index := _preset(id)
 			if index < 0:
@@ -272,6 +304,25 @@ func view(s) -> Dictionary:
 	sections.append({"title": "Automatic powers", "note": "One is carried into each run and goes off by itself.", "rows": rows})
 
 	rows = []
+	for entry in Content.DRONES:
+		var ready := drone_ready(entry.id)
+		var on: bool = now.drone == entry.id
+		var effects: Dictionary = entry.effects.duplicate()
+		if research.has("tuning"):
+			Content._add(effects, entry.tuned)
+		var text: String = entry.text + " " + Content.effects_text(effects) + "."
+		if not ready:
+			text += " Research the Drone bay and the %s first." % entry.title
+		rows.append({"title": entry.title, "text": text, "buttons": [_button("Remove" if on else "Launch", ready, "drone", entry.id)]})
+	var hound := hound_earned(s)
+	var next_level := Content.HOUND_WAVES - hound_waves % Content.HOUND_WAVES
+	var hound_text := "Catches one strike meant for the core every %d s. Level %d of %d; %s." % [12 - hound_level(), hound_level(), Content.HOUND_MAX, "top level" if hound_level() >= Content.HOUND_MAX else "%d more waves with it to the next" % next_level]
+	if not hound:
+		hound_text = "Reach wave 25 on any tier to earn it. " + hound_text
+	rows.append({"title": "Ember hound · companion", "text": hound_text, "buttons": [_button("Leave home" if now.hound else "Bring along", hound, "hound", "hound")]})
+	sections.append({"title": "Drones and companion", "note": "One defense drone flies with a run; mining automatons stay in the mine.", "rows": rows})
+
+	rows = []
 	for entry in Content.RESEARCH:
 		var owned := research.has(entry.id)
 		var text := "Done" if owned else ("%d Marks" % entry.marks if b.unlocked_tier() >= entry.tier else "Open tier %d first" % entry.tier)
@@ -302,13 +353,17 @@ func _describe(wanted: Dictionary) -> String:
 			parts.append(Content.module(sockets[socket]).get("title", sockets[socket]))
 	if wanted.get("power", "") != "":
 		parts.append(Content.power(wanted.power).get("title", ""))
+	if wanted.get("drone", "") != "":
+		parts.append(Content.drone(wanted.drone).get("title", ""))
+	if wanted.get("hound", 0):
+		parts.append("Ember hound")
 	return ", ".join(parts)
 
 # --- saving ------------------------------------------------------------------
 
 func encode() -> Dictionary:
 	return {"cards": cards.duplicate(), "modules": modules.duplicate(), "research": research.duplicate(), "loadout": loadout.duplicate(true), "presets": presets.duplicate(true),
-		"rolls": {"cards": str(rolls.cards), "modules": str(rolls.modules)}, "dry": dry.duplicate(), "history": history.duplicate()}
+		"rolls": {"cards": str(rolls.cards), "modules": str(rolls.modules)}, "dry": dry.duplicate(), "history": history.duplicate(), "hound": str(hound_waves)}
 
 static func _whole(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -345,6 +400,8 @@ func restore(saved: Variant) -> void:
 			rolls[group] = counts[group].to_int()
 		if empties is Dictionary and _whole(empties.get(group), 0, Content.DROPS[group].limit - 1):
 			dry[group] = int(empties[group])
+	if _counter(saved.get("hound")):
+		hound_waves = saved.hound.to_int()
 	var notes: Variant = saved.get("history")
 	if notes is Array:
 		for note in notes.slice(maxi(0, notes.size() - LOG_SIZE)):
@@ -371,4 +428,8 @@ static func _loadout(saved: Variant) -> Dictionary:
 				out.modules[socket] = id
 	if saved.get("power") is String and not Content.power(saved.power).is_empty():
 		out.power = saved.power
+	if saved.get("drone") is String and not Content.drone(saved.drone).is_empty():
+		out.drone = saved.drone
+	if saved.get("hound") is int or saved.get("hound") is float:
+		out.hound = 1 if saved.hound > 0 else 0
 	return out

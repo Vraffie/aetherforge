@@ -9,6 +9,7 @@ const RunCodec = preload("res://domains/bastion/run_codec.gd")
 const Content = preload("res://content/tactics.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
+const Tactics = preload("res://domains/bastion/tactics.gd")
 
 var failures: Array[String] = []
 
@@ -29,6 +30,7 @@ func _initialize() -> void:
 	_screen()
 	_perks()
 	_powers()
+	_helpers()
 	_builds()
 	for failure in failures:
 		push_error(failure)
@@ -152,7 +154,7 @@ func _saved_runs() -> void:
 	s.bastion.workshop.force = 10
 	s.bastion.workshop.bulwark = 10
 	s.tactics.cards = {"entrench": 3}
-	s.tactics.loadout = {"targeting": "toughest", "cards": ["entrench"], "modules": {}, "power": ""}
+	s.tactics.loadout = Tactics.blank().merged({"targeting": "toughest", "cards": ["entrench"]}, true)
 	s.start_run()
 	s.advance_bastion(4000)
 	var copy := reload(s)
@@ -240,7 +242,7 @@ func _saving() -> void:
 	s.tactics.cards = {"pierce": 2}
 	s.tactics.modules.assign(["breech"])
 	s.tactics.research.assign(["slot2"])
-	s.tactics.loadout = {"targeting": "weakest", "cards": ["pierce"], "modules": {"weapon": "breech"}, "power": ""}
+	s.tactics.loadout = Tactics.blank().merged({"targeting": "weakest", "cards": ["pierce"], "modules": {"weapon": "breech"}}, true)
 	s.tactics.presets[2] = s.tactics.loadout.duplicate(true)
 	s.tactics.rolls.cards = 41
 	s.tactics.dry.cards = 7
@@ -252,7 +254,7 @@ func _saving() -> void:
 	var odd: Dictionary = Save.new().decode(JSON.stringify(state))
 	check(odd.has("session"), "an odd tactics block never refuses a save")
 	var t = odd.session.tactics
-	check(t.cards == {"tithe": 1} and t.modules == ["breech"] and t.research.is_empty() and t.loadout == {"targeting": "closest", "cards": ["pierce"], "modules": {}, "power": ""}, "and keeps what reads soundly")
+	check(t.cards == {"tithe": 1} and t.modules == ["breech"] and t.research.is_empty() and t.loadout == Tactics.blank().merged({"cards": ["pierce"]}, true), "and keeps what reads soundly")
 	check(t.presets[0].is_empty() and t.presets[2].cards == ["tithe"] and t.rolls.cards == 0 and t.dry.cards == 0 and t.history == ["ok"], "the rest starts over")
 	state.erase("tactics")
 	check(Save.new().decode(JSON.stringify(state)).session.tactics.encode() == Session.new().tactics.encode(), "a save from before tactics has none")
@@ -403,3 +405,36 @@ func _powers() -> void:
 	b.enemies[0].damage = 1
 	b._move_and_strike()
 	check(b.shield == 0, "once a wave")
+
+func _helpers() -> void:
+	var s := Session.new()
+	var game = Game.new(s)
+	s.bastion.marks = 5000
+	check(not game.act("tactics", {"op": "drone", "id": "spark"}).ok and not game.act("tactics", {"op": "research", "id": "bay"}).ok, "drones need research and tier 2")
+	s.bastion.best[0] = 25
+	for id in ["bay", "spark"]:
+		check(game.act("tactics", {"op": "research", "id": id}).ok, "%s is researched" % id)
+	check(game.act("tactics", {"op": "drone", "id": "spark"}).ok and not game.act("tactics", {"op": "drone", "id": "tender"}).ok, "a researched drone is launched")
+	check(game.act("tactics", {"op": "hound", "id": "hound"}).ok, "the hound comes with the first boss")
+	var effects: Dictionary = s.tactics.kit(s).effects
+	check(effects.get("drone_shot") == 40 and effects.get("hound") == 1, "both join the next run: %s" % effects)
+	var b := field({"drone_shot": 50}, [["normal", 1000, 300], ["normal", 100, 500]])
+	b.reload = 0
+	b._helpers()
+	check(b.enemies[1].hp == 100 - b.weapon_damage() / 2 and b.timers.drone == Bastion.DRONE_SHOT_TICKS, "the Spark drone shoots the weakest")
+	b = field({"drone_mend": 10}, [])
+	b.health = 10
+	b._helpers()
+	check(b.health == 10 + b.max_health() / 10, "the Tender drone repairs")
+	b = field({"hound": 2}, [["normal", 1000, Bastion.CORE_DISTANCE]])
+	b.shield = 0
+	var full := b.health
+	b._move_and_strike()
+	check(b.health == full and b.timers.hound == 200, "the hound catches a strike")
+	b.enemies[0].cooldown = 0
+	b._move_and_strike()
+	check(b.health < full, "but not the next one at once")
+	s.start_run()
+	for wave in range(1, 51):
+		s.tactics.wave_cleared(s, wave)
+	check(s.tactics.hound_level() == 2 and reload(s).tactics.hound_waves == 50, "the hound levels with waves and is saved")

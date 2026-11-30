@@ -69,7 +69,9 @@ const CURVES: Dictionary = {
 }
 const NO_KIT: Dictionary = {"targeting": "closest", "effects": {}}
 # Run counters of automatic powers and helpers, with the most each may hold.
-const TIMERS: Dictionary = {"power": 600, "burst": 60, "stand": 1}
+const TIMERS: Dictionary = {"power": 600, "burst": 60, "stand": 1, "drone": 40, "hound": 240}
+const DRONE_SHOT_TICKS: int = 30
+const DRONE_MEND_TICKS: int = 40
 const SHOCK_CROWD: int = 5 # Enemies within SHOCK_NEAR that set off a Shockwave.
 const SHOCK_NEAR: int = 300
 const SHOCK_REACH: int = 400
@@ -361,6 +363,30 @@ func _powers() -> void:
 				enemy.distance = SHOCK_BACK
 		timers.power = TIMERS.power
 
+# A drone that shoots or repairs, and the hound that waits to catch a strike.
+func _helpers() -> void:
+	if timers.get("hound", 0) > 0:
+		timers.hound -= 1
+	if fx("drone_shot") == 0 and fx("drone_mend") == 0:
+		return
+	if timers.get("drone", 0) > 0:
+		timers.drone -= 1
+		return
+	if fx("drone_mend") > 0:
+		health = mini(max_health(), health + maxi(1, max_health() * fx("drone_mend") / 100))
+		timers.drone = DRONE_MEND_TICKS
+		return
+	var weakest := -1
+	var reach := fire_range()
+	for i in range(enemies.size()):
+		if enemies[i].distance <= reach and (weakest < 0 or enemies[i].hp < enemies[weakest].hp):
+			weakest = i
+	if weakest < 0:
+		return # Ready, waiting for a target.
+	if _hit(enemies[weakest], maxi(1, weapon_damage() * fx("drone_shot") / 100), _veiled()):
+		enemies.remove_at(weakest)
+	timers.drone = DRONE_SHOT_TICKS
+
 # Perks offered after a wave: a seeded pick of those not yet taken.
 func _offer_perks() -> void:
 	var left: Array = Tactics.PERKS.filter(func(p: Dictionary) -> bool: return not perks.has(p.id))
@@ -486,6 +512,7 @@ func _tick() -> void:
 	if status != RUNNING:
 		return
 	_powers()
+	_helpers()
 	_fire()
 	_mend()
 	var total := enemy_count(wave)
@@ -528,6 +555,9 @@ func _move_and_strike() -> void:
 		else:
 			enemy.cooldown = STRIKE_INTERVAL - 1
 			var hit := damage_taken(enemy.damage)
+			if fx("hound") > 0 and timers.get("hound", 0) == 0:
+				timers.hound = 20 * (12 - fx("hound")) # The hound catches this one.
+				continue
 			var absorbed := mini(shield, hit)
 			shield -= absorbed
 			health -= hit - absorbed

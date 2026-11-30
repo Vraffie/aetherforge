@@ -714,3 +714,14 @@ in the Bastion and stays through a Reforge.
   (earned when tier 3 opens) raises a shield of a quarter of the core once a wave
   below 30% core; Overdrive (earned after 300 cleared waves) doubles the fire rate
   for 3 seconds in every 30. Perks, power timers and the offer are saved with the run.
+
+### Defense drones and the companion
+
+- Defense drones are separate from the mining automatons. Researching the Drone bay
+  (300 Marks, tier 2 open) lets one drone fly with a run. The Spark drone (200
+  Marks) shoots the weakest enemy in range for 40% damage every 1.5 seconds; the
+  Tender drone (200 Marks) repairs 2% of the core every 2 seconds. Drone tuning
+  (800 Marks, tier 4) raises both.
+- The Ember hound, the defense companion, is earned at wave 25 on any tier. It
+  catches one strike meant for the core every 11 seconds, a second faster per level,
+  and gains a level for every 50 waves cleared while it comes along (top level 10).
