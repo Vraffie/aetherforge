@@ -6,8 +6,9 @@ extends RefCounted
 const KEY: String = "aetherforge_save" # Present only in wrapped files.
 const FORMAT: int = 1
 # World 1. Raise it when older builds could not load the content, or would drop
-# part of it when they save. 2 added the player level and its Upgrades; 3 geodes.
-const CONTENT: int = 3
+# part of it when they save. 2 added the player level and its Upgrades; 3 geodes;
+# 4 research.
+const CONTENT: int = 4
 
 static func pack(state: String, revision: int, sim_ticks: int, offline_ticks: int) -> String:
 	var fields := {KEY: FORMAT, "content": CONTENT, "revision": str(revision), "sim_ticks": str(sim_ticks), "offline_ticks": str(offline_ticks), "state": state}

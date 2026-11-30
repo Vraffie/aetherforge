@@ -15,6 +15,7 @@ const Materials = preload("res://content/materials.gd")
 const ForgePage = preload("res://ui/forge_page.gd")
 const GeodePage = preload("res://ui/geode_page.gd")
 const ReforgePage = preload("res://ui/reforge_page.gd")
+const ResearchPage = preload("res://ui/research_page.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillPage = preload("res://ui/skill_page.gd")
 const AutomataPage = preload("res://ui/automata_page.gd")
@@ -28,6 +29,7 @@ var menu_page: MenuPage
 var forge_page: ForgePage
 var geode_page: GeodePage
 var reforge_page: ReforgePage
+var research_page: ResearchPage
 var statistics_page: StatisticsPage
 var skill_page: SkillPage
 var automata_page: AutomataPage
@@ -160,6 +162,10 @@ func _build_ui() -> void:
 	forge_page = ForgePage.new()
 	_tab(tabs, "Forge").add_child(forge_page)
 	forge_page.make_requested.connect(func(alloy: int, limit: int): _do("make_alloy", {"alloy": alloy, "limit": limit}))
+	research_page = ResearchPage.new()
+	_tab(tabs, "Research").add_child(research_page)
+	research_page.start_requested.connect(func(id: String): _do("start_research", {"id": id}))
+	research_page.cancel_requested.connect(func(id: String): _do("cancel_research", {"id": id}))
 	automata_page = AutomataPage.new()
 	_tab(tabs, "Automatons").add_child(automata_page)
 	automata_page.automaton_requested.connect(func(): _do("buy_automaton"))
@@ -713,6 +719,7 @@ func _refresh() -> void:
 	skill_page.show_state(session)
 	automata_page.show_state(session)
 	statistics_page.show_state(session)
+	research_page.show_state(session)
 	values.mark.text = str(session.bastion.marks)
 	values.damage.text = str(session.strike_damage())
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
