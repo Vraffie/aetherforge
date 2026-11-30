@@ -32,7 +32,7 @@ var notice: String = "" # Short message, such as the contents of a chest.
 var notice_left: float = 0.0
 var lode_marks: Array[int] = [] # The Lode grade on each rock, -1 for none.
 const LODE_COLORS: Array[Color] = [Palette.TEAL, Palette.VIOLET, Palette.AMBER]
-# Height at the bottom covered by a floating panel. Rocks and messages stay above it.
+# Height at the bottom covered by a floating panel. Rocks stay above it.
 var bottom_lane: float = 0.0:
 	set(value):
 		if value != bottom_lane:
@@ -298,9 +298,12 @@ func _draw() -> void:
 	draw_string_outline(font, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, 5, Palette.VOID)
 	draw_string(font, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, Palette.TEXT)
 	if notice_left > 0.0:
-		var line := Vector2(0, size.y - WALL - 8 - bottom_lane)
-		draw_string_outline(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, 6, Palette.VOID)
-		draw_string(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, Palette.AMBER)
+		# Under the caption: on a short screen the bottom of the floor is scrolled
+		# out of sight. Wrapped to the floor's width.
+		var width := size.x - 2 * WALL
+		var line := Vector2(WALL, 44)
+		draw_multiline_string_outline(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 17, -1, 6, Palette.VOID)
+		draw_multiline_string(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 17, -1, Palette.AMBER)
 
 func _draw_damage(at: Vector2, radius: float, variant: int, hp: int) -> void:
 	# One crack per fifth of durability lost.

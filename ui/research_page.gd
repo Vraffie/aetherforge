@@ -3,6 +3,7 @@ extends VBoxContainer
 # needs and what it gives. Reads the session and changes nothing.
 signal start_requested(id: String)
 signal cancel_requested(id: String)
+const Ladder = preload("res://domains/mining/ladder.gd")
 const Design = preload("res://ui/design.gd")
 const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Research = preload("res://domains/research/research.gd")
@@ -132,6 +133,7 @@ func show_state(s) -> void:
 	for project in Research.PROJECTS:
 		var id: String = project.id
 		var need: Array = research.missing(id)
+		var gate := Ladder.goal(s, "research." + id)
 		var text := ""
 		var button: Button = project_buttons[id]
 		var label: Label = project_labels[id]
@@ -142,9 +144,11 @@ func show_state(s) -> void:
 			text += "%s  ·  %s" % [price_text(project), span(Research.ticks_for(id))]
 			if not need.is_empty():
 				text += "\nNeeds %s" % title_list(need)
+			if gate != "" and research.position(id) < 0:
+				text += "\n%s" % gate
 			if research.position(id) >= 0:
 				button.text = "In queue"
-			elif not need.is_empty():
+			elif not need.is_empty() or gate != "":
 				button.text = "Locked"
 			elif research.queue.size() >= Research.QUEUE_MAX:
 				button.text = "Queue full"
@@ -153,4 +157,4 @@ func show_state(s) -> void:
 		button.disabled = not research.can_start(s, id)
 		label.text = Research.effect_text(id)
 		project_details[id].text = text
-		project_titles[id].add_theme_color_override("font_color", Palette.TEXT if need.is_empty() else Palette.TEXT_DIM)
+		project_titles[id].add_theme_color_override("font_color", Palette.TEXT if need.is_empty() and (gate == "" or research.done.has(id)) else Palette.TEXT_DIM)

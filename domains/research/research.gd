@@ -2,6 +2,7 @@ extends RefCounted
 # Research: timed projects that give permanent bonuses. A project is paid for when
 # it joins the queue, only the first in the queue makes progress, and progress
 # follows the game's own clock. All names and numbers are our own and provisional.
+const Ladder = preload("res://domains/mining/ladder.gd")
 const QUEUE_MAX: int = 3
 const TICKS_PER_MINUTE: int = 1200
 # In an order where every project comes after the ones it needs.
@@ -70,6 +71,8 @@ func ticks_left() -> int:
 func can_start(s, id: String) -> bool:
 	var project := find(id)
 	if project.is_empty() or done.has(id) or position(id) >= 0 or queue.size() >= QUEUE_MAX or not missing(id).is_empty():
+		return false
+	if not Ladder.has(s, "research." + id):
 		return false
 	if s.bastion.marks < project.marks:
 		return false

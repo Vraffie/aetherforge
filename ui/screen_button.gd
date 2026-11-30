@@ -46,6 +46,7 @@ func set_greyed(on: bool) -> void:
 	icon_art.modulate.a = 0.4 if on else 1.0
 	caption.add_theme_color_override("font_color", Palette.TEXT_DIM if on else Palette.TEXT)
 
-func set_note(words: String) -> void:
+func set_note(words: String, color: Color = Palette.TEXT_DIM) -> void:
+	note.add_theme_color_override("font_color", color)
 	note.text = words
 	note.visible = words != ""

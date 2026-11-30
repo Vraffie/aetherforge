@@ -346,7 +346,7 @@ func _navigation() -> void:
 	check(tabs.current_tab == 1 and _lit() == "Bastion", "a pinned screen opens from the bar")
 	main.nav_bar.menu_button.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "More" and _lit() == "More", "the menu opens")
-	check(_listed() == ["market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "the menu holds the rest: %s" % str(_listed()))
+	check(_listed() == ["guardians", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "the menu holds the rest: %s" % str(_listed()))
 	main.menu_page.tiles.skills.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "Skills" and _lit() == "More", "an unpinned screen lights the menu button")
 	check(saved() == 0, "moving between screens saves nothing")
@@ -363,7 +363,7 @@ func _navigation() -> void:
 	check(_bar() == ["Bastion", "Forge", "Skills", "More"] and _lit() == "More", "the new pin goes on the right")
 	check(main.menu_page.tiles.skills.button_pressed and not main.menu_page.tiles.excavation.button_pressed, "pinned screens are marked")
 	main.menu_page.edit_button.pressed.emit()
-	check(_listed() == ["excavation", "market", "research", "automatons", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "the menu follows the bar")
+	check(_listed() == ["excavation", "guardians", "market", "research", "automatons", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "the menu follows the bar")
 	main.menu_page.edit_button.pressed.emit()
 	main.nav_bar.buttons.skills.pressed.emit()
 	check(not main.menu_page.editing and _lit() == "Skills", "leaving the menu ends the choosing")
@@ -386,7 +386,7 @@ func _locks() -> void:
 	main.nav_bar.menu_button.pressed.emit()
 	main._refresh()
 	var tiles: Dictionary = main.menu_page.tiles
-	check(_listed() == ["forge", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "locked screens are listed, pinned or not: %s" % str(_listed()))
+	check(_listed() == ["forge", "guardians", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "locked screens are listed, pinned or not: %s" % str(_listed()))
 	for id in ["automatons", "skills", "reforge"]:
 		check(tiles[id].disabled and tiles[id].note.visible and tiles[id].note.text.begins_with("Locked: "), "%s shows its goal" % id)
 	check(not tiles.forge.disabled and not tiles.statistics.disabled, "an open screen is not greyed")
@@ -474,7 +474,7 @@ func _guardian_panel() -> void:
 			check(not box.intersects(control.get_global_rect()), "the panel covers no floating control, guide paused %s" % paused)
 		check(panel.challenge_button.size.y >= 48, "challenge button target")
 	check(main.floor_button.disabled, "the way down is shut at a gate")
-	check(panel.title_label.text.begins_with("Guardian of floor 3"), panel.title_label.text)
+	check(panel.title_label.text.begins_with("Rubble Warden · floor 3") and panel.opens_label.text == "Opens: The Research screen", panel.title_label.text)
 	check(not panel.challenge_button.disabled and panel.state_label.text.begins_with("A fight lasts 0:30"), panel.state_label.text)
 	saved()
 	panel.challenge_button.pressed.emit()
@@ -495,13 +495,22 @@ func _guardian_panel() -> void:
 	main.game.step(1, 1)
 	main._refresh()
 	check(fresh.guardians.beaten == 1, "the guardian falls")
-	check(view.notice.begins_with("Floor 3 guardian beaten: +4 "), view.notice)
-	check(view.notice.ends_with("+%d Cogs" % (fresh.automata.cogs - cogs)), view.notice)
+	check(view.notice.begins_with("Rubble Warden beaten!\n+4 "), view.notice)
+	check(view.notice.ends_with("+%d Cogs\nOpened: The Research screen" % (fresh.automata.cogs - cogs)), view.notice)
 	check(not panel.visible and view.bottom_lane == 0.0, "the panel leaves until the next gate")
 	check(not main.floor_button.disabled, "the way down opens")
 	view.announce("")
 	main._refresh()
 	check(view.notice == "", "a win is announced once")
+	check(fresh.fresh == ["research"] and main.nav_bar.menu_button.note.text == "New" and main.menu_page.tiles.research.note.text == "New", "what opened is marked New")
+	saved()
+	main._open_screen("research")
+	check(fresh.fresh.is_empty() and saved() == 1 and main.nav_bar.menu_button.note.text == "", "opening it clears the mark")
+	main._open_screen("guardians")
+	var ladder = main.guardians_page
+	check(ladder.next_title.text == "Next: Ledger Golem · floor 6" and ladder.next_opens.text == "Opens: The Market", ladder.next_title.text)
+	check(ladder.behind[0].visible and not ladder.behind[1].visible and ladder.ahead[2].visible and not ladder.ahead[1].visible, "the ladder shows what is behind and ahead")
+	main._open_screen("excavation")
 	fresh.guardians.beaten = 9
 	fresh.mining.floor_number = 30
 	fresh.mining.deepest = 30
@@ -571,6 +580,8 @@ func _veins() -> void:
 	fresh.heirloom_seed = 77
 	fresh.guide.paused = true
 	fresh.mining.deepest = 4
+	fresh.guardians.beaten = 3
+	main.guardians_seen = 3
 	main.session = fresh
 	main.game.session = fresh
 	main.tabs.current_tab = 0
@@ -617,9 +628,10 @@ func _bench() -> void:
 	fresh.guide.paused = true
 	fresh.reforges = 10
 	fresh.temper = 20
+	fresh.guardians.beaten = 7
 	main.session = fresh
 	main.game.session = fresh
-	main.guardians_seen = 0
+	main.guardians_seen = 7
 	main.lodes_seen = 0
 	main.tabs.current_tab = 0
 	main._refresh()

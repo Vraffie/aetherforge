@@ -1,12 +1,14 @@
 extends PanelContainer
-# The next guardian, floating on the mine floor once the dig has reached it.
+# The next guardian and what it opens, below the mine once the dig has reached it.
 # Reads the session and changes nothing.
 signal challenge_requested
 const Guardians = preload("res://domains/mining/guardians.gd")
+const Ladder = preload("res://domains/mining/ladder.gd")
 const Palette = preload("res://art/palette.gd")
 var title_label: Label
 var health_bar: ProgressBar
 var state_label: Label
+var opens_label: Label
 var challenge_button: Button
 
 func _init() -> void:
@@ -32,6 +34,7 @@ func _init() -> void:
 	health_bar.custom_minimum_size = Vector2(0, 6)
 	words.add_child(health_bar)
 	state_label = _line(words, 13, Palette.TEXT)
+	opens_label = _line(words, 13, Palette.TEXT_DIM)
 	challenge_button = Button.new()
 	challenge_button.text = "Challenge"
 	challenge_button.custom_minimum_size = Vector2(100, 48)
@@ -58,7 +61,8 @@ func show_state(s) -> void:
 	if not visible:
 		return
 	var full := Guardians.health(guardians.beaten)
-	title_label.text = "Guardian of floor %d  ·  %d / %d health" % [Guardians.floor_of(guardians.beaten), guardians.remaining(), full]
+	title_label.text = "%s · floor %d  ·  %d / %d health" % [Ladder.title(guardians.beaten), Guardians.floor_of(guardians.beaten), guardians.remaining(), full]
+	opens_label.text = "Opens: %s" % Ladder.RUNGS[guardians.beaten].gives
 	health_bar.max_value = full
 	health_bar.value = guardians.remaining()
 	var refusal: String = guardians.refusal(s)

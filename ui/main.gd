@@ -24,6 +24,8 @@ const Veins = preload("res://domains/mining/veins.gd")
 const Lodes = preload("res://domains/mining/lodes.gd")
 const GuardianPanel = preload("res://ui/guardian_panel.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
+const Ladder = preload("res://domains/mining/ladder.gd")
+const GuardiansPage = preload("res://ui/guardians_page.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillPage = preload("res://ui/skill_page.gd")
 const AutomataPage = preload("res://ui/automata_page.gd")
@@ -116,6 +118,7 @@ var lode_page: LodePage
 var veins_page: VeinsPage
 var keg_button: Button
 var lodes_seen: int = 0 # Lode held at the last redraw.
+var guardians_page: GuardiansPage
 var guardian_panel: GuardianPanel
 var guardians_seen: int = 0 # Beaten ones already announced.
 var status: Label
@@ -239,6 +242,8 @@ func _build_ui() -> void:
 	_tab(tabs, "Forge").add_child(forge_page)
 	forge_page.refine_requested.connect(func(): _do("refine_all"))
 	forge_page.make_requested.connect(func(alloy: int, limit: int): _do("make_alloy", {"alloy": alloy, "limit": limit}))
+	guardians_page = GuardiansPage.new()
+	_tab(tabs, "Guardians").add_child(guardians_page)
 	market_page = MarketPage.new()
 	_tab(tabs, "Market").add_child(market_page)
 	market_page.sell_requested.connect(func(tier: int, percent: int): _do("sell_ore", {"tier": tier, "percent": percent}))
@@ -407,6 +412,8 @@ func _build_navigation(parent: Control) -> void:
 		reforge_page.disarm()
 		menu_page.set_editing(false)
 		open_all_result.hide()
+		if session.fresh.has(_current_screen()):
+			_do("see_screen", {"id": _current_screen()})
 		_refresh_navigation())
 
 func _open_screen(id: String) -> void:
@@ -699,7 +706,9 @@ func _refresh_guardian() -> void:
 	if session.guardians.beaten > guardians_seen:
 		var index: int = session.guardians.beaten - 1
 		var reward: Dictionary = Guardians.reward(index)
-		mine_floor.announce("Floor %d guardian beaten: +%d %s, +%d Cogs" % [Guardians.floor_of(index), reward.bars, Materials.item_name(reward.item, reward.bars), session.guardian_cogs(index)])
+		var opens: Array = Ladder.RUNGS[index].opens
+		var gained := "" if opens.all(func(id): return session.access.has(id)) else "\nOpened: %s" % Ladder.RUNGS[index].gives
+		mine_floor.announce("%s beaten!\n+%d %s, +%d Cogs%s" % [Ladder.title(index), reward.bars, Materials.item_name(reward.item, reward.bars), session.guardian_cogs(index), gained])
 	guardians_seen = session.guardians.beaten
 
 func _floor_control(parent: Control, text_value: String, hint: String, action: Callable) -> Button:
@@ -887,7 +896,7 @@ func _refresh_context() -> void:
 	var tier: int = session.mining.tier()
 	var captions := {"excavation": "Floor %d · %s · %.1f ore per rock" % [session.mining.floor_number, Materials.ORES[tier], session.mining.ore_percent / 100.0],
 		"bastion": "Defend the forge · mining continues in the Hollow",
-		"forge": "Materials & alloys", "market": "%d Gold · sell ore and improve your tools" % session.market.gold,
+		"forge": "Materials & alloys", "guardians": "%d of %d beaten" % [session.guardians.beaten, Guardians.COUNT], "market": "%d Gold · sell ore and improve your tools" % session.market.gold,
 		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs,
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
 		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.held, "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.temper,
@@ -1017,6 +1026,7 @@ func _refresh() -> void:
 	skill_page.show_state(session)
 	automata_page.show_state(session)
 	statistics_page.show_state(session)
+	guardians_page.show_state(session)
 	research_page.show_state(session)
 	market_page.show_state(session)
 	values.mark.text = Design.amount(session.bastion.marks)

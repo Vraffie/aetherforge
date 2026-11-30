@@ -6,9 +6,11 @@ const Unlocks = preload("res://domains/unlocks.gd")
 const ScreenButton = preload("res://ui/screen_button.gd")
 const Design = preload("res://ui/design.gd")
 const Upcoming = preload("res://domains/upcoming.gd")
+const Palette = preload("res://art/palette.gd")
 var editing: bool = false
 var pins: Array[String] = []
 var goals: Dictionary = {}
+var fresh: Array[String] = [] # Screens with something not yet seen.
 var hint: Label
 var tiles: Dictionary = {}
 var edit_button: Button
@@ -52,6 +54,7 @@ func set_editing(on: bool) -> void:
 
 func show_state(session) -> void:
 	pins = session.pins.duplicate()
+	fresh = session.fresh.duplicate()
 	goals = {}
 	for id in Screens.IDS:
 		if not Unlocks.open(session, id):
@@ -75,7 +78,8 @@ func _redraw() -> void:
 		var tile: ScreenButton = tiles[id]
 		var pinned := pins.has(id)
 		var locked := goals.has(id)
-		tile.visible = editing or (locked and show_locked) or (not locked and not pinned)
+		var new_here := fresh.has(id) and not locked
+		tile.visible = editing or (locked and show_locked) or (not locked and (not pinned or new_here))
 		tile.toggle_mode = editing
 		tile.set_pressed_no_signal(editing and pinned)
 		tile.set_greyed((locked and not (editing and pinned)) or (editing and full and not pinned))
@@ -84,7 +88,9 @@ func _redraw() -> void:
 			words = "Locked: " + goals[id]
 		elif editing:
 			words = "On the bar" if pinned else ("Bar is full" if full else "Tap to pin")
-		tile.set_note(words)
+		elif new_here:
+			words = "New"
+		tile.set_note(words, Palette.AMBER if new_here and not editing else Palette.TEXT_DIM)
 	next_label.text = ""
 	for id in ["automatons", "skills", "research", "veins", "market", "lodes", "reforge"]:
 		if goals.has(id):

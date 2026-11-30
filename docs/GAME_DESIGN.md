@@ -510,3 +510,30 @@ the screen does not offer pause or recovery.
   keeps the numbers safe. A boss gets there between waves 440 and 490, far beyond what the
   present upgrade caps can reach.
 - Upgrades still have caps, so they decide how far a run gets.
+
+## 2026-11-30: The guardian ladder
+
+Each guardian has a name and opens something the first time it is beaten. This
+replaces the floor goals that opened Research, the Market and Veins, and the rule
+that every research project and the whole Bench were open at once. Names and
+placements are placeholders.
+
+| Guardian | Floor | First defeat opens |
+|---|---|---|
+| Rubble Warden | 3 | The Research screen |
+| Ledger Golem | 6 | The Market |
+| Seam Stalker | 9 | Veins to survey and carve |
+| Lodestone Brute | 12 | Lode reading research, for Lode and blast kegs |
+| Gearjaw | 15 | Gear charts research |
+| Lamp Eater | 18 | Lamp relays and Long watch research |
+| Clockwork Sentinel | 21 | The Clockwork Hammer, for automatic Reforge |
+| Deep Colossus | 24 | Bit geometry research |
+| Cinder Matriarch | 27 | Forge draught research |
+| Heart of the Hollow | 30 | Hollow atlas research |
+
+- A Guardians screen, open from the start, shows the next guardian with what it
+  takes, pays and opens, then the rest of the ladder. The panel under the mine and
+  the victory message name the opening.
+- A screen that gains something is marked "New" until it is opened.
+- A save from before the ladder keeps everything it could already use.
+- The Reforge gate is unchanged: floor 15 and a first defense.

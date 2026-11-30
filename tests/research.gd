@@ -31,6 +31,7 @@ func _rich():
 	for item in range(s.refinery.stock.size()):
 		s.refinery.stock[item] = 1000
 	s.bastion.marks = 1000
+	s.guardians.beaten = 10 # Every project open.
 	return s
 
 func _finish(s, ids: Array) -> void:
@@ -158,9 +159,9 @@ func _reforge() -> void:
 	check(s.start_research("tips") and s.cancel_research("tips") == 1 and s.refinery.stock[2] == 30, "bars paid since then do")
 	# The lock never closes again.
 	var fresh = Session.new()
-	check(not Unlocks.open(fresh, "research") and Unlocks.goal(fresh, "research") == "Reach floor 4", "locked at the start")
-	fresh.mining.deepest = 4
-	check(Unlocks.open(fresh, "research"), "opens at floor 4")
+	check(not Unlocks.open(fresh, "research") and Unlocks.goal(fresh, "research") == "Beat the Rubble Warden on floor 3", "locked at the start")
+	fresh.guardians.beaten = 1
+	check(Unlocks.open(fresh, "research"), "opens with the first guardian")
 	_gate(fresh)
 	Reforge.apply(fresh, Reforge.revision(fresh))
 	check(fresh.reforges == 1 and fresh.mining.deepest < 4, "back near the top")

@@ -8,6 +8,7 @@ signal upgrade_requested(id: String)
 signal bench_requested(id: String)
 signal auto_requested(on: bool, floor_number: int, minutes: int)
 const Bench = preload("res://domains/prestige/bench.gd")
+const Ladder = preload("res://domains/mining/ladder.gd")
 const GuardianPanel = preload("res://ui/guardian_panel.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
@@ -355,8 +356,11 @@ func _show_bench(session) -> void:
 			row.effect.text = "Now: %s" % Bench.effect(id, now)
 		else:
 			row.effect.text = "Now: %s\nNext: %s" % [Bench.effect(id, now), Bench.effect(id, now + 1)]
-		row.buy.text = "%d Temper" % price if price >= 0 else "Complete"
-		row.buy.disabled = price < 0 or session.temper < price
+		var gate := Ladder.goal(session, "bench." + id) if now == 0 else ""
+		if gate != "":
+			row.effect.text += "\n%s" % gate
+		row.buy.text = "Locked" if gate != "" else "%d Temper" % price if price >= 0 else "Complete"
+		row.buy.disabled = gate != "" or price < 0 or session.temper < price
 	var owned: bool = bench.level("clockwork") > 0
 	auto_floor = bench.auto_floor
 	auto_wait = bench.auto_wait
@@ -369,7 +373,8 @@ func _show_bench(session) -> void:
 	wait_button.text = "At least %d minutes apart  (tap to change)" % auto_wait
 	var left: int = bench.waiting(session.sim_ticks)
 	if not owned:
-		auto_status.text = "Locked: buy the %s." % Bench.ITEMS.clockwork.title
+		var gate := Ladder.goal(session, "bench.clockwork")
+		auto_status.text = "Locked: buy the %s." % Bench.ITEMS.clockwork.title if gate == "" else "Locked. %s, then buy the %s." % [gate, Bench.ITEMS.clockwork.title]
 	elif not bench.auto_on:
 		auto_status.text = "Off."
 	elif left > 0:

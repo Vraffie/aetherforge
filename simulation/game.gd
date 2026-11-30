@@ -62,9 +62,10 @@ const ACTIONS: Dictionary = {
 	"set_guide_paused": {"on": TYPE_BOOL},
 	"finish_guide": {},
 	"set_pins": {"ids": TYPE_ARRAY},
+	"see_screen": {"id": TYPE_STRING},
 }
 # These are saved as soon as they succeed. The rest wait for the timed save.
-const SAVE_NOW: Array[String] = ["open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
+const SAVE_NOW: Array[String] = ["open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen"]
 
 var session
 var sequence: int = 0 # Numbers the events of this launch; not saved.
@@ -220,4 +221,5 @@ func _run(action: String, args: Dictionary) -> Variant:
 			s.guide.step = s.guide.DONE
 			return true
 		"set_pins": return s.set_pins(args.ids)
+		"see_screen": return s.see_screen(args.id)
 	return null
