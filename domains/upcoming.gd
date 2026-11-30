@@ -5,10 +5,7 @@ extends RefCounted
 const NEXT: Array = [
 	["Enemy counterplay", "New Bastion threats, each with a clear answer."],
 	["Tactics and builds", "Bastion research and choices that shape a run."],
-	["Trials", "Short runs with a rule against you, for a lasting perk."],
 ]
 const LATER: Array = [
-	["Run archive", "Recent Bastion runs and the next milestone."],
-	["Task board", "Optional goals with rewards."],
 	["Raids", "A hard encounter for a prepared team."],
 ]

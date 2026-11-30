@@ -616,3 +616,35 @@ First working versions; every name and number is a placeholder.
 - **Skill study:** fragments from the old gallery and long descents buy extra skill points, still
   outside Reforge.
 - **Shells:** Scholar (50% more XP) and Tinker (50% more Cogs) join Breaker and Hauler.
+
+## 2026-11-30: Goals (first working version)
+
+Optional goals on three screens. Every name and number is a placeholder. Tables
+are in `content/goals.gd`, state and rules in `domains/ventures/goals.gd`, saved
+inside the optional `ventures` field.
+
+| Screen | Opens at | Holds |
+|---|---|---|
+| Challenges | first guardian | Trials, task board, events, seasons |
+| Mastery | third guardian | World 1 mastery |
+| Records | first guardian | Completion checklist, achievements, milestones, run history, acquisition log |
+
+- **Trials**: five restricted runs, one at a time. A trial opens once its floor
+  has been reached, counts only rocks broken on that floor or deeper, and has a
+  limit in session time. Rules cut pickaxe damage or stop automatic mining,
+  automatons or blast kegs. Starting one refills the floor. Giving up or running
+  out costs nothing. Each is passed once for a permanent reward; two of them
+  lower guardian armour (2 and 3).
+- **Task board**: five repeatable tasks without a time limit, paying shards.
+  Each counts from its last claim.
+- **Events and seasons**: worked out from the session clock only, no service and
+  no device date. One event is on at a time (30 minutes of play each) and keeps
+  its progress while away; a full one can be claimed later and fills at most once
+  per turn. Four events make a season. Three seasons take turns, keep their
+  counts, and each gives one permanent reward after three event claims.
+- **Mastery**: eight tracks of three steps, claimed in order, each step a
+  permanent effect.
+- **Achievements**: sixteen, claimed once for shards.
+- **Checklist**: nine finite lines. Items without a top level are left out of the
+  top-level line.
+- **Reforge** keeps all of this except the running trial, which ends.

@@ -210,7 +210,7 @@ func strike_damage_at(pickaxe_level: int) -> int:
 	damage = (damage * (100 + ventures.bonus("damage")) + 99) / 100
 	damage = (damage * (100 + market.bonus("damage")) + 99) / 100
 	damage = (damage * (100 + lodes.bonus("edge")) + 99) / 100
-	return (damage * (100 + veins.bonus("damage")) + 99) / 100
+	return ventures.goals.restrict((damage * (100 + veins.bonus("damage")) + 99) / 100)
 
 func _research_percent(effect: String) -> int:
 	return 100 + research.bonus(effect)
@@ -345,7 +345,7 @@ func kegs_open() -> bool:
 	return best_floor() >= Kegs.UNLOCK_FLOOR
 
 func can_throw_keg() -> bool:
-	return kegs_open() and kegs.stored > 0 and not mining.cleared()
+	return kegs_open() and kegs.stored > 0 and not mining.cleared() and not ventures.goals.forbids("kegs")
 
 func keg_damage() -> int:
 	return Kegs.damage(strike_damage(), lodes) * (100 + ventures.bonus("keg_damage")) / 100
@@ -381,7 +381,7 @@ func automaton_interval() -> int:
 # One tick of automaton work. They all swing together, each starting at its own
 # rock counted from the far end of the floor, so no random numbers are involved.
 func _advance_automata() -> void:
-	if automata.count == 0 or mining.cleared():
+	if automata.count == 0 or mining.cleared() or ventures.goals.forbids("crew"):
 		return
 	automata.ticks += 1
 	if automata.ticks < automaton_interval():
@@ -556,7 +556,7 @@ func advance(ticks: int) -> bool:
 		else:
 			respawn_ticks = 0
 		_advance_automata()
-		if auto_enabled and automation_unlocked:
+		if auto_enabled and automation_unlocked and not ventures.goals.forbids("auto"):
 			auto_ticks += 1
 			if auto_ticks >= strike_interval():
 				auto_ticks = 0
@@ -564,4 +564,5 @@ func advance(ticks: int) -> bool:
 					if mining.nodes[index] > 0:
 						strike(index)
 						break
+		ventures.goals.advance_tick(self)
 	return true
