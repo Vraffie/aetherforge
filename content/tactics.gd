@@ -29,7 +29,21 @@ const EFFECTS: Dictionary = {
 	"shockwave": {"text": "Shockwave", "low": 0, "high": 1},
 	"laststand": {"text": "Last stand", "low": 0, "high": 1},
 	"overdrive": {"text": "Overdrive", "low": 0, "high": 1},
+	"drone_shot": {"text": "Spark drone: a shot of %d%% damage every 1.5 s", "low": 0, "high": 400},
+	"drone_mend": {"text": "Tender drone: repairs %d%% of the core every 2 s", "low": 0, "high": 100},
+	"hound": {"text": "Ember hound, level %d", "low": 0, "high": 10},
 }
+
+# Defense drones, separate from the mining automatons: one flies with a run once
+# the Drone bay is researched. Each is researched itself; tuning adds `tuned`.
+const DRONES: Array = [
+	{"id": "spark", "title": "Spark drone", "effects": {"drone_shot": 40}, "tuned": {"drone_shot": 20}, "text": "Shoots the weakest enemy in range."},
+	{"id": "tender", "title": "Tender drone", "effects": {"drone_mend": 2}, "tuned": {"drone_mend": 1}, "text": "Repairs the core."},
+]
+# The defense companion: earned with the first beaten boss, it levels with every
+# wave cleared while it is carried, and catches a strike meant for the core.
+const HOUND_WAVES: int = 50 # Waves per level.
+const HOUND_MAX: int = 10
 
 # Run-only perks: one of three is offered after every tenth wave of a run and
 # lasts until the run ends.
@@ -95,6 +109,10 @@ const DROPS: Dictionary = {
 const RESEARCH: Array = [
 	{"id": "slot2", "title": "Second tactic slot", "marks": 150, "tier": 1},
 	{"id": "slot3", "title": "Third tactic slot", "marks": 900, "tier": 3},
+	{"id": "bay", "title": "Drone bay", "marks": 300, "tier": 2},
+	{"id": "spark", "title": "Spark drone", "marks": 200, "tier": 2},
+	{"id": "tender", "title": "Tender drone", "marks": 200, "tier": 2},
+	{"id": "tuning", "title": "Drone tuning", "marks": 800, "tier": 4},
 ]
 const BASE_SLOTS: int = 1
 const PRESETS: int = 3
@@ -117,6 +135,12 @@ static func perk(id: String) -> Dictionary:
 
 static func power(id: String) -> Dictionary:
 	for entry in POWERS:
+		if entry.id == id:
+			return entry
+	return {}
+
+static func drone(id: String) -> Dictionary:
+	for entry in DRONES:
 		if entry.id == id:
 			return entry
 	return {}
@@ -162,6 +186,13 @@ static func kit_for(loadout: Dictionary, levels: Dictionary) -> Dictionary:
 		_add(effects, module(sockets[socket]).get("effects", {}))
 	if not power(loadout.get("power", "")).is_empty():
 		effects[loadout.power] = 1
+	var helper := drone(loadout.get("drone", ""))
+	if not helper.is_empty():
+		_add(effects, helper.effects)
+		if loadout.get("tuned", false):
+			_add(effects, helper.tuned)
+	if loadout.get("hound", 0) > 0:
+		effects["hound"] = loadout.hound
 	for effect in effects.keys():
 		effects[effect] = clampi(effects[effect], EFFECTS[effect].low, EFFECTS[effect].high)
 		if effects[effect] == 0:
