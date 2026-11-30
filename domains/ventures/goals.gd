@@ -12,7 +12,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Completion = preload("res://domains/completion.gd")
 
 const LIMIT: int = 9223372036854775807
-const TICKS_PER_SECOND: int = 10
+const TICKS_PER_SECOND: int = 20 # The session clock while playing.
 const LOG_SIZE: int = 30
 const LINE_LIMIT: int = 80
 const SHOWN_LINES: int = 12 # Of each log on the records screen.

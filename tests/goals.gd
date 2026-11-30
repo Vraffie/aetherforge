@@ -80,9 +80,10 @@ func _trials() -> void:
 	check(s.ventures.goals.run.is_empty() and s.ventures.goals.passed == ["trial_blunt"] and s.ventures.bonus("sharp") == 2, "the last rock passes it")
 	check(not game.act("trial_start", {"id": "trial_blunt"}).ok, "passed once")
 	check(game.act("trial_start", {"id": "trial_hands"}).ok, "the next can start")
-	s.advance(1200)
-	s.advance(1200)
-	s.advance(599)
+	check(s.ventures.goals.run.left == 5 * 60 * 20 and Content.EVENT_TICKS == 30 * 60 * 20, "trials and events last their shown minutes at twenty ticks a second")
+	for i in range(4):
+		s.advance(1200)
+	s.advance(1199)
 	check(s.ventures.goals.run.left == 1, "time counts down")
 	s.advance(1)
 	check(s.ventures.goals.run.is_empty() and s.ventures.goals.passed.size() == 1 and "out of time" in s.ventures.goals.runs[-1], "time runs out")
