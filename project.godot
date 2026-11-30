@@ -1,12 +1,12 @@
 config_version=5
 [application]
 config/name="Aetherforge"
-run/main_scene="res://ui/main.tscn"
+run/main_scene="res://ui/workshop.tscn"
 [display]
 window/size/viewport_width=390
 window/size/viewport_height=844
-window/size/window_width_override=720
-window/size/window_height_override=900
+window/size/window_width_override=1440
+window/size/window_height_override=810
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 [rendering]

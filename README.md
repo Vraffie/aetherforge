@@ -7,11 +7,13 @@ Primary genres: incremental, idle, tower defense. Secondary: strategy, automatio
 
 Run `godot --path .` from the repository root. CI uses Godot 4.4.1. See [setup and headless checks](docs/BOOTSTRAP.md).
 
-New games open with an optional eight-step **Getting started** guide. Mine and refine your first bar, upgrade the pickaxe, claim an automaton, defend the Bastion, open a cache, research automatic mining and read the Reforge preview. Each objective advances when you do it, and the guide remembers your place when you close the game. Use **Pause getting started** under **More → Preferences** to play freely and **Resume getting started** to return. Tap **?** beside the current objective for instructions. Older saves can opt in.
+New games open with an optional eight-step **Getting started** guide. Mine and refine your first bar, upgrade the pickaxe, claim an automaton, defend the Bastion, open a cache, research automatic mining and read the Reforge preview. Each objective advances when you do it, and the guide remembers your place when you close the game. Use **Pause getting started** in the Excavation Tools drawer to play freely and **Resume getting started** to return. Hover the current objective for instructions; its arrow opens the relevant screen or drawer. Older saves can opt in.
 
 The Hollow has 30 floors, ten ores and their bars, and four alloys. Hold a rock to mine, refine your ore, then spend bars on your pickaxe. Start a tier 1 Bastion run and clear wave 1. Reach floor 15 to make your first Reforge. You can continue digging before you reset to earn more Temper. One Temper buys the Founder’s Maul, which improves the next dig.
 
-The bottom bar holds up to three pinned screens and **More**. Available unpinned screens appear under More; future discoveries and their requirements are available in its catalog. The first automaton is free. The automatic pickaxe is a separate unlock costing ten Marks.
+The Warm Basalt shell opens on Excavation: a seven-pillar desktop rail and a fixed **Mine / Forge / Bastion / Research / More** mobile bar. Secondary screens and Settings live in **Archive** (desktop) or **More** (mobile); future discoveries and their requirements remain in its catalog. Garden is visibly locked until cultivation is implemented. Earlier saved pin preferences are preserved for compatibility. The first automaton is free. The automatic pickaxe is a separate unlock costing ten Marks.
+
+Excavation uses native geometric vector art, with **Tools / Finds / Crew** in its contextual inspector or mobile drawer. Refining is available in Tools and Forge. See the [desktop preview](docs/design-kit/previews/excavation-desktop.png), [phone preview](docs/design-kit/previews/excavation-mobile.png), and [future UI design contract](docs/UI_DESIGN.md). Secondary pages retain their existing components inside the shared shell.
 
 ### Saves and time away
 

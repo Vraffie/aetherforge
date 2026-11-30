@@ -1,0 +1,44 @@
+:root {
+  /* Base Surfaces (60%) */
+  --bg-soot: #121110;
+  --surface-basalt: #1B1917;
+  --surface-hearth: #24211E;
+  --border-ash: #38332E;
+
+  /* Typography & Neutrals (30%) */
+  --text-bone: #E4DFD7;
+  --text-ash: #8F887F;
+  --text-locked: #4A453F;
+
+  /* Semantic Accents (10%) */
+  --accent-bronze: #B88A4D;
+  --accent-ember: #D96B27;
+  --accent-verdigris: #4E8C75;
+  --accent-amethyst: #7E6AA8;
+  --accent-rust: #A84A3E;
+
+  /* Layout & Geometry */
+  --hud-height: 44px;
+  --nav-rail-width: 72px;
+  --inspector-width: 360px;
+  --chamfer-sm: 4px;
+  --chamfer-md: 6px;
+}
+
+.tabular-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.chamfer-panel {
+  clip-path: polygon(
+    var(--chamfer-md) 0,
+    calc(100% - var(--chamfer-md)) 0,
+    100% var(--chamfer-md),
+    100% calc(100% - var(--chamfer-md)),
+    calc(100% - var(--chamfer-md)) 100%,
+    var(--chamfer-md) 100%,
+    0 calc(100% - var(--chamfer-md)),
+    0 var(--chamfer-md)
+  );
+}

@@ -1,0 +1,184 @@
+extends SceneTree
+# Exercise the shipped scene, its real signals and the same action/save controller.
+const Session = preload("res://domains/excavation_session.gd")
+const Screens = preload("res://domains/screens.gd")
+const Upgrades = preload("res://domains/mining/upgrades.gd")
+class MemorySave extends "res://persistence/excavation_save.gd":
+	func open_slots(_slot: String, _older: Array[String], _time: int) -> Dictionary:
+		return {"loaded": {}, "can_save": false, "notice": ""}
+var failures: Array[String] = []
+var main
+func check(ok: bool, message: String) -> void:
+	if not ok:
+		failures.append(message)
+func _initialize() -> void:
+	_run.call_deferred()
+func settle() -> void:
+	for i in range(6):
+		await process_frame
+func fixture(progressed: bool):
+	var s := Session.new()
+	s.guide.step = s.guide.DONE
+	if progressed:
+		s.reforges = 1
+		s.guardians.beaten = 10
+		s.mining.deepest = 30
+		s.automation_unlocked = true
+		s.xp = preload("res://domains/player_level.gd").total_for(30)
+		s.refinery.stock.fill(9223372036854775807)
+		s.mining.ores.fill(9223372036854775807)
+		s.pins.assign(["settings", "market", "reforge"])
+	return s
+func _run() -> void:
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	main = load("res://ui/workshop.tscn").instantiate()
+	main.codec = MemorySave.new()
+	root.add_child(main)
+	main.set_process(false)
+	await settle()
+	var shell = main.workshop
+	for progressed in [false,true]:
+		main.session = fixture(progressed)
+		main.guardians_seen = main.session.guardians.beaten
+		main._refresh()
+		var before: String = main.codec.encode(main.session,1)
+		for extent in [Vector2i(360,800),Vector2i(390,844),Vector2i(720,900),Vector2i(1280,720),Vector2i(1440,810),Vector2i(1920,1080)]:
+			root.size = extent
+			main.size = Vector2(extent)
+			main._workshop_screen("excavation")
+			await settle()
+			check(main._current_screen() == "excavation","returning to Mine keeps the selected tab")
+			var context := "%s / progressed %s" % [extent,progressed]
+			check(shell.hud.size.y == 44,context+" / slim HUD")
+			check(shell.mobile == (extent.x < 1000),context+" / layout breakpoint")
+			check(shell.rail.visible != shell.mobile and shell.bottom.visible == shell.mobile,context+" / one navigation")
+			if shell.mobile:
+				check(shell.mobile_buttons.size() == 5,context+" / five mobile pillars")
+				check(main.get_global_rect().encloses(shell.bottom.get_global_rect()),context+" / fixed bar remains visible")
+			else:
+				check(shell.rail.size.x == 72 and shell.inspector.size.x == 360,context+" / rail and inspector dimensions")
+			for tab in ["Tools","Finds","Crew"]:
+				shell._show_drawer(tab)
+				for category in Upgrades.MENUS:
+					shell._show_equipment(category)
+					await settle()
+					layout(context+" / "+tab+" / "+category)
+					if tab == "Tools":
+						for id in shell.upgrade_cards:
+							var expected: bool = Upgrades.TRACKS[id].menu == category and (id != "drill" or progressed)
+							check(shell.upgrade_cards[id].card.visible == expected,context+" / upgrade accessible "+id)
+			for i in range(20):
+				var position: Vector2 = main.mine_floor.rock_position(i)
+				check(Rect2(Vector2.ZERO,main.mine_floor.size).has_point(position),context+" / rock reachable "+str(i))
+				check(main.mine_floor.rock_at(position) == i,context+" / correct target "+str(i))
+				if main.keg_button.visible:
+					check(not main.keg_button.get_global_rect().grow(main.mine_floor.rock_radius()).has_point(main.mine_floor.get_global_transform() * position),context+" / tactical action does not cover rock "+str(i))
+			for id in Screens.IDS:
+				main.tabs.current_tab = Screens.IDS.find(id)
+				main._refresh()
+				await settle()
+				layout(context+" / "+id)
+				if id == "forge":
+					check(main.refine_button.is_visible_in_tree(),context+" / refining accessible in Forge")
+			main._workshop_screen("")
+			await settle()
+			if progressed:
+				check(main.menu_page.tiles.settings.visible and main.menu_page.tiles.market.visible,context+" / old pins do not strand screens")
+		check(before == main.codec.encode(main.session,1),"browsing and resizing preserve saved state")
+		if not Screens.IDS.has("cultivation"):
+			check(shell.rail_buttons.cultivation.button.disabled,"unbuilt cultivation stays visibly locked")
+	main.save_notice = "Newer save · writes are disabled"
+	main._refresh()
+	check(shell.warning.visible and shell.warning.text == main.save_notice,"save warning survives new shell")
+	main.save_notice = ""
+	await _actions()
+	_preview()
+	# Maximum workshop levels must not index a nonexistent fifth alloy.
+	main.session = fixture(true)
+	main.session.damage = 40
+	for id in main.session.levels:
+		if Upgrades.TRACKS.has(id):
+			main.session.levels[id] = Upgrades.TRACKS[id].max
+	main._refresh()
+	for id in shell.upgrade_cards:
+		check(shell.upgrade_cards[id].buy.disabled,"maximum level disabled: "+id)
+	main.free()
+	for failure in failures.slice(0,50):
+		push_error(failure)
+	print(JSON.stringify({"suite":"workshop_design","passed":failures.is_empty(),"failures":failures.size()}))
+	quit(0 if failures.is_empty() else 1)
+func layout(context: String) -> void:
+	for node in main.workshop.find_children("*","Control",true,false):
+		if not node.is_visible_in_tree():
+			continue
+		if node is ScrollContainer:
+			for child in node.get_children():
+				if child is Container and child.visible:
+					check(child.size.x <= node.size.x+1,context+" / scroll overflow "+str(child.size))
+		if node is Button:
+			check(node.size.x >= 47.5 and node.size.y >= 47.5,context+" / touch target "+node.text+str(node.size))
+		if node is Button or node is Label:
+			var rect: Rect2 = node.get_global_rect()
+			check(rect.position.x >= -0.5 and rect.end.x <= main.size.x+0.5,context+" / horizontal bounds "+str(node.get_path()))
+func _actions() -> void:
+	main.session = fixture(false)
+	main._workshop_screen("excavation")
+	main.workshop._show_drawer("Tools")
+	main.workshop._show_equipment("Upgrades")
+	main._refresh()
+	check(main.workshop.upgrade_cards.pickaxe.buy.disabled,"unaffordable purchase is disabled")
+	main.session.refinery.stock[0] = 1
+	main._refresh()
+	var expected: int = main.session.strike_damage_at(2)
+	main.workshop.upgrade_cards.pickaxe.buy.pressed.emit()
+	check(main.session.damage == 2 and main.session.refinery.stock[0] == 0,"real purchase signal spends exact cost")
+	check(main.session.strike_damage() == expected,"displayed preview matches purchased damage")
+	var hp: int = main.session.mining.nodes[0]
+	main.mine_floor.strike_requested.emit(0)
+	check(main.session.mining.nodes[0] < hp,"world hit routes through authoritative action")
+	main.session.mining.ores[0] = 5
+	main._refresh()
+	main.refine_button.pressed.emit()
+	check(main.session.refinery.remaining > 0 and main.session.mining.ores[0] == 0,"refine action still starts a paid batch")
+	main.workshop.repeat_button.button_pressed = true
+	check(main.session.mining.repeating,"repeat toggle retains action wiring")
+	main.session.automation_unlocked = true
+	main._refresh()
+	main.workshop.auto_button.button_pressed = true
+	check(main.session.auto_enabled,"auto toggle retains action wiring")
+	main.workshop.claim_crew.pressed.emit()
+	check(main.session.automata.count == 1,"free automaton remains claimable")
+	main.session.chests.rocks_broken = 20
+	main._refresh()
+	main.workshop.find_buttons.cache.pressed.emit()
+	check(main.session.chests.caches_opened == 1,"Finds opens the real cache")
+	main._workshop_screen("forge")
+	check(main.refine_button.get_parent() == main.forge_page,"refine moves to Forge")
+	main._workshop_screen("excavation")
+	await settle()
+	check(main._current_screen() == "excavation" and main.workshop.world_frame.is_visible_in_tree(),"Forge → Mine navigation is stable")
+	check(main.refine_button.get_parent() == main.workshop.forge_actions,"refine returns to Tools")
+	main.session.guide.step = main.session.guide.CACHE
+	main._workshop_guide()
+	check(main.workshop._tab == "Finds","onboarding opens contextual drawer")
+	main.session.guide.step = main.session.guide.PREVIEW
+	main._workshop_screen("reforge")
+	check(main.workshop.secondary_guide.visible,"guide completion is available outside Excavation")
+	main.workshop.secondary_guide.pressed.emit()
+	check(main.session.guide.step == main.session.guide.DONE,"guide can finish from Reforge")
+	main.mine_floor.reduced_motion = true
+	var position: Vector2 = main.mine_floor.rock_position(0)
+	main.mine_floor.lunge = main.mine_floor.LUNGE
+	check(position == main.mine_floor.rock_position(0),"reduced motion never shifts hit targets")
+func _preview() -> void:
+	for level in [1,4,14,39]:
+		for edge in [0,3,10]:
+			var s = fixture(true)
+			s.damage = level
+			s.levels.edge = edge
+			s.heirlooms.maul = 2
+			s.apply_bonuses()
+			var before: String = main.codec.encode(s,1)
+			var preview: int = s.strike_damage_at(level+1)
+			check(before == main.codec.encode(s,1),"preview has no side effects")
+			check(s.buy("pickaxe",1) == 1 and s.strike_damage() == preview,"preview includes bonuses and integer rounding")

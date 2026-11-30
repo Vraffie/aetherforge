@@ -183,8 +183,12 @@ func raise_power() -> bool:
 	return true
 
 func strike_damage() -> int:
+	return strike_damage_at(damage)
+
+# Pure preview shared by gameplay and UI; never changes the session.
+func strike_damage_at(pickaxe_level: int) -> int:
 	# Rounded up, so the first workshop level always adds something.
-	var base: int = damage + chests.rank("keen") + SkillTree.pick(skills, "spark", SkillTree.SPARK_DAMAGE, 0) + SkillTree.pick(skills, "quiet", SkillTree.QUIET_DAMAGE, 0)
+	var base: int = pickaxe_level + chests.rank("keen") + SkillTree.pick(skills, "spark", SkillTree.SPARK_DAMAGE, 0) + SkillTree.pick(skills, "quiet", SkillTree.QUIET_DAMAGE, 0)
 	var vein: int = SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_DAMAGE, 100)
 	var damage: int = (base * (100 + 10 * levels.edge) * _heirloom_percent("maul") * vein * _research_percent("damage") + 99999999) / 100000000
 	# Applied last, on the finished number, so the product above cannot overflow.

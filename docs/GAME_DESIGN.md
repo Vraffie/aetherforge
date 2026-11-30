@@ -499,3 +499,13 @@ A Workshop stat at its cap names the tier that raises it. A save whose run canno
 be used asks the player to load an earlier save or to go on without the run, and
 nothing runs or is written before the choice. This replaces the earlier note that
 the screen does not offer pause or recovery.
+
+## Art direction update — 2026-11-30
+
+The owner's Warm Basalt kit sets Excavation's desktop/mobile presentation:
+quiet soot/basalt chrome, bronze active controls, ember heat/tactical actions,
+verdigris growth/deltas, amethyst resonance, geometric vector world art and
+chamfered frames. The Hollow's existing underground forge setting is retained.
+See `docs/UI_DESIGN.md` for the binding tokens, layout and future-change rules.
+Garden is a visibly locked pillar until cultivation gameplay is implemented;
+this presentation change does not introduce farming or buff mechanics.
