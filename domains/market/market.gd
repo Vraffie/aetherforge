@@ -1,20 +1,13 @@
 extends RefCounted
 # The market: ore sells for Gold, Gold buys gear, and contracts take bars for
-# pickaxe damage. A Reforge resets all of it. Every number here is a placeholder.
+# pickaxe damage. A Reforge resets all of it. The numbers are in
+# content/balance/progression.gd.
 const Materials = preload("res://content/materials.gd")
 const Saved = preload("res://core/saved.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 
-const PRICES: Array[int] = [1, 2, 3, 4, 6, 8, 11, 14, 18, 23] # Gold per ore, by tier.
 const PORTIONS: Array[int] = [10, 25, 50, 100] # Percent of an ore sold at once.
 const GOLD_MAX: int = 1000000000000000
-const GEAR: Dictionary = {
-	"whetstone": {"title": "Whetstone", "effect": "damage", "amount": 5, "max": 20, "cost": 40},
-	"sacks": {"title": "Deep Sacks", "effect": "ore", "amount": 4, "max": 10, "cost": 60},
-	"notes": {"title": "Field Notes", "effect": "xp", "amount": 5, "max": 10, "cost": 50},
-}
-const CONTRACT_DAMAGE: int = 2 # Percent of pickaxe damage for each one filled.
-const CONTRACT_MAX: int = 200
-const FIRST_ORDER: int = 2 # Bars the first contract asks for; each later one asks one more.
 
 var gold: int = 0
 var gear: Dictionary = {"whetstone": 0, "sacks": 0, "notes": 0}
@@ -29,8 +22,8 @@ static func portion(held: int, percent: int) -> int:
 func quote(s, tier: int, percent: int) -> Array[int]:
 	if tier < 0 or tier >= s.mining.ores.size() or not PORTIONS.has(percent):
 		return [0, 0] as Array[int]
-	var count := mini(portion(s.mining.ores[tier], percent), (GOLD_MAX - gold) / PRICES[tier])
-	var paid: int = count * PRICES[tier] * (100 + s.bench.bonus("scales")) / 100 * (100 + s.veins.bonus("gold")) / 100
+	var count := mini(portion(s.mining.ores[tier], percent), (GOLD_MAX - gold) / ProgressionBalance.market_prices[tier])
+	var paid: int = count * ProgressionBalance.market_prices[tier] * (100 + s.bench.bonus("scales")) / 100 * (100 + s.veins.bonus("gold")) / 100
 	return [count, mini(paid, GOLD_MAX - gold)] as Array[int]
 
 # Tier -1 sells that portion of every ore. Returns the Gold paid.
@@ -49,9 +42,9 @@ func sell(s, tier: int, percent: int) -> int:
 
 # Rises by the base price with every level: 40, 120, 240, 400 for a base of 40.
 func price(id: String) -> int:
-	if not GEAR.has(id) or gear[id] >= GEAR[id].max:
+	if not ProgressionBalance.market_gear.has(id) or gear[id] >= ProgressionBalance.market_gear[id].max:
 		return 0
-	return GEAR[id].cost * (gear[id] + 1) * (gear[id] + 2) / 2
+	return ProgressionBalance.market_gear[id].cost * (gear[id] + 1) * (gear[id] + 2) / 2
 
 func buy(id: String) -> bool:
 	var cost := price(id)
@@ -64,18 +57,18 @@ func buy(id: String) -> bool:
 # What the gear, and for damage the filled contracts, add in percent.
 func bonus(effect: String) -> int:
 	var total := 0
-	for id in GEAR:
-		if GEAR[id].effect == effect:
-			total += GEAR[id].amount * gear[id]
+	for id in ProgressionBalance.market_gear:
+		if ProgressionBalance.market_gear[id].effect == effect:
+			total += ProgressionBalance.market_gear[id].amount * gear[id]
 	if effect == "damage":
-		total += CONTRACT_DAMAGE * contracts
+		total += ProgressionBalance.contract_damage * contracts
 	return total
 
 func order_size() -> int:
-	return FIRST_ORDER + contracts
+	return ProgressionBalance.contract_first_order + contracts
 
 func can_fill(s) -> bool:
-	return contracts < CONTRACT_MAX and s.refinery.stock[wanted] >= order_size()
+	return contracts < ProgressionBalance.contract_max and s.refinery.stock[wanted] >= order_size()
 
 # The next one asks for the next material in turn, among those reached.
 func fill(s) -> bool:
@@ -102,7 +95,7 @@ func restore(saved: Variant) -> void:
 		gold = held.to_int()
 	var levels: Variant = saved.get("gear")
 	if levels is Dictionary:
-		for id in GEAR:
+		for id in ProgressionBalance.market_gear:
 			if Saved.level(levels.get(id)): # A level above today's top is kept.
 				gear[id] = int(levels[id])
 	if Saved.level(saved.get("contracts")) and _whole(saved.get("wanted"), Materials.BARS - 1):

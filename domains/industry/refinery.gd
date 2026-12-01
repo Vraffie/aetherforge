@@ -1,13 +1,12 @@
 extends RefCounted
 const Materials = preload("res://content/materials.gd")
-const COST: int = 5
-const DURATION_TICKS: int = 60
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 const LIMIT: int = 9223372036854775807
 var stock: Array[int] = [] # Finished bars and alloys, numbered as in Materials.
 var batch: Array[int] = [] # Bars in the running batch; their ore is already taken.
 var remaining: int = 0
-var duration: int = DURATION_TICKS
-var cost: int = COST # Ore per bar.
+var duration: int = ProgressionBalance.refine_ticks
+var cost: int = ProgressionBalance.refine_cost # Ore per bar.
 
 func _init() -> void:
 	stock.resize(Materials.ITEMS)

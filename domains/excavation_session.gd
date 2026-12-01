@@ -30,6 +30,7 @@ const MineBalance = preload("res://content/balance/mine.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 const BELLOWS_TICKS: int = 2
 const EMBER_TICKS: int = 10
 const LIMIT: int = 9223372036854775807
@@ -382,7 +383,7 @@ func _hit(index: int, amount: float, ore_bonus: int = 100, xp_bonus: int = 100) 
 		geodes.record_rock(heirloom_seed)
 		lodes.collect(heirloom_seed, index, lode_percent())
 		veins.collect(heirloom_seed, tier)
-		var gained: int = PlayerLevel.ROCK_XP[tier] * (PlayerLevel.POINT + 10 * levels.study) * _research_percent("xp") / 100 * (100 + market.bonus("xp")) / 100 * (100 + bench.bonus("lessons")) / 100 * (100 + veins.bonus("xp")) / 100
+		var gained: int = ProgressionBalance.rock_xp[tier] * (PlayerLevel.POINT + 10 * levels.study) * _research_percent("xp") / 100 * (100 + market.bonus("xp")) / 100 * (100 + bench.bonus("lessons")) / 100 * (100 + veins.bonus("xp")) / 100
 		gain_xp(gained * (100 + ventures.bonus("xp")) / 100 * (100 + farm.effect("xp")) / 100 * xp_bonus / 100)
 		stats.add("ore", mining.ores[tier] - ore_before)
 		ventures.event(self, "rock")
@@ -523,7 +524,7 @@ func geode_amount(grade: int, kind: String) -> int:
 	var worth: int = DropBalance.geode_grades[grade].worth
 	match kind:
 		"cogs": return worth * DropBalance.geode_cogs_per_worth * Swarm.rock_cogs(mining.deepest)
-		"xp": return worth * DropBalance.geode_xp_per_worth * PlayerLevel.ROCK_XP[Materials.tier_of(mining.deepest)]
+		"xp": return worth * DropBalance.geode_xp_per_worth * ProgressionBalance.rock_xp[Materials.tier_of(mining.deepest)]
 	return worth
 
 func open_coffer() -> String:
@@ -624,7 +625,7 @@ func advance_bastion(ticks: int) -> void:
 
 # Effects are derived from sigils, levels, skills and Heirlooms, never stored twice.
 func apply_bonuses() -> void:
-	refinery.duration = refinery.DURATION_TICKS - EMBER_TICKS * chests.rank("ember") - BELLOWS_TICKS * levels.bellows
+	refinery.duration = ProgressionBalance.refine_ticks - EMBER_TICKS * chests.rank("ember") - BELLOWS_TICKS * levels.bellows
 	refinery.duration = refinery.duration * SkillTree.pick(skills, "crucible", SkillTree.CRUCIBLE_PERCENT, 100) / 100
 	refinery.duration = refinery.duration * (100 - Heirlooms.bonus(heirlooms, "coal")) / 100
 	refinery.duration = refinery.duration * (100 - research.bonus("refine")) / 100
@@ -633,7 +634,7 @@ func apply_bonuses() -> void:
 	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * _heirloom_percent("compass") * skill_ore * _research_percent("ore") / 10000000000 * (100 + market.bonus("ore")) / 100 * (100 + veins.bonus("ore")) / 100 * (100 + ventures.bonus("ore")) / 100
 	# Spells and meals: their own multiplier, capped together.
 	mining.ore_percent = mining.ore_percent * (100 + ventures.temporary_ore()) / 100
-	refinery.cost = SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, refinery.COST)
+	refinery.cost = SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, ProgressionBalance.refine_cost)
 	bastion.ward = chests.rank("ward")
 	mining.ceiling = guardians.ceiling()
 	guardians.cut = ventures.bonus("armour") + Heirlooms.great_bonus(great_heirlooms, "wedge")

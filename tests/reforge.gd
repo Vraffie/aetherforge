@@ -8,6 +8,7 @@ const Ladder = preload("res://domains/mining/ladder.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const AutomataBalance = preload("res://content/balance/automata.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -333,12 +334,12 @@ func _great() -> void:
 	var vein: int = s.veins.threshold(0)
 	check(s.buy_great_heirloom("wedge") and s.temper == 984 and s.guardians.armour() == armour - 2, "the Wedge cuts armour")
 	check(s.buy_great_heirloom("dowser") and s.temper == 972 and vein == 666 and s.veins.threshold(0) == 733, "the Dowser raises the vein chance")
-	check(Save.offline_limit(s) == Save.BASE_OFFLINE_SECONDS, "four hours without the Lantern")
-	check(s.buy_great_heirloom("lantern") and Save.offline_limit(s) == Save.BASE_OFFLINE_SECONDS + 1800, "half an hour more")
-	check(s.buy_great_heirloom("lantern") and not s.buy_great_heirloom("lantern") and s.temper == 972 - 50 and Save.offline_limit(s) == Save.BASE_OFFLINE_SECONDS + 3600, "an hour at the top")
+	check(Save.offline_limit(s) == ProgressionBalance.offline_seconds, "four hours without the Lantern")
+	check(s.buy_great_heirloom("lantern") and Save.offline_limit(s) == ProgressionBalance.offline_seconds + 1800, "half an hour more")
+	check(s.buy_great_heirloom("lantern") and not s.buy_great_heirloom("lantern") and s.temper == 972 - 50 and Save.offline_limit(s) == ProgressionBalance.offline_seconds + 3600, "an hour at the top")
 	for project in ["shift", "lamps", "watch"]:
 		s.research.done.append(project)
-	check(Save.offline_limit(s) == 8 * 3600 and Save.MAX_OFFLINE_SECONDS == 8 * 3600, "research and the Lantern reach eight hours")
+	check(Save.offline_limit(s) == 8 * 3600 and ProgressionBalance.offline_seconds_most == 8 * 3600, "research and the Lantern reach eight hours")
 	var before: int = Reforge.temper_for(24, s.heirlooms, s.great_heirlooms)
 	check(s.buy_great_heirloom("anvil") and Reforge.temper_for(24, s.heirlooms, s.great_heirlooms) > before, "the Anvil raises Temper pay")
 	check(Heirlooms.great_spent(s.great_heirlooms) == 1000 - s.temper and Heirlooms.spent(s.heirlooms) == 0, "spent matches what was paid")

@@ -8,6 +8,7 @@ const Materials = preload("res://content/materials.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const RankTable = preload("res://content/ranks.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 
 const LIMIT: int = 9223372036854775807
 const RUNS_MAX: int = 1000000
@@ -194,7 +195,7 @@ func amounts(s, entry: Dictionary, reward: Dictionary) -> Dictionary:
 		var amount: int = reward[kind] * pay_percent(s, entry) / 100
 		match kind:
 			"cogs": amount *= Swarm.rock_cogs(s.mining.deepest)
-			"xp": amount *= PlayerLevel.ROCK_XP[Materials.tier_of(s.mining.deepest)]
+			"xp": amount *= ProgressionBalance.rock_xp[Materials.tier_of(s.mining.deepest)]
 		out[kind] = amount
 	return out
 

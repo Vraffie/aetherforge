@@ -16,6 +16,8 @@ const Swarm = preload("res://domains/automata/swarm.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
+const PlayerLevel = preload("res://domains/player_level.gd")
 
 # Ways of changing a value in place. get, has, keys and the like only read.
 const CHANGERS: String = "append|append_array|push_back|push_front|insert|erase|clear|merge|assign|resize|sort|sort_custom|shuffle|reverse|remove_at|pop_back|pop_front|pop_at|fill|set|get_or_add"
@@ -33,6 +35,7 @@ func _initialize() -> void:
 	_odds()
 	_prices()
 	_prestige()
+	_progression()
 	_overrides()
 	_retuned()
 	print(JSON.stringify({"passed": failures.is_empty(), "failures": failures}))
@@ -147,6 +150,15 @@ func _prestige() -> void:
 	PrestigeBalance.first_full_pay = pay[1]
 	PrestigeBalance.heirloom_price_scale = pay[2]
 
+# The totals of the levels are kept once made, so they must follow their costs.
+func _progression() -> void:
+	var usual := ProgressionBalance.level_cost_base
+	var plain := PlayerLevel.total_for(4)
+	ProgressionBalance.level_cost_base = usual + 2
+	check(PlayerLevel.total_for(4) == plain + 6 * PlayerLevel.POINT, "level totals follow a changed cost")
+	ProgressionBalance.level_cost_base = usual
+	check(PlayerLevel.total_for(4) == plain, "level totals follow the cost back")
+
 func _prices() -> void:
 	var swarm = Swarm.new()
 	check(AutomataBalance.count_prices.size() == Swarm.MAX_COUNT and AutomataBalance.count_prices[0] == 0, "every automaton has a price and the first is free")
@@ -172,7 +184,7 @@ func _overrides() -> void:
 	var guardian := Guardians.health(0)
 	var percent := MineBalance.rock_percent
 	var reach := MineBalance.swing_reach
-	for bad in ["mine.rock_percent", "rock_percent:5", "drops.odds:5", "mine.nothing:5", "mine.MAX_FLOOR:60", "guardians.COUNT:20", "mine.rock_overrides:5", "mine.rock_percent:2.5", "mine.rock_percent:-1", "mine.rock_percent:many", "mine.swing_reach:nan", "guardians.armour_share:0", "mine.strike_ticks_min:0", "drops.cache_rocks:0", "drops.vein_certain:0", "drops.lode_grades:5", "upgrades.workshop_cap_floors:0", "upgrades.tracks:5", "automata.swing_ticks:0", "automata.rock_cogs_floors:0", "automata.MAX_COUNT:5", "automata.count_prices:5", "automata.levels_reset_on_reforge:1", "automata.levels_reset_on_reforge:yes", "mine.rock_percent:440,mine.nothing:1"]:
+	for bad in ["mine.rock_percent", "rock_percent:5", "drops.odds:5", "mine.nothing:5", "mine.MAX_FLOOR:60", "guardians.COUNT:20", "mine.rock_overrides:5", "mine.rock_percent:2.5", "mine.rock_percent:-1", "mine.rock_percent:many", "mine.swing_reach:nan", "guardians.armour_share:0", "mine.strike_ticks_min:0", "drops.cache_rocks:0", "drops.vein_certain:0", "drops.lode_grades:5", "upgrades.workshop_cap_floors:0", "upgrades.tracks:5", "automata.swing_ticks:0", "automata.rock_cogs_floors:0", "automata.MAX_COUNT:5", "automata.count_prices:5", "automata.levels_reset_on_reforge:1", "automata.levels_reset_on_reforge:yes", "progression.refine_cost:0", "progression.refine_ticks:0", "progression.level_cost_base:0", "progression.market_prices:5", "progression.rock_xp:5", "mine.rock_percent:440,mine.nothing:1"]:
 		check(Overrides.apply(bad) != "", bad + " is accepted")
 	check(MineBalance.rock_percent == percent and Grid.MAX_FLOOR == 30 and Guardians.COUNT == 10, "a refused change changes nothing")
 	check(Overrides.apply("mine.rock_percent:%d,mine.swing_reach:2.5" % (percent * 2)) == "", "a good change is refused")

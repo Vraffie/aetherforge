@@ -34,6 +34,7 @@ const Overrides = preload("res://tools/overrides.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 
 var rows: Array[String] = ["group,name,index,value"]
 
@@ -211,18 +212,18 @@ func _prestige() -> void:
 func _progression() -> void:
 	for level in range(1, PlayerLevel.MAX_LEVEL + 1):
 		_row("progression", "level_cost", PlayerLevel.cost(level), level)
-	_row("progression", "level_first_limit", PlayerLevel.FIRST_LIMIT)
-	_row("progression", "level_limit_step", PlayerLevel.LIMIT_STEP)
-	_numbers("progression", "rock_xp", PlayerLevel.ROCK_XP)
-	_row("progression", "refine_cost", Refinery.COST)
-	_row("progression", "refine_ticks", Refinery.DURATION_TICKS)
-	_numbers("progression", "market_prices", Market.PRICES)
+	_row("progression", "level_first_limit", ProgressionBalance.level_first_limit)
+	_row("progression", "level_limit_step", ProgressionBalance.level_limit_step)
+	_numbers("progression", "rock_xp", ProgressionBalance.rock_xp)
+	_row("progression", "refine_cost", ProgressionBalance.refine_cost)
+	_row("progression", "refine_ticks", ProgressionBalance.refine_ticks)
+	_numbers("progression", "market_prices", ProgressionBalance.market_prices)
 	_numbers("progression", "market_portions", Market.PORTIONS)
-	_numbers("progression", "market_gear", Market.GEAR)
-	var market: Dictionary = (Market as Script).get_script_constant_map()
-	for name in ["CONTRACT_DAMAGE", "CONTRACT_MAX", "FIRST_ORDER"]:
-		_numbers("progression", "market_" + name.to_lower(), market[name])
+	_numbers("progression", "market_gear", ProgressionBalance.market_gear)
+	_row("progression", "market_contract_damage", ProgressionBalance.contract_damage)
+	_row("progression", "market_contract_max", ProgressionBalance.contract_max)
+	_row("progression", "market_first_order", ProgressionBalance.contract_first_order)
 	_numbers("progression", "research", Research.PROJECTS)
 	_numbers("progression", "skills", SkillTree.SKILLS)
-	_row("progression", "offline_seconds", Save.BASE_OFFLINE_SECONDS)
-	_row("progression", "offline_seconds_most", Save.MAX_OFFLINE_SECONDS)
+	_row("progression", "offline_seconds", ProgressionBalance.offline_seconds)
+	_row("progression", "offline_seconds_most", ProgressionBalance.offline_seconds_most)

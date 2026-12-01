@@ -9,6 +9,7 @@ const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Market = preload("res://domains/market/market.gd")
 const Materials = preload("res://content/materials.gd")
 const Palette = preload("res://art/palette.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 var portion: int = 100
 var gold_label: Label
 var contract_label: Label
@@ -59,7 +60,7 @@ func _init() -> void:
 	all_button = _button(self, _sell_all)
 	all_button.theme_type_variation = "QuietButton"
 	_line(self, 16, Palette.TEAL, "Gear")
-	for id in Market.GEAR:
+	for id in ProgressionBalance.market_gear:
 		var row := AdaptiveRow.new()
 		add_child(row)
 		var label := _line(row, 16, Palette.TEXT)
@@ -110,7 +111,7 @@ func _buy(id: String) -> void:
 	gear_requested.emit(id)
 
 static func gear_text(id: String, level: int) -> String:
-	var info: Dictionary = Market.GEAR[id]
+	var info: Dictionary = ProgressionBalance.market_gear[id]
 	var what: String = {"damage": "pickaxe damage", "ore": "ore from rocks", "xp": "XP"}[info.effect]
 	return "%s  %d/%d\n+%d%% %s, +%d%% so far" % [info.title, level, info.max, info.amount, what, info.amount * level]
 
@@ -119,11 +120,11 @@ func show_state(s) -> void:
 	var market = s.market
 	gold_label.text = "%d Gold" % market.gold
 	var size_now: int = market.order_size()
-	if market.contracts >= Market.CONTRACT_MAX:
+	if market.contracts >= ProgressionBalance.contract_max:
 		contract_label.text = "Every contract is filled."
 	else:
 		contract_label.text = "Contract %d: deliver %d %s (you have %d)." % [market.contracts + 1, size_now, Materials.item_name(market.wanted, size_now), s.refinery.stock[market.wanted]]
-	contract_note.text = "Each filled contract adds %d%% pickaxe damage. Filled since the last Reforge: %d, for +%d%%." % [Market.CONTRACT_DAMAGE, market.contracts, Market.CONTRACT_DAMAGE * market.contracts]
+	contract_note.text = "Each filled contract adds %d%% pickaxe damage. Filled since the last Reforge: %d, for +%d%%." % [ProgressionBalance.contract_damage, market.contracts, ProgressionBalance.contract_damage * market.contracts]
 	contract_button.text = "Deliver"
 	contract_button.disabled = not market.can_fill(s)
 	for percent in portion_buttons:
@@ -138,7 +139,7 @@ func show_state(s) -> void:
 		any = true
 		var offer: Array[int] = market.quote(s, tier, portion)
 		total += offer[1]
-		sale_labels[tier].text = "%s ore: %d\n%d Gold each" % [Materials.ORES[tier], held, Market.PRICES[tier]]
+		sale_labels[tier].text = "%s ore: %d\n%d Gold each" % [Materials.ORES[tier], held, ProgressionBalance.market_prices[tier]]
 		sale_buttons[tier].text = "Sell %d for %d Gold" % [offer[0], offer[1]]
 		sale_buttons[tier].disabled = offer[0] == 0
 	none_label.visible = not any
@@ -147,7 +148,7 @@ func show_state(s) -> void:
 	all_button.visible = any
 	all_button.disabled = total == 0
 	all_button.text = "Tap again to sell every ore" if armed else "Sell from every ore for %d Gold" % total
-	for id in Market.GEAR:
+	for id in ProgressionBalance.market_gear:
 		var level: int = market.gear[id]
 		gear_labels[id].text = gear_text(id, level)
 		var cost: int = market.price(id)

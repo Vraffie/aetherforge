@@ -7,6 +7,7 @@ const Unlocks = preload("res://domains/unlocks.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -211,7 +212,7 @@ func _offline() -> void:
 	_finish(all, ["survey", "flues", "shift", "tips", "tallies", "lamps", "strata", "draught", "gears", "bits", "watch"])
 	check(Save.offline_limit(all) == 7 * 3600, "seven hours from research")
 	all.great_heirlooms = {"lantern": 2}
-	check(Save.offline_limit(all) == Save.MAX_OFFLINE_SECONDS, "eight with the Night Lantern")
+	check(Save.offline_limit(all) == ProgressionBalance.offline_seconds_most, "eight with the Night Lantern")
 	all.great_heirlooms = {"lantern": 20}
 	check(Save.offline_limit(all) == 8 * 3600, "and never more")
 	# Research finishes during time away.

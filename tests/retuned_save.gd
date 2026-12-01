@@ -37,6 +37,7 @@ const GuardianBalance = preload("res://content/balance/guardians.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 const HIGH: int = 500000000 # Above every timer and bad-luck limit.
 
 var failures: Array[String] = []
@@ -155,7 +156,7 @@ func _forge_and_chests() -> void:
 	d.batch[0] = "1"
 	d.remaining = HIGH
 	var early = _read(d)
-	check(early != null and early.refinery.remaining == Refinery.DURATION_TICKS, "forge timer cut")
+	check(early != null and early.refinery.remaining == ProgressionBalance.refine_ticks, "forge timer cut")
 	_keeps(d, "forge still pays the batch", func(s): return s.refinery.stock[0] + s.refinery.batch[0], 1)
 	d = _state()
 	for id in UpgradeBalance.tracks:
@@ -271,10 +272,10 @@ func _gathering() -> void:
 	_cuts(d, "vein bad-luck counts", func(s): return [s.veins.since[1], s.veins.dry[0]], [DropBalance.vein_forms[1].limit - 1, Veins.certain_within(0) - 1])
 
 func _market_and_research() -> void:
-	var gear: String = Market.GEAR.keys()[0]
+	var gear: String = ProgressionBalance.market_gear.keys()[0]
 	var d := _state()
-	d.market = {"gold": "50", "gear": {gear: Market.GEAR[gear].max + 3}, "contracts": Market.CONTRACT_MAX + 7, "wanted": 0}
-	_keeps(d, "gear and contracts above the top", func(s): return [s.market.gear.get(gear), s.market.contracts], [Market.GEAR[gear].max + 3, Market.CONTRACT_MAX + 7])
+	d.market = {"gold": "50", "gear": {gear: ProgressionBalance.market_gear[gear].max + 3}, "contracts": ProgressionBalance.contract_max + 7, "wanted": 0}
+	_keeps(d, "gear and contracts above the top", func(s): return [s.market.gear.get(gear), s.market.contracts], [ProgressionBalance.market_gear[gear].max + 3, ProgressionBalance.contract_max + 7])
 	var open: Array = []
 	for project in Research.PROJECTS:
 		if project.needs.is_empty():

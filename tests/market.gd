@@ -6,6 +6,7 @@ const Unlocks = preload("res://domains/unlocks.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -24,7 +25,7 @@ func _init() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 func _selling() -> void:
-	check(Market.PRICES.size() == Session.new().mining.ores.size(), "every ore has a price")
+	check(ProgressionBalance.market_prices.size() == Session.new().mining.ores.size(), "every ore has a price")
 	check(Market.portion(0, 100) == 0 and Market.portion(1, 10) == 1 and Market.portion(101, 50) == 51 and Market.portion(200, 25) == 50, "portions round up")
 	check(Market.portion(9000000000000000000, 100) == 9000000000000000000, "a huge pile does not overflow")
 	var s = Session.new()
@@ -63,11 +64,11 @@ func _gear() -> void:
 	xp = s.xp
 	s._hit(1, s.damage)
 	check(with_notes == (s.xp - xp) * 150 / 100 and with_notes > 0, "Field Notes add XP")
-	for id in Market.GEAR:
+	for id in ProgressionBalance.market_gear:
 		while s.buy_gear(id):
 			pass
 		s.market.gold = 1000000
-		check(s.market.gear[id] == Market.GEAR[id].max and s.market.price(id) == 0, "%s stops at its limit" % id)
+		check(s.market.gear[id] == ProgressionBalance.market_gear[id].max and s.market.price(id) == 0, "%s stops at its limit" % id)
 
 func _contracts() -> void:
 	var s = Session.new()
@@ -84,7 +85,7 @@ func _contracts() -> void:
 		asked.append(s.market.wanted)
 		check(s.market.wanted <= preload("res://content/materials.gd").tier_of(12), "only reached materials are asked for")
 	check(asked.max() > asked.min(), "contracts rotate: %s" % str(asked))
-	s.market.contracts = Market.CONTRACT_MAX
+	s.market.contracts = ProgressionBalance.contract_max
 	check(not s.fill_contract(), "contracts end")
 
 func _reforge() -> void:

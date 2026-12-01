@@ -8,6 +8,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -27,7 +28,7 @@ func _init() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 func _rules() -> void:
-	check(PlayerLevel.ROCK_XP.size() == 10, "one XP value for each material")
+	check(ProgressionBalance.rock_xp.size() == 10, "one XP value for each material")
 	check(PlayerLevel.cost(1) == 15 and PlayerLevel.cost(2) == 21 and PlayerLevel.cost(3) == 29, "level costs")
 	check(PlayerLevel.level_for(0) == 1 and PlayerLevel.level_for(-1) == 1, "starts at level 1")
 	for level in range(2, PlayerLevel.MAX_LEVEL + 1):
@@ -56,7 +57,7 @@ func _earning() -> void:
 	deep.levels.edge = 17
 	while deep.mining.nodes[0] > 0:
 		deep.strike(0)
-	check(deep.xp == PlayerLevel.ROCK_XP[9] * PlayerLevel.POINT, "deeper rocks give more")
+	check(deep.xp == ProgressionBalance.rock_xp[9] * PlayerLevel.POINT, "deeper rocks give more")
 	var noted = Session.new()
 	noted.levels.study = 3
 	while noted.mining.nodes[0] > 0:

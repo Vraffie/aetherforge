@@ -7,6 +7,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
 const Main = preload("res://ui/main.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 const FOLDER = "user://save_file_test"
 const SLOT = FOLDER + "/now.json"
 const OLDER: Array[String] = [FOLDER + "/old.json"]
@@ -43,7 +44,7 @@ func _clock() -> void:
 	# Time away runs at ten ticks a second, half the rate while playing.
 	check(codec.catch_up(s, 1000, 1600) == 600 and s.sim_ticks == 6300 and s.offline_ticks == 6000, "time away is counted apart")
 	check(codec.catch_up(s, 1600, 1000) == 0 and s.sim_ticks == 6300, "a clock set back adds nothing")
-	check(codec.catch_up(s, 0, 100000) == Save.BASE_OFFLINE_SECONDS and s.offline_ticks == 6000 + Save.BASE_OFFLINE_SECONDS * 10, "time away is capped")
+	check(codec.catch_up(s, 0, 100000) == ProgressionBalance.offline_seconds and s.offline_ticks == 6000 + ProgressionBalance.offline_seconds * 10, "time away is capped")
 	var before: int = s.sim_ticks
 	s.mining.deepest = PrestigeBalance.gate_floor
 	s.bastion.best[0] = 1

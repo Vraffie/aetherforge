@@ -17,12 +17,11 @@ const AutomataBalance = preload("res://content/balance/automata.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
 const RunCodec = preload("res://domains/bastion/run_codec.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 # The largest save this build writes or reads. Kept under what the newer-version
 # check reads, so that an older build leaves a newer save alone.
 const MAX_BYTES: int = 262144
 const NEWER_BYTES: int = 1048576
-const BASE_OFFLINE_SECONDS: int = 4 * 3600 # Time away counted from the start.
-const MAX_OFFLINE_SECONDS: int = 8 * 3600 # The most progression can raise it to.
 const LATER_LEVELS: Array[String] = ["swing", "sweep", "aim", "impact", "study", "grease", "salvage"] # Not in earlier saves.
 const HEAT_MAX: int = 10000 # Most Heat a version 5 save could hold.
 const BACKUPS: int = 5
@@ -70,7 +69,7 @@ func decode(raw: String) -> Dictionary:
 	# Versions 1 and 2 had ten floors, a pickaxe cap of 20 and softer deep rock.
 	var current := int(d.version) >= 3
 	var floors: int = Grid.MAX_FLOOR if current else 10
-	var remaining := Saved.cut(d.get("remaining"),0,Refinery.DURATION_TICKS)
+	var remaining := Saved.cut(d.get("remaining"),0,ProgressionBalance.refine_ticks)
 	var auto_ticks := Saved.cut(d.get("auto_ticks"),0,MineBalance.strike_ticks-1)
 	var held := Saved.level(d.get("damage"),1) if current else bounded(d.get("damage"),1,20)
 	if not bounded(d.get("floor"),1,floors) or not held or remaining < 0 or auto_ticks < 0 or typeof(d.get("auto")) != TYPE_BOOL:
@@ -377,7 +376,7 @@ func decode_defense(saved: Variant, bastion) -> bool:
 # Research raises it by whole hours and the Night Lantern by minutes, up to the
 # cap. What finishes while away counts from the next time away.
 static func offline_limit(s) -> int:
-	return mini(MAX_OFFLINE_SECONDS, BASE_OFFLINE_SECONDS + 3600 * s.research.bonus("offline") + 60 * Heirlooms.great_bonus(s.great_heirlooms, "lantern"))
+	return mini(ProgressionBalance.offline_seconds_most, ProgressionBalance.offline_seconds + 3600 * s.research.bonus("offline") + 60 * Heirlooms.great_bonus(s.great_heirlooms, "lantern"))
 
 # All of it at once.
 func catch_up(s, saved_at: int, now: int) -> int:

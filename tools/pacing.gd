@@ -26,6 +26,7 @@ const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 const AutomataBalance = preload("res://content/balance/automata.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 
 # think: seconds between decisions. taps: strikes a second before automatic mining,
 # auto_taps: after it. every/burst: play only `burst` seconds out of each `every`.
@@ -200,7 +201,7 @@ func _trade() -> void:
 		if s.mining.ores[tier] > 600:
 			_act("sell_ore", {"tier": tier, "percent": 25})
 	_act("fill_contract")
-	for id in _ids("res://domains/market/market.gd", "GEAR"):
+	for id in ProgressionBalance.market_gear.keys():
 		_act("buy_gear", {"id": id})
 
 func _spend_temper() -> void:
