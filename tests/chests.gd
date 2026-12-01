@@ -66,7 +66,7 @@ func _initialize() -> void:
 	data.erase("chests")
 	var old: Dictionary = codec.decode(JSON.stringify(data))
 	check(not old.is_empty() and old.session.chests.rocks_broken == 0, "save without chests")
-	for bad in [{"rocks": "19", "caches": "1", "coffers": 0}, {"rocks": "59", "caches": "0", "coffers": 1}, {"rocks": "659", "caches": "0", "coffers": 10}, {"rocks": "999999", "caches": "0", "coffers": 34}, {"rocks": "-1", "caches": "0", "coffers": 0}, "x"]:
+	for bad in [{"rocks": "19", "caches": "20", "coffers": 0}, {"rocks": "59", "caches": "0", "coffers": 60}, {"rocks": "659", "caches": "0", "coffers": -1}, {"rocks": "999999", "caches": "0", "coffers": 1.5}, {"rocks": "-1", "caches": "0", "coffers": 0}, "x"]:
 		data.chests = bad
 		check(codec.decode(JSON.stringify(data)).is_empty(), "accepted %s" % str(bad))
 	_open_all()

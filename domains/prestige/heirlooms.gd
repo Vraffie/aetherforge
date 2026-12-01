@@ -3,6 +3,7 @@ extends RefCounted
 # Unlocking one costs twice as much as the unlock before it. The first is always
 # the maul; after that every locked one is equally likely, with no repeats.
 # Every number here is a placeholder.
+const Saved = preload("res://core/saved.gd")
 const FIRST: String = "maul"
 const LEVEL_GROWTH: int = 125 # Percent of the level price before it.
 # "per" is what one level adds, "base" the price of the first level after unlocking.
@@ -16,6 +17,8 @@ const ITEMS: Dictionary = {
 	"quench": {"title": "Quench Stone", "effect": "+%d%% Temper from Reforge", "per": 10, "max": 10, "base": 4},
 }
 const SEED_MAX: int = 2000000000
+# Most levels of one item a save may hold. Prices up to here still fit a number.
+const SAVED_LEVELS: int = 100
 # Great Heirlooms are a second set, opened by a late guardian. Nothing about them
 # is random: any of them can be bought in any order. "unlock" is the price of the
 # first level.
@@ -75,7 +78,7 @@ static func restore_great(saved: Variant) -> Dictionary:
 	if saved is Dictionary:
 		for id in GREAT:
 			var value: Variant = saved.get(id)
-			if (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= 1 and value <= GREAT[id].max and value == floor(value):
+			if Saved.whole(value, 1, SAVED_LEVELS): # A level above today's top is kept.
 				out[id] = int(value)
 	return out
 
@@ -144,7 +147,8 @@ static func spent(owned: Dictionary) -> int:
 			total += price_at(id, from)
 	return total
 
-# For loading: known ids with whole levels in range, and the first one first.
+# For loading: known ids with whole levels, and the first one first. A level above
+# today's top is kept.
 static func valid(saved: Variant) -> bool:
 	if not saved is Dictionary or (not saved.is_empty() and not saved.has(FIRST)):
 		return false
@@ -152,6 +156,6 @@ static func valid(saved: Variant) -> bool:
 		if typeof(id) != TYPE_STRING or not ITEMS.has(id):
 			return false
 		var value: Variant = saved[id]
-		if (typeof(value) != TYPE_INT and typeof(value) != TYPE_FLOAT) or value < 1 or value > ITEMS[id].max or value != floor(value):
+		if not Saved.whole(value, 1, SAVED_LEVELS):
 			return false
 	return true

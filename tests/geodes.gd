@@ -171,7 +171,7 @@ func _saves() -> void:
 	check(not migrated.is_empty() and migrated.session.geodes.rolls == 0 and migrated.session.geodes.waiting() == 0, "earlier saves start with none")
 	var bad_values := {
 		"rolls": ["-1", "07", 5, null], "found": ["999999999", "x"], "opened": ["999999999"],
-		"dry": [-1, 100, 0.5, "1"], "since_best": [-1, 30, "0"],
+		"dry": [-1, 0.5, "1"], "since_best": [-1, "0"],
 	}
 	for key in bad_values:
 		for bad in bad_values[key]:

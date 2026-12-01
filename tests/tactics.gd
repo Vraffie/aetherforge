@@ -252,7 +252,7 @@ func _saving() -> void:
 	var copy := reload(s)
 	check(copy.tactics.encode() == s.tactics.encode(), "tactics are saved: %s" % copy.tactics.encode())
 	var state: Dictionary = JSON.parse_string(Save.new().encode(s, 0))
-	state.tactics = {"cards": {"pierce": 9, "nothing": 1, "tithe": 1}, "modules": ["breech", 4, "nothing"], "research": "slot2", "loadout": {"targeting": "sideways", "cards": ["pierce", "pierce"], "modules": {"core": "breech"}}, "presets": [7, {}, {"cards": ["tithe"]}], "rolls": {"cards": -3}, "dry": {"cards": 99}, "history": [1, "ok"]}
+	state.tactics = {"cards": {"pierce": -1, "nothing": 1, "tithe": 1}, "modules": ["breech", 4, "nothing"], "research": "slot2", "loadout": {"targeting": "sideways", "cards": ["pierce", "pierce"], "modules": {"core": "breech"}}, "presets": [7, {}, {"cards": ["tithe"]}], "rolls": {"cards": -3}, "dry": {"cards": -1}, "history": [1, "ok"]}
 	var odd: Dictionary = Save.new().decode(JSON.stringify(state))
 	check(odd.has("session"), "an odd tactics block never refuses a save")
 	var t = odd.session.tactics

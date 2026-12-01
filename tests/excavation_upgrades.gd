@@ -139,7 +139,7 @@ func _saves() -> void:
 	var no_batch: Array = []
 	no_batch.resize(10)
 	no_batch.fill("0")
-	for broken in [["levels", {}], ["ores", negative], ["ores", "0"], ["stock", short_list], ["batch", no_batch], ["remaining", 0], ["ore_fraction", 100], ["damage", 41], ["floor", 31]]:
+	for broken in [["levels", {}], ["ores", negative], ["ores", "0"], ["stock", short_list], ["batch", no_batch], ["remaining", 0], ["ore_fraction", 100], ["damage", 0], ["floor", 31]]:
 		var copy := data.duplicate(true)
 		copy[broken[0]] = broken[1]
 		check(codec.decode(JSON.stringify(copy)).is_empty(), "rejects bad " + broken[0])

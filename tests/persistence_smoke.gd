@@ -28,7 +28,7 @@ func _countdown() -> void:
 	s.advance(15)
 	check(s.buy_skill("spark") and s.buy_skill("quiet") and not codec.decode(codec.encode(s,100)).is_empty(), "shorter wait still saves")
 	var data: Dictionary = JSON.parse_string(codec.encode(Session.new(),100))
-	for bad in [-1, 20, 1.5, "3"]:
+	for bad in [-1, 1.5, "3"]:
 		data.respawn_ticks = bad
 		check(codec.decode(JSON.stringify(data)).is_empty(), "rejects countdown %s" % str(bad))
 	data.erase("respawn_ticks")

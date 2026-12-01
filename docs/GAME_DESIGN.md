@@ -988,3 +988,25 @@ measured with the fault, so some of its figures are off by a few tenths of a
 minute. With the fix the hands-off runs are 17.3, 7.4, 6.4, 4.1, 2.3, 2.0, 1.8
 and 1.2 minutes, and the active runs 9.0, 4.6, 4.6, 3.4, 2.9, 2.2, 1.9 and 1.6.
 The conclusion is the same: later runs shorten too fast.
+
+## 2026-12-01: loading saves after a number changes
+
+Changing a number must never reject a save or take away something the player
+owns. Damaged data (the wrong type, a negative or fractional number, nonsense) is
+refused or dropped as before. Nothing the player sees has changed, no number has
+moved, and the save is still version 7.
+
+- Owned levels, items and automata above a maximum are kept.
+- Timers and bad-luck counts are cut to today's limit.
+- A rock healthier than its floor allows is cut to the floor's health. A guardian
+  damaged beyond its health is left on its last point of health.
+- Opened chests stay opened.
+- A skill tree that costs more than the points earned is emptied, so every point
+  can be spent again.
+- The Bastion keeps the record of each tier, including tiers no longer offered.
+
+The limits that tell damage apart from an old, higher value are in
+`core/saved.gd`. They are wide, so a save edited by hand is now more likely to
+load. `tests/retuned_save.gd` covers these cases by writing values above today's
+limits. Temper accounting and the length of the ore and bar lists are still
+strict and change with the next save version.

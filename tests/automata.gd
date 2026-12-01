@@ -176,7 +176,7 @@ func _kept_and_saved() -> void:
 	data.erase("automata")
 	loaded = codec.decode(JSON.stringify(data))
 	check(not loaded.is_empty() and loaded.session.automata.count == 0 and loaded.session.automata.cogs == 0, "save from before automatons")
-	for change in [["cogs", "-1"], ["cogs", 5], ["fraction", 100], ["count", 5], ["count", 1], ["power", 11], ["reach", 4], ["speed", -1], ["ticks", 30], ["shells", ["nothing"]], ["shells", ["hauler", "hauler"]], ["shells", []], ["worn", ["hauler", "hauler"]], ["worn", [""]], ["worn", [1, ""]], ["worn", "hauler"]]:
+	for change in [["cogs", "-1"], ["cogs", 5], ["fraction", 100], ["count", 5], ["count", 1], ["power", -1], ["reach", 1.5], ["speed", -1], ["ticks", -1], ["shells", ["nothing"]], ["shells", ["hauler", "hauler"]], ["shells", []], ["worn", ["hauler", "hauler"]], ["worn", [""]], ["worn", [1, ""]], ["worn", "hauler"]]:
 		var bad: Dictionary = good.duplicate(true)
 		bad[change[0]] = change[1]
 		data.automata = bad

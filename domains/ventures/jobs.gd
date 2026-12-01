@@ -2,6 +2,7 @@ extends RefCounted
 # Timed work from content/jobs.gd: what runs, what waits to be collected, and the
 # rows its screens show. The venture engine owns it and keeps the currencies.
 const Content = preload("res://content/jobs.gd")
+const Saved = preload("res://core/saved.gd")
 const Effects = preload("res://content/ventures.gd")
 const Materials = preload("res://content/materials.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
@@ -373,12 +374,19 @@ func restore(saved: Variant) -> void:
 		var work: bool = entry.kind == "work"
 		# The most a rank can add; the ranks themselves may not be what filled it.
 		var longest: int = entry.ticks * (100 + _most("arcane")) / 100 if entry.get("pool", "") == "spell" else entry.ticks
-		var fills: int = Content.WORK_STORE if work else entry.store + (_most(entry.store_effect) if entry.has("store_effect") else 0)
-		var limits := {"left": [left, 1, longest], "ready": [ready, 1, fills], "queued": [queued, 1, entry.get("queue", 0)], "runs": [runs, 1, RUNS_MAX if work else 0], "cooling": [cooling, 1, entry.get("cool", 0)]}
-		for key in limits:
-			var values: Variant = saved.get(key)
-			if values is Dictionary and _whole(values.get(entry.id), limits[key][1], limits[key][2]):
-				limits[key][0][entry.id] = int(values[entry.id])
+		# A timer longer than today's is cut to it. Stored fills and queued runs were
+		# earned or paid for, so they stay even above today's room.
+		for timer in [["left", left, longest], ["cooling", cooling, entry.get("cool", 0)]]:
+			var times: Variant = saved.get(timer[0])
+			if times is Dictionary and Saved.cut(times.get(entry.id), 1, timer[2]) >= 1:
+				timer[1][entry.id] = Saved.cut(times[entry.id], 1, timer[2])
+		for count in [["ready", ready], ["queued", queued]]:
+			var held: Variant = saved.get(count[0])
+			if held is Dictionary and Saved.level(held.get(entry.id), 1):
+				count[1][entry.id] = int(held[entry.id])
+		var counted: Variant = saved.get("runs")
+		if work and counted is Dictionary and _whole(counted.get(entry.id), 1, RUNS_MAX):
+			runs[entry.id] = int(counted[entry.id])
 	var on: Variant = saved.get("repeating")
 	if on is Array:
 		for id in on:

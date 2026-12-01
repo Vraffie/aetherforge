@@ -144,7 +144,7 @@ func _saves() -> void:
 	loaded = codec.decode(JSON.stringify(data))
 	check(not loaded.is_empty() and loaded.session.skills.is_empty() and SkillTree.available(loaded.session) == 12, "save from the first skill tree")
 	data.erase("skills")
-	for bad in [["nothing"], ["spark", "spark"], ["quiet"], [1], "spark", {}, null, ["spark", "quiet", "pockets", "motherlode", "claws"]]:
+	for bad in [["nothing"], ["spark", "spark"], ["quiet"], [1], "spark", {}, null]:
 		data.tree = bad
 		check(codec.decode(JSON.stringify(data)).is_empty(), "accepted tree %s" % str(bad))
 

@@ -99,7 +99,7 @@ func _saving() -> void:
 	for odd in [null, "none", [], 4]:
 		state.stats = odd
 		check(not codec.decode(JSON.stringify(state)).is_empty(), "loads with stats %s" % str(odd))
-	state.stats = {"ore": "-1", "bars": 5, "cogs": "3", "marks": "many", "best_floor": 99}
+	state.stats = {"ore": "-1", "bars": 5, "cogs": "3", "marks": "many", "best_floor": 0}
 	var mixed = codec.decode(JSON.stringify(state)).session.stats
 	check(mixed.ore == 0 and mixed.bars == 0 and mixed.cogs == 3 and mixed.marks == 0 and mixed.best_floor == 1, "only readable totals are kept")
 

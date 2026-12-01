@@ -253,8 +253,8 @@ func _tier_rules() -> void:
 	raised.bastion.workshop.force = Bastion.WORKSHOP_BASE_MAX + Bastion.WORKSHOP_PER_TIER
 	check(reload(raised).bastion.workshop.force == raised.bastion.workshop.force, "a raised level is saved")
 	var beyond := state_of(raised)
-	beyond.defense.workshop.force += 1
-	check(Save.new().decode(JSON.stringify(beyond)).is_empty(), "a level above the cap is refused")
+	beyond.defense.workshop.force = -1
+	check(Save.new().decode(JSON.stringify(beyond)).is_empty(), "a negative level is refused")
 
 # With every permanent level and cheapest-first run upgrades, the last tier still
 # reaches its last milestone, so no advertised reward is out of reach.

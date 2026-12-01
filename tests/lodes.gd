@@ -160,10 +160,10 @@ func _keeping() -> void:
 	check(loaded.lodes.encode() == s.lodes.encode() and loaded.kegs.encode() == s.kegs.encode(), "Lode and kegs are saved")
 	check(loaded.lode_grades() == s.lode_grades(), "the same rocks are marked after loading")
 	var bad := Lodes.new()
-	bad.restore({"held": "999999999999999999999999", "broken": [1], "dry": -1, "since_best": 1.5, "levels": {"edge": 99, "nothing": 1}})
+	bad.restore({"held": "999999999999999999999999", "broken": [1], "dry": -1, "since_best": 1.5, "levels": {"edge": -1, "nothing": 1}})
 	check(bad.encode() == Lodes.new().encode(), "bad Lode values are left out")
 	var keg := Kegs.new()
-	keg.restore({"stored": 99, "progress": -4, "thrown": "x"}, Lodes.new())
+	keg.restore({"stored": -1, "progress": -4, "thrown": "x"}, Lodes.new())
 	check(keg.encode() == Kegs.new().encode(), "bad keg values are left out")
 	s.reforges = 0
 	s.bastion.best[0] = 1

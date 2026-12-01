@@ -5,6 +5,7 @@ extends RefCounted
 # There are fourteen kinds, one per ore and one per alloy, so 84 versions.
 # Every name and number here is a placeholder.
 const Materials = preload("res://content/materials.gd")
+const Saved = preload("res://core/saved.gd")
 # Numbered as the stock items are: 0-9 follow the ores, 10-13 the alloys.
 const KINDS: Array[Dictionary] = [
 	{"effect": "damage", "per": 3},
@@ -246,8 +247,9 @@ func restore(saved: Variant) -> void:
 		found = int(saved.found)
 	var waits := _list(saved, "since", FORMS.size())
 	for form in range(1, waits.size()):
-		if _whole(waits[form], FORMS[form].limit - 1):
-			since[form] = int(waits[form])
+		var passed := Saved.cut(waits[form], 0, FORMS[form].limit - 1)
+		if passed >= 0:
+			since[form] = passed
 	var open := _list(saved, "surveyed", KINDS.size())
 	var amounts := _list(saved, "held", KINDS.size())
 	var misses := _list(saved, "dry", KINDS.size())
@@ -259,9 +261,10 @@ func restore(saved: Variant) -> void:
 			surveyed[kind] = open[kind]
 		if not amounts.is_empty() and amounts[kind] is String and amounts[kind].length() <= 19 and amounts[kind].is_valid_int() and amounts[kind].to_int() >= 0 and str(amounts[kind].to_int()) == amounts[kind]:
 			held[kind] = amounts[kind].to_int()
-		if not misses.is_empty() and _whole(misses[kind], certain_within(kind) - 1):
-			dry[kind] = int(misses[kind])
-		if not cuts.is_empty() and _whole(cuts[kind], CARVE_MAX):
+		var missed := -1 if misses.is_empty() else Saved.cut(misses[kind], 0, certain_within(kind) - 1)
+		if missed >= 0:
+			dry[kind] = missed
+		if not cuts.is_empty() and Saved.level(cuts[kind]): # Kept above today's top.
 			carved[kind] = int(cuts[kind])
 		if not forms.is_empty() and _whole(forms[kind], (1 << FORMS.size()) - 1):
 			seen[kind] = int(forms[kind])

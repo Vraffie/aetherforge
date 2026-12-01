@@ -5,6 +5,7 @@ extends RefCounted
 # Every name and number here is a placeholder.
 const Geodes = preload("res://domains/vault/geodes.gd") # For the seeded draw.
 const Grid = preload("res://domains/mining/grid.gd")
+const Saved = preload("res://core/saved.gd")
 const GRADES: Array[Dictionary] = [
 	{"title": "Lode", "percent": 90, "yield": 1},
 	{"title": "Bright lode", "percent": 9, "yield": 5},
@@ -108,12 +109,15 @@ func restore(saved: Variant) -> void:
 	if slots is Array and slots.size() == broken.size() and slots.all(func(value: Variant) -> bool: return _whole(value, SLOT_MAX)):
 		for i in range(broken.size()):
 			broken[i] = int(slots[i])
-	if _whole(saved.get("dry"), FIND_LIMIT - 1):
-		dry = int(saved.dry)
-	if _whole(saved.get("since_best"), BEST_LIMIT - 1):
-		since_best = int(saved.since_best)
+	# A bad-luck count past today's limit is cut to just under it.
+	var misses := Saved.cut(saved.get("dry"), 0, FIND_LIMIT - 1)
+	if misses >= 0:
+		dry = misses
+	var without_best := Saved.cut(saved.get("since_best"), 0, BEST_LIMIT - 1)
+	if without_best >= 0:
+		since_best = without_best
 	var owned: Variant = saved.get("levels")
 	if owned is Dictionary:
 		for id in UPGRADES:
-			if _whole(owned.get(id), UPGRADES[id].max) and owned[id] > 0:
+			if Saved.level(owned.get(id), 1): # A level above today's top is kept.
 				levels[id] = int(owned[id])

@@ -153,7 +153,7 @@ func _saving() -> void:
 	data.erase("ventures")
 	var old: Dictionary = Codec.new().decode(JSON.stringify(data))
 	check(not old.is_empty() and old.session.ventures.owned.is_empty(), "an earlier save starts empty")
-	data["ventures"] = {"owned": {"card_pickman": 99, "nothing": 1, "relic_seal": 2}, "equipped": ["card_pickman", 4, "relic_seal"], "wallet": {"shards": "-3"}, "dry": {"cards": 5000}, "history": [3]}
+	data["ventures"] = {"owned": {"card_pickman": -1, "nothing": 1, "relic_seal": 2}, "equipped": ["card_pickman", 4, "relic_seal"], "wallet": {"shards": "-3"}, "dry": {"cards": -1}, "history": [3]}
 	var odd: Dictionary = Codec.new().decode(JSON.stringify(data))
 	check(not odd.is_empty(), "bad values never refuse a save")
 	v = odd.session.ventures
@@ -317,7 +317,7 @@ func _job_saving() -> void:
 	check(not back.is_empty() and back.session.ventures.jobs.encode() == jobs.encode(), "work survives a save")
 	check(back.session.ventures.bonus("swarm") == 50, "a running boost comes back")
 	var data: Dictionary = JSON.parse_string(raw)
-	data.ventures.jobs = {"left": {"kiln": 999999, "nothing": 4}, "ready": {"parcel": 99}, "queued": {"parcel": 1}, "runs": {"kiln": 1}, "repeating": ["kiln", "parcel", 7]}
+	data.ventures.jobs = {"left": {"kiln": -1, "nothing": 4}, "ready": {"parcel": -1}, "queued": {"parcel": -1}, "runs": {"kiln": 1}, "repeating": ["kiln", "parcel", 7]}
 	var odd: Dictionary = Codec.new().decode(JSON.stringify(data))
 	var other = odd.session.ventures.jobs
 	check(not odd.is_empty() and other.left.is_empty() and other.ready.is_empty() and other.queued.is_empty() and other.repeating.is_empty(), "bad work is dropped")
@@ -387,7 +387,7 @@ func _ranks() -> void:
 	check(not back.is_empty() and back.session.ventures.ranks.levels == v.ranks.levels, "ranks survive a save")
 	check(back.session.guardians.cut == s.guardians.cut and back.session.strike_damage() == s.strike_damage(), "and work after it")
 	var data: Dictionary = JSON.parse_string(raw)
-	data.ventures.ranks = {"statue_miner": 99, "nothing": 2, "monument_gate": "yes"}
+	data.ventures.ranks = {"statue_miner": -1, "nothing": 2, "monument_gate": "yes"}
 	var odd: Dictionary = Codec.new().decode(JSON.stringify(data))
 	check(not odd.is_empty() and odd.session.ventures.ranks.levels.is_empty(), "bad ranks are dropped")
 	var levels: Dictionary = v.ranks.levels.duplicate()

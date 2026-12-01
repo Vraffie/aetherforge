@@ -325,7 +325,8 @@ func cancel_research(id: String) -> int:
 # Ticks a cleared floor takes to refill.
 func respawn_delay() -> int:
 	var ticks: int = RESPAWN_TICKS * (100 - Heirlooms.bonus(heirlooms, "pulse")) / 100
-	return ticks / SkillTree.pick(skills, "quiet", SkillTree.QUIET_DIVISOR, 1)
+	# Never zero, even for an owned level above today's top.
+	return maxi(1, ticks / SkillTree.pick(skills, "quiet", SkillTree.QUIET_DIVISOR, 1))
 
 func strike_interval() -> int:
 	return maxi(2, STRIKE_TICKS - levels.drill)
@@ -451,7 +452,7 @@ func automaton_damage(unit: int) -> float:
 	return Large.up(amount, 100 + ventures.bonus("swarm"))
 
 func automaton_interval() -> int:
-	return (Swarm.SWING_TICKS - Swarm.SWING_STEP * automata.speed) * SkillTree.pick(skills, "springs", SkillTree.SPRINGS_PERCENT, 100) / 100
+	return maxi(1, (Swarm.SWING_TICKS - Swarm.SWING_STEP * automata.speed) * SkillTree.pick(skills, "springs", SkillTree.SPRINGS_PERCENT, 100) / 100)
 
 # One tick of automaton work. They all swing together, each starting at its own
 # rock counted from the far end of the floor, so no random numbers are involved.

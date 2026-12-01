@@ -15,6 +15,13 @@ static func up(value: float, top: int, bottom: int = 100) -> float:
 static func down(value: float, top: int, bottom: int = 100) -> float:
 	return floor(value * top / bottom)
 
+# The next whole number under `value`, which must be a whole number above zero.
+static func below(value: float) -> float:
+	var step := 1.0
+	while value - step >= value: # A step this small is lost at this size.
+		step *= 2.0
+	return value - step
+
 # Text that reads back as the same number on every device. Below EXACT it is the
 # plain digits. Above, it is "<mantissa>p<power>", meaning mantissa × 2^power.
 # Only for whole numbers that are zero or more.

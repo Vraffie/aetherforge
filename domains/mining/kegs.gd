@@ -5,6 +5,7 @@ extends RefCounted
 const Geodes = preload("res://domains/vault/geodes.gd") # For the seeded draw.
 const Lodes = preload("res://domains/mining/lodes.gd")
 const Large = preload("res://core/large.gd")
+const Saved = preload("res://core/saved.gd")
 const UNLOCK_FLOOR: int = 6
 const CAPACITY: int = 3
 const REFILL_TICKS: int = 3600 # Three minutes a keg.
@@ -20,7 +21,7 @@ func capacity(lodes: Lodes) -> int:
 	return CAPACITY + extra + lodes.bonus("satchel")
 
 static func refill_ticks(lodes: Lodes) -> int:
-	return REFILL_TICKS * (100 - lodes.bonus("fuse")) / 100
+	return maxi(1, REFILL_TICKS * (100 - lodes.bonus("fuse")) / 100)
 
 # Damage to each rock for a pickaxe hit of `strike`.
 static func damage(strike: float, lodes: Lodes) -> float:
@@ -51,10 +52,11 @@ func encode() -> Dictionary:
 func restore(saved: Variant, lodes: Lodes) -> void:
 	if not saved is Dictionary:
 		return
-	if Lodes._whole(saved.get("stored"), capacity(lodes)):
+	if Saved.level(saved.get("stored")): # Kegs over today's room are kept.
 		stored = int(saved.stored)
-	if Lodes._whole(saved.get("progress"), refill_ticks(lodes) - 1):
-		progress = int(saved.progress)
+	var filled := Saved.cut(saved.get("progress"), 0, refill_ticks(lodes) - 1)
+	if filled >= 0:
+		progress = filled
 	var count: Variant = saved.get("thrown")
 	if count is String and count.length() <= 13 and count.is_valid_int() and count.to_int() >= 0 and count.to_int() <= COUNT_MAX:
 		thrown = count.to_int()

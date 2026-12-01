@@ -153,7 +153,7 @@ func _saves() -> void:
 	old.levels.prospect = 5
 	var migrated: Dictionary = codec.decode(JSON.stringify(old))
 	check(not migrated.is_empty() and migrated.session.xp == 0 and migrated.session.levels.study == 0 and migrated.session.levels.prospect == 5 and migrated.session.stats.best_level == 1, "earlier saves start at level 1")
-	for bad in [-1, "12", PlayerLevel.total_for(PlayerLevel.MAX_LEVEL) + 1, null]:
+	for bad in [-1, "12", 1.5, null]:
 		var copy: Dictionary = JSON.parse_string(raw)
 		copy.xp = bad
 		var kept: Dictionary = codec.decode(JSON.stringify(copy))

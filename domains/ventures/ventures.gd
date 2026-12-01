@@ -2,6 +2,7 @@ extends RefCounted
 # The engine behind the smaller systems listed in content/ventures.gd. It keeps
 # what they hold, applies their rules and describes their screens. Everything is
 # earned by playing and stays through a Reforge.
+const Saved = preload("res://core/saved.gd")
 const Content = preload("res://content/ventures.gd")
 const Geodes = preload("res://domains/vault/geodes.gd")
 const Jobs = preload("res://domains/ventures/jobs.gd")
@@ -282,7 +283,8 @@ func restore(saved: Variant) -> void:
 	if levels is Dictionary:
 		for id in levels:
 			var entry := item(str(id))
-			if not entry.is_empty() and _whole(levels[id], _top(entry)) and levels[id] > 0:
+			# A level above today's top was found and stays.
+			if not entry.is_empty() and _whole(levels[id], LEVEL_LIMIT) and levels[id] > 0:
 				owned[entry.id] = int(levels[id])
 	var worn: Variant = saved.get("equipped")
 	if worn is Array:
@@ -297,8 +299,9 @@ func restore(saved: Variant) -> void:
 	var empty: Variant = saved.get("dry")
 	if empty is Dictionary:
 		for group in Content.GROUPS:
-			if _whole(empty.get(group.id), group.limit - 1):
-				dry[group.id] = int(empty[group.id])
+			var misses := Saved.cut(empty.get(group.id), 0, group.limit - 1)
+			if misses >= 0:
+				dry[group.id] = misses
 	wallet = _counters(saved.get("wallet"), CURRENCIES)
 	counts = _counters(saved.get("counts"), Content.SOURCES.keys())
 	var lines: Variant = saved.get("history")
@@ -312,8 +315,11 @@ func restore(saved: Variant) -> void:
 			if not group.has("grows"):
 				continue
 			for entry in group.items:
-				if level(entry.id) > 0 and _whole(grown.get(entry.id), group.grows.per * level(entry.id) - 1):
-					growth[entry.id] = int(grown[entry.id])
+				if level(entry.id) == 0:
+					continue
+				var steps := Saved.cut(grown.get(entry.id), 0, group.grows.per * level(entry.id) - 1)
+				if steps >= 0:
+					growth[entry.id] = steps
 	ranks.restore(saved.get("ranks"))
 	jobs.restore(saved.get("jobs"))
 	farm.restore(saved.get("farm"))

@@ -234,7 +234,7 @@ func _keeping() -> void:
 	bad.restore({"rolls": -1, "found": 1.5, "since": [1], "dry": "none", "held": []})
 	check(bad.encode() == empty, "missing and wrong shapes are left out")
 	var wrong := {"rolls": "3", "found": -2}
-	var values := {"since": 100000, "dry": 100000, "surveyed": 1, "held": "-4", "carved": Veins.CARVE_MAX + 1, "seen": 64, "fraction": 100}
+	var values := {"since": -1, "dry": 1.5, "surveyed": 1, "held": "-4", "carved": -1, "seen": 64, "fraction": 100}
 	for key in values:
 		var list: Array = []
 		list.resize(Veins.FORMS.size() if key == "since" else Veins.KINDS.size())

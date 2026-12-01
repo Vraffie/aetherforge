@@ -5,8 +5,10 @@ extends RefCounted
 # changing it here never touches a run already going. Tables: content/tactics.gd.
 const Content = preload("res://content/tactics.gd")
 const Geodes = preload("res://domains/vault/geodes.gd")
+const Saved = preload("res://core/saved.gd")
 const LIMIT: int = 9223372036854775807
 const LOG_SIZE: int = 12
+const PRESETS_KEPT: int = 100 # Saved loadouts a save may hold, shown or not.
 
 var cards: Dictionary = {} # Found tactic cards, id to level.
 var modules: Array[String] = [] # Found modules.
@@ -421,7 +423,8 @@ func restore(saved: Variant) -> void:
 	var found: Variant = saved.get("cards")
 	if found is Dictionary:
 		for id in found:
-			if id is String and not Content.card(id).is_empty() and _whole(found[id], 1, Content.CARD_MAX):
+			# A card above today's top level was found and stays.
+			if id is String and not Content.card(id).is_empty() and Saved.level(found[id], 1):
 				cards[id] = int(found[id])
 	for key in ["modules", "research"]:
 		var list: Variant = saved.get(key)
@@ -434,19 +437,23 @@ func restore(saved: Variant) -> void:
 	loadout = _loadout(saved.get("loadout"))
 	var kept: Variant = saved.get("presets")
 	if kept is Array:
-		for i in range(mini(kept.size(), Content.PRESETS)):
+		for i in range(mini(kept.size(), PRESETS_KEPT)):
+			if i == presets.size():
+				presets.append({})
 			presets[i] = _loadout(kept[i]) if kept[i] is Dictionary and not kept[i].is_empty() else {}
 	var counts: Variant = saved.get("rolls")
 	var empties: Variant = saved.get("dry")
 	for group in Content.DROPS:
 		if counts is Dictionary and _counter(counts.get(group)):
 			rolls[group] = counts[group].to_int()
-		if empties is Dictionary and _whole(empties.get(group), 0, Content.DROPS[group].limit - 1):
-			dry[group] = int(empties[group])
-	if _whole(saved.get("seals"), 0, Content.RAID_SEALS):
+		var misses := Saved.cut(empties.get(group), 0, Content.DROPS[group].limit - 1) if empties is Dictionary else -1
+		if misses >= 0:
+			dry[group] = misses
+	if Saved.level(saved.get("seals")):
 		seals = int(saved.seals)
-	if _whole(saved.get("seal_waves"), 0, Content.RAID_WAVES - 1):
-		seal_waves = int(saved.seal_waves)
+	var waves := Saved.cut(saved.get("seal_waves"), 0, Content.RAID_WAVES - 1)
+	if waves >= 0:
+		seal_waves = waves
 	if _counter(saved.get("hound")):
 		hound_waves = saved.hound.to_int()
 	var notes: Variant = saved.get("history")

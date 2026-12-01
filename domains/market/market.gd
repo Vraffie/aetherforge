@@ -2,6 +2,7 @@ extends RefCounted
 # The market: ore sells for Gold, Gold buys gear, and contracts take bars for
 # pickaxe damage. A Reforge resets all of it. Every number here is a placeholder.
 const Materials = preload("res://content/materials.gd")
+const Saved = preload("res://core/saved.gd")
 
 const PRICES: Array[int] = [1, 2, 3, 4, 6, 8, 11, 14, 18, 23] # Gold per ore, by tier.
 const PORTIONS: Array[int] = [10, 25, 50, 100] # Percent of an ore sold at once.
@@ -102,8 +103,8 @@ func restore(saved: Variant) -> void:
 	var levels: Variant = saved.get("gear")
 	if levels is Dictionary:
 		for id in GEAR:
-			if _whole(levels.get(id), GEAR[id].max):
+			if Saved.level(levels.get(id)): # A level above today's top is kept.
 				gear[id] = int(levels[id])
-	if _whole(saved.get("contracts"), CONTRACT_MAX) and _whole(saved.get("wanted"), Materials.BARS - 1):
+	if Saved.level(saved.get("contracts")) and _whole(saved.get("wanted"), Materials.BARS - 1):
 		contracts = int(saved.contracts)
 		wanted = int(saved.wanted)

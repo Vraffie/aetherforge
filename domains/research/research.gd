@@ -3,6 +3,7 @@ extends RefCounted
 # it joins the queue, only the first in the queue makes progress, and progress
 # follows the game's own clock. All names and numbers are our own and provisional.
 const Ladder = preload("res://domains/mining/ladder.gd")
+const Saved = preload("res://core/saved.gd")
 const QUEUE_MAX: int = 3
 const TICKS_PER_MINUTE: int = 1200
 # In an order where every project comes after the ones it needs.
@@ -163,11 +164,13 @@ func restore(saved: Variant, reforges: int) -> void:
 				continue
 			var id: String = entry[0]
 			var paid: String = entry[1]
-			if queue.size() >= QUEUE_MAX or find(id).is_empty() or done.has(id) or position(id) >= 0 or not missing(id).is_empty():
+			# A queue longer than today's room is kept; nothing more can be added to it.
+			if find(id).is_empty() or done.has(id) or position(id) >= 0 or not missing(id).is_empty():
 				continue
 			if not paid.is_valid_int() or str(paid.to_int()) != paid or paid.to_int() < 0 or paid.to_int() > reforges:
 				continue
 			queue.append({"id": id, "paid": paid.to_int()})
-	var worked: Variant = saved.get("progress")
-	if not queue.is_empty() and (typeof(worked) == TYPE_FLOAT or typeof(worked) == TYPE_INT) and worked >= 0 and worked < ticks_for(queue[0].id) and worked == floor(worked):
-		progress = int(worked)
+	if not queue.is_empty():
+		var worked := Saved.cut(saved.get("progress"), 0, ticks_for(queue[0].id) - 1)
+		if worked >= 0:
+			progress = worked

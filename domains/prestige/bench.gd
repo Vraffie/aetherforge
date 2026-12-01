@@ -1,8 +1,11 @@
 extends RefCounted
+
 # The Bench: fixed upgrades bought with Temper, in any order, and the settings of
 # automatic Reforge, which one of them unlocks. Nothing here is random.
 # Every name and number here is a placeholder.
 # The cost of the next level is `base` times its number.
+const Saved = preload("res://core/saved.gd")
+
 const ITEMS: Dictionary = {
 	"lessons": {"title": "Old Lessons", "effect": "+%d%% player XP", "per": 10, "max": 10, "base": 1},
 	"scales": {"title": "Honest Scales", "effect": "+%d%% Gold from selling ore", "per": 10, "max": 10, "base": 1},
@@ -80,12 +83,16 @@ func restore(saved: Variant) -> void:
 	var owned: Variant = saved.get("levels")
 	if owned is Dictionary:
 		for id in ITEMS:
-			if _whole(owned.get(id), 1, ITEMS[id].max):
+			# A level above today's maximum was bought and stays.
+			if Saved.level(owned.get(id), 1):
 				levels[id] = int(owned[id])
-	if _whole(saved.get("floor"), FLOOR_LOW, FLOOR_HIGH):
-		auto_floor = int(saved.floor)
-	if _whole(saved.get("wait"), WAITS[0], WAITS[-1]) and WAITS.has(int(saved.wait)):
-		auto_wait = int(saved.wait)
+	if Saved.level(saved.get("floor"), 1):
+		auto_floor = clampi(int(saved.floor), FLOOR_LOW, FLOOR_HIGH)
+	# A wait no longer offered becomes the next longer one.
+	if Saved.whole(saved.get("wait"), 1, Saved.TICK_MAX):
+		var kept_wait := int(saved.wait)
+		var longer := WAITS.filter(func(minutes: int) -> bool: return minutes >= kept_wait)
+		auto_wait = longer[0] if not longer.is_empty() else WAITS[-1]
 	var on: Variant = saved.get("on")
 	auto_on = on is bool and on and level("clockwork") > 0
 	var tick: Variant = saved.get("since")

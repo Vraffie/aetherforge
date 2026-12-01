@@ -19,10 +19,11 @@ func record_rock() -> void:
 		rocks_broken += 1
 
 func caches_ready() -> int:
-	return rocks_broken / CACHE_ROCKS - caches_opened
+	# Never below none: more may be open than today's price would have given.
+	return maxi(0, rocks_broken / CACHE_ROCKS - caches_opened)
 
 func coffers_ready() -> int:
-	return coffers_earned() - coffers_opened
+	return maxi(0, coffers_earned() - coffers_opened)
 
 # Rocks broken in total that earn this many Coffers.
 static func coffer_total(count: int) -> int:

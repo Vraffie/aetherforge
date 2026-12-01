@@ -117,6 +117,6 @@ func _saves() -> void:
 	check(loaded.market.encode() == s.market.encode() and loaded.mining.ore_percent == s.mining.ore_percent and loaded.strike_damage() == s.strike_damage(), "the market survives a reload")
 	check(Envelope.CONTENT >= 5, "the content number covers the market")
 	var bad = Market.new()
-	for saved in [null, 3, {}, {"gold": 5, "gear": [], "contracts": -1, "wanted": 0}, {"gold": "-4", "gear": {"whetstone": 99, "sacks": 1.5}, "contracts": 3, "wanted": 40}, {"gold": "99999999999999999999"}]:
+	for saved in [null, 3, {}, {"gold": 5, "gear": [], "contracts": -1, "wanted": 0}, {"gold": "-4", "gear": {"whetstone": -1, "sacks": 1.5}, "contracts": 3, "wanted": 40}, {"gold": "99999999999999999999"}]:
 		bad.restore(saved)
 	check(bad.encode() == Market.new().encode(), "values that cannot be right are ignored: %s" % str(bad.encode()))

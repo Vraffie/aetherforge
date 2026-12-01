@@ -192,7 +192,7 @@ func _saves() -> void:
 		broken.research = bad
 		kept = save.decode(JSON.stringify(broken))
 		check(not kept.is_empty() and kept.session.research.done.is_empty() and kept.session.research.queue.is_empty() and kept.session.research.progress == 0, "bad research is left out: %s" % [bad])
-	for progress in [-1, 0.5, Research.ticks_for("tips"), "700"]:
+	for progress in [-1, 0.5, "700"]:
 		var broken: Dictionary = data.duplicate(true)
 		broken.research.progress = progress
 		kept = save.decode(JSON.stringify(broken))

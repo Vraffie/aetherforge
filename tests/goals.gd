@@ -247,7 +247,7 @@ func _saving() -> void:
 	data.ventures.erase("goals")
 	var old: Dictionary = Codec.new().decode(JSON.stringify(data))
 	check(not old.is_empty() and old.session.ventures.goals.passed.is_empty(), "an earlier save starts empty")
-	data.ventures["goals"] = {"passed": ["trial_dull", 3, "nothing", "trial_dull"], "run": {"id": "trial_dull", "rocks": 5, "left": 5}, "bases": {"task_quarry": "-1"}, "turns": 4, "steps": {"mastery_depth": 9, "mastery_gates": 1.5}, "feats": "x", "progress": {"event_rush": 100000}, "filled": {"event_rush": -2}, "seasons": {"season_ember": 3}, "honours": [null], "contracts": [], "logged_run": "x", "runs": [3, "kept"]}
+	data.ventures["goals"] = {"passed": ["trial_dull", 3, "nothing", "trial_dull"], "run": {"id": "trial_dull", "rocks": 5, "left": 5}, "bases": {"task_quarry": "-1"}, "turns": 4, "steps": {"mastery_depth": -1, "mastery_gates": 1.5}, "feats": "x", "progress": {"event_rush": -1}, "filled": {"event_rush": -2}, "seasons": {"season_ember": 3}, "honours": [null], "contracts": [], "logged_run": "x", "runs": [3, "kept"]}
 	var odd: Dictionary = Codec.new().decode(JSON.stringify(data))
 	check(not odd.is_empty(), "bad values never refuse a save")
 	v = odd.session.ventures.goals

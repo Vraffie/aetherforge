@@ -6,6 +6,7 @@ extends RefCounted
 const Grid = preload("res://domains/mining/grid.gd")
 const Materials = preload("res://content/materials.gd")
 const Large = preload("res://core/large.gd")
+const Saved = preload("res://core/saved.gd")
 
 const SPACING: int = 3
 const COUNT: int = 10
@@ -137,12 +138,15 @@ func restore(saved: Variant, deepest: int) -> bool:
 		if saved.has("dealt"):
 			var hurt := Large.from_text(saved.dealt)
 			readable = hurt >= 0
-			if not all_beaten() and hurt > 0 and hurt < health(beaten):
-				dealt = hurt
-		if _whole(saved.get("cooldown"), COOLDOWN_TICKS):
-			cooldown = int(saved.cooldown)
-		if not all_beaten() and _whole(saved.get("fight"), FIGHT_TICKS) and _whole(saved.get("swing"), 1000):
-			fight = int(saved.fight)
+			if not all_beaten() and hurt > 0:
+				# A guardian that now has less health is left standing, just.
+				dealt = minf(hurt, Large.below(health(beaten)))
+		var rest := Saved.cut(saved.get("cooldown"), 0, COOLDOWN_TICKS)
+		if rest >= 0:
+			cooldown = rest
+		var fighting := Saved.cut(saved.get("fight"), 0, FIGHT_TICKS)
+		if not all_beaten() and fighting >= 0 and _whole(saved.get("swing"), 1000):
+			fight = fighting
 			swing = int(saved.swing)
 	if passed_by(deepest) > beaten:
 		beaten = passed_by(deepest)

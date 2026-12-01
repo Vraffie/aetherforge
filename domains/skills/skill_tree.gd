@@ -68,8 +68,9 @@ static func buy(s, id: String) -> bool:
 	s.apply_bonuses()
 	return true
 
-# For loading: known skills, each once, with its parent, and paid for.
-static func valid(owned: Variant, points: int) -> bool:
+# For loading: known skills, each once and with its parent. The price is checked
+# apart from this.
+static func sound(owned: Variant) -> bool:
 	if not owned is Array:
 		return false
 	var seen: Dictionary = {}
@@ -80,4 +81,4 @@ static func valid(owned: Variant, points: int) -> bool:
 	for id in seen:
 		if SKILLS[id].needs != "" and not seen.has(SKILLS[id].needs):
 			return false
-	return spent(owned) <= points
+	return true

@@ -5,6 +5,8 @@ const Ladder = preload("res://domains/mining/ladder.gd")
 const Grid = preload("res://domains/mining/grid.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Large = preload("res://core/large.gd")
+const Saved = preload("res://core/saved.gd")
+const Refinery = preload("res://domains/industry/refinery.gd")
 const Materials = preload("res://content/materials.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
@@ -24,6 +26,7 @@ const HEAT_MAX: int = 10000 # Most Heat a version 5 save could hold.
 const BACKUPS: int = 5
 const VERSION: int = 7 # The save version written here. 7 stores rock health as text.
 const FEEDER_REFUND: int = 8 # Bars of the first material.
+const BEST_TIERS_MAX: int = 100 # Most Bastion tier records a save may hold.
 const SNAPSHOT_TICKS: int = 12000 # Play kept between the older backups: ten minutes.
 
 var revision: int = 0 # Counts the saves of the open game.
@@ -65,7 +68,10 @@ func decode(raw: String) -> Dictionary:
 	# Versions 1 and 2 had ten floors, a pickaxe cap of 20 and softer deep rock.
 	var current := int(d.version) >= 3
 	var floors: int = Grid.MAX_FLOOR if current else 10
-	if not bounded(d.get("floor"),1,floors) or not bounded(d.get("damage"),1,Upgrades.TRACKS.pickaxe.max if current else 20) or not bounded(d.get("remaining"),0,60) or not bounded(d.get("auto_ticks"),0,9) or typeof(d.get("auto")) != TYPE_BOOL:
+	var remaining := Saved.cut(d.get("remaining"),0,Refinery.DURATION_TICKS)
+	var auto_ticks := Saved.cut(d.get("auto_ticks"),0,Session.STRIKE_TICKS-1)
+	var held := Saved.level(d.get("damage"),1) if current else bounded(d.get("damage"),1,20)
+	if not bounded(d.get("floor"),1,floors) or not held or remaining < 0 or auto_ticks < 0 or typeof(d.get("auto")) != TYPE_BOOL:
 		return {}
 	var nodes = d.get("nodes")
 	if not nodes is Array or nodes.size() != 20:
@@ -75,11 +81,10 @@ func decode(raw: String) -> Dictionary:
 	var left: Array[float] = []
 	for hp in nodes:
 		var value := -1.0
+		# A rock left healthier than the floor now allows is cut to the floor's health.
 		if int(d.version) >= 7:
-			value = Large.from_text(hp)
-			if value > health:
-				return {}
-		elif bounded(hp,0,int(health) if current else 8+(int(d.floor)-1)*2):
+			value = minf(Large.from_text(hp), health) # Unreadable text stays below zero.
+		elif bounded(hp,0,Saved.HELD_MAX if current else 8+(int(d.floor)-1)*2):
 			value = minf(float(int(hp)), health)
 		if value < 0:
 			return {}
@@ -87,7 +92,7 @@ func decode(raw: String) -> Dictionary:
 	var s = Session.new()
 	s.mining.floor_number = int(d.floor)
 	s.mining.nodes.assign(left)
-	s.refinery.remaining = int(d.remaining)
+	s.refinery.remaining = remaining
 	if int(d.version) >= 4:
 		if not decode_counters(d.get("ores"),s.mining.ores) or not decode_counters(d.get("stock"),s.refinery.stock) or not decode_counters(d.get("batch"),s.refinery.batch):
 			return {}
@@ -112,7 +117,8 @@ func decode(raw: String) -> Dictionary:
 			return {}
 		var rocks: int = c.rocks.to_int()
 		s.chests.rocks_broken = rocks
-		if c.caches.to_int() > rocks / s.chests.CACHE_ROCKS or not bounded(c.get("coffers"),0,s.chests.coffers_earned()):
+		# More may be open than these rocks now earn, if chests came to cost more.
+		if c.caches.to_int() > rocks or not bounded(c.get("coffers"),0,mini(Saved.LEVEL_MAX, rocks)):
 			return {}
 		s.chests.caches_opened = c.caches.to_int()
 		s.chests.coffers_opened = int(c.coffers)
@@ -126,9 +132,10 @@ func decode(raw: String) -> Dictionary:
 	s.market.restore(d.get("market"))
 	s.apply_bonuses()
 	# Optional so saves from before the refill countdown was kept still load.
-	if d.has("respawn_ticks") and not bounded(d.respawn_ticks,0,s.respawn_delay()-1):
+	var respawn := Saved.cut(d.get("respawn_ticks", 0),0,s.respawn_delay()-1)
+	if respawn < 0:
 		return {}
-	s.respawn_ticks = int(d.get("respawn_ticks", 0))
+	s.respawn_ticks = respawn
 	# Optional so saves from before floor revisiting still load.
 	if d.has("deepest") and not bounded(d.deepest,int(d.floor),floors):
 		return {}
@@ -141,7 +148,7 @@ func decode(raw: String) -> Dictionary:
 	# A bad run does not cost the rest of the save. The caller decides what to do.
 	var run_problem: String = RunCodec.restore(d.get("bastion_runtime"), s.bastion)
 	s.auto_enabled = d.auto and s.automation_unlocked
-	s.auto_ticks = int(d.auto_ticks)
+	s.auto_ticks = auto_ticks
 	# Existing players and unknown tutorial formats get an unobtrusive opt-in.
 	var guide = d.get("guided_start")
 	if guide is Dictionary and bounded(guide.get("step"), 0, s.guide.DONE) and typeof(guide.get("paused")) == TYPE_BOOL:
@@ -151,11 +158,11 @@ func decode(raw: String) -> Dictionary:
 		s.guide.paused = true
 	# Optional, and never a reason to refuse a save.
 	var xp: Variant = d.get("xp")
-	if bounded(xp,0,PlayerLevel.total_for(PlayerLevel.MAX_LEVEL)):
+	if bounded(xp,0,Saved.HELD_MAX):
 		s.xp = int(xp)
 	s.pins = Screens.restore(d.get("pins"))
 	s.geodes.restore(d.get("geodes"))
-	s.stats.restore(d.get("stats"), Grid.MAX_FLOOR, PlayerLevel.MAX_LEVEL, s.reforges)
+	s.stats.restore(d.get("stats"), s.reforges)
 	# After the floors reached are known. It sets the deepest floor the dig may reach.
 	# Version 6 dropped damage it could not read. From version 7 that rejects the save.
 	if not s.guardians.restore(d.get("guardians"), s.best_floor()) and int(d.version) >= 7:
@@ -222,15 +229,16 @@ func _decode_crit(saved: Variant, s) -> void:
 	if not saved is Dictionary:
 		return
 	var drawn: Variant = saved.get("rolls")
-	if drawn is String and drawn.length() <= 18 and drawn.is_valid_int() and drawn.to_int() >= 0 and bounded(saved.get("dry"), 0, 100):
-		s.crit = {"rolls": drawn.to_int(), "dry": int(saved.dry)}
+	var dry := Saved.cut(saved.get("dry"), 0, Saved.LEVEL_MAX)
+	if drawn is String and drawn.length() <= 18 and drawn.is_valid_int() and drawn.to_int() >= 0 and dry >= 0:
+		s.crit = {"rolls": drawn.to_int(), "dry": dry}
 
 func decode_forge(d: Dictionary, s) -> bool:
 	var saved = d.get("levels")
 	if not saved is Dictionary or not bounded(d.get("ore_fraction"),0,99):
 		return false
 	for id in s.levels:
-		if not bounded(saved.get(id),0,Upgrades.TRACKS[id].max):
+		if not Saved.level(saved.get(id)):
 			if id in LATER_LEVELS:
 				continue
 			return false
@@ -247,9 +255,12 @@ func decode_forge(d: Dictionary, s) -> bool:
 # "skills"; that key is no longer read, so every point spent in it is free again.
 func decode_skills(d: Dictionary, s) -> bool:
 	var owned: Variant = d.get("tree", [])
-	if not SkillTree.valid(owned, SkillTree.earned(s)):
+	if not SkillTree.sound(owned):
 		return false
-	s.skills.assign(owned)
+	# More spent than earned means a price or a source of points changed. The tree
+	# is then left empty, so every point is free to spend again.
+	if SkillTree.spent(owned) <= SkillTree.earned(s):
+		s.skills.assign(owned)
 	return true
 
 func encode_automata(a) -> Dictionary:
@@ -260,10 +271,13 @@ func decode_automata(d: Dictionary, a) -> bool:
 	if not d.has("automata"):
 		return true
 	var saved: Variant = d.automata
-	if not saved is Dictionary or not counter(saved.get("cogs")) or not bounded(saved.get("fraction"),0,99) or not bounded(saved.get("count"),0,Swarm.MAX_COUNT) or not bounded(saved.get("ticks"),0,Swarm.SWING_TICKS-1):
+	if not saved is Dictionary or not counter(saved.get("cogs")) or not bounded(saved.get("fraction"),0,99) or not Saved.level(saved.get("count")):
+		return false
+	var ticks := Saved.cut(saved.get("ticks"),0,Swarm.SWING_TICKS-1)
+	if ticks < 0:
 		return false
 	for id in Swarm.TRACKS:
-		if not bounded(saved.get(id),0,Swarm.TRACKS[id].max):
+		if not Saved.level(saved.get(id)):
 			return false
 	var shells: Variant = saved.get("shells")
 	var worn: Variant = saved.get("worn")
@@ -288,7 +302,7 @@ func decode_automata(d: Dictionary, a) -> bool:
 	a.power = int(saved.power)
 	a.speed = int(saved.speed)
 	a.reach = int(saved.reach)
-	a.ticks = int(saved.ticks)
+	a.ticks = ticks
 	a.shells.assign(shells)
 	a.worn.assign(worn)
 	return true
@@ -339,17 +353,21 @@ func decode_reforge(d: Dictionary, s) -> bool:
 func decode_defense(saved: Variant, bastion) -> bool:
 	if not saved is Dictionary or not saved.get("workshop") is Dictionary or not saved.get("best") is Array:
 		return false
-	if saved.best.size() != bastion.MAX_TIER:
+	# A record per tier. A shorter list is from a game with fewer tiers, and records
+	# of tiers no longer offered are kept.
+	if saved.best.is_empty() or saved.best.size() > BEST_TIERS_MAX:
 		return false
-	for i in range(bastion.MAX_TIER):
+	if saved.best.size() > bastion.best.size():
+		bastion.best.resize(saved.best.size())
+	for i in range(saved.best.size()):
 		if not bounded(saved.best[i],0,bastion.MAX_BEST):
 			return false
 		bastion.best[i] = int(saved.best[i])
 	for stat in bastion.STATS:
-		if not bounded(saved.workshop.get(stat),0,bastion.workshop_max()):
+		if not Saved.level(saved.workshop.get(stat)):
 			return false
 		bastion.workshop[stat] = int(saved.workshop[stat])
-	if not bounded(saved.get("tier"),1,bastion.unlocked_tier()):
+	if not bounded(saved.get("tier"),1,bastion.best.size()):
 		return false
 	bastion.tier = int(saved.tier)
 	return true

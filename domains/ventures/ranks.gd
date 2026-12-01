@@ -3,6 +3,7 @@ extends RefCounted
 # and the rows its screens show. The venture engine owns it and keeps the
 # currencies.
 const Content = preload("res://content/ranks.gd")
+const Saved = preload("res://core/saved.gd")
 const Effects = preload("res://content/ventures.gd")
 const Jobs = preload("res://domains/ventures/jobs.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
@@ -113,5 +114,5 @@ func restore(saved: Variant) -> void:
 		return
 	for entry in Content.RANKS:
 		var value: Variant = saved.get(entry.id)
-		if (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= 1 and value <= entry.max and value == floor(value):
+		if Saved.level(value, 1):
 			levels[entry.id] = int(value)

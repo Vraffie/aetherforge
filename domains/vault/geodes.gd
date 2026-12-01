@@ -3,6 +3,7 @@ extends RefCounted
 # are shown, and bad luck has a limit both on finding one and on its grade. Every
 # result follows from the game's saved seed and a saved count, so reloading cannot
 # change it. All numbers are our own and provisional.
+const Saved = preload("res://core/saved.gd")
 const FIND_PERCENT: int = 2 # For each broken rock.
 const FIND_LIMIT: int = 100 # This rock since the last geode is certain to hold one.
 const BEST_LIMIT: int = 30 # This geode since the last of the best grade is one.
@@ -96,14 +97,15 @@ func restore(saved: Variant) -> void:
 		if not (value is String and value.is_valid_int() and value.to_int() >= 0 and str(value.to_int()) == value):
 			return
 		counts.append(value.to_int())
-	for key in ["dry", "since_best"]:
-		var value: Variant = saved.get(key)
-		if not ((typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= 0 and value == floor(value)):
-			return
-	if counts[2] > counts[1] or counts[1] > counts[0] or saved.dry >= FIND_LIMIT or saved.dry > counts[0] or saved.since_best >= BEST_LIMIT or saved.since_best > counts[2]:
+	# A bad-luck count past today's limit is cut to just under it.
+	var misses := Saved.cut(saved.get("dry"), 0, FIND_LIMIT - 1)
+	var without_best := Saved.cut(saved.get("since_best"), 0, BEST_LIMIT - 1)
+	if misses < 0 or without_best < 0:
+		return
+	if counts[2] > counts[1] or counts[1] > counts[0] or saved.dry > counts[0] or saved.since_best > counts[2]:
 		return
 	rolls = counts[0]
 	found = counts[1]
 	opened = counts[2]
-	dry = int(saved.dry)
-	since_best = int(saved.since_best)
+	dry = misses
+	since_best = without_best

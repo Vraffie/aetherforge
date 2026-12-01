@@ -1,4 +1,5 @@
 extends RefCounted
+const Saved = preload("res://core/saved.gd")
 # Running totals that nothing else keeps. Counts the game already has, such as
 # rocks broken or Reforges, are read where they are and not stored twice.
 # They only count up, and Reforge keeps them.
@@ -84,7 +85,7 @@ static func _count(value: Variant) -> int:
 # Missing in earlier saves. A total that cannot be read starts again from zero:
 # no statistic is worth refusing a save over. `reforges` tells whether a save
 # without a cycle start has one behind it.
-func restore(saved: Variant, floors: int, max_level: int, reforges: int = 0) -> void:
+func restore(saved: Variant, reforges: int = 0) -> void:
 	cycle_known = reforges <= 0
 	_unstarted = not cycle_known
 	if not saved is Dictionary:
@@ -94,10 +95,10 @@ func restore(saved: Variant, floors: int, max_level: int, reforges: int = 0) -> 
 		if value >= 0:
 			set(total, value)
 	var floor_value: Variant = saved.get("best_floor")
-	if (typeof(floor_value) == TYPE_FLOAT or typeof(floor_value) == TYPE_INT) and floor_value >= 1 and floor_value <= floors:
+	if Saved.level(floor_value, 1):
 		best_floor = int(floor_value)
 	var level_value: Variant = saved.get("best_level")
-	if (typeof(level_value) == TYPE_FLOAT or typeof(level_value) == TYPE_INT) and level_value >= 1 and level_value <= max_level:
+	if Saved.level(level_value, 1):
 		best_level = int(level_value)
 	best_temper = maxi(0, _count(saved.get("best_temper")))
 	fastest = maxi(0, _count(saved.get("fastest")))

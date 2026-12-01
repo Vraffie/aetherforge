@@ -125,7 +125,7 @@ func _saving() -> void:
 	greedy.bench.levels = {"breaker": 10}
 	check(codec.decode(codec.encode(greedy, 0)).is_empty(), "more Temper than the Reforges could pay is refused")
 	var bad := Bench.new()
-	bad.restore({"levels": {"edge": 99, "nothing": 1}, "on": true, "floor": 3, "wait": 7, "since": "x"})
+	bad.restore({"levels": {"edge": -1, "nothing": 1}, "on": true, "floor": "3", "wait": -7, "since": "x"})
 	check(bad.encode() == Bench.new().encode(), "bad values are left out")
 	var old: Dictionary = JSON.parse_string(codec.encode(reforged(0, 0), 0))
 	old.erase("bench")

@@ -6,10 +6,12 @@ const Content = preload("res://content/farm.gd")
 const Jobs = preload("res://domains/ventures/jobs.gd")
 const Geodes = preload("res://domains/vault/geodes.gd") # For the seeded draw.
 const Materials = preload("res://content/materials.gd")
+const Saved = preload("res://core/saved.gd")
 
 const LIMIT: int = 9223372036854775807
 const PLOT_MAX: int = 4
 const BURNER_MAX: int = 2
+const QUEUE_KEPT: int = 100 # Paid work a save may hold, whatever today's room is.
 const GROWTH: int = 100 # Hundredths of a tick a plot grows in one tick, before lamps.
 const LAMP_PERCENT: int = 10
 
@@ -148,7 +150,7 @@ func cancel(s, index: int) -> bool:
 	var work: Dictionary = queue[index]
 	var entry := item(work.id)
 	for name in entry.crops:
-		crops[name] = mini(Content.CROP_LIMIT, crop_held(name) + entry.crops[name])
+		crops[name] = maxi(crop_held(name), mini(Content.CROP_LIMIT, crop_held(name) + entry.crops[name]))
 	if refunds(s, index):
 		for kind in entry.cost:
 			var amount: int = entry.cost[kind]
@@ -198,7 +200,7 @@ func use(s, id: String, replace: bool) -> bool:
 	else:
 		slots[entry.slot] = {"id": id, "left": entry.ticks}
 	_recount()
-	eaten = mini(Content.PERMANENT_CAP, eaten + entry.get("permanent", 0))
+	eaten = maxi(eaten, mini(Content.PERMANENT_CAP, eaten + entry.get("permanent", 0)))
 	s.ventures.changed(s)
 	return true
 
@@ -499,19 +501,23 @@ func restore(saved: Variant) -> void:
 	if ground is Array:
 		for index in range(mini(ground.size(), PLOT_MAX)):
 			var plot: Variant = ground[index]
-			if plot is Dictionary and typeof(plot.get("crop")) == TYPE_STRING and not crop(plot.crop).is_empty() and _whole(plot.get("left"), 0, crop(plot.crop).ticks * GROWTH):
-				plots[index] = {"crop": plot.crop, "left": int(plot.left)}
-	crops = _amounts(saved.get("crops"), Content.CROPS, Content.CROP_LIMIT)
-	held = _amounts(saved.get("held"), Content.ITEMS, Content.ITEM_LIMIT)
+			if plot is Dictionary and typeof(plot.get("crop")) == TYPE_STRING and not crop(plot.crop).is_empty():
+				var growing := Saved.cut(plot.get("left"), 0, crop(plot.crop).ticks * GROWTH)
+				if growing >= 0:
+					plots[index] = {"crop": plot.crop, "left": growing}
+	# Stores above today's room were gathered and stay.
+	crops = _amounts(saved.get("crops"), Content.CROPS, Saved.HELD_MAX)
+	held = _amounts(saved.get("held"), Content.ITEMS, Saved.HELD_MAX)
 	var line: Variant = saved.get("queue")
 	if line is Array:
 		for work in line:
-			if queue.size() > BURNER_MAX:
+			if queue.size() >= QUEUE_KEPT:
 				break
 			if not (work is Dictionary and typeof(work.get("id")) == TYPE_STRING) or item(work.id).is_empty():
 				continue
-			if _whole(work.get("left"), 1, item(work.id).craft) and _whole(work.get("cycle"), 0, 1000000000) and _whole(work.get("tier"), 0, Materials.BARS - 1):
-				queue.append({"id": work.id, "left": int(work.left), "cycle": int(work.cycle), "tier": int(work.tier)})
+			var craft := Saved.cut(work.get("left"), 1, item(work.id).craft)
+			if craft >= 1 and _whole(work.get("cycle"), 0, 1000000000) and _whole(work.get("tier"), 0, Materials.BARS - 1):
+				queue.append({"id": work.id, "left": craft, "cycle": int(work.cycle), "tier": int(work.tier)})
 	var worn: Variant = saved.get("slots")
 	if worn is Dictionary:
 		for slot in ["meal", "tonic"]:
@@ -519,10 +525,12 @@ func restore(saved: Variant) -> void:
 			if not (one is Dictionary and typeof(one.get("id")) == TYPE_STRING):
 				continue
 			var entry := item(one.id)
-			if not entry.is_empty() and entry.slot == slot and _whole(one.get("left"), 1, 2 * entry.ticks):
-				slots[slot] = {"id": one.id, "left": int(one.left)}
+			if not entry.is_empty() and entry.slot == slot:
+				var lasting := Saved.cut(one.get("left"), 1, 2 * entry.ticks)
+				if lasting >= 1:
+					slots[slot] = {"id": one.id, "left": lasting}
 	use_away = saved.get("use_away") is bool and saved.use_away
-	if _whole(saved.get("eaten"), 0, Content.PERMANENT_CAP):
+	if Saved.level(saved.get("eaten")):
 		eaten = int(saved.eaten)
 	var drawn: Variant = saved.get("rolls")
 	if drawn is Dictionary:

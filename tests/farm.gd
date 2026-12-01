@@ -544,12 +544,12 @@ func _bad_saves() -> void:
 		check(farm.crops.is_empty() and farm.queue.is_empty() and farm.slots.is_empty() and farm.plots[0].is_empty(), "junk %s" % [value])
 	var farm = Farm.new()
 	farm.restore({
-		"plots": [{"crop": "embercap", "left": -1}, {"crop": "nothing", "left": 5}, {"crop": "embercap", "left": 3600 * Farm.GROWTH + 1}, {"crop": "lampmoss", "left": 50.5}, {"crop": "ironroot", "left": 7}],
-		"crops": {"embercap": 1000, "ironroot": -2, "lampmoss": 3.5, "rimecap": 4, "weed": 9},
-		"held": {"embercap_ration": 21, "ironsap": 2, "nothing": 1},
-		"queue": [{"id": "ironsap", "left": 0, "cycle": 0, "tier": 0}, {"id": "ironsap", "left": 5, "cycle": 0, "tier": 99}, {"id": "nothing", "left": 5, "cycle": 0, "tier": 0}, {"id": "ironsap", "left": 5, "cycle": 2, "tier": 1}],
-		"slots": {"meal": {"id": "ironsap", "left": 5}, "tonic": {"id": "ironsap", "left": 7201}, "flask": {"id": "keg_charge", "left": 1}},
-		"use_away": "yes", "eaten": 21, "rolls": {"crit": "-3", "rich": "12", "gleam": 4}, "gleam_floor": -1, "carry": {"speed": 100, "keg": 50},
+		"plots": [{"crop": "embercap", "left": -1}, {"crop": "nothing", "left": 5}, {"crop": "embercap", "left": 1.5}, {"crop": "lampmoss", "left": 50.5}, {"crop": "ironroot", "left": 7}],
+		"crops": {"embercap": -1, "ironroot": -2, "lampmoss": 3.5, "rimecap": 4, "weed": 9},
+		"held": {"embercap_ration": -1, "ironsap": 2, "nothing": 1},
+		"queue": [{"id": "ironsap", "left": 0, "cycle": 0, "tier": 0}, {"id": "ironsap", "left": 5, "cycle": 0, "tier": -1}, {"id": "nothing", "left": 5, "cycle": 0, "tier": 0}, {"id": "ironsap", "left": 5, "cycle": 2, "tier": 1}],
+		"slots": {"meal": {"id": "ironsap", "left": 5}, "tonic": {"id": "ironsap", "left": -1}, "flask": {"id": "keg_charge", "left": 1}},
+		"use_away": "yes", "eaten": -1, "rolls": {"crit": "-3", "rich": "12", "gleam": 4}, "gleam_floor": -1, "carry": {"speed": -1, "keg": 50},
 	})
 	check(farm.plots[0].is_empty() and farm.plots[1].is_empty() and farm.plots[2].is_empty() and farm.plots[3].is_empty(), "bad plots are dropped (and only 4 kept)")
 	check(farm.crops == {"rimecap": 4}, "bad crops are dropped")

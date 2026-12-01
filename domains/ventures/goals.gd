@@ -4,6 +4,7 @@ extends RefCounted
 # Rewards are claimed once earned, and a Reforge keeps everything here except the
 # running trial. Time is only the session clock, never the device's.
 const Content = preload("res://content/goals.gd")
+const Saved = preload("res://core/saved.gd")
 const Venture = preload("res://content/ventures.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
@@ -442,21 +443,24 @@ func restore(saved: Variant) -> void:
 	var going: Variant = saved.get("run")
 	if going is Dictionary and typeof(going.get("id")) == TYPE_STRING:
 		var trial := find(Content.TRIALS, going.id)
-		if not trial.is_empty() and not passed.has(trial.id) and _whole(going.get("rocks"), 0, trial.rocks - 1) and _whole(going.get("left"), 1, _trial_ticks(trial)):
-			run = {"id": trial.id, "rocks": int(going.rocks), "left": int(going.left)}
+		if not trial.is_empty() and not passed.has(trial.id):
+			var rocks := Saved.cut(going.get("rocks"), 0, trial.rocks - 1)
+			var ticks := Saved.cut(going.get("left"), 1, _trial_ticks(trial))
+			if rocks >= 0 and ticks >= 1:
+				run = {"id": trial.id, "rocks": rocks, "left": ticks}
 	bases = _counters(saved.get("bases"), Content.TASKS)
 	turns = _counters(saved.get("turns"), Content.TASKS)
 	seasons = _counters(saved.get("seasons"), Content.SEASONS)
 	var claimed: Variant = saved.get("steps")
 	if claimed is Dictionary:
 		for track in Content.MASTERY:
-			if _whole(claimed.get(track.id), 1, track.steps.size()):
+			if Saved.level(claimed.get(track.id), 1):
 				steps[track.id] = int(claimed[track.id])
 	var counted: Variant = saved.get("progress")
 	var turned: Variant = saved.get("filled")
 	for entry in Content.EVENTS:
-		if counted is Dictionary and _whole(counted.get(entry.id), 1, entry.target):
-			progress[entry.id] = int(counted[entry.id])
+		if counted is Dictionary and Saved.cut(counted.get(entry.id), 1, entry.target) >= 1:
+			progress[entry.id] = Saved.cut(counted[entry.id], 1, entry.target)
 		if turned is Dictionary and _whole(turned.get(entry.id), 0, 1000000000000):
 			filled[entry.id] = int(turned[entry.id])
 	contracts = _count(saved.get("contracts"))
