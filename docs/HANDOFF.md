@@ -26,8 +26,9 @@ self-contained. The default activity pace was slowed after owner feedback.
 
 See [the integration evidence](development/INTEGRATION-2026-12-01.md) and
 [the audio notes](development/AUDIO-PROTOTYPE.md). The prose setting sample is
-[SETTING-SAMPLE.md](SETTING-SAMPLE.md); the extended 510-floor atmosphere document
-is still a draft, not new playable content. Earlier stage notes below remain
+[SETTING-SAMPLE.md](SETTING-SAMPLE.md); the [extended atmosphere draft](WORLD_ATMOSPHERE.md)
+now covers all 510 floors, 102 areas and 170 guardian thresholds. It is proposed
+setting and sound, not new playable content. Earlier stage notes below remain
 historical and should not be used as a current missing-system checklist.
 
 ## Where things stand

@@ -302,3 +302,5 @@ and Origin's unfinished matter. Proposed later regions extend through floor 510.
 The same level of care should make each world recognizable with the music off,
 with the colours removed, or with its name hidden. Its forms, materials, scale
 and acoustic behavior should tell the player where they are.
+
+The [full 510-floor creative draft](WORLD_ATMOSPHERE.md) is now available.
