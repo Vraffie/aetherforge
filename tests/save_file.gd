@@ -46,7 +46,8 @@ func _clock() -> void:
 	check(codec.catch_up(s, 1600, 1000) == 0 and s.sim_ticks == 6300, "a clock set back adds nothing")
 	check(codec.catch_up(s, 0, 100000) == ProgressionBalance.offline_seconds and s.offline_ticks == 6000 + ProgressionBalance.offline_seconds * 10, "time away is capped")
 	var before: int = s.sim_ticks
-	s.mining.deepest = PrestigeBalance.gate_floor
+	s.mining.deepest = PrestigeBalance.gate_level
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	s.bastion.best[0] = 1
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.sim_ticks == before, "Reforge keeps the clock")
 

@@ -29,7 +29,7 @@ func instruction(s) -> String:
 			if s.bastion.marks >= 10:
 				return "In Excavation → Tools, spend 10 Marks on Automatic mining, then switch on Auto mine."
 			return "Earn 10 Marks from cleared waves. Start another run if the core falls. Save your Marks for mining research (%d/10)." % s.bastion.marks
-		PREVIEW: return "Read what Reforge resets and keeps. At floor 15 your first Temper can buy the Founder’s Maul. Finish the guide whenever you’re ready."
+		PREVIEW: return "Read what Reforge resets and keeps. At player level %d your first Temper can buy the Founder’s Maul. Finish the guide whenever you’re ready." % preload("res://content/balance/prestige.gd").gate_level
 	return ""
 
 func _met(s) -> bool:

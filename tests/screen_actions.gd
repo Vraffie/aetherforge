@@ -242,6 +242,7 @@ func _skills() -> void:
 
 func _reforge_and_heirlooms() -> void:
 	var s = main.session
+	s.xp = PlayerLevel.total_for(20)
 	main.reforge_page.unlock_requested.emit()
 	check(s.heirlooms.is_empty() and saved() == 0, "no Temper, no Heirloom")
 	main.reforge_page.reforge_requested.emit("stale")
@@ -698,8 +699,8 @@ func _bench() -> void:
 	check(fresh.bench.auto_on and saved() == 1, "switching it on saves at once")
 	page.lower_button.pressed.emit()
 	page.wait_button.pressed.emit()
-	check(fresh.bench.auto_floor == 19 and fresh.bench.auto_wait == 30 and fresh.bench.auto_on, "floor and wait change")
-	check(page.floor_label.text == "Once floor 19 is reached" and page.wait_button.text.contains("30 minutes"), page.wait_button.text)
+	check(fresh.bench.auto_level == 19 and fresh.bench.auto_wait == 30 and fresh.bench.auto_on, "level target and wait change")
+	check(page.level_label.text == "Once player level 19 is reached" and page.wait_button.text.contains("30 minutes"), page.wait_button.text)
 	check(page.auto_status.text.begins_with("On. Waits 30:00"), page.auto_status.text)
 	for button in [page.auto_toggle, page.lower_button, page.higher_button, page.wait_button, page.bench_rows.edge.buy]:
 		check(button.custom_minimum_size.y >= 48, "bench target")
@@ -707,6 +708,7 @@ func _bench() -> void:
 	fresh.apply_bonuses()
 	fresh.mining.floor_number = 19
 	fresh.mining.deepest = 19
+	fresh.xp = PlayerLevel.total_for(19)
 	fresh.mining._reset_nodes()
 	fresh.sim_ticks = fresh.bench.since + fresh.bench.auto_wait * 1200
 	main.guardians_seen = fresh.guardians.beaten # Set here, not won on screen.

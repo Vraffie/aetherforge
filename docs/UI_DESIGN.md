@@ -336,3 +336,11 @@ rocks. Their walking positions map through the current layout's rock anchors,
 so resizing does not change the route or the target. Reduced motion suppresses
 the decorative gait while preserving essential travel. Mining starts after
 arrival; rendered positions do not decide damage or rewards.
+
+## 2026-12-01: current-level Reforge wording
+
+Reforge eligibility, payout and automatic targets name **player level**, never
+floor depth or lifetime best. Show the next higher paying level and disclose the
+current XP cap when it is beyond it. Existing reset/retention disclosure and
+confirmation remain. No new screen or component style. The real 1206×2622 scaled
+portrait path covers unavailable/available level-based states and 48px targets.

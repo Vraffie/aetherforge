@@ -94,7 +94,8 @@ func _reforge() -> void:
 	s.market.gear.whetstone = 3
 	s.market.contracts = 4
 	s.market.wanted = 1
-	s.mining.deepest = PrestigeBalance.gate_floor
+	s.mining.deepest = PrestigeBalance.gate_level
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	s.bastion.best[0] = 1
 	s.guardians.beaten = 4
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")

@@ -132,7 +132,7 @@ func _odds() -> void:
 # The first Reforge has its own pay, and the price scale reaches every Heirloom
 # price and the total spent, so what a save is charged matches what is shown.
 func _prestige() -> void:
-	var gate := PrestigeBalance.gate_floor
+	var gate := PrestigeBalance.gate_level
 	var owned := {"maul": 3, "compass": 1}
 	var great := {"anvil": 2}
 	var plain := [Heirlooms.unlock_price(owned), Heirlooms.upgrade_price(owned, "maul"), Heirlooms.great_price(great, "anvil"), Heirlooms.great_price({}, "anvil"), Heirlooms.spent(owned), Heirlooms.great_spent(great)]
@@ -142,9 +142,10 @@ func _prestige() -> void:
 	check(Reforge.base_gain(gate, true) == 3 * PrestigeBalance.gate_pay and Reforge.base_gain(gate) == PrestigeBalance.gate_pay, "the first Reforge has its own pay")
 	var s = Session.new()
 	s.mining.deepest = gate
-	check(Reforge.preview(s).floor_pay == PrestigeBalance.first_gate_pay, "a new dig is offered the first pay")
+	s.xp = preload("res://domains/player_level.gd").total_for(gate)
+	check(Reforge.preview(s).level_pay == PrestigeBalance.first_gate_pay, "a new dig is offered the first pay")
 	s.reforges = 1
-	check(Reforge.preview(s).floor_pay == PrestigeBalance.gate_pay, "later digs are offered the usual pay")
+	check(Reforge.preview(s).level_pay == PrestigeBalance.gate_pay, "later digs are offered the usual pay")
 	check(Reforge.most_per_reforge() >= Reforge.temper_for(Grid.MAX_FLOOR, {}, {}, true), "the save limit covers the first Reforge")
 	PrestigeBalance.heirloom_price_scale = 3
 	var scaled := [Heirlooms.unlock_price(owned), Heirlooms.upgrade_price(owned, "maul"), Heirlooms.great_price(great, "anvil"), Heirlooms.great_price({}, "anvil"), Heirlooms.spent(owned), Heirlooms.great_spent(great)]

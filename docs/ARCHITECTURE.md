@@ -239,3 +239,18 @@ into behavior-preserving extraction commits. No save/content/format bump or
 change to prestige/guardian/XP/floor/unlock rules is authorized. The pay-anchor
 prerequisite is absent on the audited main baseline. Owner decisions and the
 mandatory Stage 1 stop are listed in the proposal.
+## 2026-12-01: level-based Reforge contract
+
+`Reforge.base_gain/temper_for/next_level` consume current player level, never floor
+or lifetime best. The independent `pay_anchor_level` in prestige balance data sets
+the slope, not a cap. Maximum save pay uses `PlayerLevel.MAX_LEVEL`, preserving
+older levels above today's guardian XP cap. Legacy Temper/Heat ceilings are
+explicit historical data. No dependency on `Grid.MAX_FLOOR` determines reward.
+
+Preview fields are `level_pay` and `next_level`; confirmation revision includes
+current level. The automatic action takes `level`, while saved Bench `floor`
+remains legacy payload and optional `level` holds the new target. Existing saves
+retain all prior fields; malformed extension data falls back safely. State version
+7, envelope content 15/format 1 remain unchanged. This is an authorized behavior
+change with save tests, separate from a future behavior-preserving component move.
+See [the implementation evidence](development/LEVEL-REFORGE-2026-12-01.md).

@@ -114,6 +114,7 @@ func _reforge() -> void:
 	for id in ["spark", "quiet", "crucible"]:
 		s.buy_skill(id)
 	s.mining.deepest = 15
+	s.xp = preload("res://domains/player_level.gd").total_for(15)
 	s.guardians.beaten = s.guardians.passed_by(15)
 	s.bastion.best[0] = 1
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")

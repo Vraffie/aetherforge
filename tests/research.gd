@@ -170,7 +170,8 @@ func _reforge() -> void:
 	check(Unlocks.open(fresh, "research"), "and stays open")
 
 func _gate(s) -> void:
-	s.mining.deepest = PrestigeBalance.gate_floor
+	s.mining.deepest = PrestigeBalance.gate_level
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	s.bastion.best[0] = 1
 
 func _saves() -> void:

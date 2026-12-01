@@ -34,7 +34,7 @@ const ACTIONS: Dictionary = {
 	"survey_vein": {"kind": TYPE_INT},
 	"carve_vein": {"kind": TYPE_INT},
 	"buy_bench": {"id": TYPE_STRING},
-	"set_auto_reforge": {"on": TYPE_BOOL, "floor": TYPE_INT, "minutes": TYPE_INT},
+	"set_auto_reforge": {"on": TYPE_BOOL, "level": TYPE_INT, "minutes": TYPE_INT},
 	"start_research": {"id": TYPE_STRING},
 	"cancel_research": {"id": TYPE_STRING},
 	"refine_all": {},
@@ -203,7 +203,7 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"survey_vein": return s.survey_vein(args.kind)
 		"carve_vein": return s.carve_vein(args.kind)
 		"buy_bench": return s.buy_bench(args.id)
-		"set_auto_reforge": return s.set_auto_reforge(args.on, args.floor, args.minutes)
+		"set_auto_reforge": return s.set_auto_reforge(args.on, args.level, args.minutes)
 		"start_research": return s.start_research(args.id)
 		"cancel_research": return s.cancel_research(args.id)
 		"refine_all": return s.refine_all()

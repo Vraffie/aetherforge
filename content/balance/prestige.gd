@@ -11,13 +11,14 @@ extends RefCounted
 
 # --- tunable: Reforge pay -----------------------------------------------------
 
-# The first floor a Reforge pays on. Raise: the first Reforge comes later, and
-# the Bench cannot reforge automatically below it.
-static var gate_floor: int = 15
-# Temper for reaching that floor. Raise: short runs pay more.
+# The current player level at which Reforge pays. Raise: Reforge comes later.
+static var gate_level: int = 15
+# Temper at the gate level. Raise: short runs pay more.
 static var gate_pay: int = 8
-# Temper for reaching the last floor. Raise: deep runs pay more.
+# Temper at the anchor level; the same slope continues beyond it. Raise: higher levels pay more.
 static var full_pay: int = 16
+# Level at full_pay. Raise: reward grows more slowly per level, independently of floors.
+static var pay_anchor_level: int = 30
 # The same two for the first Reforge only. Raise: a bigger first reward.
 static var first_gate_pay: int = 8
 static var first_full_pay: int = 16
@@ -62,3 +63,12 @@ static var bench: Dictionary = {
 	"breaker": {"title": "Gatebreaker", "effect": "+%d%% damage to guardians", "per": 10, "max": 10, "base": 2},
 	"clockwork": {"title": "Clockwork Hammer", "effect": "unlocks automatic Reforge", "per": 1, "max": 1, "base": 10},
 }
+
+# --- Historical save bounds: frozen, not tunable ------------------------------
+# Floor-era saves could legitimately earn these amounts per Reforge.
+const LEGACY_BASE_PAY_CEILING: int = 16
+const LEGACY_BONUSED_PAY_CEILING: int = 40
+# Initial target for level-based automatic Reforge; existing floor settings migrate numerically.
+const LEGACY_AUTO_FLOOR_LOW: int = 15
+const LEGACY_AUTO_FLOOR_HIGH: int = 30
+const AUTO_LEVEL_DEFAULT: int = 20

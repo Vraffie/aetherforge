@@ -121,7 +121,7 @@ func show_state(model) -> void:
 	# Held Temper, and in brackets what a Reforge would pay now.
 	var gain: int = 0
 	if Reforge.defense_ready(model):
-		gain = Reforge.temper_for(model.mining.deepest, model.heirlooms, model.great_heirlooms, model.reforges == 0)
+		gain = Reforge.temper_for(model.player_level(), model.heirlooms, model.great_heirlooms, model.reforges == 0)
 	pills.temper.visible = model.temper > 0 or model.reforges > 0 or gain > 0
 	values.temper.text = Design.amount(model.temper) + (" (+%s)" % Design.amount(gain) if gain > 0 else "")
 	pills.temper.tooltip_text = "Temper held · %d more from a Reforge now" % gain if gain > 0 else "Temper held"

@@ -3,6 +3,7 @@ extends RefCounted
 # Heirlooms. Temper itself gives no bonus. The numbers are in
 # content/balance/prestige.gd.
 const Grid = preload("res://domains/mining/grid.gd")
+const PlayerLevel = preload("res://domains/player_level.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Market = preload("res://domains/market/market.gd")
@@ -40,35 +41,34 @@ static func kept_text() -> Array[String]:
 		text[text.find(CREW_KEPT)] = "Automatons, Cogs and shells"
 	return text
 
-# The gate floor alone pays well, so a quick run is worth doing, and every floor
-# below it adds up to the full amount at the last floor. The first Reforge has
-# its own two amounts.
-static func base_gain(deepest: int, first: bool = false) -> int:
-	var gate := PrestigeBalance.gate_floor
-	if deepest < gate:
+# Current player level drives pay. The anchor sets the slope, not a cap;
+# higher levels continue to pay more without depending on the mine's floor limit.
+static func base_gain(player_level: int, first: bool = false) -> int:
+	var gate := PrestigeBalance.gate_level
+	if player_level < gate:
 		return 0
 	var low := PrestigeBalance.first_gate_pay if first else PrestigeBalance.gate_pay
 	var high := PrestigeBalance.first_full_pay if first else PrestigeBalance.full_pay
-	return low + (deepest - gate) * (high - low) / maxi(1, Grid.MAX_FLOOR - gate)
+	return low + (mini(player_level, PlayerLevel.MAX_LEVEL) - gate) * (high - low) / maxi(1, PrestigeBalance.pay_anchor_level - gate)
 
-# The most the floor alone can pay, on any Reforge.
-static func most_floor_pay() -> int:
-	return maxi(base_gain(Grid.MAX_FLOOR), base_gain(Grid.MAX_FLOOR, true))
+# Maximum legal saved level, including older ownership above today's XP cap.
+static func most_base_pay() -> int:
+	return maxi(base_gain(PlayerLevel.MAX_LEVEL), base_gain(PlayerLevel.MAX_LEVEL, true))
 
 # What the Quench Stone and the Colossus Anvil add, as a percentage.
 static func bonus_percent(heirlooms: Dictionary, great: Dictionary) -> int:
 	return Heirlooms.bonus(heirlooms, "quench") + Heirlooms.great_bonus(great, "anvil")
 
 # With those added, rounded up so every level of them pays something.
-static func temper_for(deepest: int, heirlooms: Dictionary, great: Dictionary = {}, first: bool = false) -> int:
-	return _with_bonus(base_gain(deepest, first), bonus_percent(heirlooms, great))
+static func temper_for(player_level: int, heirlooms: Dictionary, great: Dictionary = {}, first: bool = false) -> int:
+	return _with_bonus(base_gain(player_level, first), bonus_percent(heirlooms, great))
 
 static func _with_bonus(pay: int, percent: int) -> int:
 	return (pay * (100 + percent) + 99) / 100
 
 # The most one Reforge can ever pay.
 static func most_per_reforge() -> int:
-	return _with_bonus(most_floor_pay(), bonus_percent({"quench": PrestigeBalance.heirlooms.quench.max}, {"anvil": PrestigeBalance.great_heirlooms.anvil.max}))
+	return _with_bonus(most_base_pay(), bonus_percent({"quench": PrestigeBalance.heirlooms.quench.max}, {"anvil": PrestigeBalance.great_heirlooms.anvil.max}))
 
 static func defense_ready(s) -> bool:
 	return s.reforges > 0 or s.bastion.best[0] >= 1
@@ -76,15 +76,15 @@ static func defense_ready(s) -> bool:
 # Changes whenever what a Reforge would pay changes. Held amounts are left out:
 # mining keeps adding to them while the player reads the preview.
 static func revision(s) -> String:
-	return "%d:%d:%d:%d:%d" % [int(defense_ready(s)), s.reforges, s.mining.deepest, temper_for(s.mining.deepest, s.heirlooms, s.great_heirlooms, s.reforges == 0), s.temper]
+	return "%d:%d:%d:%d:%d" % [int(defense_ready(s)), s.reforges, s.player_level(), temper_for(s.player_level(), s.heirlooms, s.great_heirlooms, s.reforges == 0), s.temper]
 
-# The first deeper floor that pays more than this one, or 0 when none does.
-static func next_floor(deepest: int, heirlooms: Dictionary, great: Dictionary, first: bool = false) -> int:
-	var gate := PrestigeBalance.gate_floor
-	var now := temper_for(maxi(deepest, gate), heirlooms, great, first)
-	for floor_number in range(maxi(deepest, gate) + 1, Grid.MAX_FLOOR + 1):
-		if temper_for(floor_number, heirlooms, great, first) > now:
-			return floor_number
+# The first higher player level that pays more, or 0 at the legal level maximum.
+static func next_level(player_level: int, heirlooms: Dictionary, great: Dictionary, first: bool = false) -> int:
+	var gate := PrestigeBalance.gate_level
+	var now := temper_for(maxi(player_level, gate), heirlooms, great, first)
+	for at_level in range(maxi(player_level, gate) + 1, PlayerLevel.MAX_LEVEL + 1):
+		if temper_for(at_level, heirlooms, great, first) > now:
+			return at_level
 	return 0
 
 # Every purchase that `held` Temper would pay for, each on its own.
@@ -132,17 +132,17 @@ static func losses(s) -> String:
 # Reads the session and changes nothing.
 static func preview(s) -> Dictionary:
 	var first: bool = s.reforges == 0
-	var gain := mini(temper_for(s.mining.deepest, s.heirlooms, s.great_heirlooms, first), TEMPER_MAX - s.temper)
-	var deeper := next_floor(s.mining.deepest, s.heirlooms, s.great_heirlooms, first)
+	var gain := mini(temper_for(s.player_level(), s.heirlooms, s.great_heirlooms, first), TEMPER_MAX - s.temper)
+	var higher := next_level(s.player_level(), s.heirlooms, s.great_heirlooms, first)
 	return {
 		"revision": revision(s),
 		"available": defense_ready(s) and gain > 0 and s.reforges < COUNT_MAX,
 		"temper_gain": gain,
 		"temper_after": s.temper + gain,
-		"floor_pay": base_gain(s.mining.deepest, first),
+		"level_pay": base_gain(s.player_level(), first),
 		"bonus_percent": bonus_percent(s.heirlooms, s.great_heirlooms),
-		"next_floor": deeper,
-		"next_gain": temper_for(deeper, s.heirlooms, s.great_heirlooms, first),
+		"next_level": higher,
+		"next_gain": temper_for(higher, s.heirlooms, s.great_heirlooms, first),
 		"buys": affordable(s, s.temper + gain),
 		"losing": losses(s),
 		"reset": reset_text(),
@@ -151,7 +151,7 @@ static func preview(s) -> Dictionary:
 
 # Whether automatic Reforge, if the player switched it on, should happen now.
 static func due(s) -> bool:
-	return s.bench.due(s.sim_ticks, s.mining.deepest) and preview(s).available
+	return s.bench.due(s.sim_ticks, s.player_level()) and preview(s).available
 
 # All or nothing, and only for the preview the player saw.
 static func apply(s, seen: String) -> bool:

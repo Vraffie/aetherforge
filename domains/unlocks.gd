@@ -35,7 +35,7 @@ static func open(s, id: String) -> bool:
 		"market", "research", "veins": return Ladder.has(s, id)
 		"lodes": return s.lode_percent() > 0 or s.lodes.held > 0
 		# Temper and Heirlooms also come from saves that predate the Reforge count.
-		"reforge": return s.automation_unlocked or s.mining.deepest >= PrestigeBalance.gate_floor or s.reforges > 0 or s.temper > 0 or not s.heirlooms.is_empty()
+		"reforge": return s.automation_unlocked or s.player_level() >= PrestigeBalance.gate_level or s.best_level() >= PrestigeBalance.gate_level or s.best_floor() >= UnlocksBalance.LEGACY_REFORGE_SCREEN_FLOOR or s.reforges > 0 or s.temper > 0 or not s.heirlooms.is_empty()
 	return true
 
 # What the player still has to do, or "" for an open screen.
@@ -53,5 +53,5 @@ static func goal(s, id: String) -> String:
 		"tactics": return "Clear %d Bastion waves (%d/%d)" % [UnlocksBalance.tactics_waves, s.bastion.cleared_waves, UnlocksBalance.tactics_waves]
 		"automatons": return "Upgrade your pickaxe"
 		"skills": return "Break %d rocks (%d/%d)" % [s.chests.coffer_total(1), s.chests.rocks_broken, s.chests.coffer_total(1)]
-		"reforge": return "Research automatic mining, or reach floor %d" % PrestigeBalance.gate_floor
+		"reforge": return "Research automatic mining, or reach player level %d" % PrestigeBalance.gate_level
 	return ""

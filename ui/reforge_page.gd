@@ -7,7 +7,7 @@ signal unlock_requested
 signal upgrade_requested(id: String)
 signal great_requested(id: String)
 signal bench_requested(id: String)
-signal auto_requested(on: bool, floor_number: int, minutes: int)
+signal auto_requested(on: bool, player_level: int, minutes: int)
 const Bench = preload("res://domains/prestige/bench.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const GuardianPanel = preload("res://ui/guardian_panel.gd")
@@ -45,11 +45,11 @@ var bench_label: Label
 var bench_rows: Dictionary = {} # By Bench id: title, effect and buy.
 var auto_status: Label
 var auto_toggle: CheckButton
-var floor_label: Label
+var level_label: Label
 var lower_button: Button
 var higher_button: Button
 var wait_button: Button
-var auto_floor: int = 0 # The settings shown, to build a change from.
+var auto_level: int = 0 # The settings shown, to build a change from.
 var auto_wait: int = 0
 var armed: String = "" # Revision of the offer waiting to be confirmed.
 var shown: Dictionary = {}
@@ -157,17 +157,17 @@ func _build_bench() -> void:
 	auto_toggle.text = "Reforge automatically"
 	auto_toggle.custom_minimum_size.y = 48
 	auto_toggle.mouse_filter = Control.MOUSE_FILTER_PASS
-	auto_toggle.toggled.connect(func(on: bool): auto_requested.emit(on, auto_floor, auto_wait))
+	auto_toggle.toggled.connect(func(on: bool): auto_requested.emit(on, auto_level, auto_wait))
 	list.add_child(auto_toggle)
 	var floors := HBoxContainer.new()
 	floors.add_theme_constant_override("separation", 8)
 	list.add_child(floors)
-	lower_button = _setting_button(floors, "–", func(): auto_requested.emit(auto_toggle.button_pressed, auto_floor - 1, auto_wait))
-	floor_label = _text(floors, "", 14)
-	floor_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	floor_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	higher_button = _setting_button(floors, "+", func(): auto_requested.emit(auto_toggle.button_pressed, auto_floor + 1, auto_wait))
-	wait_button = _setting_button(list, "", func(): auto_requested.emit(auto_toggle.button_pressed, auto_floor, Bench.WAITS[(Bench.WAITS.find(auto_wait) + 1) % Bench.WAITS.size()]))
+	lower_button = _setting_button(floors, "–", func(): auto_requested.emit(auto_toggle.button_pressed, auto_level - 1, auto_wait))
+	level_label = _text(floors, "", 14)
+	level_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	higher_button = _setting_button(floors, "+", func(): auto_requested.emit(auto_toggle.button_pressed, auto_level + 1, auto_wait))
+	wait_button = _setting_button(list, "", func(): auto_requested.emit(auto_toggle.button_pressed, auto_level, Bench.WAITS[(Bench.WAITS.find(auto_wait) + 1) % Bench.WAITS.size()]))
 	var note := _text(list, "It is the same Reforge as the button, so you lose and keep the same things, and it cannot be undone. It never runs while the game is closed. Switching it on or changing a setting restarts the wait.", 14)
 	note.add_theme_color_override("font_color", Palette.TEXT_DIM)
 
@@ -295,7 +295,7 @@ func _show_buttons() -> void:
 
 func show_state(session) -> void:
 	shown = Reforge.preview(session)
-	# Digging deeper changes the offer, so it has to be read again.
+	# Gaining a level changes the offer, so it has to be read again.
 	if armed != "" and armed != shown.revision:
 		disarm()
 		_notice("The offer changed. Check it and choose again.")
@@ -303,9 +303,9 @@ func show_state(session) -> void:
 	if shown.available:
 		offer_label.text = "Reforge now: +%d Temper, for %d unspent.\n%s" % [shown.temper_gain, shown.temper_after, _pay_words(session)]
 	elif not Reforge.defense_ready(session):
-		offer_label.text = "First Reforge: reach floor %d (%d/%d) and clear Bastion tier 1, wave 1." % [PrestigeBalance.gate_floor, mini(session.mining.deepest, PrestigeBalance.gate_floor), PrestigeBalance.gate_floor]
-	elif session.mining.deepest < PrestigeBalance.gate_floor:
-		offer_label.text = "Reach floor %d to Reforge. Deepest so far: %d." % [PrestigeBalance.gate_floor, session.mining.deepest]
+		offer_label.text = "First Reforge: reach player level %d (%d/%d) and clear Bastion tier 1, wave 1." % [PrestigeBalance.gate_level, mini(session.player_level(), PrestigeBalance.gate_level), PrestigeBalance.gate_level]
+	elif session.player_level() < PrestigeBalance.gate_level:
+		offer_label.text = "Reach player level %d to Reforge. Current level: %d." % [PrestigeBalance.gate_level, session.player_level()]
 	elif session.reforges >= Reforge.COUNT_MAX:
 		offer_label.text = "Reforge limit reached."
 	else:
@@ -320,16 +320,18 @@ func show_state(session) -> void:
 	_show_great(session)
 	_show_bench(session)
 
-# How the offer is made up, and the next floor that would raise it.
+# How the offer is made up, and the next level that would raise it.
 func _pay_words(session) -> String:
-	var words := "Your deepest floor, %d, pays %d Temper" % [session.mining.deepest, shown.floor_pay]
+	var words := "Your player level, %d, pays %d Temper" % [session.player_level(), shown.level_pay]
 	if shown.bonus_percent > 0:
-		words += ", and your +%d%% makes it %d" % [shown.bonus_percent, Reforge.temper_for(session.mining.deepest, session.heirlooms, session.great_heirlooms, session.reforges == 0)]
+		words += ", and your +%d%% makes it %d" % [shown.bonus_percent, Reforge.temper_for(session.player_level(), session.heirlooms, session.great_heirlooms, session.reforges == 0)]
 	words += "."
-	if shown.next_floor > 0:
-		words += " Floor %d would pay %d." % [shown.next_floor, shown.next_gain]
+	if shown.next_level > 0:
+		words += " Level %d would pay %d." % [shown.next_level, shown.next_gain]
+		if shown.next_level > session.level_limit():
+			words += " Current level limit: %d." % session.level_limit()
 	else:
-		words += " No floor pays more."
+		words += " No higher level pays more."
 	return words
 
 func _buy_words() -> String:
@@ -430,14 +432,14 @@ func _show_bench(session) -> void:
 		row.buy.text = "Locked" if gate != "" else "%d Temper" % price if price >= 0 else "Complete"
 		row.buy.disabled = gate != "" or price < 0 or session.temper < price
 	var owned: bool = bench.level("clockwork") > 0
-	auto_floor = bench.auto_floor
+	auto_level = bench.auto_level
 	auto_wait = bench.auto_wait
 	auto_toggle.set_pressed_no_signal(bench.auto_on)
 	auto_toggle.disabled = not owned
-	lower_button.disabled = not owned or auto_floor <= Bench.floor_low()
-	higher_button.disabled = not owned or auto_floor >= Bench.FLOOR_HIGH
+	lower_button.disabled = not owned or auto_level <= Bench.level_low()
+	higher_button.disabled = not owned or auto_level >= maxi(session.player_level(), session.level_limit())
 	wait_button.disabled = not owned
-	floor_label.text = "Once floor %d is reached" % auto_floor
+	level_label.text = "Once player level %d is reached" % auto_level
 	wait_button.text = "At least %d minutes apart  (tap to change)" % auto_wait
 	var left: int = bench.waiting(session.sim_ticks)
 	if not owned:
@@ -446,6 +448,6 @@ func _show_bench(session) -> void:
 	elif not bench.auto_on:
 		auto_status.text = "Off."
 	elif left > 0:
-		auto_status.text = "On. Waits %s more, then for floor %d. Deepest now: %d." % [GuardianPanel.clock(left), auto_floor, session.mining.deepest]
+		auto_status.text = "On. Waits %s more, then for level %d. Current level: %d." % [GuardianPanel.clock(left), auto_level, session.player_level()]
 	else:
-		auto_status.text = "On. Waiting for floor %d. Deepest now: %d." % [auto_floor, session.mining.deepest]
+		auto_status.text = "On. Waiting for level %d. Current level: %d." % [auto_level, session.player_level()]

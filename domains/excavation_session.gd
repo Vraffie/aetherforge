@@ -97,8 +97,8 @@ func buy_bench(id: String) -> bool:
 	bench.levels[id] = bench.level(id) + 1
 	return true
 
-func set_auto_reforge(on: bool, floor_number: int, minutes: int) -> bool:
-	return bench.set_auto(on, floor_number, minutes, sim_ticks)
+func set_auto_reforge(on: bool, player_level: int, minutes: int) -> bool:
+	return bench.set_auto(on, player_level, minutes, sim_ticks)
 
 # 100 plus what the Heirloom's levels add.
 func _heirloom_percent(id: String) -> int:

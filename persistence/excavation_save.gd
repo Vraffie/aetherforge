@@ -1,4 +1,5 @@
 extends RefCounted
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 const Screens = preload("res://domains/screens.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
@@ -309,8 +310,8 @@ func decode_automata(d: Dictionary, a) -> bool:
 	a.restore_work(saved.get("work"),Grid.MAX_FLOOR,Grid.NODE_COUNT)
 	return true
 
-# Each Reforge pays at least one Temper and at most the amount for the last floor
-# with the strongest Quench Stone, so what is held and spent must fit the count.
+# Held and spent Temper must fit the maximum saved-level payment and historical
+# floor-era ceiling. This is a conservative ownership check, not an earning ledger.
 # Version 5 paid Heat instead; it becomes the same amount of unspent Temper.
 func decode_reforge(d: Dictionary, s) -> bool:
 	if not counter(d.get("reforges")):
@@ -319,13 +320,13 @@ func decode_reforge(d: Dictionary, s) -> bool:
 	if count > Reforge.COUNT_MAX:
 		return false
 	var held: Variant = d.get("temper")
-	var most: int = Reforge.most_per_reforge()
+	var most: int = maxi(Reforge.most_per_reforge(), PrestigeBalance.LEGACY_BONUSED_PAY_CEILING)
 	var owned: Dictionary = {}
 	if int(d.version) == 5:
 		held = d.get("heat")
 		if not bounded(held,0,HEAT_MAX):
 			return false
-		most = Reforge.most_floor_pay()
+		most = PrestigeBalance.LEGACY_BASE_PAY_CEILING
 	else:
 		var saved: Variant = d.get("heirlooms")
 		if not bounded(held,0,Reforge.TEMPER_MAX) or not Heirlooms.valid(saved) or not bounded(d.get("heirloom_seed"),0,Heirlooms.SEED_MAX):

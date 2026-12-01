@@ -58,5 +58,16 @@ func _initialize() -> void:
 	same(BalanceMath.verdict(early_key,incomplete[early_key],0).contains("reached floor 15"),true,"a genuinely incomplete early run is still reported")
 	var stopped := BalanceMath.summarise(BalanceMath.parse(record("handoff",[],full)))
 	same(BalanceMath.report(stopped).contains("No completed Reforges"),true,"a campaign ending before its first reset is safe to report")
+	var leveled: Dictionary = JSON.parse_string(record("handoff",[4.0],30))
+	leveled.reforge_basis="level"
+	leveled.reforge_target=30
+	leveled.cycles[0].level=20
+	var level_summary:=BalanceMath.summarise([leveled])
+	var level_key:="handoff · level 30"
+	same(level_summary[level_key][0].reached,0,"floor 30 is not player level 30")
+	leveled.cycles[0].level=30
+	level_summary=BalanceMath.summarise([leveled])
+	same(level_summary[level_key][0].reached,1,"current player level completes level target")
+	same(BalanceMath.report(level_summary).contains("Seeds at level 30"),true,"level reports name their basis")
 	print(JSON.stringify({"suite": "balance_report", "passed": failures.is_empty(), "failures": failures}))
 	quit(0 if failures.is_empty() else 1)

@@ -46,6 +46,7 @@ var noticed: Array[int] = []
 var run_buys: int = 0
 var defeated: int = 0
 var last_reset: Dictionary = {}
+var reforge_basis: String = "level"
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -229,13 +230,15 @@ func _spend_temper() -> void:
 	if cheapest != "":
 		_act("upgrade_heirloom", {"id": cheapest})
 
-# Reforges at the target floor, or past the gate once the dig has stalled.
+# Reforges at the requested level (default) or explicit historical floor target.
+# The stall fallback still requires the real level-based Reforge offer.
 func _prestige(target: int, stall: bool) -> void:
 	var offer: Dictionary = Reforge.preview(s)
-	if offer.available and (s.mining.deepest >= target or stall):
+	var progress: int = s.player_level() if reforge_basis=="level" else s.mining.deepest
+	if offer.available and (progress >= target or stall):
 		var before := _snapshot()
 		if _act("reforge", {"revision": offer.revision}):
-			last_reset = {"before": before, "after": _snapshot()}
+			last_reset = {"before": before, "after": _snapshot(), "gain": offer.temper_gain}
 
 # Farms the first floor of what the next pickaxe level needs, otherwise pushes.
 func _navigate() -> void:
@@ -325,6 +328,7 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 	var limit: int = int(float(options.get("hours", "4")) * 3600)
 	var wanted_cycles: int = int(options.get("cycles", "4"))
 	var target: int = int(options.get("target", "15"))
+	reforge_basis = str(options.get("basis", "level"))
 	var stall_after: int = int(options.get("stall", "600"))
 	_begin(seed_value)
 	var milestones := {}
@@ -351,8 +355,8 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 			if s.reforges > reforges:
 				reforges = s.reforges
 				var length := clock - start
-				var gain: int = before_temper
-				cycles.append({"cycle": cycles.size() + 1, "level": before_level, "ended_at": clock, "seconds": length, "deepest": before_deepest, "gate_floor_after": gate_at, "temper": gain, "temper_per_minute": snappedf(gain * 60.0 / maxi(1, length), 0.01), "guardians": s.guardians.beaten, "best_wave": before_best, "blocked_seconds": held, "reset": last_reset.duplicate(true)})
+				var gain: int = last_reset.get("gain",before_temper)
+				cycles.append({"cycle": cycles.size() + 1, "level": last_reset.get("before",{}).get("level",before_level), "ended_at": clock, "seconds": length, "deepest": before_deepest, "gate_level_after": gate_at, "temper": gain, "temper_per_minute": snappedf(gain * 60.0 / maxi(1, length), 0.01), "guardians": s.guardians.beaten, "best_wave": before_best, "blocked_seconds": held, "reset": last_reset.duplicate(true)})
 				held = {}
 				start = clock
 				deepest = 1
@@ -363,7 +367,7 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 		if s.mining.deepest > deepest:
 			deepest = s.mining.deepest
 			deepest_at = clock
-		if gate_at < 0 and s.mining.deepest >= PrestigeBalance.gate_floor:
+		if gate_at < 0 and s.player_level() >= PrestigeBalance.gate_level:
 			gate_at = clock - start
 		var cause := _bottleneck()
 		held[cause] = held.get(cause, 0) + 1
@@ -387,7 +391,7 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 		for minute in [15, 30, 60, 120, 180]:
 			if clock == minute * 60:
 				snapshots["%d min" % minute] = _snapshot()
-	return {"mode": "campaign", "automated": true, "policy": name, "seed": seed_value, "reforge_target": target, "seconds_played": clock, "milestones": milestones, "cycles": cycles, "guardian_times": guardian_times, "guardian_facts": guardian_facts, "first_15_min": _gaps(noticed, 0, mini(900, clock)), "first_60_min": _gaps(noticed, 0, mini(3600, clock)), "run_upgrades": run_buys, "snapshots": snapshots, "end": _snapshot(), "open_blocked_seconds": held}
+	return {"mode": "campaign", "automated": true, "policy": name, "seed": seed_value, "reforge_target": target, "reforge_basis": reforge_basis, "seconds_played": clock, "milestones": milestones, "cycles": cycles, "guardian_times": guardian_times, "guardian_facts": guardian_facts, "first_15_min": _gaps(noticed, 0, mini(900, clock)), "first_60_min": _gaps(noticed, 0, mini(3600, clock)), "run_upgrades": run_buys, "snapshots": snapshots, "end": _snapshot(), "open_blocked_seconds": held}
 
 func _mark(milestones: Dictionary, id: String, reached: bool) -> void:
 	if reached and not milestones.has(id):

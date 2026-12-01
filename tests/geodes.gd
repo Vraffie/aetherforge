@@ -148,7 +148,8 @@ func _reforge() -> void:
 	var s = Session.new()
 	_ready_to_mine(s)
 	s.automation_unlocked = true
-	s.mining.deepest = PrestigeBalance.gate_floor
+	s.mining.deepest = PrestigeBalance.gate_level
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	s.bastion.best[0] = 1
 	for i in range(10):
 		s.advance(1200)

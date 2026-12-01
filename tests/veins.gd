@@ -245,6 +245,7 @@ func _keeping() -> void:
 	check(bad.encode() == empty, "bad values are left out")
 	s.bastion.best[0] = 1
 	s.mining.deepest = 20
+	s.xp = preload("res://domains/player_level.gd").total_for(20)
 	var kept: Dictionary = s.veins.encode()
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforge")
 	check(s.veins.encode() == kept, "veins are kept through a Reforge")

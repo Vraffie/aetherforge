@@ -11,6 +11,20 @@ cleared. Progression work is limited to World 1 and follows
 `docs/PROGRESSION_PLAN.md`: phase 1 is built, phases 2-6 are not. Godot checks
 run on the pull request in CI (4.4.1).
 
+## 2026-12-01: Stage 2 authorized, local prerequisite integration
+
+Owner said “go” after the separately approved level-based Reforge change. That
+change (`22895bc`) replaces the old floor-pay-anchor prerequisite and is applied
+here as its own local commit before extraction. Combined import, all 56 suites
+and startup passed on official Godot 4.4.1 (58/58 checks), with isolated saves.
+Main is still `b24b937`; this is
+a local prerequisite integration, not a push/merge. Preserve Stage 0/1 documents
+and audit suite while also running the new level-Reforge suite. The approved
+component layout is unchanged; the reward/progress fact now uses current player
+level. Recipes/new features remain proposals until Stage 2 is complete and the
+owner authorizes the next stage. Prestige/floor-limit component migration remains
+last and requires separate permission. Keep all work local.
+
 ## 2026-12-01: local component audit and design, stopped after Stage 1
 
 This branch `design/component-supply-chains` is based on main `b24b937` and has
@@ -29,6 +43,16 @@ The proposal is not approval of recipes, batching, installation timers or
 save compatibility changes. It ends with owner decisions and measurement risks.
 Existing Reforge/guardian/XP/floor/unlock/save behavior is unchanged. The separate
 unfinished mixed-ore work is outside this worktree and is not part of this task.
+## 2026-12-01: local current-level Reforge change
+
+On `fix/level-reforge`, based on main `b24b937`: owner changed Reforge to current
+player level, approved level15/8Temper → level30/16 with continued growth and
+existing first Bastion-wave requirement. This replaces the previously proposed
+floor-pay anchor. Prices, XP costs, floors, guardian rewards and owned progress
+are unchanged. Optional Bench level target preserves legacy floor payload.
+[Rules, save compatibility and measurements](development/LEVEL-REFORGE-2026-12-01.md).
+Local commits only: no push/PR/merge. The component-plan worktree remains separate;
+this is not Stage 2 extraction. Older readers may reject newly earned level pay.
 
 ## 2026-12-01: newer integration checkpoint
 

@@ -6,19 +6,25 @@ extends RefCounted
 const Saved = preload("res://core/saved.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
 
-const FLOOR_HIGH: int = 30
+const FLOOR_HIGH: int = PrestigeBalance.LEGACY_AUTO_FLOOR_HIGH # Legacy save payload only; never used for triggering.
+const LEVEL_HIGH: int = preload("res://domains/player_level.gd").MAX_LEVEL
 const WAITS: Array[int] = [5, 15, 30, 60] # Minutes between automatic Reforges.
 const MINUTE_TICKS: int = 1200
 
 var levels: Dictionary = {} # Item id to level.
 var auto_on: bool = false
-var auto_floor: int = 20
+var auto_floor: int = 20 # Preserved legacy payload; new triggers use auto_level.
+var auto_level: int = PrestigeBalance.AUTO_LEVEL_DEFAULT
 var auto_wait: int = 15
 var since: int = 0 # The tick of the last Reforge or change of these settings.
 
-# The lowest floor automatic Reforge can be set to: the first one that pays.
+# The lowest player-level target: the first level that pays.
+static func level_low() -> int:
+	return mini(PrestigeBalance.gate_level, LEVEL_HIGH)
+
+# Legacy payload bounds, independent of the new level gate.
 static func floor_low() -> int:
-	return mini(PrestigeBalance.gate_floor, FLOOR_HIGH)
+	return PrestigeBalance.LEGACY_AUTO_FLOOR_LOW
 
 func level(id: String) -> int:
 	return levels.get(id, 0)
@@ -46,13 +52,13 @@ func spent() -> int:
 
 # False when locked, out of range or unchanged. A change restarts the wait, so
 # switching this on never reforges at once.
-func set_auto(on: bool, floor_number: int, minutes: int, now: int) -> bool:
-	if level("clockwork") == 0 or floor_number < floor_low() or floor_number > FLOOR_HIGH or not WAITS.has(minutes):
+func set_auto(on: bool, player_level: int, minutes: int, now: int) -> bool:
+	if level("clockwork") == 0 or player_level < level_low() or player_level > LEVEL_HIGH or not WAITS.has(minutes):
 		return false
-	if on == auto_on and floor_number == auto_floor and minutes == auto_wait:
+	if on == auto_on and player_level == auto_level and minutes == auto_wait:
 		return false
 	auto_on = on
-	auto_floor = floor_number
+	auto_level = player_level
 	auto_wait = minutes
 	since = now
 	return true
@@ -62,11 +68,11 @@ func waiting(now: int) -> int:
 	return maxi(0, auto_wait * MINUTE_TICKS - maxi(0, now - since))
 
 # Whether the settings call for a Reforge. The Reforge rules still decide.
-func due(now: int, deepest: int) -> bool:
-	return auto_on and level("clockwork") > 0 and deepest >= auto_floor and waiting(now) == 0
+func due(now: int, player_level: int) -> bool:
+	return auto_on and level("clockwork") > 0 and player_level >= auto_level and waiting(now) == 0
 
 func encode() -> Dictionary:
-	return {"levels": levels.duplicate(), "on": auto_on, "floor": auto_floor, "wait": auto_wait, "since": str(since)}
+	return {"levels": levels.duplicate(), "on": auto_on, "floor": auto_floor, "level": auto_level, "wait": auto_wait, "since": str(since)}
 
 static func _whole(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= low and value <= high and value == floor(value)
@@ -84,6 +90,9 @@ func restore(saved: Variant) -> void:
 				levels[id] = int(owned[id])
 	if Saved.level(saved.get("floor"), 1):
 		auto_floor = clampi(int(saved.floor), floor_low(), FLOOR_HIGH)
+		auto_level = clampi(auto_floor, level_low(), LEVEL_HIGH)
+	if Saved.level(saved.get("level"), 1):
+		auto_level = clampi(int(saved.level), level_low(), LEVEL_HIGH)
 	# A wait no longer offered becomes the next longer one.
 	if Saved.whole(saved.get("wait"), 1, Saved.TICK_MAX):
 		var kept_wait := int(saved.wait)

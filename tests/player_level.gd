@@ -124,7 +124,8 @@ func _effects() -> void:
 func _reforge() -> void:
 	var s = Session.new()
 	s.automation_unlocked = true
-	s.mining.deepest = PrestigeBalance.gate_floor
+	s.mining.deepest = PrestigeBalance.gate_level
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	s.bastion.best[0] = 1
 	s.xp = PlayerLevel.total_for(16)
 	s.refinery.stock.fill(100000)

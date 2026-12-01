@@ -1114,3 +1114,24 @@ anchor change on main, identical legacy behavior/saved keys, strict component
 boundaries and an independent equivalence check per extraction commit. Reforge/
 floor-limit migration is last and still requires separate permission. The
 proposal ends with decisions for the owner; stop after this document stage.
+## 2026-12-01: owner correction — Reforge uses current player level
+
+This supersedes earlier floor-based eligibility/pay. Reforge requires current
+player level 15 and, for the first one, tier-1 Bastion wave 1. Floor depth is not
+an eligibility or payout input. Base Temper is 8 at level 15, 16 at level 30,
+and continues on the same integer slope: 21 at 40, 29 at 55. Lifetime best level
+does not pay. Existing Heirloom bonuses/prices, level costs, guardians, floors
+and reset/retention rules remain as before.
+
+Automatic Reforge uses a level target plus its existing wait. Legacy floor
+settings initialize the new target numerically, with the original saved field
+preserved. Preview/guide/HUD/statistics explain current level and the next payout.
+Save format/content/version are unchanged, with tolerant optional `bench.level`.
+Existing earned Temper/purchases are retained. Older executables are not guaranteed
+to accept newly earned level-based saves.
+
+See [rules, compatibility and measured probes](development/LEVEL-REFORGE-2026-12-01.md).
+Three-seed, three-cycle automated first-run means: level-15 target 5.93 minutes
+active / 10.41 handoff; level-30 target 8.49 / 17.00. These are scripts, not human
+playtimes or a finished balance claim. This is the separately authorized prestige
+change; the proposed component extraction is not implemented by this commit.

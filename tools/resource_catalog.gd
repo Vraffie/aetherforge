@@ -176,7 +176,7 @@ func _rule_edges() -> void:
 	_op("keg.refill",[],[_one("kegs")],Drops.keg_refill_ticks,true,"domains/mining/kegs.gd:advance_tick","Free timed refill up to capacity, modified by upgrades/effects.")
 	_op("keg.throw",[_one("kegs")],[],0,true,"domains/excavation_session.gd:throw_keg","Damages rocks; may keep keg; equipped slag/coin filling can pay bars/scrip.")
 	_op("keg.slag",[_one("kegs")],[_requirement(_all_bars(),1,"deepest"),_one("wallet.scrip")],0,true,"domains/excavation_session.gd:throw_keg","Conditional filling effects; not both with one equipped filling; actual rock yields separate.")
-	_op("prestige.pay",[],[_one("temper")],0,true,"domains/prestige/reforge.gd:apply","Requires dig/defense; burns reset stocks and run state; not free value.")
+	_op("prestige.pay",[],[_one("temper")],0,true,"domains/prestige/reforge.gd:apply","Requires current level/defense; burns reset stocks and run state; not free value.")
 	_op("prestige.shop",[_one("temper")],[],0,false,"domains/prestige/heirlooms.gd,domains/prestige/bench.gd","Finite Heirlooms/Great Heirlooms/Bench; prices and pay unchanged.")
 	_op("duplicate.tactics",[],[_one("marks")],0,true,"domains/bastion/tactics.gd:_roll","Maxed cards and owned modules convert eligible duplicate drops to Marks.")
 	_op("duplicate.finds",[],[_one("wallet.shards")],0,true,"domains/ventures/ventures.gd:_roll","Only maxed duplicate draws; not a conversion button.")

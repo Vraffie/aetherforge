@@ -31,6 +31,7 @@ func deepen(s: Session, floor_number: int) -> void:
 	s.mining.floor_number = floor_number
 	s.mining.deepest = floor_number
 	s.mining._reset_nodes()
+	s.xp = preload("res://domains/player_level.gd").total_for(floor_number)
 
 func _initialize() -> void:
 	_buying()
@@ -41,7 +42,7 @@ func _initialize() -> void:
 	quit(0 if failures == 0 else 1)
 
 func _buying() -> void:
-	check(Bench.floor_low() == PrestigeBalance.gate_floor and Bench.FLOOR_HIGH == Grid.MAX_FLOOR, "automatic floors match the dig")
+	check(Bench.level_low() == PrestigeBalance.gate_level and Bench.LEVEL_HIGH == preload("res://domains/player_level.gd").MAX_LEVEL, "automatic level targets match the player-level range")
 	var s := reforged(40, 0)
 	check(not s.buy_bench("lessons") and not s.buy_bench("nothing"), "nothing without Temper")
 	s.temper = 1000
@@ -77,7 +78,7 @@ func _automatic() -> void:
 	var game = Game.new(s)
 	check(not s.set_auto_reforge(true, 20, 5), "locked without the Clockwork Hammer")
 	check(s.buy_bench("clockwork") and not s.bench.auto_on, "bought, and still off")
-	check(not s.set_auto_reforge(true, 14, 5) and not s.set_auto_reforge(true, 31, 5) and not s.set_auto_reforge(true, 20, 1), "only offered settings")
+	check(not s.set_auto_reforge(true, 14, 5) and not s.set_auto_reforge(true, 101, 5) and not s.set_auto_reforge(true, 20, 1), "only offered settings")
 	deepen(s, 20)
 	s.sim_ticks = 1000000
 	check(game.step(1).is_empty() and s.mining.deepest == 20, "nothing while off")
@@ -87,7 +88,7 @@ func _automatic() -> void:
 	s.sim_ticks = s.bench.since + wait - 2
 	check(game.step(1).is_empty() and s.bench.waiting(s.sim_ticks) == 1, "one tick short")
 	deepen(s, 19)
-	check(game.step(1).is_empty(), "one floor short")
+	check(game.step(1).is_empty(), "one player level short")
 	deepen(s, 20)
 	var temper: int = s.temper
 	var expected: int = Reforge.preview(s).temper_gain
@@ -123,7 +124,7 @@ func _saving() -> void:
 	var loaded: Dictionary = codec.decode(codec.encode(s, 0))
 	check(not loaded.is_empty() and loaded.session.bench.encode() == s.bench.encode(), "the Bench is saved")
 	var greedy := reforged(1, 0)
-	greedy.bench.levels = {"breaker": 10}
+	greedy.bench.levels = {"breaker": 20}
 	check(codec.decode(codec.encode(greedy, 0)).is_empty(), "more Temper than the Reforges could pay is refused")
 	var bad := Bench.new()
 	bad.restore({"levels": {"edge": -1, "nothing": 1}, "on": true, "floor": "3", "wait": -7, "since": "x"})

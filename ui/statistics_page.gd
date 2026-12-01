@@ -126,7 +126,7 @@ func _cycle(s) -> Dictionary:
 	var offer: Dictionary = Reforge.preview(s)
 	var temper := str(offer.temper_gain)
 	if not offer.available:
-		temper = "None before floor %d" % PrestigeBalance.gate_floor if Reforge.base_gain(s.mining.deepest) == 0 else "Not available yet"
+		temper = "None before level %d" % PrestigeBalance.gate_level if Reforge.base_gain(s.player_level()) == 0 else "Not available yet"
 	cycle_note.visible = not s.stats.cycle_known
 	return {
 		"cycle_time": span(s.stats.cycle_played(s) / TICKS_PER_SECOND), "cycle_floor": str(s.mining.floor_number),

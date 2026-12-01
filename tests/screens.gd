@@ -64,7 +64,8 @@ func _saving() -> void:
 		var loaded: Dictionary = codec.decode(JSON.stringify(state))
 		check(not loaded.is_empty() and Array(loaded.session.pins) == Array(case[1]), "restores %s" % str(case[0]))
 	s.set_pins(["reforge"])
-	s.mining.deepest = PrestigeBalance.gate_floor
+	s.mining.deepest = PrestigeBalance.gate_level
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	s.bastion.best[0] = 1
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.pins == ["reforge"], "Reforge keeps the pins")
 
@@ -158,13 +159,15 @@ func _unlocking() -> void:
 		check(Unlocks.open(deep, id), "floor 7 opens %s" % id)
 	s.guardians.beaten = 1
 	check(Unlocks.open(s, "challenges") and Unlocks.open(s, "records") and not Unlocks.open(s, "mastery"), "the first guardian opens Challenges and Records")
-	s.mining.deepest = PrestigeBalance.gate_floor - 1
+	s.mining.deepest = PrestigeBalance.gate_level - 1
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level - 1)
 	check(Unlocks.goal(s, "lodes") == "Beat the Lodestone Brute on floor 12", Unlocks.goal(s, "lodes"))
 	s.guardians.beaten = 4
 	check(_locked(s) == ["lodes", "reforge", "collections", "companions", "tactics"], "four guardians, one floor short")
-	s.mining.deepest = PrestigeBalance.gate_floor
+	s.mining.deepest = PrestigeBalance.gate_level
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	check(_locked(s) == ["lodes", "collections", "companions", "tactics"], "the Reforge floor opens Reforge")
-	s.stats.best_floor = PrestigeBalance.gate_floor # As play records it.
+	s.stats.best_floor = PrestigeBalance.gate_level # As play records it.
 	s.mining.deepest = 1
 	s.automation_unlocked = true
 	check(_locked(s) == ["lodes", "collections", "companions", "tactics"], "so does automatic mining, and guardians stay beaten")
@@ -172,7 +175,8 @@ func _unlocking() -> void:
 	s.research.done.assign(["survey", "lodes"])
 	check(_locked(s) == ["collections", "companions", "tactics"], "the research opens Lode")
 	# What was open stays open after a Reforge resets the pickaxe and the floor.
-	s.mining.deepest = PrestigeBalance.gate_floor
+	s.mining.deepest = PrestigeBalance.gate_level
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	s.bastion.best[0] = 1
 	check(Reforge.apply(s, Reforge.preview(s).revision) and _locked(s) == ["collections", "companions", "tactics"], "Reforge locks nothing")
 	check(_locked(codec.decode(codec.encode(s, 1)).session) == ["collections", "companions", "tactics"], "nor does a reload")

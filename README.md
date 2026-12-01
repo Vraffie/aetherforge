@@ -9,7 +9,7 @@ Run `godot --path .` from the repository root. CI uses Godot 4.4.1. See [setup a
 
 New games open with an optional eight-step **Getting started** guide. Mine and refine your first bar, upgrade the pickaxe, claim an automaton, defend the Bastion, open a cache, research automatic mining and read the Reforge preview. Each objective advances when you do it, and the guide remembers your place when you close the game. Use **Pause getting started** in the Excavation Tools drawer to play freely and **Resume getting started** to return. Hover the current objective for instructions; its arrow opens the relevant screen or drawer. Older saves can opt in.
 
-The Hollow has 30 floors, ten ores and their bars, and four alloys. Hold a rock to mine, refine your ore, then spend bars on your pickaxe. Start a tier 1 Bastion run and clear wave 1. Reach floor 15 to make your first Reforge, which pays 8 Temper there and 16 at floor 30. You can continue digging before you reset to earn more Temper. One Temper buys the Founder’s Maul, which improves the next dig.
+The Hollow has 30 floors, ten ores and their bars, and four alloys. Hold a rock to mine, refine your ore, then spend bars on your pickaxe. Start a tier 1 Bastion run and clear wave 1. Reach player level 15 to make your first Reforge, which pays 8 Temper there and 16 at level 30. Rewards continue growing with level: 29 base Temper at level 55. The current run’s player level determines the reward; floor depth does not. One Temper buys the Founder’s Maul, which improves the next dig.
 
 The Workshop shell has a seven-pillar desktop rail and a fixed phone bottom bar
 with saved pins around Menu. Secondary screens and Settings remain accessible

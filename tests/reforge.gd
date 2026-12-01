@@ -62,6 +62,7 @@ func played(deepest: int = 20):
 	s.bastion.best[0] = 26
 	s.bastion.tier = 2
 	s.bastion.workshop.force = 3
+	s.xp = preload("res://domains/player_level.gd").total_for(deepest)
 	s.apply_bonuses()
 	return s
 
@@ -86,23 +87,23 @@ func _classified() -> void:
 func _gate() -> void:
 	var s = played(14)
 	var offer: Dictionary = Reforge.preview(s)
-	check(not offer.available and offer.temper_gain == 0, "locked below floor 15")
+	check(not offer.available and offer.temper_gain == 0, "locked below player level 15")
 	var before: String = Save.new().encode(s, 1)
 	check(not Reforge.apply(s, offer.revision) and Save.new().encode(s, 1) == before, "locked apply changes nothing")
-	check(Reforge.temper_for(15, {}) == 8 and Reforge.temper_for(30, {}) == 16 and Reforge.temper_for(1, {}) == 0 and Reforge.temper_for(14, {}) == 0, "half at the gate, full at the last floor")
+	check(Reforge.temper_for(15, {}) == 8 and Reforge.temper_for(30, {}) == 16 and Reforge.temper_for(1, {}) == 0 and Reforge.temper_for(14, {}) == 0, "pay at the level gate and anchor")
 	for deeper in range(16, 31):
-		check(Reforge.temper_for(deeper, {}) >= Reforge.temper_for(deeper - 1, {}), "floor %d never pays less" % deeper)
+		check(Reforge.temper_for(deeper, {}) >= Reforge.temper_for(deeper - 1, {}), "level %d never pays less" % deeper)
 	check(Reforge.temper_for(15, {"quench": 1}) == 9 and Reforge.temper_for(24, {"quench": 1}) == 14 and Reforge.temper_for(30, {"quench": 10}) == 32 and Reforge.temper_for(14, {"quench": 10}) == 0, "Quench Stone raises the pay, rounded up")
 	check(Reforge.temper_for(30, {"quench": 10}, {"anvil": 5}) == 40 and Reforge.temper_for(15, {}, {"anvil": 1}) == 9, "the Anvil adds to it")
-	check(Reforge.most_per_reforge() == 40, "largest single payment")
-	check(Reforge.next_floor(15, {}, {}) == 17 and Reforge.next_floor(30, {}, {}) == 0 and Reforge.next_floor(3, {}, {}) == 17, "the next floor that pays more")
+	check(Reforge.most_per_reforge() == 133, "largest single payment")
+	check(Reforge.next_level(15, {}, {}) == 17 and Reforge.next_level(30, {}, {}) == 32 and Reforge.next_level(3, {}, {}) == 17, "the next player level that pays more")
 
 # Exercise the same domain actions used by the UI from a fresh game.
 # With a fixed Heirloom seed, a repeat run must produce the same saved state.
 func first_cycle(batch: int) -> String:
 	var s = Session.new()
 	s.heirloom_seed = 17
-	while s.mining.deepest < PrestigeBalance.gate_floor:
+	while s.mining.deepest < PrestigeBalance.gate_level:
 		for index in range(s.mining.nodes.size()):
 			while s.mining.nodes[index] > 0:
 				s.strike(index)
@@ -129,8 +130,9 @@ func _first_cycle() -> void:
 	check(first == first_cycle(7), "fresh first-cycle action sequence reproduces the same persistent state")
 	var veteran = Session.new()
 	veteran.reforges = 1
-	veteran.mining.deepest = PrestigeBalance.gate_floor
-	veteran.guardians.beaten = veteran.guardians.passed_by(PrestigeBalance.gate_floor)
+	veteran.mining.deepest = PrestigeBalance.gate_level
+	veteran.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
+	veteran.guardians.beaten = veteran.guardians.passed_by(PrestigeBalance.gate_level)
 	check(Reforge.preview(veteran).available, "existing prestige players keep access")
 
 func _preview_and_apply() -> void:
@@ -141,6 +143,7 @@ func _preview_and_apply() -> void:
 	check(codec.encode(s, 1) == before, "preview changes nothing")
 	check(offer.available and offer.temper_gain == 10 and offer.reset == Reforge.RESET_TEXT and offer.kept == Reforge.KEPT_TEXT, "preview lists the offer")
 	s.mining.deepest = 21
+	s.xp = preload("res://domains/player_level.gd").total_for(21)
 	s.guardians.beaten = s.guardians.passed_by(21)
 	var deeper: String = codec.encode(s, 1)
 	check(not Reforge.apply(s, offer.revision) and codec.encode(s, 1) == deeper, "an old preview is refused")
@@ -288,7 +291,7 @@ func _saves() -> void:
 		check(back.temper == 5 and back.heirlooms == s.heirlooms and back.heirloom_seed == 11 and typeof(back.heirlooms.maul) == TYPE_INT, "Temper and Heirlooms restored")
 		check(back.strike_damage() == s.strike_damage() and back.mining.ore_percent == s.mining.ore_percent and back.refinery.duration == s.refinery.duration, "effects restored")
 	var data: Dictionary = JSON.parse_string(raw)
-	for broken in [["temper", -1], ["temper", 36], ["temper", 1.5], ["temper", "1"], ["reforges", "0"], ["reforges", "11"], ["reforges", "-1"], ["reforges", 1], ["heirlooms", []], ["heirlooms", {"compass": 1}], ["heirlooms", {"maul": 21}], ["heirlooms", {"maul": 0}], ["heirlooms", {"maul": 1.5}], ["heirlooms", {"maul": 1, "nope": 1}], ["heirlooms", {"maul": 20}], ["heirloom_seed", -1], ["heirloom_seed", 1.5]]:
+	for broken in [["temper", -1], ["temper", Reforge.most_per_reforge()], ["temper", 1.5], ["temper", "1"], ["reforges", "0"], ["reforges", "11"], ["reforges", "-1"], ["reforges", 1], ["heirlooms", []], ["heirlooms", {"compass": 1}], ["heirlooms", {"maul": 21}], ["heirlooms", {"maul": 0}], ["heirlooms", {"maul": 1.5}], ["heirlooms", {"maul": 1, "nope": 1}], ["heirlooms", {"maul": 20}], ["heirloom_seed", -1], ["heirloom_seed", 1.5]]:
 		var copy := data.duplicate(true)
 		copy[broken[0]] = broken[1]
 		check(codec.decode(JSON.stringify(copy)).is_empty(), "rejects bad %s %s" % broken)
@@ -352,6 +355,7 @@ func _great() -> void:
 	s.temper = 0
 	check(not s.buy_great_heirloom("wedge") and s.great_heirlooms.wedge == 1, "cannot go below zero")
 	s.mining.deepest = 24
+	s.xp = preload("res://domains/player_level.gd").total_for(24)
 	s.bastion.best[0] = 1
 	var held: Dictionary = s.great_heirlooms.duplicate()
 	check(Reforge.apply(s, Reforge.revision(s)) and s.great_heirlooms == held and s.guardians.armour() == Guardians.armour_of(8) - 2 and s.veins.charm == 10, "a Reforge keeps them")
@@ -384,7 +388,7 @@ func _great_saves() -> void:
 	var some: Dictionary = codec.decode(JSON.stringify(mixed))
 	check(not some.is_empty() and some.session.great_heirlooms == {"anvil": 1}, "the good ones stay")
 	var rich := data.duplicate(true)
-	rich.reforges = "3"
+	rich.reforges = "1"
 	rich.great_heirlooms = {"anvil": 5, "wedge": 5, "dowser": 5, "lantern": 2}
 	var trimmed: Dictionary = codec.decode(JSON.stringify(rich))
 	check(not trimmed.is_empty() and trimmed.session.great_heirlooms.is_empty(), "more than the Reforges paid is left out")
@@ -403,12 +407,12 @@ func _great_saves() -> void:
 func _honest_preview() -> void:
 	var s = played(20)
 	var offer: Dictionary = Reforge.preview(s)
-	check(offer.floor_pay == 10 and offer.bonus_percent == 0 and offer.next_floor == 21 and offer.next_gain == 11, "how the pay is made up")
+	check(offer.level_pay == 10 and offer.bonus_percent == 0 and offer.next_level == 21 and offer.next_gain == 11, "how the pay is made up")
 	check(offer.buys[0] == "Unlock Founder's Maul, +15% pickaxe damage (1 Temper)", "names what the Temper buys: %s" % [offer.buys])
 	check(offer.losing.contains("deepest floor 20") and offer.losing.contains("%d Gold" % s.market.gold), "names what is lost now")
 	var page = Page.new()
 	page.show_state(s)
-	check(page.offer_label.text.contains("+10 Temper") and page.offer_label.text.contains("Floor 21 would pay 11"), page.offer_label.text)
+	check(page.offer_label.text.contains("+10 Temper") and page.offer_label.text.contains("Level 21 would pay 11"), page.offer_label.text)
 	check(page.buys_label.text.contains("any one of these") and page.losing_label.text == offer.losing, "shows both")
 	var words: String = page.offer_label.text + page.buys_label.text + page.losing_label.text
 	check(not words.to_lower().contains("multiplier"), "no total multiplier")
@@ -431,6 +435,7 @@ func _page() -> void:
 	page.show_state(s)
 	check(page.start_button.disabled, "button locked below the gate")
 	s.mining.deepest = 15
+	s.xp = preload("res://domains/player_level.gd").total_for(15)
 	s.guardians.beaten = s.guardians.passed_by(15)
 	page.show_state(s)
 	page.start_button.pressed.emit()
@@ -439,6 +444,7 @@ func _page() -> void:
 	check(seen.is_empty() and page.start_button.visible, "cancel backs out")
 	page.start_button.pressed.emit()
 	s.mining.deepest = 16
+	s.xp = preload("res://domains/player_level.gd").total_for(16)
 	s.guardians.beaten = s.guardians.passed_by(16)
 	page.show_state(s)
 	check(page.start_button.visible and page.notice_label.text != "", "changed offer asks again")

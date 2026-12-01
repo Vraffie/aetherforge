@@ -106,12 +106,13 @@ func _saving() -> void:
 
 func _reforging() -> void:
 	var s = Session.new()
-	s.mining.deepest = PrestigeBalance.gate_floor + 3
+	s.mining.deepest = PrestigeBalance.gate_level + 3
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level + 3)
 	s.bastion.best[0] = 1
 	s.stats.ore = 44
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforges")
-	check(s.mining.deepest == 1 and s.best_floor() == PrestigeBalance.gate_floor + 3 and s.stats.ore == 44, "Reforge keeps the totals and the deepest floor ever")
-	check(codec.decode(codec.encode(s, 1)).session.best_floor() == PrestigeBalance.gate_floor + 3, "also after a reload")
+	check(s.mining.deepest == 1 and s.best_floor() == PrestigeBalance.gate_level + 3 and s.stats.ore == 44, "Reforge keeps the totals and the deepest floor ever")
+	check(codec.decode(codec.encode(s, 1)).session.best_floor() == PrestigeBalance.gate_level + 3, "also after a reload")
 
 func _screen() -> void:
 	check(StatisticsPage.span(59) == "0 min 59 s" and StatisticsPage.span(3600) == "1 h 0 min" and StatisticsPage.span(7384) == "2 h 3 min", "time reads well")

@@ -161,7 +161,8 @@ func _saving() -> void:
 	check(v.owned == {"relic_seal": 2} and v.equipped.is_empty() and v.held("shards") == 0 and v.dry.is_empty() and v.history.is_empty(), "bad values are dropped")
 	s.reforges = 0
 	s.bastion.best[0] = 1
-	s.mining.deepest = PrestigeBalance.gate_floor
+	s.mining.deepest = PrestigeBalance.gate_level
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	var owned: Dictionary = s.ventures.owned.duplicate()
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.ventures.owned == owned, "a Reforge keeps collections")
 
@@ -336,7 +337,8 @@ func _job_saving() -> void:
 	check(one.ventures.encode() == many.ventures.encode(), "batches and single ticks agree")
 	s.reforges = 0
 	s.bastion.best[0] = 1
-	s.mining.deepest = PrestigeBalance.gate_floor
+	s.mining.deepest = PrestigeBalance.gate_level
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	var running: Dictionary = jobs.left.duplicate()
 	check(Reforge.apply(s, Reforge.preview(s).revision) and jobs.left == running, "a Reforge keeps the work")
 
@@ -394,7 +396,8 @@ func _ranks() -> void:
 	var levels: Dictionary = v.ranks.levels.duplicate()
 	s.reforges = 0
 	s.bastion.best[0] = 1
-	s.mining.deepest = PrestigeBalance.gate_floor
+	s.mining.deepest = PrestigeBalance.gate_level
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	check(Reforge.apply(s, Reforge.preview(s).revision) and v.ranks.levels == levels, "a Reforge keeps ranks")
 
 func _spells_and_stars() -> void:

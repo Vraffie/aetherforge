@@ -129,7 +129,7 @@ func advance_tick(s) -> void:
 func record_reforge(s, temper: int) -> void:
 	if not run.is_empty():
 		_end_trial("ended by Reforge")
-	_log("Reforge %d: floor %d, +%d Temper, after %s" % [s.reforges, s.mining.deepest, temper, _clock(s.sim_ticks - s.bench.since)])
+	_log("Reforge %d: floor %d, level %d, +%d Temper, after %s" % [s.reforges, s.mining.deepest, s.player_level(), temper, _clock(s.sim_ticks - s.bench.since)])
 
 # Which turn of the events the session clock is in.
 static func turn(s) -> int:
@@ -379,7 +379,7 @@ func _milestones(s) -> Dictionary:
 		var state := "Beaten" if index < s.guardians.beaten else ("Next" if index == s.guardians.beaten else "Ahead")
 		rows.append(_row("Floor %d · %s" % [Guardians.floor_of(index), Ladder.title(index)], "%s · %s" % [state, Ladder.RUNGS[index].gives]))
 	rows.append(_row("Floor %d · Blast kegs" % DropBalance.keg_unlock_floor, "Reached" if s.best_floor() >= DropBalance.keg_unlock_floor else "Ahead"))
-	rows.append(_row("Floor %d · Reforge" % PrestigeBalance.gate_floor, "Done %d times" % s.reforges if s.reforges > 0 else ("Reached" if s.best_floor() >= PrestigeBalance.gate_floor else "Ahead")))
+	rows.append(_row("Level %d · Reforge" % PrestigeBalance.gate_level, "Done %d times" % s.reforges if s.reforges > 0 else ("Reached" if s.best_level() >= PrestigeBalance.gate_level else "Ahead")))
 	var tier: int = s.bastion.unlocked_tier()
 	var text := "Tier %d of %d open" % [tier, s.bastion.MAX_TIER]
 	if tier < s.bastion.MAX_TIER:

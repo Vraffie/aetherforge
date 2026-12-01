@@ -45,7 +45,7 @@ func _refusals() -> void:
 	var requests := {
 		"strike": {"index": -1}, "previous_floor": {}, "next_floor": {}, "research_auto_mine": {}, "refine_all": {},
 		"make_alloy": {"alloy": 99, "limit": 1}, "buy_upgrade": {"id": "nothing", "limit": 1}, "raise_power": {},
-		"open_cache": {}, "open_coffer": {}, "open_geode": {}, "open_all": {}, "start_research": {"id": "nothing"}, "sell_ore": {"tier": 0, "percent": 100}, "buy_gear": {"id": "nothing"}, "fill_contract": {}, "throw_keg": {}, "buy_lode_upgrade": {"id": "nothing"}, "survey_vein": {"kind": 99}, "carve_vein": {"kind": 0}, "buy_bench": {"id": "nothing"}, "set_auto_reforge": {"on": true, "floor": 20, "minutes": 15}, "challenge_guardian": {}, "cancel_research": {"id": "survey"}, "select_tier": {"tier": 9}, "pause_run": {}, "resume_run": {}, "retire_run": {}, "set_bastion_speed": {"speed": 3}, "upgrade_defense": {"stat": "nothing"},
+		"open_cache": {}, "open_coffer": {}, "open_geode": {}, "open_all": {}, "start_research": {"id": "nothing"}, "sell_ore": {"tier": 0, "percent": 100}, "buy_gear": {"id": "nothing"}, "fill_contract": {}, "throw_keg": {}, "buy_lode_upgrade": {"id": "nothing"}, "survey_vein": {"kind": 99}, "carve_vein": {"kind": 0}, "buy_bench": {"id": "nothing"}, "set_auto_reforge": {"on": true, "level": 20, "minutes": 15}, "challenge_guardian": {}, "cancel_research": {"id": "survey"}, "select_tier": {"tier": 9}, "pause_run": {}, "resume_run": {}, "retire_run": {}, "set_bastion_speed": {"speed": 3}, "upgrade_defense": {"stat": "nothing"},
 		"upgrade_automata": {"id": "nothing"}, "buy_shell": {"id": "nothing"}, "wear_shell": {"unit": 5, "id": ""},
 		"buy_skill": {"id": "nothing"}, "reforge": {"revision": "stale"}, "seed_heirlooms": {"seed": 0},
 		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"}, "buy_great_heirloom": {"id": "anvil"}, "finish_guide": {},
@@ -154,13 +154,14 @@ func _play_everything() -> String:
 	run.call("buy_shell", {"id": "breaker"})
 	run.call("wear_shell", {"unit": 0, "id": "breaker"})
 	run.call("buy_skill", {"id": "spark"})
+	s.xp = preload("res://domains/player_level.gd").total_for(20)
 	run.call("reforge", {"revision": Reforge.preview(s).revision})
 	s.temper = 100
 	run.call("unlock_heirloom")
 	run.call("upgrade_heirloom", {"id": Heirlooms.FIRST})
 	s.guardians.beaten = 7
 	run.call("buy_bench", {"id": "clockwork"})
-	run.call("set_auto_reforge", {"on": true, "floor": 20, "minutes": 15})
+	run.call("set_auto_reforge", {"on": true, "level": 20, "minutes": 15})
 	s.guardians.beaten = 8
 	run.call("buy_great_heirloom", {"id": "wedge"})
 	run.call("set_guide_paused", {"on": true})

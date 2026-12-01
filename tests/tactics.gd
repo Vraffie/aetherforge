@@ -261,7 +261,8 @@ func _saving() -> void:
 	check(t.presets[0].is_empty() and t.presets[2].cards == ["tithe"] and t.rolls.cards == 0 and t.dry.cards == 0 and t.history == ["ok"], "the rest starts over")
 	state.erase("tactics")
 	check(Save.new().decode(JSON.stringify(state)).session.tactics.encode() == Session.new().tactics.encode(), "a save from before tactics has none")
-	s.mining.deepest = PrestigeBalance.gate_floor
+	s.mining.deepest = PrestigeBalance.gate_level
+	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	s.bastion.best[0] = 1
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.tactics.cards == {"pierce": 2} and s.tactics.research == ["slot2"], "a Reforge keeps tactics")
 

@@ -97,6 +97,7 @@ func _trials() -> void:
 	check(s.guardians.armour() == maxi(0, armour - 2), "its reward cuts guardian armour")
 	game.act("trial_start", {"id": "trial_hands"})
 	s.bastion.best[0] = 1
+	s.xp = preload("res://domains/player_level.gd").total_for(20)
 	check(Reforge.apply(s, Reforge.preview(s).revision), "a Reforge runs")
 	check(s.ventures.goals.run.is_empty() and s.ventures.goals.passed.size() == 2 and s.ventures.bonus("armour") == 2, "it ends the running trial and keeps rewards")
 	check(s.ventures.goals.runs[-1].begins_with("Reforge 1: floor 20") and "ended by Reforge" in s.ventures.goals.runs[-2], "both are in the history")

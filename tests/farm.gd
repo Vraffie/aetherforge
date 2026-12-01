@@ -490,6 +490,7 @@ func _reforge() -> void:
 	s.provision_use("embercap_ration", false)
 	_give(s, "ironsap", 2)
 	var before: Dictionary = farm.encode()
+	s.xp = preload("res://domains/player_level.gd").total_for(20)
 	var offer: Dictionary = Reforge.preview(s)
 	check(offer.available and Reforge.apply(s, offer.revision), "Reforge")
 	check(farm == s.ventures.farm and JSON.stringify(farm.encode()) == JSON.stringify(before), "all farm state kept, timers not refreshed")
