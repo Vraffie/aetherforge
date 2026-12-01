@@ -204,6 +204,7 @@ func _panel_from_menu() -> void:
 	await settle()
 	for tab in ["Tools","Finds","Crew"]:
 		check(menu.panel_tiles[tab].is_visible_in_tree(),"Menu offers "+tab)
+	check(menu.panels.get_index() < menu.headers.reforge.get_index() and menu.headers.reforge.get_index() < menu.headers.permanent.get_index() and menu.headers.permanent.get_index() < menu.headers.other.get_index(),"This Reforge sits just under At the mine")
 	menu.panel_tiles.Crew.pressed.emit()
 	await settle()
 	check(main._current_screen() == "excavation" and shell.crew_view.is_visible_in_tree(),"a Menu entry opens its tab")

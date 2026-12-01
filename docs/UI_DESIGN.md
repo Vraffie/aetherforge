@@ -315,3 +315,4 @@ replaces the floating bottom panel above, on phones only.
   button when pinned, returns to the mine. Leaving the screen shuts the panel.
 - Mine notices are drawn over the top of the mine while the panel is shut.
 - Desktop keeps the panel beside the mine and has no "At the mine" section.
+- Menu order: At the mine, This Reforge, Permanent, Other.
