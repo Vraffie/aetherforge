@@ -25,13 +25,11 @@ const Ventures = preload("res://domains/ventures/ventures.gd")
 const Tactics = preload("res://domains/bastion/tactics.gd")
 const Swing = preload("res://domains/mining/swing.gd")
 const FarmContent = preload("res://content/farm.gd")
-const STRIKE_TICKS: int = 10 # Automatic mining interval before Drill speed.
+const MineBalance = preload("res://content/balance/mine.gd")
+const GuardianBalance = preload("res://content/balance/guardians.gd")
 const BELLOWS_TICKS: int = 2
 const EMBER_TICKS: int = 10
 const LIMIT: int = 9223372036854775807
-const RESPAWN_TICKS: int = 20
-const POWER_BARS: int = 2 # First-material bars one level of defense power costs.
-const POWER_MAX: int = 20
 const OPEN_ALL: int = 1000 # Of each kind in one go.
 var respawn_ticks: int = 0
 var guide = preload("res://domains/guided_start.gd").new()
@@ -198,13 +196,13 @@ func unlock_automation() -> bool:
 	return true
 
 func can_raise_power() -> bool:
-	return bastion.power < POWER_MAX and refinery.stock[0] >= POWER_BARS
+	return bastion.power < MineBalance.power_max and refinery.stock[0] >= MineBalance.power_bars
 
 # Forges bars into one more level of Bastion power.
 func raise_power() -> bool:
 	if not can_raise_power():
 		return false
-	refinery.stock[0] -= POWER_BARS
+	refinery.stock[0] -= MineBalance.power_bars
 	bastion.power += 1
 	return true
 
@@ -295,7 +293,7 @@ func challenge_guardian() -> bool:
 
 # Cogs for the first defeat of one guardian.
 func guardian_cogs(index: int) -> int:
-	return Guardians.REWARD_COG_ROCKS * Swarm.rock_cogs(Guardians.floor_of(index))
+	return GuardianBalance.reward_cog_rocks * Swarm.rock_cogs(Guardians.floor_of(index))
 
 # Bars and Cogs for the first defeat, and the way down opens.
 func _reward_guardian(index: int) -> void:
@@ -324,12 +322,12 @@ func cancel_research(id: String) -> int:
 
 # Ticks a cleared floor takes to refill.
 func respawn_delay() -> int:
-	var ticks: int = RESPAWN_TICKS * (100 - Heirlooms.bonus(heirlooms, "pulse")) / 100
+	var ticks: int = MineBalance.respawn_ticks * (100 - Heirlooms.bonus(heirlooms, "pulse")) / 100
 	# Never zero, even for an owned level above today's top.
 	return maxi(1, ticks / SkillTree.pick(skills, "quiet", SkillTree.QUIET_DIVISOR, 1))
 
 func strike_interval() -> int:
-	return maxi(2, STRIKE_TICKS - levels.drill)
+	return maxi(MineBalance.strike_ticks_min, MineBalance.strike_ticks - levels.drill)
 
 # One swing of the pickaxe at a rock. `near` are the rocks beside it, nearest
 # first: a wide swing also hits as many as its level allows, just as hard. The

@@ -31,6 +31,8 @@ const JobContent = preload("res://content/jobs.gd")
 const RankContent = preload("res://content/ranks.gd")
 const GoalContent = preload("res://content/goals.gd")
 const FarmContent = preload("res://content/farm.gd")
+const MineBalance = preload("res://content/balance/mine.gd")
+const GuardianBalance = preload("res://content/balance/guardians.gd")
 const HIGH: int = 500000000 # Above every timer and bad-luck limit.
 
 var failures: Array[String] = []
@@ -127,7 +129,7 @@ func _mine() -> void:
 	d.automation_unlocked = true
 	d.auto_ticks = HIGH
 	var early = _read(d)
-	check(early != null and early.auto_ticks == Session.STRIKE_TICKS - 1, "automatic swing timer cut")
+	check(early != null and early.auto_ticks == MineBalance.strike_ticks - 1, "automatic swing timer cut")
 	d = _state()
 	d.respawn_ticks = HIGH
 	early = _read(d)
@@ -230,8 +232,8 @@ func _bastion() -> void:
 	_keeps(d, "a chosen tier that is locked now", func(s): return s.bastion.tier, 3)
 	# Marks and Bastion power are only read from a save that has them all.
 	d = _state()
-	d.power = Session.POWER_MAX + 5
-	_keeps(d, "defense power above the top", func(s): return s.bastion.power, Session.POWER_MAX + 5)
+	d.power = MineBalance.power_max + 5
+	_keeps(d, "defense power above the top", func(s): return s.bastion.power, MineBalance.power_max + 5)
 
 func _gathering() -> void:
 	var d := _state()
@@ -239,7 +241,7 @@ func _gathering() -> void:
 	d.guardians = {"beaten": 0, "dealt": Large.to_text(hurt), "fight": HIGH, "cooldown": HIGH, "swing": 0}
 	_cuts(d, "guardian damage past its health", func(s): return s.guardians.dealt, Large.below(Guardians.health(0)))
 	var early = _read(d)
-	check(early != null and early.guardians.fight == Guardians.FIGHT_TICKS and early.guardians.cooldown == Guardians.COOLDOWN_TICKS, "guardian timers cut")
+	check(early != null and early.guardians.fight == GuardianBalance.fight_ticks and early.guardians.cooldown == GuardianBalance.cooldown_ticks, "guardian timers cut")
 	d = _state()
 	var id: String = Lodes.UPGRADES.keys()[0]
 	var top: int = Lodes.UPGRADES[id].max

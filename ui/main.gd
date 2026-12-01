@@ -154,6 +154,7 @@ const DEV_SPEED: int = 10
 var dev_speed: int = 1
 var dev_button: Button
 const CatchUpView = preload("res://ui/catch_up_view.gd")
+const MineBalance = preload("res://content/balance/mine.gd")
 # Longer times away are worked through over several frames, with progress shown.
 const STEPPED_SECONDS: int = 900
 const STEP_TICKS: int = 100
@@ -1231,10 +1232,10 @@ func _refresh_bastion() -> void:
 		else:
 			card.buy.text = "%d %s" % [bastion.run_cost(stat) if active else bastion.workshop_cost(stat), "Charge" if active else "Marks"]
 		card.buy.disabled = not bastion.can_upgrade(stat)
-	power_value.text = "Power %d / %d\n+%d%% damage" % [bastion.power, session.POWER_MAX, 10 * (bastion.power + bastion.ward - 1)]
+	power_value.text = "Power %d / %d\n+%d%% damage" % [bastion.power, MineBalance.power_max, 10 * (bastion.power + bastion.ward - 1)]
 	if bastion.ward > 0:
 		power_value.text += " (%d sigil)" % bastion.ward
-	defense_upgrade.text = "Maxed" if bastion.power >= session.POWER_MAX else "%d %s" % [session.POWER_BARS, Materials.item_name(0, session.POWER_BARS)]
+	defense_upgrade.text = "Maxed" if bastion.power >= MineBalance.power_max else "%d %s" % [MineBalance.power_bars, Materials.item_name(0, MineBalance.power_bars)]
 	defense_upgrade.disabled = not session.can_raise_power()
 	if paused:
 		defense_start.text = "Resume run"

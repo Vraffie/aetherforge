@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Balance tools. Run from anywhere; saves go to a throwaway home folder.
-#   tools/balance.sh table [out.csv]            the live numbers as a table
+#   tools/balance.sh table [out.csv] [set=..]   the live numbers as a table
 #   tools/balance.sh pace <out.jsonl> [k=v ..]  automated campaigns, one JSON line each
+#   tools/balance.sh try <set> [k=v ..]         today against set=file.name:value,...
 #   tools/balance.sh report <runs.jsonl>        run lengths against the targets
 #   tools/balance.sh compare <before> <after>   two pacing logs side by side
 #   tools/balance.sh check                      the same input must give the same output
@@ -43,7 +44,30 @@ verb="${1:-}"
 [ $# -gt 0 ] && shift
 case "$verb" in
 table)
-	if [ $# -gt 0 ]; then run tools/balance_table.gd "$(full "$1")"; else run tools/balance_table.gd; fi
+	args=()
+	for word in "$@"; do
+		case "$word" in set=*) args+=("$word") ;; *) args+=("$(full "$word")") ;; esac
+	done
+	run tools/balance_table.gd ${args[@]+"${args[@]}"}
+	show
+	;;
+try)
+	[ $# -ge 1 ] || { echo "try needs file.name:value,..." >&2; exit 2; }
+	changes="${1#set=}"
+	shift
+	# The tables first: a refused change stops here, before the long runs.
+	run tools/balance_table.gd "$work/table.after" "set=$changes"
+	run tools/balance_table.gd "$work/table.before"
+	moved="$( { diff "$work/table.before" "$work/table.after" || true; } | grep -c '^>' || true)"
+	echo "table: $moved rows changed"
+	{ diff "$work/table.before" "$work/table.after" || true; } | grep '^[<>]' | head -n 10 || true
+	for side in before after; do
+		extra=()
+		[ "$side" = before ] || extra=("set=$changes")
+		run tools/pacing.gd campaign policy=active,handoff seeds=77,1,5 hours=12 cycles=8 target=30 "$@" ${extra[@]+"${extra[@]}"}
+		grep '^{' "$work/log" > "$work/$side.jsonl"
+	done
+	run tools/balance_report.gd "$work/before.jsonl" "$work/after.jsonl"
 	show
 	;;
 pace)
@@ -80,7 +104,7 @@ check)
 	echo "PASS: same table and same pacing line, across and within runs"
 	;;
 *)
-	sed -n '2,7p' "$0" >&2
+	sed -n '2,8p' "$0" >&2
 	exit 2
 	;;
 esac

@@ -2,20 +2,16 @@ extends RefCounted
 # Guardians: ten gates in world 1, one on every third floor. An unbeaten guardian
 # stops the dig from going below its floor. A fight lasts a fixed time with the
 # pickaxe swinging by itself, and damage stays on the guardian between fights.
-# Beaten guardians stay beaten through a Reforge. Every number here is a placeholder.
+# Beaten guardians stay beaten through a Reforge. Every number, all placeholders
+# so far, is in content/balance/guardians.gd.
 const Grid = preload("res://domains/mining/grid.gd")
 const Materials = preload("res://content/materials.gd")
 const Large = preload("res://core/large.gd")
 const Saved = preload("res://core/saved.gd")
+const GuardianBalance = preload("res://content/balance/guardians.gd")
 
-const SPACING: int = 3
-const COUNT: int = 10
-const HEALTH_ROCKS: int = 15 # Health, in rocks of the guardian's floor.
-const ARMOUR_SHARE: int = 340 # Health for each point of armour, so both grow alike.
-const FIGHT_TICKS: int = 600
-const COOLDOWN_TICKS: int = 6000 # After a fight that did not finish it.
-const REWARD_BARS: int = 3 # Plus the guardian's number.
-const REWARD_COG_ROCKS: int = 20 # Cogs worth this many rocks of its floor.
+const SPACING: int = GuardianBalance.SPACING
+const COUNT: int = GuardianBalance.COUNT
 
 var beaten: int = 0 # Beaten ones, always from the first up.
 var dealt: float = 0.0 # Damage on the next one.
@@ -28,11 +24,14 @@ static func floor_of(index: int) -> int:
 	return SPACING * (index + 1)
 
 static func health(index: int) -> float:
-	return HEALTH_ROCKS * Grid.base_health_for(floor_of(index))
+	var at := floor_of(index)
+	if GuardianBalance.health_overrides.has(at):
+		return float(GuardianBalance.health_overrides[at])
+	return GuardianBalance.health_rocks * Grid.base_health_for(at)
 
 # Taken off every hit.
 static func armour_of(index: int) -> float:
-	return round(health(index) / ARMOUR_SHARE)
+	return round(health(index) / GuardianBalance.armour_share)
 
 # How many guardians stand on floors above this one.
 static func passed_by(floor_number: int) -> int:
@@ -82,7 +81,7 @@ func refusal(s) -> String:
 func start(s) -> bool:
 	if refusal(s) != "":
 		return false
-	fight = FIGHT_TICKS
+	fight = GuardianBalance.fight_ticks
 	swing = 0
 	return true
 
@@ -93,7 +92,7 @@ func stop() -> void:
 
 # First-defeat rewards for one guardian. No bonus changes them.
 static func reward(index: int) -> Dictionary:
-	return {"item": Materials.tier_of(floor_of(index)), "bars": REWARD_BARS + index + 1}
+	return {"item": Materials.tier_of(floor_of(index)), "bars": GuardianBalance.reward_bars + GuardianBalance.reward_bars_each * (index + 1)}
 
 # One tick. Returns the index of a guardian beaten on it, or -1.
 func advance_tick(s) -> int:
@@ -117,7 +116,7 @@ func advance_tick(s) -> int:
 	fight -= 1
 	if fight == 0:
 		swing = 0
-		cooldown = COOLDOWN_TICKS
+		cooldown = GuardianBalance.cooldown_ticks
 	return -1
 
 func encode() -> Dictionary:
@@ -141,10 +140,10 @@ func restore(saved: Variant, deepest: int) -> bool:
 			if not all_beaten() and hurt > 0:
 				# A guardian that now has less health is left standing, just.
 				dealt = minf(hurt, Large.below(health(beaten)))
-		var rest := Saved.cut(saved.get("cooldown"), 0, COOLDOWN_TICKS)
+		var rest := Saved.cut(saved.get("cooldown"), 0, GuardianBalance.cooldown_ticks)
 		if rest >= 0:
 			cooldown = rest
-		var fighting := Saved.cut(saved.get("fight"), 0, FIGHT_TICKS)
+		var fighting := Saved.cut(saved.get("fight"), 0, GuardianBalance.fight_ticks)
 		if not all_beaten() and fighting >= 0 and _whole(saved.get("swing"), 1000):
 			fight = fighting
 			swing = int(saved.swing)

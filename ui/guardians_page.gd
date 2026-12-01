@@ -8,6 +8,7 @@ const Materials = preload("res://content/materials.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Design = preload("res://ui/design.gd")
 const Palette = preload("res://art/palette.gd")
+const GuardianBalance = preload("res://content/balance/guardians.gd")
 signal open_requested
 var open_button: Button
 var summary_label: Label
@@ -63,7 +64,7 @@ func show_state(s) -> void:
 		if guardians.armour() > 0:
 			hit = "Armour takes %s from every hit, and yours does %s." % [Design.full(guardians.armour()), Design.full(s.strike_damage())]
 		hit += " A swing in the fight does %s." % Design.full(guardians.blow(s))
-		next_needs.text = "%s\n%s\nHealth %s of %s. A fight lasts %d seconds and damage stays between fights." % [depth, hit, Design.full(guardians.remaining()), Design.full(Guardians.health(beaten)), Guardians.FIGHT_TICKS / 20]
+		next_needs.text = "%s\n%s\nHealth %s of %s. A fight lasts %d seconds and damage stays between fights." % [depth, hit, Design.full(guardians.remaining()), Design.full(Guardians.health(beaten)), GuardianBalance.fight_ticks / 20]
 		next_pays.text = "First defeat also pays %d %s and %d Cogs." % [reward.bars, Materials.item_name(reward.item, reward.bars), s.guardian_cogs(beaten)]
 	ahead_heading.visible = beaten < Guardians.COUNT - 1
 	beaten_heading.visible = beaten > 0

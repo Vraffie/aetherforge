@@ -3,6 +3,7 @@ extends SceneTree
 ## Writes the live numbers as rows of group,name,index,value. Per-floor and
 ## per-level rows come from the game's own formulas. Row names stay the same when
 ## a number moves to another file, so two tables can be compared line by line.
+## set=file.name:value,... changes balance numbers for this table only.
 ## Farm, goals, jobs, ranks, ventures, tactics and the Bastion are not covered yet.
 
 const Grid = preload("res://domains/mining/grid.gd")
@@ -26,10 +27,23 @@ const Research = preload("res://domains/research/research.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
+const MineBalance = preload("res://content/balance/mine.gd")
+const GuardianBalance = preload("res://content/balance/guardians.gd")
+const Overrides = preload("res://tools/overrides.gd")
 
 var rows: Array[String] = ["group,name,index,value"]
 
 func _initialize() -> void:
+	var paths: Array[String] = []
+	for word in OS.get_cmdline_user_args():
+		if not word.begins_with("set="):
+			paths.append(word)
+			continue
+		var refused := Overrides.apply(word.trim_prefix("set="))
+		if refused != "":
+			printerr("ERROR: " + refused)
+			quit(1)
+			return
 	_mine()
 	_guardians()
 	_drops()
@@ -38,7 +52,6 @@ func _initialize() -> void:
 	_prestige()
 	_progression()
 	var text := "\n".join(rows) + "\n"
-	var paths := OS.get_cmdline_user_args()
 	if paths.is_empty():
 		print(text)
 	else:
@@ -75,8 +88,8 @@ func _mine() -> void:
 		_row("mine", "rock_health", Grid.health_for(floor_number), floor_number)
 		_row("mine", "ore", Materials.tier_of(floor_number), floor_number)
 		_row("mine", "rock_cogs", Swarm.rock_cogs(floor_number), floor_number)
-	_row("mine", "strike_ticks", Session.STRIKE_TICKS)
-	_row("mine", "respawn_ticks", Session.RESPAWN_TICKS)
+	_row("mine", "strike_ticks", MineBalance.strike_ticks)
+	_row("mine", "respawn_ticks", MineBalance.respawn_ticks)
 	for level in range(Upgrades.TRACKS.swing.max + 1):
 		_row("mine", "swing_rate", Swing.rate(level), level)
 	for level in range(Upgrades.TRACKS.aim.max + 1):
@@ -84,7 +97,7 @@ func _mine() -> void:
 		_row("mine", "crit_certain_within", Swing.certain_within(Swing.crit_chance(level)), level)
 	for level in range(Upgrades.TRACKS.impact.max + 1):
 		_row("mine", "crit_force", Swing.crit_force(level), level)
-	_row("mine", "swing_reach", Swing.REACH)
+	_row("mine", "swing_reach", MineBalance.swing_reach)
 	_row("mine", "swing_most_near", Swing.MOST_NEAR)
 
 func _guardians() -> void:
@@ -95,8 +108,8 @@ func _guardians() -> void:
 		_row("guardians", "armour", Guardians.armour_of(index), number)
 		_numbers("guardians", "reward.%d" % number, Guardians.reward(index))
 	_row("guardians", "spacing", Guardians.SPACING)
-	_row("guardians", "fight_ticks", Guardians.FIGHT_TICKS)
-	_row("guardians", "cooldown_ticks", Guardians.COOLDOWN_TICKS)
+	_row("guardians", "fight_ticks", GuardianBalance.fight_ticks)
+	_row("guardians", "cooldown_ticks", GuardianBalance.cooldown_ticks)
 
 func _drops() -> void:
 	_numbers("drops", "lode_grades", Lodes.GRADES)

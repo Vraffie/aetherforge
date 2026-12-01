@@ -5,6 +5,7 @@ extends SceneTree
 #
 #   godot --headless --path . --script res://tools/pacing.gd -- campaign [key=value ...]
 #     policy=active|handoff|casual|bursts  seeds=77,1  hours=3  cycles=4  target=15  stall=300
+#   Any mode also takes set=file.name:value,... to change balance numbers for the run.
 #   godot --headless --path . --script res://tools/pacing.gd -- tiers
 #   godot --headless --path . --script res://tools/pacing.gd -- offline [minutes=20,60] [away=8]
 #
@@ -19,6 +20,8 @@ const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
+const MineBalance = preload("res://content/balance/mine.gd")
+const Overrides = preload("res://tools/overrides.gd")
 
 # think: seconds between decisions. taps: strikes a second before automatic mining,
 # auto_taps: after it. every/burst: play only `burst` seconds out of each `every`.
@@ -49,6 +52,12 @@ func _run() -> void:
 		var pair := word.split("=")
 		if pair.size() == 2:
 			options[pair[0]] = pair[1]
+	if options.has("set"):
+		var refused := Overrides.apply(options["set"])
+		if refused != "":
+			printerr("ERROR: " + refused)
+			quit(1)
+			return
 	match mode:
 		"campaign": _campaigns(options)
 		"tiers": _tiers(options)
@@ -241,8 +250,8 @@ func _navigate() -> void:
 # lie as on a phone, five to a row, with no scatter.
 func _tap(count: int) -> void:
 	held += count * Swing.rate(s.level("swing"))
-	var swings: int = held / Swing.BASE_RATE
-	held %= Swing.BASE_RATE
+	var swings: int = held / MineBalance.swing_base_rate
+	held %= MineBalance.swing_base_rate
 	for hit in range(swings):
 		for i in range(s.mining.nodes.size()):
 			if s.mining.nodes[i] > 0:
@@ -295,7 +304,10 @@ func _campaigns(options: Dictionary) -> void:
 	var seeds: PackedStringArray = str(options.get("seeds", "77")).split(",")
 	for name in names:
 		for seed_text in seeds:
-			print(JSON.stringify(_campaign(name, seed_text.to_int(), options)))
+			var result := _campaign(name, seed_text.to_int(), options)
+			if options.has("set"):
+				result["set"] = options["set"]
+			print(JSON.stringify(result))
 
 func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary:
 	var policy: Dictionary = POLICIES[name]
@@ -408,7 +420,7 @@ func _bastion_run(tier: int, workshop: int, power: int, ward: int, until_wave: i
 func _tiers(options: Dictionary) -> void:
 	var probe = Bastion.new()
 	var most: int = probe.workshop_max() if probe.has_method("workshop_max") else probe.WORKSHOP_MAX
-	var power: int = int(options.get("power", Session.POWER_MAX))
+	var power: int = int(options.get("power", MineBalance.power_max))
 	var ward := int(options.get("ward", "3"))
 	var builds: Array = [""]
 	var script: Script = load("res://domains/bastion/prototype.gd")

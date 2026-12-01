@@ -1010,3 +1010,25 @@ The limits that tell damage apart from an old, higher value are in
 load. `tests/retuned_save.gd` covers these cases by writing values above today's
 limits. Temper accounting and the length of the ore and bar lists are still
 strict and change with the next save version.
+
+## 2026-12-01: balance numbers for the mine and guardians
+
+The numbers for the mine, the swing and the guardians are now in
+`content/balance/mine.gd` and `content/balance/guardians.gd`. Each tunable number
+has a comment saying what raising it does. No number has moved, nothing the player
+sees has changed, and the save is still version 7.
+
+- The game only reads these numbers.
+- Sizes that saves and screens are built around (rocks on a screen, floors, the
+  spacing and count of guardians) are constants. The tools refuse to change them.
+- Rock health and guardian health can each be set for single floors in a table.
+  Rock health must never fall from one floor to the next.
+- `tools/balance.sh table set=file.name:value,...` shows the numbers after a
+  change, and `tools/balance.sh try file.name:value,...` also runs the automated
+  player before and after. Neither writes the change to a file.
+
+`tests/balance_layer.gd` checks that the game's scripts do not change these
+numbers, that rock health never falls with depth, what the tools refuse, and that
+saves load with each tunable number halved and doubled. The check for changes
+reads the source for direct writes; it does not follow a table passed on under
+another name.

@@ -6,6 +6,7 @@ const Design = preload("res://ui/design.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const Palette = preload("res://art/palette.gd")
+const GuardianBalance = preload("res://content/balance/guardians.gd")
 var title_label: Label
 var health_bar: ProgressBar
 var state_label: Label
@@ -73,4 +74,4 @@ func show_state(s) -> void:
 		"armour": state_label.text = "Armour %s is too strong for %s damage" % [Design.full(guardians.armour()), Design.full(s.strike_damage())]
 		_:
 			var armoured := "" if guardians.armour() == 0 else "  ·  armour %s" % Design.full(guardians.armour())
-			state_label.text = "A fight lasts %s%s" % [clock(Guardians.FIGHT_TICKS), armoured]
+			state_label.text = "A fight lasts %s%s" % [clock(GuardianBalance.fight_ticks), armoured]

@@ -15,6 +15,7 @@ const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
 const RunCodec = preload("res://domains/bastion/run_codec.gd")
+const MineBalance = preload("res://content/balance/mine.gd")
 # The largest save this build writes or reads. Kept under what the newer-version
 # check reads, so that an older build leaves a newer save alone.
 const MAX_BYTES: int = 262144
@@ -69,7 +70,7 @@ func decode(raw: String) -> Dictionary:
 	var current := int(d.version) >= 3
 	var floors: int = Grid.MAX_FLOOR if current else 10
 	var remaining := Saved.cut(d.get("remaining"),0,Refinery.DURATION_TICKS)
-	var auto_ticks := Saved.cut(d.get("auto_ticks"),0,Session.STRIKE_TICKS-1)
+	var auto_ticks := Saved.cut(d.get("auto_ticks"),0,MineBalance.strike_ticks-1)
 	var held := Saved.level(d.get("damage"),1) if current else bounded(d.get("damage"),1,20)
 	if not bounded(d.get("floor"),1,floors) or not held or remaining < 0 or auto_ticks < 0 or typeof(d.get("auto")) != TYPE_BOOL:
 		return {}

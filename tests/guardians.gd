@@ -4,6 +4,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Grid = preload("res://domains/mining/grid.gd")
+const GuardianBalance = preload("res://content/balance/guardians.gd")
 
 var failures: int = 0
 
@@ -67,14 +68,14 @@ func _initialize() -> void:
 	weak.damage = Guardians.armour_of(9) + 1
 	weak.automation_unlocked = false
 	weak.challenge_guardian()
-	run_ticks(weak, Guardians.FIGHT_TICKS)
-	var hits: int = Guardians.FIGHT_TICKS / weak.strike_interval()
+	run_ticks(weak, GuardianBalance.fight_ticks)
+	var hits: int = GuardianBalance.fight_ticks / weak.strike_interval()
 	var each: float = weak.guardians.pierce(weak.strike_damage())
 	check(weak.guardians.fight == 0 and weak.guardians.beaten == 9, "the fight ends on time")
 	check(weak.guardians.dealt == hits * each and weak.guardians.dealt > 0, "every swing counts, less the armour")
-	check(weak.guardians.cooldown == Guardians.COOLDOWN_TICKS and weak.guardians.refusal(weak) == "cooldown", "a lost fight starts the cooldown")
+	check(weak.guardians.cooldown == GuardianBalance.cooldown_ticks and weak.guardians.refusal(weak) == "cooldown", "a lost fight starts the cooldown")
 	var dealt: float = weak.guardians.dealt
-	run_ticks(weak, Guardians.COOLDOWN_TICKS)
+	run_ticks(weak, GuardianBalance.cooldown_ticks)
 	check(weak.guardians.cooldown == 0 and weak.guardians.dealt == dealt and weak.challenge_guardian(), "after the cooldown the damage is still there")
 
 	# A won fight.

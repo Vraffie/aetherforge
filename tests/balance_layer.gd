@@ -1,0 +1,181 @@
+extends SceneTree
+# The rules of the balance numbers in content/balance: the game never changes
+# them, rock health never falls with depth, the tools change only tunable numbers,
+# and a save made before a number was halved or doubled still loads in full.
+const Session = preload("res://domains/excavation_session.gd")
+const Save = preload("res://persistence/excavation_save.gd")
+const Grid = preload("res://domains/mining/grid.gd")
+const Guardians = preload("res://domains/mining/guardians.gd")
+const Overrides = preload("res://tools/overrides.gd")
+const MineBalance = preload("res://content/balance/mine.gd")
+const GuardianBalance = preload("res://content/balance/guardians.gd")
+
+# Ways of changing a value in place. get, has, keys and the like only read.
+const CHANGERS: String = "append|append_array|push_back|push_front|insert|erase|clear|merge|assign|resize|sort|sort_custom|shuffle|reverse|remove_at|pop_back|pop_front|pop_at|fill|set|get_or_add"
+
+var failures: Array[String] = []
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failures.append(what)
+
+func _initialize() -> void:
+	_scanner()
+	_no_writes()
+	_rock_health()
+	_overrides()
+	_retuned()
+	print(JSON.stringify({"passed": failures.is_empty(), "failures": failures}))
+	quit(0 if failures.is_empty() else 1)
+
+# --- the game only reads -------------------------------------------------------
+
+# The lines of `source` that change a balance value. It follows the names a file
+# gives the balance scripts; a table handed on under another name is not followed.
+func _writes(source: String) -> Array[String]:
+	var found: Array[String] = []
+	var loads := RegEx.create_from_string("(\\w+)\\s*(?::\\s*\\w+\\s*)?:?=\\s*(?:pre)?load\\(\"res://content/balance/")
+	var targets: Array[String] = ["(?:pre)?load\\(\"res://content/balance/\\w+\\.gd\"\\)"]
+	for hit in loads.search_all(source):
+		targets.append("\\b" + hit.get_string(1))
+	var patterns: Array[RegEx] = []
+	for target in targets:
+		var name := target + "\\.\\w+(?:\\s*\\[[^\\]]*\\]|\\.(?!(?:" + CHANGERS + ")\\b)\\w+)*"
+		patterns.append(RegEx.create_from_string(name + "\\s*(?:\\+|-|\\*\\*|\\*|/|%|<<|>>|&|\\||\\^)?=(?!=)"))
+		patterns.append(RegEx.create_from_string(name + "\\.(?:" + CHANGERS + ")\\s*\\("))
+		patterns.append(RegEx.create_from_string(target + "\\.set(?:_indexed|_deferred)?\\s*\\("))
+	for line in source.split("\n"):
+		if line.strip_edges().begins_with("#"):
+			continue
+		if line.contains("tools/overrides.gd") or patterns.any(func(p: RegEx) -> bool: return p.search(line) != null):
+			found.append(line.strip_edges())
+	return found
+
+# The scan must see each way of writing, and pass each way of reading.
+func _scanner() -> void:
+	var head := "const B = preload(\"res://content/balance/mine.gd\")\n"
+	for line in ["B.rock_percent = 5", "B.rock_percent += 5", "B.rock_overrides[3] = 1.0", "B.rock_overrides.clear()", "B.rock_overrides.merge({})", "B.set(\"rock_percent\", 1)", "preload(\"res://content/balance/mine.gd\").power_max = 3", "const O = preload(\"res://tools/overrides.gd\")"]:
+		check(_writes(head + line).size() == 1, "the scan misses: " + line)
+	for line in ["var a := B.rock_percent", "if B.rock_percent == 5:", "if B.rock_percent >= 5 and B.power_max <= 3:", "if B.rock_percent != 5:", "var h = B.rock_overrides[3]", "if B.rock_overrides.has(3):", "x = B.rock_overrides.get(3)", "total += B.power_bars", "# B.rock_percent = 5"]:
+		check(_writes(head + line).is_empty(), "the scan flags a read: " + line)
+
+func _scripts(folder: String, into: Array[String]) -> void:
+	for name in DirAccess.get_directories_at(folder):
+		var path := folder.path_join(name)
+		if not name.begins_with(".") and not ["res://tools", "res://tests", "res://addons"].has(path):
+			_scripts(path, into)
+	for name in DirAccess.get_files_at(folder):
+		if name.ends_with(".gd"):
+			into.append(folder.path_join(name))
+
+func _no_writes() -> void:
+	var paths: Array[String] = []
+	_scripts("res://", paths)
+	var users := 0
+	for path in paths:
+		var source := FileAccess.get_file_as_string(path)
+		if source.contains("res://content/balance/"):
+			users += 1
+		for line in _writes(source):
+			check(false, "%s changes a balance value: %s" % [path, line])
+	check(users >= 5, "the scan reads the game's scripts, found %d that use the numbers" % users)
+
+# --- the numbers ----------------------------------------------------------------
+
+# The first floor whose rocks are weaker than the floor above, or 0.
+func _falls() -> int:
+	for floor_number in range(2, Grid.MAX_FLOOR + 1):
+		if Grid.health_for(floor_number) < Grid.health_for(floor_number - 1):
+			return floor_number
+	return 0
+
+func _rock_health() -> void:
+	check(_falls() == 0, "rock health falls at floor %d" % _falls())
+	var usual := MineBalance.rock_overrides
+	MineBalance.rock_overrides = {10: 5.0}
+	check(Grid.health_for(10) == 5.0, "a rock override is used")
+	check(_falls() == 10, "a falling override is found")
+	MineBalance.rock_overrides = usual
+	var index := 1
+	var at := Guardians.floor_of(index)
+	var health := Guardians.health(index)
+	var armour := Guardians.armour_of(index)
+	var guardians := GuardianBalance.health_overrides
+	GuardianBalance.health_overrides = {at: health * 10}
+	check(Guardians.health(index) == health * 10 and Guardians.armour_of(index) > armour, "a guardian override is used, and its armour follows")
+	GuardianBalance.health_overrides = guardians
+
+func _overrides() -> void:
+	check(Overrides.tunables("mine").has("rock_percent") and Overrides.tunables("mine").has("swing_reach"), "numbers are tunable")
+	for name in ["rock_overrides", "ROCKS_PER_SCREEN", "MAX_FLOOR"]:
+		check(not Overrides.tunables("mine").has(name), name + " is not a tunable number")
+	for name in Overrides.ABOVE_ZERO:
+		check(Overrides.tunables("mine").has(name) or Overrides.tunables("guardians").has(name), name + " is guarded but is not a number")
+	var rock := Grid.health_for(1)
+	var guardian := Guardians.health(0)
+	var percent := MineBalance.rock_percent
+	var reach := MineBalance.swing_reach
+	for bad in ["mine.rock_percent", "rock_percent:5", "drops.odds:5", "mine.nothing:5", "mine.MAX_FLOOR:60", "guardians.COUNT:20", "mine.rock_overrides:5", "mine.rock_percent:2.5", "mine.rock_percent:-1", "mine.rock_percent:many", "mine.swing_reach:nan", "guardians.armour_share:0", "mine.strike_ticks_min:0", "mine.rock_percent:440,mine.nothing:1"]:
+		check(Overrides.apply(bad) != "", bad + " is accepted")
+	check(MineBalance.rock_percent == percent and Grid.MAX_FLOOR == 30 and Guardians.COUNT == 10, "a refused change changes nothing")
+	check(Overrides.apply("mine.rock_percent:%d,mine.swing_reach:2.5" % (percent * 2)) == "", "a good change is refused")
+	check(MineBalance.swing_reach == 2.5 and Grid.health_for(1) > rock and Guardians.health(0) == guardian, "the change reaches the rocks and not the guardians")
+	MineBalance.rock_percent = percent
+	MineBalance.swing_reach = reach
+
+# --- old saves -------------------------------------------------------------------
+
+# A game part way through, with a hurt guardian, hurt rocks and things to lose.
+func _played(resting: bool) -> Session:
+	var s := Session.new()
+	s.guardians.beaten = 4
+	s.apply_bonuses()
+	s.mining.floor_number = 14
+	s.mining.deepest = 14
+	s.mining._reset_nodes()
+	s.mining.nodes[0] = floor(s.mining.nodes[0] / 2)
+	s.mining.ores[0] = 500
+	s.refinery.stock[0] = 80
+	s.bastion.power = MineBalance.power_max - 1
+	s.damage = 12
+	s.guardians.dealt = floor(Guardians.health(4) * 0.9)
+	if resting:
+		s.guardians.cooldown = GuardianBalance.cooldown_ticks - 1
+	else:
+		s.guardians.fight = GuardianBalance.fight_ticks - 1
+	return s
+
+func _owned(s: Session) -> Array:
+	return [s.guardians.beaten, s.mining.floor_number, s.mining.deepest, s.mining.ores.duplicate(), s.refinery.stock.duplicate(), s.bastion.power, s.damage, s.levels.duplicate(), s.automata.cogs]
+
+func _retuned() -> void:
+	var saves: Array[String] = [Save.new().encode(_played(false), 1000), Save.new().encode(_played(true), 1000)]
+	var owned: Array = []
+	for text in saves:
+		var first = Save.new().decode(text).get("session")
+		check(first != null, "the save loads before any change")
+		if first == null:
+			return
+		owned.append(_owned(first))
+	check(owned[0][0] == 4 and owned[0][2] == 14 and owned[0][3][0] == 500, "the saves hold progress")
+	for file in Overrides.FILES:
+		for name in Overrides.tunables(file):
+			var script: GDScript = Overrides.FILES[file]
+			var usual: Variant = script.get(name)
+			for changed in [_halved(usual), usual * 2]:
+				script.set(name, changed)
+				for i in range(saves.size()):
+					var what := "%s.%s at %s" % [file, name, changed]
+					var loaded = Save.new().decode(saves[i]).get("session")
+					check(loaded != null, what + ": the save is refused")
+					if loaded == null:
+						continue
+					check(_owned(loaded) == owned[i], "%s: something owned changed: %s" % [what, _owned(loaded)])
+					check(loaded.guardians.dealt > 0 and loaded.guardians.remaining() > 0, what + ": the hurt guardian is not as it was")
+					loaded.advance(300)
+					check(Save.new().decode(Save.new().encode(loaded, 2000)).get("session") != null, what + ": its next save is refused")
+				script.set(name, usual)
+
+# Half, but never nothing: several of these are divided by.
+func _halved(value: Variant) -> Variant:
+	return maxi(1, value / 2) if value is int else value / 2.0

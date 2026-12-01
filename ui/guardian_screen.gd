@@ -15,6 +15,7 @@ const PlayerLevel = preload("res://domains/player_level.gd")
 const Panel_ = preload("res://ui/guardian_panel.gd")
 const Design = preload("res://ui/design.gd")
 const Palette = preload("res://art/palette.gd")
+const GuardianBalance = preload("res://content/balance/guardians.gd")
 
 const MAX_WIDTH := 1100.0
 const MAX_HEIGHT := 780.0
@@ -230,7 +231,7 @@ func _show_combat(s, won: bool, next: bool) -> void:
 	health_bar.value = left
 	var armour: float = guardians.armour() if next else maxf(0.0, Guardians.armour_of(shown) - guardians.cut)
 	fight_label.visible = not won
-	fight_label.text = "A fight lasts %s. Your pickaxe swings by itself and mining goes on.\nDamage stays between fights; a fight that ends with it standing means a %s wait.\nArmour %s is taken off every hit. Yours does %s." % [Panel_.clock(Guardians.FIGHT_TICKS), Panel_.clock(Guardians.COOLDOWN_TICKS), Design.full(armour), Design.full(s.strike_damage())]
+	fight_label.text = "A fight lasts %s. Your pickaxe swings by itself and mining goes on.\nDamage stays between fights; a fight that ends with it standing means a %s wait.\nArmour %s is taken off every hit. Yours does %s." % [Panel_.clock(GuardianBalance.fight_ticks), Panel_.clock(GuardianBalance.cooldown_ticks), Design.full(armour), Design.full(s.strike_damage())]
 	if next:
 		fight_label.text += " A swing in the fight does %s." % Design.full(guardians.blow(s))
 	boost_label.text = s.ventures.farm.banner("guardians")

@@ -1,0 +1,44 @@
+extends RefCounted
+## Changes balance numbers for one tool run: "mine.rock_percent:180,guardians.fight_ticks:400".
+## Only single tunable numbers can be changed. Structural numbers are consts, which
+## this refuses, as it does unknown names. Nothing is written to any file.
+
+const FILES: Dictionary = {
+	"mine": preload("res://content/balance/mine.gd"),
+	"guardians": preload("res://content/balance/guardians.gd"),
+}
+# The game divides by these or stops working without them, so 0 is refused.
+const ABOVE_ZERO: Array[String] = ["rock_base", "rock_growth", "rock_percent", "strike_ticks", "strike_ticks_min", "respawn_ticks", "power_max", "swing_base_rate", "health_rocks", "armour_share", "fight_ticks"]
+
+# The names in one balance file that can be changed.
+static func tunables(file: String) -> Array[String]:
+	var found: Array[String] = []
+	var pattern := RegEx.create_from_string("(?m)^static var (\\w+)")
+	for hit in pattern.search_all(FILES[file].source_code):
+		var type := typeof(FILES[file].get(hit.get_string(1)))
+		if type == TYPE_INT or type == TYPE_FLOAT:
+			found.append(hit.get_string(1))
+	return found
+
+# Applies every pair, or none of them. Returns "" or why they were refused.
+static func apply(text: String) -> String:
+	var changes: Array = []
+	for pair in text.split(","):
+		var halves := pair.split(":")
+		var path := halves[0].split(".")
+		if halves.size() != 2 or path.size() != 2:
+			return "'%s' is not file.name:value" % pair
+		if not FILES.has(path[0]) or not tunables(path[0]).has(path[1]):
+			return "'%s' is not a tunable number" % halves[0]
+		var value: Variant = null
+		if typeof(FILES[path[0]].get(path[1])) == TYPE_INT:
+			if halves[1].is_valid_int():
+				value = halves[1].to_int()
+		elif halves[1].is_valid_float():
+			value = halves[1].to_float()
+		if value == null or not is_finite(value) or value < 0 or (value == 0 and ABOVE_ZERO.has(path[1])):
+			return "'%s' cannot be set to '%s'" % [halves[0], halves[1]]
+		changes.append([FILES[path[0]], path[1], value])
+	for change in changes:
+		change[0].set(change[1], change[2])
+	return ""

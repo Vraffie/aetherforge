@@ -3,26 +3,20 @@ extends RefCounted
 # and its critical hits. Automatons and time away are not affected. Each part
 # comes from an upgrade track, and at level 0 a swing hits one rock, twice a second.
 const Geodes = preload("res://domains/vault/geodes.gd")
-const BASE_RATE: int = 200 # Hundredths of a swing per second while held.
-const RATE_STEP: int = 25
-const CRIT_STEP: int = 4 # Percent chance per level.
-const FORCE_BASE: int = 150 # Percent of a normal hit.
-const FORCE_STEP: int = 10
+const MineBalance = preload("res://content/balance/mine.gd")
 const MOST_NEAR: int = 8 # The rest of a three by three block.
-# How far a wide swing reaches to each side, in rock spacings: a square.
-const REACH: float = 1.5
 
 static func rate(speed_level: int) -> int:
-	return BASE_RATE + RATE_STEP * speed_level
+	return MineBalance.swing_base_rate + MineBalance.swing_rate_step * speed_level
 
 static func hold_interval(speed_level: int) -> float:
 	return 100.0 / rate(speed_level)
 
 static func crit_chance(chance_level: int) -> int:
-	return CRIT_STEP * chance_level
+	return MineBalance.crit_step * chance_level
 
 static func crit_force(force_level: int) -> int:
-	return FORCE_BASE + FORCE_STEP * force_level
+	return MineBalance.crit_force_base + MineBalance.crit_force_step * force_level
 
 # One swing in this many is certain to be critical: twice the average wait.
 static func certain_within(chance: int) -> int:
@@ -49,7 +43,7 @@ static func around(places: Array[Vector2], health: Array[float], index: int, mos
 		return found
 	for other in range(places.size()):
 		var apart: Vector2 = (places[other] - places[index]).abs()
-		if other != index and health[other] > 0 and maxf(apart.x, apart.y) <= REACH:
+		if other != index and health[other] > 0 and maxf(apart.x, apart.y) <= MineBalance.swing_reach:
 			found.append(other)
 	var from: Vector2 = places[index]
 	found.sort_custom(func(a: int, b: int) -> bool:

@@ -7,6 +7,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
 const RunCodec = preload("res://domains/bastion/run_codec.gd")
+const MineBalance = preload("res://content/balance/mine.gd")
 const FOLDER = "user://bastion_runs_test"
 const SLOT = FOLDER + "/save.json"
 
@@ -263,7 +264,7 @@ func _every_tier_in_reach() -> void:
 	b.best.fill(Bastion.TIER_UNLOCK_WAVE)
 	b.best[Bastion.MAX_TIER - 1] = 0
 	b.tier = Bastion.MAX_TIER
-	b.power = Session.POWER_MAX
+	b.power = MineBalance.power_max
 	b.ward = 3
 	for stat in Bastion.STATS:
 		b.workshop[stat] = b.workshop_max()

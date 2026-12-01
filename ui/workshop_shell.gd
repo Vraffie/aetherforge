@@ -20,6 +20,7 @@ const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Screens = preload("res://domains/screens.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const Save = preload("res://persistence/excavation_save.gd")
+const MineBalance = preload("res://content/balance/mine.gd")
 const PILLARS: Array = [["excavation","mine","Mine"],["forge","forge","Forge"],["bastion","bastion","Bastion"],["research","research","Research"],["cultivation","garden","Garden"],["","archive","Archive"],["reforge","reforge","Reforge"]]
 var mobile: bool = false
 var stacked: bool = false
@@ -459,16 +460,16 @@ func _refresh_cards(model) -> void:
 			card.delta.tooltip_text = "%s → %s (+%.1f%%)" % [D.full(now),D.full(next),100.0*(next-now)/maxf(1.0,now)]
 		elif id == "drill":
 			var now: float = 20.0/model.strike_interval()
-			var next: float = 20.0/maxi(2,model.STRIKE_TICKS-after)
+			var next: float = 20.0/maxi(MineBalance.strike_ticks_min,MineBalance.strike_ticks-after)
 			card.delta.text = "+%.2f hits/s" % (next-now)
 		elif id == "swing":
-			card.delta.text = "+%.2f held swings/s" % (Swing.RATE_STEP/100.0)
+			card.delta.text = "+%.2f held swings/s" % (MineBalance.swing_rate_step/100.0)
 		elif id == "sweep":
 			card.delta.text = "+1 rock a swing"
 		elif id == "aim":
 			card.delta.text = "%d%% → %d%% critical" % [Swing.crit_chance(level),Swing.crit_chance(after)]
 		elif id == "impact":
-			card.delta.text = "+%d pp critical force" % Swing.FORCE_STEP
+			card.delta.text = "+%d pp critical force" % MineBalance.crit_force_step
 		elif id == "bellows":
 			card.delta.text = "−%.2f s / batch" % (model.BELLOWS_TICKS/20.0)
 		else:
