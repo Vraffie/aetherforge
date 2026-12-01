@@ -11,6 +11,25 @@ cleared. Progression work is limited to World 1 and follows
 `docs/PROGRESSION_PLAN.md`: phase 1 is built, phases 2-6 are not. Godot checks
 run on the pull request in CI (4.4.1).
 
+## 2026-12-01: newer integration checkpoint
+
+This dated section supersedes the older status paragraph above. The minimum
+World 1 systems, cultivation, Bastion tactics, completion, stepped catch-up,
+large-decimal health, balance registries and the phone panel changes are now
+on main through PRs #43 and #44. World 1 still ends at floor 30.
+
+The integration branch adds distinct ore identities, random saved automaton
+travel and direct Guardian access from the mine. The browser audio prototype is
+`tools/hollow_soundboard.html`; open it directly and enable audio. It is not yet
+connected to Godot gameplay. Its registries, controls and JSON export are all
+self-contained. The default activity pace was slowed after owner feedback.
+
+See [the integration evidence](development/INTEGRATION-2026-12-01.md) and
+[the audio notes](development/AUDIO-PROTOTYPE.md). The prose setting sample is
+[SETTING-SAMPLE.md](SETTING-SAMPLE.md); the extended 510-floor atmosphere document
+is still a draft, not new playable content. Earlier stage notes below remain
+historical and should not be used as a current missing-system checklist.
+
 ## Where things stand
 
 The owner asked for every missing system to be added. The work is split into
