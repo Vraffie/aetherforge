@@ -613,7 +613,7 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	_automation_open = model.automation_unlocked
 	_mine_screen = current == "excavation"
 	if not _mine_screen:
-		panel_open = false
+		close_panel()
 	work_area.visible = _mine_screen
 	pages_host.visible = not _mine_screen
 	for gutter in gutters:

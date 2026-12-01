@@ -301,6 +301,22 @@ palette, the type, the icons and the 48 px touch targets stay.
   padlock and the floor that opens it. Only real features have tiles.
 - Desktop keeps its structure and gains the same raised look.
 
+## 2026-12-01: the mine's panel is behind Menu
+
+The owner asked for the Tools, Finds and Crew panel to be behind Menu. This
+replaces the floating bottom panel above, on phones only.
+
+- The mine screen is the mine alone, with the meters, the floor arrows and the keg.
+- Menu has an "At the mine" section with Tools, Finds and Crew. Each opens the
+  panel over the whole mine on its tab. Tools is marked while a guardian waits,
+  Finds while a cache or coffer can be opened. These entries cannot be pinned.
+- A find meter opens Finds, and the getting-started guide opens the tab it needs.
+- While the panel is open, the bar lights Menu and shows Close. Close, or the Mine
+  button when pinned, returns to the mine. Leaving the screen shuts the panel.
+- Mine notices are drawn over the top of the mine while the panel is shut.
+- Desktop keeps the panel beside the mine and has no "At the mine" section.
+- Menu order: At the mine, This Reforge, Permanent, Other.
+
 ## 2026-12-01: material identity and direct guardian access
 
 The mine and Forge stockpile share `art/ore_shapes.gd`. Each named ore has its

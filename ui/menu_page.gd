@@ -12,7 +12,7 @@ const Palette = preload("res://art/palette.gd")
 # The three groups of the menu. A screen listed in neither of the last two is Permanent.
 const THIS_REFORGE: Array = ["excavation", "forge", "market"]
 const OTHER: Array = ["records", "statistics", "settings"]
-const SECTIONS: Array = [["permanent", "Permanent", Palette.AMBER], ["reforge", "This Reforge", Palette.VIOLET], ["other", "Other", Palette.TEAL]]
+const SECTIONS: Array = [["reforge", "This Reforge", Palette.VIOLET], ["permanent", "Permanent", Palette.AMBER], ["other", "Other", Palette.TEAL]]
 const COLUMNS := 4
 # The tabs of the mine's panel, which a phone reaches from here.
 const PANELS: Array = [["Tools", "icon.damage"], ["Finds", "chest.cache"], ["Crew", "nav.automatons"]]
