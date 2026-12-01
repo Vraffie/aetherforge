@@ -641,7 +641,7 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	secondary_guide.visible = guiding
 	secondary_guide.text = "Finish getting started" if guiding and model.guide.step == model.guide.PREVIEW and current == "reforge" else ("Next · " + model.guide.TITLES[model.guide.step] + " →" if guiding else "")
 	secondary_guide.tooltip_text = model.guide.instruction(model) if guiding else ""
-	instruction.text = model.guide.TITLES[model.guide.step] if guiding else "Hollow excavation"
+	instruction.text = model.guide.TITLES[model.guide.step] if guiding else Materials.ORES[tier] + " ore"
 	if guiding and model.guide.step == model.guide.ORE:
 		instruction.text = "Hold a rock · %d/5" % mini(5,model.chests.rocks_broken)
 	guide_button.visible = guiding and (model.guide.destination(model) != "Excavation" or model.guide.step in [model.guide.BAR,model.guide.PICK,model.guide.CACHE,model.guide.DRILL,model.guide.PREVIEW])

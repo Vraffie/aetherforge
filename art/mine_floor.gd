@@ -7,6 +7,7 @@ const Shapes = preload("res://art/shapes.gd")
 const Palette = preload("res://art/palette.gd")
 const Materials = preload("res://content/materials.gd")
 const Swing = preload("res://domains/mining/swing.gd")
+const Swarm = preload("res://domains/automata/swarm.gd")
 # Rocks take a floor-seeded subset of a finer lattice, which leaves irregular gaps.
 const LATTICE := Vector2i(5, 6)
 const MAX_POPUPS: int = 24
@@ -48,6 +49,9 @@ var automata_worn: Array[String] = []
 var automata_targets: Array = []
 var lunge: float = 0.0
 var _swings: int = 0
+var automata_routes: Array = []
+var route_elapsed: float = 0.0
+var walk_clock: float = 0.0
 var _slots: Array[int] = []
 var _slot_key := Vector2i(-1, -1)
 
@@ -74,7 +78,11 @@ func show_state(values: Array[float], maximum: float, floor_value: int) -> void:
 	floor_number = floor_value
 	queue_redraw()
 
-func show_automata(worn: Array[String], targets: Array, swings: int) -> void:
+func show_automata(worn: Array[String], targets: Array, swings: int, routes: Array = []) -> void:
+	if routes != automata_routes:
+		automata_routes = routes.duplicate(true)
+		route_elapsed = 0.0
+		queue_redraw()
 	if swings != _swings:
 		_swings = swings
 		lunge = LUNGE
@@ -84,9 +92,32 @@ func show_automata(worn: Array[String], targets: Array, swings: int) -> void:
 	automata_targets = targets.duplicate(true)
 	queue_redraw()
 
-# Beside its last rock, or waiting along the bottom wall before it has one.
+# Map logical travel coordinates through the current layout's rock anchors.
+# Bilinear interpolation keeps mid-trip retargets continuous on every layout.
+func _floor_point(point: Vector2) -> Vector2:
+	var x := clampf(point.x,0,4)
+	var y := clampf(point.y,0,3)
+	var left := mini(3,int(floor(x)))
+	var top := mini(2,int(floor(y)))
+	var upper := rock_position(top*5+left).lerp(rock_position(top*5+left+1),x-left)
+	var lower := rock_position((top+1)*5+left).lerp(rock_position((top+1)*5+left+1),x-left)
+	var at := upper.lerp(lower,y-top)
+	if point.y>3:
+		var entrance := Vector2(size.x/2+(x-2)*48,size.y-WALL-34-bottom_lane)
+		at = at.lerp(entrance,clampf((point.y-3)/1.4,0,1))
+	return at
+
+func automaton_walking(unit: int) -> bool:
+	return unit < automata_routes.size() and automata_routes[unit].left > route_elapsed*20
+
+# The authoritative route determines position, including after loading mid-trip.
 func automaton_position(unit: int) -> Vector2:
 	var radius := rock_radius()
+	if unit < automata_routes.size():
+		var route: Dictionary = automata_routes[unit]
+		var at := _floor_point(Swarm.route_point(route,route_elapsed*20))
+		at += PERCHES[unit%PERCHES.size()]*radius
+		return at.clamp(Vector2(20,26),Vector2(maxf(20,size.x-20),maxf(26,size.y-bottom_lane-22)))
 	if unit < automata_targets.size() and not automata_targets[unit].is_empty():
 		var perch := PERCHES[unit % PERCHES.size()]
 		var reach: float = 0.0 if reduced_motion else 0.35 * lunge / LUNGE
@@ -259,7 +290,12 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	advance_hold(delta * time_scale)
-	var busy := holding or swing > 0.0 or lunge > 0.0 or not popups.is_empty() or not shake.is_empty()
+	route_elapsed += delta * time_scale
+	walk_clock += delta * time_scale
+	var walking := false
+	for unit in range(automata_routes.size()):
+		walking = walking or automaton_walking(unit)
+	var busy := walking or holding or swing > 0.0 or lunge > 0.0 or not popups.is_empty() or not shake.is_empty()
 	lunge = maxf(0.0, lunge - delta)
 	swing = maxf(0.0, swing - delta)
 	for index in shake.keys():
@@ -277,7 +313,6 @@ func _draw() -> void:
 	_draw_cave()
 	var radius := rock_radius()
 	var tier := Materials.tier_of(floor_number)
-	var accent: Color = Palette.ORES[tier]
 	var font := get_theme_default_font()
 	var hovered := rock_at(pointer)
 	for i in range(nodes.size()):
@@ -292,7 +327,7 @@ func _draw() -> void:
 			offset.x = sin(shake[i] * 90.0) * 3.0
 		if i == hovered or (keyboard and has_focus() and i == cursor):
 			draw_arc(at, radius + 6, 0, TAU, 40, Palette.VIOLET, 2.0, true)
-		Shapes.draw(self, "ore.rock", at + offset, radius, variant, 0.0, Color.WHITE, accent)
+		Shapes.draw(self, Shapes.OreShapes.id_for(tier), at + offset, radius, variant)
 		if nodes[i] < max_hp:
 			_draw_damage(at + offset, radius, variant, nodes[i])
 		if i < lode_marks.size() and lode_marks[i] >= 0:

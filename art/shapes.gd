@@ -2,7 +2,8 @@ extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "heirloom.anvil", "heirloom.wedge", "heirloom.dowser", "heirloom.lantern", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.tactics", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.cultivation", "nav.provisions", "nav.statistics", "nav.settings"]
+const OreShapes = preload("res://art/ore_shapes.gd")
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "heirloom.anvil", "heirloom.wedge", "heirloom.dowser", "heirloom.lantern", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.tactics", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.cultivation", "nav.provisions", "nav.statistics", "nav.settings", "ore.cinderite", "ore.mossiron", "ore.palecopper", "ore.gloomsilver", "ore.rustvein", "ore.duskcobalt", "ore.boneglass", "ore.emberquartz", "ore.voidtin", "ore.hollowgold"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -65,6 +66,8 @@ static func _automaton_body(fill: Color, line: Color) -> Array:
 	return [_part(_poly([-0.5, 0.35, -0.28, 0.35, -0.42, 0.9, -0.72, 0.9]), Palette.STONE_LIGHT), _part(_poly([0.28, 0.35, 0.5, 0.35, 0.72, 0.9, 0.42, 0.9]), Palette.STONE_LIGHT), _part(_poly([-0.45, -0.48, 0.45, -0.48, 0.62, -0.1, 0.5, 0.45, -0.5, 0.45, -0.62, -0.1]), fill, line), _part(ring(4, 0.22, 0.0, Vector2(0, -0.1)), Palette.TEXT)]
 
 static func _build(id: String, variant: int) -> Array:
+	if id.begins_with("ore.") and id not in ["ore.rock", "ore.shadow", "ore.rubble"]:
+		return OreShapes.parts(id, variant)
 	var P := Palette
 	match id:
 		"ore.rock":

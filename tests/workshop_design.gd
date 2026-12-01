@@ -125,6 +125,13 @@ func _run() -> void:
 	main.save_notice = ""
 	await _garden()
 	await _panel_from_menu()
+	main._workshop_screen("excavation")
+	await settle()
+	check(main.mine_guardian_button.is_visible_in_tree(),"guardian is accessible directly from the mine")
+	main.mine_guardian_button.pressed.emit()
+	await settle()
+	check(main.guardian_screen.visible,"mine guardian button opens the encounter")
+	main.guardian_screen.hide()
 	await _actions()
 	_preview()
 	# Maximum workshop levels must not index a nonexistent fifth alloy.

@@ -1,0 +1,203 @@
+{
+  "smoke": {
+    "failures": [],
+    "externalResources": []
+  },
+  "rendered": {
+    "results": [
+      {
+        "name": "pick-floor-1",
+        "finite": true,
+        "peak": 0.14566157758235931,
+        "rms": 0.00698516195877603,
+        "dc": -4.148629404094575e-8,
+        "tail": 0,
+        "first": 0.056125,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "pick-floor-2",
+        "finite": true,
+        "peak": 0.1456615924835205,
+        "rms": 0.00729249871275097,
+        "dc": -4.255152110105935e-8,
+        "tail": 0,
+        "first": 0.056125,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "pick-floor-3",
+        "finite": true,
+        "peak": 0.1456615924835205,
+        "rms": 0.006985163283489627,
+        "dc": -3.9551235096385983e-8,
+        "tail": 8.14484262220833e-37,
+        "first": 0.056125,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "pick-floor-4",
+        "finite": true,
+        "peak": 0.23878060281276703,
+        "rms": 0.0123956831000768,
+        "dc": -9.325476185454003e-8,
+        "tail": 5.5375998925244474e-11,
+        "first": 0.05604166666666666,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "pick-floor-5",
+        "finite": true,
+        "peak": 0.2387935221195221,
+        "rms": 0.012630879591402673,
+        "dc": -9.372025730887268e-8,
+        "tail": 8.756022296108057e-11,
+        "first": 0.05604166666666666,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "pick-floor-6",
+        "finite": true,
+        "peak": 0.23880499601364136,
+        "rms": 0.013256725426172067,
+        "dc": -1.0092583273064259e-7,
+        "tail": 1.2382693481693963e-10,
+        "first": 0.05604166666666666,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "guardian-3-wake",
+        "finite": true,
+        "peak": 0.18618063628673553,
+        "rms": 0.006796675430536948,
+        "dc": 7.418507880636767e-9,
+        "tail": 0,
+        "first": 0.057291666666666664,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "guardian-6-wake",
+        "finite": true,
+        "peak": 0.10610810667276382,
+        "rms": 0.004990116316542504,
+        "dc": -5.649055455359475e-9,
+        "tail": 1.0113771267328505e-19,
+        "first": 0.09879166666666667,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "guardian-3-attack",
+        "finite": true,
+        "peak": 0.18753771483898163,
+        "rms": 0.007086042819810597,
+        "dc": 9.124402382604728e-10,
+        "tail": 0,
+        "first": 0.0575,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "guardian-6-attack",
+        "finite": true,
+        "peak": 0.2070780247449875,
+        "rms": 0.009223939274355428,
+        "dc": 3.4369875487356364e-9,
+        "tail": 8.468600665062768e-18,
+        "first": 0.056125,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "guardian-3-defeat",
+        "finite": true,
+        "peak": 0.059661392122507095,
+        "rms": 0.002603109555842326,
+        "dc": 4.055934486812848e-9,
+        "tail": 0,
+        "first": 0.05695833333333333,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "guardian-6-defeat",
+        "finite": true,
+        "peak": 0.1314200907945633,
+        "rms": 0.006730595225117535,
+        "dc": 7.532309883236433e-9,
+        "tail": 4.391997849539311e-17,
+        "first": 0.186125,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "guardian-3-step",
+        "finite": true,
+        "peak": 0.18573400378227234,
+        "rms": 0.007045136099817966,
+        "dc": 7.0748547114991916e-9,
+        "tail": 0,
+        "first": 0.057666666666666665,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "guardian-6-step",
+        "finite": true,
+        "peak": 0.1878400593996048,
+        "rms": 0.006774047328258827,
+        "dc": -1.0043436591377782e-8,
+        "tail": 1.2648934522740841e-21,
+        "first": 0.057375,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "forge",
+        "finite": true,
+        "peak": 0.1144023910164833,
+        "rms": 0.00883373658520647,
+        "dc": 2.2695627784161226e-9,
+        "tail": 3.4949295959015476e-23,
+        "first": 0.057416666666666664,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "ambience",
+        "finite": true,
+        "peak": 0.013959916308522224,
+        "rms": 0.0004879183286802529,
+        "dc": -3.056231914251509e-10,
+        "tail": 1.3244419179998995e-19,
+        "first": 0.11416666666666667,
+        "maxFootfalls": 0,
+        "stolen": 0
+      },
+      {
+        "name": "six-automatons",
+        "finite": true,
+        "peak": 0.029596969485282898,
+        "rms": 0.0012869029051721448,
+        "dc": -2.6771957405304207e-9,
+        "tail": 2.7075255015426847e-13,
+        "first": 0.05629166666666666,
+        "maxFootfalls": 3,
+        "stolen": 3
+      }
+    ],
+    "gaps": {
+      "min": 3.0001181654947997,
+      "max": 13.996140166745143,
+      "unique": 4988
+    }
+  },
+  "errors": []
+}

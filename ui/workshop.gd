@@ -5,6 +5,7 @@ const WorkshopMine = preload("res://art/workshop_mine.gd")
 const Orientation = preload("res://ui/orientation.gd")
 var workshop: WorkshopShell
 var legacy_root: Control
+var mine_guardian_button: Button
 
 func _build_ui() -> void:
 	super._build_ui()
@@ -43,6 +44,13 @@ func _build_ui() -> void:
 	keg_button.offset_right = -16
 	keg_button.offset_top = -56
 	keg_button.offset_bottom = -8
+	mine_guardian_button = Design.button(workshop.mine_host,"Guardian",_open_guardian,"QuietButton")
+	mine_guardian_button.custom_minimum_size = Vector2(128,48)
+	mine_guardian_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	mine_guardian_button.offset_left = 16
+	mine_guardian_button.offset_right = 144
+	mine_guardian_button.offset_top = -56
+	mine_guardian_button.offset_bottom = -8
 	# Guardian information is contextual rather than floating over mine targets.
 	guardian_panel.reparent(workshop.tools_view)
 	workshop.tools_view.move_child(guardian_panel,1)
@@ -58,7 +66,7 @@ func _build_ui() -> void:
 # Keeps the rocks clear of what floats over the mine.
 func _place_mine_overlays() -> void:
 	mine_floor.side_lane = workshop.LANE if workshop.stacked else 0.0
-	mine_floor.bottom_lane = 56 if keg_button.visible else 0
+	mine_floor.bottom_lane = 56 if keg_button.visible or mine_guardian_button.visible else 0
 
 func _adapt_layout() -> void:
 	if workshop == null:
@@ -115,6 +123,8 @@ func _refresh_workshop() -> void:
 	var current: String = _current_screen()
 	# The pages host owns visibility; leave TabContainer itself visible.
 	workshop.refresh(session,current,status.text,page_context.text,save_notice if not can_save else ("Save failed · open Settings to retry" if save_failed else ""),_working_text(current))
+	mine_guardian_button.visible = current == "excavation" and not workshop.panel_shown()
+	mine_guardian_button.tooltip_text = "View guardian roster" if session.guardians.all_beaten() else ("Open the active guardian fight" if session.guardians.fight>0 else "Inspect the guardian on floor %d" % Guardians.floor_of(session.guardians.beaten))
 	menu_page.show_panels(workshop.stacked, session.guardians.reached(session), not (workshop.find_buttons.cache.disabled and workshop.find_buttons.coffer.disabled))
 	# The panel's own notice line is out of sight while it is closed.
 	mine_floor.draws_notice = workshop.stacked and not workshop.panel_open

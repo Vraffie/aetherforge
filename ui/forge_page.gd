@@ -33,8 +33,8 @@ func _init() -> void:
 		var body := Design.stack(panel)
 		var named := HBoxContainer.new()
 		body.add_child(named)
-		var icon := Icon.new("icon.bar", 24)
-		icon.set_accent(Palette.ORES[tier])
+		var icon := Icon.new(Icon.Shapes.OreShapes.id_for(tier), 32)
+		icon.tooltip_text = Materials.ORES[tier] + " ore"
 		named.add_child(icon)
 		Design.line(named, Materials.ORES[tier])
 		var counts := HBoxContainer.new()

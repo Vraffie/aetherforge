@@ -446,7 +446,9 @@ func _shells_and_study() -> void:
 		each.damage = 100
 		each.automata.count = 1
 		each.automata.worn.assign([shell])
-		for i in range(each.automaton_interval()):
+		for i in range(200):
+			if each.automata.swings > 0:
+				break
 			each._advance_automata()
 		gains[shell] = [each.xp, each.automata.cogs * 100 + each.automata.cog_fraction]
 	check(gains["scholar"][0] > gains[""][0] and gains["scholar"][1] == gains[""][1], "a scholar learns more")
