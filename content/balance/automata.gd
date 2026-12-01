@@ -32,6 +32,8 @@ static var damage_step: int = 10
 static var swing_ticks: int = 30
 # Ticks each Speed level takes off. Raise: Speed is worth more.
 static var swing_step: int = 2
+# Ticks to walk one rock spacing. Raise: longer trips between chosen rocks.
+static var walk_ticks_per_cell: int = 8
 
 # --- tunable: shells, in percent (100 is no bonus) ----------------------------
 

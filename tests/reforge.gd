@@ -226,7 +226,10 @@ func _cogs_after_one_swing(heirlooms: Dictionary) -> int:
 	s.automata.cogs = 0
 	s.automata.count = 1
 	s.automata.worn.assign([""])
-	s.advance(30)
+	for tick in range(200):
+		if s.automata.swings > 0:
+			break
+		s.advance(1)
 	return s.automata.cogs
 
 func _heirlooms() -> void:

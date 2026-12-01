@@ -1171,7 +1171,7 @@ func _refresh() -> void:
 	mine_floor.width = session.level("sweep")
 	mine_floor.hold_interval = Swing.hold_interval(session.level("swing"))
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
-	mine_floor.show_automata(session.automata.worn, session.automata.targets, session.automata.swings)
+	mine_floor.show_automata(session.automata.worn, session.automata.targets, session.automata.swings, session.automata.routes)
 	_refresh_lodes()
 	_refresh_veins()
 	_refresh_guardian()

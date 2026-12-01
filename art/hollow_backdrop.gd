@@ -28,7 +28,6 @@ const MOTE_STEP: float = 1.0 / 20.0
 var _rock_face := Color("#1b1a17")
 var _rock_top := Color("#262320")
 var _joint := Color("#191815")
-var covered: float = 0.0 # Height at the bottom that panels cover.
 var floor_number: int = 0
 var _walls: Array[PackedVector2Array] = []
 var _anchors: Array[Dictionary] = []
@@ -59,12 +58,7 @@ func place() -> int:
 
 # The part of the mine in view, which the place's large shape is fitted to.
 func open_area() -> Vector2:
-	return Vector2(size.x, maxf(size.y - covered, minf(size.y, 240.0)))
-
-func cover(height: float) -> void:
-	if not is_equal_approx(height, covered):
-		covered = height
-		_redraw()
+	return size
 
 func _tint() -> void:
 	var stone: Color = Subthemes.PLACES[place()].stone

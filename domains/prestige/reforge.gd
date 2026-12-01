@@ -172,7 +172,7 @@ static func apply(s, seen: String) -> bool:
 	s.guardians.stop()
 	s.xp = 0
 	s.respawn_ticks = 0
-	s.automata.targets.clear() # The rocks they pointed at are gone.
+	s.automata.reset_work() # The rocks they pointed at are gone.
 	if AutomataBalance.levels_reset_on_reforge:
 		s.automata.reset_levels()
 	s.auto_ticks = 0

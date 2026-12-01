@@ -173,3 +173,23 @@ No new content number, save field, reward or floor is introduced.
 established action. Preparation and armour-cut calculations and the ladder's
 permanent unlocks remain authoritative. `ui/orientation.gd` keeps phones in
 portrait and lets tablets rotate.
+
+## 2026-12-01: saved automaton travel
+
+`Swarm` owns one route per unit: its random destination, logical origin, travel
+ticks and mining wind-up. It samples live unreserved rocks with an independent
+Park–Miller stream, sharing a destination only when all remaining rocks are
+reserved. Destroying a destination retargets from the unit's current interpolated
+position. Reach starts at its chosen rock and spreads to nearby live rocks.
+
+The session advances travel and applies hits on the fixed simulation clock.
+No hit occurs during travel. Time away uses these same rules. Floor changes and
+Reforge clear routes, preserving owned crew, upgrades, shells and target RNG.
+`automata.work` is an optional JSON extension; older or malformed movement data
+starts a new route without rejecting owned progress. Envelope content is 15,
+so older readers preserve the newer file. State version remains 7.
+
+The renderer receives routes and interpolates between authoritative ticks. It
+maps logical five-column positions through its rock anchors and never writes
+to the simulation. `tests/automata_walk.gd` checks random coverage, delayed hits,
+save continuation, retarget continuity and chunked offline equivalence.

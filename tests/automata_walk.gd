@@ -1,0 +1,78 @@
+extends SceneTree
+const Session = preload("res://domains/excavation_session.gd")
+const Save = preload("res://persistence/excavation_save.gd")
+const Swarm = preload("res://domains/automata/swarm.gd")
+const Mine = preload("res://art/workshop_mine.gd")
+var failures: Array[String] = []
+
+func check(ok: bool, words: String) -> void:
+	if not ok:
+		failures.append(words)
+
+func fixture(seed_value: int = 77):
+	var s = Session.new()
+	s.heirloom_seed = seed_value
+	s.automata.buy_automaton()
+	return s
+
+func _initialize() -> void:
+	var destinations := {}
+	for seed_value in range(1,81):
+		var sample = fixture(seed_value)
+		sample.advance(1)
+		destinations[sample.automata.routes[0].target] = true
+	check(destinations.size() == 20,"random targeting can reach every rock, not a nearest/far-end subset")
+	var s = fixture()
+	s.advance(7)
+	check(s.automata.routes[0].left > 0,"fixture is in transit")
+	var codec := Save.new()
+	var raw: String = codec.encode(s,100)
+	var loaded: Dictionary = codec.decode(raw)
+	check(not loaded.is_empty(),"a mid-walk save loads")
+	if not loaded.is_empty():
+		check(codec.encode(loaded.session,100)==raw,"destination, progress and RNG round-trip")
+		for tick in range(1500):
+			s.advance(1)
+			loaded.session.advance(1)
+		check(codec.encode(loaded.session,100)==codec.encode(s,100),"reload continues exactly, including later random choices")
+	var walking = fixture()
+	walking.advance(5)
+	var route: Dictionary = walking.automata.routes[0]
+	var from := Swarm.route_point(route)
+	walking.mining.nodes[route.target] = 0
+	walking.advance(1)
+	var changed: Dictionary = walking.automata.routes[0]
+	check(changed.target != route.target and walking.mining.nodes[changed.target]>0,"destroyed destination is replaced with a live rock")
+	check(Vector2(changed.origin[0],changed.origin[1]).is_equal_approx(from),"retarget continues from mid-walk position")
+	var view := Mine.new()
+	view.size = Vector2(390,700)
+	view.show_state(walking.mining.nodes,walking.mining.node_health(),1)
+	view.show_automata(walking.automata.worn,walking.automata.targets,walking.automata.swings,walking.automata.routes)
+	var start := view.automaton_position(0)
+	view.route_elapsed = 0.05
+	var next := view.automaton_position(0)
+	check(start.distance_to(next)>0 and start.distance_to(next)<50,"the visible automaton takes a step rather than teleporting")
+	view.reduced_motion = true
+	check(view.automaton_position(0).is_equal_approx(next),"reduced motion retains essential travel")
+	view.size = Vector2(1100,700)
+	check(Rect2(Vector2.ZERO,view.size).has_point(view.automaton_position(0)),"resizing maps the route into the new layout")
+	view.free()
+	var old: Dictionary = JSON.parse_string(raw)
+	old.automata.erase("work")
+	var legacy: Dictionary = codec.decode(JSON.stringify(old))
+	check(not legacy.is_empty() and legacy.session.automata.count==1,"older saves keep owned automatons")
+	for bad in [null,{}, {"floor":1,"rng":1,"routes":[{"target":999}]}, {"floor":1,"rng":1,"routes":"bad"}]:
+		old.automata.work = bad
+		check(not codec.decode(JSON.stringify(old)).is_empty(),"malformed optional movement data does not reject ownership")
+	var whole = fixture()
+	var parts = fixture()
+	codec.catch_up(whole,0,120)
+	var piece_codec := Save.new()
+	var job := piece_codec.start_catch_up(parts,0,120)
+	while not piece_codec.step_catch_up(parts,job,7):
+		pass
+	check(codec.encode(whole,120)==codec.encode(parts,120),"offline travel is identical in small and large chunks")
+	for failure in failures:
+		printerr(failure)
+	print(JSON.stringify({"suite":"automata_walk","passed":failures.is_empty(),"failures":failures}))
+	quit(0 if failures.is_empty() else 1)

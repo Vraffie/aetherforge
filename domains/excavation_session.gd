@@ -456,39 +456,46 @@ func automaton_damage(unit: int) -> float:
 func automaton_interval() -> int:
 	return maxi(1, (AutomataBalance.swing_ticks - AutomataBalance.swing_step * automata.speed) * SkillTree.pick(skills, "springs", SkillTree.SPRINGS_PERCENT, 100) / 100)
 
-# One tick of automaton work. They all swing together, each starting at its own
-# rock counted from the far end of the floor, so no random numbers are involved.
+# Crew work has a saved random destination and a travel clock per automaton.
 func _advance_automata() -> void:
-	if automata.count == 0 or mining.cleared() or ventures.goals.forbids("crew"):
+	if automata.count == 0 or ventures.goals.forbids("crew"):
 		return
-	automata.ticks += 1 + ventures.farm.extra("speed", "crew")
-	if automata.ticks < automaton_interval():
+	if mining.cleared():
+		automata.reset_work()
 		return
-	automata.ticks = 0
-	automata.targets.clear()
-	automata.swings += 1
+	automata.prepare_floor(mining.floor_number)
+	var effort: int = 1 + ventures.farm.extra("speed", "crew")
+	automata.ticks = (automata.ticks + effort) % automaton_interval()
 	var reach: int = automata.rocks_per_swing() + ventures.farm.effect("reach")
 	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") * (100 + 10 * levels.salvage) * _research_percent("cogs") / 1000000 * (100 + veins.bonus("cogs")) / 100 * (100 + ventures.bonus("cogs")) / 100
 	for unit in range(automata.count):
+		var target: int = automata.work(unit,mining.nodes,heirloom_seed,automaton_interval(),effort)
+		if target < 0:
+			continue
 		var alive: Array[int] = []
-		for index in range(mining.nodes.size() - 1, -1, -1):
+		for index in range(mining.nodes.size()):
 			if mining.nodes[index] > 0:
 				alive.append(index)
+		# Reach starts at the chosen rock, then spreads to nearby live rocks.
+		alive.sort_custom(func(a: int,b: int) -> bool:
+			var da := Swarm.rock_point(a).distance_squared_to(Swarm.rock_point(target))
+			var db := Swarm.rock_point(b).distance_squared_to(Swarm.rock_point(target))
+			return a < b if da == db else da < db)
 		var amount := automaton_damage(unit)
 		var worn: String = automata.worn[unit]
 		var ore_bonus: int = AutomataBalance.hauler_percent + ventures.bonus("hauler") if worn == "hauler" else 100
 		var xp_bonus: int = AutomataBalance.scholar_percent + ventures.bonus("scholar") if worn == "scholar" else 100
 		var tinker: int = AutomataBalance.tinker_percent + ventures.bonus("tinker") if worn == "tinker" else 100
 		var hit: Array[int] = []
-		for step in range(mini(reach, alive.size())):
-			var index: int = alive[(unit * reach + step) % alive.size()]
+		for index in alive.slice(0,mini(reach,alive.size())):
 			if _hit(index, amount, ore_bonus, xp_bonus):
 				hit.append(index)
 				if mining.nodes[index] == 0:
 					var cogs_before: int = automata.cogs
 					automata.earn(mining.floor_number, cog_percent * tinker / 100)
 					stats.add("cogs", automata.cogs - cogs_before)
-		automata.targets.append(hit)
+		automata.targets[unit] = hit
+		automata.swings += 1
 
 func open_cache() -> Array:
 	var supply: Array = chests.open_cache()

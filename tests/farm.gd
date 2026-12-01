@@ -338,7 +338,8 @@ func _machine_effects() -> void:
 	_give(loaf, "cave_loaf")
 	loaf.provision_use("cave_loaf", false)
 	loaf.mining.nodes.fill(100000000)
-	loaf.advance(loaf.automaton_interval())
+	loaf.advance(1)
+	loaf.advance(loaf.automata.routes[0].total + loaf.automaton_interval() - 1)
 	check(loaf.automata.targets.size() == 1 and loaf.automata.targets[0].size() == loaf.automata.rocks_per_swing() + 1, "automatons reach one more rock")
 	# Blast salts: double keg damage and refill.
 	var salts = _deep(13)

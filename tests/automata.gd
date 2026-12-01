@@ -73,15 +73,24 @@ func _buying() -> void:
 
 func _mining() -> void:
 	var s = with_automata(1)
-	s.advance(29)
-	check(missing_health(s) == 0, "waits between swings")
 	s.advance(1)
-	check(missing_health(s) == 1 and s.automata.targets == [[19]], "first swing hits the far end")
+	var chosen: int = s.automata.routes[0].target
+	var travel: int = s.automata.routes[0].total
+	check(chosen >= 0 and chosen < 20, "chooses a live random destination")
+	s.advance(travel - 1)
+	check(missing_health(s) == 0, "does not mine while walking")
+	s.advance(s.automaton_interval() - 1)
+	check(missing_health(s) == 0, "winds up after arriving")
+	s.advance(1)
+	check(missing_health(s) == 1 and s.automata.targets == [[chosen]], "first swing hits the chosen destination")
 	var wide = with_automata(2)
 	wide.automata.cogs = 100000
 	wide.automata.buy_upgrade("reach")
-	wide.advance(30)
-	check(wide.automata.targets == [[19, 18], [17, 16]] and missing_health(wide) == 4, "each takes its own rocks")
+	wide.advance(1)
+	check(wide.automata.routes[0].target != wide.automata.routes[1].target, "crew reserves different destinations when possible")
+	var longest: int = maxi(wide.automata.routes[0].total,wide.automata.routes[1].total)
+	wide.advance(longest + wide.automaton_interval() - 1)
+	check(wide.automata.targets.size() == 2 and wide.automata.targets[0].size() == 2 and wide.automata.targets[1].size() == 2 and missing_health(wide) == 4, "reach hits near each chosen rock")
 	var whole = with_automata(3)
 	var pieces = with_automata(3)
 	advance(whole, 6000)

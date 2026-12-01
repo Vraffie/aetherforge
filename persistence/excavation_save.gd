@@ -265,7 +265,7 @@ func decode_skills(d: Dictionary, s) -> bool:
 	return true
 
 func encode_automata(a) -> Dictionary:
-	return {"cogs":str(a.cogs),"fraction":a.cog_fraction,"count":a.count,"power":a.power,"speed":a.speed,"reach":a.reach,"shells":a.shells,"worn":a.worn,"ticks":a.ticks}
+	return {"cogs":str(a.cogs),"fraction":a.cog_fraction,"count":a.count,"power":a.power,"speed":a.speed,"reach":a.reach,"shells":a.shells,"worn":a.worn,"ticks":a.ticks,"work":a.encode_work()}
 
 # Missing in saves from before automatons.
 func decode_automata(d: Dictionary, a) -> bool:
@@ -306,6 +306,7 @@ func decode_automata(d: Dictionary, a) -> bool:
 	a.ticks = ticks
 	a.shells.assign(shells)
 	a.worn.assign(worn)
+	a.restore_work(saved.get("work"),Grid.MAX_FLOOR,Grid.NODE_COUNT)
 	return true
 
 # Each Reforge pays at least one Temper and at most the amount for the last floor

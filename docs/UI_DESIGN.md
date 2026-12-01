@@ -300,3 +300,23 @@ palette, the type, the icons and the 48 px touch targets stay.
 - Menu: section strips over four columns of square tiles. A locked tile shows a
   padlock and the floor that opens it. Only real features have tiles.
 - Desktop keeps its structure and gains the same raised look.
+
+## 2026-12-01: material identity and direct guardian access
+
+The mine and Forge stockpile share `art/ore_shapes.gd`. Each named ore has its
+own silhouette and mineral structure; changing only its colour is insufficient.
+Stable ore identities beyond the Hollow generate their own geometry rather than
+cycling through ten tier designs. Future visual studies are review artwork,
+not playable materials or additional floors. Colour and grayscale review sheets
+are under `docs/design-kit/previews/`.
+
+The mine has a 128 by 48 Guardian button at bottom left, opposite the Blast Keg.
+It opens the existing encounter and roster directly, including previews before
+the gate and an active fight. The bottom lane keeps rocks above both controls.
+On a phone the button is hidden while Menu's panel covers the mine.
+
+Automata move along the simulation's saved routes to randomly selected live
+rocks. Their walking positions map through the current layout's rock anchors,
+so resizing does not change the route or the target. Reduced motion suppresses
+the decorative gait while preserving essential travel. Mining starts after
+arrival; rendered positions do not decide damage or rewards.

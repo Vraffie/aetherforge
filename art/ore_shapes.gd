@@ -1,0 +1,197 @@
+extends RefCounted
+## Material identity, shared by mine rocks and inventory icons. Unit-space
+## polygons only; no scene state or gameplay RNG. A specimen varies its facets,
+## while the material's silhouette and mineral structure stay recognizable.
+const Palette = preload("res://art/palette.gd")
+const Materials = preload("res://content/materials.gd")
+const IDS: Array[String] = ["ore.cinderite", "ore.mossiron", "ore.palecopper", "ore.gloomsilver", "ore.rustvein", "ore.duskcobalt", "ore.boneglass", "ore.emberquartz", "ore.voidtin", "ore.hollowgold"]
+
+static func id_for(tier: int) -> String:
+	return "ore." + Materials.ORES[tier].to_lower()
+
+static func _poly(coords: Array) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in range(0, coords.size(), 2):
+		points.append(Vector2(coords[i], coords[i + 1]))
+	return points
+
+static func _part(points: PackedVector2Array, fill: Color, line: Color = Color.TRANSPARENT) -> Dictionary:
+	var loop := points.duplicate()
+	loop.append(points[0])
+	return {"points": points, "loop": loop, "fill": fill, "line": line, "accent": false}
+
+static func _face(out: Array, coords: Array, fill: Color, line: Color = Color.TRANSPARENT) -> void:
+	out.append(_part(_poly(coords), fill, line))
+
+static func _ring(center: Vector2, radius: Vector2, sides: int, turn: float = 0.0) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in range(sides):
+		points.append(center + Vector2.from_angle(turn + TAU * i / sides) * radius)
+	return points
+
+static func _crystal(out: Array, at: Vector2, height: float, width: float, turn: float, color: Color) -> void:
+	var shape := _poly([0,-1, width,-0.5, width,0.45, 0,0.65, -width,0.4, -width,-0.5])
+	for i in range(shape.size()):
+		shape[i] = at + shape[i].rotated(turn) * height
+	out.append(_part(shape, color.darkened(0.25), color.lightened(0.2)))
+	var face := _poly([0,-1, 0,0.65, -width,0.4, -width,-0.5])
+	for i in range(face.size()):
+		face[i] = at + face[i].rotated(turn) * height
+	out.append(_part(face, color))
+
+static func parts(id: String, specimen: int = 0) -> Array:
+	var tier := IDS.find(id)
+	if tier < 0:
+		return study(id, specimen)
+	var c: Color = Palette.ORES[tier]
+	var edge := Palette.STONE_LIGHT.lightened(0.18)
+	var out: Array = []
+	match tier:
+		0: # Cinderite: a broken coal cluster, broad orange fissures.
+			_face(out, [-0.94,0.2,-0.8,-0.48,-0.32,-0.84,0.12,-0.68,0.42,-0.88,0.9,-0.32,0.96,0.28,0.48,0.76,-0.35,0.85], Color("29282b"), edge)
+			_face(out, [-0.8,-0.48,-0.32,-0.84,0.12,-0.68,-0.08,-0.06,-0.6,0.12], Color("51494a"))
+			_face(out, [-0.26,-0.67,-0.1,-0.66,0.01,-0.17,0.55,-0.35,0.66,-0.22,0.12,0.05,0.3,0.64,0.12,0.7,-0.1,0.1,-0.67,0.35,-0.72,0.19,-0.2,-0.07], c)
+		1: # Mossiron: squat iron with rounded, overlapping moss scales.
+			_face(out, [-0.98,-0.12,-0.67,-0.65,0.04,-0.67,0.74,-0.43,0.98,0.22,0.54,0.65,-0.5,0.67], Color("474a3e"), edge)
+			for i in range(5):
+				var at := Vector2(-0.58 + i * 0.26, -0.26 + sin(i * 1.7) * 0.19)
+				out.append(_part(_ring(at, Vector2(0.28,0.22), 7, i * 0.5), c.darkened(0.12 + 0.07 * (i % 3)), c.lightened(0.1)))
+			_face(out, [-0.63,0.45,-0.48,0.03,-0.36,0.02,-0.43,0.48], c.darkened(0.15))
+		2: # Palecopper: stepped horizontal metallic plates, no crystal spikes.
+			_face(out, [-0.97,-0.29,-0.62,-0.65,0.52,-0.65,0.95,-0.22,0.77,0.57,-0.55,0.74,-0.94,0.37], c.darkened(0.58), edge)
+			for i in range(3):
+				var y := -0.43 + i * 0.33
+				_face(out, [-0.7,y,0.45-i*0.12,y-0.07,0.72,y+0.12,-0.57,y+0.25,-0.83,y+0.1], c.darkened(0.16 * i), c.lightened(0.2))
+		3: # Gloomsilver: long spear-shaped silver blades.
+			_face(out, [-0.83,0.54,-0.76,-0.03,-0.29,-0.35,0.51,-0.12,0.83,0.52,0.35,0.83,-0.46,0.78], Color("454853"), edge)
+			for i in range(3):
+				_crystal(out, Vector2(-0.42 + i * 0.4, 0.13), 0.68 if i == 1 else 0.5, 0.2, (i-1)*0.42, c)
+		4: # Rustvein: a broad ochre slab crossed by jagged branching bands.
+			_face(out, [-0.96,-0.42,-0.4,-0.78,0.71,-0.54,0.98,0.26,0.39,0.79,-0.77,0.56], Color("675044"), edge)
+			_face(out, [-0.75,-0.38,-0.35,-0.21,-0.05,-0.49,0.21,-0.45,-0.13,0.03,0.66,0.4,0.49,0.56,-0.28,0.2,-0.52,0.55,-0.71,0.42,-0.44,0.01,-0.85,-0.12], c)
+			_face(out, [-0.14,0.05,0.46,-0.29,0.64,-0.19,0.07,0.24], c.lightened(0.23))
+		5: # Duskcobalt: dark lobed host with angular blue nodules.
+			_face(out, [-0.93,0.14,-0.87,-0.42,-0.5,-0.63,-0.15,-0.49,0.18,-0.77,0.66,-0.57,0.91,-0.07,0.8,0.52,0.27,0.77,-0.35,0.67], Color("30394d"), edge)
+			for i in range(4):
+				var at := Vector2(-0.5 + (i%2)*0.8, -0.28 + (i/2)*0.69)
+				out.append(_part(_ring(at, Vector2(0.3,0.26), 5, 0.2+i*0.6), c.darkened(0.24), c.lightened(0.16)))
+				out.append(_part(_ring(at+Vector2(-0.05,-0.05), Vector2(0.13,0.11), 4), c))
+		6: # Boneglass: pale translucent-looking broken fans, opaque flat faces.
+			_face(out, [-0.82,0.54,-0.53,-0.21,0.13,-0.37,0.86,0.45,0.43,0.8,-0.43,0.74], Color("55534e"), edge)
+			_face(out, [-0.48,0.47,-0.91,-0.42,-0.43,-0.7,-0.1,0.43], c.darkened(0.22), c)
+			_face(out, [-0.08,0.55,-0.32,-0.89,0.14,-0.74,0.3,0.4], c, c.lightened(0.15))
+			_face(out, [0.17,0.55,0.45,-0.66,0.87,-0.36,0.61,0.57], c.darkened(0.15), c)
+			_face(out, [-0.24,-0.64,-0.12,-0.59,0.05,0.3,-0.07,0.24], Color("fff8e5"))
+		7: # Emberquartz: thick hexagonal points, unlike thin silver blades.
+			_face(out, [-0.88,0.44,-0.55,-0.19,0.43,-0.15,0.9,0.47,0.46,0.82,-0.51,0.76], Color("514044"), edge)
+			_crystal(out, Vector2(-0.45,0.16), 0.55, 0.4, -0.42, c.darkened(0.12))
+			_crystal(out, Vector2(0.0,0.02), 0.85, 0.38, 0.05, c)
+			_crystal(out, Vector2(0.51,0.25), 0.48, 0.4, 0.5, c.lightened(0.16))
+		8: # Voidtin: a pierced, pale metal crust with dark concentric cavities.
+			_face(out, [-0.9,-0.3,-0.52,-0.8,0.09,-0.71,0.65,-0.56,0.92,0.08,0.64,0.7,-0.04,0.81,-0.75,0.5], Color("76707e"), edge)
+			for i in range(3):
+				var at := Vector2(-0.43+i*0.42, -0.16 + (0.38 if i==1 else 0.0))
+				out.append(_part(_ring(at, Vector2(0.29,0.32), 8, 0.15), c, c.lightened(0.16)))
+				out.append(_part(_ring(at, Vector2(0.17,0.2), 7, 0.15), Palette.VOID))
+		9: # Hollowgold: a rounded dark boulder threaded by a branching gold web.
+			_face(out, [-0.95,-0.12,-0.7,-0.66,-0.14,-0.8,0.64,-0.57,0.96,0.13,0.6,0.68,-0.1,0.84,-0.79,0.51], Color("504437"), edge)
+			_face(out, [-0.72,-0.5,-0.58,-0.56,-0.1,-0.13,0.32,-0.59,0.46,-0.5,0.12,-0.04,0.78,0.15,0.72,0.31,0.05,0.15,-0.08,0.69,-0.25,0.66,-0.19,0.12,-0.73,0.31,-0.78,0.14,-0.29,-0.04], c, c.lightened(0.15))
+			out.append(_part(_ring(Vector2(0.46,0.46), Vector2(0.2,0.13), 5), c))
+	# Small stable facet chips vary the specimen without replacing its identity.
+	var chip := _ring(Vector2(-0.37 + _noise(specimen,1)*0.2,0.45), Vector2(0.07,0.04), 3, _noise(specimen,2))
+	out.append(_part(chip, c.lightened(0.2)))
+	return out
+
+static func _noise(key: int, salt: int) -> float:
+	var n := ((key * 374761393 + salt * 668265263) & 0x7fffffff)
+	return float(n % 997) / 996.0
+
+## Future materials use their own stable identity, never tier % 10. These are
+## visual studies until named material content exists; they unlock nothing.
+## The full key controls the outline, crystal arrangement and ore seam paths.
+static func study(identity: String, specimen: int = 0) -> Array:
+	var bytes := identity.sha256_buffer()
+	var tone := Color.from_hsv(float(bytes[0])/255.0,0.28+float(bytes[1])/600.0,0.62+float(bytes[2])/900.0)
+	var out: Array = []
+	var sides := 7 + bytes[3] % 6
+	var outline := PackedVector2Array()
+	for i in range(sides):
+		var angle := TAU * i / sides
+		var reach := 0.67 + float(bytes[(i+4)%32])/1000.0
+		outline.append(Vector2.from_angle(angle)*Vector2(reach,reach*(0.78+float(bytes[18])/1200.0)))
+	out.append(_part(outline, tone.darkened(0.66), Palette.STONE_LIGHT.lightened(0.12)))
+	# Individual facets cover the outline, creating a material-specific topology.
+	var hub := Vector2(float(bytes[19])-128.0,float(bytes[20])-128.0)/900.0
+	for i in range(sides):
+		out.append(_part(PackedVector2Array([outline[i],outline[(i+1)%sides],hub]),tone.darkened(0.42+float(bytes[(i+21)%32])/900.0)))
+	var count := 2 + bytes[21]%4
+	var family := bytes[22]%12
+	# Large structural differences, not a repeated stone with a tiny coloured gem.
+	# Each identity also controls proportions, spacing, lean and facet topology.
+	if family >= 4:
+		out.clear()
+		var width := 0.68+float(bytes[23])/1100.0
+		var height := 0.62+float(bytes[24])/1000.0
+		match family:
+			4: # Upright crown, with independently leaning pillars.
+				for i in range(count+1):
+					var at := Vector2(lerpf(-width*0.65,width*0.65,float(i)/count),0.28)
+					_crystal(out,at,height*(0.6+float(bytes[i+8])/700.0),0.23+float(bytes[i+12])/1800.0,(float(bytes[i+16])-128.0)/500.0,tone.darkened(i*0.04))
+			5: # A fan of mineral blades, broad silhouette open at the top.
+				for i in range(count+2):
+					var turn := lerpf(-1.0,1.0,float(i)/(count+1))
+					_crystal(out,Vector2(0,0.36),height,0.12+float(bytes[i+8])/2400.0,turn,tone.darkened(i*0.05))
+			6: # Layered, offset tablets.
+				for i in range(count+1):
+					var y := -height*0.65+float(i)*height*1.2/count
+					var x := (float(bytes[i+8])-128.0)/1000.0
+					_face(out,[x-width,y,x-width*0.5,y-0.18,x+width*0.65,y-0.15,x+width,y+0.12,x+width*0.4,y+0.3,x-width*0.8,y+0.26],tone.darkened(0.1+0.07*i),tone.lightened(0.2))
+			7: # Porous ore: linked nodules, each with a deep central pore.
+				for i in range(count+2):
+					var turn := TAU*i/(count+2)
+					var at := Vector2.from_angle(turn)*Vector2(width*0.55,height*0.48)
+					out.append(_part(_ring(at,Vector2(0.32,0.28),5+bytes[i+8]%4,turn),tone.darkened(float(i)/20.0),tone.lightened(0.2)))
+					out.append(_part(_ring(at,Vector2(0.14,0.12),5,turn),Palette.VOID))
+			8: # Jagged mineral sunburst with asymmetric arms.
+				var star := PackedVector2Array()
+				var points := 5+bytes[25]%5
+				for i in range(points*2):
+					var reach := (0.38 if i%2 else 0.75+float(bytes[(i+8)%32])/1500.0)
+					star.append(Vector2.from_angle(TAU*i/(points*2))*Vector2(reach*width,reach*height))
+				out.append(_part(star,tone.darkened(0.23),tone.lightened(0.2)))
+				out.append(_part(_ring(hub,Vector2(0.25,0.23),5),tone))
+			9: # Branching antler mineral; broad voids between the fingers.
+				for i in range(count+1):
+					var x := lerpf(-width*0.7,width*0.7,float(i)/count)
+					var top := -height*(0.45+float(bytes[i+8])/550.0)
+					_face(out,[-0.12,0.72,x-0.12,top+0.12,x,top,x+0.14,top+0.08,0.15,0.7],tone.darkened(i*0.06),tone.lightened(0.15))
+			10: # Separated, broad glass plates tilted across a dark core.
+				out.append(_part(_ring(Vector2(0,0.1),Vector2(width*0.66,height*0.62),7),tone.darkened(0.6)))
+				for i in range(count+1):
+					var x := lerpf(-width*0.6,width*0.5,float(i)/count)
+					var lean := (float(bytes[i+8])-128.0)/600.0
+					_face(out,[x-0.16,0.63,x-0.25+lean,-height*0.8,x+0.1+lean,-height,x+0.24,0.4],tone.darkened(float(i)/18.0),tone.lightened(0.25))
+			11: # A hollow geode cut open, irregular contrasting rim and teeth.
+				out.append(_part(outline,tone.darkened(0.35),tone.lightened(0.15)))
+				out.append(_part(_ring(hub,Vector2(width*0.56,height*0.55),7+bytes[25]%4,0.2),Palette.VOID))
+				for i in range(count+2):
+					var turn := TAU*i/(count+2)
+					var at := hub+Vector2.from_angle(turn)*Vector2(width*0.52,height*0.5)
+					_crystal(out,at,0.24+float(bytes[i+8])/1800.0,0.32,turn-PI/2,tone)
+		return out
+	for i in range(count):
+		var at := Vector2(float(bytes[(i*3+5)%32])-128.0,float(bytes[(i*3+6)%32])-128.0)/310.0
+		var turn := float(bytes[(i*3+7)%32])/255.0*TAU
+		match bytes[22]%4:
+			0: _crystal(out,at,0.28+float(bytes[i+8])/900.0,0.2+float(bytes[i+12])/700.0,turn,tone)
+			1:
+				out.append(_part(_ring(at,Vector2(0.17+float(bytes[i+8])/2200.0,0.13),4+bytes[i+12]%4,turn),tone,tone.lightened(0.2)))
+			2:
+				var end := at+Vector2.from_angle(turn)*0.27
+				var across := Vector2.from_angle(turn+PI/2)*0.07
+				out.append(_part(PackedVector2Array([at-across,end-across,end+across,at+across]),tone,tone.lightened(0.2)))
+			3:
+				out.append(_part(_ring(at,Vector2(0.22,0.2),8,turn),tone))
+				out.append(_part(_ring(at,Vector2(0.12,0.11),6,turn),Palette.VOID))
+	out.append(_part(_ring(hub+Vector2(_noise(specimen,1)*0.1,0.26),Vector2(0.04,0.035),3),tone.lightened(0.25)))
+	return out
