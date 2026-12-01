@@ -22,6 +22,25 @@ func _initialize() -> void:
 		sample.advance(1)
 		destinations[sample.automata.routes[0].target] = true
 	check(destinations.size() == 20,"random targeting can reach every rock, not a nearest/far-end subset")
+	# Reach must not become a remote attack when only separated rocks remain.
+	var isolated = fixture()
+	isolated.automata.reach = 3
+	isolated.mining.nodes.fill(0)
+	isolated.mining.nodes[0] = 1000000
+	isolated.mining.nodes[19] = 1000000
+	isolated.advance(1)
+	var destination: int = isolated.automata.routes[0].target
+	var remote: int = 19 if destination == 0 else 0
+	for tick in range(200):
+		if isolated.automata.swings > 0:
+			break
+		isolated.advance(1)
+	check(isolated.mining.nodes[destination] < 1000000,"the chosen rock is mined after arrival")
+	check(isolated.mining.nodes[remote] == 1000000,"Reach cannot mine across the floor")
+	isolated.mining.nodes[destination] = 0
+	isolated.advance(1)
+	check(isolated.automata.routes[0].target == remote and isolated.automata.routes[0].left > 0,"the remaining distant rock needs a new walk")
+	check(isolated.mining.nodes[remote] == 1000000,"retargeting itself deals no damage")
 	var s = fixture()
 	s.advance(7)
 	check(s.automata.routes[0].left > 0,"fixture is in transit")

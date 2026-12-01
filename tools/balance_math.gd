@@ -20,7 +20,8 @@ static func summarise(records: Array) -> Dictionary:
 	var seeds := {}
 	var sums := {}
 	for record in records:
-		var policy: String = record.policy
+		var requested: int = int(record.get("reforge_target", Targets.target_floor))
+		var policy: String = record.policy if requested == Targets.target_floor else "%s · floor %d" % [record.policy,requested]
 		seeds[policy] = seeds.get(policy, 0) + 1
 		if not sums.has(policy):
 			sums[policy] = []
@@ -28,11 +29,11 @@ static func summarise(records: Array) -> Dictionary:
 		for index in range(record.cycles.size()):
 			var cycle: Dictionary = record.cycles[index]
 			if index == runs.size():
-				runs.append({"seconds": 0.0, "finished": 0, "reached": 0, "causes": {}})
+				runs.append({"seconds": 0.0, "finished": 0, "reached": 0, "causes": {}, "policy":record.policy, "target_floor":requested})
 			var run: Dictionary = runs[index]
 			run.seconds += float(cycle.seconds)
 			run.finished += 1
-			if int(cycle.deepest) >= Targets.target_floor:
+			if int(cycle.deepest) >= requested:
 				run.reached += 1
 			for cause in cycle.blocked_seconds:
 				run.causes[cause] = run.causes.get(cause, 0.0) + float(cycle.blocked_seconds[cause])
@@ -46,15 +47,21 @@ static func summarise(records: Array) -> Dictionary:
 				held += run.causes[cause]
 			for cause in run.causes:
 				shares[cause] = run.causes[cause] / maxf(held, 1.0)
-			rows.append({"minutes": run.seconds / run.finished / 60.0, "seeds": seeds[policy], "finished": run.finished, "reached": run.reached, "shares": shares})
+			rows.append({"minutes": run.seconds / run.finished / 60.0, "seeds": seeds[policy], "finished": run.finished, "reached": run.reached, "shares": shares, "policy":run.policy, "target_floor":run.target_floor})
 		result[policy] = rows
 	return result
 
 ## "PASS", "OUT: reason" or "" when no target applies to this run.
 static func verdict(policy: String, rows: Array, index: int) -> String:
 	var run: Dictionary = rows[index]
-	var judged_first: bool = index == 0 and policy in Targets.first_run_policies
-	var judged_ratio: bool = index > 0 and policy in Targets.ratio_policies
+	# Custom strategies have their own reach goal, but the timing targets in the
+	# registry describe floor 30 only. Do not label a deliberate floor-15 reset a
+	# failure for never reaching 30, or compare unlike strategies as one campaign.
+	if run.target_floor != Targets.target_floor:
+		return "" if run.reached == run.seeds else "OUT: only %d of %d seeds reached floor %d" % [run.reached,run.seeds,run.target_floor]
+	var actual_policy: String = run.get("policy",policy)
+	var judged_first: bool = index == 0 and actual_policy in Targets.first_run_policies
+	var judged_ratio: bool = index > 0 and actual_policy in Targets.ratio_policies
 	if not judged_first and not judged_ratio:
 		return ""
 	if run.reached < run.seeds:
@@ -71,12 +78,18 @@ static func report(summary: Dictionary) -> String:
 	for policy in summary:
 		var rows: Array = summary[policy]
 		lines.append("## %s" % policy)
-		lines.append("| Run | Minutes | Of the run before | Seeds at floor %d | Verdict | Time split |" % Targets.target_floor)
+		if rows.is_empty():
+			lines.append("No completed Reforges for this strategy.")
+			lines.append("")
+			continue
+		lines.append("| Run | Minutes | Of the run before | Seeds at floor %d | Verdict | Time split |" % rows[0].target_floor)
 		lines.append("|---|---|---|---|---|---|")
 		for index in range(rows.size()):
 			var run: Dictionary = rows[index]
 			var ratio: String = "-" if index == 0 else "%.2f" % (run.minutes / rows[index - 1].minutes)
 			lines.append("| %d | %.1f | %s | %d/%d | %s | %s |" % [index + 1, run.minutes, ratio, run.reached, run.seeds, verdict(policy, rows, index), _split(run.shares)])
+		if rows[0].target_floor != Targets.target_floor:
+			lines.append("Timing verdicts apply to floor %d; this strategy targets floor %d." % [Targets.target_floor,rows[0].target_floor])
 		lines.append("")
 	return "\n".join(lines)
 

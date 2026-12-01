@@ -101,7 +101,7 @@ func _upgrade_effect(s, id: String) -> String:
 	match id:
 		"power": return "%d%% of pickaxe" % swarm.power_percent()
 		"speed": return "swing every %.1f s" % (s.automaton_interval() / 20.0)
-		"reach": return "%d %s per swing" % [swarm.rocks_per_swing(), "rock" if swarm.reach == 0 else "rocks"]
+		"reach": return "Up to %d %s" % [swarm.rocks_per_swing(), "rock" if swarm.reach == 0 else "rocks"]
 	return ""
 
 func show_state(s) -> void:
@@ -132,6 +132,9 @@ func show_state(s) -> void:
 		var track: Dictionary = AutomataBalance.tracks[id]
 		var button: Button = upgrade_buttons[id]
 		upgrade_details[id].text = "Level %d/%d · %s" % [swarm.level(id), track.max, _upgrade_effect(s, id)]
+		if id == "reach":
+			upgrade_details[id].tooltip_text = "Hits the chosen rock and nearby live rocks. Distant rocks require a new walk."
+			button.tooltip_text = upgrade_details[id].tooltip_text
 		button.text = "Maxed" if cost < 0 else "Upgrade · " + _cog_text(cost)
 		button.disabled = swarm.count == 0 or cost < 0 or swarm.cogs < cost
 	for id in Swarm.SHELLS:

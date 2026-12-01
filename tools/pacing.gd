@@ -45,6 +45,7 @@ var clock: int = 0
 var noticed: Array[int] = []
 var run_buys: int = 0
 var defeated: int = 0
+var last_reset: Dictionary = {}
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -80,6 +81,7 @@ func _begin(seed_value: int) -> void:
 	noticed = []
 	run_buys = 0
 	defeated = 0
+	last_reset = {}
 	held = 0
 	_act("seed_heirlooms", {"seed": seed_value})
 	_act("set_guide_paused", {"on": true})
@@ -231,7 +233,9 @@ func _spend_temper() -> void:
 func _prestige(target: int, stall: bool) -> void:
 	var offer: Dictionary = Reforge.preview(s)
 	if offer.available and (s.mining.deepest >= target or stall):
-		_act("reforge", {"revision": offer.revision})
+		var before := _snapshot()
+		if _act("reforge", {"revision": offer.revision}):
+			last_reset = {"before": before, "after": _snapshot()}
 
 # Farms the first floor of what the next pickaxe level needs, otherwise pushes.
 func _navigate() -> void:
@@ -348,7 +352,7 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 				reforges = s.reforges
 				var length := clock - start
 				var gain: int = before_temper
-				cycles.append({"cycle": cycles.size() + 1, "level": before_level, "ended_at": clock, "seconds": length, "deepest": before_deepest, "gate_floor_after": gate_at, "temper": gain, "temper_per_minute": snappedf(gain * 60.0 / maxi(1, length), 0.01), "guardians": s.guardians.beaten, "best_wave": before_best, "blocked_seconds": held})
+				cycles.append({"cycle": cycles.size() + 1, "level": before_level, "ended_at": clock, "seconds": length, "deepest": before_deepest, "gate_floor_after": gate_at, "temper": gain, "temper_per_minute": snappedf(gain * 60.0 / maxi(1, length), 0.01), "guardians": s.guardians.beaten, "best_wave": before_best, "blocked_seconds": held, "reset": last_reset.duplicate(true)})
 				held = {}
 				start = clock
 				deepest = 1
@@ -390,7 +394,8 @@ func _mark(milestones: Dictionary, id: String, reached: bool) -> void:
 		milestones[id] = clock
 
 func _snapshot() -> Dictionary:
-	var out := {"deepest": s.mining.deepest, "best_floor": s.best_floor(), "pickaxe": s.damage, "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count, "guardians": s.guardians.beaten, "reforges": s.reforges, "temper": s.temper, "heirlooms": s.heirlooms.duplicate(), "marks": s.bastion.marks, "bastion_best": s.bastion.best.duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power, "workshop": s.bastion.workshop.duplicate(), "research": s.research.done.size(), "great": s.get("great_heirlooms")}
+	var great: Variant = s.get("great_heirlooms")
+	var out := {"deepest": s.mining.deepest, "best_floor": s.best_floor(), "pickaxe": s.damage, "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count, "guardians": s.guardians.beaten, "reforges": s.reforges, "temper": s.temper, "heirlooms": s.heirlooms.duplicate(), "marks": s.bastion.marks, "bastion_best": s.bastion.best.duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power, "workshop": s.bastion.workshop.duplicate(), "research": s.research.done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power, "speed": s.automata.speed, "reach": s.automata.reach}, "mining_levels": s.levels.duplicate(), "cogs": s.automata.cogs, "skills": s.skills.duplicate(true), "bench": s.bench.levels.duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
 	return out
 
 # --- Bastion tiers ------------------------------------------------------------
