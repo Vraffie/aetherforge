@@ -1064,3 +1064,27 @@ Speed and Reach back to level 0. It is off, so a Reforge keeps them as before.
 Automatons, Cogs and shells are kept either way, and the Reforge screen's lists
 follow the switch. Single numbers and this switch can be tried for one tool run
 with `set=automata.name:value`.
+
+## 2026-12-01: Stage 0 component and resource audit
+
+Read [the audit](development/COMPONENT-AUDIT-2026-12-01.md), the generated
+[resource index](development/RESOURCE-MAP-2026-12-01.md) and its machine-readable
+[evidence](development/evidence/resource-map-2026-12-01.json). This is measurement
+and tooling only, not a gameplay change. Tables are imported live; rule-only
+sources/uses are explicit and tested. Unknown recipe resources and orphan stocks
+fail the new `resource_map` suite.
+
+Main findings: fragments have only 60 lifetime spending; Cogs, Lode, vein stocks
+and several other retained currencies outlive their capped shops. Generic ore
+costs follow the deepest material, while early bars already feed repeatable farm
+consumables. Alloy demand is largely finite. Existing bar-paying jobs and Slag
+filling are exceptions to a literal Forge-only rule and are unchanged. No new
+ore-to-bar bypass is authorized. Twelve hours away currently credits only 2–4
+effective production hours. The crew achievement asks for five workers although
+new ownership caps at four; this audit records rather than fixes it.
+
+Live code remains thirty floors, ten ores, state version 7/content 15. The
+floor-250 proposal and historical numbers do not override it. Reforge payout is
+still anchored to the floor limit: the separate anchor change required before
+Stage 2 has not landed on this baseline. No prestige, guardian, XP, floor,
+unlock, save or UI behavior changes here.

@@ -193,3 +193,19 @@ The renderer receives routes and interpolates between authoritative ticks. It
 maps logical five-column positions through its rock anchors and never writes
 to the simulation. `tests/automata_walk.gd` checks random coverage, delayed hits,
 save continuation, retarget continuity and chunked offline equivalence.
+
+## 2026-12-01: Stage 0 dependency evidence
+
+[Component/resource audit](development/COMPONENT-AUDIT-2026-12-01.md) and
+[evidence JSON](development/evidence/resource-map-2026-12-01.json) record literal
+script imports and recognized cross-session field access. Imports are currently
+acyclic; runtime state callbacks are not isolated components. Jobs/Farm/Research/
+Market/Goals/Tactics inspect or mutate other owners via Session. Session owns
+cross-effects and scheduling; Save owns broad serialization/restore order.
+
+The audit scanner is a conservative source inspection, not alias analysis or an
+enforcement claim. Stage 0 tests graph traversal and resource consistency.
+Strict allowed component dependencies and forbidden sibling-field access must be
+introduced with the approved Stage 2 extraction, preserving the current schedule,
+rounding, saved keys, effect phases, RNG and refund behavior. No dependency or
+state ownership is changed in this audit commit.
