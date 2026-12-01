@@ -106,7 +106,7 @@ func decode(raw: String) -> Dictionary:
 			return {}
 	s.damage = int(d.damage)
 	if int(d.version) >= 2:
-		if not counter(d.get("marks")) or not bounded(d.get("power"),1,20) or typeof(d.get("automation_unlocked")) != TYPE_BOOL:
+		if not counter(d.get("marks")) or not Saved.level(d.get("power"),1) or typeof(d.get("automation_unlocked")) != TYPE_BOOL:
 			return {}
 		s.bastion.marks = d.marks.to_int()
 		s.bastion.power = int(d.power)

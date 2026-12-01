@@ -228,6 +228,10 @@ func _bastion() -> void:
 	d = _state()
 	d.defense.tier = 3
 	_keeps(d, "a chosen tier that is locked now", func(s): return s.bastion.tier, 3)
+	# Marks and Bastion power are only read from a save that has them all.
+	d = _state()
+	d.power = Session.POWER_MAX + 5
+	_keeps(d, "defense power above the top", func(s): return s.bastion.power, Session.POWER_MAX + 5)
 
 func _gathering() -> void:
 	var d := _state()
@@ -429,6 +433,10 @@ func _damaged() -> void:
 	d = _state()
 	d.defense.best = []
 	check(_read(d) == null, "no tiers at all is refused")
+	for bad in [0, 1.5, "3", Saved.LEVEL_MAX + 1]:
+		d = _state()
+		d.power = bad
+		check(_read(d) == null, "defense power %s is refused" % str(bad))
 	d = _state()
 	d.defense.tier = 0
 	check(_read(d) == null, "tier nothing is refused")
