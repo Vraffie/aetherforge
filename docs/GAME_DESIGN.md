@@ -1088,3 +1088,29 @@ floor-250 proposal and historical numbers do not override it. Reforge payout is
 still anchored to the floor limit: the separate anchor change required before
 Stage 2 has not landed on this baseline. No prestige, guardian, XP, floor,
 unlock, save or UI behavior changes here.
+
+## 2026-12-01: Stage 1 proposed component supply chains (not implemented)
+
+The [full proposal](development/COMPONENT-CHAIN-DESIGN-2026-12-01.md) joins
+existing basic fuel with Mossbinder (farm) and Vent jackets (forged bars through
+existing timed jobs) into Banked fuel. It proposes an optional 24-level crew
+track, cross-system storage/batching purchases and repeatable services consuming
+early materials, alloys, fragments, Cogs, Lode, vein stocks, shards and Marks.
+Only three new stocks; existing screens, Forge-only new bar conversion, current
+progression gates and required progression remain intact. Every proposed new
+stock/upgrade/paid queue is kept through Reforge; new refund receipts classify
+kept and reset ingredients separately. These are proposals, not changed rules.
+
+The illustrative 24-level track costs 1,697 refined units. With stocked inputs,
+prioritized batching and the stated two-check-in policy, production plus install
+clocks total 179 simulated hours (~35.8 policy days); first upgrade ~2.5 days after
+its late-game source gate. These are analytical draft calculations, not pacing
+runs, device tests or proven long-term balance. Missing raw/crop supplies and
+capacity prices can lengthen them; shared shard/input acquisition rates remain unverified.
+The model respects the existing offline cap, not twelve full production hours.
+
+Stage 2 is not started. It requires owner approval, the separate Reforge pay-
+anchor change on main, identical legacy behavior/saved keys, strict component
+boundaries and an independent equivalence check per extraction commit. Reforge/
+floor-limit migration is last and still requires separate permission. The
+proposal ends with decisions for the owner; stop after this document stage.

@@ -11,6 +11,25 @@ cleared. Progression work is limited to World 1 and follows
 `docs/PROGRESSION_PLAN.md`: phase 1 is built, phases 2-6 are not. Godot checks
 run on the pull request in CI (4.4.1).
 
+## 2026-12-01: local component audit and design, stopped after Stage 1
+
+This branch `design/component-supply-chains` is based on main `b24b937` and has
+no gameplay changes. Stage 0 audit commit is `e4c2032`; Stage 1 is document only.
+The owner explicitly requires **local commits only**, no push/PR/merge, and a
+stop after Stage 1. Do not begin Stage 2 without a new instruction. Stage 2 also
+requires a separate Reforge pay-anchor change, which is absent on this baseline;
+Reforge/floor-limit movement must be last and needs separate permission.
+
+Read [the live audit](development/COMPONENT-AUDIT-2026-12-01.md) and
+[the component/chain proposal](development/COMPONENT-CHAIN-DESIGN-2026-12-01.md).
+The tool maps 152 resource identities and 600 operations; resource IDs in its
+report are audit labels, not renamed save keys. Stage 0 passed import, all 55
+suites and startup under official Godot 4.4.1 with scratch HOME/XDG directories.
+The proposal is not approval of recipes, batching, installation timers or
+save compatibility changes. It ends with owner decisions and measurement risks.
+Existing Reforge/guardian/XP/floor/unlock/save behavior is unchanged. The separate
+unfinished mixed-ore work is outside this worktree and is not part of this task.
+
 ## 2026-12-01: newer integration checkpoint
 
 This dated section supersedes the older status paragraph above. The minimum

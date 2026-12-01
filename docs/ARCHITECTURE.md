@@ -209,3 +209,33 @@ Strict allowed component dependencies and forbidden sibling-field access must be
 introduced with the approved Stage 2 extraction, preserving the current schedule,
 rounding, saved keys, effect phases, RNG and refund behavior. No dependency or
 state ownership is changed in this audit commit.
+
+## 2026-12-01: Stage 1 proposed component contracts and dependencies
+
+The [design and migration table](development/COMPONENT-CHAIN-DESIGN-2026-12-01.md)
+is a proposal, not a refactor. Each owner exposes detached views/actions, typed
+resource/effect/event/progress ports, tick phases, its own serializer/restore and
+Reforge policy. Saved locations remain unchanged. One composition root constructs
+and binds owners; Game.act remains the player mutation boundary. No owner receives
+Session or a sibling's live state. Existing UI moves to owner projections as each
+component is extracted; components are not new screens.
+
+Proposed production dependency allowlist: core imports only core; shared contracts
+import core/value schemas; an owner imports core/contracts/its own content and
+private rules/shared stable IDs; composition alone imports all owner constructors;
+Game imports composition's interface; UI/art consumes detached public views,
+Game.act routing and shared presentation helpers; aggregate Save dispatches owner
+serializers through composition and uses envelope IO. No owner imports UI, Save,
+Game, Session, composition or a sibling implementation. Tools/tests have fixture
+exceptions that never apply to production. Stage 2 architecture tests must reject
+violations and cycles, reject unknown dynamic component imports, check forbidden
+sibling-field access, and run isolated owners against public-port-only stand-ins.
+Legacy adapters have an explicit shrinking allowlist at composition only.
+
+Preserve current tick phases, haste exclusions, RNG streams, integer rounding,
+refund epochs and offline-vs-online behavior during Stage 2. New multi-input
+atomic transaction/receipt features belong to Stage 3; they must not be mixed
+into behavior-preserving extraction commits. No save/content/format bump or
+change to prestige/guardian/XP/floor/unlock rules is authorized. The pay-anchor
+prerequisite is absent on the audited main baseline. Owner decisions and the
+mandatory Stage 1 stop are listed in the proposal.
