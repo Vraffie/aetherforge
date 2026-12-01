@@ -66,6 +66,7 @@ func _begin(seed_value: int) -> void:
 	noticed = []
 	run_buys = 0
 	defeated = 0
+	held = 0
 	_act("seed_heirlooms", {"seed": seed_value})
 	_act("set_guide_paused", {"on": true})
 

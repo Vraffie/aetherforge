@@ -961,3 +961,30 @@ one before, and these shorten far faster, above all from the first run to the
 second.
 
 Lowering rock health later needs saves written at this step to be clamped on load.
+
+## 2026-12-01: Balance tools
+
+This is the first step toward keeping the game's numbers in one place. Nothing the
+player sees has changed, and no number has moved yet.
+
+- `content/balance/targets.gd` holds the pacing targets: floor 30, a first run of
+  10 to 15 minutes, and each later run taking 75 to 90 percent as long as the one
+  before. Run-to-run ratios are judged on the hands-off player only.
+- `tools/balance.sh table` writes the live numbers as one table, using the game's
+  own formulas. It covers the mine, guardians, drops, upgrades, Automatons,
+  prestige and progression. Farm, goals, jobs, ranks, ventures, tactics and the
+  Bastion are not in it yet.
+- `tools/balance.sh pace` runs the automated players and reports each run against
+  the targets, with the share of time spent blocked by each cause.
+  `report` reads a saved log again and `compare` puts two side by side.
+- `tools/balance.sh check` confirms that the same input gives the same output.
+
+All of these use a throwaway home folder, so they cannot touch a real save.
+
+Building these found a fault in `tools/pacing.gd`: leftover swing time passed from
+one campaign to the next when several ran together. It is fixed, and `check` now
+fails if one campaign changes another. The pacing table in the section above was
+measured with the fault, so some of its figures are off by a few tenths of a
+minute. With the fix the hands-off runs are 17.3, 7.4, 6.4, 4.1, 2.3, 2.0, 1.8
+and 1.2 minutes, and the active runs 9.0, 4.6, 4.6, 3.4, 2.9, 2.2, 1.9 and 1.6.
+The conclusion is the same: later runs shorten too fast.
