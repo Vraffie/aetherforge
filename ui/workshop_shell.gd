@@ -284,16 +284,17 @@ func _refresh_bar(model, current: String) -> void:
 	var order: Array = []
 	for place in [pins[0] if pins.size() > 0 else null, pins[1] if pins.size() > 1 else null, "", "close" if current != "excavation" else null, pins[2] if pins.size() > 2 else null]:
 		order.append(mobile_buttons[place] if place != null else null)
-	for child in bottom.get_children():
-		child.hide()
 	var spare := 0
 	for i in order.size():
-		var control: Control = order[i]
-		if control == null:
-			control = bar_spacers[spare]
+		if order[i] == null:
+			order[i] = bar_spacers[spare]
 			spare += 1
-		control.show()
-		bottom.move_child(control, i)
+	# This runs on every game update, and hiding a button drops a press that has
+	# started on it, so only what changes is touched.
+	for child in bottom.get_children():
+		child.visible = order.has(child)
+	for i in order.size():
+		bottom.move_child(order[i], i)
 	for id in mobile_buttons:
 		var button: ScreenButton = mobile_buttons[id]
 		var screen: bool = Screens.IDS.has(id)

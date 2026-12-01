@@ -96,6 +96,22 @@ func _run() -> void:
 			if progressed:
 				check(main.menu_page.tiles.settings.visible and main.menu_page.tiles.market.visible,context+" / old pins do not strand screens")
 		check(before == main.codec.encode(main.session,1),"browsing and resizing preserve saved state")
+		# A game update must not hide a bar button, even briefly: that drops a press.
+		root.size = Vector2i(390,844)
+		main.size = Vector2(390,844)
+		main._workshop_screen("forge")
+		await settle()
+		var hidden: Array = []
+		for id in shell.mobile_buttons:
+			var button: Control = shell.mobile_buttons[id]
+			if button.visible:
+				var watch := func():
+					if not button.visible:
+						hidden.append(id)
+				button.visibility_changed.connect(watch)
+		main._refresh()
+		main._refresh()
+		check(hidden.is_empty(),"a game update leaves the bottom bar in place %s" % [hidden])
 		var garden_open: bool = main.session.ventures.screen_open(main.session,"cultivation")
 		check(shell.rail_buttons.cultivation.button.disabled != garden_open,"Garden opens only with cultivation")
 	main.save_notice = "Newer save · writes are disabled"
