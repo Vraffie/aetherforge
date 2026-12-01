@@ -1041,3 +1041,13 @@ written into the vein code, is now four settings there, and the Salvage Cache
 texts read the cache setting. Single numbers can be tried for one tool run with
 `set=drops.name:value`; the tables are edited in the file. Chest rank limits and
 other values that set the shape of a save stay with their systems.
+
+## 2026-12-01: balance numbers for upgrades
+
+The track limits, player-level unlocks and prices of the pickaxe, field kit and
+Workshop upgrades now live in `content/balance/upgrades.gd`, with the Workshop's
+depth limit. No value changed. Each bar-priced track is now described by its
+first bar, how many levels it stays on a bar, and how the amount rises, in place
+of a line of code per track. Raising a track past the last bar keeps asking for
+the last bar. The two depth-limit numbers can be tried for one tool run with
+`set=upgrades.name:value`; the track table is edited in the file.

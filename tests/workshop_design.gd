@@ -4,6 +4,7 @@ const PurchaseRow = preload("res://ui/purchase_row.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Screens = preload("res://domains/screens.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 class MemorySave extends "res://persistence/excavation_save.gd":
 	func open_slots(_slot: String, _older: Array[String], _time: int) -> Dictionary:
 		return {"loaded": {}, "can_save": false, "notice": ""}
@@ -69,7 +70,7 @@ func _run() -> void:
 					layout(context+" / "+tab+" / "+category)
 					if tab == "Tools":
 						for id in shell.upgrade_cards:
-							var expected: bool = Upgrades.TRACKS[id].menu == category and (id != "drill" or progressed)
+							var expected: bool = UpgradeBalance.tracks[id].menu == category and (id != "drill" or progressed)
 							check(shell.upgrade_cards[id].card.visible == expected,context+" / upgrade accessible "+id)
 			for i in range(20):
 				var position: Vector2 = main.mine_floor.rock_position(i)
@@ -104,8 +105,8 @@ func _run() -> void:
 	main.session = fixture(true)
 	main.session.damage = 40
 	for id in main.session.levels:
-		if Upgrades.TRACKS.has(id):
-			main.session.levels[id] = Upgrades.TRACKS[id].max
+		if UpgradeBalance.tracks.has(id):
+			main.session.levels[id] = UpgradeBalance.tracks[id].max
 	main._refresh()
 	for id in shell.upgrade_cards:
 		check(shell.upgrade_cards[id].buy.disabled,"maximum level disabled: "+id)

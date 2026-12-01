@@ -6,6 +6,7 @@ const Statistics = preload("res://domains/statistics.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -89,7 +90,7 @@ func _gates() -> void:
 		s.xp = PlayerLevel.total_for(needed) - 1
 		check(s.cap(id) == 0 and s.buy(id, 100) == 0 and s.levels[id] == 0, id + " waits for its level")
 		s.xp = PlayerLevel.total_for(needed)
-		check(s.cap(id) == Upgrades.TRACKS[id].max and s.buy(id) == 1, id + " opens at its level")
+		check(s.cap(id) == UpgradeBalance.tracks[id].max and s.buy(id) == 1, id + " opens at its level")
 	# Workshop upgrades and the first two Upgrades never wait.
 	var fresh = Session.new()
 	fresh.automation_unlocked = true

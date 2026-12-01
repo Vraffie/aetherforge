@@ -28,6 +28,7 @@ const FarmContent = preload("res://content/farm.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 const BELLOWS_TICKS: int = 2
 const EMBER_TICKS: int = 10
 const LIMIT: int = 9223372036854775807
@@ -168,7 +169,7 @@ func best_level() -> int:
 
 # Buys up to `limit` levels at once and returns how many were bought.
 func buy(id: String, limit: int = 1) -> int:
-	if not Upgrades.TRACKS.has(id):
+	if not UpgradeBalance.tracks.has(id):
 		return 0
 	var deal := plan(id, limit)
 	if deal.count > 0:

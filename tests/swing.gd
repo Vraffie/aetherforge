@@ -6,6 +6,7 @@ const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Mine = preload("res://art/workshop_mine.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 var failures: Array[String] = []
 
 func check(ok: bool, what: String) -> void:
@@ -41,7 +42,7 @@ func _start() -> void:
 	check(s.strike(6, [1, 5, 7, 11]) and _hurt(s) == [6] and s.crit.rolls == 0, "before any upgrade a swing hits one rock and draws nothing")
 	check(not s.cap("swing") == 0 and s.cap("sweep") == 0 and s.cap("aim") == 0 and s.cap("impact") == 0, "speed is sold from the start, the rest wait for the player level")
 	for id in ["swing", "sweep", "aim", "impact"]:
-		for level in range(Upgrades.TRACKS[id].max):
+		for level in range(UpgradeBalance.tracks[id].max):
 			var price: Dictionary = Upgrades.cost(id, level)
 			check(price.item >= 0 and price.item < 10 and price.amount > 0, "%s level %d is paid in a bar" % [id, level])
 	s.refinery.stock[0] = 100

@@ -10,6 +10,7 @@ const Overrides = preload("res://tools/overrides.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 
 # Ways of changing a value in place. get, has, keys and the like only read.
 const CHANGERS: String = "append|append_array|push_back|push_front|insert|erase|clear|merge|assign|resize|sort|sort_custom|shuffle|reverse|remove_at|pop_back|pop_front|pop_at|fill|set|get_or_add"
@@ -25,6 +26,7 @@ func _initialize() -> void:
 	_no_writes()
 	_rock_health()
 	_odds()
+	_prices()
 	_overrides()
 	_retuned()
 	print(JSON.stringify({"passed": failures.is_empty(), "failures": failures}))
@@ -113,6 +115,14 @@ func _odds() -> void:
 		check(grades.reduce(func(sum: int, grade: Dictionary) -> int: return sum + grade.percent, 0) == 100, "grade percents do not add up to 100: %s" % [grades])
 	check(DropBalance.vein_forms.reduce(func(sum: int, form: Dictionary) -> int: return sum + form.permille, 0) == 1000, "vein form chances do not add up to 1000")
 
+# Every price asks for a real bar or alloy, at least one of it.
+func _prices() -> void:
+	var items := Session.Materials.BARS + Session.Materials.ALLOYS.size()
+	for id in UpgradeBalance.tracks:
+		for level in range(1 if id == "pickaxe" else 0, UpgradeBalance.tracks[id].max):
+			var price: Dictionary = Session.Upgrades.cost(id, level)
+			check(price.item >= 0 and price.item < items and price.amount >= 1, "%s level %d has no usable price: %s" % [id, level, price])
+
 func _overrides() -> void:
 	check(Overrides.tunables("mine").has("rock_percent") and Overrides.tunables("mine").has("swing_reach"), "numbers are tunable")
 	for name in ["rock_overrides", "ROCKS_PER_SCREEN", "MAX_FLOOR"]:
@@ -123,7 +133,7 @@ func _overrides() -> void:
 	var guardian := Guardians.health(0)
 	var percent := MineBalance.rock_percent
 	var reach := MineBalance.swing_reach
-	for bad in ["mine.rock_percent", "rock_percent:5", "drops.odds:5", "mine.nothing:5", "mine.MAX_FLOOR:60", "guardians.COUNT:20", "mine.rock_overrides:5", "mine.rock_percent:2.5", "mine.rock_percent:-1", "mine.rock_percent:many", "mine.swing_reach:nan", "guardians.armour_share:0", "mine.strike_ticks_min:0", "drops.cache_rocks:0", "drops.vein_certain:0", "drops.lode_grades:5", "mine.rock_percent:440,mine.nothing:1"]:
+	for bad in ["mine.rock_percent", "rock_percent:5", "drops.odds:5", "mine.nothing:5", "mine.MAX_FLOOR:60", "guardians.COUNT:20", "mine.rock_overrides:5", "mine.rock_percent:2.5", "mine.rock_percent:-1", "mine.rock_percent:many", "mine.swing_reach:nan", "guardians.armour_share:0", "mine.strike_ticks_min:0", "drops.cache_rocks:0", "drops.vein_certain:0", "drops.lode_grades:5", "upgrades.workshop_cap_floors:0", "upgrades.tracks:5", "mine.rock_percent:440,mine.nothing:1"]:
 		check(Overrides.apply(bad) != "", bad + " is accepted")
 	check(MineBalance.rock_percent == percent and Grid.MAX_FLOOR == 30 and Guardians.COUNT == 10, "a refused change changes nothing")
 	check(Overrides.apply("mine.rock_percent:%d,mine.swing_reach:2.5" % (percent * 2)) == "", "a good change is refused")
@@ -146,6 +156,9 @@ func _played(resting: bool) -> Session:
 	s.refinery.stock[0] = 80
 	s.bastion.power = MineBalance.power_max - 1
 	s.damage = 12
+	for id in UpgradeBalance.tracks:
+		if UpgradeBalance.tracks[id].menu == "Workshop":
+			s.levels[id] = Session.Upgrades.cap(id, 14)
 	s.guardians.dealt = floor(Guardians.health(4) * 0.9)
 	s.chests.rocks_broken = 500
 	s.chests.caches_opened = 20

@@ -9,6 +9,7 @@ const Session = preload("res://domains/excavation_session.gd")
 const Screens = preload("res://domains/screens.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 # Text that means a screen changes the game itself instead of asking for an
 # action. It cannot catch everything, so review screen changes too.
 const FORBIDDEN: Dictionary = {
@@ -1014,9 +1015,9 @@ func _levels() -> void:
 			if main.shop[id].card.visible:
 				listed.append(id)
 				tops[main.shop[id].card.global_position.y] = true
-				check(Upgrades.TRACKS[id].menu == title, "%s is listed under its own tab" % id)
+				check(UpgradeBalance.tracks[id].menu == title, "%s is listed under its own tab" % id)
 		check(tops.size() <= 2, "%s reflows within the desktop page" % title)
-	check(listed.size() == Upgrades.TRACKS.size(), "every track has a card")
+	check(listed.size() == UpgradeBalance.tracks.size(), "every track has a card")
 	main.upgrades_archive.button_pressed = false
 	main.menu_buttons["Upgrades"].pressed.emit()
 	main.session = shown

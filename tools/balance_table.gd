@@ -31,6 +31,7 @@ const MineBalance = preload("res://content/balance/mine.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
 const Overrides = preload("res://tools/overrides.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 
 var rows: Array[String] = ["group,name,index,value"]
 
@@ -91,12 +92,12 @@ func _mine() -> void:
 		_row("mine", "rock_cogs", Swarm.rock_cogs(floor_number), floor_number)
 	_row("mine", "strike_ticks", MineBalance.strike_ticks)
 	_row("mine", "respawn_ticks", MineBalance.respawn_ticks)
-	for level in range(Upgrades.TRACKS.swing.max + 1):
+	for level in range(UpgradeBalance.tracks.swing.max + 1):
 		_row("mine", "swing_rate", Swing.rate(level), level)
-	for level in range(Upgrades.TRACKS.aim.max + 1):
+	for level in range(UpgradeBalance.tracks.aim.max + 1):
 		_row("mine", "crit_chance", Swing.crit_chance(level), level)
 		_row("mine", "crit_certain_within", Swing.certain_within(Swing.crit_chance(level)), level)
-	for level in range(Upgrades.TRACKS.impact.max + 1):
+	for level in range(UpgradeBalance.tracks.impact.max + 1):
 		_row("mine", "crit_force", Swing.crit_force(level), level)
 	_row("mine", "swing_reach", MineBalance.swing_reach)
 	_row("mine", "swing_most_near", Swing.MOST_NEAR)
@@ -146,8 +147,8 @@ func _drops() -> void:
 		_row("drops", "vein_rarity", Veins.rarity(kind), kind)
 
 func _upgrades() -> void:
-	for id in Upgrades.TRACKS:
-		var most: int = Upgrades.TRACKS[id].max
+	for id in UpgradeBalance.tracks:
+		var most: int = UpgradeBalance.tracks[id].max
 		_row("upgrades", id + ".max", most)
 		_row("upgrades", id + ".player_level", Upgrades.unlock_level(id))
 		# The pickaxe starts at level 1, everything else at 0.
@@ -155,6 +156,13 @@ func _upgrades() -> void:
 			var price: Dictionary = Upgrades.cost(id, level)
 			_row("upgrades", id + ".item", price.item, level)
 			_row("upgrades", id + ".amount", price.amount, level)
+	# The Workshop's depth limit by floor, alone and with three bonus levels.
+	for id in UpgradeBalance.tracks:
+		if UpgradeBalance.tracks[id].menu != "Workshop":
+			continue
+		for floor_number in range(1, Grid.MAX_FLOOR + 1):
+			_row("upgrades", id + ".cap", Upgrades.cap(id, floor_number), floor_number)
+			_row("upgrades", id + ".cap_bonus_3", Upgrades.cap(id, floor_number, 3), floor_number)
 	_numbers("upgrades", "alloys", Materials.ALLOYS)
 
 func _automata() -> void:

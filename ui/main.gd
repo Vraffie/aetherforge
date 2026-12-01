@@ -156,6 +156,7 @@ var dev_button: Button
 const CatchUpView = preload("res://ui/catch_up_view.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 # Longer times away are worked through over several frames, with progress shown.
 const STEPPED_SECONDS: int = 900
 const STEP_TICKS: int = 100
@@ -597,7 +598,7 @@ func _refresh_level() -> void:
 	level_bar.value = 100.0 * into / (need * PlayerLevel.POINT)
 	var words := "Level %d  ·  %d / %d XP" % [level, into / PlayerLevel.POINT, need]
 	var next: String = Upgrades.next_unlock(level)
-	level_bar.tooltip_text = "%s at level %d" % [Upgrades.TRACKS[next].title, Upgrades.unlock_level(next)] if next != "" else ""
+	level_bar.tooltip_text = "%s at level %d" % [UpgradeBalance.tracks[next].title, Upgrades.unlock_level(next)] if next != "" else ""
 	level_label.text = words
 
 func _build_shop(parent: Control) -> void:
@@ -615,7 +616,7 @@ func _build_shop(parent: Control) -> void:
 	buy_mode.toggle_mode = true
 	buy_mode.toggled.connect(func(_enabled: bool): _refresh())
 	var cards := Design.grid(parent, 180, 3)
-	for id in Upgrades.TRACKS:
+	for id in UpgradeBalance.tracks:
 		var card := _column(cards)
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		card.add_theme_constant_override("separation", 2)
@@ -668,13 +669,13 @@ func _effect_text(id: String) -> String:
 
 func _refresh_shop() -> void:
 	var next: String = Upgrades.next_unlock(session.player_level())
-	shop_hint.text = "%s opens at level %d" % [Upgrades.TRACKS[next].title, Upgrades.unlock_level(next)] if next != "" else "All equipment tracks discovered"
+	shop_hint.text = "%s opens at level %d" % [UpgradeBalance.tracks[next].title, Upgrades.unlock_level(next)] if next != "" else "All equipment tracks discovered"
 	if next != "" and Upgrades.unlock_level(next) > session.level_limit() and not session.guardians.all_beaten():
 		shop_hint.text += " · beat the %s to raise your level limit" % Ladder.title(session.guardians.beaten)
 	buy_mode.text = "Buy max" if buy_mode.button_pressed else "Buy ×1"
 	for id in shop:
 		var card: Dictionary = shop[id]
-		var track: Dictionary = Upgrades.TRACKS[id]
+		var track: Dictionary = UpgradeBalance.tracks[id]
 		var level: int = session.level(id)
 		var cap: int = session.cap(id)
 		var waiting: bool = session.player_level() < Upgrades.unlock_level(id)
@@ -702,7 +703,7 @@ func _refresh_shop() -> void:
 		button.tooltip_text = _cost_hint(id, level, deal)
 
 func _cost_hint(id: String, level: int, deal: Dictionary) -> String:
-	if level >= Upgrades.TRACKS[id].max:
+	if level >= UpgradeBalance.tracks[id].max:
 		return ""
 	var costs: Dictionary = deal.cost
 	if deal.count == 0:

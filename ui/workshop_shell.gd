@@ -22,6 +22,7 @@ const Unlocks = preload("res://domains/unlocks.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 const PILLARS: Array = [["excavation","mine","Mine"],["forge","forge","Forge"],["bastion","bastion","Bastion"],["research","research","Research"],["cultivation","garden","Garden"],["","archive","Archive"],["reforge","reforge","Reforge"]]
 var mobile: bool = false
 var stacked: bool = false
@@ -296,7 +297,7 @@ func _build_inspector() -> void:
 		button.add_theme_font_size_override("font_size",12)
 		equipment_buttons[category] = button
 	_heading(tools_view, "Equipment")
-	for id in Upgrades.TRACKS:
+	for id in UpgradeBalance.tracks:
 		var purchase := PurchaseRow.new()
 		tools_view.add_child(purchase)
 		purchase.pressed.connect(func():action_requested.emit("buy_upgrade",{"id":id,"limit":1}))
@@ -336,7 +337,7 @@ func _show_equipment(category: String) -> void:
 	for id in equipment_buttons:
 		equipment_buttons[id].set_pressed_no_signal(id == category)
 	for id in upgrade_cards:
-		upgrade_cards[id].card.visible = Upgrades.TRACKS[id].menu == category and (id != "drill" or _automation_open)
+		upgrade_cards[id].card.visible = UpgradeBalance.tracks[id].menu == category and (id != "drill" or _automation_open)
 
 func _show_drawer(title: String) -> void:
 	_tab = title
@@ -449,11 +450,11 @@ func _refresh_cards(model) -> void:
 	for id in upgrade_cards:
 		var card: Dictionary = upgrade_cards[id]
 		var level: int = model.level(id)
-		var full: bool = level >= Upgrades.TRACKS[id].max
+		var full: bool = level >= UpgradeBalance.tracks[id].max
 		var after: int = level if full else level+1
-		card.title.text = Upgrades.TRACKS[id].title
+		card.title.text = UpgradeBalance.tracks[id].title
 		card.level.text = str(level)
-		card.card.visible = Upgrades.TRACKS[id].menu == equipment_category and (id != "drill" or model.automation_unlocked)
+		card.card.visible = UpgradeBalance.tracks[id].menu == equipment_category and (id != "drill" or model.automation_unlocked)
 		if id == "pickaxe":
 			var now: float = model.strike_damage()
 			var next: float = model.strike_damage_at(after)
@@ -476,7 +477,7 @@ func _refresh_cards(model) -> void:
 		else:
 			var effect: String = {"prospect":"ore modifier", "study":"XP modifier", "grease":"crew power", "salvage":"Cog modifier", "edge":"mine modifier", "seams":"ore modifier"}.get(id,"modifier")
 			card.delta.text = "+10 pp %s" % effect
-		var price: Dictionary = Upgrades.cost(id,mini(level,Upgrades.TRACKS[id].max-1))
+		var price: Dictionary = Upgrades.cost(id,mini(level,UpgradeBalance.tracks[id].max-1))
 		var held: int = model.refinery.stock[price.item]
 		card.cost.text = "%d %s" % [price.amount,Materials.item_name(price.item,price.amount)]
 		card.reason.text = "%s / %s held" % [D.amount(held),D.amount(price.amount)]
@@ -484,7 +485,7 @@ func _refresh_cards(model) -> void:
 		var can: bool = not full and model.plan(id,1).count > 0
 		card.buy.disabled = not can
 		card.buy.set_available(can, full)
-		card.buy.tooltip_text = "%s %d → %d\n%s\nCost: %d %s · %d held" % [Upgrades.TRACKS[id].title,level,after,card.delta.text,price.amount,Materials.item_name(price.item,price.amount),held]
+		card.buy.tooltip_text = "%s %d → %d\n%s\nCost: %d %s · %d held" % [UpgradeBalance.tracks[id].title,level,after,card.delta.text,price.amount,Materials.item_name(price.item,price.amount),held]
 		if not full and not can and held >= price.amount:
 			card.reason.text = "Level %d required" % Upgrades.unlock_level(id) if model.player_level() < Upgrades.unlock_level(id) else "Reach deeper floors"
 		if id in SWING_TIPS:

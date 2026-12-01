@@ -23,6 +23,7 @@ const Unlocks = preload("res://domains/unlocks.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const Overrides = preload("res://tools/overrides.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 
 # think: seconds between decisions. taps: strikes a second before automatic mining,
 # auto_taps: after it. every/burst: play only `burst` seconds out of each `every`.
@@ -118,8 +119,8 @@ func _decide(target: int, stall: bool) -> void:
 		if _act("research_auto_mine"):
 			_act("set_auto_mine", {"on": true})
 	_defend()
-	for id in Upgrades.TRACKS:
-		if not _act("buy_upgrade", {"id": id, "limit": 1}) and Upgrades.TRACKS[id].menu == "Workshop":
+	for id in UpgradeBalance.tracks:
+		if not _act("buy_upgrade", {"id": id, "limit": 1}) and UpgradeBalance.tracks[id].menu == "Workshop":
 			_alloy_for(id)
 	# Spare bars of the first tier become Bastion power.
 	if s.refinery.stock[0] >= 12 or (s.damage > 5 and s.refinery.stock[0] >= 2):
@@ -233,7 +234,7 @@ func _prestige(target: int, stall: bool) -> void:
 func _navigate() -> void:
 	var target: int = s.mining.deepest
 	var farm := false
-	if s.damage < Upgrades.TRACKS.pickaxe.max:
+	if s.damage < UpgradeBalance.tracks.pickaxe.max:
 		var price: Dictionary = Upgrades.cost("pickaxe", s.damage)
 		var floor_needed: int = Materials.first_floor(price.item)
 		if s.refinery.stock[price.item] < price.amount and floor_needed <= s.mining.deepest:
@@ -271,7 +272,7 @@ func _bottleneck() -> String:
 		if guards.pierce(s.strike_damage()) == 0:
 			return "guardian armour"
 		return "guardian fight"
-	if s.damage >= Upgrades.TRACKS.pickaxe.max:
+	if s.damage >= UpgradeBalance.tracks.pickaxe.max:
 		return "rocks"
 	var price: Dictionary = Upgrades.cost("pickaxe", s.damage)
 	if s.refinery.stock[price.item] >= price.amount:

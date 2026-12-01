@@ -16,6 +16,7 @@ const Goals = preload("res://content/goals.gd")
 const Venture = preload("res://content/ventures.gd")
 const StatisticsPage = preload("res://ui/statistics_page.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 
 var failures: Array[String] = []
 var codec = Save.new()
@@ -71,7 +72,7 @@ func _finish(s) -> void:
 		s.research.done.append(project.id)
 	s.skills.assign(SkillTree.SKILLS.keys())
 	for id in Completion.WORKSHOP:
-		s.levels[id] = Upgrades.TRACKS[id].max
+		s.levels[id] = UpgradeBalance.tracks[id].max
 	s.automata.count = Swarm.MAX_COUNT
 	s.automata.power = Swarm.TRACKS.power.max
 	s.automata.speed = Swarm.TRACKS.speed.max
@@ -116,7 +117,7 @@ func _everything() -> void:
 	# The workshop counts to the limit the deepest floor of World 1 allows.
 	var top := Upgrades.cap("edge", 30, SkillTree.PATTERNS_LEVELS)
 	s.levels["edge"] = top
-	check(Completion.percent(s) == 1000 and top <= Upgrades.TRACKS.edge.max, "the reachable workshop top is enough")
+	check(Completion.percent(s) == 1000 and top <= UpgradeBalance.tracks.edge.max, "the reachable workshop top is enough")
 
 func _reforge_keeps() -> void:
 	var s = Session.new()

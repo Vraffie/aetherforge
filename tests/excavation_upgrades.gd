@@ -3,6 +3,7 @@ const Session = preload("res://domains/excavation_session.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Save = preload("res://persistence/excavation_save.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -121,7 +122,7 @@ func _saves() -> void:
 	s.guardians.beaten = s.guardians.passed_by(12)
 	s.refinery.stock.fill(200)
 	s.xp = PlayerLevel.total_for(15)
-	for id in Upgrades.TRACKS:
+	for id in UpgradeBalance.tracks:
 		check(s.buy(id, 2) > 0, "buys " + id)
 	s.mining.ores[0] = 30
 	s.mining.ores[7] = 15

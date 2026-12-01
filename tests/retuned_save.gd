@@ -34,6 +34,7 @@ const FarmContent = preload("res://content/farm.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 const HIGH: int = 500000000 # Above every timer and bad-luck limit.
 
 var failures: Array[String] = []
@@ -114,7 +115,7 @@ func _helpers() -> void:
 
 func _mine() -> void:
 	var d := _state()
-	var damage: int = Upgrades.TRACKS.pickaxe.max + 15
+	var damage: int = UpgradeBalance.tracks.pickaxe.max + 15
 	d.damage = damage
 	_keeps(d, "pickaxe above the top", func(s): return s.damage, damage)
 	d = _state()
@@ -155,12 +156,12 @@ func _forge_and_chests() -> void:
 	check(early != null and early.refinery.remaining == Refinery.DURATION_TICKS, "forge timer cut")
 	_keeps(d, "forge still pays the batch", func(s): return s.refinery.stock[0] + s.refinery.batch[0], 1)
 	d = _state()
-	for id in Upgrades.TRACKS:
+	for id in UpgradeBalance.tracks:
 		if d.levels.has(id) and id != "feeder":
-			d.levels[id] = Upgrades.TRACKS[id].max + 5
+			d.levels[id] = UpgradeBalance.tracks[id].max + 5
 	var want := {}
 	for id in Session.new().levels:
-		want[id] = Upgrades.TRACKS[id].max + 5
+		want[id] = UpgradeBalance.tracks[id].max + 5
 	_keeps(d, "forge and drill levels above the top", func(s): return s.levels, want)
 	# More caches and coffers opened than today's rock counts would give.
 	d = _state()
