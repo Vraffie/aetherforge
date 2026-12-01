@@ -11,6 +11,7 @@ const FILES: Dictionary = {
 	"automata": preload("res://content/balance/automata.gd"),
 	"prestige": preload("res://content/balance/prestige.gd"),
 	"progression": preload("res://content/balance/progression.gd"),
+	"unlocks": preload("res://content/balance/unlocks.gd"),
 }
 # The game divides by these or stops working without them, so 0 is refused.
 const ABOVE_ZERO: Array[String] = ["rock_base", "rock_growth", "rock_percent", "strike_ticks", "strike_ticks_min", "respawn_ticks", "power_max", "swing_base_rate", "health_rocks", "armour_share", "fight_ticks", "keg_refill_ticks", "keg_hits", "lode_find_limit", "lode_best_limit", "geode_find_percent", "geode_find_limit", "geode_best_limit", "cache_rocks", "coffer_rocks", "vein_rarity_base", "vein_alloy_rarity_base", "vein_certain", "workshop_cap_floors", "swing_ticks", "rock_cogs_floors", "gate_floor", "level_cost_base", "refine_cost", "refine_ticks"]

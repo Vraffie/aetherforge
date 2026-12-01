@@ -16,10 +16,6 @@ const SCREENS: Dictionary = {
 	"provisions": "Meals, tonics and flasks",
 }
 
-# The deepest floor, in any cycle, that opens a screen. Companions opens with the
-# first companion, Collections with its first find.
-const SCREEN_FLOORS: Dictionary = {"supplies": 4, "exploration": 7, "arcanum": 10, "cultivation": 7, "provisions": 7}
-
 # Drawn by domains/ventures/farm.gd.
 const FARM_SCREENS: Array[String] = ["cultivation", "provisions"]
 

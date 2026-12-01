@@ -27,6 +27,8 @@ const Market = preload("res://domains/market/market.gd")
 const Research = preload("res://domains/research/research.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Session = preload("res://domains/excavation_session.gd")
+const Unlocks = preload("res://domains/unlocks.gd")
+const UnlocksBalance = preload("res://content/balance/unlocks.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
@@ -56,6 +58,7 @@ func _initialize() -> void:
 	_automata()
 	_prestige()
 	_progression()
+	_unlocks()
 	var text := "\n".join(rows) + "\n"
 	if paths.is_empty():
 		print(text)
@@ -208,6 +211,16 @@ func _prestige() -> void:
 	_row("prestige", "bench_auto_floor_low", Bench.floor_low())
 	_row("prestige", "bench_auto_floor_high", Bench.FLOOR_HIGH)
 	_numbers("prestige", "bench_auto_waits", Bench.WAITS)
+
+func _unlocks() -> void:
+	for screen in UnlocksBalance.screen_floors:
+		_row("unlocks", "screen_floor." + screen, UnlocksBalance.screen_floors[screen])
+	_row("unlocks", "challenge_guardians", UnlocksBalance.challenge_guardians)
+	_row("unlocks", "mastery_guardians", UnlocksBalance.mastery_guardians)
+	_row("unlocks", "tactics_waves", UnlocksBalance.tactics_waves)
+	var fresh = Session.new()
+	for screen in ["supplies", "exploration", "arcanum", "cultivation", "provisions", "challenges", "records", "mastery", "tactics"]:
+		_row("unlocks", "goal." + screen, Unlocks.goal(fresh, screen))
 
 func _progression() -> void:
 	for level in range(1, PlayerLevel.MAX_LEVEL + 1):

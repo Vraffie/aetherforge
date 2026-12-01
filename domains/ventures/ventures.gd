@@ -10,6 +10,7 @@ const Ranks = preload("res://domains/ventures/ranks.gd")
 const Goals = preload("res://domains/ventures/goals.gd")
 const Farm = preload("res://domains/ventures/farm.gd")
 const FarmContent = preload("res://content/farm.gd")
+const UnlocksBalance = preload("res://content/balance/unlocks.gd")
 
 const CURRENCIES: Array[String] = ["shards", "scrip", "fuel", "reagent", "fragments"]
 const LIMIT: int = 9223372036854775807
@@ -83,8 +84,8 @@ static func _group(id: String) -> Dictionary:
 
 # Whether one of the engine's screens is open. A screen never locks again.
 func screen_open(s, screen: String) -> bool:
-	if Content.SCREEN_FLOORS.has(screen):
-		return s.best_floor() >= Content.SCREEN_FLOORS[screen]
+	if UnlocksBalance.screen_floors.has(screen):
+		return s.best_floor() >= UnlocksBalance.screen_floors[screen]
 	for group in Content.GROUPS:
 		if group.screen == screen and owned_in(group.id) > 0:
 			return true

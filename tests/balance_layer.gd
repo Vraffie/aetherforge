@@ -18,6 +18,8 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const ProgressionBalance = preload("res://content/balance/progression.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
+const UnlocksBalance = preload("res://content/balance/unlocks.gd")
+const Unlocks = preload("res://domains/unlocks.gd")
 
 # Ways of changing a value in place. get, has, keys and the like only read.
 const CHANGERS: String = "append|append_array|push_back|push_front|insert|erase|clear|merge|assign|resize|sort|sort_custom|shuffle|reverse|remove_at|pop_back|pop_front|pop_at|fill|set|get_or_add"
@@ -36,6 +38,7 @@ func _initialize() -> void:
 	_prices()
 	_prestige()
 	_progression()
+	_unlock_text()
 	_overrides()
 	_retuned()
 	print(JSON.stringify({"passed": failures.is_empty(), "failures": failures}))
@@ -158,6 +161,21 @@ func _progression() -> void:
 	check(PlayerLevel.total_for(4) == plain + 6 * PlayerLevel.POINT, "level totals follow a changed cost")
 	ProgressionBalance.level_cost_base = usual
 	check(PlayerLevel.total_for(4) == plain, "level totals follow the cost back")
+
+# What a locked screen asks for follows the numbers.
+func _unlock_text() -> void:
+	var floors := UnlocksBalance.screen_floors
+	var mastery := UnlocksBalance.mastery_guardians
+	var fresh = Session.new()
+	UnlocksBalance.screen_floors = {"supplies": 7, "exploration": 8, "arcanum": 10, "cultivation": 7, "provisions": 7}
+	check(Unlocks.goal(fresh, "supplies") == "Beat the guardian on floor 6", "a floor past a guardian names it")
+	check(Unlocks.goal(fresh, "exploration") == "Reach floor 8", "another floor is named itself")
+	fresh.mining.deepest = 7
+	check(Unlocks.open(fresh, "supplies") and not Unlocks.open(fresh, "exploration"), "the screens open at the changed floors")
+	UnlocksBalance.screen_floors = floors
+	UnlocksBalance.mastery_guardians = 12
+	check(Unlocks.goal(fresh, "mastery") == "Beat the guardian on floor 36", "a guardian past the named ones is still asked for")
+	UnlocksBalance.mastery_guardians = mastery
 
 func _prices() -> void:
 	var swarm = Swarm.new()
