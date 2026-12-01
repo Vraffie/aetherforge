@@ -23,10 +23,12 @@ const Save = preload("res://persistence/excavation_save.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
+const PAGE_GUTTER := 16 # On phones, the space beside every page but the mine.
 const PILLARS: Array = [["excavation","mine","Mine"],["forge","forge","Forge"],["bastion","bastion","Bastion"],["research","research","Research"],["cultivation","garden","Garden"],["","archive","Archive"],["reforge","reforge","Reforge"]]
 var mobile: bool = false
 var stacked: bool = false
 var pages_host: VBoxContainer
+var gutters: Array[MarginContainer] = [] # Side space around every page but the mine.
 var mine_host: Control
 var inspector: PanelContainer
 var world_frame: PanelContainer
@@ -200,7 +202,7 @@ func _build() -> void:
 	content.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	warning = _button(content, "", func(): screen_requested.emit("settings"))
 	warning.hide()
-	secondary_header = _column(content, 4)
+	secondary_header = _column(_gutter(content), 4)
 	secondary_title = _label(secondary_header, "", 26)
 	secondary_context = _label(secondary_header, "", 14, P.TEXT_DIM)
 	secondary_guide = _button(secondary_header,"",func():guide_requested.emit(),"QuietButton")
@@ -214,7 +216,9 @@ func _build() -> void:
 	content.add_child(work_area)
 	_build_world()
 	_build_inspector()
-	pages_host = _column(content)
+	var page_gutter := _gutter(content)
+	page_gutter.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pages_host = _column(page_gutter)
 	pages_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	bottom = _row(root_column, 0)
 	for item in [["excavation","mine","Mine"],["forge","forge","Forge"],["bastion","bastion","Bastion"],["research","research","Research"],["","more","More"]]:
@@ -238,6 +242,12 @@ func _nav_button(parent: Node, id: String, icon_name: String, caption: String, d
 	button.tooltip_text = caption
 	button.set_meta("caption", caption)
 	return {"button":button,"icon":icon,"label":label}
+
+func _gutter(parent: Node) -> MarginContainer:
+	var gutter := MarginContainer.new()
+	parent.add_child(gutter)
+	gutters.append(gutter)
+	return gutter
 
 func _build_world() -> void:
 	world_frame = _frame(work_area, P.VOID, 0)
@@ -359,6 +369,9 @@ func _arrange() -> void:
 		safe_frame.add_theme_constant_override("margin_"+edge,insets[edge]-16)
 	rail.visible = not mobile
 	bottom.visible = mobile
+	for gutter in gutters:
+		for edge in ["left", "right"]:
+			gutter.add_theme_constant_override("margin_" + edge, PAGE_GUTTER if mobile else 0)
 	work_area.vertical = stacked
 	for key in hud_items:
 		if hud_items[key].has_meta("caption"):
@@ -391,6 +404,8 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	_mine_screen = current == "excavation"
 	work_area.visible = _mine_screen
 	pages_host.visible = not _mine_screen
+	for gutter in gutters:
+		gutter.visible = not _mine_screen
 	secondary_header.visible = not _mine_screen
 	secondary_title.text = caption
 	secondary_context.text = context

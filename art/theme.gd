@@ -47,6 +47,12 @@ static func build() -> Theme:
 	_buttons(theme, "PrimaryButton", Palette.AMBER, Palette.VOID, Palette.AMBER_DIM.lightened(0.08))
 	_buttons(theme, "EmberButton", Palette.EMBER, Palette.VOID, Palette.EMBER.darkened(0.1))
 	_buttons(theme, "QuietButton", Color.TRANSPARENT, Palette.TEXT_DIM, Palette.SLATE)
+	# A one-sign button such as ‹ or ›: no wider than its touch target.
+	_buttons(theme, "StepButton", Color.TRANSPARENT, Palette.TEXT_DIM, Palette.SLATE)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		var narrow := theme.get_stylebox(state, "StepButton") as StyleBoxFlat
+		narrow.content_margin_left = 4
+		narrow.content_margin_right = 4
 	_buttons(theme, "TabButton", Color.TRANSPARENT, Palette.TEXT, Palette.SLATE)
 	_buttons(theme, "NavButton", Color.TRANSPARENT, Palette.TEXT, Palette.SLATE)
 	# The choice in force among several. It stays bright while it cannot be pressed.

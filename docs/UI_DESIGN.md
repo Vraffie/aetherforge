@@ -267,3 +267,15 @@ motion stay at the sides so that rocks read clearly.
 Motion is drawn on its own layer, 20 times a second, so the stonework is not
 redrawn. With Reduced motion it holds still. Frame cost on a phone is not
 measured. Another world needs its own backdrop.
+
+## 2026-12-01: phone side space
+
+The main phone target is 1206 x 2622 pixels, portrait. The canvas scales from 390
+logical pixels wide, about 3.09 times there, and grows taller with the screen.
+
+- On phones every page except the mine keeps 16 logical pixels at each side. The
+  mine art still reaches both edges.
+- One-sign buttons such as ‹ and › use the `StepButton` role: narrow padding, still
+  at least 48 x 48, so the control beside them keeps its words.
+
+Safe areas and touch on a real device are not verified.

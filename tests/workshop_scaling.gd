@@ -16,7 +16,7 @@ func _run() -> void:
 	main.codec = MemorySave.new()
 	root.add_child(main)
 	main.set_process(false)
-	for extent in [Vector2i(1170,2532), Vector2i(1080,2400), Vector2i(1640,2360), Vector2i(2360,1640), Vector2i(2048,2732), Vector2i(2732,2048)]:
+	for extent in [Vector2i(1206,2622), Vector2i(1170,2532), Vector2i(1080,2400), Vector2i(1640,2360), Vector2i(2360,1640), Vector2i(2048,2732), Vector2i(2732,2048)]:
 		root.size = extent
 		for i in range(8):
 			await process_frame
@@ -32,6 +32,19 @@ func _run() -> void:
 		for entry in shell.mobile_buttons.values():
 			if entry.button.size.x < 48 or entry.button.size.y < 48:
 				failures.append("%s / undersized mobile navigation" % extent)
+		# A phone page keeps space at both sides; the mine art reaches the edges.
+		if main.compact:
+			for page in ["forge", "excavation"]:
+				shell.refresh(main.session, page, page.capitalize(), "", "")
+				for i in range(4):
+					await process_frame
+				var area: Rect2 = shell.pages_host.get_global_rect() if page == "forge" else shell.world_frame.get_global_rect()
+				var left: float = area.position.x - bounds.position.x
+				var right: float = bounds.end.x - area.end.x
+				if page == "forge" and (left < 15 or right < 15):
+					failures.append("%s / page touches the screen edge: %s %s" % [extent, left, right])
+				if page == "excavation" and (left > 1 or right > 1):
+					failures.append("%s / mine no longer reaches the edges: %s %s" % [extent, left, right])
 	main.free()
 	for failure in failures:
 		push_error(failure)

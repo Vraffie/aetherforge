@@ -113,6 +113,7 @@ func _build_browse(column: Node) -> void:
 	chooser.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	chooser.fit_to_longest_item = false
 	chooser.clip_text = true
+	chooser.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	chooser.tooltip_text = "All guardians"
 	for index in range(Roster.COUNT):
 		if index == Guardians.COUNT:
@@ -125,7 +126,7 @@ func _build_browse(column: Node) -> void:
 	next_button = _step_button(browse, "›", "Next guardian", 1)
 
 func _step_button(row: Node, words: String, hint: String, step: int) -> Button:
-	var button := Design.button(row, words, func(): _look(shown + step), "QuietButton")
+	var button := Design.button(row, words, func(): _look(shown + step), "StepButton")
 	button.autowrap_mode = TextServer.AUTOWRAP_OFF
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.custom_minimum_size = Vector2(Design.TOUCH, Design.TOUCH)
