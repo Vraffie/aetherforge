@@ -6,6 +6,7 @@ const PlayerLevel = preload("res://domains/player_level.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -40,7 +41,7 @@ func _fixed_results() -> void:
 
 func _limits() -> void:
 	var total := 0
-	for grade in Geodes.GRADES:
+	for grade in DropBalance.geode_grades:
 		total += grade.percent
 	check(total == 100, "grade odds add up")
 	var longest := 0
@@ -73,10 +74,10 @@ func _limits() -> void:
 				worst_wait = maxi(worst_wait, since)
 				since = 0
 		worst_wait = maxi(worst_wait, since)
-	check(longest == Geodes.FIND_LIMIT, "no wait for a geode is longer than the limit: %d" % longest)
-	check(worst_wait == Geodes.BEST_LIMIT, "no wait for the best grade is longer than the limit: %d" % worst_wait)
+	check(longest == DropBalance.geode_find_limit, "no wait for a geode is longer than the limit: %d" % longest)
+	check(worst_wait == DropBalance.geode_best_limit, "no wait for the best grade is longer than the limit: %d" % worst_wait)
 	var average := float(rocks) / finds
-	var shown: float = Geodes.average_wait(Geodes.FIND_PERCENT, Geodes.FIND_LIMIT)
+	var shown: float = Geodes.average_wait(DropBalance.geode_find_percent, DropBalance.geode_find_limit)
 	check(absf(average - shown) < 1.5, "the shown average matches play: %f %f" % [average, shown])
 	var long_run: Array[float] = Geodes.long_run_percents()
 	for grade in range(3):
@@ -127,7 +128,7 @@ func _opening() -> void:
 		var reloaded: Dictionary = codec.decode(codec.encode(s, 100))
 		var result: Array = s.open_geode()
 		check(not reloaded.is_empty() and reloaded.session.open_geode() == result, "reloading does not change what is inside")
-		var worth: int = Geodes.GRADES[result[0]].worth
+		var worth: int = DropBalance.geode_grades[result[0]].worth
 		match result[1]:
 			"bars": check(result[2] == worth and s.refinery.stock[Materials.tier_of(30)] == bars + worth, "bars arrive")
 			"cogs": check(result[2] == worth * 30 and s.automata.cogs == cogs + worth * 30, "Cogs arrive")

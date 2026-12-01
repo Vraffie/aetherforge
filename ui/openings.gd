@@ -3,6 +3,7 @@ extends RefCounted
 # open_all and changes nothing.
 const Materials = preload("res://content/materials.gd")
 const Geodes = preload("res://domains/vault/geodes.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 
 static func many(count: int, word: String) -> String:
 	return "%d %s%s" % [count, word, "" if count == 1 else "s"]
@@ -44,7 +45,7 @@ static func summary(total: Dictionary, waiting: int) -> String:
 	var grades: Array[String] = []
 	for grade in range(total.grades.size()):
 		if total.grades[grade] > 0:
-			grades.append("%d %s" % [total.grades[grade], Geodes.GRADES[grade].title])
+			grades.append("%d %s" % [total.grades[grade], DropBalance.geode_grades[grade].title])
 	if not grades.is_empty():
 		lines.append("Geode grades: %s." % ", ".join(grades))
 	if waiting > 0:

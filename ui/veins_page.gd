@@ -8,6 +8,7 @@ const Veins = preload("res://domains/mining/veins.gd")
 const Materials = preload("res://content/materials.gd")
 const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Palette = preload("res://art/palette.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 var held_label: Label
 var bonus_label: Label
 var limits_label: Label
@@ -19,7 +20,7 @@ func _init() -> void:
 	add_theme_constant_override("separation", 5)
 	held_label = _line(self, 20, Palette.AMBER)
 	bonus_label = _line(self, 14, Palette.TEXT)
-	for kind in range(Veins.KINDS.size()):
+	for kind in range(DropBalance.vein_kinds.size()):
 		if kind == 0:
 			_line(self, 16, Palette.TEAL, "Ore veins")
 		elif kind == Materials.BARS:
@@ -35,7 +36,7 @@ func _init() -> void:
 		row.add_child(button)
 		rows.append({"words": words, "button": button, "surveyed": false})
 	_line(self, 16, Palette.TEAL, "Forms")
-	for form in Veins.FORMS:
+	for form in DropBalance.vein_forms:
 		var limit := ", this or better within %d veins" % form.limit if form.limit > 0 else ""
 		var chance: String = "%d" % (form.permille / 10) if form.permille % 10 == 0 else "%.1f" % (form.permille / 10.0)
 		_line(self, 14, Palette.TEXT, "%s %s%%, pays %d%s" % [form.title, chance, form.pays, limit])
@@ -85,17 +86,17 @@ static func _goal(s, kind: int) -> String:
 
 func _found_forms(s, kind: int) -> String:
 	var names: Array[String] = []
-	for form in range(Veins.FORMS.size()):
+	for form in range(DropBalance.vein_forms.size()):
 		if (s.veins.seen[kind] >> form) & 1:
-			names.append(Veins.FORMS[form].title)
-	return "Found %d/%d%s" % [names.size(), Veins.FORMS.size(), ": " + ", ".join(names) if not names.is_empty() else ""]
+			names.append(DropBalance.vein_forms[form].title)
+	return "Found %d/%d%s" % [names.size(), DropBalance.vein_forms.size(), ": " + ", ".join(names) if not names.is_empty() else ""]
 
 func show_state(s) -> void:
 	var veins = s.veins
 	held_label.text = "%d of %d versions found" % [veins.found_versions(), Veins.versions()]
 	bonus_label.text = "%d vein%s found. Veins pay +%d%%." % [veins.found, "" if veins.found == 1 else "s", veins.yield_percent() - 100]
 	for kind in range(rows.size()):
-		var info: Dictionary = Veins.KINDS[kind]
+		var info: Dictionary = DropBalance.vein_kinds[kind]
 		var words: Label = rows[kind].words
 		var button: Button = rows[kind].button
 		rows[kind].surveyed = veins.surveyed[kind]
@@ -110,13 +111,13 @@ func show_state(s) -> void:
 			button.disabled = not veins.can_survey(kind, s.refinery.stock, s.best_floor())
 		else:
 			var level: int = veins.carved[kind]
-			var full: bool = level >= Veins.CARVE_MAX
+			var full: bool = level >= DropBalance.vein_carve_max
 			var effect := "%s+%d%% %s" % ["" if full else "next ", (level if full else level + 1) * info.per, Veins.EFFECTS[info.effect]]
 			var left: int = Veins.certain_within(kind) - veins.dry[kind]
-			words.text = "%s · %d held · carving %d/%d, %s\n%.2f%% per rock on %s, certain within %d\n%s" % [Veins.title(kind), veins.held[kind], level, Veins.CARVE_MAX, effect, veins.threshold(kind) * 100.0 / Veins.CHANCE_BASE, floors(kind), left, _found_forms(s, kind)]
+			words.text = "%s · %d held · carving %d/%d, %s\n%.2f%% per rock on %s, certain within %d\n%s" % [Veins.title(kind), veins.held[kind], level, DropBalance.vein_carve_max, effect, veins.threshold(kind) * 100.0 / Veins.CHANCE_BASE, floors(kind), left, _found_forms(s, kind)]
 			button.text = "Complete" if full else "Carve · %d" % veins.carve_cost(kind)
 			button.disabled = not veins.can_carve(kind)
 	var waits: Array[String] = []
-	for form in range(1, Veins.FORMS.size()):
-		waits.append("%s %d" % [Veins.FORMS[form].title, Veins.FORMS[form].limit - veins.since[form]])
+	for form in range(1, DropBalance.vein_forms.size()):
+		waits.append("%s %d" % [DropBalance.vein_forms[form].title, DropBalance.vein_forms[form].limit - veins.since[form]])
 	limits_label.text = "Certain within this many more veins: %s." % ", ".join(waits)

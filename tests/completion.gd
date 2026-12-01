@@ -15,6 +15,7 @@ const Swarm = preload("res://domains/automata/swarm.gd")
 const Goals = preload("res://content/goals.gd")
 const Venture = preload("res://content/ventures.gd")
 const StatisticsPage = preload("res://ui/statistics_page.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 
 var failures: Array[String] = []
 var codec = Save.new()
@@ -76,8 +77,8 @@ func _finish(s) -> void:
 	s.automata.speed = Swarm.TRACKS.speed.max
 	s.automata.reach = Swarm.TRACKS.reach.max
 	s.automata.shells.assign(Swarm.SHELLS.keys())
-	for id in Lodes.UPGRADES:
-		s.lodes.levels[id] = Lodes.UPGRADES[id].max
+	for id in DropBalance.lode_upgrades:
+		s.lodes.levels[id] = DropBalance.lode_upgrades[id].max
 	for i in range(s.bastion.best.size()):
 		s.bastion.best[i] = s.bastion.TIER_UNLOCK_WAVE
 	for id in Heirlooms.ITEMS:

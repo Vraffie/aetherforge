@@ -1,5 +1,6 @@
 extends RefCounted
 # Approximate active-play windows. Steps advance on progress, never on a timer.
+const DropBalance = preload("res://content/balance/drops.gd")
 enum { ORE, BAR, PICK, HELPER, WAVE, CACHE, DRILL, PREVIEW, DONE }
 const TITLES := ["Mine five ore", "Refine a bar", "Upgrade your pickaxe", "Claim a mining helper", "Defend the forge", "Open a Salvage Cache", "Research automatic mining", "Plan your first Reforge"]
 const MINUTES := ["0–1", "1–2", "2–3", "3–4", "4–6", "6–8", "8–13", "13–15"]
@@ -21,7 +22,7 @@ func instruction(s) -> String:
 		PICK: return "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage."
 		HELPER: return "Claim your free automaton. It keeps mining while you defend the forge."
 		WAVE: return "Start a tier 1 run and survive wave 1. Cleared waves pay Marks. The run continues when you change tabs."
-		CACHE: return "Break 20 rocks in total, then open Excavation → Finds → Salvage Cache to collect the supplies. Rocks: %d/20." % mini(20, s.chests.rocks_broken)
+		CACHE: return "Break %d rocks in total, then open Excavation → Finds → Salvage Cache to collect the supplies. Rocks: %d/%d." % [DropBalance.cache_rocks, mini(DropBalance.cache_rocks, s.chests.rocks_broken), DropBalance.cache_rocks]
 		DRILL:
 			if s.automation_unlocked:
 				return "Switch on Auto mine in the Excavation Tools drawer to start the automatic pickaxe."

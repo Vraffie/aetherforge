@@ -21,6 +21,7 @@ const Screens = preload("res://domains/screens.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 const PILLARS: Array = [["excavation","mine","Mine"],["forge","forge","Forge"],["bastion","bastion","Bastion"],["research","research","Research"],["cultivation","garden","Garden"],["","archive","Archive"],["reforge","reforge","Reforge"]]
 var mobile: bool = false
 var stacked: bool = false
@@ -511,7 +512,7 @@ func _refresh_cards(model) -> void:
 		find_buttons[key].disabled = key != "geode" and counts[key] == 0
 	find_tracks.cache.value = model.chests.cache_progress()*100
 	find_tracks.coffer.value = model.chests.coffer_progress()*100
-	find_tracks.geode.value = model.geodes.dry*100.0/model.geodes.FIND_LIMIT
+	find_tracks.geode.value = model.geodes.dry*100.0/DropBalance.geode_find_limit
 	crew_note.text = "%d / %d automatons\n%d Cogs\n%s damage per automaton" % [model.automata.count,model.automata.MAX_COUNT,model.automata.cogs,D.full(model.automaton_damage(0))]
 	var price: int = model.automata.automaton_price()
 	claim_crew.text = "Claim free automaton" if model.automata.count == 0 else "Recruit · %d Cogs" % price

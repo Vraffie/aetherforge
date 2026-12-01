@@ -27,6 +27,7 @@ const Swing = preload("res://domains/mining/swing.gd")
 const FarmContent = preload("res://content/farm.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 const BELLOWS_TICKS: int = 2
 const EMBER_TICKS: int = 10
 const LIMIT: int = 9223372036854775807
@@ -414,7 +415,7 @@ func buy_lode_upgrade(id: String) -> bool:
 
 # Kegs stay open once the floor has been reached, also after a Reforge.
 func kegs_open() -> bool:
-	return best_floor() >= Kegs.UNLOCK_FLOOR
+	return best_floor() >= DropBalance.keg_unlock_floor
 
 func can_throw_keg() -> bool:
 	return kegs_open() and kegs.stored > 0 and not mining.cleared() and not ventures.goals.forbids("kegs")
@@ -517,10 +518,10 @@ func open_geode() -> Array:
 
 # What a geode of this grade holds on the deepest floor: bars, Cogs or XP points.
 func geode_amount(grade: int, kind: String) -> int:
-	var worth: int = Geodes.GRADES[grade].worth
+	var worth: int = DropBalance.geode_grades[grade].worth
 	match kind:
-		"cogs": return worth * Geodes.COGS_PER_WORTH * Swarm.rock_cogs(mining.deepest)
-		"xp": return worth * Geodes.XP_PER_WORTH * PlayerLevel.ROCK_XP[Materials.tier_of(mining.deepest)]
+		"cogs": return worth * DropBalance.geode_cogs_per_worth * Swarm.rock_cogs(mining.deepest)
+		"xp": return worth * DropBalance.geode_xp_per_worth * PlayerLevel.ROCK_XP[Materials.tier_of(mining.deepest)]
 	return worth
 
 func open_coffer() -> String:
@@ -543,7 +544,7 @@ func open_all() -> Dictionary:
 	if openable() <= 0:
 		return {}
 	var total := {"caches": 0, "coffers": 0, "geodes": 0, "grades": [], "tier": Materials.tier_of(mining.deepest), "ore": 0, "bars": 0, "marks": 0, "cogs": 0, "xp": 0, "points": 0, "sigils": {}}
-	total.grades.resize(Geodes.GRADES.size())
+	total.grades.resize(DropBalance.geode_grades.size())
 	total.grades.fill(0)
 	while total.caches < OPEN_ALL:
 		var supply := open_cache()

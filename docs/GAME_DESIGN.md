@@ -1032,3 +1032,12 @@ numbers, that rock health never falls with depth, what the tools refuse, and tha
 saves load with each tunable number halved and doubled. The check for changes
 reads the source for direct writes; it does not follow a table passed on under
 another name.
+
+## 2026-12-01: balance numbers for drops
+
+The numbers for blast kegs, Lode, geodes, chests and veins now live in
+`content/balance/drops.gd`. No value changed. The vein wait per kind, which was
+written into the vein code, is now four settings there, and the Salvage Cache
+texts read the cache setting. Single numbers can be tried for one tool run with
+`set=drops.name:value`; the tables are edited in the file. Chest rank limits and
+other values that set the shape of a save stay with their systems.

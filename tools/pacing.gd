@@ -22,6 +22,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const Overrides = preload("res://tools/overrides.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 
 # think: seconds between decisions. taps: strikes a second before automatic mining,
 # auto_taps: after it. every/burst: play only `burst` seconds out of each `every`.
@@ -96,6 +97,8 @@ func _act(id: String, args: Dictionary = {}) -> bool:
 func _ids(path: String, table: String) -> Array:
 	var script = load(path)
 	if script == null or not script.get_script_constant_map().has(table):
+		# A moved or renamed table must not make the player quietly stop buying.
+		push_error("No table %s in %s" % [table, path])
 		return []
 	var rows = script.get_script_constant_map()[table]
 	return rows.keys() if rows is Dictionary else rows.map(func(row) -> Variant: return row.id)
@@ -134,7 +137,7 @@ func _decide(target: int, stall: bool) -> void:
 			_act("carve_vein", {"kind": kind})
 	if Unlocks.open(s, "market"):
 		_trade()
-	for id in _ids("res://domains/mining/lodes.gd", "UPGRADES"):
+	for id in DropBalance.lode_upgrades.keys():
 		_act("buy_lode_upgrade", {"id": id})
 	# Heirlooms first: the Bench takes what they leave.
 	_spend_temper()

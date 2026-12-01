@@ -9,6 +9,7 @@ const Guardians = preload("res://domains/mining/guardians.gd")
 const Overrides = preload("res://tools/overrides.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 
 # Ways of changing a value in place. get, has, keys and the like only read.
 const CHANGERS: String = "append|append_array|push_back|push_front|insert|erase|clear|merge|assign|resize|sort|sort_custom|shuffle|reverse|remove_at|pop_back|pop_front|pop_at|fill|set|get_or_add"
@@ -23,6 +24,7 @@ func _initialize() -> void:
 	_scanner()
 	_no_writes()
 	_rock_health()
+	_odds()
 	_overrides()
 	_retuned()
 	print(JSON.stringify({"passed": failures.is_empty(), "failures": failures}))
@@ -105,17 +107,23 @@ func _rock_health() -> void:
 	check(Guardians.health(index) == health * 10 and Guardians.armour_of(index) > armour, "a guardian override is used, and its armour follows")
 	GuardianBalance.health_overrides = guardians
 
+# Shown odds are shares of a whole.
+func _odds() -> void:
+	for grades in [DropBalance.lode_grades, DropBalance.geode_grades]:
+		check(grades.reduce(func(sum: int, grade: Dictionary) -> int: return sum + grade.percent, 0) == 100, "grade percents do not add up to 100: %s" % [grades])
+	check(DropBalance.vein_forms.reduce(func(sum: int, form: Dictionary) -> int: return sum + form.permille, 0) == 1000, "vein form chances do not add up to 1000")
+
 func _overrides() -> void:
 	check(Overrides.tunables("mine").has("rock_percent") and Overrides.tunables("mine").has("swing_reach"), "numbers are tunable")
 	for name in ["rock_overrides", "ROCKS_PER_SCREEN", "MAX_FLOOR"]:
 		check(not Overrides.tunables("mine").has(name), name + " is not a tunable number")
 	for name in Overrides.ABOVE_ZERO:
-		check(Overrides.tunables("mine").has(name) or Overrides.tunables("guardians").has(name), name + " is guarded but is not a number")
+		check(Overrides.FILES.keys().any(func(file: String) -> bool: return Overrides.tunables(file).has(name)), name + " is guarded but is not a number")
 	var rock := Grid.health_for(1)
 	var guardian := Guardians.health(0)
 	var percent := MineBalance.rock_percent
 	var reach := MineBalance.swing_reach
-	for bad in ["mine.rock_percent", "rock_percent:5", "drops.odds:5", "mine.nothing:5", "mine.MAX_FLOOR:60", "guardians.COUNT:20", "mine.rock_overrides:5", "mine.rock_percent:2.5", "mine.rock_percent:-1", "mine.rock_percent:many", "mine.swing_reach:nan", "guardians.armour_share:0", "mine.strike_ticks_min:0", "mine.rock_percent:440,mine.nothing:1"]:
+	for bad in ["mine.rock_percent", "rock_percent:5", "drops.odds:5", "mine.nothing:5", "mine.MAX_FLOOR:60", "guardians.COUNT:20", "mine.rock_overrides:5", "mine.rock_percent:2.5", "mine.rock_percent:-1", "mine.rock_percent:many", "mine.swing_reach:nan", "guardians.armour_share:0", "mine.strike_ticks_min:0", "drops.cache_rocks:0", "drops.vein_certain:0", "drops.lode_grades:5", "mine.rock_percent:440,mine.nothing:1"]:
 		check(Overrides.apply(bad) != "", bad + " is accepted")
 	check(MineBalance.rock_percent == percent and Grid.MAX_FLOOR == 30 and Guardians.COUNT == 10, "a refused change changes nothing")
 	check(Overrides.apply("mine.rock_percent:%d,mine.swing_reach:2.5" % (percent * 2)) == "", "a good change is refused")
@@ -139,6 +147,28 @@ func _played(resting: bool) -> Session:
 	s.bastion.power = MineBalance.power_max - 1
 	s.damage = 12
 	s.guardians.dealt = floor(Guardians.health(4) * 0.9)
+	s.chests.rocks_broken = 500
+	s.chests.caches_opened = 20
+	s.chests.coffers_opened = 7
+	s.geodes.rolls = 500
+	s.geodes.found = 45
+	s.geodes.opened = 40
+	s.geodes.dry = DropBalance.geode_find_limit - 1
+	s.geodes.since_best = DropBalance.geode_best_limit - 1
+	s.lodes.held = 77
+	s.lodes.dry = DropBalance.lode_find_limit - 1
+	s.lodes.since_best = DropBalance.lode_best_limit - 1
+	s.lodes.levels = {"edge": 3, "satchel": 2}
+	s.kegs.stored = DropBalance.keg_capacity + 2
+	s.kegs.thrown = 9
+	s.veins.rolls = 500
+	s.veins.found = 20
+	s.veins.surveyed[0] = true
+	s.veins.held[0] = 50
+	s.veins.carved[0] = DropBalance.vein_carve_max
+	s.veins.seen[0] = 3
+	s.veins.since[1] = DropBalance.vein_forms[1].limit - 1
+	s.veins.dry[0] = Session.Veins.certain_within(0) - 1
 	if resting:
 		s.guardians.cooldown = GuardianBalance.cooldown_ticks - 1
 	else:
@@ -146,7 +176,10 @@ func _played(resting: bool) -> Session:
 	return s
 
 func _owned(s: Session) -> Array:
-	return [s.guardians.beaten, s.mining.floor_number, s.mining.deepest, s.mining.ores.duplicate(), s.refinery.stock.duplicate(), s.bastion.power, s.damage, s.levels.duplicate(), s.automata.cogs]
+	return [s.guardians.beaten, s.mining.floor_number, s.mining.deepest, s.mining.ores.duplicate(), s.refinery.stock.duplicate(), s.bastion.power, s.damage, s.levels.duplicate(), s.automata.cogs,
+		s.chests.rocks_broken, s.chests.caches_opened, s.chests.coffers_opened, s.geodes.rolls, s.geodes.found, s.geodes.opened,
+		s.lodes.held, s.lodes.levels.duplicate(), s.kegs.stored, s.kegs.thrown,
+		s.veins.rolls, s.veins.found, s.veins.surveyed.duplicate(), s.veins.held.duplicate(), s.veins.carved.duplicate(), s.veins.seen.duplicate()]
 
 func _retuned() -> void:
 	var saves: Array[String] = [Save.new().encode(_played(false), 1000), Save.new().encode(_played(true), 1000)]
@@ -158,6 +191,8 @@ func _retuned() -> void:
 			return
 		owned.append(_owned(first))
 	check(owned[0][0] == 4 and owned[0][2] == 14 and owned[0][3][0] == 500, "the saves hold progress")
+	var drops: Array = owned[0].slice(9)
+	check(drops[2] == 7 and drops[5] == 40 and drops[6] == 77 and drops[7] == {"edge": 3, "satchel": 2} and drops[8] == 5 and drops[13][0] == 50 and drops[14][0] == 10, "the saves hold drop progress: %s" % [drops])
 	for file in Overrides.FILES:
 		for name in Overrides.tunables(file):
 			var script: GDScript = Overrides.FILES[file]

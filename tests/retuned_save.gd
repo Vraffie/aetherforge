@@ -33,6 +33,7 @@ const GoalContent = preload("res://content/goals.gd")
 const FarmContent = preload("res://content/farm.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 const HIGH: int = 500000000 # Above every timer and bad-luck limit.
 
 var failures: Array[String] = []
@@ -243,11 +244,11 @@ func _gathering() -> void:
 	var early = _read(d)
 	check(early != null and early.guardians.fight == GuardianBalance.fight_ticks and early.guardians.cooldown == GuardianBalance.cooldown_ticks, "guardian timers cut")
 	d = _state()
-	var id: String = Lodes.UPGRADES.keys()[0]
-	var top: int = Lodes.UPGRADES[id].max
+	var id: String = DropBalance.lode_upgrades.keys()[0]
+	var top: int = DropBalance.lode_upgrades[id].max
 	d.lodes = {"held": "7", "broken": d.lodes.broken, "dry": HIGH, "since_best": HIGH, "levels": {id: top + 4}}
 	_keeps(d, "Lode upgrades above the top", func(s): return s.lodes.level(id), top + 4)
-	_cuts(d, "Lode bad-luck counts", func(s): return [s.lodes.dry, s.lodes.since_best], [Lodes.FIND_LIMIT - 1, Lodes.BEST_LIMIT - 1])
+	_cuts(d, "Lode bad-luck counts", func(s): return [s.lodes.dry, s.lodes.since_best], [DropBalance.lode_find_limit - 1, DropBalance.lode_best_limit - 1])
 	d = _state()
 	d.kegs = {"stored": 50, "progress": 0, "thrown": "0"}
 	_keeps(d, "more kegs than fit", func(s): return s.kegs.stored, 50)
@@ -258,13 +259,13 @@ func _gathering() -> void:
 	d = _state()
 	d.geodes = {"rolls": "1000", "dry": 999, "found": "100", "opened": "50", "since_best": 40}
 	_keeps(d, "geode record", func(s): return [s.geodes.opened, s.geodes.found], [50, 100], false)
-	_cuts(d, "geode bad-luck counts", func(s): return [s.geodes.dry, s.geodes.since_best], [Geodes.FIND_LIMIT - 1, mini(40, Geodes.BEST_LIMIT - 1)])
+	_cuts(d, "geode bad-luck counts", func(s): return [s.geodes.dry, s.geodes.since_best], [DropBalance.geode_find_limit - 1, mini(40, DropBalance.geode_best_limit - 1)])
 	d = _state()
 	d.veins.since[1] = HIGH
 	d.veins.dry[0] = HIGH
-	d.veins.carved[0] = Veins.CARVE_MAX + 4
-	_keeps(d, "carvings above the top", func(s): return s.veins.carved[0], Veins.CARVE_MAX + 4)
-	_cuts(d, "vein bad-luck counts", func(s): return [s.veins.since[1], s.veins.dry[0]], [Veins.FORMS[1].limit - 1, Veins.certain_within(0) - 1])
+	d.veins.carved[0] = DropBalance.vein_carve_max + 4
+	_keeps(d, "carvings above the top", func(s): return s.veins.carved[0], DropBalance.vein_carve_max + 4)
+	_cuts(d, "vein bad-luck counts", func(s): return [s.veins.since[1], s.veins.dry[0]], [DropBalance.vein_forms[1].limit - 1, Veins.certain_within(0) - 1])
 
 func _market_and_research() -> void:
 	var gear: String = Market.GEAR.keys()[0]

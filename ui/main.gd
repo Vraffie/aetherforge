@@ -155,6 +155,7 @@ var dev_speed: int = 1
 var dev_button: Button
 const CatchUpView = preload("res://ui/catch_up_view.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 # Longer times away are worked through over several frames, with progress shown.
 const STEPPED_SECONDS: int = 900
 const STEP_TICKS: int = 100
@@ -735,7 +736,7 @@ func _build_meters(parent: Control) -> void:
 	meters.offset_right = 20
 	meters.add_theme_constant_override("separation", 6)
 	cache_meter = ChestMeter.new("chest.cache", "Cache", Palette.AMBER)
-	cache_meter.tooltip_text = "Salvage Cache: supplies, one per 20 rocks"
+	cache_meter.tooltip_text = "Salvage Cache: supplies, one per %d rocks" % DropBalance.cache_rocks
 	cache_meter.pressed.connect(_open_cache)
 	meters.add_child(cache_meter)
 	coffer_meter = ChestMeter.new("chest.coffer", "Coffer", Palette.VIOLET)
@@ -776,13 +777,13 @@ func _build_floor_controls(parent: Control) -> void:
 func _refresh_lodes() -> void:
 	mine_floor.show_lodes(session.lode_grades())
 	if not session.kegs_open():
-		keg_button.text = "Kegs: floor %d" % session.kegs.UNLOCK_FLOOR
+		keg_button.text = "Kegs: floor %d" % DropBalance.keg_unlock_floor
 	else:
 		keg_button.text = "Blast keg %d/%d" % [session.kegs.stored, session.kegs.capacity(session.lodes)]
 	keg_button.visible = session.kegs_open()
 	keg_button.disabled = not session.can_throw_keg()
 	var gained: int = session.lodes.held - lodes_seen
-	if gained >= Lodes.GRADES[1].yield:
+	if gained >= DropBalance.lode_grades[1].yield:
 		mine_floor.announce("Rich find: +%d Lode" % gained)
 	lodes_seen = session.lodes.held
 	lode_page.show_state(session)
@@ -791,7 +792,7 @@ func _refresh_lodes() -> void:
 func _refresh_veins() -> void:
 	var news: Array = session.veins.take_news()
 	if not news.is_empty() and (news[3] or news[1] >= 2):
-		mine_floor.announce("%s%s %s: +%d" % ["New! " if news[3] else "", Veins.FORMS[news[1]].title, Veins.title(news[0]), news[2]])
+		mine_floor.announce("%s%s %s: +%d" % ["New! " if news[3] else "", DropBalance.vein_forms[news[1]].title, Veins.title(news[0]), news[2]])
 	veins_page.show_state(session)
 
 # Guardian details live below the mine, leaving every rock unobstructed.
@@ -1059,7 +1060,7 @@ func _open_geode() -> void:
 	var result := _do("open_geode")
 	if result.ok:
 		var inside: Array = result.value
-		geode_page.announce("%s geode: +%s" % [session.geodes.GRADES[inside[0]].title, GeodePage.reward_text(session, inside[1], inside[2])])
+		geode_page.announce("%s geode: +%s" % [DropBalance.geode_grades[inside[0]].title, GeodePage.reward_text(session, inside[1], inside[2])])
 
 # The totals stay under both buttons until the player leaves the screen.
 func _open_all() -> void:
@@ -1149,7 +1150,7 @@ func _refresh() -> void:
 	values.bar.text = Design.amount(session.refinery.stock[tier])
 	values.bar.tooltip_text = str(session.refinery.stock[tier])
 	forge_page.show_state(session)
-	geode_meter.show_state(session.geodes.dry / float(session.geodes.FIND_LIMIT), session.geodes.waiting())
+	geode_meter.show_state(session.geodes.dry / float(DropBalance.geode_find_limit), session.geodes.waiting())
 	# One thing waiting is a tap on its own button, so this needs two.
 	var openable: int = session.openable()
 	open_all_button.visible = openable > 1

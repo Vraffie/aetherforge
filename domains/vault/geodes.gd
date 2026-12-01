@@ -4,18 +4,8 @@ extends RefCounted
 # result follows from the game's saved seed and a saved count, so reloading cannot
 # change it. All numbers are our own and provisional.
 const Saved = preload("res://core/saved.gd")
-const FIND_PERCENT: int = 2 # For each broken rock.
-const FIND_LIMIT: int = 100 # This rock since the last geode is certain to hold one.
-const BEST_LIMIT: int = 30 # This geode since the last of the best grade is one.
-# From common to best. "percent" adds up to 100; "worth" scales what is inside.
-const GRADES: Array = [
-	{"id": "plain", "title": "Plain", "percent": 70, "worth": 1},
-	{"id": "bright", "title": "Bright", "percent": 25, "worth": 3},
-	{"id": "radiant", "title": "Radiant", "percent": 5, "worth": 10},
-]
+const DropBalance = preload("res://content/balance/drops.gd")
 const KINDS: Array[String] = ["bars", "cogs", "xp"] # Equally likely.
-const COGS_PER_WORTH: int = 10 # Times the Cogs one rock on the floor gives.
-const XP_PER_WORTH: int = 10 # Times the XP one rock on the floor gives.
 const LIMIT: int = 9223372036854775807
 
 var rolls: int = 0 # Rocks that have had their chance.
@@ -35,7 +25,7 @@ func record_rock(seed_value: int) -> bool:
 		return false
 	rolls += 1
 	dry += 1
-	if dry < FIND_LIMIT and draw(seed_value, "find", rolls) >= FIND_PERCENT:
+	if dry < DropBalance.geode_find_limit and draw(seed_value, "find", rolls) >= DropBalance.geode_find_percent:
 		return false
 	dry = 0
 	found += 1
@@ -46,25 +36,25 @@ func waiting() -> int:
 
 # Rocks left until one is certain, counting that rock.
 func rocks_to_certain() -> int:
-	return FIND_LIMIT - dry
+	return DropBalance.geode_find_limit - dry
 
 # Geodes left to open until the best grade is certain, counting that one.
 func opens_to_best() -> int:
-	return BEST_LIMIT - since_best
+	return DropBalance.geode_best_limit - since_best
 
 # Returns [grade index, kind], or an empty array when none is waiting.
 func open(seed_value: int) -> Array:
 	if waiting() <= 0:
 		return []
 	opened += 1
-	var grade := GRADES.size() - 1
-	if since_best + 1 < BEST_LIMIT:
+	var grade := DropBalance.geode_grades.size() - 1
+	if since_best + 1 < DropBalance.geode_best_limit:
 		var left := draw(seed_value, "grade", opened)
 		grade = 0
-		while left >= GRADES[grade].percent:
-			left -= GRADES[grade].percent
+		while left >= DropBalance.geode_grades[grade].percent:
+			left -= DropBalance.geode_grades[grade].percent
 			grade += 1
-	since_best = 0 if grade == GRADES.size() - 1 else since_best + 1
+	since_best = 0 if grade == DropBalance.geode_grades.size() - 1 else since_best + 1
 	return [grade, KINDS[draw(seed_value, "kind", opened) % KINDS.size()]]
 
 # How many tries one success takes on average, when each has this chance and the
@@ -75,11 +65,11 @@ static func average_wait(percent: int, limit: int) -> float:
 
 # Each grade's share over many geodes, in percent. The limit raises the best.
 static func long_run_percents() -> Array[float]:
-	var best: Dictionary = GRADES[-1]
-	var best_share := 1.0 / average_wait(best.percent, BEST_LIMIT)
+	var best: Dictionary = DropBalance.geode_grades[-1]
+	var best_share := 1.0 / average_wait(best.percent, DropBalance.geode_best_limit)
 	var out: Array[float] = []
-	for index in range(GRADES.size() - 1):
-		out.append((1.0 - best_share) * GRADES[index].percent / (100 - best.percent) * 100.0)
+	for index in range(DropBalance.geode_grades.size() - 1):
+		out.append((1.0 - best_share) * DropBalance.geode_grades[index].percent / (100 - best.percent) * 100.0)
 	out.append(best_share * 100.0)
 	return out
 
@@ -98,8 +88,8 @@ func restore(saved: Variant) -> void:
 			return
 		counts.append(value.to_int())
 	# A bad-luck count past today's limit is cut to just under it.
-	var misses := Saved.cut(saved.get("dry"), 0, FIND_LIMIT - 1)
-	var without_best := Saved.cut(saved.get("since_best"), 0, BEST_LIMIT - 1)
+	var misses := Saved.cut(saved.get("dry"), 0, DropBalance.geode_find_limit - 1)
+	var without_best := Saved.cut(saved.get("since_best"), 0, DropBalance.geode_best_limit - 1)
 	if misses < 0 or without_best < 0:
 		return
 	if counts[2] > counts[1] or counts[1] > counts[0] or saved.dry > counts[0] or saved.since_best > counts[2]:

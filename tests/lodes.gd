@@ -7,6 +7,7 @@ const Research = preload("res://domains/research/research.gd")
 const Lodes = preload("res://domains/mining/lodes.gd")
 const Kegs = preload("res://domains/mining/kegs.gd")
 const Grid = preload("res://domains/mining/grid.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 
 var failures: int = 0
 
@@ -47,7 +48,7 @@ func _initialize() -> void:
 
 func _finding() -> void:
 	var total := 0
-	for grade in Lodes.GRADES:
+	for grade in DropBalance.lode_grades:
 		total += grade.percent
 	check(total == 100, "grade chances add up")
 	var project := Research.find("lodes")
@@ -76,20 +77,20 @@ func _finding() -> void:
 		var paid: int = s.lodes.held - held
 		if shown >= 0:
 			# A marked rock pays at least what it showed; the limit can raise it.
-			matched = matched and paid >= Lodes.GRADES[shown].yield
+			matched = matched and paid >= DropBalance.lode_grades[shown].yield
 		since += 1
 		if paid > 0:
 			longest = maxi(longest, since)
 			since = 0
 			since_best += 1
-			if paid == Lodes.GRADES[-1].yield:
+			if paid == DropBalance.lode_grades[-1].yield:
 				richest = maxi(richest, since_best)
 				since_best = 0
 			if paid > 1:
 				rich += 1
 	check(matched, "a marked rock pays what it shows")
-	check(longest > 0 and longest <= Lodes.FIND_LIMIT, "Lode is certain within the limit: %d" % longest)
-	check(richest > 0 and richest <= Lodes.BEST_LIMIT, "pure Lode is certain within the limit: %d" % richest)
+	check(longest > 0 and longest <= DropBalance.lode_find_limit, "Lode is certain within the limit: %d" % longest)
+	check(richest > 0 and richest <= DropBalance.lode_best_limit, "pure Lode is certain within the limit: %d" % richest)
 	check(rich > 0, "richer rocks appear")
 	var boosted := at_six()
 	boosted.levels.seams = 10
@@ -108,22 +109,22 @@ func _upgrades() -> void:
 	var strike: int = s.strike_damage()
 	check(s.buy_lode_upgrade("edge") and s.lodes.held == 1000000 - 3, "the first level costs the base")
 	check(s.lodes.cost("edge") == 6 and s.strike_damage() > strike, "it adds damage and costs more next")
-	for id in Lodes.UPGRADES:
+	for id in DropBalance.lode_upgrades:
 		while s.buy_lode_upgrade(id):
 			pass
-		check(s.lodes.level(id) == Lodes.UPGRADES[id].max, "%s stops at its limit" % id)
+		check(s.lodes.level(id) == DropBalance.lode_upgrades[id].max, "%s stops at its limit" % id)
 	check(s.kegs.capacity(s.lodes) == 8 and Kegs.refill_ticks(s.lodes) == 1800, "kegs hold more and refill sooner")
 
 func _kegs() -> void:
 	var early := Session.new()
-	check(not early.kegs_open() and not early.throw_keg(), "no kegs before floor %d" % Kegs.UNLOCK_FLOOR)
+	check(not early.kegs_open() and not early.throw_keg(), "no kegs before floor %d" % DropBalance.keg_unlock_floor)
 	var s := at_six()
 	s.damage = 1
 	var health: int = s.mining.node_health()
 	var amount: int = s.keg_damage()
-	check(amount == s.strike_damage() * Kegs.HITS, "a keg is worth several hits")
+	check(amount == s.strike_damage() * DropBalance.keg_hits, "a keg is worth several hits")
 	var gate_damage: int = s.guardians.dealt
-	check(s.throw_keg() and s.kegs.stored == Kegs.CAPACITY - 1, "a throw uses a keg")
+	check(s.throw_keg() and s.kegs.stored == DropBalance.keg_capacity - 1, "a throw uses a keg")
 	check(s.mining.nodes.all(func(hp: int) -> bool: return hp == maxi(0, health - amount)), "it hits every rock")
 	check(s.guardians.dealt == gate_damage and s.guardians.fight == 0, "guardians are untouched")
 	s.damage = 1000
@@ -136,7 +137,7 @@ func _kegs() -> void:
 	check(s.kegs.stored == 2 and s.kegs.progress == 0, "a keg refills in three minutes")
 	for i in range(10):
 		s.advance(1200)
-	check(s.kegs.stored == Kegs.CAPACITY and s.kegs.progress == 0, "refilling stops when full")
+	check(s.kegs.stored == DropBalance.keg_capacity and s.kegs.progress == 0, "refilling stops when full")
 	s.kegs.stored = 0
 	check(not s.can_throw_keg(), "none left")
 	var lucky := at_six()
