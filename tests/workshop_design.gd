@@ -66,8 +66,11 @@ func _run() -> void:
 				check(shell.rail.size.x == 56 and absf(shell.inspector.size.x - clampf((extent.x - 56) * 0.35, 360, 480)) < 1,context+" / rail and inspector dimensions")
 			check(main.get_global_rect().encloses(shell.world_frame.get_global_rect()),context+" / mine fits screen")
 			check(main.get_global_rect().encloses(shell.inspector.get_global_rect()),context+" / inspector fits screen")
+			check(shell.inspector.is_visible_in_tree() != shell.stacked,context+" / only a phone keeps the panel off the mine")
 			for tab in ["Tools","Finds","Crew"]:
-				shell._show_drawer(tab)
+				shell.open_panel(tab)
+				await settle()
+				check(shell.inspector.is_visible_in_tree() and main.get_global_rect().encloses(shell.inspector.get_global_rect()),context+" / "+tab+" panel fits screen")
 				for category in Upgrades.MENUS:
 					shell._show_equipment(category)
 					await settle()
@@ -76,6 +79,8 @@ func _run() -> void:
 						for id in shell.upgrade_cards:
 							var expected: bool = UpgradeBalance.tracks[id].menu == category and (id != "drill" or progressed)
 							check(shell.upgrade_cards[id].card.visible == expected,context+" / upgrade accessible "+id)
+			shell.close_panel()
+			await settle()
 			for i in range(20):
 				var position: Vector2 = main.mine_floor.rock_position(i)
 				check(Rect2(Vector2.ZERO,main.mine_floor.size).has_point(position),context+" / rock reachable "+str(i))
@@ -119,6 +124,7 @@ func _run() -> void:
 	check(shell.warning.visible and shell.warning.text == main.save_notice,"save warning survives new shell")
 	main.save_notice = ""
 	await _garden()
+	await _panel_from_menu()
 	await _actions()
 	_preview()
 	# Maximum workshop levels must not index a nonexistent fifth alloy.
@@ -184,6 +190,60 @@ func layout(context: String) -> void:
 		if node is Button or node is Label:
 			var rect: Rect2 = node.get_global_rect()
 			check(rect.position.x >= -0.5 and rect.end.x <= main.size.x+0.5,context+" / horizontal bounds "+str(node.get_path()))
+# On a phone the Tools, Finds and Crew panel is reached through Menu only.
+func _panel_from_menu() -> void:
+	var shell = main.workshop
+	var menu = main.menu_page
+	main.session = fixture(false)
+	root.size = Vector2i(390,844)
+	main.size = Vector2(390,844)
+	main._workshop_screen("excavation")
+	await settle()
+	check(not shell.inspector.is_visible_in_tree() and shell.meters.is_visible_in_tree() and not shell.mobile_buttons.close.visible,"the mine screen is the mine alone")
+	shell.mobile_buttons[""].pressed.emit()
+	await settle()
+	for tab in ["Tools","Finds","Crew"]:
+		check(menu.panel_tiles[tab].is_visible_in_tree(),"Menu offers "+tab)
+	menu.panel_tiles.Crew.pressed.emit()
+	await settle()
+	check(main._current_screen() == "excavation" and shell.crew_view.is_visible_in_tree(),"a Menu entry opens its tab")
+	check(shell.mobile_buttons.close.visible and shell.mobile_buttons[""].button_pressed and not shell.mobile_buttons.excavation.button_pressed,"the panel belongs to Menu on the bar")
+	layout("panel from menu")
+	var hidden: Array = []
+	shell.inspector.visibility_changed.connect(func(): hidden.append("panel"))
+	main._refresh()
+	main._refresh()
+	check(hidden.is_empty(),"a game update leaves the open panel in place")
+	for connection in shell.inspector.visibility_changed.get_connections():
+		if connection.callable.is_custom():
+			shell.inspector.visibility_changed.disconnect(connection.callable)
+	shell.drawer_buttons.Tools.pressed.emit()
+	shell.drawer_buttons.Tools.pressed.emit()
+	check(shell.tools_view.is_visible_in_tree(),"pressing the open tab keeps the panel")
+	for leaving in ["close","excavation"]:
+		shell.open_panel("Tools")
+		main._refresh()
+		shell.mobile_buttons[leaving].pressed.emit()
+		await settle()
+		check(not shell.inspector.is_visible_in_tree() and main._current_screen() == "excavation",leaving+" returns to the mine")
+	shell.open_panel("Tools")
+	main._workshop_screen("forge")
+	main._workshop_screen("excavation")
+	await settle()
+	check(not shell.panel_open,"leaving the mine shuts the panel")
+	shell.meters.get_child(1).pressed.emit()
+	await settle()
+	check(shell.finds_view.is_visible_in_tree(),"a find meter opens Finds")
+	shell.close_panel()
+	main._workshop_screen("")
+	menu.edit_button.pressed.emit()
+	check(menu.panel_tiles.Tools.disabled,"panel entries cannot be pinned")
+	menu.edit_button.pressed.emit()
+	root.size = Vector2i(1440,810)
+	main.size = Vector2(1440,810)
+	main._workshop_screen("")
+	await settle()
+	check(not menu.panels.visible,"a wide window keeps the panel beside the mine")
 func _actions() -> void:
 	main.session = fixture(false)
 	main._workshop_screen("excavation")
@@ -229,7 +289,7 @@ func _actions() -> void:
 	check(main.refine_button.get_parent() == main.workshop.forge_actions,"refine returns to Tools")
 	main.session.guide.step = main.session.guide.CACHE
 	main._workshop_guide()
-	check(main.workshop._tab == "Finds","onboarding opens contextual drawer")
+	check(main.workshop._tab == "Finds" and main.workshop.panel_open,"onboarding opens contextual drawer")
 	main.session.guide.step = main.session.guide.PREVIEW
 	main._workshop_screen("reforge")
 	check(main.workshop.secondary_guide.visible,"guide completion is available outside Excavation")

@@ -41,8 +41,8 @@ func _build_ui() -> void:
 	keg_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	keg_button.offset_left = -148
 	keg_button.offset_right = -16
-	keg_button.offset_top = -64
-	keg_button.offset_bottom = -16
+	keg_button.offset_top = -56
+	keg_button.offset_bottom = -8
 	# Guardian information is contextual rather than floating over mine targets.
 	guardian_panel.reparent(workshop.tools_view)
 	workshop.tools_view.move_child(guardian_panel,1)
@@ -51,17 +51,14 @@ func _build_ui() -> void:
 	guide_toggle.reparent(workshop.tools_view)
 	open_all_result.reparent(workshop.finds_view)
 	workshop.sheet_moved.connect(_place_mine_overlays)
+	menu_page.panel_requested.connect(_workshop_panel)
 	tabs.tab_changed.connect(func(_index:int):_refresh_workshop.call_deferred())
 	_adapt_layout()
 
-# Keeps the rocks clear of what floats over the mine, and the keg above it.
+# Keeps the rocks clear of what floats over the mine.
 func _place_mine_overlays() -> void:
-	var covered: float = workshop.sheet_height()
 	mine_floor.side_lane = workshop.LANE if workshop.stacked else 0.0
-	mine_floor.bottom_lane = covered + (56 if keg_button.visible else 0)
-	mine_floor.backdrop.cover(covered)
-	keg_button.offset_top = -covered - 56
-	keg_button.offset_bottom = -covered - 8
+	mine_floor.bottom_lane = 56 if keg_button.visible else 0
 
 func _adapt_layout() -> void:
 	if workshop == null:
@@ -69,7 +66,14 @@ func _adapt_layout() -> void:
 	compact = size.x < 1000
 	workshop._arrange()
 
+# A Menu entry for one tab of the mine's panel.
+func _workshop_panel(tab: String) -> void:
+	_open_screen("excavation")
+	workshop.open_panel(tab)
+	_refresh_workshop()
+
 func _workshop_screen(id: String) -> void:
+	workshop.close_panel()
 	if id == "":
 		tabs.current_tab = Screens.IDS.size()
 	else:
@@ -79,7 +83,7 @@ func _workshop_screen(id: String) -> void:
 func _workshop_guide() -> void:
 	if session.guide.step in [session.guide.BAR,session.guide.PICK,session.guide.CACHE,session.guide.DRILL] and session.guide.destination(session) == "Excavation":
 		_workshop_screen("excavation")
-		workshop._show_drawer("Finds" if session.guide.step == session.guide.CACHE else "Tools")
+		workshop.open_panel("Finds" if session.guide.step == session.guide.CACHE else "Tools")
 		workshop._show_equipment("Upgrades")
 		var target: Control = workshop.upgrade_cards.pickaxe.buy
 		if session.guide.step == session.guide.BAR:
@@ -111,6 +115,9 @@ func _refresh_workshop() -> void:
 	var current: String = _current_screen()
 	# The pages host owns visibility; leave TabContainer itself visible.
 	workshop.refresh(session,current,status.text,page_context.text,save_notice if not can_save else ("Save failed · open Settings to retry" if save_failed else ""),_working_text(current))
+	menu_page.show_panels(workshop.stacked, session.guardians.reached(session), not (workshop.find_buttons.cache.disabled and workshop.find_buttons.coffer.disabled))
+	# The panel's own notice line is out of sight while it is closed.
+	mine_floor.draws_notice = workshop.stacked and not workshop.panel_open
 	var refine_parent: Node = forge_page if current == "forge" else workshop.forge_actions
 	if refine_button.get_parent() != refine_parent:
 		refine_button.reparent(refine_parent)

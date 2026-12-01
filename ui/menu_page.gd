@@ -1,6 +1,7 @@
 extends VBoxContainer
 signal screen_requested(id: String)
 signal pins_requested(ids: Array)
+signal panel_requested(tab: String)
 const Screens = preload("res://domains/screens.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const MenuTile = preload("res://ui/menu_tile.gd")
@@ -13,6 +14,10 @@ const THIS_REFORGE: Array = ["excavation", "forge", "market"]
 const OTHER: Array = ["records", "statistics", "settings"]
 const SECTIONS: Array = [["permanent", "Permanent", Palette.AMBER], ["reforge", "This Reforge", Palette.VIOLET], ["other", "Other", Palette.TEAL]]
 const COLUMNS := 4
+# The tabs of the mine's panel, which a phone reaches from here.
+const PANELS: Array = [["Tools", "icon.damage"], ["Finds", "chest.cache"], ["Crew", "nav.automatons"]]
+var panels: VBoxContainer
+var panel_tiles: Dictionary = {}
 var editing: bool = false
 var pins: Array[String] = []
 var goals: Dictionary = {}
@@ -29,13 +34,10 @@ static func section_of(id: String) -> String:
 
 func _init() -> void:
 	add_theme_constant_override("separation", Design.SPACE)
+	_build_panels()
 	for section in SECTIONS:
 		headers[section[0]] = _header(section[1], section[2])
-		var grid := GridContainer.new()
-		grid.columns = COLUMNS
-		grid.add_theme_constant_override("h_separation", 8)
-		grid.add_theme_constant_override("v_separation", 8)
-		add_child(grid)
+		var grid := _grid(self)
 		for id in Screens.IDS:
 			if section_of(id) != section[0]:
 				continue
@@ -49,8 +51,37 @@ func _init() -> void:
 	edit_button.custom_minimum_size.x = 160
 	_build_upcoming()
 
+func _build_panels() -> void:
+	panels = Design.stack(self)
+	panels.hide()
+	_header("At the mine", Palette.TEAL, panels)
+	var grid := _grid(panels)
+	for entry in PANELS:
+		var tile := MenuTile.new(entry[1], entry[0], Palette.TEAL)
+		tile.pressed.connect(func(): panel_requested.emit(entry[0]))
+		grid.add_child(tile)
+		panel_tiles[entry[0]] = tile
+	# Empty places keep these in step with the four columns below.
+	for i in COLUMNS - PANELS.size():
+		var gap := Control.new()
+		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(gap)
+
+func show_panels(shown: bool, guardian: bool, finds: bool) -> void:
+	panels.visible = shown
+	panel_tiles.Tools.set_note("Guardian" if guardian else "", Palette.EMBER)
+	panel_tiles.Finds.set_note("Ready" if finds else "", Palette.AMBER)
+
+func _grid(parent: Node) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.columns = COLUMNS
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	parent.add_child(grid)
+	return grid
+
 # A raised strip about half the page wide, naming a group of tiles.
-func _header(words: String, accent: Color) -> PanelContainer:
+func _header(words: String, accent: Color, parent: Node = self) -> PanelContainer:
 	var strip := PanelContainer.new()
 	var box := Bevel.new(Palette.SLATE.lerp(accent, 0.22), 4.0)
 	box.content_margin_left = 12
@@ -60,7 +91,7 @@ func _header(words: String, accent: Color) -> PanelContainer:
 	strip.add_theme_stylebox_override("panel", box)
 	strip.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	strip.custom_minimum_size.x = 200
-	add_child(strip)
+	parent.add_child(strip)
 	Design.line(strip, words, "section")
 	return strip
 
@@ -135,6 +166,9 @@ func _redraw() -> void:
 			tile.set_note("Pinned" if pinned else "", Palette.AMBER)
 		else:
 			tile.set_note("New" if fresh.has(id) else "", Palette.AMBER)
+	for tile in panel_tiles.values(): # Only screens can be pinned.
+		tile.disabled = editing
+		tile.set_greyed(editing)
 	edit_button.text = "Done" if editing else "Setup pins"
 	upcoming.visible = not editing and not planned.is_empty()
 	if editing:

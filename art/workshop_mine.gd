@@ -2,6 +2,11 @@ extends "res://art/mine_floor.gd"
 # Same input and state contract as MineFloor; original flat drafting geometry.
 const HollowBackdrop = preload("res://art/hollow_backdrop.gd")
 var backdrop := HollowBackdrop.new()
+var draws_notice: bool = false:
+	set(value):
+		if value != draws_notice:
+			draws_notice = value
+			queue_redraw()
 var side_lane: float = 0.0: # Kept clear on each side for floating controls.
 	set(value):
 		if value != side_lane:
@@ -62,6 +67,12 @@ func _draw() -> void:
 			draw_rect(track,Palette.EDGE)
 			draw_rect(Rect2(track.position,Vector2(track.size.x*nodes[i]/max_hp,2)),Palette.TEAL)
 	_draw_crew()
+	if draws_notice and notice_left > 0.0:
+		var width := size.x - 2 * (12 + side_lane)
+		var line := Vector2(12 + side_lane, 22)
+		var words := preload("res://art/fonts/Inter.ttf")
+		draw_multiline_string_outline(words, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 14, -1, 6, Palette.VOID)
+		draw_multiline_string(words, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 14, -1, Palette.AMBER)
 	for popup in popups:
 		var at := rock_position(popup.index)+Vector2(-r,-r-8)
 		var alpha: float = 1.0-popup.age/POPUP_LIFE

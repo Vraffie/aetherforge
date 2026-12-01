@@ -30,7 +30,7 @@ const Bevel = preload("res://art/bevel.gd")
 const ChestIcon = preload("res://art/icon.gd")
 const BAR_HEIGHT := 64.0
 const LANE := 56.0 # Beside the rocks on a phone, for the floating controls.
-const SHEET_GAP := 8.0
+const SHEET_GAP := 6.0 # Around the panel when it is open on a phone.
 const PAGE_GUTTER := 16 # On phones, the space beside every page but the mine.
 const PILLARS: Array = [["excavation","mine","Mine"],["forge","forge","Forge"],["bastion","bastion","Bastion"],["research","research","Research"],["cultivation","garden","Garden"],["","archive","Archive"],["reforge","reforge","Reforge"]]
 var mobile: bool = false
@@ -68,7 +68,7 @@ var floor_pad: VBoxContainer # The floating floor arrows.
 var meters: VBoxContainer # The floating cache and coffer bars.
 var meter_bars: Dictionary = {}
 var inspector_scroll: ScrollContainer
-var sheet_open: bool = true
+var panel_open: bool = false # On a phone the panel is off the mine until Menu opens it.
 var upgrade_cards: Dictionary = {}
 var tools_view: VBoxContainer
 var finds_view: VBoxContainer
@@ -282,7 +282,8 @@ func _bar_button(id: String, art_id: String, title: String, action: Callable) ->
 func _refresh_bar(model, current: String) -> void:
 	var pins: Array = model.pins
 	var order: Array = []
-	for place in [pins[0] if pins.size() > 0 else null, pins[1] if pins.size() > 1 else null, "", "close" if current != "excavation" else null, pins[2] if pins.size() > 2 else null]:
+	var away: bool = current != "excavation" or panel_shown()
+	for place in [pins[0] if pins.size() > 0 else null, pins[1] if pins.size() > 1 else null, "", "close" if away else null, pins[2] if pins.size() > 2 else null]:
 		order.append(mobile_buttons[place] if place != null else null)
 	var spare := 0
 	for i in order.size():
@@ -301,7 +302,8 @@ func _refresh_bar(model, current: String) -> void:
 		var available: bool = not screen or Unlocks.open(model, id)
 		button.disabled = not available
 		button.set_greyed(not available)
-		var lit: bool = id == current or (id == "" and not pins.has(current))
+		# The open panel was reached through the menu, which stays lit for it.
+		var lit: bool = (id == "") if panel_shown() else (id == current or (id == "" and not pins.has(current)))
 		button.set_pressed_no_signal(lit)
 		button.tooltip_text = Unlocks.goal(model, id) if not available else button.caption.text
 		var words := ""
@@ -389,10 +391,7 @@ func _build_floating() -> void:
 	meters.add_theme_constant_override("separation", 10)
 	mine_host.add_child(meters)
 	for kind in ["cache", "coffer"]:
-		var button := _button(meters, "", func():
-			_show_drawer("Finds")
-			sheet_open = true
-			_place_sheet())
+		var button := _button(meters, "", open_panel.bind("Finds"))
 		button.custom_minimum_size = Vector2(48, 112)
 		button.tooltip_text = "Salvage Cache" if kind == "cache" else "Sigil Coffer"
 		var art := ChestIcon.new("chest." + kind, 26.0)
@@ -417,7 +416,7 @@ func _build_inspector() -> void:
 	var inspector_column := _column(inspector,12)
 	var tabs_row := _row(inspector_column,0)
 	for title in ["Tools","Finds","Crew"]:
-		var button := _button(tabs_row,title,_pick_drawer.bind(title),"TabButton")
+		var button := _button(tabs_row,title,_show_drawer.bind(title),"TabButton")
 		button.toggle_mode = true
 		drawer_buttons[title] = button
 	var scroll := ScrollContainer.new()
@@ -484,11 +483,19 @@ func _show_equipment(category: String) -> void:
 	for id in upgrade_cards:
 		upgrade_cards[id].card.visible = UpgradeBalance.tracks[id].menu == category and (id != "drill" or _automation_open)
 
-# On a phone, pressing the open drawer's tab folds the panel away.
-func _pick_drawer(title: String) -> void:
-	sheet_open = not (stacked and sheet_open and title == _tab)
+# Shows the panel over the mine on a phone. Elsewhere it is always beside it.
+func open_panel(title: String) -> void:
+	panel_open = true
 	_show_drawer(title)
 	_place_sheet()
+
+func close_panel() -> void:
+	if panel_open:
+		panel_open = false
+		_place_sheet()
+
+func panel_shown() -> bool:
+	return stacked and panel_open
 
 func _show_drawer(title: String) -> void:
 	_tab = title
@@ -496,7 +503,7 @@ func _show_drawer(title: String) -> void:
 	finds_view.visible = title == "Finds"
 	crew_view.visible = title == "Crew"
 	for id in drawer_buttons:
-		drawer_buttons[id].set_pressed_no_signal(id == title and (sheet_open or not stacked))
+		drawer_buttons[id].set_pressed_no_signal(id == title)
 
 # A turned phone can leave the frame at the taller size it needed for a moment.
 func _refit() -> void:
@@ -529,7 +536,7 @@ func _arrange() -> void:
 	cap.visible = not mobile
 	_float_controls()
 	if stacked:
-		# The mine fills the screen and the drawers float over its lower part.
+		# The mine fills the screen and the panel opens over all of it.
 		inspector.custom_minimum_size.x = 0
 		world_frame.custom_minimum_size.y = 0
 		world_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -547,7 +554,7 @@ func _arrange() -> void:
 	mine_title.add_theme_font_size_override("font_size",16 if mobile else 20)
 	detail.visible = not mobile
 
-# Moves the drawers and floor arrows over the mine on a phone, and back.
+# Moves the panel and floor arrows over the mine on a phone, and back.
 func _float_controls() -> void:
 	var sheet_parent: Node = mine_host if stacked else work_area
 	if inspector.get_parent() != sheet_parent:
@@ -572,30 +579,25 @@ func _float_controls() -> void:
 		if not stacked:
 			floor_row.move_child(previous_button, 0)
 		world_column.move_child(floor_row, 1 if stacked else 2)
-	floor_pad.visible = stacked
-	meters.visible = stacked
-	inspector_scroll.visible = sheet_open or not stacked
 	_place_sheet()
 
-# How much of the bottom of the mine the floating panel covers.
-func sheet_height() -> float:
-	if not stacked:
-		return 0.0
-	if not sheet_open:
-		return inspector.get_combined_minimum_size().y + SHEET_GAP
-	return roundf(clampf(mine_host.size.y * 0.46, 220.0, 400.0)) + SHEET_GAP
+# Each is set once to its final value: this runs on every game update.
+func _show_floating() -> void:
+	floor_pad.visible = stacked and not panel_open
+	meters.visible = stacked and not panel_open
+	inspector.visible = panel_open or not stacked
 
 func _place_sheet() -> void:
-	if not _built or not stacked or inspector.get_parent() != mine_host:
+	if not _built:
 		return
-	inspector_scroll.visible = sheet_open
-	for id in drawer_buttons:
-		drawer_buttons[id].set_pressed_no_signal(id == _tab and sheet_open)
-	var height := sheet_height() - SHEET_GAP
-	inspector.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	inspector.offset_left = 6
-	inspector.offset_right = -6
-	inspector.offset_top = -height - SHEET_GAP
+	_show_floating()
+	if not stacked or inspector.get_parent() != mine_host:
+		sheet_moved.emit()
+		return
+	inspector.set_anchors_preset(Control.PRESET_FULL_RECT)
+	inspector.offset_left = SHEET_GAP
+	inspector.offset_right = -SHEET_GAP
+	inspector.offset_top = SHEET_GAP
 	inspector.offset_bottom = -SHEET_GAP
 	floor_pad.position = Vector2(mine_host.size.x - 52, 12)
 	floor_pad.size = Vector2(48, 104)
@@ -610,6 +612,8 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 		return
 	_automation_open = model.automation_unlocked
 	_mine_screen = current == "excavation"
+	if not _mine_screen:
+		close_panel()
 	work_area.visible = _mine_screen
 	pages_host.visible = not _mine_screen
 	for gutter in gutters:
@@ -644,7 +648,7 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	instruction.tooltip_text = model.guide.instruction(model) if guiding else "Hold a rock to mine · arrow keys to select · Space to strike"
 	guide_button.tooltip_text = instruction.tooltip_text
 	if model.guardians.reached(model):
-		instruction.text = "Guardian blocks descent · see Tools"
+		instruction.text = "Guardian blocks descent · " + ("Menu → Tools" if stacked else "see Tools")
 	previous_button.disabled = model.mining.floor_number <= 1
 	next_button.disabled = not model.mining.can_descend()
 	var working_now: int = model.ventures.farm.slots.size()
