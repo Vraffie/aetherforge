@@ -279,7 +279,6 @@ func _listed() -> Array:
 	return Screens.IDS.filter(func(id): return main.menu_page.tiles[id].visible)
 
 func _navigation() -> void:
-	main.menu_page.show_locked = true # Exercise the complete discovery catalog.
 	var s = main.session
 	var tabs: TabContainer = main.tabs
 	check(tabs.get_tab_count() == Screens.IDS.size() + 1, "a page for every screen and one for the menu")
@@ -359,7 +358,7 @@ func _navigation() -> void:
 	check(tabs.current_tab == 1 and _lit() == "Bastion", "a pinned screen opens from the bar")
 	main.nav_bar.menu_button.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "More" and _lit() == "More", "the menu opens")
-	check(_listed() == ["guardians", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "statistics", "settings"], "the menu holds the rest: %s" % str(_listed()))
+	check(_listed() == Screens.IDS, "the menu holds every screen: %s" % str(_listed()))
 	main.menu_page.tiles.skills.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "Skills" and _lit() == "More", "an unpinned screen lights the menu button")
 	check(saved() == 0, "moving between screens saves nothing")
@@ -376,7 +375,7 @@ func _navigation() -> void:
 	check(_bar() == ["Bastion", "Forge", "Skills", "More"] and _lit() == "More", "the new pin goes on the right")
 	check(main.menu_page.tiles.skills.button_pressed and not main.menu_page.tiles.excavation.button_pressed, "pinned screens are marked")
 	main.menu_page.edit_button.pressed.emit()
-	check(_listed() == ["excavation", "guardians", "market", "research", "automatons", "geodes", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "statistics", "settings"], "the menu follows the bar")
+	check(_listed() == Screens.IDS, "pinned screens stay in the menu")
 	main.menu_page.edit_button.pressed.emit()
 	main.nav_bar.buttons.skills.pressed.emit()
 	check(not main.menu_page.editing and _lit() == "Skills", "leaving the menu ends the choosing")
@@ -390,7 +389,6 @@ func _navigation() -> void:
 	main._refresh()
 
 func _locks() -> void:
-	main.menu_page.show_locked = true # Goals remain available in the catalog.
 	var shown = main.session
 	var fresh = Session.new()
 	fresh.set_pins(["excavation", "bastion", "reforge"])
@@ -399,15 +397,16 @@ func _locks() -> void:
 	main.nav_bar.menu_button.pressed.emit()
 	main._refresh()
 	var tiles: Dictionary = main.menu_page.tiles
-	check(_listed() == ["forge", "guardians", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "statistics", "settings"], "locked screens are listed, pinned or not: %s" % str(_listed()))
+	check(_listed() == Screens.IDS, "locked screens are listed, pinned or not: %s" % str(_listed()))
 	for id in ["automatons", "skills", "reforge"]:
-		check(tiles[id].disabled and tiles[id].note.visible and tiles[id].note.text.begins_with("Locked: "), "%s shows its goal" % id)
-	check(not tiles.forge.disabled and not tiles.statistics.disabled, "an open screen is not greyed")
+		check(tiles[id].locked and tiles[id].padlock.visible and tiles[id].tooltip_text.contains("Locked: "), "%s shows its goal" % id)
+	check(not tiles.forge.locked and not tiles.statistics.locked, "an open screen is not locked")
 	check(main.nav_bar.buttons.reforge.visible and main.nav_bar.buttons.reforge.disabled and not main.nav_bar.buttons.bastion.disabled, "a locked pin is greyed on the bar")
 	var page: int = main.tabs.current_tab
 	main.nav_bar.buttons.reforge.pressed.emit()
 	tiles.skills.pressed.emit()
 	check(main.tabs.current_tab == page, "a locked screen does not open")
+	check(main.menu_page.hint.visible and main.menu_page.hint.text.begins_with("Skills · "), "pressing a locked tile says how to open it")
 	var before := saved()
 	main.menu_page.edit_button.pressed.emit()
 	check(not tiles.reforge.disabled and tiles.skills.disabled, "a locked screen can leave the bar but not join it")
@@ -419,7 +418,7 @@ func _locks() -> void:
 	# Time passing alone can open a screen, so the refresh has to notice.
 	fresh.chests.rocks_broken = fresh.chests.coffer_total(1)
 	main._refresh()
-	check(not tiles.skills.disabled and not tiles.skills.note.visible, "a met goal opens the screen")
+	check(not tiles.skills.locked and not tiles.skills.padlock.visible, "a met goal opens the screen")
 	tiles.skills.pressed.emit()
 	check(main.tabs.get_tab_title(main.tabs.current_tab) == "Skills", "and it can be visited")
 	main.session = shown

@@ -279,3 +279,21 @@ logical pixels wide, about 3.09 times there, and grows taller with the screen.
   at least 48 x 48, so the control beside them keeps its words.
 
 Safe areas and touch on a real device are not verified.
+
+## 2026-12-01: Depth
+
+The owner found the flat look too plain and asked for a layout with raised,
+solid controls. This replaces the earlier rule against bevels and shadows. The
+palette, the type, the icons and the 48 px touch targets stay.
+
+- Panels, buttons, tabs and menu tiles are solid blocks: a dark outline, a deeper
+  lip under the face and a light line along the top (`art/bevel.gd`). A pressed
+  block loses its lip. Slots and progress bars are cut into the surface.
+- Depth comes from flat colours only. No gradients, blur or glow behind readouts.
+- Phones: a compact top bar; a mine that fills the screen with cobbles and raised
+  side walls; two upright meters on the left; floor arrows on the right; a
+  floating bottom panel; and a bottom bar of pinned screens around the menu
+  button, with a close button when a screen is open.
+- Menu: section strips over four columns of square tiles. A locked tile shows a
+  padlock and the floor that opens it. Only real features have tiles.
+- Desktop keeps its structure and gains the same raised look.

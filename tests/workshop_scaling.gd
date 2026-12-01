@@ -28,9 +28,9 @@ func _run() -> void:
 		# Only tablets reach a landscape size; the canvas has to widen with them.
 		if extent.x > extent.y and main.size.x < 1000:
 			failures.append("%s / tablet landscape kept a narrow canvas: %s" % [extent, main.size])
-		# Scaling must preserve logical tap targets and the five mobile destinations.
+		# Scaling must preserve logical tap targets and the mobile destinations.
 		for entry in shell.mobile_buttons.values():
-			if entry.button.size.x < 48 or entry.button.size.y < 48:
+			if entry.visible and (entry.size.x < 48 or entry.size.y < 48):
 				failures.append("%s / undersized mobile navigation" % extent)
 		# A phone page keeps space at both sides; the mine art reaches the edges.
 		if main.compact:

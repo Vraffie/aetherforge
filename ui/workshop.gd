@@ -50,8 +50,18 @@ func _build_ui() -> void:
 	refine_button.reparent(workshop.forge_actions)
 	guide_toggle.reparent(workshop.tools_view)
 	open_all_result.reparent(workshop.finds_view)
+	workshop.sheet_moved.connect(_place_mine_overlays)
 	tabs.tab_changed.connect(func(_index:int):_refresh_workshop.call_deferred())
 	_adapt_layout()
+
+# Keeps the rocks clear of what floats over the mine, and the keg above it.
+func _place_mine_overlays() -> void:
+	var covered: float = workshop.sheet_height()
+	mine_floor.side_lane = workshop.LANE if workshop.stacked else 0.0
+	mine_floor.bottom_lane = covered + (56 if keg_button.visible else 0)
+	mine_floor.backdrop.cover(covered)
+	keg_button.offset_top = -covered - 56
+	keg_button.offset_bottom = -covered - 8
 
 func _adapt_layout() -> void:
 	if workshop == null:
@@ -105,13 +115,9 @@ func _refresh_workshop() -> void:
 	if refine_button.get_parent() != refine_parent:
 		refine_button.reparent(refine_parent)
 		refine_parent.move_child(refine_button,0)
-	mine_floor.bottom_lane = 48 if keg_button.visible else 0
+	_place_mine_overlays()
 	workshop.event_note.text = mine_floor.notice if mine_floor.notice_left > 0 else ""
 	workshop.event_note.visible = not workshop.event_note.text.is_empty()
-	# Fixed primary navigation must not strand a screen hidden by old saved pins.
-	menu_page.pins.assign(["excavation","forge","bastion","research"])
-	menu_page.edit_button.hide()
-	menu_page._redraw()
 
 func _refresh_context() -> void:
 	super._refresh_context()

@@ -51,11 +51,15 @@ func _run() -> void:
 			await settle()
 			check(main._current_screen() == "excavation","returning to Mine keeps the selected tab")
 			var context := "%s / progressed %s" % [extent,progressed]
-			check(shell.hud.size.y == 40,context+" / slim HUD")
+			if shell.mobile:
+				check(shell.mobile_hud.is_visible_in_tree() and not shell.hud.is_visible_in_tree() and shell.mobile_hud.size.y <= 80,context+" / compact phone HUD %s" % shell.mobile_hud.size)
+			else:
+				check(shell.hud.size.y == 40 and not shell.mobile_hud.is_visible_in_tree(),context+" / slim HUD")
 			check(shell.mobile == (extent.x < 1000),context+" / layout breakpoint")
 			check(shell.rail.visible != shell.mobile and shell.bottom.visible == shell.mobile,context+" / one navigation")
 			if shell.mobile:
-				check(shell.mobile_buttons.size() == 5,context+" / five mobile pillars")
+				var shown: Array = shell.mobile_buttons.keys().filter(func(id): return shell.mobile_buttons[id].visible)
+				check(shown.has("") and shown.size() >= 2 and shown.size() <= 5,context+" / bottom bar holds the menu and pins %s" % [shown])
 				check(shell.work_area.vertical == not (extent.x >= 600 and extent.y < 600),context+" / compact landscape layout")
 				check(main.get_global_rect().encloses(shell.bottom.get_global_rect()),context+" / fixed bar remains visible")
 			else:

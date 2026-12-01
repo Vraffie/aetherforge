@@ -6,6 +6,7 @@ const VOID := Color("#111010")
 const NAVY := Color("#181715")
 const SLATE := Color("#211f1c")
 const FUNDING := Color("#26231f")
+const RAISED := Color("#3a352e") # The face of a button or tile standing above chrome.
 const EDGE := Color("#2e2b28")
 const STONE := Color("#302c27")
 const STONE_LIGHT := Color("#4f4a44")

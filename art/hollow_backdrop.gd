@@ -8,6 +8,7 @@ const Shapes = preload("res://art/shapes.gd")
 const Palette = preload("res://art/palette.gd")
 const Materials = preload("res://content/materials.gd")
 const Organic = preload("res://art/organic.gd")
+const Subthemes = preload("res://art/hollow_subthemes.gd")
 
 ## One entry for each ore layer, in the order of content/materials.gd.
 const LAYERS: Array[Dictionary] = [
@@ -23,10 +24,11 @@ const LAYERS: Array[Dictionary] = [
 	{"growth": "gilding", "motion": "glint"},
 ]
 const MOTE_STEP: float = 1.0 / 20.0
-const ROCK_FACE := Color("#1b1a17")
-const ROCK_TOP := Color("#262320")
-const JOINT := Color("#191815")
-
+# The stonework's colours follow the five-floor place; see _tint().
+var _rock_face := Color("#1b1a17")
+var _rock_top := Color("#262320")
+var _joint := Color("#191815")
+var covered: float = 0.0 # Height at the bottom that panels cover.
 var floor_number: int = 0
 var _walls: Array[PackedVector2Array] = []
 var _anchors: Array[Dictionary] = []
@@ -51,6 +53,24 @@ func show_floor(value: int) -> void:
 	if value != floor_number:
 		floor_number = value
 		_redraw()
+
+func place() -> int:
+	return Subthemes.index(floor_number)
+
+# The part of the mine in view, which the place's large shape is fitted to.
+func open_area() -> Vector2:
+	return Vector2(size.x, maxf(size.y - covered, minf(size.y, 240.0)))
+
+func cover(height: float) -> void:
+	if not is_equal_approx(height, covered):
+		covered = height
+		_redraw()
+
+func _tint() -> void:
+	var stone: Color = Subthemes.PLACES[place()].stone
+	_rock_top = stone
+	_rock_face = stone.darkened(0.28)
+	_joint = stone.darkened(0.45)
 
 func layer() -> int:
 	return Materials.tier_of(floor_number)
@@ -84,25 +104,49 @@ func _grown(points: PackedVector2Array, fill: Color, edge := Color.TRANSPARENT) 
 	_shape(self, Organic.soften(points), fill, edge)
 
 func _draw() -> void:
+	_tint()
 	_build_walls()
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.VOID)
 	_draw_masonry()
 	_draw_columns()
 	_draw_side_walls()
 	_draw_ironwork()
+	var near := Subthemes.lean(floor_number)
+	if near.other >= 0:
+		Subthemes.hint(self, near.other, open_area(), floor_number, near.share)
+	Subthemes.draw(self, place(), open_area(), floor_number)
 	_draw_growth()
 
 ## Courses of cut blocks, barely lighter than the dark behind them.
 func _draw_masonry() -> void:
-	var course := 46.0
+	# Each stone stands above a dark joint, lit along its top. How they are cut
+	# and laid depends on the place.
+	var style: Dictionary = Subthemes.style(floor_number)
+	var course: float = style.course
+	var near := Subthemes.lean(floor_number)
+	var cut: float = style.cut
 	for row in range(int(size.y / course) + 1):
-		var y := row * course + 18.0
-		var x := -Shapes.noise(401, row) * 90.0
+		var y := row * course + 4.0
+		var x: float = -(style.width * (0.5 if row % 2 else 0.0)) - Shapes.noise(401, row) * style.jitter
 		var block := 0
 		while x < size.x:
-			var width := 74.0 + 66.0 * Shapes.noise(402 + row, block)
-			draw_line(Vector2(x, y), Vector2(x + width - 5.0, y + (Shapes.noise(403 + row, block) - 0.5) * 3.0), JOINT, 1.0, true)
-			draw_line(Vector2(x + width - 2.0, y + 4.0), Vector2(x + width - 4.0, y + course - 4.0), JOINT, 1.0, true)
+			var width: float = style.width + style.jitter * Shapes.noise(402 + row, block)
+			var skew: float = (Shapes.noise(403 + row, block) - 0.5) * minf(cut, 6.0)
+			var left := x + 2.0
+			var right := x + width - 3.0
+			var low := y + course - 5.0
+			var corner := minf(cut, minf(right - left, low - y) * 0.4) # Narrow stones.
+			var stone := PackedVector2Array([Vector2(left + corner, y + skew * 0.4), Vector2(right - corner, y - skew * 0.4), Vector2(right, y + corner), Vector2(right, low - corner), Vector2(right - corner, low), Vector2(left + corner, low + skew * 0.4), Vector2(left, low - corner), Vector2(left, y + corner)])
+			var under := stone.duplicate()
+			for i in under.size():
+				under[i] += Vector2(1, 3)
+			_shape(self, under, _joint.darkened(0.5))
+			var colour := _rock_top
+			if near.other >= 0 and Shapes.noise(405 + row, block) < near.share:
+				colour = Subthemes.PLACES[near.other].stone
+			var face := colour.darkened(0.1 + 0.22 * Shapes.noise(404 + row, block))
+			_shape(self, stone, face)
+			draw_polyline(PackedVector2Array([stone[7], stone[0], stone[1], stone[2]]), face.lightened(0.12), 1.5, true)
 			x += width
 			block += 1
 
@@ -118,10 +162,10 @@ func _draw_columns() -> void:
 			var base := 0.0 if end == 0 else size.y
 			var way := 1.0 if end == 0 else -1.0
 			var tip := base + way * reach
-			_shape(self, PackedVector2Array([Vector2(x, base), Vector2(x + width - 2.0, base), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x, tip - tilt)]), ROCK_FACE)
+			_shape(self, PackedVector2Array([Vector2(x, base), Vector2(x + width - 2.0, base), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x, tip - tilt)]), _rock_face)
 			# The cut end catches a little light, and one long edge of the column.
-			_shape(self, PackedVector2Array([Vector2(x, tip - tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip - way * 3.0)]), ROCK_TOP)
-			draw_line(Vector2(x + width * 0.62, base), Vector2(x + width * 0.62, tip - way * 3.0), JOINT, 1.0)
+			_shape(self, PackedVector2Array([Vector2(x, tip - tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip - way * 3.0)]), _rock_top)
+			draw_line(Vector2(x + width * 0.62, base), Vector2(x + width * 0.62, tip - way * 3.0), _joint, 1.0)
 			x += width
 			column += 1
 
@@ -150,14 +194,22 @@ func _wall_x(side: int, y: float) -> float:
 func _draw_side_walls() -> void:
 	for side in [0, 1]:
 		var origin := 0.0 if side == 0 else size.x
+		var inward := 1.0 if side == 0 else -1.0
 		var inner: PackedVector2Array = _walls[side]
 		var wall := PackedVector2Array([Vector2(origin, 0)])
 		wall.append_array(inner)
 		wall.append(Vector2(origin, size.y))
-		_shape(self, wall, Palette.NAVY)
+		# The raised wall throws a shadow onto the floor.
+		var cast := inner.duplicate()
+		for i in cast.size():
+			cast[i].x += inward * 5.0
+		draw_polyline(cast, Color(0, 0, 0, 0.55), 11.0, true)
+		_shape(self, wall, _rock_top.lightened(0.04))
 		for step in range(8):
-			_shape(self, PackedVector2Array([Vector2(origin, inner[step].y), inner[step], inner[step + 1]]), ROCK_FACE if step % 2 else ROCK_TOP.darkened(0.2))
-		draw_polyline(inner, Palette.EDGE, 1.0, true)
+			_shape(self, PackedVector2Array([Vector2(origin, inner[step].y), inner[step], inner[step + 1]]), _rock_face.lightened(0.03) if step % 2 else _rock_top)
+			draw_line(Vector2(origin, inner[step].y), inner[step], _joint.darkened(0.45), 2.0, true)
+			draw_line(Vector2(origin, inner[step].y + 2.0), inner[step] + Vector2(0, 2), _rock_top.lightened(0.14), 1.0, true)
+		draw_polyline(inner, _rock_top.lightened(0.22), 2.0, true)
 
 ## Soot-stained iron straps bolted over the walls, and a lintel under the roof.
 func _draw_ironwork() -> void:
@@ -238,7 +290,7 @@ func _draw_growth() -> void:
 				_grown(PackedVector2Array([put.call(-0.5, -0.8), put.call(0.35, -0.55), put.call(0.5, 0.35), put.call(-0.15, 0.85), put.call(-0.75, 0.2)]), Palette.VOID, mid)
 				draw_arc(put.call(-0.12, 0.0), reach * 1.1, -1.9, 0.9 if way > 0 else 1.2, 18, deep, 1.0, true)
 			"gilding":
-				_shape(self, PackedVector2Array([put.call(-0.9, -1.3), put.call(0.15, -1.15), put.call(0.15, 1.15), put.call(-0.9, 1.3)]), ROCK_TOP, Palette.EDGE)
+				_shape(self, PackedVector2Array([put.call(-0.9, -1.3), put.call(0.15, -1.15), put.call(0.15, 1.15), put.call(-0.9, 1.3)]), _rock_top, Palette.EDGE)
 				for band in [-0.85, 0.85]:
 					draw_line(put.call(-0.8, band), put.call(0.1, band), mid, 2.0, true)
 				_shape(self, PackedVector2Array([put.call(-0.35, -0.4), put.call(-0.08, 0.0), put.call(-0.35, 0.4), put.call(-0.62, 0.0)]), deep, lit)
@@ -266,7 +318,7 @@ func _draw_layer_set_piece(deep: Color, mid: Color) -> void:
 				var x := lerpf(size.x * 0.08, size.x * 0.92, share)
 				outer.append(Vector2(x, size.y * 0.2 - rise * size.y * 0.16))
 				inner.append(Vector2(x, size.y * 0.2 - rise * size.y * 0.16 + 12.0))
-			draw_polyline(outer, ROCK_TOP, 9.0, true)
+			draw_polyline(outer, _rock_top, 9.0, true)
 			draw_polyline(inner, Color(mid, 0.6), 1.5, true)
 			for step in range(2, 24, 3):
 				draw_line(outer[step] + Vector2(0, -4), outer[step] + Vector2(0, 5), Palette.VOID, 1.0, true)
@@ -274,6 +326,8 @@ func _draw_layer_set_piece(deep: Color, mid: Color) -> void:
 ## Specks of the layer, placed from the clock alone. With Reduced motion the clock
 ## stays at zero and they hold still.
 func _draw_motes() -> void:
+	if floor_number >= 1:
+		Subthemes.animate(_motes, place(), open_area(), 0.0 if _still else _time)
 	if floor_number < 1 or _anchors.is_empty():
 		return
 	var motion: String = LAYERS[layer()].motion

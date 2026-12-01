@@ -90,9 +90,8 @@ func _run() -> void:
 			_check_layout("%s / material archive" % extent)
 			main.forge_page.archive_button.pressed.emit()
 			main.tabs.current_tab = Screens.IDS.size()
-			main.menu_page.archive_button.pressed.emit()
 			await settle()
-			_check_layout("%s / future discoveries" % extent)
+			_check_layout("%s / menu tiles" % extent)
 			main.menu_page.set_editing(true)
 			await settle()
 			_check_layout("%s / pin editing" % extent)
@@ -151,10 +150,8 @@ func _discovery() -> void:
 	var s = main.session
 	main.tabs.current_tab = Screens.IDS.size()
 	main._refresh()
-	check(not main.menu_page.tiles.market.visible and main.menu_page.next_label.visible, "fresh menu previews one discovery")
-	main.menu_page.archive_button.pressed.emit()
-	check(main.menu_page.tiles.market.visible and main.menu_page.tiles.market.disabled, "catalog exposes locked goals")
-	main.menu_page.archive_button.pressed.emit()
+	var market = main.menu_page.tiles.market
+	check(market.visible and market.locked and market.tooltip_text.contains("Locked: "), "a fresh menu shows locked goals")
 	check(main.forge_page.material_rows[0].visible and not main.forge_page.material_rows[1].visible, "fresh inventory shows discovered materials")
 	s.refinery.stock[9] = 7
 	main.forge_page.show_state(s)

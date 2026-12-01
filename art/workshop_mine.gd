@@ -2,19 +2,24 @@ extends "res://art/mine_floor.gd"
 # Same input and state contract as MineFloor; original flat drafting geometry.
 const HollowBackdrop = preload("res://art/hollow_backdrop.gd")
 var backdrop := HollowBackdrop.new()
+var side_lane: float = 0.0: # Kept clear on each side for floating controls.
+	set(value):
+		if value != side_lane:
+			side_lane = value
+			queue_redraw()
 func _init() -> void:
 	super._init()
 	add_child(backdrop)
 func _cell() -> Vector2:
 	var columns := 5
 	var rows := 4 if size.x < 600 else 6
-	return Vector2((size.x - 24) / columns, (size.y - 28 - bottom_lane) / rows)
+	return Vector2((size.x - 24 - 2 * side_lane) / columns, (size.y - 28 - bottom_lane) / rows)
 func rock_position(index: int) -> Vector2:
 	var columns := 5
 	var slot := index if size.x < 600 else _slot(index)
 	var key := floor_number * 100 + index
 	var jitter := Vector2(Shapes.noise(key,1)-0.5, Shapes.noise(key,2)-0.5) * 0.15
-	return Vector2(12, 14) + _cell() * (Vector2(slot % columns, slot / columns) + Vector2(0.5,0.5) + jitter)
+	return Vector2(12 + side_lane, 14) + _cell() * (Vector2(slot % columns, slot / columns) + Vector2(0.5,0.5) + jitter)
 func _polygon(points: PackedVector2Array, fill: Color, edge: Color = Palette.EDGE) -> void:
 	draw_colored_polygon(points, fill)
 	var outline := points.duplicate()

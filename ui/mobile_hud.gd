@@ -1,0 +1,137 @@
+extends HBoxContainer
+# The phone's top bar: Temper and the player level on the left, what the dig is
+# holding in the middle, and statistics and settings at the right.
+signal screen_requested(id: String)
+const Palette = preload("res://art/palette.gd")
+const Bevel = preload("res://art/bevel.gd")
+const Icon = preload("res://art/icon.gd")
+const IconArt = preload("res://art/workshop_icon.gd")
+const Materials = preload("res://content/materials.gd")
+const PlayerLevel = preload("res://domains/player_level.gd")
+const Reforge = preload("res://domains/prestige/reforge.gd")
+const Design = preload("res://ui/design.gd")
+var values: Dictionary = {} # "temper", "gold", "ore" and "bar" to their number labels.
+var pills: Dictionary = {}
+var level_badge: Label
+var xp_text: Label
+var xp_bar: ProgressBar
+var buttons: Dictionary = {}
+
+func _init() -> void:
+	add_theme_constant_override("separation", 4)
+	var left := _column(self)
+	left.custom_minimum_size.x = 108
+	_pill(left, "temper", Palette.VIOLET)
+	var level_row := HBoxContainer.new()
+	level_row.add_theme_constant_override("separation", 4)
+	left.add_child(level_row)
+	var badge := _panel(level_row, Palette.TEAL.darkened(0.45), 3.0)
+	badge.custom_minimum_size = Vector2(30, 30)
+	level_badge = _text(badge, 13)
+	level_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var xp := _column(level_row)
+	xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	xp.add_theme_constant_override("separation", 2)
+	var xp_pill := _panel(xp, Palette.SLATE, 2.0)
+	xp_text = _text(xp_pill, 11)
+	xp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	xp_bar = ProgressBar.new()
+	xp_bar.show_percentage = false
+	xp_bar.custom_minimum_size.y = 7
+	xp.add_child(xp_bar)
+	var middle := _column(self)
+	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var stock := HBoxContainer.new()
+	stock.add_theme_constant_override("separation", 4)
+	stock.alignment = BoxContainer.ALIGNMENT_END
+	middle.add_child(stock)
+	_pill(stock, "ore", Palette.TEXT_DIM)
+	_pill(stock, "bar", Palette.TEXT_DIM)
+	_pill(middle, "gold", Palette.AMBER)
+	pills.gold.size_flags_horizontal = Control.SIZE_SHRINK_END
+	for id in ["statistics", "settings"]:
+		var button := Design.button(self, "", func(): screen_requested.emit(id))
+		button.custom_minimum_size = Vector2(48, 48)
+		button.size_flags_horizontal = Control.SIZE_SHRINK_END
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		button.tooltip_text = id.capitalize()
+		var art := Icon.new("nav." + id, 24.0)
+		button.add_child(art)
+		art.set_anchors_preset(Control.PRESET_CENTER)
+		art.offset_left = -12
+		art.offset_right = 12
+		art.offset_top = -14
+		art.offset_bottom = 10
+		buttons[id] = button
+
+func _column(parent: Node) -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	parent.add_child(box)
+	return box
+
+func _panel(parent: Node, colour: Color, lip: float) -> PanelContainer:
+	var panel := PanelContainer.new()
+	var box := Bevel.new(colour, lip)
+	box.content_margin_left = 6
+	box.content_margin_right = 6
+	box.content_margin_top = 2
+	box.content_margin_bottom = 2 + lip
+	panel.add_theme_stylebox_override("panel", box)
+	parent.add_child(panel)
+	return panel
+
+func _text(parent: Node, pixels: int) -> Label:
+	var label := Label.new()
+	label.theme_type_variation = "Numbers"
+	label.add_theme_font_size_override("font_size", pixels)
+	label.add_theme_color_override("font_color", Palette.TEXT)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	parent.add_child(label)
+	return label
+
+func _pill(parent: Node, id: String, ink: Color) -> void:
+	var panel := _panel(parent, Palette.SLATE, 3.0)
+	panel.custom_minimum_size.x = 52
+	# Tighter at the sides than other panels, so large amounts fit a 360 px phone.
+	var box: StyleBox = panel.get_theme_stylebox("panel")
+	box.content_margin_left = 4
+	box.content_margin_right = 4
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	panel.add_child(row)
+	var icon := IconArt.new(id, 13)
+	icon.ink = ink
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	values[id] = _text(row, 12)
+	values[id].size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	values[id].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	pills[id] = panel
+
+func show_state(model) -> void:
+	var tier: int = model.mining.tier()
+	var amounts := {"ore": model.mining.ores[tier], "bar": model.refinery.stock[tier], "gold": model.market.gold}
+	for id in amounts:
+		values[id].text = Design.amount(amounts[id])
+		pills[id].tooltip_text = str(amounts[id])
+	for id in ["ore", "bar"]:
+		pills[id].tooltip_text = "%s %s · %d" % [Materials.ORES[tier], "ore" if id == "ore" else "bars", amounts[id]]
+	# Held Temper, and in brackets what a Reforge would pay now.
+	var gain: int = 0
+	if Reforge.defense_ready(model):
+		gain = Reforge.temper_for(model.mining.deepest, model.heirlooms, model.great_heirlooms, model.reforges == 0)
+	pills.temper.visible = model.temper > 0 or model.reforges > 0 or gain > 0
+	values.temper.text = Design.amount(model.temper) + (" (+%s)" % Design.amount(gain) if gain > 0 else "")
+	pills.temper.tooltip_text = "Temper held · %d more from a Reforge now" % gain if gain > 0 else "Temper held"
+	var level: int = model.player_level()
+	level_badge.text = str(level)
+	if level >= model.level_limit():
+		xp_text.text = "Level capped"
+		xp_bar.value = xp_bar.max_value
+		return
+	var into: int = model.xp - PlayerLevel.total_for(level)
+	var need: int = PlayerLevel.cost(level)
+	xp_text.text = "%d/%d XP" % [into / PlayerLevel.POINT, need]
+	xp_bar.value = 100.0 * into / (need * PlayerLevel.POINT)

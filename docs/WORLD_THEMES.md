@@ -262,3 +262,24 @@ which is also a draft.
 | --- | --- | --- | --- |
 | 241–245 | The Anvil Plateaus | stepped anvil-shaped shelves | falling sparks |
 | 246–250 | The Feeding Channels | channels bringing metal in each earlier accent | the colours flow in turn |
+
+## 2026-12-01: the Hollow's walls are themed
+
+The owner asked for the black wall behind the mine to be themed for every five
+floors. The six Hollow subthemes above are now drawn (`art/hollow_subthemes.gd`).
+Each also has its own stone colour and its own way of cutting and laying stones.
+Later regions are still drafts; their floors cannot be reached yet.
+
+The owner's rule for moving from one place to the next, which later regions
+follow too:
+
+| Floor in the block | Example | What shows |
+|---|---|---|
+| 1 to 3 | 1 to 3 | The place alone |
+| 4 | 4 | The place, with very little of the next: a few stones and one small piece |
+| 5 | 5 | A mix: stones of both and two pieces of the next |
+| next block's first | 6 | The next place, fully |
+
+The last place on the way (floors 26 to 30) has nothing to lead into yet.
+Pieces of a neighbouring place stay clear of the side meters and floor arrows.
+Only the floor's own place moves, and Reduced motion holds it still.
