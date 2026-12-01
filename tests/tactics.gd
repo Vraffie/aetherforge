@@ -10,6 +10,7 @@ const Content = preload("res://content/tactics.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const Tactics = preload("res://domains/bastion/tactics.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 
 var failures: Array[String] = []
 
@@ -260,7 +261,7 @@ func _saving() -> void:
 	check(t.presets[0].is_empty() and t.presets[2].cards == ["tithe"] and t.rolls.cards == 0 and t.dry.cards == 0 and t.history == ["ok"], "the rest starts over")
 	state.erase("tactics")
 	check(Save.new().decode(JSON.stringify(state)).session.tactics.encode() == Session.new().tactics.encode(), "a save from before tactics has none")
-	s.mining.deepest = Reforge.GATE_FLOOR
+	s.mining.deepest = PrestigeBalance.gate_floor
 	s.bastion.best[0] = 1
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.tactics.cards == {"pierce": 2} and s.tactics.research == ["slot2"], "a Reforge keeps tactics")
 

@@ -6,6 +6,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -168,7 +169,7 @@ func _reforge() -> void:
 	check(Unlocks.open(fresh, "research"), "and stays open")
 
 func _gate(s) -> void:
-	s.mining.deepest = Reforge.GATE_FLOOR
+	s.mining.deepest = PrestigeBalance.gate_floor
 	s.bastion.best[0] = 1
 
 func _saves() -> void:

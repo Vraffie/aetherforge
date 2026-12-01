@@ -7,6 +7,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -122,7 +123,7 @@ func _effects() -> void:
 func _reforge() -> void:
 	var s = Session.new()
 	s.automation_unlocked = true
-	s.mining.deepest = Reforge.GATE_FLOOR
+	s.mining.deepest = PrestigeBalance.gate_floor
 	s.bastion.best[0] = 1
 	s.xp = PlayerLevel.total_for(16)
 	s.refinery.stock.fill(100000)

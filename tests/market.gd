@@ -5,6 +5,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -92,7 +93,7 @@ func _reforge() -> void:
 	s.market.gear.whetstone = 3
 	s.market.contracts = 4
 	s.market.wanted = 1
-	s.mining.deepest = Reforge.GATE_FLOOR
+	s.mining.deepest = PrestigeBalance.gate_floor
 	s.bastion.best[0] = 1
 	s.guardians.beaten = 4
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")

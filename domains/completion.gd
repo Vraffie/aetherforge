@@ -23,6 +23,7 @@ const Bench = preload("res://domains/prestige/bench.gd")
 const Goals = preload("res://content/goals.gd")
 const Venture = preload("res://content/ventures.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 
 const WORKSHOP: Array[String] = ["edge", "seams", "bellows"] # The Upgrades a Reforge keeps.
 
@@ -49,9 +50,9 @@ static func areas(s) -> Array[Dictionary]:
 	_area(out, "automatons", "Automatons, upgrades and shells", crew, crew_top)
 	_area(out, "lode", "Lode upgrades", _levels(s.lodes.levels, DropBalance.lode_upgrades), _tops(DropBalance.lode_upgrades))
 	_area(out, "bastion", "Bastion tiers open", s.bastion.unlocked_tier(), Bastion.MAX_TIER)
-	_area(out, "heirlooms", "Heirloom levels", _levels(s.heirlooms, Heirlooms.ITEMS), _tops(Heirlooms.ITEMS))
-	_area(out, "great", "Great Heirloom levels", _levels(s.great_heirlooms, Heirlooms.GREAT), _tops(Heirlooms.GREAT))
-	_area(out, "bench", "Bench levels", _levels(s.bench.levels, Bench.ITEMS), _tops(Bench.ITEMS))
+	_area(out, "heirlooms", "Heirloom levels", _levels(s.heirlooms, PrestigeBalance.heirlooms), _tops(PrestigeBalance.heirlooms))
+	_area(out, "great", "Great Heirloom levels", _levels(s.great_heirlooms, PrestigeBalance.great_heirlooms), _tops(PrestigeBalance.great_heirlooms))
+	_area(out, "bench", "Bench levels", _levels(s.bench.levels, PrestigeBalance.bench), _tops(PrestigeBalance.bench))
 	var found := 0
 	var items := 0
 	var topped := 0

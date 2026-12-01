@@ -25,6 +25,7 @@ const Overrides = preload("res://tools/overrides.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 const AutomataBalance = preload("res://content/balance/automata.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 
 # think: seconds between decisions. taps: strikes a second before automatic mining,
 # auto_taps: after it. every/burst: play only `burst` seconds out of each `every`.
@@ -144,7 +145,7 @@ func _decide(target: int, stall: bool) -> void:
 	# Heirlooms first: the Bench takes what they leave.
 	_spend_temper()
 	if s.heirlooms.size() >= 2:
-		for id in _ids("res://domains/prestige/bench.gd", "ITEMS"):
+		for id in PrestigeBalance.bench.keys():
 			_act("buy_bench", {"id": id})
 	_act("challenge_guardian")
 	_act("throw_keg")
@@ -213,8 +214,8 @@ func _spend_temper() -> void:
 			cheapest = id
 			price = cost
 	# A Great Heirloom is bought when it costs no more than that.
-	var great: Variant = load("res://domains/prestige/heirlooms.gd").get_script_constant_map().get("GREAT")
-	if great != null and Game.ACTIONS.has("buy_great_heirloom"):
+	var great: Dictionary = PrestigeBalance.great_heirlooms
+	if Game.ACTIONS.has("buy_great_heirloom"):
 		var pick := ""
 		for id in great:
 			var cost: int = load("res://domains/prestige/heirlooms.gd").great_price(s.great_heirlooms, id)
@@ -357,7 +358,7 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 		if s.mining.deepest > deepest:
 			deepest = s.mining.deepest
 			deepest_at = clock
-		if gate_at < 0 and s.mining.deepest >= Reforge.GATE_FLOOR:
+		if gate_at < 0 and s.mining.deepest >= PrestigeBalance.gate_floor:
 			gate_at = clock - start
 		var cause := _bottleneck()
 		held[cause] = held.get(cause, 0) + 1

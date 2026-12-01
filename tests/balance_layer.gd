@@ -13,6 +13,9 @@ const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 const AutomataBalance = preload("res://content/balance/automata.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const Reforge = preload("res://domains/prestige/reforge.gd")
+const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 
 # Ways of changing a value in place. get, has, keys and the like only read.
 const CHANGERS: String = "append|append_array|push_back|push_front|insert|erase|clear|merge|assign|resize|sort|sort_custom|shuffle|reverse|remove_at|pop_back|pop_front|pop_at|fill|set|get_or_add"
@@ -29,6 +32,7 @@ func _initialize() -> void:
 	_rock_health()
 	_odds()
 	_prices()
+	_prestige()
 	_overrides()
 	_retuned()
 	print(JSON.stringify({"passed": failures.is_empty(), "failures": failures}))
@@ -119,6 +123,30 @@ func _odds() -> void:
 
 # Every price asks for a real bar or alloy, at least one of it. Every automaton
 # and automaton level has a price in Cogs, and the first automaton is free.
+# The first Reforge has its own pay, and the price scale reaches every Heirloom
+# price and the total spent, so what a save is charged matches what is shown.
+func _prestige() -> void:
+	var gate := PrestigeBalance.gate_floor
+	var owned := {"maul": 3, "compass": 1}
+	var great := {"anvil": 2}
+	var plain := [Heirlooms.unlock_price(owned), Heirlooms.upgrade_price(owned, "maul"), Heirlooms.great_price(great, "anvil"), Heirlooms.great_price({}, "anvil"), Heirlooms.spent(owned), Heirlooms.great_spent(great)]
+	var pay := [PrestigeBalance.first_gate_pay, PrestigeBalance.first_full_pay, PrestigeBalance.heirloom_price_scale]
+	PrestigeBalance.first_gate_pay = PrestigeBalance.gate_pay * 3
+	PrestigeBalance.first_full_pay = PrestigeBalance.full_pay * 3
+	check(Reforge.base_gain(gate, true) == 3 * PrestigeBalance.gate_pay and Reforge.base_gain(gate) == PrestigeBalance.gate_pay, "the first Reforge has its own pay")
+	var s = Session.new()
+	s.mining.deepest = gate
+	check(Reforge.preview(s).floor_pay == PrestigeBalance.first_gate_pay, "a new dig is offered the first pay")
+	s.reforges = 1
+	check(Reforge.preview(s).floor_pay == PrestigeBalance.gate_pay, "later digs are offered the usual pay")
+	check(Reforge.most_per_reforge() >= Reforge.temper_for(Grid.MAX_FLOOR, {}, {}, true), "the save limit covers the first Reforge")
+	PrestigeBalance.heirloom_price_scale = 3
+	var scaled := [Heirlooms.unlock_price(owned), Heirlooms.upgrade_price(owned, "maul"), Heirlooms.great_price(great, "anvil"), Heirlooms.great_price({}, "anvil"), Heirlooms.spent(owned), Heirlooms.great_spent(great)]
+	check(scaled == plain.map(func(price: int) -> int: return 3 * price), "the price scale reaches every Heirloom price: %s from %s" % [scaled, plain])
+	PrestigeBalance.first_gate_pay = pay[0]
+	PrestigeBalance.first_full_pay = pay[1]
+	PrestigeBalance.heirloom_price_scale = pay[2]
+
 func _prices() -> void:
 	var swarm = Swarm.new()
 	check(AutomataBalance.count_prices.size() == Swarm.MAX_COUNT and AutomataBalance.count_prices[0] == 0, "every automaton has a price and the first is free")

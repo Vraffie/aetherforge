@@ -7,6 +7,7 @@ const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const AutomataBalance = preload("res://content/balance/automata.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -100,7 +101,7 @@ func _gate() -> void:
 func first_cycle(batch: int) -> String:
 	var s = Session.new()
 	s.heirloom_seed = 17
-	while s.mining.deepest < Reforge.GATE_FLOOR:
+	while s.mining.deepest < PrestigeBalance.gate_floor:
 		for index in range(s.mining.nodes.size()):
 			while s.mining.nodes[index] > 0:
 				s.strike(index)
@@ -127,8 +128,8 @@ func _first_cycle() -> void:
 	check(first == first_cycle(7), "fresh first-cycle action sequence reproduces the same persistent state")
 	var veteran = Session.new()
 	veteran.reforges = 1
-	veteran.mining.deepest = Reforge.GATE_FLOOR
-	veteran.guardians.beaten = veteran.guardians.passed_by(Reforge.GATE_FLOOR)
+	veteran.mining.deepest = PrestigeBalance.gate_floor
+	veteran.guardians.beaten = veteran.guardians.passed_by(PrestigeBalance.gate_floor)
 	check(Reforge.preview(veteran).available, "existing prestige players keep access")
 
 func _preview_and_apply() -> void:
@@ -234,14 +235,14 @@ func _heirlooms() -> void:
 	s.temper = 100000
 	s.heirloom_seed = 7
 	var order: Array[String] = []
-	for i in range(Heirlooms.ITEMS.size()):
+	for i in range(PrestigeBalance.heirlooms.size()):
 		check(Heirlooms.unlock_price(s.heirlooms) == 1 << i, "unlock %d costs double the one before" % i)
 		var expected := Heirlooms.next_pick(s.heirlooms, 7)
 		var held: int = s.temper
 		var id: String = s.unlock_heirloom()
 		check(id == expected and held - s.temper == 1 << i and s.heirlooms.get(id, 0) == 1, "unlock %d gives level 1" % i)
 		order.append(id)
-	check(order[0] == Heirlooms.FIRST and s.heirlooms.size() == Heirlooms.ITEMS.size(), "maul first, then every other once")
+	check(order[0] == Heirlooms.FIRST and s.heirlooms.size() == PrestigeBalance.heirlooms.size(), "maul first, then every other once")
 	check(Heirlooms.unlock_price(s.heirlooms) == -1 and s.unlock_heirloom() == "", "nothing left to unlock")
 	var again = Session.new()
 	again.temper = 100000
@@ -252,7 +253,7 @@ func _heirlooms() -> void:
 	for seed_value in range(1, 201):
 		seconds[Heirlooms.next_pick({"maul": 1}, seed_value)] = true
 		check(Heirlooms.next_pick({}, seed_value) == "maul", "first is fixed")
-	check(seconds.size() == Heirlooms.ITEMS.size() - 1 and not seconds.has("maul"), "every other one can come second")
+	check(seconds.size() == PrestigeBalance.heirlooms.size() - 1 and not seconds.has("maul"), "every other one can come second")
 	var prices: Array[int] = []
 	for from in range(1, 6):
 		prices.append(Heirlooms.price_at("maul", from))
@@ -407,7 +408,7 @@ func _honest_preview() -> void:
 	check(page.buys_label.text.contains("any one of these") and page.losing_label.text == offer.losing, "shows both")
 	var words: String = page.offer_label.text + page.buys_label.text + page.losing_label.text
 	check(not words.to_lower().contains("multiplier"), "no total multiplier")
-	check(page.great_rows.size() == Heirlooms.GREAT.size() and page.great_rows.anvil.buy.disabled and page.great_rows.anvil.buy.text == "Locked" and page.great_rows.anvil.effect.text.contains("Beat the Deep Colossus"), "locked with its goal")
+	check(page.great_rows.size() == PrestigeBalance.great_heirlooms.size() and page.great_rows.anvil.buy.disabled and page.great_rows.anvil.buy.text == "Locked" and page.great_rows.anvil.effect.text.contains("Beat the Deep Colossus"), "locked with its goal")
 	s.guardians.beaten = 8
 	s.temper = 30
 	page.show_state(s)
@@ -455,7 +456,7 @@ func _heirloom_page() -> void:
 	page.heirloom_tab.pressed.emit()
 	check(page.heirloom_view.visible and not page.reforge_view.visible and page.armed == "", "switching views drops the confirmation")
 	check(page.unlock_button.disabled and page.unlock_button.text.contains("1 Temper") and page.odds_label.text.contains("Founder's Maul"), "first unlock is announced")
-	check(page.rows.size() == Heirlooms.ITEMS.size() and page.rows.maul.buy.disabled and page.rows.maul.title.text.contains("locked"), "locked rows are listed")
+	check(page.rows.size() == PrestigeBalance.heirlooms.size() and page.rows.maul.buy.disabled and page.rows.maul.title.text.contains("locked"), "locked rows are listed")
 	s.temper = 10
 	page.show_state(s)
 	check(not page.unlock_button.disabled and page.held_label.text.contains("10 Temper"), "can unlock")

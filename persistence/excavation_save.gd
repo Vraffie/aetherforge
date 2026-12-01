@@ -325,7 +325,7 @@ func decode_reforge(d: Dictionary, s) -> bool:
 		held = d.get("heat")
 		if not bounded(held,0,HEAT_MAX):
 			return false
-		most = Reforge.base_gain(Grid.MAX_FLOOR)
+		most = Reforge.most_floor_pay()
 	else:
 		var saved: Variant = d.get("heirlooms")
 		if not bounded(held,0,Reforge.TEMPER_MAX) or not Heirlooms.valid(saved) or not bounded(d.get("heirloom_seed"),0,Heirlooms.SEED_MAX):

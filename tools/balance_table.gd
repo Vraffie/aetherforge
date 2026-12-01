@@ -33,6 +33,7 @@ const GuardianBalance = preload("res://content/balance/guardians.gd")
 const Overrides = preload("res://tools/overrides.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 
 var rows: Array[String] = ["group,name,index,value"]
 
@@ -177,27 +178,33 @@ func _automata() -> void:
 		_row("automata", name, (AutomataBalance as Script).get(name))
 
 func _prestige() -> void:
-	_row("prestige", "gate_floor", Reforge.GATE_FLOOR)
+	_row("prestige", "gate_floor", PrestigeBalance.gate_floor)
 	for floor_number in range(1, Grid.MAX_FLOOR + 1):
 		_row("prestige", "temper_base", Reforge.base_gain(floor_number), floor_number)
 	_row("prestige", "temper_most", Reforge.most_per_reforge())
-	for table in [Heirlooms.ITEMS, Heirlooms.GREAT]:
+	_row("prestige", "gate_pay", PrestigeBalance.gate_pay)
+	_row("prestige", "full_pay", PrestigeBalance.full_pay)
+	_row("prestige", "first_gate_pay", PrestigeBalance.first_gate_pay)
+	_row("prestige", "first_full_pay", PrestigeBalance.first_full_pay)
+	_row("prestige", "heirloom_level_growth", PrestigeBalance.heirloom_level_growth)
+	_row("prestige", "heirloom_price_scale", PrestigeBalance.heirloom_price_scale)
+	for table in [PrestigeBalance.heirlooms, PrestigeBalance.great_heirlooms]:
 		for id in table:
 			_numbers("prestige", "heirloom." + id, table[id])
 			for level in range(1, table[id].max):
 				_row("prestige", "heirloom_price." + id, Heirlooms.price_at(id, level), level)
-	for owned in range(Heirlooms.ITEMS.size()):
+	for owned in range(PrestigeBalance.heirlooms.size()):
 		var held := {}
-		for id in Heirlooms.ITEMS.keys().slice(0, owned):
+		for id in PrestigeBalance.heirlooms.keys().slice(0, owned):
 			held[id] = 1
 		_row("prestige", "heirloom_unlock_price", Heirlooms.unlock_price(held), owned)
-	_numbers("prestige", "bench", Bench.ITEMS)
+	_numbers("prestige", "bench", PrestigeBalance.bench)
 	var bench := Bench.new()
-	for id in Bench.ITEMS:
-		for level in range(Bench.ITEMS[id].max):
+	for id in PrestigeBalance.bench:
+		for level in range(PrestigeBalance.bench[id].max):
 			bench.levels = {id: level}
 			_row("prestige", "bench_price." + id, bench.price(id), level)
-	_row("prestige", "bench_auto_floor_low", Bench.FLOOR_LOW)
+	_row("prestige", "bench_auto_floor_low", Bench.floor_low())
 	_row("prestige", "bench_auto_floor_high", Bench.FLOOR_HIGH)
 	_numbers("prestige", "bench_auto_waits", Bench.WAITS)
 

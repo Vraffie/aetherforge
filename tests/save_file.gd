@@ -6,6 +6,7 @@ const Session = preload("res://domains/excavation_session.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
 const Main = preload("res://ui/main.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 const FOLDER = "user://save_file_test"
 const SLOT = FOLDER + "/now.json"
 const OLDER: Array[String] = [FOLDER + "/old.json"]
@@ -44,7 +45,7 @@ func _clock() -> void:
 	check(codec.catch_up(s, 1600, 1000) == 0 and s.sim_ticks == 6300, "a clock set back adds nothing")
 	check(codec.catch_up(s, 0, 100000) == Save.BASE_OFFLINE_SECONDS and s.offline_ticks == 6000 + Save.BASE_OFFLINE_SECONDS * 10, "time away is capped")
 	var before: int = s.sim_ticks
-	s.mining.deepest = Reforge.GATE_FLOOR
+	s.mining.deepest = PrestigeBalance.gate_floor
 	s.bastion.best[0] = 1
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.sim_ticks == before, "Reforge keeps the clock")
 

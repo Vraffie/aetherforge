@@ -36,6 +36,7 @@ const MineBalance = preload("res://content/balance/mine.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 const HIGH: int = 500000000 # Above every timer and bad-luck limit.
 
 var failures: Array[String] = []
@@ -197,23 +198,23 @@ func _skills_and_automata() -> void:
 
 func _prestige() -> void:
 	var first: String = Heirlooms.FIRST
-	var great: String = Heirlooms.GREAT.keys()[0]
+	var great: String = PrestigeBalance.great_heirlooms.keys()[0]
 	var d := _state()
 	d.reforges = "500"
 	d.temper = 500
-	d.heirlooms = {first: Heirlooms.ITEMS[first].max + 3}
-	d.great_heirlooms = {great: Heirlooms.GREAT[great].max + 2}
+	d.heirlooms = {first: PrestigeBalance.heirlooms[first].max + 3}
+	d.great_heirlooms = {great: PrestigeBalance.great_heirlooms[great].max + 2}
 	_keeps(d, "heirlooms above the top", func(s): return [s.heirlooms.get(first), s.great_heirlooms.get(great)],
-		[Heirlooms.ITEMS[first].max + 3, Heirlooms.GREAT[great].max + 2])
+		[PrestigeBalance.heirlooms[first].max + 3, PrestigeBalance.great_heirlooms[great].max + 2])
 	d = _state()
 	d.reforges = "500"
 	d.temper = 500
-	d.bench = {"levels": {"lessons": Bench.ITEMS.lessons.max + 5, "clockwork": 1}, "on": false, "floor": 99, "wait": 20, "since": "0"}
-	_keeps(d, "bench levels above the top", func(s): return s.bench.level("lessons"), Bench.ITEMS.lessons.max + 5)
+	d.bench = {"levels": {"lessons": PrestigeBalance.bench.lessons.max + 5, "clockwork": 1}, "on": false, "floor": 99, "wait": 20, "since": "0"}
+	_keeps(d, "bench levels above the top", func(s): return s.bench.level("lessons"), PrestigeBalance.bench.lessons.max + 5)
 	_cuts(d, "automatic Reforge settings", func(s): return [s.bench.auto_floor, s.bench.auto_wait], [Bench.FLOOR_HIGH, 30])
 	d.bench.wait = HIGH
 	d.bench.floor = 1
-	_cuts(d, "automatic Reforge settings past both ends", func(s): return [s.bench.auto_floor, s.bench.auto_wait], [Bench.FLOOR_LOW, Bench.WAITS[-1]])
+	_cuts(d, "automatic Reforge settings past both ends", func(s): return [s.bench.auto_floor, s.bench.auto_wait], [Bench.floor_low(), Bench.WAITS[-1]])
 
 func _bastion() -> void:
 	var base := Bastion.new()

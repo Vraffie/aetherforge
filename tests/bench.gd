@@ -6,6 +6,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
 const Grid = preload("res://domains/mining/grid.gd")
 const Game = preload("res://simulation/game.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 
 var failures: int = 0
 
@@ -40,15 +41,15 @@ func _initialize() -> void:
 	quit(0 if failures == 0 else 1)
 
 func _buying() -> void:
-	check(Bench.FLOOR_LOW == Reforge.GATE_FLOOR and Bench.FLOOR_HIGH == Grid.MAX_FLOOR, "automatic floors match the dig")
+	check(Bench.floor_low() == PrestigeBalance.gate_floor and Bench.FLOOR_HIGH == Grid.MAX_FLOOR, "automatic floors match the dig")
 	var s := reforged(40, 0)
 	check(not s.buy_bench("lessons") and not s.buy_bench("nothing"), "nothing without Temper")
 	s.temper = 1000
 	check(s.buy_bench("edge") and s.temper == 998 and s.bench.price("edge") == 4, "a level costs the base times its number")
-	for id in Bench.ITEMS:
+	for id in PrestigeBalance.bench:
 		while s.buy_bench(id):
 			pass
-		check(s.bench.level(id) == Bench.ITEMS[id].max and s.bench.price(id) == -1, "%s stops at its top" % id)
+		check(s.bench.level(id) == PrestigeBalance.bench[id].max and s.bench.price(id) == -1, "%s stops at its top" % id)
 		check(Bench.effect(id, 1) != "", "%s says what it does" % id)
 	check(1000 - s.temper == s.bench.spent() and s.bench.spent() == 55 + 55 + 72 + 110 + 10, "all of it is counted: %d" % s.bench.spent())
 

@@ -12,6 +12,7 @@ const Swarm = preload("res://domains/automata/swarm.gd")
 const Goals = preload("res://content/goals.gd")
 const Palette = preload("res://art/palette.gd")
 const Design = preload("res://ui/design.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 const TICKS_PER_SECOND: int = 20 # The clock. Time away is credited at ten.
 const ROWS: Dictionary = {
 	"This Reforge cycle": [["cycle_time", "Time played"], ["cycle_floor", "Floor now"], ["cycle_deepest", "Deepest floor"], ["cycle_level", "Player level"], ["cycle_rocks", "Rocks broken"], ["cycle_ore", "Ore mined"], ["cycle_bars", "Bars and alloys made"], ["cycle_temper", "Temper a Reforge pays now"]],
@@ -125,7 +126,7 @@ func _cycle(s) -> Dictionary:
 	var offer: Dictionary = Reforge.preview(s)
 	var temper := str(offer.temper_gain)
 	if not offer.available:
-		temper = "None before floor %d" % Reforge.GATE_FLOOR if Reforge.base_gain(s.mining.deepest) == 0 else "Not available yet"
+		temper = "None before floor %d" % PrestigeBalance.gate_floor if Reforge.base_gain(s.mining.deepest) == 0 else "Not available yet"
 	cycle_note.visible = not s.stats.cycle_known
 	return {
 		"cycle_time": span(s.stats.cycle_played(s) / TICKS_PER_SECOND), "cycle_floor": str(s.mining.floor_number),

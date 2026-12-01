@@ -13,6 +13,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Completion = preload("res://domains/completion.gd")
 const Large = preload("res://core/large.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 
 const LIMIT: int = 9223372036854775807
 const TICKS_PER_SECOND: int = 20 # The session clock while playing.
@@ -378,7 +379,7 @@ func _milestones(s) -> Dictionary:
 		var state := "Beaten" if index < s.guardians.beaten else ("Next" if index == s.guardians.beaten else "Ahead")
 		rows.append(_row("Floor %d · %s" % [Guardians.floor_of(index), Ladder.title(index)], "%s · %s" % [state, Ladder.RUNGS[index].gives]))
 	rows.append(_row("Floor %d · Blast kegs" % DropBalance.keg_unlock_floor, "Reached" if s.best_floor() >= DropBalance.keg_unlock_floor else "Ahead"))
-	rows.append(_row("Floor %d · Reforge" % Reforge.GATE_FLOOR, "Done %d times" % s.reforges if s.reforges > 0 else ("Reached" if s.best_floor() >= Reforge.GATE_FLOOR else "Ahead")))
+	rows.append(_row("Floor %d · Reforge" % PrestigeBalance.gate_floor, "Done %d times" % s.reforges if s.reforges > 0 else ("Reached" if s.best_floor() >= PrestigeBalance.gate_floor else "Ahead")))
 	var tier: int = s.bastion.unlocked_tier()
 	var text := "Tier %d of %d open" % [tier, s.bastion.MAX_TIER]
 	if tier < s.bastion.MAX_TIER:

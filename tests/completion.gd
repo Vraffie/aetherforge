@@ -18,6 +18,7 @@ const Venture = preload("res://content/ventures.gd")
 const StatisticsPage = preload("res://ui/statistics_page.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 
 var failures: Array[String] = []
 var codec = Save.new()
@@ -83,12 +84,12 @@ func _finish(s) -> void:
 		s.lodes.levels[id] = DropBalance.lode_upgrades[id].max
 	for i in range(s.bastion.best.size()):
 		s.bastion.best[i] = s.bastion.TIER_UNLOCK_WAVE
-	for id in Heirlooms.ITEMS:
-		s.heirlooms[id] = Heirlooms.ITEMS[id].max
-	for id in Heirlooms.GREAT:
-		s.great_heirlooms[id] = Heirlooms.GREAT[id].max
-	for id in Bench.ITEMS:
-		s.bench.levels[id] = Bench.ITEMS[id].max
+	for id in PrestigeBalance.heirlooms:
+		s.heirlooms[id] = PrestigeBalance.heirlooms[id].max
+	for id in PrestigeBalance.great_heirlooms:
+		s.great_heirlooms[id] = PrestigeBalance.great_heirlooms[id].max
+	for id in PrestigeBalance.bench:
+		s.bench.levels[id] = PrestigeBalance.bench[id].max
 	for group in Venture.GROUPS:
 		for entry in group.items:
 			s.ventures.owned[entry.id] = maxi(1, entry.max)
@@ -122,7 +123,7 @@ func _everything() -> void:
 
 func _reforge_keeps() -> void:
 	var s = Session.new()
-	s.mining.deepest = Reforge.GATE_FLOOR + 5
+	s.mining.deepest = PrestigeBalance.gate_floor + 5
 	s.bastion.best[0] = 1
 	s.guardians.beaten = preload("res://domains/mining/guardians.gd").passed_by(s.mining.deepest) # As play would have it.
 	s.levels["edge"] = 3
@@ -145,7 +146,7 @@ func _cycle() -> void:
 	s.chests.rocks_broken = 50
 	s.stats.ore = 70
 	check(s.stats.this_cycle(s).rocks == 50 and s.stats.this_cycle(s).ore == 70 and s.stats.cycle_played(s) == 2400, "the cycle counts from the start")
-	s.mining.deepest = Reforge.GATE_FLOOR
+	s.mining.deepest = PrestigeBalance.gate_floor
 	s.bastion.best[0] = 1
 	var gain: int = Reforge.preview(s).temper_gain
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforges")
@@ -157,14 +158,14 @@ func _cycle() -> void:
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforges again")
 	check(s.stats.temper == gain + second and s.stats.best_temper == maxi(gain, second) and s.stats.fastest == 1200, "totals add up, best and fastest are kept")
 	_play(s, 4000)
-	s.mining.deepest = Reforge.GATE_FLOOR
+	s.mining.deepest = PrestigeBalance.gate_floor
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.stats.fastest == 1200, "a slower cycle is not the fastest")
 
 func _saving() -> void:
 	var s = Session.new()
 	s.advance(600)
 	s.chests.rocks_broken = 9
-	s.mining.deepest = Reforge.GATE_FLOOR
+	s.mining.deepest = PrestigeBalance.gate_floor
 	s.bastion.best[0] = 1
 	Reforge.apply(s, Reforge.preview(s).revision)
 	s.chests.rocks_broken = 20
@@ -185,7 +186,7 @@ func _saving() -> void:
 	o.chests.rocks_broken += 4
 	var again = codec.decode(codec.encode(o, 1)).session
 	check(not again.stats.cycle_known and again.stats.this_cycle(again).rocks == 4, "the partial cycle survives a reload")
-	o.mining.deepest = Reforge.GATE_FLOOR
+	o.mining.deepest = PrestigeBalance.gate_floor
 	o.advance(100)
 	Reforge.apply(o, Reforge.preview(o).revision)
 	check(o.stats.cycle_known and o.stats.fastest == 0, "a partial cycle is never the fastest, and the next is full")

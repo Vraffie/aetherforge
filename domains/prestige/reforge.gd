@@ -1,7 +1,7 @@
 extends RefCounted
 # Reforge, the first prestige layer: restart the dig for Temper, which buys
-# Heirlooms. Temper itself gives no bonus.
-# Every number here is a placeholder.
+# Heirlooms. Temper itself gives no bonus. The numbers are in
+# content/balance/prestige.gd.
 const Grid = preload("res://domains/mining/grid.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
@@ -9,9 +9,7 @@ const Market = preload("res://domains/market/market.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const AutomataBalance = preload("res://content/balance/automata.gd")
-const GATE_FLOOR: int = 15
-const GATE_PAY: int = 8 # Temper for reaching the gate floor.
-const FULL_PAY: int = 16 # Temper for reaching the last floor.
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 const TEMPER_MAX: int = 1000000 # Most unspent Temper.
 const COUNT_MAX: int = 1000000000
 
@@ -43,23 +41,34 @@ static func kept_text() -> Array[String]:
 	return text
 
 # The gate floor alone pays well, so a quick run is worth doing, and every floor
-# below it adds up to the full amount at the last floor.
-static func base_gain(deepest: int) -> int:
-	if deepest < GATE_FLOOR:
+# below it adds up to the full amount at the last floor. The first Reforge has
+# its own two amounts.
+static func base_gain(deepest: int, first: bool = false) -> int:
+	var gate := PrestigeBalance.gate_floor
+	if deepest < gate:
 		return 0
-	return GATE_PAY + (deepest - GATE_FLOOR) * (FULL_PAY - GATE_PAY) / (Grid.MAX_FLOOR - GATE_FLOOR)
+	var low := PrestigeBalance.first_gate_pay if first else PrestigeBalance.gate_pay
+	var high := PrestigeBalance.first_full_pay if first else PrestigeBalance.full_pay
+	return low + (deepest - gate) * (high - low) / maxi(1, Grid.MAX_FLOOR - gate)
+
+# The most the floor alone can pay, on any Reforge.
+static func most_floor_pay() -> int:
+	return maxi(base_gain(Grid.MAX_FLOOR), base_gain(Grid.MAX_FLOOR, true))
 
 # What the Quench Stone and the Colossus Anvil add, as a percentage.
 static func bonus_percent(heirlooms: Dictionary, great: Dictionary) -> int:
 	return Heirlooms.bonus(heirlooms, "quench") + Heirlooms.great_bonus(great, "anvil")
 
 # With those added, rounded up so every level of them pays something.
-static func temper_for(deepest: int, heirlooms: Dictionary, great: Dictionary = {}) -> int:
-	return (base_gain(deepest) * (100 + bonus_percent(heirlooms, great)) + 99) / 100
+static func temper_for(deepest: int, heirlooms: Dictionary, great: Dictionary = {}, first: bool = false) -> int:
+	return _with_bonus(base_gain(deepest, first), bonus_percent(heirlooms, great))
+
+static func _with_bonus(pay: int, percent: int) -> int:
+	return (pay * (100 + percent) + 99) / 100
 
 # The most one Reforge can ever pay.
 static func most_per_reforge() -> int:
-	return temper_for(Grid.MAX_FLOOR, {"quench": Heirlooms.ITEMS.quench.max}, {"anvil": Heirlooms.GREAT.anvil.max})
+	return _with_bonus(most_floor_pay(), bonus_percent({"quench": PrestigeBalance.heirlooms.quench.max}, {"anvil": PrestigeBalance.great_heirlooms.anvil.max}))
 
 static func defense_ready(s) -> bool:
 	return s.reforges > 0 or s.bastion.best[0] >= 1
@@ -67,13 +76,14 @@ static func defense_ready(s) -> bool:
 # Changes whenever what a Reforge would pay changes. Held amounts are left out:
 # mining keeps adding to them while the player reads the preview.
 static func revision(s) -> String:
-	return "%d:%d:%d:%d:%d" % [int(defense_ready(s)), s.reforges, s.mining.deepest, temper_for(s.mining.deepest, s.heirlooms, s.great_heirlooms), s.temper]
+	return "%d:%d:%d:%d:%d" % [int(defense_ready(s)), s.reforges, s.mining.deepest, temper_for(s.mining.deepest, s.heirlooms, s.great_heirlooms, s.reforges == 0), s.temper]
 
 # The first deeper floor that pays more than this one, or 0 when none does.
-static func next_floor(deepest: int, heirlooms: Dictionary, great: Dictionary) -> int:
-	var now := temper_for(maxi(deepest, GATE_FLOOR), heirlooms, great)
-	for floor_number in range(maxi(deepest, GATE_FLOOR) + 1, Grid.MAX_FLOOR + 1):
-		if temper_for(floor_number, heirlooms, great) > now:
+static func next_floor(deepest: int, heirlooms: Dictionary, great: Dictionary, first: bool = false) -> int:
+	var gate := PrestigeBalance.gate_floor
+	var now := temper_for(maxi(deepest, gate), heirlooms, great, first)
+	for floor_number in range(maxi(deepest, gate) + 1, Grid.MAX_FLOOR + 1):
+		if temper_for(floor_number, heirlooms, great, first) > now:
 			return floor_number
 	return 0
 
@@ -83,24 +93,24 @@ static func affordable(s, held: int) -> Array[String]:
 	var price := Heirlooms.unlock_price(s.heirlooms)
 	if price >= 0 and price <= held:
 		if s.heirlooms.is_empty():
-			out.append("Unlock %s, %s (%d Temper)" % [Heirlooms.ITEMS[Heirlooms.FIRST].title, Heirlooms.effect(Heirlooms.FIRST, 1), price])
+			out.append("Unlock %s, %s (%d Temper)" % [PrestigeBalance.heirlooms[Heirlooms.FIRST].title, Heirlooms.effect(Heirlooms.FIRST, 1), price])
 		else:
 			out.append("Unlock one of the %d locked Heirlooms, picked at random (%d Temper)" % [Heirlooms.locked(s.heirlooms).size(), price])
 	if Ladder.has(s, Heirlooms.GREAT_GATE):
-		for id in Heirlooms.GREAT:
+		for id in PrestigeBalance.great_heirlooms:
 			var level := Heirlooms.level(s.great_heirlooms, id)
 			price = Heirlooms.great_price(s.great_heirlooms, id)
 			if price >= 0 and price <= held:
-				out.append("%s level %d, %s (%d Temper)" % [Heirlooms.GREAT[id].title, level + 1, Heirlooms.effect(id, level + 1), price])
+				out.append("%s level %d, %s (%d Temper)" % [PrestigeBalance.great_heirlooms[id].title, level + 1, Heirlooms.effect(id, level + 1), price])
 	for id in s.heirlooms:
 		price = Heirlooms.upgrade_price(s.heirlooms, id)
 		if price >= 0 and price <= held:
 			var level := Heirlooms.level(s.heirlooms, id)
-			out.append("%s level %d, %s (%d Temper)" % [Heirlooms.ITEMS[id].title, level + 1, Heirlooms.effect(id, level + 1), price])
-	for id in Bench.ITEMS:
+			out.append("%s level %d, %s (%d Temper)" % [PrestigeBalance.heirlooms[id].title, level + 1, Heirlooms.effect(id, level + 1), price])
+	for id in PrestigeBalance.bench:
 		price = s.bench.price(id)
 		if price >= 0 and price <= held and Ladder.has(s, "bench." + id):
-			out.append("Bench: %s, %s (%d Temper)" % [Bench.ITEMS[id].title, Bench.effect(id, s.bench.level(id) + 1), price])
+			out.append("Bench: %s, %s (%d Temper)" % [PrestigeBalance.bench[id].title, Bench.effect(id, s.bench.level(id) + 1), price])
 	return out
 
 # What this dig holds right now that a Reforge takes away.
@@ -121,16 +131,18 @@ static func losses(s) -> String:
 
 # Reads the session and changes nothing.
 static func preview(s) -> Dictionary:
-	var gain := mini(temper_for(s.mining.deepest, s.heirlooms, s.great_heirlooms), TEMPER_MAX - s.temper)
+	var first: bool = s.reforges == 0
+	var gain := mini(temper_for(s.mining.deepest, s.heirlooms, s.great_heirlooms, first), TEMPER_MAX - s.temper)
+	var deeper := next_floor(s.mining.deepest, s.heirlooms, s.great_heirlooms, first)
 	return {
 		"revision": revision(s),
 		"available": defense_ready(s) and gain > 0 and s.reforges < COUNT_MAX,
 		"temper_gain": gain,
 		"temper_after": s.temper + gain,
-		"floor_pay": base_gain(s.mining.deepest),
+		"floor_pay": base_gain(s.mining.deepest, first),
 		"bonus_percent": bonus_percent(s.heirlooms, s.great_heirlooms),
-		"next_floor": next_floor(s.mining.deepest, s.heirlooms, s.great_heirlooms),
-		"next_gain": temper_for(next_floor(s.mining.deepest, s.heirlooms, s.great_heirlooms), s.heirlooms, s.great_heirlooms),
+		"next_floor": deeper,
+		"next_gain": temper_for(deeper, s.heirlooms, s.great_heirlooms, first),
 		"buys": affordable(s, s.temper + gain),
 		"losing": losses(s),
 		"reset": reset_text(),

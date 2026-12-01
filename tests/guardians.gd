@@ -5,6 +5,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Grid = preload("res://domains/mining/grid.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 
 var failures: int = 0
 
@@ -128,7 +129,7 @@ func _initialize() -> void:
 	check(strict, "version 7 refuses only unreadable guardian damage")
 
 	# Reforge.
-	var r := at_floor(Reforge.GATE_FLOOR)
+	var r := at_floor(PrestigeBalance.gate_floor)
 	r.bastion.best[0] = 1
 	r.damage = 40
 	r.challenge_guardian()
