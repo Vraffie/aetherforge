@@ -11,15 +11,29 @@ New games open with an optional eight-step **Getting started** guide. Mine and r
 
 The Hollow has 30 floors, ten ores and their bars, and four alloys. Hold a rock to mine, refine your ore, then spend bars on your pickaxe. Start a tier 1 Bastion run and clear wave 1. Reach floor 15 to make your first Reforge, which pays 8 Temper there and 16 at floor 30. You can continue digging before you reset to earn more Temper. One Temper buys the Founder’s Maul, which improves the next dig.
 
-The Swiss Industrial Workshop shell opens on Excavation: a seven-pillar desktop rail and a fixed **Mine / Forge / Bastion / Research / More** mobile bar. Secondary screens and Settings live in **Archive** (desktop) or **More** (mobile); future discoveries and their requirements remain in its catalog. Garden is visibly locked until cultivation is implemented. Earlier saved pin preferences are preserved for compatibility. The first automaton is free. The automatic pickaxe is a separate unlock costing ten Marks.
+The Workshop shell has a seven-pillar desktop rail and a fixed phone bottom bar
+with saved pins around Menu. Secondary screens and Settings remain accessible
+from the menu. On phones, **At the mine** opens Tools, Finds or Crew as a panel;
+Close returns to the mine. Desktop keeps the inspector beside the mine. Garden
+opens with cultivation. The first automaton is free; the automatic pickaxe is a
+separate research unlock costing ten Marks.
 
-Excavation uses a 40 px HUD, an icon-only desktop rail and compact purchase rows
-with funding fills, exact costs and quantified deltas. The 35% workshop inspector
-becomes a scrollable drawer on phones. Excavation uses native geometric vector art, with **Tools / Finds / Crew** in its contextual inspector or mobile drawer. Refining is available in Tools and Forge. See the [desktop preview](docs/design-kit/previews/excavation-desktop.png), [phone preview](docs/design-kit/previews/excavation-mobile.png), and [future UI design contract](docs/UI_DESIGN.md). Secondary pages retain their existing components inside the shared shell.
+Each ore has its own silhouette and mineral structure, shared by the mine and
+Forge. Automatons choose random live rocks and walk before mining; destinations,
+travel and random state survive loading. The **Guardian** button on the mine
+opens the existing encounter directly. See the [ore review sheet](docs/design-kit/previews/hollow-ores.png)
+and [UI design contract](docs/UI_DESIGN.md).
+
+The [procedural Hollow soundboard](tools/hollow_soundboard.html) opens directly
+in a browser: one HTML file, no dependencies or audio files. Enable audio to
+try floors 1–6 and export editable JSON recipes. This prototype is separate from
+Godot gameplay audio. The [setting sample](docs/SETTING-SAMPLE.md) and
+[full 510-floor atmosphere draft](docs/WORLD_ATMOSPHERE.md) describe proposed
+setting and sound; later worlds are not playable content.
 
 ### Saves and time away
 
-The game saves to `excavation_save.json`: the version 6 game state inside a checked envelope. It keeps the previous save and four older backups spaced by ten minutes of simulated time. Saves of versions 1–6 made before the envelope are read when there is no newer save, and are never rewritten, so a build from before the envelope keeps its own save and does not see later progress. A later build's save with a newer format or content version is left alone, and saving is off until the game is updated. Returning after ten minutes advances mining and refining by five minutes of simulation, provided the relevant production was active. Up to four hours of absence counts per return; research and the Night Lantern raise that to eight at most. An active Bastion battle ends when the process closes. Permanent Bastion rewards survive a save.
+The game saves to `excavation_save.json`: the version 7 game state inside a checked envelope. It keeps the previous save and four older backups spaced by ten minutes of simulated time. Older saves made before the envelope are read when there is no newer save, and are never rewritten, so a build from before the envelope keeps its own save and does not see later progress. A later build's save with a newer format or content version is left alone, and saving is off until the game is updated. Returning after ten minutes advances mining and refining by five minutes of simulation, provided the relevant production was active. Up to four hours of absence counts per return; research and the Night Lantern raise that to eight at most. Active Bastion runs are saved and can be resumed, with no closed-app combat. Permanent Bastion rewards survive a save.
 
 ### Development
 

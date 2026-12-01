@@ -22,13 +22,15 @@ proposal, not implemented lore or sound.
 ## Verification actually run
 
 Godot 4.7.2 on Linux: 54/54 workflow suites passed after the ore and travel
-changes. After direct guardian access was added, workshop design, actual canvas
+changes. The complete 54-suite run also passed under official Godot 4.4.1 after
+replacing a newer-only constant-array expression with a compatible literal. After direct guardian access was added, workshop design, actual canvas
 scaling, guardian encounter and screen actions were rerun successfully.
 Additional identity checks cover 256 future ore keys and 600 mine hit targets.
 Colour/grayscale review sheets, ten phone mine captures, ten desktop captures
 and a Forge phone capture rendered through native Godot drawing.
 
-This is local evidence. CI uses 4.4.1; CI, physical phone performance, an
+This is local evidence. CI uses 4.4.1; the current CI result is on the pull
+request. Physical phone performance, an
 independent save-code review and a human playthrough remain to be done.
 
 ## Eight-cycle pacing pass
