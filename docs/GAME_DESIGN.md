@@ -1051,3 +1051,16 @@ first bar, how many levels it stays on a bar, and how the amount rises, in place
 of a line of code per track. Raising a track past the last bar keeps asking for
 the last bar. The two depth-limit numbers can be tried for one tool run with
 `set=upgrades.name:value`; the track table is edited in the file.
+
+## 2026-12-01: balance numbers for automata
+
+The automaton prices, upgrade limits and prices, shell price and strength,
+swing timing and the Cogs a rock is worth now live in
+`content/balance/automata.gd`. No value changed. Shell descriptions are built
+from these numbers. A level past the end of its price list asks the last price.
+
+A new switch, `levels_reset_on_reforge`, decides whether a Reforge takes Power,
+Speed and Reach back to level 0. It is off, so a Reforge keeps them as before.
+Automatons, Cogs and shells are kept either way, and the Reforge screen's lists
+follow the switch. Single numbers and this switch can be tried for one tool run
+with `set=automata.name:value`.

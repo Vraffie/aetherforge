@@ -7,6 +7,7 @@ signal wear_requested(unit: int, id: String)
 const Design = preload("res://ui/design.gd")
 const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
+const AutomataBalance = preload("res://content/balance/automata.gd")
 const Icon = preload("res://art/icon.gd")
 const Palette = preload("res://art/palette.gd")
 var cogs_label: Label
@@ -55,9 +56,9 @@ func _init() -> void:
 	buy_button.theme_type_variation = "PrimaryButton"
 	_label(self, 14).text = "Upgrades (all automatons)"
 	var upgrades := Design.grid(self, 180, 3)
-	for id in Swarm.TRACKS:
+	for id in AutomataBalance.tracks:
 		var body := Design.stack(upgrades)
-		Design.line(body, Swarm.TRACKS[id].title, "section")
+		Design.line(body, AutomataBalance.tracks[id].title, "section")
 		upgrade_details[id] = Design.line(body, "", "detail")
 		var button := _button(body, func(): upgrade_requested.emit(id))
 		button.custom_minimum_size.y = 48
@@ -69,7 +70,7 @@ func _init() -> void:
 	for id in Swarm.SHELLS:
 		var body := Design.stack(shells)
 		Design.line(body, Swarm.SHELLS[id].title + " shell", "section")
-		shell_details[id] = Design.line(body, Swarm.SHELLS[id].effect, "detail")
+		shell_details[id] = Design.line(body, Swarm.shell_effect(id), "detail")
 		var button := _button(body, func(): shell_requested.emit(id))
 		button.custom_minimum_size.y = 48
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -126,9 +127,9 @@ func show_state(s) -> void:
 	buy_button.visible = price >= 0
 	buy_button.text = "Claim your first automaton (free)" if swarm.count == 0 else "Buy automaton %d  ·  %s" % [swarm.count + 1, _cog_text(price)]
 	buy_button.disabled = swarm.cogs < price
-	for id in Swarm.TRACKS:
+	for id in AutomataBalance.tracks:
 		var cost: int = swarm.upgrade_price(id)
-		var track: Dictionary = Swarm.TRACKS[id]
+		var track: Dictionary = AutomataBalance.tracks[id]
 		var button: Button = upgrade_buttons[id]
 		upgrade_details[id].text = "Level %d/%d · %s" % [swarm.level(id), track.max, _upgrade_effect(s, id)]
 		button.text = "Maxed" if cost < 0 else "Upgrade · " + _cog_text(cost)
@@ -137,5 +138,5 @@ func show_state(s) -> void:
 		var shell: Dictionary = Swarm.SHELLS[id]
 		var button: Button = shell_buttons[id]
 		var owned: bool = swarm.shells.has(id)
-		button.text = "Owned" if owned else "Buy · " + _cog_text(Swarm.SHELL_PRICE)
-		button.disabled = owned or swarm.count == 0 or swarm.cogs < Swarm.SHELL_PRICE
+		button.text = "Owned" if owned else "Buy · " + _cog_text(AutomataBalance.shell_price)
+		button.disabled = owned or swarm.count == 0 or swarm.cogs < AutomataBalance.shell_price

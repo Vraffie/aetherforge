@@ -6,6 +6,7 @@ const Page = preload("res://ui/reforge_page.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
+const AutomataBalance = preload("res://content/balance/automata.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -17,6 +18,7 @@ func _init() -> void:
 	_gate()
 	_first_cycle()
 	_preview_and_apply()
+	_automaton_levels()
 	_bonus()
 	_heirlooms()
 	_saves()
@@ -166,6 +168,28 @@ func _preview_and_apply() -> void:
 	check(s.automata.targets.is_empty(), "automatons forget the old floor")
 	check(s.refinery.duration == 60 - 10 * chests.rank("ember") - 2 * s.levels.bellows, "kept bonuses apply to the new forge")
 	check(s.cap("edge") == 3 and s.levels.edge == 5 and s.buy("edge") == 0, "kept levels stay above the depth cap")
+
+# Automatons, Cogs and shells are always kept. Their upgrade levels are kept or
+# start over, as the balance setting says, and the preview says which.
+func _automaton_levels() -> void:
+	var usual := AutomataBalance.levels_reset_on_reforge
+	for resets in [false, true]:
+		AutomataBalance.levels_reset_on_reforge = resets
+		var s = played()
+		s.automata.cogs = 100000
+		check(s.automata.buy_automaton() and s.automata.buy_shell("hauler") and s.automata.wear(0, "hauler"), "an automaton with a shell")
+		for id in AutomataBalance.tracks:
+			check(s.automata.buy_upgrade(id), "bought " + id)
+		var cogs: int = s.automata.cogs
+		var offer: Dictionary = Reforge.preview(s)
+		check(offer.reset.has("Automaton Power, Speed and Reach levels") == resets and offer.kept.has(Reforge.CREW_KEPT) != resets and offer.kept.has("Automatons, Cogs and shells") == resets, "the lists match the setting %s: %s" % [resets, offer.kept])
+		check(Reforge.apply(s, offer.revision), "reforges")
+		var level := 0 if resets else 1
+		for id in AutomataBalance.tracks:
+			check(s.automata.level(id) == level, "%s after a Reforge with the setting %s" % [id, resets])
+		check(s.automata.count == 1 and s.automata.cogs == cogs and s.automata.shells == ["hauler"] and s.automata.worn == ["hauler"], "keeps the automaton, Cogs and shell")
+		check(Save.new().decode(Save.new().encode(s, 1)).get("session") != null, "the save loads")
+	AutomataBalance.levels_reset_on_reforge = usual
 
 func _bonus() -> void:
 	var s = Session.new()

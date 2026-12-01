@@ -99,10 +99,10 @@ func _build_reforge() -> void:
 	var lose := _text(text, "You lose", 16)
 	lose.add_theme_color_override("font_color", Palette.AMBER)
 	losing_label = _text(text, "", 14)
-	_list(text, Reforge.RESET_TEXT, "–")
+	_list(text, Reforge.reset_text(), "–")
 	var keep := _text(text, "You keep", 16)
 	keep.add_theme_color_override("font_color", Palette.TEAL)
-	_list(text, Reforge.KEPT_TEXT, "+")
+	_list(text, Reforge.kept_text(), "+")
 	notice_label = _text(text, "", 14)
 	notice_label.visible = false
 	start_button = _make_button(reforge_view, _arm)

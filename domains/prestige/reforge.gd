@@ -8,6 +8,7 @@ const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Market = preload("res://domains/market/market.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
+const AutomataBalance = preload("res://content/balance/automata.gd")
 const GATE_FLOOR: int = 15
 const GATE_PAY: int = 8 # Temper for reaching the gate floor.
 const FULL_PAY: int = 16 # Temper for reaching the last floor.
@@ -25,7 +26,21 @@ const KEPT: Dictionary = {
 	"levels": ["edge", "seams", "bellows"],
 }
 const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Player level and XP", "All Upgrades and Field kit levels", "Gold, market gear and filled contracts", "Repeat floor, which is switched off"]
-const KEPT_TEXT: Array[String] = ["Temper, your Heirlooms and Great Heirlooms", "Workshop levels", "Sigils, chests, skills and research", "Geodes, critical hits and their bad-luck counts", "Automatons, Cogs, their upgrades and shells", "Automatic mining", "Bastion progress and Marks", "Beaten guardians and damage on the next", "Lode, its upgrades and stored blast kegs", "Veins, their surveys and carvings", "Bench upgrades and automatic Reforge settings", "Collections, shards and bad-luck counts", "Plots, crops and their upgrades, provisions and what is working", "Trial, mastery and goal rewards, tasks, events and records", "Bastion tactics, modules, research and presets", "Statistics"]
+const CREW_KEPT := "Automatons, Cogs, their upgrades and shells"
+const KEPT_TEXT: Array[String] = ["Temper, your Heirlooms and Great Heirlooms", "Workshop levels", "Sigils, chests, skills and research", "Geodes, critical hits and their bad-luck counts", CREW_KEPT, "Automatic mining", "Bastion progress and Marks", "Beaten guardians and damage on the next", "Lode, its upgrades and stored blast kegs", "Veins, their surveys and carvings", "Bench upgrades and automatic Reforge settings", "Collections, shards and bad-luck counts", "Plots, crops and their upgrades, provisions and what is working", "Trial, mastery and goal rewards, tasks, events and records", "Bastion tactics, modules, research and presets", "Statistics"]
+
+# What this Reforge resets and keeps, in words. Both follow the balance settings.
+static func reset_text() -> Array[String]:
+	var text := RESET_TEXT.duplicate()
+	if AutomataBalance.levels_reset_on_reforge:
+		text.append("Automaton Power, Speed and Reach levels")
+	return text
+
+static func kept_text() -> Array[String]:
+	var text := KEPT_TEXT.duplicate()
+	if AutomataBalance.levels_reset_on_reforge:
+		text[text.find(CREW_KEPT)] = "Automatons, Cogs and shells"
+	return text
 
 # The gate floor alone pays well, so a quick run is worth doing, and every floor
 # below it adds up to the full amount at the last floor.
@@ -99,7 +114,10 @@ static func losses(s) -> String:
 	var levels := 0
 	for id in RESET.levels:
 		levels += s.levels[id]
-	return "Right now: deepest floor %d back to 1, player level %d back to 1, pickaxe damage %d back to %d, %d ore, %d bars and alloys, %d Gold, %d Upgrade and Field kit levels." % [s.mining.deepest, s.player_level(), s.damage, 1 + s.bench.bonus("edge"), ore, bars, s.market.gold, levels]
+	var text := "Right now: deepest floor %d back to 1, player level %d back to 1, pickaxe damage %d back to %d, %d ore, %d bars and alloys, %d Gold, %d Upgrade and Field kit levels." % [s.mining.deepest, s.player_level(), s.damage, 1 + s.bench.bonus("edge"), ore, bars, s.market.gold, levels]
+	if AutomataBalance.levels_reset_on_reforge:
+		text += " Also %d automaton upgrade levels." % (s.automata.power + s.automata.speed + s.automata.reach)
+	return text
 
 # Reads the session and changes nothing.
 static func preview(s) -> Dictionary:
@@ -115,8 +133,8 @@ static func preview(s) -> Dictionary:
 		"next_gain": temper_for(next_floor(s.mining.deepest, s.heirlooms, s.great_heirlooms), s.heirlooms, s.great_heirlooms),
 		"buys": affordable(s, s.temper + gain),
 		"losing": losses(s),
-		"reset": RESET_TEXT.duplicate(),
-		"kept": KEPT_TEXT.duplicate(),
+		"reset": reset_text(),
+		"kept": kept_text(),
 	}
 
 # Whether automatic Reforge, if the player switched it on, should happen now.
@@ -143,6 +161,8 @@ static func apply(s, seen: String) -> bool:
 	s.xp = 0
 	s.respawn_ticks = 0
 	s.automata.targets.clear() # The rocks they pointed at are gone.
+	if AutomataBalance.levels_reset_on_reforge:
+		s.automata.reset_levels()
 	s.auto_ticks = 0
 	for id in RESET.levels:
 		s.levels[id] = 0

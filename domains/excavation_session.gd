@@ -18,6 +18,7 @@ const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
+const AutomataBalance = preload("res://content/balance/automata.gd")
 const Screens = preload("res://domains/screens.gd")
 const Large = preload("res://core/large.gd")
 const Statistics = preload("res://domains/statistics.gd")
@@ -444,7 +445,7 @@ func throw_keg() -> bool:
 func automaton_damage(unit: int) -> float:
 	var claws: int = SkillTree.pick(skills, "claws", SkillTree.CLAWS_PERCENT, 100)
 	var breaker: bool = unit >= 0 and unit < automata.count and automata.worn[unit] == "breaker"
-	var shell: int = Swarm.BREAKER_PERCENT + ventures.bonus("breaker") if breaker else 100
+	var shell: int = AutomataBalance.breaker_percent + ventures.bonus("breaker") if breaker else 100
 	var grease: int = 100 + 10 * levels.grease
 	var factors: int = automata.power_percent() * claws * shell * _heirloom_percent("spring") * grease
 	var amount := Large.up(strike_damage(), factors, 10000000000)
@@ -452,7 +453,7 @@ func automaton_damage(unit: int) -> float:
 	return Large.up(amount, 100 + ventures.bonus("swarm"))
 
 func automaton_interval() -> int:
-	return maxi(1, (Swarm.SWING_TICKS - Swarm.SWING_STEP * automata.speed) * SkillTree.pick(skills, "springs", SkillTree.SPRINGS_PERCENT, 100) / 100)
+	return maxi(1, (AutomataBalance.swing_ticks - AutomataBalance.swing_step * automata.speed) * SkillTree.pick(skills, "springs", SkillTree.SPRINGS_PERCENT, 100) / 100)
 
 # One tick of automaton work. They all swing together, each starting at its own
 # rock counted from the far end of the floor, so no random numbers are involved.
@@ -474,9 +475,9 @@ func _advance_automata() -> void:
 				alive.append(index)
 		var amount := automaton_damage(unit)
 		var worn: String = automata.worn[unit]
-		var ore_bonus: int = Swarm.HAULER_PERCENT + ventures.bonus("hauler") if worn == "hauler" else 100
-		var xp_bonus: int = Swarm.SCHOLAR_PERCENT + ventures.bonus("scholar") if worn == "scholar" else 100
-		var tinker: int = Swarm.TINKER_PERCENT + ventures.bonus("tinker") if worn == "tinker" else 100
+		var ore_bonus: int = AutomataBalance.hauler_percent + ventures.bonus("hauler") if worn == "hauler" else 100
+		var xp_bonus: int = AutomataBalance.scholar_percent + ventures.bonus("scholar") if worn == "scholar" else 100
+		var tinker: int = AutomataBalance.tinker_percent + ventures.bonus("tinker") if worn == "tinker" else 100
 		var hit: Array[int] = []
 		for step in range(mini(reach, alive.size())):
 			var index: int = alive[(unit * reach + step) % alive.size()]

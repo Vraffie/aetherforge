@@ -11,6 +11,8 @@ const MineBalance = preload("res://content/balance/mine.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
+const AutomataBalance = preload("res://content/balance/automata.gd")
+const Swarm = preload("res://domains/automata/swarm.gd")
 
 # Ways of changing a value in place. get, has, keys and the like only read.
 const CHANGERS: String = "append|append_array|push_back|push_front|insert|erase|clear|merge|assign|resize|sort|sort_custom|shuffle|reverse|remove_at|pop_back|pop_front|pop_at|fill|set|get_or_add"
@@ -115,8 +117,17 @@ func _odds() -> void:
 		check(grades.reduce(func(sum: int, grade: Dictionary) -> int: return sum + grade.percent, 0) == 100, "grade percents do not add up to 100: %s" % [grades])
 	check(DropBalance.vein_forms.reduce(func(sum: int, form: Dictionary) -> int: return sum + form.permille, 0) == 1000, "vein form chances do not add up to 1000")
 
-# Every price asks for a real bar or alloy, at least one of it.
+# Every price asks for a real bar or alloy, at least one of it. Every automaton
+# and automaton level has a price in Cogs, and the first automaton is free.
 func _prices() -> void:
+	var swarm = Swarm.new()
+	check(AutomataBalance.count_prices.size() == Swarm.MAX_COUNT and AutomataBalance.count_prices[0] == 0, "every automaton has a price and the first is free")
+	for id in AutomataBalance.tracks:
+		var prices: Array[int] = AutomataBalance.reach_prices if id == "reach" else AutomataBalance.track_prices
+		check(prices.size() >= AutomataBalance.tracks[id].max, id + " has a level without a price")
+		for level in range(AutomataBalance.tracks[id].max):
+			swarm.set(id, level)
+			check(swarm.upgrade_price(id) > 0, "%s level %d has no usable price" % [id, level])
 	var items := Session.Materials.BARS + Session.Materials.ALLOYS.size()
 	for id in UpgradeBalance.tracks:
 		for level in range(1 if id == "pickaxe" else 0, UpgradeBalance.tracks[id].max):
@@ -133,13 +144,17 @@ func _overrides() -> void:
 	var guardian := Guardians.health(0)
 	var percent := MineBalance.rock_percent
 	var reach := MineBalance.swing_reach
-	for bad in ["mine.rock_percent", "rock_percent:5", "drops.odds:5", "mine.nothing:5", "mine.MAX_FLOOR:60", "guardians.COUNT:20", "mine.rock_overrides:5", "mine.rock_percent:2.5", "mine.rock_percent:-1", "mine.rock_percent:many", "mine.swing_reach:nan", "guardians.armour_share:0", "mine.strike_ticks_min:0", "drops.cache_rocks:0", "drops.vein_certain:0", "drops.lode_grades:5", "upgrades.workshop_cap_floors:0", "upgrades.tracks:5", "mine.rock_percent:440,mine.nothing:1"]:
+	for bad in ["mine.rock_percent", "rock_percent:5", "drops.odds:5", "mine.nothing:5", "mine.MAX_FLOOR:60", "guardians.COUNT:20", "mine.rock_overrides:5", "mine.rock_percent:2.5", "mine.rock_percent:-1", "mine.rock_percent:many", "mine.swing_reach:nan", "guardians.armour_share:0", "mine.strike_ticks_min:0", "drops.cache_rocks:0", "drops.vein_certain:0", "drops.lode_grades:5", "upgrades.workshop_cap_floors:0", "upgrades.tracks:5", "automata.swing_ticks:0", "automata.rock_cogs_floors:0", "automata.MAX_COUNT:5", "automata.count_prices:5", "automata.levels_reset_on_reforge:1", "automata.levels_reset_on_reforge:yes", "mine.rock_percent:440,mine.nothing:1"]:
 		check(Overrides.apply(bad) != "", bad + " is accepted")
 	check(MineBalance.rock_percent == percent and Grid.MAX_FLOOR == 30 and Guardians.COUNT == 10, "a refused change changes nothing")
 	check(Overrides.apply("mine.rock_percent:%d,mine.swing_reach:2.5" % (percent * 2)) == "", "a good change is refused")
 	check(MineBalance.swing_reach == 2.5 and Grid.health_for(1) > rock and Guardians.health(0) == guardian, "the change reaches the rocks and not the guardians")
 	MineBalance.rock_percent = percent
 	MineBalance.swing_reach = reach
+	var resets := AutomataBalance.levels_reset_on_reforge
+	for wanted in [true, false]:
+		check(Overrides.apply("automata.levels_reset_on_reforge:%s" % wanted) == "" and AutomataBalance.levels_reset_on_reforge == wanted, "a switch is not set to %s" % wanted)
+	AutomataBalance.levels_reset_on_reforge = resets
 
 # --- old saves -------------------------------------------------------------------
 
@@ -210,7 +225,7 @@ func _retuned() -> void:
 		for name in Overrides.tunables(file):
 			var script: GDScript = Overrides.FILES[file]
 			var usual: Variant = script.get(name)
-			for changed in [_halved(usual), usual * 2]:
+			for changed in ([not usual] if usual is bool else [_halved(usual), usual * 2]):
 				script.set(name, changed)
 				for i in range(saves.size()):
 					var what := "%s.%s at %s" % [file, name, changed]

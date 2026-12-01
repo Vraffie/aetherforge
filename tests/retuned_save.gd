@@ -17,6 +17,7 @@ const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
+const AutomataBalance = preload("res://content/balance/automata.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
 const Tactics = preload("res://domains/bastion/tactics.gd")
 const TacticsContent = preload("res://content/tactics.gd")
@@ -183,15 +184,15 @@ func _skills_and_automata() -> void:
 	var worn: Array = []
 	worn.resize(count)
 	worn.fill("")
-	d.automata = {"cogs": "0", "fraction": 0, "count": count, "power": Swarm.TRACKS.power.max + 3, "speed": Swarm.TRACKS.speed.max + 3, "reach": Swarm.TRACKS.reach.max + 3, "shells": [], "worn": worn, "ticks": HIGH}
+	d.automata = {"cogs": "0", "fraction": 0, "count": count, "power": AutomataBalance.tracks.power.max + 3, "speed": AutomataBalance.tracks.speed.max + 3, "reach": AutomataBalance.tracks.reach.max + 3, "shells": [], "worn": worn, "ticks": HIGH}
 	var early = _read(d)
-	check(early != null and early.automata.ticks == Swarm.SWING_TICKS - 1, "automaton timer cut")
+	check(early != null and early.automata.ticks == AutomataBalance.swing_ticks - 1, "automaton timer cut")
 	_keeps(d, "automatons above the top", func(s): return [s.automata.count, s.automata.power, s.automata.speed, s.automata.reach, s.automata.worn.size()],
-		[count, Swarm.TRACKS.power.max + 3, Swarm.TRACKS.speed.max + 3, Swarm.TRACKS.reach.max + 3, count])
+		[count, AutomataBalance.tracks.power.max + 3, AutomataBalance.tracks.speed.max + 3, AutomataBalance.tracks.reach.max + 3, count])
 	var loaded = _read(d)
 	if loaded != null:
 		check(loaded.automata.automaton_price() == -1, "no further automaton is sold")
-		for id in Swarm.TRACKS:
+		for id in AutomataBalance.tracks:
 			check(loaded.automata.upgrade_price(id) == -1, "no further %s is sold" % id)
 
 func _prestige() -> void:

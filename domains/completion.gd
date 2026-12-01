@@ -16,6 +16,7 @@ const Lodes = preload("res://domains/mining/lodes.gd")
 const Research = preload("res://domains/research/research.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
+const AutomataBalance = preload("res://content/balance/automata.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
@@ -43,8 +44,8 @@ static func areas(s) -> Array[Dictionary]:
 	_area(out, "workshop", "Workshop levels", workshop, workshop_top)
 	var crew: int = s.automata.count + s.automata.power + s.automata.speed + s.automata.reach + s.automata.shells.size()
 	var crew_top: int = Swarm.MAX_COUNT + Swarm.SHELLS.size()
-	for id in Swarm.TRACKS:
-		crew_top += Swarm.TRACKS[id].max
+	for id in AutomataBalance.tracks:
+		crew_top += AutomataBalance.tracks[id].max
 	_area(out, "automatons", "Automatons, upgrades and shells", crew, crew_top)
 	_area(out, "lode", "Lode upgrades", _levels(s.lodes.levels, DropBalance.lode_upgrades), _tops(DropBalance.lode_upgrades))
 	_area(out, "bastion", "Bastion tiers open", s.bastion.unlocked_tier(), Bastion.MAX_TIER)

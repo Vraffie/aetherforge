@@ -13,6 +13,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
+const AutomataBalance = preload("res://content/balance/automata.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
 const RunCodec = preload("res://domains/bastion/run_codec.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
@@ -274,10 +275,10 @@ func decode_automata(d: Dictionary, a) -> bool:
 	var saved: Variant = d.automata
 	if not saved is Dictionary or not counter(saved.get("cogs")) or not bounded(saved.get("fraction"),0,99) or not Saved.level(saved.get("count")):
 		return false
-	var ticks := Saved.cut(saved.get("ticks"),0,Swarm.SWING_TICKS-1)
+	var ticks := Saved.cut(saved.get("ticks"),0,AutomataBalance.swing_ticks-1)
 	if ticks < 0:
 		return false
-	for id in Swarm.TRACKS:
+	for id in AutomataBalance.tracks:
 		if not Saved.level(saved.get(id)):
 			return false
 	var shells: Variant = saved.get("shells")

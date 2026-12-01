@@ -24,6 +24,7 @@ const MineBalance = preload("res://content/balance/mine.gd")
 const Overrides = preload("res://tools/overrides.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
+const AutomataBalance = preload("res://content/balance/automata.gd")
 
 # think: seconds between decisions. taps: strikes a second before automatic mining,
 # auto_taps: after it. every/burst: play only `burst` seconds out of each `every`.
@@ -125,7 +126,7 @@ func _decide(target: int, stall: bool) -> void:
 	# Spare bars of the first tier become Bastion power.
 	if s.refinery.stock[0] >= 12 or (s.damage > 5 and s.refinery.stock[0] >= 2):
 		_act("raise_power")
-	for id in _ids("res://domains/automata/swarm.gd", "TRACKS"):
+	for id in AutomataBalance.tracks.keys():
 		_act("upgrade_automata", {"id": id})
 	if s.automata.count > 0:
 		_act("buy_automaton")

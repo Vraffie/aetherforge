@@ -1,31 +1,16 @@
 extends RefCounted
 # Automatons mine on their own and bring back Cogs, which pay for more automatons,
 # their upgrades and their shells. The first one is free, because only automatons
-# earn Cogs. Reforge keeps all of this. Every number here is a placeholder.
+# earn Cogs. Reforge keeps all of this, unless the balance setting resets the
+# upgrade levels. The numbers are in content/balance/automata.gd.
+const AutomataBalance = preload("res://content/balance/automata.gd")
 const MAX_COUNT: int = 4
-const PRICES: Array[int] = [0, 100, 800, 5000] # By how many are already owned.
-const TRACKS: Dictionary = {
-	"power": {"title": "Power", "max": 10},
-	"speed": {"title": "Speed", "max": 10},
-	"reach": {"title": "Reach", "max": 3},
-}
-const TRACK_PRICES: Array[int] = [20, 35, 60, 100, 160, 260, 420, 650, 1000, 1500] # Power and Speed, by level.
-const REACH_PRICES: Array[int] = [400, 2500, 12000]
 const SHELLS: Dictionary = {
-	"breaker": {"title": "Breaker", "effect": "hits 50% harder"},
-	"hauler": {"title": "Hauler", "effect": "50% more ore"},
-	"scholar": {"title": "Scholar", "effect": "50% more XP"},
-	"tinker": {"title": "Tinker", "effect": "50% more Cogs"},
+	"breaker": {"title": "Breaker"},
+	"hauler": {"title": "Hauler"},
+	"scholar": {"title": "Scholar"},
+	"tinker": {"title": "Tinker"},
 }
-const SHELL_PRICE: int = 600
-const DAMAGE_PERCENT: int = 20 # Share of the pickaxe's damage.
-const DAMAGE_STEP: int = 10
-const SWING_TICKS: int = 30
-const SWING_STEP: int = 2
-const BREAKER_PERCENT: int = 150
-const HAULER_PERCENT: int = 150
-const SCHOLAR_PERCENT: int = 150
-const TINKER_PERCENT: int = 150
 const LIMIT: int = 9223372036854775807
 
 var cogs: int = 0
@@ -44,14 +29,30 @@ var swings: int = 0
 func level(id: String) -> int:
 	return {"power": power, "speed": speed, "reach": reach}[id]
 
+# For a Reforge, when the balance setting asks for it.
+func reset_levels() -> void:
+	power = 0
+	speed = 0
+	reach = 0
+
+# What a shell does, in words, from the balance numbers.
+static func shell_effect(id: String) -> String:
+	match id:
+		"breaker": return "hits %d%% harder" % (AutomataBalance.breaker_percent - 100)
+		"hauler": return "%d%% more ore" % (AutomataBalance.hauler_percent - 100)
+		"scholar": return "%d%% more XP" % (AutomataBalance.scholar_percent - 100)
+		"tinker": return "%d%% more Cogs" % (AutomataBalance.tinker_percent - 100)
+	return ""
+
 # -1 when no more can be had.
 func automaton_price() -> int:
-	return PRICES[count] if count < MAX_COUNT else -1
+	return AutomataBalance.count_prices[count] if count < MAX_COUNT else -1
 
 func upgrade_price(id: String) -> int:
-	if not TRACKS.has(id) or level(id) >= TRACKS[id].max:
+	if not AutomataBalance.tracks.has(id) or level(id) >= AutomataBalance.tracks[id].max:
 		return -1
-	return REACH_PRICES[reach] if id == "reach" else TRACK_PRICES[level(id)]
+	var prices := AutomataBalance.reach_prices if id == "reach" else AutomataBalance.track_prices
+	return prices[mini(level(id), prices.size() - 1)]
 
 func _pay(price: int) -> bool:
 	if price < 0 or cogs < price:
@@ -74,7 +75,7 @@ func buy_upgrade(id: String) -> bool:
 	return true
 
 func buy_shell(id: String) -> bool:
-	if count == 0 or not SHELLS.has(id) or shells.has(id) or not _pay(SHELL_PRICE):
+	if count == 0 or not SHELLS.has(id) or shells.has(id) or not _pay(AutomataBalance.shell_price):
 		return false
 	shells.append(id)
 	return true
@@ -95,11 +96,11 @@ func rocks_per_swing() -> int:
 	return 1 + reach
 
 func power_percent() -> int:
-	return DAMAGE_PERCENT + DAMAGE_STEP * power
+	return AutomataBalance.damage_percent + AutomataBalance.damage_step * power
 
 # Cogs one rock on this floor is worth before any bonus.
 static func rock_cogs(floor_number: int) -> int:
-	return 1 + (floor_number - 1) / 10
+	return 1 + (floor_number - 1) / AutomataBalance.rock_cogs_floors
 
 # Cogs for one rock on this floor, with `percent` from skills.
 func earn(floor_number: int, percent: int) -> void:

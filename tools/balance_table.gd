@@ -20,6 +20,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
+const AutomataBalance = preload("res://content/balance/automata.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Market = preload("res://domains/market/market.gd")
@@ -166,13 +167,14 @@ func _upgrades() -> void:
 	_numbers("upgrades", "alloys", Materials.ALLOYS)
 
 func _automata() -> void:
-	_numbers("automata", "count_prices", Swarm.PRICES)
-	_numbers("automata", "tracks", Swarm.TRACKS)
-	_numbers("automata", "track_prices", Swarm.TRACK_PRICES)
-	_numbers("automata", "reach_prices", Swarm.REACH_PRICES)
-	_row("automata", "shell_price", Swarm.SHELL_PRICE)
-	for name in ["MAX_COUNT", "DAMAGE_PERCENT", "DAMAGE_STEP", "SWING_TICKS", "SWING_STEP", "BREAKER_PERCENT", "HAULER_PERCENT", "SCHOLAR_PERCENT", "TINKER_PERCENT"]:
-		_row("automata", name.to_lower(), (Swarm as Script).get_script_constant_map()[name])
+	_numbers("automata", "count_prices", AutomataBalance.count_prices)
+	_numbers("automata", "tracks", AutomataBalance.tracks)
+	_numbers("automata", "track_prices", AutomataBalance.track_prices)
+	_numbers("automata", "reach_prices", AutomataBalance.reach_prices)
+	_row("automata", "shell_price", AutomataBalance.shell_price)
+	_row("automata", "max_count", Swarm.MAX_COUNT)
+	for name in ["damage_percent", "damage_step", "swing_ticks", "swing_step", "breaker_percent", "hauler_percent", "scholar_percent", "tinker_percent"]:
+		_row("automata", name, (AutomataBalance as Script).get(name))
 
 func _prestige() -> void:
 	_row("prestige", "gate_floor", Reforge.GATE_FLOOR)

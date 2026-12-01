@@ -12,6 +12,7 @@ const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Research = preload("res://domains/research/research.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
+const AutomataBalance = preload("res://content/balance/automata.gd")
 const Goals = preload("res://content/goals.gd")
 const Venture = preload("res://content/ventures.gd")
 const StatisticsPage = preload("res://ui/statistics_page.gd")
@@ -74,9 +75,9 @@ func _finish(s) -> void:
 	for id in Completion.WORKSHOP:
 		s.levels[id] = UpgradeBalance.tracks[id].max
 	s.automata.count = Swarm.MAX_COUNT
-	s.automata.power = Swarm.TRACKS.power.max
-	s.automata.speed = Swarm.TRACKS.speed.max
-	s.automata.reach = Swarm.TRACKS.reach.max
+	s.automata.power = AutomataBalance.tracks.power.max
+	s.automata.speed = AutomataBalance.tracks.speed.max
+	s.automata.reach = AutomataBalance.tracks.reach.max
 	s.automata.shells.assign(Swarm.SHELLS.keys())
 	for id in DropBalance.lode_upgrades:
 		s.lodes.levels[id] = DropBalance.lode_upgrades[id].max
