@@ -474,9 +474,10 @@ func _advance_automata() -> void:
 			continue
 		var alive: Array[int] = []
 		for index in range(mining.nodes.size()):
-			if mining.nodes[index] > 0:
+			if mining.nodes[index] > 0 and Swarm.rock_point(index).distance_squared_to(Swarm.rock_point(target)) <= Swarm.REACH_RADIUS * Swarm.REACH_RADIUS:
 				alive.append(index)
-		# Reach starts at the chosen rock, then spreads to nearby live rocks.
+		# A distant remaining rock needs a new route, not an extra hit across
+		# the whole floor. Reach counts only the destination's neighborhood.
 		alive.sort_custom(func(a: int,b: int) -> bool:
 			var da := Swarm.rock_point(a).distance_squared_to(Swarm.rock_point(target))
 			var db := Swarm.rock_point(b).distance_squared_to(Swarm.rock_point(target))

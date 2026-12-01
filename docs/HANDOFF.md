@@ -18,7 +18,7 @@ World 1 systems, cultivation, Bastion tactics, completion, stepped catch-up,
 large-decimal health, balance registries and the phone panel changes are now
 on main through PRs #43 and #44. World 1 still ends at floor 30.
 
-The integration branch adds distinct ore identities, random saved automaton
+PR #45 merged distinct ore identities, random saved automaton
 travel and direct Guardian access from the mine. The browser audio prototype is
 `tools/hollow_soundboard.html`; open it directly and enable audio. It is not yet
 connected to Godot gameplay. Its registries, controls and JSON export are all
@@ -30,6 +30,15 @@ See [the integration evidence](development/INTEGRATION-2026-12-01.md) and
 now covers all 510 floors, 102 areas and 170 guardian thresholds. It is proposed
 setting and sound, not new playable content. Earlier stage notes below remain
 historical and should not be used as a current missing-system checklist.
+
+## 2026-12-01: local Reach and pacing follow-up
+
+Reach now requires nearby rocks (1.5 logical grid spacings), so isolated distant
+rocks require another walk. Prices and save formats are unchanged. Campaign
+reports separate target floors and record before/after Reforge snapshots.
+See [the pacing evidence](development/PACING-2026-12-01.md) for equal-hour
+comparisons and remaining timing misses; these are automated policies, not a
+human playthrough.
 
 ## Where things stand
 

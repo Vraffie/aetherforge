@@ -41,5 +41,22 @@ func _initialize() -> void:
 	same(BalanceMath.verdict("active", tapping, 1), "", "the tapping player's ratios are only reported")
 	same(BalanceMath.report(summary).contains("## handoff"), true, "report")
 	same(BalanceMath.compare(summary, summary).contains("+0%"), true, "comparison")
+	# Strategies that intentionally reset early must not inherit the floor-30
+	# reach/timing requirements or be pooled with a deeper campaign's averages.
+	var early: Dictionary = JSON.parse_string(record("handoff",[3.0,2.5],15))
+	early["reforge_target"] = 15
+	var mixed := BalanceMath.summarise(BalanceMath.parse(JSON.stringify(early)+"\n"+record("handoff",[first],full)))
+	same(mixed.size(),2,"different target floors stay separate")
+	var early_key := "handoff · floor 15"
+	same(mixed[early_key][0].reached,1,"an early strategy reaches its own floor")
+	same(BalanceMath.verdict(early_key,mixed[early_key],0),"","floor-30 timing targets do not judge a short strategy")
+	var early_report := BalanceMath.report(mixed)
+	same(early_report.contains("Seeds at floor 15"),true,"the report names the actual target")
+	same(early_report.contains("OUT: only 0 of 1 seeds reached floor 30"),false,"no false failure for an early reset")
+	early.cycles[0].deepest = 14
+	var incomplete := BalanceMath.summarise([early])
+	same(BalanceMath.verdict(early_key,incomplete[early_key],0).contains("reached floor 15"),true,"a genuinely incomplete early run is still reported")
+	var stopped := BalanceMath.summarise(BalanceMath.parse(record("handoff",[],full)))
+	same(BalanceMath.report(stopped).contains("No completed Reforges"),true,"a campaign ending before its first reset is safe to report")
 	print(JSON.stringify({"suite": "balance_report", "passed": failures.is_empty(), "failures": failures}))
 	quit(0 if failures.is_empty() else 1)

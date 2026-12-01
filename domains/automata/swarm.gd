@@ -6,6 +6,7 @@ extends RefCounted
 const AutomataBalance = preload("res://content/balance/automata.gd")
 const RandomStream = preload("res://core/rng.gd")
 const MAX_COUNT: int = 4
+const REACH_RADIUS: float = 1.5 # Logical rock spacings; includes diagonals, not remote rocks.
 const SHELLS: Dictionary = {
 	"breaker": {"title": "Breaker"},
 	"hauler": {"title": "Hauler"},
