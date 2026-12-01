@@ -53,7 +53,7 @@ func _init() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var back := ColorRect.new()
-	back.color = Palette.VOID
+	back.color = Palette.BACKDROP
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

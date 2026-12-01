@@ -3,6 +3,7 @@ extends RefCounted
 const EMBER := Color("#d46a28")
 const LOCKED := Color("#4f4a44")
 const VOID := Color("#111010")
+const BACKDROP := Color("2b2723") # Behind menu pages. VOID stays for outlines and slots.
 const NAVY := Color("#181715")
 const SLATE := Color("#211f1c")
 const FUNDING := Color("#26231f")

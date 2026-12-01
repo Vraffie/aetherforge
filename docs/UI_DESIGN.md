@@ -24,6 +24,7 @@ aliases retained for compatibility; use their semantic role consistently.
 | Role | Hex | Runtime token |
 | --- | --- | --- |
 | World canvas | #111010 | VOID |
+| Backdrop behind menu pages and overlays | #2B2723 | BACKDROP |
 | Basalt chrome | #181715 | NAVY |
 | Elevated cards | #211F1C | SLATE |
 | Hairline dividers | #2E2B28 | EDGE |
@@ -290,6 +291,8 @@ palette, the type, the icons and the 48 px touch targets stay.
   lip under the face and a light line along the top (`art/bevel.gd`). A pressed
   block loses its lip. Slots and progress bars are cut into the surface.
 - Depth comes from flat colours only. No gradients, blur or glow behind readouts.
+- The owner found the near-black behind menus too dark. Menu pages and full-screen
+  overlays sit on `BACKDROP`; `VOID` stays for outlines, slots and bar tracks.
 - Phones: a compact top bar; a mine that fills the screen with cobbles and raised
   side walls; two upright meters on the left; floor arrows on the right; a
   floating bottom panel; and a bottom bar of pinned screens around the menu

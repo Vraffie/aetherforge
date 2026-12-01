@@ -1253,7 +1253,7 @@ func _finish_resume() -> void:
 	_refresh()
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Palette.VOID)
+	draw_rect(Rect2(Vector2.ZERO, size), Palette.BACKDROP)
 
 func _save() -> void:
 	# Half caught up, the file on disk stays as it was.

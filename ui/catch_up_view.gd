@@ -11,7 +11,7 @@ func _init() -> void:
 	theme = ArtTheme.build()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var back := ColorRect.new()
-	back.color = Palette.VOID
+	back.color = Palette.BACKDROP
 	add_child(back)
 	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var margin := MarginContainer.new()
