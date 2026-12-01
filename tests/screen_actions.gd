@@ -9,6 +9,7 @@ const Session = preload("res://domains/excavation_session.gd")
 const Screens = preload("res://domains/screens.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 # Text that means a screen changes the game itself instead of asking for an
 # action. It cannot catch everything, so review screen changes too.
 const FORBIDDEN: Dictionary = {
@@ -66,6 +67,10 @@ func _run() -> void:
 	await _lodes()
 	await _veins()
 	await _bench()
+	await _cultivation()
+	await _provisions()
+	await _working_notes()
+	_long_away()
 	_screens_only_read()
 	_replaced_session()
 	main.free()
@@ -108,6 +113,17 @@ func _forge_and_chests() -> void:
 	main.refine_button.pressed.emit()
 	var batch: int = s.refinery.batch_size()
 	check(batch > 0 and s.mining.ores[0] == 50 - batch * cost and s.refinery.remaining > 0, "refine all starts one batch")
+
+	# The Forge screen smelts too.
+	s.refinery.advance(s.refinery.remaining)
+	s.mining.ores[0] = cost * 2
+	var bars: int = s.refinery.stock[0]
+	main._open_screen("forge")
+	main._refresh()
+	check(not main.forge_page.refine_button.disabled and main.forge_page.refine_button.text == "Refine all (+2 bars)", "the Forge offers to smelt")
+	main.forge_page.refine_button.pressed.emit()
+	check(s.refinery.batch_size() == 2 and s.mining.ores[0] == 0 and main.forge_page.refine_button.disabled and main.forge_page.furnace_status.text.begins_with("Refining 2 bars"), "and starts the batch")
+	main._open_screen("excavation")
 
 	s.refinery.stock.fill(100000)
 	var parts: Array = Materials.ALLOYS[0].parts
@@ -240,6 +256,14 @@ func _reforge_and_heirlooms() -> void:
 	check(saved() == 1 and main.reforge_page.news_label.visible, "an unlock is announced and saved")
 	main.reforge_page.upgrade_requested.emit("maul")
 	check(s.heirlooms.maul == 2 and saved() == 1, "raising a level saves at once")
+	var beaten: int = s.guardians.beaten
+	main.reforge_page.great_requested.emit("anvil")
+	check(s.great_heirlooms.is_empty() and saved() == 0, "no Great Heirloom before its guardian")
+	s.guardians.beaten = 8
+	main.reforge_page.great_requested.emit("anvil")
+	check(s.great_heirlooms == {"anvil": 1} and saved() == 1, "a Great Heirloom saves at once")
+	s.guardians.beaten = beaten
+	s.great_heirlooms.clear()
 
 # The bar's buttons from left to right, by their captions.
 func _bar() -> Array:
@@ -255,7 +279,6 @@ func _listed() -> Array:
 	return Screens.IDS.filter(func(id): return main.menu_page.tiles[id].visible)
 
 func _navigation() -> void:
-	main.menu_page.show_locked = true # Exercise the complete discovery catalog.
 	var s = main.session
 	var tabs: TabContainer = main.tabs
 	check(tabs.get_tab_count() == Screens.IDS.size() + 1, "a page for every screen and one for the menu")
@@ -335,7 +358,7 @@ func _navigation() -> void:
 	check(tabs.current_tab == 1 and _lit() == "Bastion", "a pinned screen opens from the bar")
 	main.nav_bar.menu_button.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "More" and _lit() == "More", "the menu opens")
-	check(_listed() == ["market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "the menu holds the rest: %s" % str(_listed()))
+	check(_listed() == Screens.IDS, "the menu holds every screen: %s" % str(_listed()))
 	main.menu_page.tiles.skills.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "Skills" and _lit() == "More", "an unpinned screen lights the menu button")
 	check(saved() == 0, "moving between screens saves nothing")
@@ -352,7 +375,7 @@ func _navigation() -> void:
 	check(_bar() == ["Bastion", "Forge", "Skills", "More"] and _lit() == "More", "the new pin goes on the right")
 	check(main.menu_page.tiles.skills.button_pressed and not main.menu_page.tiles.excavation.button_pressed, "pinned screens are marked")
 	main.menu_page.edit_button.pressed.emit()
-	check(_listed() == ["excavation", "market", "research", "automatons", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "the menu follows the bar")
+	check(_listed() == Screens.IDS, "pinned screens stay in the menu")
 	main.menu_page.edit_button.pressed.emit()
 	main.nav_bar.buttons.skills.pressed.emit()
 	check(not main.menu_page.editing and _lit() == "Skills", "leaving the menu ends the choosing")
@@ -366,7 +389,6 @@ func _navigation() -> void:
 	main._refresh()
 
 func _locks() -> void:
-	main.menu_page.show_locked = true # Goals remain available in the catalog.
 	var shown = main.session
 	var fresh = Session.new()
 	fresh.set_pins(["excavation", "bastion", "reforge"])
@@ -375,15 +397,16 @@ func _locks() -> void:
 	main.nav_bar.menu_button.pressed.emit()
 	main._refresh()
 	var tiles: Dictionary = main.menu_page.tiles
-	check(_listed() == ["forge", "market", "research", "automatons", "skills", "geodes", "lodes", "veins", "reforge", "statistics", "settings"], "locked screens are listed, pinned or not: %s" % str(_listed()))
+	check(_listed() == Screens.IDS, "locked screens are listed, pinned or not: %s" % str(_listed()))
 	for id in ["automatons", "skills", "reforge"]:
-		check(tiles[id].disabled and tiles[id].note.visible and tiles[id].note.text.begins_with("Locked: "), "%s shows its goal" % id)
-	check(not tiles.forge.disabled and not tiles.statistics.disabled, "an open screen is not greyed")
+		check(tiles[id].locked and tiles[id].padlock.visible and tiles[id].tooltip_text.contains("Locked: "), "%s shows its goal" % id)
+	check(not tiles.forge.locked and not tiles.statistics.locked, "an open screen is not locked")
 	check(main.nav_bar.buttons.reforge.visible and main.nav_bar.buttons.reforge.disabled and not main.nav_bar.buttons.bastion.disabled, "a locked pin is greyed on the bar")
 	var page: int = main.tabs.current_tab
 	main.nav_bar.buttons.reforge.pressed.emit()
 	tiles.skills.pressed.emit()
 	check(main.tabs.current_tab == page, "a locked screen does not open")
+	check(main.menu_page.hint.visible and main.menu_page.hint.text.begins_with("Skills · "), "pressing a locked tile says how to open it")
 	var before := saved()
 	main.menu_page.edit_button.pressed.emit()
 	check(not tiles.reforge.disabled and tiles.skills.disabled, "a locked screen can leave the bar but not join it")
@@ -395,7 +418,7 @@ func _locks() -> void:
 	# Time passing alone can open a screen, so the refresh has to notice.
 	fresh.chests.rocks_broken = fresh.chests.coffer_total(1)
 	main._refresh()
-	check(not tiles.skills.disabled and not tiles.skills.note.visible, "a met goal opens the screen")
+	check(not tiles.skills.locked and not tiles.skills.padlock.visible, "a met goal opens the screen")
 	tiles.skills.pressed.emit()
 	check(main.tabs.get_tab_title(main.tabs.current_tab) == "Skills", "and it can be visited")
 	main.session = shown
@@ -461,41 +484,87 @@ func _guardian_panel() -> void:
 			check(low <= box.position.y, "rock %d is clear of the panel, guide paused %s" % [i, paused])
 		for control in [main.cache_meter, main.geode_meter, main.previous_button, main.floor_button, main.auto]:
 			check(not box.intersects(control.get_global_rect()), "the panel covers no floating control, guide paused %s" % paused)
-		check(panel.challenge_button.size.y >= 48, "challenge button target")
+		check(panel.open_button.size.y >= 48, "open button target")
 	check(main.floor_button.disabled, "the way down is shut at a gate")
-	check(panel.title_label.text.begins_with("Guardian of floor 3"), panel.title_label.text)
-	check(not panel.challenge_button.disabled and panel.state_label.text.begins_with("A fight lasts 0:30"), panel.state_label.text)
+	check(panel.title_label.text.begins_with("Rubble Warden · floor 3") and panel.opens_label.text == "Opens: The Research screen", panel.title_label.text)
+	check(panel.state_label.text.begins_with("A fight lasts 0:30"), panel.state_label.text)
+	var screen = main.guardian_screen
+	check(not screen.visible, "the guardian screen waits to be opened")
 	saved()
-	panel.challenge_button.pressed.emit()
+	panel.open_button.pressed.emit()
+	await process_frame
+	check(screen.visible and screen.get_index() == main.get_child_count() - 1, "it pops out over everything")
+	check(saved() == 0 and fresh.guardians.fight == 0, "opening starts no fight")
+	for i in range(4):
+		await process_frame
+	check(Rect2(Vector2.ZERO, screen.size).encloses(screen.frame.get_rect()), "the guardian screen fits: %s in %s" % [screen.frame.get_rect(), screen.size])
+	check(screen.title_label.text == "Rubble Warden" and screen.number_label.text == "Guardian 1 of 90 · floor 3", screen.number_label.text)
+	check(screen.reward_label.text.begins_with("Opens: The Research screen") and screen.state_label.text == "Ready.", screen.state_label.text)
+	check(not screen.challenge_button.disabled and screen.previous_button.disabled, "ready on the first guardian")
+	for control in [screen.close_button, screen.challenge_button, screen.previous_button, screen.next_button]:
+		check(control.size.y >= 48 and control.size.x >= 48, "guardian screen target %s" % control.text)
+	screen.next_button.pressed.emit()
+	check(screen.title_label.text == "Ledger Golem" and not screen.challenge_button.visible, "a later one can be looked at, not fought")
+	check(screen.state_label.text == "Beat the Rubble Warden first.", screen.state_label.text)
+	screen.previous_button.pressed.emit()
+	panel.open_button.grab_focus()
+	await process_frame
+	check(screen.is_ancestor_of(root.gui_get_focus_owner()), "focus stays on the guardian screen")
+	var cancel := InputEventAction.new()
+	cancel.action = "ui_cancel"
+	cancel.pressed = true
+	screen._input(cancel)
+	check(not screen.visible, "Escape closes it")
+	panel.open_button.pressed.emit()
+	screen.challenge_button.pressed.emit()
 	check(fresh.guardians.fight > 0, "challenge starts a fight")
 	check(saved() == 1, "a challenge saves at once")
-	check(panel.challenge_button.disabled and panel.state_label.text.begins_with("Fighting"), panel.state_label.text)
+	check(screen.challenge_button.disabled and panel.state_label.text.begins_with("Fighting") and screen.state_label.text.begins_with("Fighting"), screen.state_label.text)
+	screen.close_button.pressed.emit()
+	check(not screen.visible and fresh.guardians.fight > 0, "closing leaves the fight running")
+	panel.open_button.pressed.emit()
 	fresh.guardians.fight = 1
 	fresh.guardians.swing = 0
 	main.game.step(1, 1)
 	main._refresh()
-	check(panel.challenge_button.disabled and panel.state_label.text.begins_with("Ready again in 5:00"), panel.state_label.text)
+	check(screen.challenge_button.disabled and panel.state_label.text.begins_with("Ready again in 5:00") and screen.state_label.text.begins_with("Ready again in 5:00"), screen.state_label.text)
 	fresh.guardians.cooldown = 0
 	fresh.guardians.dealt = fresh.guardians.health(0) - 1
 	main._refresh()
-	panel.challenge_button.pressed.emit()
+	screen.challenge_button.pressed.emit()
 	fresh.guardians.swing = fresh.strike_interval() - 1
 	var cogs: int = fresh.automata.cogs
 	main.game.step(1, 1)
 	main._refresh()
 	check(fresh.guardians.beaten == 1, "the guardian falls")
-	check(view.notice.begins_with("Floor 3 guardian beaten: +4 "), view.notice)
-	check(view.notice.ends_with("+%d Cogs" % (fresh.automata.cogs - cogs)), view.notice)
+	check(screen.visible and screen.title_label.text == "Rubble Warden" and screen.state_label.text.begins_with("Beaten"), "the screen shows the win")
+	check(not screen.challenge_button.visible and screen.reward_label.text.begins_with("Opened: The Research screen"), screen.reward_label.text)
+	screen.close_button.pressed.emit()
+	check(view.notice.begins_with("Rubble Warden beaten!\n+4 "), view.notice)
+	check(view.notice.ends_with("+%d Cogs\nLevel limit 10\nOpened: The Research screen" % (fresh.automata.cogs - cogs)), view.notice)
 	check(not panel.visible and view.bottom_lane == 0.0, "the panel leaves until the next gate")
 	check(not main.floor_button.disabled, "the way down opens")
 	view.announce("")
 	main._refresh()
 	check(view.notice == "", "a win is announced once")
+	check(fresh.fresh == ["research"] and main.nav_bar.menu_button.note.text == "New" and main.menu_page.tiles.research.note.text == "New", "what opened is marked New")
+	saved()
+	main._open_screen("research")
+	check(fresh.fresh.is_empty() and saved() == 1 and main.nav_bar.menu_button.note.text == "", "opening it clears the mark")
+	main._open_screen("guardians")
+	var ladder = main.guardians_page
+	check(ladder.next_title.text == "Next: Ledger Golem · floor 6" and ladder.next_opens.text == "Opens: The Market\nRaises the level limit from 10 to 15." and ladder.next_second.text == "Second reward: not built yet", ladder.next_title.text)
+	check(ladder.behind[0].visible and not ladder.behind[1].visible and ladder.ahead[2].visible and not ladder.ahead[1].visible, "the ladder shows what is behind and ahead")
+	main._open_screen("excavation")
 	fresh.guardians.beaten = 9
 	fresh.mining.floor_number = 30
 	fresh.mining.deepest = 30
 	main._refresh()
-	check(panel.challenge_button.disabled and panel.state_label.text.begins_with("Armour 26"), panel.state_label.text)
+	check(panel.state_label.text.begins_with("Armour 26"), panel.state_label.text)
+	panel.open_button.pressed.emit()
+	check(main.guardian_screen.title_label.text == "Heart of the Hollow" and not main.guardian_screen.next_button.disabled, "the tenth is the last one that can be fought")
+	check(main.guardian_screen.challenge_button.disabled and main.guardian_screen.state_label.text.begins_with("Armour 26"), main.guardian_screen.state_label.text)
+	main.guardian_screen.close()
 	main.session = shown
 	main.game.session = shown
 	main.guardians_seen = shown.guardians.beaten
@@ -560,6 +629,8 @@ func _veins() -> void:
 	fresh.heirloom_seed = 77
 	fresh.guide.paused = true
 	fresh.mining.deepest = 4
+	fresh.guardians.beaten = 3
+	main.guardians_seen = 3
 	main.session = fresh
 	main.game.session = fresh
 	main.tabs.current_tab = 0
@@ -606,9 +677,10 @@ func _bench() -> void:
 	fresh.guide.paused = true
 	fresh.reforges = 10
 	fresh.temper = 20
+	fresh.guardians.beaten = 7
 	main.session = fresh
 	main.game.session = fresh
-	main.guardians_seen = 0
+	main.guardians_seen = 7
 	main.lodes_seen = 0
 	main.tabs.current_tab = 0
 	main._refresh()
@@ -650,6 +722,261 @@ func _bench() -> void:
 	main.tabs.current_tab = 0
 	main._refresh()
 
+func _settle() -> void:
+	for i in range(4):
+		await process_frame
+
+# A new game far enough down for cultivation, with plenty to pay with.
+func _farm_session(floor_number: int) -> Variant:
+	var s = Session.new()
+	s.heirloom_seed = 77
+	s.guide.step = s.guide.DONE
+	s.stats.best_floor = floor_number
+	s.mining.deepest = floor_number
+	s.mining.ores.fill(1000000)
+	s.refinery.stock.fill(1000)
+	main.session = s
+	main.game.session = s
+	main.guardians_seen = s.guardians.beaten
+	main.lodes_seen = s.lodes.held
+	main.tabs.current_tab = 0
+	main._refresh()
+	saved()
+	return s
+
+func _restore_session(shown) -> void:
+	main.session = shown
+	main.game.session = shown
+	main.guardians_seen = shown.guardians.beaten
+	main.lodes_seen = shown.lodes.held
+	main.tabs.current_tab = 0
+	main._refresh()
+
+# The shown button of a venture row, by the start of its section and row titles.
+func _venture_button(page, section: String, row: String, index: int = 0) -> Button:
+	for entry in page.sections:
+		if not entry.box.visible or not entry.title.text.begins_with(section):
+			continue
+		for card in entry.rows:
+			if card.panel.visible and card.title.text.begins_with(row) and index < card.buttons.size() and card.buttons[index].visible:
+				return card.buttons[index]
+	failures.append("no button %d on %s / %s" % [index, section, row])
+	return Button.new()
+
+# A real tap, so that presses outside a button are seen as well.
+func _tap(at: Vector2) -> void:
+	for down in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = at
+		event.global_position = at
+		root.push_input(event, true)
+
+# A long time away is worked through over several frames. Nothing is saved or
+# played until it is done.
+func _long_away() -> void:
+	var s = main.session
+	var before: int = s.offline_ticks
+	saved()
+	main.suspended = true
+	main.codec.accounted_until = int(Time.get_unix_time_from_system()) - 3600
+	main._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	check(not main.catching.is_empty(), "an hour away is stepped")
+	if main.catching.is_empty():
+		return
+	var view: Control = main.catching.view
+	check(view.is_inside_tree() and view.get_index() == main.get_child_count() - 1, "progress covers the screen")
+	main._save()
+	check(saved() == 0 and s.offline_ticks == before, "nothing is saved partway")
+	# Sent to the background partway: still nothing is written.
+	main._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	main._notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var left: int = main.catching.job.left
+	main._process(0.016)
+	check(saved() == 0 and main.catching.job.left == left, "it waits while in the background")
+	main._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+	var frames := 0
+	while not main.catching.is_empty() and frames < 100000:
+		main._process(0.016)
+		frames += 1
+	check(main.catching.is_empty() and view.is_queued_for_deletion(), "it finishes and the cover goes")
+	check(s.offline_ticks >= before + 36000 and saved() == 1, "the hour is counted and saved once")
+	main.skip_resume_delta = false
+
+func _cultivation() -> void:
+	var shown = main.session
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	root.size = Vector2i(360, 800)
+	main.size = Vector2(360, 800)
+	var s = _farm_session(30)
+	var farm = s.ventures.farm
+	main._open_screen("cultivation")
+	var page = main.venture_pages.cultivation
+	await _settle()
+	check(main._current_screen() == "cultivation" and page.is_visible_in_tree(), "Cultivation opens")
+	_venture_button(page, "Cultures", "Embercap").pressed.emit()
+	check(farm.plots[0].get("crop") == "embercap" and saved() == 1, "planting saves")
+	check(_venture_button(page, "Cultures", "Embercap").disabled, "no free plot to plant in")
+
+	# Uproot asks first, and keeps asking while the countdown runs.
+	var uproot := _venture_button(page, "Plots", "Plot 1")
+	uproot.pressed.emit()
+	check(farm.plots[0].get("crop") == "embercap" and saved() == 0 and uproot.text.begins_with("Uproot? "), "one press only asks: " + uproot.text)
+	var scroll: ScrollContainer = page.get_parent().get_parent()
+	await _settle()
+	scroll.scroll_vertical = 60
+	var growing: String = page.sections[0].rows[0].text.text
+	main._advance(100)
+	await _settle()
+	check(page.sections[0].rows[0].text.text != growing, "the countdown moves")
+	check(_venture_button(page, "Plots", "Plot 1") == uproot and uproot.text.begins_with("Uproot? "), "the same button still asks after a refresh")
+	check(scroll.scroll_vertical == 60, "a refresh keeps the scroll position: %d" % scroll.scroll_vertical)
+	scroll.ensure_control_visible(page.intro)
+	await _settle()
+	_tap(page.intro.get_global_rect().get_center())
+	check(uproot.text == "Uproot" and page.armed.is_empty() and saved() == 0, "a tap elsewhere drops it")
+	uproot.pressed.emit()
+	# A frame after each switch: the page must really have been hidden.
+	main._open_screen("provisions")
+	await _settle()
+	main._open_screen("cultivation")
+	await _settle()
+	check(uproot.text == "Uproot" and page.armed.is_empty(), "leaving the page drops it")
+	scroll.ensure_control_visible(uproot)
+	await _settle()
+	_tap(uproot.get_global_rect().get_center())
+	check(uproot.text.begins_with("Uproot? ") and not farm.plots[0].is_empty(), "a real tap asks")
+	await _settle()
+	main._refresh()
+	_tap(uproot.get_global_rect().get_center())
+	check(farm.plots[0].is_empty() and saved() == 1, "the second tap uproots and saves")
+
+	# A crop ripening under the question drops it.
+	_venture_button(page, "Cultures", "Embercap").pressed.emit()
+	_venture_button(page, "Plots", "Plot 1").pressed.emit()
+	farm.plots[0].left = 0
+	main._refresh()
+	var harvest := _venture_button(page, "Plots", "Plot 1")
+	check(page.armed.is_empty() and harvest.text == "Harvest", "a ripe plot offers the harvest: " + harvest.text)
+	saved()
+	harvest.pressed.emit()
+	check(farm.crop_held("embercap") == 2 and farm.plots[0].is_empty() and saved() == 1, "harvesting saves")
+	_venture_button(page, "Cultures", "Embercap").pressed.emit()
+	farm.plots[0].left = 0
+	main._refresh()
+	saved()
+	_venture_button(page, "Plots", "Plot 1", 1).pressed.emit()
+	check(farm.crop_held("embercap") == 4 and farm.plots[0].get("left", 0) > 0 and saved() == 1, "harvest and replant saves")
+	_venture_button(page, "Beds", "Another plot").pressed.emit()
+	check(farm.plot_count(s) == 2 and saved() == 1, "a plot is bought")
+	_venture_button(page, "Beds", "Grow lamps").pressed.emit()
+	check(s.ventures.ranks.level("farm_lamps") == 1 and saved() == 1, "a grow lamp is bought")
+	_venture_button(page, "Cultures", "Ironroot").pressed.emit()
+	check(farm.plots[1].get("crop") == "ironroot" and saved() == 1, "the new plot is planted")
+	for button in page.buttons:
+		check(not button.visible or button.size.y >= 48, "cultivation target: " + button.text)
+	_restore_session(shown)
+
+func _provisions() -> void:
+	var shown = main.session
+	var s = _farm_session(30)
+	var farm = s.ventures.farm
+	farm.crops = {"embercap": 20}
+	main._open_screen("provisions")
+	var page = main.venture_pages.provisions
+	await _settle()
+	var craft := _venture_button(page, "Meals", "Embercap ration")
+	craft.pressed.emit()
+	check(farm.queue.size() == 1 and farm.crop_held("embercap") == 16 and saved() == 1, "crafting saves")
+	var cancel := _venture_button(page, "Bench ·", "Embercap ration")
+	cancel.pressed.emit()
+	check(farm.queue.size() == 1 and saved() == 0 and cancel.text.begins_with("Cancel? "), "cancelling asks first: " + cancel.text)
+	main._advance(20)
+	check(cancel.text.begins_with("Cancel? "), "and keeps asking while the bench works")
+	saved()
+	_venture_button(page, "Bench upgrades", "Second burner").pressed.emit()
+	check(farm.bench_room(s) == 2 and farm.queue.size() == 1 and saved() == 1, "a press on another button acts and drops it")
+	check(cancel.text == "Cancel" and page.armed.is_empty(), "the question is gone")
+	cancel.pressed.emit()
+	cancel.pressed.emit()
+	check(farm.queue.is_empty() and farm.crop_held("embercap") == 20 and saved() == 1, "the second press cancels and saves")
+	# The bench changing under the question drops it.
+	craft.pressed.emit()
+	craft.pressed.emit()
+	cancel = _venture_button(page, "Bench ·", "Embercap ration")
+	cancel.pressed.emit()
+	farm.queue[0].left = 1
+	main._advance(1)
+	saved()
+	cancel = _venture_button(page, "Bench ·", "Embercap ration")
+	check(page.armed.is_empty() and cancel.text == "Cancel" and farm.queue.size() == 1, "a finished item drops the question")
+	cancel.pressed.emit()
+	check(farm.queue.size() == 1 and saved() == 0, "so the next one is asked about afresh")
+
+	farm.held = {"embercap_ration": 2, "cave_loaf": 1}
+	main._refresh()
+	var ration := _venture_button(page, "Meals", "Embercap ration", 1)
+	ration.pressed.emit()
+	check(farm.slots.get("meal", {}).get("id") == "embercap_ration" and saved() == 1, "an empty slot takes a meal at once")
+	var loaf := _venture_button(page, "Meals", "Cave loaf", 1)
+	loaf.pressed.emit()
+	check(farm.slots.meal.id == "embercap_ration" and saved() == 0 and loaf.text.begins_with("Replace Embercap ration?"), "replacing asks first: " + loaf.text)
+	main._advance(20)
+	saved()
+	check(loaf.text.begins_with("Replace "), "through a refresh")
+	loaf.pressed.emit()
+	check(farm.slots.meal.id == "cave_loaf" and farm.item_held("cave_loaf") == 0 and saved() == 1, "the second press replaces and saves")
+	var away := _venture_button(page, "Working now", "While you are away")
+	away.pressed.emit()
+	check(farm.use_away and saved() == 1, "meals while away is switched on")
+	away.pressed.emit()
+	check(not farm.use_away and saved() == 1, "and off")
+	for button in page.buttons:
+		check(not button.visible or button.size.y >= 48, "provisions target: " + button.text)
+	_restore_session(shown)
+
+# What is working is named on the screens it matters to.
+func _working_notes() -> void:
+	var shown = main.session
+	root.size = Vector2i(720, 900)
+	main.size = Vector2(720, 900)
+	var s = _farm_session(10)
+	s.damage = 500
+	var farm = s.ventures.farm
+	for id in ["excavation", "guardians", "bastion"]:
+		main._open_screen(id)
+		check(not main.working_note.visible, "nothing working, nothing named on " + id)
+	var plain: int = s.guardians.blow(s)
+	farm.held = {"embercap_ration": 1, "gatebreaker": 1, "bulwark": 1}
+	main._do("provision_use", {"id": "embercap_ration", "replace": false})
+	main._do("provision_use", {"id": "gatebreaker", "replace": false})
+	main._open_screen("excavation")
+	check(main.working_note.visible and main.working_note.text.begins_with("Embercap ration: ") and not main.working_note.text.contains("Gatebreaker"), "Excavation names the meal: " + main.working_note.text)
+	main._open_screen("guardians")
+	check(main.working_note.visible and main.working_note.text.begins_with("Gatebreaker tonic: "), "Guardians names the tonic: " + main.working_note.text)
+	var boosted: int = s.guardians.blow(s)
+	check(boosted > plain and main.guardians_page.next_needs.text.contains("A swing in the fight does %d." % boosted), "the preview shows the boosted swing: " + main.guardians_page.next_needs.text)
+	main._open_screen("bastion")
+	check(not main.working_note.visible, "neither matters in the Bastion")
+	main._do("provision_use", {"id": "bulwark", "replace": true})
+	check(main.working_note.visible and main.working_note.text.begins_with("Bulwark draught: "), "Bastion names the draught: " + main.working_note.text)
+	main._open_screen("forge")
+	check(not main.working_note.visible, "the Forge names nothing")
+	farm.held = {"gatebreaker": 1}
+	main._do("provision_use", {"id": "gatebreaker", "replace": true})
+	main._open_screen("excavation")
+	check(not main.working_note.text.contains("Gatebreaker"), "no fight, so the tonic is idle on Excavation")
+	main.guardian_panel.open_button.pressed.emit()
+	main.guardian_screen.challenge_button.pressed.emit()
+	main.guardian_screen.close()
+	check(s.guardians.fight > 0 and main.working_note.text.contains("\nGatebreaker tonic: +40% damage to guardians · "), "a fight names its tonic: " + main.working_note.text)
+	main.size = Vector2(360, 800)
+	main._refresh()
+	var short: PackedStringArray = main.working_note.text.split("\n")
+	check(short.size() == 2 and short[0].begins_with("Embercap ration · ") and short[0].ends_with(" left") and short[1].begins_with("Gatebreaker tonic · ") and short[1].ends_with(" of guardian fighting left"), "a phone's mine gets names and times: " + main.working_note.text)
+	_restore_session(shown)
+
 # The level bar, the Upgrades it opens and the single row each shop tab keeps.
 func _levels() -> void:
 	var shown = main.session
@@ -659,7 +986,7 @@ func _levels() -> void:
 	main._refresh()
 	check(main.level_label.text == "Level 1  ·  0 / 15 XP", "level bar at the start: %s" % main.level_label.text)
 	var prospect: Dictionary = main.shop.prospect
-	check(not prospect.card.visible and prospect.button.disabled and main.shop_hint.text.contains("Prospecting opens at level 3"), "unavailable upgrades have a next-discovery hint")
+	check(not prospect.card.visible and prospect.button.disabled and main.shop_hint.text.contains("Critical chance opens at level 2"), "unavailable upgrades have a next-discovery hint")
 	s.xp = PlayerLevel.total_for(3) + PlayerLevel.cost(3) * PlayerLevel.POINT / 2
 	main._refresh()
 	check(prospect.card.modulate.a == 1.0 and prospect.button.text != "Player level 3", "reaching the level opens it")
@@ -668,6 +995,14 @@ func _levels() -> void:
 	s.xp = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL)
 	main._refresh()
 	check(main.level_label.text == "Level %d  ·  Top level" % PlayerLevel.MAX_LEVEL, "top level")
+	s.xp = PlayerLevel.total_for(s.level_limit())
+	main._refresh()
+	check(main.level_label.text == "Level 5  ·  Limit: beat Rubble Warden", "at the limit: %s" % main.level_label.text)
+	check(main.shop_hint.text == "Field notes opens at level 7 · beat the Rubble Warden to raise your level limit", main.shop_hint.text)
+	s.guardians.beaten = 10
+	s.xp = PlayerLevel.total_for(s.level_limit())
+	main._refresh()
+	check(main.level_label.text == "Level 55  ·  Top level", "the last limit: %s" % main.level_label.text)
 	main.upgrades_archive.button_pressed = true
 	var listed: Array = []
 	for title in Upgrades.MENUS:
@@ -679,9 +1014,9 @@ func _levels() -> void:
 			if main.shop[id].card.visible:
 				listed.append(id)
 				tops[main.shop[id].card.global_position.y] = true
-				check(Upgrades.TRACKS[id].menu == title, "%s is listed under its own tab" % id)
+				check(UpgradeBalance.tracks[id].menu == title, "%s is listed under its own tab" % id)
 		check(tops.size() <= 2, "%s reflows within the desktop page" % title)
-	check(listed.size() == Upgrades.TRACKS.size(), "every track has a card")
+	check(listed.size() == UpgradeBalance.tracks.size(), "every track has a card")
 	main.upgrades_archive.button_pressed = false
 	main.menu_buttons["Upgrades"].pressed.emit()
 	main.session = shown

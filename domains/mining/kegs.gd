@@ -4,26 +4,25 @@ extends RefCounted
 # upgrades improve them. Every name and number here is a placeholder.
 const Geodes = preload("res://domains/vault/geodes.gd") # For the seeded draw.
 const Lodes = preload("res://domains/mining/lodes.gd")
-const UNLOCK_FLOOR: int = 6
-const CAPACITY: int = 3
-const REFILL_TICKS: int = 3600 # Three minutes a keg.
-const HITS: int = 8 # A keg does this many pickaxe hits to every rock.
+const Large = preload("res://core/large.gd")
+const Saved = preload("res://core/saved.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 const COUNT_MAX: int = 1000000000000
 
-var stored: int = CAPACITY
+var stored: int = DropBalance.keg_capacity
 var progress: int = 0 # Ticks towards the next keg.
 var thrown: int = 0
+var extra: int = 0 # Capacity from outside Lode; derived, never saved.
 
-static func capacity(lodes: Lodes) -> int:
-	return CAPACITY + lodes.bonus("satchel")
+func capacity(lodes: Lodes) -> int:
+	return DropBalance.keg_capacity + extra + lodes.bonus("satchel")
 
 static func refill_ticks(lodes: Lodes) -> int:
-	return REFILL_TICKS * (100 - lodes.bonus("fuse")) / 100
+	return maxi(1, DropBalance.keg_refill_ticks * (100 - lodes.bonus("fuse")) / 100)
 
 # Damage to each rock for a pickaxe hit of `strike`.
-static func damage(strike: int, lodes: Lodes) -> int:
-	var percent: int = HITS * (100 + lodes.bonus("powder"))
-	return mini(strike, Lodes.LIMIT / percent) * percent / 100
+static func damage(strike: float, lodes: Lodes) -> float:
+	return Large.down(strike, DropBalance.keg_hits * (100 + lodes.bonus("powder")))
 
 func advance_tick(lodes: Lodes) -> void:
 	if stored >= capacity(lodes):
@@ -50,10 +49,11 @@ func encode() -> Dictionary:
 func restore(saved: Variant, lodes: Lodes) -> void:
 	if not saved is Dictionary:
 		return
-	if Lodes._whole(saved.get("stored"), capacity(lodes)):
+	if Saved.level(saved.get("stored")): # Kegs over today's room are kept.
 		stored = int(saved.stored)
-	if Lodes._whole(saved.get("progress"), refill_ticks(lodes) - 1):
-		progress = int(saved.progress)
+	var filled := Saved.cut(saved.get("progress"), 0, refill_ticks(lodes) - 1)
+	if filled >= 0:
+		progress = filled
 	var count: Variant = saved.get("thrown")
 	if count is String and count.length() <= 13 and count.is_valid_int() and count.to_int() >= 0 and count.to_int() <= COUNT_MAX:
 		thrown = count.to_int()

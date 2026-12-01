@@ -18,7 +18,12 @@ func with_points(points: int):
 	s.chests.rocks_broken = s.chests.coffer_total(points)
 	for i in range(points):
 		s.open_coffer()
+	forget_finds(s) # These checks are about skills alone.
 	return s
+
+func forget_finds(s) -> void:
+	s.ventures.owned.clear()
+	s.ventures.changed(s)
 
 func buy_all(s) -> int:
 	var bought := 0
@@ -139,7 +144,7 @@ func _saves() -> void:
 	loaded = codec.decode(JSON.stringify(data))
 	check(not loaded.is_empty() and loaded.session.skills.is_empty() and SkillTree.available(loaded.session) == 12, "save from the first skill tree")
 	data.erase("skills")
-	for bad in [["nothing"], ["spark", "spark"], ["quiet"], [1], "spark", {}, null, ["spark", "quiet", "pockets", "motherlode", "claws"]]:
+	for bad in [["nothing"], ["spark", "spark"], ["quiet"], [1], "spark", {}, null]:
 		data.tree = bad
 		check(codec.decode(JSON.stringify(data)).is_empty(), "accepted tree %s" % str(bad))
 

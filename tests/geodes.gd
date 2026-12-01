@@ -6,6 +6,8 @@ const PlayerLevel = preload("res://domains/player_level.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -40,7 +42,7 @@ func _fixed_results() -> void:
 
 func _limits() -> void:
 	var total := 0
-	for grade in Geodes.GRADES:
+	for grade in DropBalance.geode_grades:
 		total += grade.percent
 	check(total == 100, "grade odds add up")
 	var longest := 0
@@ -73,10 +75,10 @@ func _limits() -> void:
 				worst_wait = maxi(worst_wait, since)
 				since = 0
 		worst_wait = maxi(worst_wait, since)
-	check(longest == Geodes.FIND_LIMIT, "no wait for a geode is longer than the limit: %d" % longest)
-	check(worst_wait == Geodes.BEST_LIMIT, "no wait for the best grade is longer than the limit: %d" % worst_wait)
+	check(longest == DropBalance.geode_find_limit, "no wait for a geode is longer than the limit: %d" % longest)
+	check(worst_wait == DropBalance.geode_best_limit, "no wait for the best grade is longer than the limit: %d" % worst_wait)
 	var average := float(rocks) / finds
-	var shown: float = Geodes.average_wait(Geodes.FIND_PERCENT, Geodes.FIND_LIMIT)
+	var shown: float = Geodes.average_wait(DropBalance.geode_find_percent, DropBalance.geode_find_limit)
 	check(absf(average - shown) < 1.5, "the shown average matches play: %f %f" % [average, shown])
 	var long_run: Array[float] = Geodes.long_run_percents()
 	for grade in range(3):
@@ -115,6 +117,7 @@ func _opening() -> void:
 	check(s.open_geode().is_empty(), "nothing to open")
 	s.heirloom_seed = 17
 	s.mining.deepest = 30
+	s.guardians.beaten = 10 # Room for the XP.
 	var seen := {}
 	var codec = Save.new()
 	for i in range(40):
@@ -126,7 +129,7 @@ func _opening() -> void:
 		var reloaded: Dictionary = codec.decode(codec.encode(s, 100))
 		var result: Array = s.open_geode()
 		check(not reloaded.is_empty() and reloaded.session.open_geode() == result, "reloading does not change what is inside")
-		var worth: int = Geodes.GRADES[result[0]].worth
+		var worth: int = DropBalance.geode_grades[result[0]].worth
 		match result[1]:
 			"bars": check(result[2] == worth and s.refinery.stock[Materials.tier_of(30)] == bars + worth, "bars arrive")
 			"cogs": check(result[2] == worth * 30 and s.automata.cogs == cogs + worth * 30, "Cogs arrive")
@@ -135,17 +138,17 @@ func _opening() -> void:
 	check(seen.size() == 3, "all three rewards appear")
 	var full = Session.new()
 	full.heirloom_seed = 17
-	full.xp = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL)
+	full.xp = PlayerLevel.total_for(full.level_limit())
 	full.geodes.found = 20
 	while full.geodes.waiting() > 0:
 		full.open_geode()
-	check(full.xp == PlayerLevel.total_for(PlayerLevel.MAX_LEVEL), "XP stops at the last level")
+	check(full.xp == PlayerLevel.total_for(full.level_limit()), "XP stops at the level limit")
 
 func _reforge() -> void:
 	var s = Session.new()
 	_ready_to_mine(s)
 	s.automation_unlocked = true
-	s.mining.deepest = Reforge.GATE_FLOOR
+	s.mining.deepest = PrestigeBalance.gate_floor
 	s.bastion.best[0] = 1
 	for i in range(10):
 		s.advance(1200)
@@ -170,7 +173,7 @@ func _saves() -> void:
 	check(not migrated.is_empty() and migrated.session.geodes.rolls == 0 and migrated.session.geodes.waiting() == 0, "earlier saves start with none")
 	var bad_values := {
 		"rolls": ["-1", "07", 5, null], "found": ["999999999", "x"], "opened": ["999999999"],
-		"dry": [-1, 100, 0.5, "1"], "since_best": [-1, 30, "0"],
+		"dry": [-1, 0.5, "1"], "since_best": [-1, "0"],
 	}
 	for key in bad_values:
 		for bad in bad_values[key]:

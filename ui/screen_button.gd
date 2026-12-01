@@ -5,10 +5,12 @@ const Palette = preload("res://art/palette.gd")
 var icon_art: Control
 var caption: Label
 var note: Label # A second, quieter line, hidden while empty.
+var _height: float # The least height. A long note makes the tile taller.
 
 func _init(art_id: String, title: String, icon_pixels: float, height: float) -> void:
 	theme_type_variation = "NavButton"
 	custom_minimum_size = Vector2(48, height)
+	_height = height
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -22,6 +24,11 @@ func _init(art_id: String, title: String, icon_pixels: float, height: float) -> 
 	caption = _line(column, title, 13, Palette.TEXT)
 	note = _line(column, "", 12, Palette.TEXT_DIM)
 	note.hide()
+	column.minimum_size_changed.connect(_fit.bind(column))
+
+# A button takes no size from its children, so the tile sizes itself.
+func _fit(column: Control) -> void:
+	custom_minimum_size.y = maxf(_height, column.get_combined_minimum_size().y + 8)
 
 func _line(parent: Control, words: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
@@ -46,6 +53,7 @@ func set_greyed(on: bool) -> void:
 	icon_art.modulate.a = 0.4 if on else 1.0
 	caption.add_theme_color_override("font_color", Palette.TEXT_DIM if on else Palette.TEXT)
 
-func set_note(words: String) -> void:
+func set_note(words: String, color: Color = Palette.TEXT_DIM) -> void:
+	note.add_theme_color_override("font_color", color)
 	note.text = words
 	note.visible = words != ""

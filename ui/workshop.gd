@@ -2,11 +2,13 @@ extends "res://ui/main.gd"
 # Incremental presentation adapter. Existing controller remains the action/save owner.
 const WorkshopShell = preload("res://ui/workshop_shell.gd")
 const WorkshopMine = preload("res://art/workshop_mine.gd")
+const Orientation = preload("res://ui/orientation.gd")
 var workshop: WorkshopShell
 var legacy_root: Control
 
 func _build_ui() -> void:
 	super._build_ui()
+	Orientation.lock_for_device()
 	legacy_root = shell_margin
 	legacy_root.hide()
 	# Preserve controller-owned controls and their signals; world art is replaced.
@@ -39,8 +41,8 @@ func _build_ui() -> void:
 	keg_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	keg_button.offset_left = -148
 	keg_button.offset_right = -16
-	keg_button.offset_top = -64
-	keg_button.offset_bottom = -16
+	keg_button.offset_top = -56
+	keg_button.offset_bottom = -8
 	# Guardian information is contextual rather than floating over mine targets.
 	guardian_panel.reparent(workshop.tools_view)
 	workshop.tools_view.move_child(guardian_panel,1)
@@ -48,8 +50,15 @@ func _build_ui() -> void:
 	refine_button.reparent(workshop.forge_actions)
 	guide_toggle.reparent(workshop.tools_view)
 	open_all_result.reparent(workshop.finds_view)
+	workshop.sheet_moved.connect(_place_mine_overlays)
+	menu_page.panel_requested.connect(_workshop_panel)
 	tabs.tab_changed.connect(func(_index:int):_refresh_workshop.call_deferred())
 	_adapt_layout()
+
+# Keeps the rocks clear of what floats over the mine.
+func _place_mine_overlays() -> void:
+	mine_floor.side_lane = workshop.LANE if workshop.stacked else 0.0
+	mine_floor.bottom_lane = 56 if keg_button.visible else 0
 
 func _adapt_layout() -> void:
 	if workshop == null:
@@ -57,7 +66,14 @@ func _adapt_layout() -> void:
 	compact = size.x < 1000
 	workshop._arrange()
 
+# A Menu entry for one tab of the mine's panel.
+func _workshop_panel(tab: String) -> void:
+	_open_screen("excavation")
+	workshop.open_panel(tab)
+	_refresh_workshop()
+
 func _workshop_screen(id: String) -> void:
+	workshop.close_panel()
 	if id == "":
 		tabs.current_tab = Screens.IDS.size()
 	else:
@@ -67,7 +83,7 @@ func _workshop_screen(id: String) -> void:
 func _workshop_guide() -> void:
 	if session.guide.step in [session.guide.BAR,session.guide.PICK,session.guide.CACHE,session.guide.DRILL] and session.guide.destination(session) == "Excavation":
 		_workshop_screen("excavation")
-		workshop._show_drawer("Finds" if session.guide.step == session.guide.CACHE else "Tools")
+		workshop.open_panel("Finds" if session.guide.step == session.guide.CACHE else "Tools")
 		workshop._show_equipment("Upgrades")
 		var target: Control = workshop.upgrade_cards.pickaxe.buy
 		if session.guide.step == session.guide.BAR:
@@ -98,18 +114,17 @@ func _refresh_workshop() -> void:
 		return
 	var current: String = _current_screen()
 	# The pages host owns visibility; leave TabContainer itself visible.
-	workshop.refresh(session,current,status.text,page_context.text,save_notice if not can_save else ("Save failed · open Settings to retry" if save_failed else ""))
+	workshop.refresh(session,current,status.text,page_context.text,save_notice if not can_save else ("Save failed · open Settings to retry" if save_failed else ""),_working_text(current))
+	menu_page.show_panels(workshop.stacked, session.guardians.reached(session), not (workshop.find_buttons.cache.disabled and workshop.find_buttons.coffer.disabled))
+	# The panel's own notice line is out of sight while it is closed.
+	mine_floor.draws_notice = workshop.stacked and not workshop.panel_open
 	var refine_parent: Node = forge_page if current == "forge" else workshop.forge_actions
 	if refine_button.get_parent() != refine_parent:
 		refine_button.reparent(refine_parent)
 		refine_parent.move_child(refine_button,0)
-	mine_floor.bottom_lane = 48 if keg_button.visible else 0
+	_place_mine_overlays()
 	workshop.event_note.text = mine_floor.notice if mine_floor.notice_left > 0 else ""
 	workshop.event_note.visible = not workshop.event_note.text.is_empty()
-	# Fixed primary navigation must not strand a screen hidden by old saved pins.
-	menu_page.pins.assign(["excavation","forge","bastion","research"])
-	menu_page.edit_button.hide()
-	menu_page._redraw()
 
 func _refresh_context() -> void:
 	super._refresh_context()

@@ -6,6 +6,8 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -31,6 +33,7 @@ func _rich():
 	for item in range(s.refinery.stock.size()):
 		s.refinery.stock[item] = 1000
 	s.bastion.marks = 1000
+	s.guardians.beaten = 10 # Every project open.
 	return s
 
 func _finish(s, ids: Array) -> void:
@@ -158,16 +161,16 @@ func _reforge() -> void:
 	check(s.start_research("tips") and s.cancel_research("tips") == 1 and s.refinery.stock[2] == 30, "bars paid since then do")
 	# The lock never closes again.
 	var fresh = Session.new()
-	check(not Unlocks.open(fresh, "research") and Unlocks.goal(fresh, "research") == "Reach floor 4", "locked at the start")
-	fresh.mining.deepest = 4
-	check(Unlocks.open(fresh, "research"), "opens at floor 4")
+	check(not Unlocks.open(fresh, "research") and Unlocks.goal(fresh, "research") == "Beat the Rubble Warden on floor 3", "locked at the start")
+	fresh.guardians.beaten = 1
+	check(Unlocks.open(fresh, "research"), "opens with the first guardian")
 	_gate(fresh)
 	Reforge.apply(fresh, Reforge.revision(fresh))
 	check(fresh.reforges == 1 and fresh.mining.deepest < 4, "back near the top")
 	check(Unlocks.open(fresh, "research"), "and stays open")
 
 func _gate(s) -> void:
-	s.mining.deepest = Reforge.GATE_FLOOR
+	s.mining.deepest = PrestigeBalance.gate_floor
 	s.bastion.best[0] = 1
 
 func _saves() -> void:
@@ -191,7 +194,7 @@ func _saves() -> void:
 		broken.research = bad
 		kept = save.decode(JSON.stringify(broken))
 		check(not kept.is_empty() and kept.session.research.done.is_empty() and kept.session.research.queue.is_empty() and kept.session.research.progress == 0, "bad research is left out: %s" % [bad])
-	for progress in [-1, 0.5, Research.ticks_for("tips"), "700"]:
+	for progress in [-1, 0.5, "700"]:
 		var broken: Dictionary = data.duplicate(true)
 		broken.research.progress = progress
 		kept = save.decode(JSON.stringify(broken))
@@ -201,13 +204,17 @@ func _saves() -> void:
 func _offline() -> void:
 	var save = Save.new()
 	var s = Session.new()
-	check(Save.offline_limit(s) == Save.MAX_OFFLINE_SECONDS, "an hour to begin with")
+	check(Save.offline_limit(s) == 4 * 3600, "four hours to begin with")
 	_finish(s, ["survey", "shift"])
-	check(Save.offline_limit(s) == Save.MAX_OFFLINE_SECONDS + 3600, "an hour more")
-	check(save.catch_up(s, 0, 100000) == Save.MAX_OFFLINE_SECONDS + 3600, "and it is used")
+	check(Save.offline_limit(s) == 5 * 3600, "an hour more")
+	check(save.catch_up(s, 0, 100000) == 5 * 3600 and s.offline_ticks == 5 * 36000, "and it is used, at ten ticks a second")
 	var all = Session.new()
 	_finish(all, ["survey", "flues", "shift", "tips", "tallies", "lamps", "strata", "draught", "gears", "bits", "watch"])
-	check(Save.offline_limit(all) == 4 * 3600, "four hours at most")
+	check(Save.offline_limit(all) == 7 * 3600, "seven hours from research")
+	all.great_heirlooms = {"lantern": 2}
+	check(Save.offline_limit(all) == ProgressionBalance.offline_seconds_most, "eight with the Night Lantern")
+	all.great_heirlooms = {"lantern": 20}
+	check(Save.offline_limit(all) == 8 * 3600, "and never more")
 	# Research finishes during time away.
 	var away = _rich()
 	away.start_research("survey")

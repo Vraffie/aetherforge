@@ -59,6 +59,17 @@ func _draw() -> void:
 			_stroke([[4,9],[20,9]])
 			_stroke([[4,18],[20,18]])
 			_stroke([[11,11],[15,14],[12,17],[9,14],[11,11]])
+		"lock":
+			_stroke([[5,11],[19,11],[19,21],[5,21],[5,11]])
+			_stroke([[8,11],[8,6],[10,3],[14,3],[16,6],[16,11]])
+			_stroke([[12,15],[12,18]])
+		"close":
+			_stroke([[6,6],[18,18]])
+			_stroke([[18,6],[6,18]])
+		"menu":
+			for y in [4,10,16]:
+				for x in [4,10,16]:
+					draw_rect(Rect2((size - Vector2.ONE * minf(size.x, size.y)) / 2 + Vector2(x,y) * minf(size.x, size.y) / 24.0, Vector2.ONE * 4 * minf(size.x, size.y) / 24.0), ink)
 		"floor":
 			_stroke([[3,20],[9,20],[9,14],[15,14],[15,8],[21,8],[21,3]])
 		"clock":
@@ -66,4 +77,4 @@ func _draw() -> void:
 			_stroke([[12,6],[12,12],[17,15]])
 		_: _stroke([[4,4],[20,4],[20,20],[4,20],[4,4],[20,20]])
 	if dot.a > 0:
-		draw_circle(Vector2(size.x - 2, 2), 3, dot)
+		draw_circle(Vector2(size.x - 2.5, 2.5), 2.5, dot)

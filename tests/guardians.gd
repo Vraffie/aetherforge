@@ -4,6 +4,8 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Grid = preload("res://domains/mining/grid.gd")
+const GuardianBalance = preload("res://content/balance/guardians.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 
 var failures: int = 0
 
@@ -34,10 +36,11 @@ func run_ticks(s: Session, ticks: int) -> void:
 
 func _initialize() -> void:
 	check(Guardians.floor_of(0) == 3 and Guardians.floor_of(Guardians.COUNT - 1) == Grid.MAX_FLOOR, "ten guardians, the last on the last floor")
-	check(Guardians.ARMOUR.size() == Guardians.COUNT, "every guardian has armour")
+	var armour := range(Guardians.COUNT).map(func(k): return int(Guardians.armour_of(k)))
+	check(armour == [0, 1, 1, 2, 3, 4, 7, 11, 17, 26], "armour follows health: %s" % str(armour))
 	var beatable := true
 	for k in range(Guardians.COUNT):
-		beatable = beatable and Guardians.ARMOUR[k] < 41 and (k == 0 or Guardians.health(k) > Guardians.health(k - 1))
+		beatable = beatable and Guardians.armour_of(k) < 41 and (k == 0 or Guardians.health(k) > Guardians.health(k - 1))
 	check(beatable, "the best pickaxe gets through every armour, and health rises")
 	var passed := [Guardians.passed_by(1), Guardians.passed_by(3), Guardians.passed_by(4), Guardians.passed_by(30)]
 	check(passed == [0, 0, 1, 9], "a guardian is passed only below its floor")
@@ -58,22 +61,22 @@ func _initialize() -> void:
 	check(s.guardians.refusal(s) == "" and s.challenge_guardian(), "a fight starts at its floor")
 	check(not s.challenge_guardian() and s.guardians.refusal(s) == "fighting", "only one fight at a time")
 	var hard := at_floor(30)
-	hard.damage = Guardians.ARMOUR[9]
+	hard.damage = Guardians.armour_of(9)
 	check(hard.guardians.refusal(hard) == "armour" and not hard.challenge_guardian(), "no fight that cannot get through the armour")
 
 	# A lost fight keeps its damage and starts a cooldown.
 	var weak := at_floor(30)
-	weak.damage = Guardians.ARMOUR[9] + 1
+	weak.damage = Guardians.armour_of(9) + 1
 	weak.automation_unlocked = false
 	weak.challenge_guardian()
-	run_ticks(weak, Guardians.FIGHT_TICKS)
-	var hits: int = Guardians.FIGHT_TICKS / weak.strike_interval()
-	var each: int = weak.guardians.pierce(weak.strike_damage())
+	run_ticks(weak, GuardianBalance.fight_ticks)
+	var hits: int = GuardianBalance.fight_ticks / weak.strike_interval()
+	var each: float = weak.guardians.pierce(weak.strike_damage())
 	check(weak.guardians.fight == 0 and weak.guardians.beaten == 9, "the fight ends on time")
 	check(weak.guardians.dealt == hits * each and weak.guardians.dealt > 0, "every swing counts, less the armour")
-	check(weak.guardians.cooldown == Guardians.COOLDOWN_TICKS and weak.guardians.refusal(weak) == "cooldown", "a lost fight starts the cooldown")
-	var dealt: int = weak.guardians.dealt
-	run_ticks(weak, Guardians.COOLDOWN_TICKS)
+	check(weak.guardians.cooldown == GuardianBalance.cooldown_ticks and weak.guardians.refusal(weak) == "cooldown", "a lost fight starts the cooldown")
+	var dealt: float = weak.guardians.dealt
+	run_ticks(weak, GuardianBalance.cooldown_ticks)
 	check(weak.guardians.cooldown == 0 and weak.guardians.dealt == dealt and weak.challenge_guardian(), "after the cooldown the damage is still there")
 
 	# A won fight.
@@ -108,15 +111,25 @@ func _initialize() -> void:
 	raw.erase("guardians")
 	var old: Dictionary = codec.decode(JSON.stringify(raw))
 	check(old.session.guardians.beaten == 2 and old.session.mining.ceiling == 9, "a game already past a guardian has beaten it")
+	# A save from before version 7 never refuses over its guardian fields.
+	var sixth: Dictionary = raw.duplicate(true)
+	sixth.version = 6
+	sixth.nodes = sixth.nodes.map(func(text): return int(text))
 	var junk := true
-	for bad in [null, 7, "x", {}, {"beaten": 99, "dealt": "99999999999999999999", "fight": -1, "cooldown": 1.5, "swing": "a"}, {"beaten": 2.5, "dealt": 3}]:
-		raw["guardians"] = bad
-		var loaded: Dictionary = codec.decode(JSON.stringify(raw))
+	var strict := true
+	for bad in [null, 7, "x", {}, {"beaten": 99, "fight": -1, "cooldown": 1.5, "swing": "a"}, {"beaten": 99, "dealt": "99999999999999999999", "fight": -1, "cooldown": 1.5, "swing": "a"}, {"beaten": 2.5, "dealt": 3}]:
+		sixth["guardians"] = bad
+		var loaded: Dictionary = codec.decode(JSON.stringify(sixth))
 		junk = junk and not loaded.is_empty() and loaded.session.guardians.beaten == 2 and loaded.session.guardians.dealt == 0 and loaded.session.guardians.fight == 0
-	check(junk, "bad guardian fields never refuse a save")
+		# From version 7, damage that cannot be read refuses the save.
+		raw["guardians"] = bad
+		var unreadable: bool = bad is Dictionary and bad.has("dealt")
+		strict = strict and codec.decode(JSON.stringify(raw)).is_empty() == unreadable
+	check(junk, "bad guardian fields never refuse a version 6 save")
+	check(strict, "version 7 refuses only unreadable guardian damage")
 
 	# Reforge.
-	var r := at_floor(Reforge.GATE_FLOOR)
+	var r := at_floor(PrestigeBalance.gate_floor)
 	r.bastion.best[0] = 1
 	r.damage = 40
 	r.challenge_guardian()

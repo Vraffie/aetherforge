@@ -5,21 +5,30 @@ extends VBoxContainer
 signal reforge_requested(revision: String)
 signal unlock_requested
 signal upgrade_requested(id: String)
+signal great_requested(id: String)
 signal bench_requested(id: String)
 signal auto_requested(on: bool, floor_number: int, minutes: int)
 const Bench = preload("res://domains/prestige/bench.gd")
+const Ladder = preload("res://domains/mining/ladder.gd")
 const GuardianPanel = preload("res://ui/guardian_panel.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Icon = preload("res://art/icon.gd")
 const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Palette = preload("res://art/palette.gd")
+const Save = preload("res://persistence/excavation_save.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const BUYS_SHOWN: int = 4 # Purchases named in the preview before "and more".
 var reforge_tab: Button
 var heirloom_tab: Button
 var reforge_view: VBoxContainer
 var heirloom_view: VBoxContainer
 var temper_label: Label
 var offer_label: Label
+var buys_label: Label
+var losing_label: Label
+var great_note: Label
+var great_rows: Dictionary = {} # By Great Heirloom id, like rows.
 var notice_label: Label
 var warning_label: Label
 var start_button: Button
@@ -87,12 +96,14 @@ func _build_reforge() -> void:
 	var text := _scrolling_list(reforge_view, 8)
 	temper_label = _text(text, "", 14)
 	offer_label = _text(text, "", 16)
+	buys_label = _text(text, "", 14)
 	var lose := _text(text, "You lose", 16)
 	lose.add_theme_color_override("font_color", Palette.AMBER)
-	_list(text, Reforge.RESET_TEXT, "–")
+	losing_label = _text(text, "", 14)
+	_list(text, Reforge.reset_text(), "–")
 	var keep := _text(text, "You keep", 16)
 	keep.add_theme_color_override("font_color", Palette.TEAL)
-	_list(text, Reforge.KEPT_TEXT, "+")
+	_list(text, Reforge.kept_text(), "+")
 	notice_label = _text(text, "", 14)
 	notice_label.visible = false
 	start_button = _make_button(reforge_view, _arm)
@@ -120,8 +131,13 @@ func _build_heirlooms() -> void:
 	news_label.add_theme_color_override("font_color", Palette.TEAL)
 	news_label.visible = false
 	var list := _scrolling_list(heirloom_view, 6)
-	for id in Heirlooms.ITEMS:
-		_build_row(list, id)
+	for id in PrestigeBalance.heirlooms:
+		rows[id] = _build_row(list, id, func(): upgrade_requested.emit(id))
+	_text(list, "Great Heirlooms", 16).add_theme_color_override("font_color", Palette.TEAL)
+	great_note = _text(list, "", 14)
+	great_note.add_theme_color_override("font_color", Palette.TEXT_DIM)
+	for id in PrestigeBalance.great_heirlooms:
+		great_rows[id] = _build_row(list, id, func(): great_requested.emit(id))
 
 func _build_bench() -> void:
 	bench_view = _view()
@@ -132,7 +148,7 @@ func _build_bench() -> void:
 	bench_label = _text(held, "", 18)
 	bench_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var list := _scrolling_list(bench_view, 6)
-	for id in Bench.ITEMS:
+	for id in PrestigeBalance.bench:
 		_build_bench_row(list, id)
 	var heading := _text(list, "Automatic Reforge", 16)
 	heading.add_theme_color_override("font_color", Palette.TEAL)
@@ -191,7 +207,7 @@ func _scrolling_list(parent: Control, separation: int) -> VBoxContainer:
 	scroll.add_child(list)
 	return list
 
-func _build_row(parent: Control, id: String) -> void:
+func _build_row(parent: Control, id: String, action: Callable) -> Dictionary:
 	var row := AdaptiveRow.new()
 	row.add_theme_constant_override("separation", 8)
 	row.custom_minimum_size.y = 56
@@ -205,11 +221,11 @@ func _build_row(parent: Control, id: String) -> void:
 	var title := _text(words, "", 16)
 	var effect := _text(words, "", 14)
 	effect.add_theme_color_override("font_color", Palette.TEXT_DIM)
-	var buy := _make_button(row, func(): upgrade_requested.emit(id))
+	var buy := _make_button(row, action)
 	buy.custom_minimum_size = Vector2(130, 48)
 	# Lets a drag that starts on a button scroll the list.
 	buy.mouse_filter = Control.MOUSE_FILTER_PASS
-	rows[id] = {"icon": icon, "title": title, "effect": effect, "buy": buy}
+	return {"icon": icon, "title": title, "effect": effect, "buy": buy}
 
 func _text(parent: Control, text_value: String, size_value: int) -> Label:
 	var label := Label.new()
@@ -248,7 +264,7 @@ func _switch(view: Control, tab: Button) -> void:
 
 # Says what the last unlock gave.
 func announce(id: String) -> void:
-	news_label.text = "Unlocked: %s" % Heirlooms.ITEMS[id].title
+	news_label.text = "Unlocked: %s" % PrestigeBalance.heirlooms[id].title
 	news_label.visible = true
 
 func _arm() -> void:
@@ -285,20 +301,73 @@ func show_state(session) -> void:
 		_notice("The offer changed. Check it and choose again.")
 	temper_label.text = "%d Temper unspent  ·  reforged %d %s\nTemper does nothing until you spend it on Heirlooms or the Bench." % [session.temper, session.reforges, "time" if session.reforges == 1 else "times"]
 	if shown.available:
-		offer_label.text = "Reforge now: +%d Temper, for %d unspent.\nThe deeper you dig, the more it pays." % [shown.temper_gain, shown.temper_after]
+		offer_label.text = "Reforge now: +%d Temper, for %d unspent.\n%s" % [shown.temper_gain, shown.temper_after, _pay_words(session)]
 	elif not Reforge.defense_ready(session):
-		offer_label.text = "First Reforge: reach floor %d (%d/%d) and clear Bastion tier 1, wave 1." % [Reforge.GATE_FLOOR, mini(session.mining.deepest, Reforge.GATE_FLOOR), Reforge.GATE_FLOOR]
-	elif session.mining.deepest < Reforge.GATE_FLOOR:
-		offer_label.text = "Reach floor %d to Reforge. Deepest so far: %d." % [Reforge.GATE_FLOOR, session.mining.deepest]
+		offer_label.text = "First Reforge: reach floor %d (%d/%d) and clear Bastion tier 1, wave 1." % [PrestigeBalance.gate_floor, mini(session.mining.deepest, PrestigeBalance.gate_floor), PrestigeBalance.gate_floor]
+	elif session.mining.deepest < PrestigeBalance.gate_floor:
+		offer_label.text = "Reach floor %d to Reforge. Deepest so far: %d." % [PrestigeBalance.gate_floor, session.mining.deepest]
 	elif session.reforges >= Reforge.COUNT_MAX:
 		offer_label.text = "Reforge limit reached."
 	else:
 		offer_label.text = "Spend some Temper to make room for more."
+	buys_label.visible = shown.available
+	buys_label.text = _buy_words()
+	losing_label.text = shown.losing
 	start_button.disabled = not shown.available
 	start_button.text = "Reforge for +%d Temper…" % shown.temper_gain if shown.available else "Reforge"
 	confirm_button.text = "Confirm: reforge for +%d Temper" % shown.temper_gain
 	_show_heirlooms(session)
+	_show_great(session)
 	_show_bench(session)
+
+# How the offer is made up, and the next floor that would raise it.
+func _pay_words(session) -> String:
+	var words := "Your deepest floor, %d, pays %d Temper" % [session.mining.deepest, shown.floor_pay]
+	if shown.bonus_percent > 0:
+		words += ", and your +%d%% makes it %d" % [shown.bonus_percent, Reforge.temper_for(session.mining.deepest, session.heirlooms, session.great_heirlooms, session.reforges == 0)]
+	words += "."
+	if shown.next_floor > 0:
+		words += " Floor %d would pay %d." % [shown.next_floor, shown.next_gain]
+	else:
+		words += " No floor pays more."
+	return words
+
+func _buy_words() -> String:
+	var buys: Array = shown.buys
+	if buys.is_empty():
+		return "%d Temper buys nothing new yet. It is kept until you spend it." % shown.temper_after
+	var words := "With %d Temper you could pay for any one of these:" % shown.temper_after
+	for line in buys.slice(0, BUYS_SHOWN):
+		words += "\n·  %s" % line
+	if buys.size() > BUYS_SHOWN:
+		words += "\n·  and %d more" % (buys.size() - BUYS_SHOWN)
+	return words
+
+func _show_great(session) -> void:
+	var gate := Ladder.goal(session, Heirlooms.GREAT_GATE)
+	great_note.text = "%s to open these." % gate if gate != "" else "Bought directly, in any order. Nothing here is random."
+	for id in great_rows:
+		var row: Dictionary = great_rows[id]
+		var item: Dictionary = PrestigeBalance.great_heirlooms[id]
+		var now := Heirlooms.level(session.great_heirlooms, id)
+		var price := Heirlooms.great_price(session.great_heirlooms, id)
+		row.icon.modulate.a = 1.0 if now > 0 else 0.35
+		row.title.text = "%s  ·  %s" % [item.title, "locked" if now == 0 else "level %d, full" % now if price < 0 else "level %d of %d" % [now, item.max]]
+		row.title.add_theme_color_override("font_color", Palette.TEXT_DIM if gate != "" else Palette.TEXT)
+		if now == 0:
+			row.effect.text = "Level 1: " + Heirlooms.effect(id, 1)
+		elif price < 0:
+			row.effect.text = "Now: %s" % Heirlooms.effect(id, now)
+		else:
+			row.effect.text = "Now: %s\nNext: %s" % [Heirlooms.effect(id, now), Heirlooms.effect(id, now + 1)]
+		if gate != "":
+			row.effect.text += "\n%s" % gate
+		elif id == "lantern":
+			var limit: int = Save.offline_limit(session)
+			row.effect.text += "\nTime away now counts up to %d h %d min" % [limit / 3600, limit / 60 % 60]
+		row.buy.modulate.a = 1.0 if price >= 0 else 0.0
+		row.buy.disabled = gate != "" or price < 0 or session.temper < price
+		row.buy.text = "Locked" if gate != "" else "%s\n%d Temper" % ["Unlock" if now == 0 else "Raise", price] if price >= 0 else ""
 
 func _show_heirlooms(session) -> void:
 	var owned: Dictionary = session.heirlooms
@@ -310,18 +379,18 @@ func _show_heirlooms(session) -> void:
 	unlock_button.disabled = price < 0 or session.temper < price
 	unlock_button.text = "Unlock an Heirloom  ·  %d Temper" % price if price >= 0 else "All Heirlooms unlocked"
 	if owned.is_empty():
-		odds_label.text = "The first is always the %s. Later unlocks are random." % Heirlooms.ITEMS[Heirlooms.FIRST].title
+		odds_label.text = "The first is always the %s. Later unlocks are random." % PrestigeBalance.heirlooms[Heirlooms.FIRST].title
 	elif left.size() > 1:
 		odds_label.text = "Next: one of the %d locked, 1 in %d each. No repeats.\nEach unlock costs twice the one before." % [left.size(), left.size()]
 	elif left.size() == 1:
-		odds_label.text = "Next: the last one, %s." % Heirlooms.ITEMS[left[0]].title
+		odds_label.text = "Next: the last one, %s." % PrestigeBalance.heirlooms[left[0]].title
 	else:
 		odds_label.text = "You own every Heirloom. Raise their levels."
 	for id in rows:
 		_show_row(rows[id], id, session)
 
 func _show_row(row: Dictionary, id: String, session) -> void:
-	var item: Dictionary = Heirlooms.ITEMS[id]
+	var item: Dictionary = PrestigeBalance.heirlooms[id]
 	var now := Heirlooms.level(session.heirlooms, id)
 	var price := Heirlooms.upgrade_price(session.heirlooms, id)
 	row.icon.modulate.a = 1.0 if now > 0 else 0.35
@@ -343,7 +412,7 @@ func _show_bench(session) -> void:
 	var bench = session.bench
 	bench_label.text = "%d Temper to spend" % session.temper
 	for id in bench_rows:
-		var item: Dictionary = Bench.ITEMS[id]
+		var item: Dictionary = PrestigeBalance.bench[id]
 		var row: Dictionary = bench_rows[id]
 		var now: int = bench.level(id)
 		var price: int = bench.price(id)
@@ -355,21 +424,25 @@ func _show_bench(session) -> void:
 			row.effect.text = "Now: %s" % Bench.effect(id, now)
 		else:
 			row.effect.text = "Now: %s\nNext: %s" % [Bench.effect(id, now), Bench.effect(id, now + 1)]
-		row.buy.text = "%d Temper" % price if price >= 0 else "Complete"
-		row.buy.disabled = price < 0 or session.temper < price
+		var gate := Ladder.goal(session, "bench." + id) if now == 0 else ""
+		if gate != "":
+			row.effect.text += "\n%s" % gate
+		row.buy.text = "Locked" if gate != "" else "%d Temper" % price if price >= 0 else "Complete"
+		row.buy.disabled = gate != "" or price < 0 or session.temper < price
 	var owned: bool = bench.level("clockwork") > 0
 	auto_floor = bench.auto_floor
 	auto_wait = bench.auto_wait
 	auto_toggle.set_pressed_no_signal(bench.auto_on)
 	auto_toggle.disabled = not owned
-	lower_button.disabled = not owned or auto_floor <= Bench.FLOOR_LOW
+	lower_button.disabled = not owned or auto_floor <= Bench.floor_low()
 	higher_button.disabled = not owned or auto_floor >= Bench.FLOOR_HIGH
 	wait_button.disabled = not owned
 	floor_label.text = "Once floor %d is reached" % auto_floor
 	wait_button.text = "At least %d minutes apart  (tap to change)" % auto_wait
 	var left: int = bench.waiting(session.sim_ticks)
 	if not owned:
-		auto_status.text = "Locked: buy the %s." % Bench.ITEMS.clockwork.title
+		var gate := Ladder.goal(session, "bench.clockwork")
+		auto_status.text = "Locked: buy the %s." % PrestigeBalance.bench.clockwork.title if gate == "" else "Locked. %s, then buy the %s." % [gate, PrestigeBalance.bench.clockwork.title]
 	elif not bench.auto_on:
 		auto_status.text = "Off."
 	elif left > 0:

@@ -7,7 +7,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 # Written out again on purpose: changing what saves at once should need both.
-const SAVES: Array[String] = ["open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
+const SAVES: Array[String] = ["venture_raise", "venture_equip", "venture_upgrade", "tactics", "goal_claim", "trial_start", "trial_stop", "venture_start", "venture_collect", "venture_trade", "venture_repeat", "open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen", "farm_plant", "farm_harvest", "farm_replant", "farm_uproot", "provision_craft", "provision_cancel", "provision_use", "provision_away"]
 
 var failures: Array[String] = []
 var codec = Save.new()
@@ -48,8 +48,14 @@ func _refusals() -> void:
 		"open_cache": {}, "open_coffer": {}, "open_geode": {}, "open_all": {}, "start_research": {"id": "nothing"}, "sell_ore": {"tier": 0, "percent": 100}, "buy_gear": {"id": "nothing"}, "fill_contract": {}, "throw_keg": {}, "buy_lode_upgrade": {"id": "nothing"}, "survey_vein": {"kind": 99}, "carve_vein": {"kind": 0}, "buy_bench": {"id": "nothing"}, "set_auto_reforge": {"on": true, "floor": 20, "minutes": 15}, "challenge_guardian": {}, "cancel_research": {"id": "survey"}, "select_tier": {"tier": 9}, "pause_run": {}, "resume_run": {}, "retire_run": {}, "set_bastion_speed": {"speed": 3}, "upgrade_defense": {"stat": "nothing"},
 		"upgrade_automata": {"id": "nothing"}, "buy_shell": {"id": "nothing"}, "wear_shell": {"unit": 5, "id": ""},
 		"buy_skill": {"id": "nothing"}, "reforge": {"revision": "stale"}, "seed_heirlooms": {"seed": 0},
-		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"}, "finish_guide": {},
-		"set_pins": {"ids": ["excavation", "bastion", "forge"]},
+		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"}, "buy_great_heirloom": {"id": "anvil"}, "finish_guide": {},
+		"set_pins": {"ids": ["excavation", "bastion", "forge"]}, "see_screen": {"id": "research"},
+		"venture_raise": {"id": "statue_miner"}, "venture_equip": {"id": "card_pickman"}, "venture_upgrade": {"id": "card_pickman"},
+		"venture_start": {"id": "cast"}, "venture_collect": {"id": "cast"}, "venture_trade": {"id": "visitor"}, "venture_repeat": {"id": "cast"},
+		"goal_claim": {"id": "feat:feat_gate"}, "trial_start": {"id": "trial_blunt"}, "trial_stop": {},
+		"tactics": {"op": "card", "id": "pierce"},
+		"farm_plant": {"plot": 0, "crop": "embercap"}, "farm_harvest": {"plot": 0}, "farm_replant": {"plot": 0}, "farm_uproot": {"plot": 0},
+		"provision_craft": {"id": "embercap_ration"}, "provision_cancel": {"index": 0}, "provision_use": {"id": "embercap_ration", "replace": false}, "provision_away": {"on": true},
 	}
 	for action in requests:
 		var result: Dictionary = game.act(action, requests[action])
@@ -92,6 +98,7 @@ func _play_everything() -> String:
 		done[action] = true
 	run.call("seed_heirlooms", {"seed": 1234})
 	run.call("strike", {"index": 0})
+	run.call("wide_strike", {"index": 1, "near": [2]})
 	s.mining.deepest = 20
 	s.mining.floor_number = 5
 	run.call("previous_floor")
@@ -121,6 +128,8 @@ func _play_everything() -> String:
 	run.call("fill_contract")
 	run.call("challenge_guardian") # The first one, with floor 20 reached.
 	run.call("throw_keg") # Open, with floor 20 reached.
+	s.fresh.assign(["research"])
+	run.call("see_screen", {"id": "research"})
 	s.lodes.held = 100
 	run.call("buy_lode_upgrade", {"id": "edge"})
 	s.refinery.stock[0] += 5
@@ -149,12 +158,50 @@ func _play_everything() -> String:
 	s.temper = 100
 	run.call("unlock_heirloom")
 	run.call("upgrade_heirloom", {"id": Heirlooms.FIRST})
+	s.guardians.beaten = 7
 	run.call("buy_bench", {"id": "clockwork"})
 	run.call("set_auto_reforge", {"on": true, "floor": 20, "minutes": 15})
+	s.guardians.beaten = 8
+	run.call("buy_great_heirloom", {"id": "wedge"})
 	run.call("set_guide_paused", {"on": true})
 	s.guide.step = s.guide.PREVIEW
 	run.call("finish_guide")
 	run.call("set_pins", {"ids": ["skills", "forge"]})
+	s.ventures.owned["card_pickman"] = 1
+	run.call("venture_equip", {"id": "card_pickman"})
+	s.ventures.wallet["shards"] = 10
+	run.call("venture_upgrade", {"id": "card_pickman"})
+	s.stats.best_floor = 20
+	run.call("venture_start", {"id": "cast"})
+	s.ventures.jobs.ready["cast"] = 1
+	run.call("venture_collect", {"id": "cast"})
+	s.ventures.jobs.ready["visitor"] = 1
+	s.mining.ores.fill(1000)
+	run.call("venture_trade", {"id": "visitor"})
+	s.ventures.jobs.runs["cast"] = 3
+	run.call("venture_repeat", {"id": "cast"})
+	run.call("venture_raise", {"id": "statue_miner"})
+	run.call("goal_claim", {"id": "feat:feat_gate"}) # Guardians are beaten above.
+	run.call("trial_start", {"id": "trial_blunt"})
+	run.call("trial_stop")
+	s.tactics.cards["pierce"] = 1
+	run.call("tactics", {"op": "card", "id": "pierce"})
+	var farm = s.ventures.farm # Cultivation opens at floor 7, reached above.
+	s.mining.ores.fill(1000)
+	run.call("farm_plant", {"plot": 0, "crop": "embercap"})
+	run.call("farm_uproot", {"plot": 0})
+	run.call("farm_plant", {"plot": 0, "crop": "embercap"})
+	farm.plots[0].left = 0
+	run.call("farm_harvest", {"plot": 0})
+	run.call("farm_plant", {"plot": 0, "crop": "embercap"})
+	farm.plots[0].left = 0
+	run.call("farm_replant", {"plot": 0})
+	farm.crops["embercap"] = 20
+	run.call("provision_craft", {"id": "embercap_ration"})
+	run.call("provision_cancel", {"index": 0})
+	farm.held["embercap_ration"] = 1
+	run.call("provision_use", {"id": "embercap_ration", "replace": false})
+	run.call("provision_away", {"on": true})
 	for action in Game.ACTIONS:
 		check(done.has(action), "%s is exercised" % action)
 	for action in SAVES:

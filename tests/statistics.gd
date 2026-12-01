@@ -6,6 +6,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Materials = preload("res://content/materials.gd")
 const StatisticsPage = preload("res://ui/statistics_page.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
 const LIMIT: int = 9223372036854775807
 
 var failures: Array[String] = []
@@ -99,18 +100,18 @@ func _saving() -> void:
 	for odd in [null, "none", [], 4]:
 		state.stats = odd
 		check(not codec.decode(JSON.stringify(state)).is_empty(), "loads with stats %s" % str(odd))
-	state.stats = {"ore": "-1", "bars": 5, "cogs": "3", "marks": "many", "best_floor": 99}
+	state.stats = {"ore": "-1", "bars": 5, "cogs": "3", "marks": "many", "best_floor": 0}
 	var mixed = codec.decode(JSON.stringify(state)).session.stats
 	check(mixed.ore == 0 and mixed.bars == 0 and mixed.cogs == 3 and mixed.marks == 0 and mixed.best_floor == 1, "only readable totals are kept")
 
 func _reforging() -> void:
 	var s = Session.new()
-	s.mining.deepest = Reforge.GATE_FLOOR + 3
+	s.mining.deepest = PrestigeBalance.gate_floor + 3
 	s.bastion.best[0] = 1
 	s.stats.ore = 44
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforges")
-	check(s.mining.deepest == 1 and s.best_floor() == Reforge.GATE_FLOOR + 3 and s.stats.ore == 44, "Reforge keeps the totals and the deepest floor ever")
-	check(codec.decode(codec.encode(s, 1)).session.best_floor() == Reforge.GATE_FLOOR + 3, "also after a reload")
+	check(s.mining.deepest == 1 and s.best_floor() == PrestigeBalance.gate_floor + 3 and s.stats.ore == 44, "Reforge keeps the totals and the deepest floor ever")
+	check(codec.decode(codec.encode(s, 1)).session.best_floor() == PrestigeBalance.gate_floor + 3, "also after a reload")
 
 func _screen() -> void:
 	check(StatisticsPage.span(59) == "0 min 59 s" and StatisticsPage.span(3600) == "1 h 0 min" and StatisticsPage.span(7384) == "2 h 3 min", "time reads well")
@@ -118,7 +119,7 @@ func _screen() -> void:
 	var page = StatisticsPage.new()
 	root.add_child(page)
 	page.show_state(s)
-	check(page.values.wave.text == "None yet" and page.values.floor.text == "1", "a new game")
+	check(page.values.wave.text == "None yet" and page.values.floor.text == "1 of 30 · 3.3%", "a new game")
 	for id in page.values:
 		check(page.values[id].text != "", id + " is filled in")
 	s.advance(1200)

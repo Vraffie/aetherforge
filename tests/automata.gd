@@ -2,6 +2,7 @@ extends SceneTree
 const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
+const AutomataBalance = preload("res://content/balance/automata.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Shapes = preload("res://art/shapes.gd")
@@ -53,18 +54,18 @@ func _buying() -> void:
 	advance(s, 600)
 	check(a.cogs == 0 and missing_health(s) == 0, "no automaton, no mining")
 	check(a.buy_automaton() and a.count == 1 and a.cogs == 0 and a.worn == ([""] as Array[String]), "claimed")
-	check(a.automaton_price() == Swarm.PRICES[1] and not a.buy_automaton() and not a.buy_upgrade("power") and not a.buy_shell("hauler"), "the rest cost Cogs")
+	check(a.automaton_price() == AutomataBalance.count_prices[1] and not a.buy_automaton() and not a.buy_upgrade("power") and not a.buy_shell("hauler"), "the rest cost Cogs")
 	a.cogs = 100000
 	check(a.upgrade_price("power") == 20 and a.buy_upgrade("power") and a.upgrade_price("power") == 35 and a.cogs == 99980 and a.power_percent() == 30, "power")
 	check(a.buy_upgrade("speed") and s.automaton_interval() == 28, "speed")
-	for price in Swarm.REACH_PRICES:
+	for price in AutomataBalance.reach_prices:
 		check(a.upgrade_price("reach") == price and a.buy_upgrade("reach"), "reach %d" % price)
 	check(a.upgrade_price("reach") == -1 and not a.buy_upgrade("reach") and a.rocks_per_swing() == 4, "reach stops")
 	check(not a.buy_upgrade("nothing") and not a.buy_shell("nothing"), "unknown refused")
 	while a.buy_automaton():
 		pass
 	check(a.count == Swarm.MAX_COUNT and a.automaton_price() == -1 and a.worn.size() == a.count, "limit")
-	check(Swarm.TRACK_PRICES.size() == Swarm.TRACKS.power.max and Swarm.TRACK_PRICES.size() == Swarm.TRACKS.speed.max and Swarm.REACH_PRICES.size() == Swarm.TRACKS.reach.max and Swarm.PRICES.size() == Swarm.MAX_COUNT, "a price for every level")
+	check(AutomataBalance.track_prices.size() == AutomataBalance.tracks.power.max and AutomataBalance.track_prices.size() == AutomataBalance.tracks.speed.max and AutomataBalance.reach_prices.size() == AutomataBalance.tracks.reach.max and AutomataBalance.count_prices.size() == Swarm.MAX_COUNT, "a price for every level")
 	check(not a.wear(0, "breaker"), "shell not owned")
 	check(a.buy_shell("breaker") and not a.buy_shell("breaker"), "one of each shell")
 	check(a.wear(0, "breaker") and a.wear(2, "breaker") and a.worn == (["", "", "breaker", ""] as Array[String]), "a shell moves")
@@ -176,7 +177,7 @@ func _kept_and_saved() -> void:
 	data.erase("automata")
 	loaded = codec.decode(JSON.stringify(data))
 	check(not loaded.is_empty() and loaded.session.automata.count == 0 and loaded.session.automata.cogs == 0, "save from before automatons")
-	for change in [["cogs", "-1"], ["cogs", 5], ["fraction", 100], ["count", 5], ["count", 1], ["power", 11], ["reach", 4], ["speed", -1], ["ticks", 30], ["shells", ["nothing"]], ["shells", ["hauler", "hauler"]], ["shells", []], ["worn", ["hauler", "hauler"]], ["worn", [""]], ["worn", [1, ""]], ["worn", "hauler"]]:
+	for change in [["cogs", "-1"], ["cogs", 5], ["fraction", 100], ["count", 5], ["count", 1], ["power", -1], ["reach", 1.5], ["speed", -1], ["ticks", -1], ["shells", ["nothing"]], ["shells", ["hauler", "hauler"]], ["shells", []], ["worn", ["hauler", "hauler"]], ["worn", [""]], ["worn", [1, ""]], ["worn", "hauler"]]:
 		var bad: Dictionary = good.duplicate(true)
 		bad[change[0]] = change[1]
 		data.automata = bad

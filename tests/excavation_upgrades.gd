@@ -3,6 +3,7 @@ const Session = preload("res://domains/excavation_session.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Save = preload("res://persistence/excavation_save.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -18,6 +19,10 @@ func _init() -> void:
 		print(failure)
 	print(JSON.stringify({"suite": "excavation_upgrades", "passed": failures.is_empty()}))
 	quit(0 if failures.is_empty() else 1)
+
+# Saves before version 7 held rock health as numbers.
+func _numbers(nodes: Array) -> Array:
+	return nodes.map(func(text): return int(text))
 
 func _queue() -> void:
 	var s = Session.new()
@@ -107,7 +112,7 @@ func _effects() -> void:
 	check(s.mining.ores[0] == 24 and s.mining.ore_fraction == 20, "ore fractions carry over")
 	s.buy("bellows")
 	check(s.refinery.duration == 58, "bellows shorten refining")
-	check(s.mining.health_for(1) == 8 and s.mining.health_for(2) == 10 and s.mining.health_for(30) == 593, "rock health curve")
+	check(s.mining.health_for(1) == 18 and s.mining.health_for(2) == 22 and s.mining.health_for(30) == 1305, "rock health curve")
 
 func _saves() -> void:
 	var codec = Save.new()
@@ -117,7 +122,7 @@ func _saves() -> void:
 	s.guardians.beaten = s.guardians.passed_by(12)
 	s.refinery.stock.fill(200)
 	s.xp = PlayerLevel.total_for(15)
-	for id in Upgrades.TRACKS:
+	for id in UpgradeBalance.tracks:
 		check(s.buy(id, 2) > 0, "buys " + id)
 	s.mining.ores[0] = 30
 	s.mining.ores[7] = 15
@@ -128,14 +133,14 @@ func _saves() -> void:
 	var loaded: Dictionary = codec.decode(raw)
 	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "levels, materials and batch reload")
 	var data: Dictionary = JSON.parse_string(raw)
-	check(int(data.version) == 6, "writes version 6")
+	check(int(data.version) == 7, "writes version 7")
 	var short_list: Array = data.stock.slice(1)
 	var negative: Array = data.ores.duplicate()
 	negative[2] = "-1"
 	var no_batch: Array = []
 	no_batch.resize(10)
 	no_batch.fill("0")
-	for broken in [["levels", {}], ["ores", negative], ["ores", "0"], ["stock", short_list], ["batch", no_batch], ["remaining", 0], ["ore_fraction", 100], ["damage", 41], ["floor", 31]]:
+	for broken in [["levels", {}], ["ores", negative], ["ores", "0"], ["stock", short_list], ["batch", no_batch], ["remaining", 0], ["ore_fraction", 100], ["damage", 0], ["floor", 31]]:
 		var copy := data.duplicate(true)
 		copy[broken[0]] = broken[1]
 		check(codec.decode(JSON.stringify(copy)).is_empty(), "rejects bad " + broken[0])
@@ -144,6 +149,7 @@ func _saves() -> void:
 	for key in ["ores", "stock", "batch"]:
 		third.erase(key)
 	third.version = 3
+	third.nodes = _numbers(third.nodes)
 	third.ore = "7"
 	third.bars = "300"
 	third.queued = "5"
@@ -161,6 +167,6 @@ func _saves() -> void:
 	migrated = codec.decode(JSON.stringify(old))
 	check(not migrated.is_empty() and migrated.session.damage == 5 and migrated.session.mining.nodes[0] == 26 and migrated.session.mining.ores[0] == 7 and migrated.session.refinery.stock[0] == 3 and migrated.session.refinery.batch_size() == 0, "version 2 loads")
 	old.floor = 3
-	old.nodes.fill(12)
+	old.nodes.fill(12) # The most a floor 3 rock had then, and less than it has now.
 	migrated = codec.decode(JSON.stringify(old))
-	check(not migrated.is_empty() and migrated.session.mining.nodes[0] == 11, "old rock health is clamped")
+	check(not migrated.is_empty() and migrated.session.mining.nodes[0] == 12, "old rock health is kept")

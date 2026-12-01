@@ -1,8 +1,10 @@
 extends SceneTree
 # Exercise the shipped scene, its real signals and the same action/save controller.
+const PurchaseRow = preload("res://ui/purchase_row.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Screens = preload("res://domains/screens.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 class MemorySave extends "res://persistence/excavation_save.gd":
 	func open_slots(_slot: String, _older: Array[String], _time: int) -> Dictionary:
 		return {"loaded": {}, "can_save": false, "notice": ""}
@@ -42,63 +44,95 @@ func _run() -> void:
 		main.guardians_seen = main.session.guardians.beaten
 		main._refresh()
 		var before: String = main.codec.encode(main.session,1)
-		for extent in [Vector2i(360,800),Vector2i(390,844),Vector2i(720,900),Vector2i(1280,720),Vector2i(1440,810),Vector2i(1920,1080)]:
+		for extent in [Vector2i(360,800),Vector2i(375,667),Vector2i(390,844),Vector2i(412,915),Vector2i(430,932),Vector2i(667,375),Vector2i(844,390),Vector2i(932,430),Vector2i(720,900),Vector2i(768,1024),Vector2i(800,1280),Vector2i(820,1180),Vector2i(834,1194),Vector2i(1024,1366),Vector2i(1024,768),Vector2i(1180,820),Vector2i(1280,800),Vector2i(1366,1024),Vector2i(1280,720),Vector2i(1440,810),Vector2i(1920,1080)]:
 			root.size = extent
 			main.size = Vector2(extent)
 			main._workshop_screen("excavation")
 			await settle()
 			check(main._current_screen() == "excavation","returning to Mine keeps the selected tab")
 			var context := "%s / progressed %s" % [extent,progressed]
-			check(shell.hud.size.y == 44,context+" / slim HUD")
+			if shell.mobile:
+				check(shell.mobile_hud.is_visible_in_tree() and not shell.hud.is_visible_in_tree() and shell.mobile_hud.size.y <= 80,context+" / compact phone HUD %s" % shell.mobile_hud.size)
+			else:
+				check(shell.hud.size.y == 40 and not shell.mobile_hud.is_visible_in_tree(),context+" / slim HUD")
 			check(shell.mobile == (extent.x < 1000),context+" / layout breakpoint")
 			check(shell.rail.visible != shell.mobile and shell.bottom.visible == shell.mobile,context+" / one navigation")
 			if shell.mobile:
-				check(shell.mobile_buttons.size() == 5,context+" / five mobile pillars")
+				var shown: Array = shell.mobile_buttons.keys().filter(func(id): return shell.mobile_buttons[id].visible)
+				check(shown.has("") and shown.size() >= 2 and shown.size() <= 5,context+" / bottom bar holds the menu and pins %s" % [shown])
+				check(shell.work_area.vertical == not (extent.x >= 600 and extent.y < 600),context+" / compact landscape layout")
 				check(main.get_global_rect().encloses(shell.bottom.get_global_rect()),context+" / fixed bar remains visible")
 			else:
-				check(shell.rail.size.x == 72 and shell.inspector.size.x == 360,context+" / rail and inspector dimensions")
+				check(shell.rail.size.x == 56 and absf(shell.inspector.size.x - clampf((extent.x - 56) * 0.35, 360, 480)) < 1,context+" / rail and inspector dimensions")
+			check(main.get_global_rect().encloses(shell.world_frame.get_global_rect()),context+" / mine fits screen")
+			check(main.get_global_rect().encloses(shell.inspector.get_global_rect()),context+" / inspector fits screen")
+			check(shell.inspector.is_visible_in_tree() != shell.stacked,context+" / only a phone keeps the panel off the mine")
 			for tab in ["Tools","Finds","Crew"]:
-				shell._show_drawer(tab)
+				shell.open_panel(tab)
+				await settle()
+				check(shell.inspector.is_visible_in_tree() and main.get_global_rect().encloses(shell.inspector.get_global_rect()),context+" / "+tab+" panel fits screen")
 				for category in Upgrades.MENUS:
 					shell._show_equipment(category)
 					await settle()
 					layout(context+" / "+tab+" / "+category)
 					if tab == "Tools":
 						for id in shell.upgrade_cards:
-							var expected: bool = Upgrades.TRACKS[id].menu == category and (id != "drill" or progressed)
+							var expected: bool = UpgradeBalance.tracks[id].menu == category and (id != "drill" or progressed)
 							check(shell.upgrade_cards[id].card.visible == expected,context+" / upgrade accessible "+id)
+			shell.close_panel()
+			await settle()
 			for i in range(20):
 				var position: Vector2 = main.mine_floor.rock_position(i)
 				check(Rect2(Vector2.ZERO,main.mine_floor.size).has_point(position),context+" / rock reachable "+str(i))
 				check(main.mine_floor.rock_at(position) == i,context+" / correct target "+str(i))
 				if main.keg_button.visible:
 					check(not main.keg_button.get_global_rect().grow(main.mine_floor.rock_radius()).has_point(main.mine_floor.get_global_transform() * position),context+" / tactical action does not cover rock "+str(i))
-			for id in Screens.IDS:
-				main.tabs.current_tab = Screens.IDS.find(id)
-				main._refresh()
-				await settle()
-				layout(context+" / "+id)
-				if id == "forge":
-					check(main.refine_button.is_visible_in_tree(),context+" / refining accessible in Forge")
+			# Secondary pages keep their layouts; exercise them at representative widths.
+			if extent.x in [360,390,720,820,1280,1440]:
+				for id in Screens.IDS:
+					main.tabs.current_tab = Screens.IDS.find(id)
+					main._refresh()
+					await settle()
+					layout(context+" / "+id)
+					if id == "forge":
+						check(main.refine_button.is_visible_in_tree(),context+" / refining accessible in Forge")
 			main._workshop_screen("")
 			await settle()
 			if progressed:
 				check(main.menu_page.tiles.settings.visible and main.menu_page.tiles.market.visible,context+" / old pins do not strand screens")
 		check(before == main.codec.encode(main.session,1),"browsing and resizing preserve saved state")
-		if not Screens.IDS.has("cultivation"):
-			check(shell.rail_buttons.cultivation.button.disabled,"unbuilt cultivation stays visibly locked")
+		# A game update must not hide a bar button, even briefly: that drops a press.
+		root.size = Vector2i(390,844)
+		main.size = Vector2(390,844)
+		main._workshop_screen("forge")
+		await settle()
+		var hidden: Array = []
+		for id in shell.mobile_buttons:
+			var button: Control = shell.mobile_buttons[id]
+			if button.visible:
+				var watch := func():
+					if not button.visible:
+						hidden.append(id)
+				button.visibility_changed.connect(watch)
+		main._refresh()
+		main._refresh()
+		check(hidden.is_empty(),"a game update leaves the bottom bar in place %s" % [hidden])
+		var garden_open: bool = main.session.ventures.screen_open(main.session,"cultivation")
+		check(shell.rail_buttons.cultivation.button.disabled != garden_open,"Garden opens only with cultivation")
 	main.save_notice = "Newer save · writes are disabled"
 	main._refresh()
 	check(shell.warning.visible and shell.warning.text == main.save_notice,"save warning survives new shell")
 	main.save_notice = ""
+	await _garden()
+	await _panel_from_menu()
 	await _actions()
 	_preview()
 	# Maximum workshop levels must not index a nonexistent fifth alloy.
 	main.session = fixture(true)
 	main.session.damage = 40
 	for id in main.session.levels:
-		if Upgrades.TRACKS.has(id):
-			main.session.levels[id] = Upgrades.TRACKS[id].max
+		if UpgradeBalance.tracks.has(id):
+			main.session.levels[id] = UpgradeBalance.tracks[id].max
 	main._refresh()
 	for id in shell.upgrade_cards:
 		check(shell.upgrade_cards[id].buy.disabled,"maximum level disabled: "+id)
@@ -107,6 +141,40 @@ func _run() -> void:
 		push_error(failure)
 	print(JSON.stringify({"suite":"workshop_design","passed":failures.is_empty(),"failures":failures.size()}))
 	quit(0 if failures.is_empty() else 1)
+# Garden opens at its floor, and what is working is named in both layouts.
+func _garden() -> void:
+	var shell = main.workshop
+	main.session = fixture(false)
+	main._workshop_screen("excavation")
+	main._refresh()
+	check(shell.rail_buttons.cultivation.button.disabled,"Garden is locked in a new game")
+	main.session = fixture(true)
+	main.guardians_seen = main.session.guardians.beaten
+	main.session.stats.best_floor = 30
+	main._refresh()
+	check(not shell.rail_buttons.cultivation.button.disabled,"Garden opens once reached")
+	var farm = main.session.ventures.farm
+	farm.held = {"embercap_ration": 1}
+	for extent in [Vector2i(360,800),Vector2i(1440,810)]:
+		root.size = extent
+		main.size = Vector2(extent)
+		shell.rail_buttons.cultivation.button.pressed.emit()
+		await settle()
+		check(main._current_screen() == "cultivation","Garden leads to Cultivation")
+		layout("%s / garden" % extent)
+		main._workshop_screen("excavation")
+		if farm.slots.is_empty():
+			main._refresh()
+			check(not shell.preparations_box.visible,"nothing working, nothing named")
+			main._do("provision_use",{"id":"embercap_ration","replace":false})
+		main._refresh()
+		await settle()
+		check(shell.preparations_box.is_visible_in_tree() and shell.preparations.text.contains("Embercap ration"),"%s / the mine names the meal: %s" % [extent,shell.preparations.text])
+		layout("%s / working" % extent)
+	check(shell.buff.text == "1 active preparation","the top bar counts it")
+	main._workshop_screen("forge")
+	main._refresh()
+	check(not shell.preparations_box.visible,"the Forge does not name it")
 func layout(context: String) -> void:
 	for node in main.workshop.find_children("*","Control",true,false):
 		if not node.is_visible_in_tree():
@@ -115,11 +183,67 @@ func layout(context: String) -> void:
 			for child in node.get_children():
 				if child is Container and child.visible:
 					check(child.size.x <= node.size.x+1,context+" / scroll overflow "+str(child.size))
+		if node is PurchaseRow:
+			check(node.size.y <= 56.5, context+" / compact purchase row")
 		if node is Button:
 			check(node.size.x >= 47.5 and node.size.y >= 47.5,context+" / touch target "+node.text+str(node.size))
 		if node is Button or node is Label:
 			var rect: Rect2 = node.get_global_rect()
 			check(rect.position.x >= -0.5 and rect.end.x <= main.size.x+0.5,context+" / horizontal bounds "+str(node.get_path()))
+# On a phone the Tools, Finds and Crew panel is reached through Menu only.
+func _panel_from_menu() -> void:
+	var shell = main.workshop
+	var menu = main.menu_page
+	main.session = fixture(false)
+	root.size = Vector2i(390,844)
+	main.size = Vector2(390,844)
+	main._workshop_screen("excavation")
+	await settle()
+	check(not shell.inspector.is_visible_in_tree() and shell.meters.is_visible_in_tree() and not shell.mobile_buttons.close.visible,"the mine screen is the mine alone")
+	shell.mobile_buttons[""].pressed.emit()
+	await settle()
+	for tab in ["Tools","Finds","Crew"]:
+		check(menu.panel_tiles[tab].is_visible_in_tree(),"Menu offers "+tab)
+	menu.panel_tiles.Crew.pressed.emit()
+	await settle()
+	check(main._current_screen() == "excavation" and shell.crew_view.is_visible_in_tree(),"a Menu entry opens its tab")
+	check(shell.mobile_buttons.close.visible and shell.mobile_buttons[""].button_pressed and not shell.mobile_buttons.excavation.button_pressed,"the panel belongs to Menu on the bar")
+	layout("panel from menu")
+	var hidden: Array = []
+	shell.inspector.visibility_changed.connect(func(): hidden.append("panel"))
+	main._refresh()
+	main._refresh()
+	check(hidden.is_empty(),"a game update leaves the open panel in place")
+	for connection in shell.inspector.visibility_changed.get_connections():
+		if connection.callable.is_custom():
+			shell.inspector.visibility_changed.disconnect(connection.callable)
+	shell.drawer_buttons.Tools.pressed.emit()
+	shell.drawer_buttons.Tools.pressed.emit()
+	check(shell.tools_view.is_visible_in_tree(),"pressing the open tab keeps the panel")
+	for leaving in ["close","excavation"]:
+		shell.open_panel("Tools")
+		main._refresh()
+		shell.mobile_buttons[leaving].pressed.emit()
+		await settle()
+		check(not shell.inspector.is_visible_in_tree() and main._current_screen() == "excavation",leaving+" returns to the mine")
+	shell.open_panel("Tools")
+	main._workshop_screen("forge")
+	main._workshop_screen("excavation")
+	await settle()
+	check(not shell.panel_open,"leaving the mine shuts the panel")
+	shell.meters.get_child(1).pressed.emit()
+	await settle()
+	check(shell.finds_view.is_visible_in_tree(),"a find meter opens Finds")
+	shell.close_panel()
+	main._workshop_screen("")
+	menu.edit_button.pressed.emit()
+	check(menu.panel_tiles.Tools.disabled,"panel entries cannot be pinned")
+	menu.edit_button.pressed.emit()
+	root.size = Vector2i(1440,810)
+	main.size = Vector2(1440,810)
+	main._workshop_screen("")
+	await settle()
+	check(not menu.panels.visible,"a wide window keeps the panel beside the mine")
 func _actions() -> void:
 	main.session = fixture(false)
 	main._workshop_screen("excavation")
@@ -127,8 +251,13 @@ func _actions() -> void:
 	main.workshop._show_equipment("Upgrades")
 	main._refresh()
 	check(main.workshop.upgrade_cards.pickaxe.buy.disabled,"unaffordable purchase is disabled")
+	main.session.automation_unlocked = true
 	main.session.refinery.stock[0] = 1
 	main._refresh()
+	check(is_equal_approx(main.workshop.upgrade_cards.drill.buy.funding, 1.0 / 3.0), "partial row shows real held/cost ratio")
+	check(main.workshop.upgrade_cards.drill.buy.disabled, "partly funded row cannot purchase")
+	check(main.workshop.upgrade_cards.pickaxe.buy.funding == 1.0 and not main.workshop.upgrade_cards.pickaxe.buy.disabled, "fully funded row is available")
+	check(main.workshop.upgrade_cards.pickaxe.level.text == "1", "current level is displayed separately in monospace")
 	var expected: int = main.session.strike_damage_at(2)
 	main.workshop.upgrade_cards.pickaxe.buy.pressed.emit()
 	check(main.session.damage == 2 and main.session.refinery.stock[0] == 0,"real purchase signal spends exact cost")
@@ -160,7 +289,7 @@ func _actions() -> void:
 	check(main.refine_button.get_parent() == main.workshop.forge_actions,"refine returns to Tools")
 	main.session.guide.step = main.session.guide.CACHE
 	main._workshop_guide()
-	check(main.workshop._tab == "Finds","onboarding opens contextual drawer")
+	check(main.workshop._tab == "Finds" and main.workshop.panel_open,"onboarding opens contextual drawer")
 	main.session.guide.step = main.session.guide.PREVIEW
 	main._workshop_screen("reforge")
 	check(main.workshop.secondary_guide.visible,"guide completion is available outside Excavation")

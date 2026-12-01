@@ -159,6 +159,7 @@ func _saves() -> void:
 		var bad: Dictionary = JSON.parse_string(raw)
 		bad[broken[0]] = broken[1]
 		check(codec.decode(JSON.stringify(bad)).is_empty(), "rejects bad %s %s" % broken)
-	var locked: Dictionary = JSON.parse_string(raw)
-	locked.defense.tier = 3
-	check(codec.decode(JSON.stringify(locked)).is_empty(), "rejects a locked tier")
+	for tier in [0, Bastion.MAX_TIER + 1, 1.5]:
+		var odd: Dictionary = JSON.parse_string(raw)
+		odd.defense.tier = tier
+		check(codec.decode(JSON.stringify(odd)).is_empty(), "rejects tier %s" % tier)

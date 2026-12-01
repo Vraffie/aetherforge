@@ -7,6 +7,7 @@ const Geodes = preload("res://domains/vault/geodes.gd")
 const Materials = preload("res://content/materials.gd")
 const Palette = preload("res://art/palette.gd")
 const Icon = preload("res://art/icon.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 const COLORS: Array[Color] = [Palette.TEXT, Palette.TEAL, Palette.AMBER]
 var waiting_label: Label
 var open_button: Button
@@ -36,13 +37,13 @@ func _init() -> void:
 	add_child(open_all_button)
 	result_label = _line(14, Palette.AMBER)
 	_line(16, Palette.TEAL, "Finding one")
-	_line(14, Palette.TEXT, "Each broken rock has a %d%% chance. The %dth rock without a geode always holds one. On average that is one geode in %d rocks." % [Geodes.FIND_PERCENT, Geodes.FIND_LIMIT, roundi(Geodes.average_wait(Geodes.FIND_PERCENT, Geodes.FIND_LIMIT))])
+	_line(14, Palette.TEXT, "Each broken rock has a %d%% chance. The %dth rock without a geode always holds one. On average that is one geode in %d rocks." % [DropBalance.geode_find_percent, DropBalance.geode_find_limit, roundi(Geodes.average_wait(DropBalance.geode_find_percent, DropBalance.geode_find_limit))])
 	find_left = _line(14, Palette.TEXT_DIM)
 	_line(16, Palette.TEAL, "What is inside")
-	for grade in range(Geodes.GRADES.size()):
+	for grade in range(DropBalance.geode_grades.size()):
 		grade_rows.append(_line(14, COLORS[grade]))
-	var best: Dictionary = Geodes.GRADES[-1]
-	_line(14, Palette.TEXT, "A geode holds one of the three rewards, each equally likely. The %dth geode without a %s one is always %s." % [Geodes.BEST_LIMIT, best.title, best.title])
+	var best: Dictionary = DropBalance.geode_grades[-1]
+	_line(14, Palette.TEXT, "A geode holds one of the three rewards, each equally likely. The %dth geode without a %s one is always %s." % [DropBalance.geode_best_limit, best.title, best.title])
 	best_left = _line(14, Palette.TEXT_DIM)
 	_line(12, Palette.TEXT_DIM, "Rewards grow with your deepest floor, and are set when you open the geode. Geodes only come from mining and cannot be bought.")
 
@@ -80,10 +81,10 @@ func show_state(s) -> void:
 	var left: int = s.geodes.rocks_to_certain()
 	find_left.text = "A geode is certain within %s." % many(left, "more rock")
 	var long_run: Array[float] = Geodes.long_run_percents()
-	for grade in range(Geodes.GRADES.size()):
-		var info: Dictionary = Geodes.GRADES[grade]
+	for grade in range(DropBalance.geode_grades.size()):
+		var info: Dictionary = DropBalance.geode_grades[grade]
 		var inside: Array[String] = []
 		for kind in Geodes.KINDS:
 			inside.append(reward_text(s, kind, s.geode_amount(grade, kind)))
 		grade_rows[grade].text = "%s  ·  %d%% chance, about %.1f%% over time\n%s" % [info.title, info.percent, long_run[grade], "  or  ".join(inside)]
-	best_left.text = "%s is certain within %s." % [Geodes.GRADES[-1].title, many(s.geodes.opens_to_best(), "more geode")]
+	best_left.text = "%s is certain within %s." % [DropBalance.geode_grades[-1].title, many(s.geodes.opens_to_best(), "more geode")]

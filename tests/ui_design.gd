@@ -3,6 +3,7 @@ extends SceneTree
 const Session = preload("res://domains/excavation_session.gd")
 const Screens = preload("res://domains/screens.gd")
 const Design = preload("res://ui/design.gd")
+const FarmContent = preload("res://content/farm.gd")
 class MemorySave extends "res://persistence/excavation_save.gd":
 	func open_slots(_slot: String, _older: Array[String], _time: int) -> Dictionary:
 		return {"loaded": {}, "can_save": false, "notice": ""}
@@ -47,6 +48,7 @@ func _run() -> void:
 				s.automata.buy_shell(id)
 			s.mining.ores.fill(123456789)
 			s.refinery.stock.fill(123456789)
+			_busy_farm(s)
 		main.session = s
 		main._refresh()
 		var before: String = main.codec.encode(s, 1)
@@ -64,6 +66,13 @@ func _run() -> void:
 				view_button.pressed.emit()
 				await settle()
 				_check_layout("%s / prestige view %s" % [extent, view_button.text])
+			if progressed:
+				await _farm_states(extent)
+			main.tabs.current_tab = Screens.IDS.find("statistics")
+			main.statistics_page.areas_button.pressed.emit()
+			await settle()
+			_check_layout("%s / statistics areas" % extent)
+			main.statistics_page.areas_button.pressed.emit()
 			# Check expanded content as well as the default collapsed view.
 			main.tabs.current_tab = 0
 			main.equipment_toggle.button_pressed = true
@@ -81,15 +90,14 @@ func _run() -> void:
 			_check_layout("%s / material archive" % extent)
 			main.forge_page.archive_button.pressed.emit()
 			main.tabs.current_tab = Screens.IDS.size()
-			main.menu_page.archive_button.pressed.emit()
 			await settle()
-			_check_layout("%s / future discoveries" % extent)
+			_check_layout("%s / menu tiles" % extent)
 			main.menu_page.set_editing(true)
 			await settle()
 			_check_layout("%s / pin editing" % extent)
 			main.menu_page.set_editing(false)
 		check(before == main.codec.encode(s, 1), "resizing and browsing must preserve game state")
-	check(Design.amount(123456789) == "123.5m", "large HUD balances stay compact")
+	check(Design.amount(123456789) == "123m" and Design.amount(12345678) == "12.3m" and Design.amount(999999) == "999k", "large HUD balances stay compact")
 	var safe: Dictionary = Design.safe_margins(Vector2(360, 800), Vector2i(1080, 2400), Rect2i(0, 138, 1080, 2160))
 	check(safe.top == 62 and safe.bottom == 50, "physical safe areas map to logical margins")
 	main.free()
@@ -98,14 +106,52 @@ func _run() -> void:
 	print(JSON.stringify({"suite": "ui_design", "passed": failures.is_empty(), "failures": failures.size()}))
 	quit(0 if failures.is_empty() else 1)
 
+# Planted and ripe plots, a full bench and a working meal and tonic.
+func _busy_farm(s) -> void:
+	var farm = s.ventures.farm
+	s.ventures.ranks.levels = {"farm_plots": 3, "farm_burner": 2}
+	farm.plots = [{"crop": "embercap", "left": 0}, {"crop": "ironroot", "left": 500000}, {"crop": "sunthread", "left": 2000000}, {}]
+	farm.crops = {"embercap": 999, "ironroot": 999, "lampmoss": 999, "rimecap": 999, "sunthread": 999}
+	for entry in FarmContent.ITEMS:
+		farm.held[entry.id] = 20
+	farm.held.erase("hearth_pie")
+	for id in ["deepsteel", "quickening", "moss_pottage"]:
+		farm.queue.append({"id": id, "left": 1200, "cycle": 0, "tier": 9})
+	farm.slots = {"meal": {"id": "hearth_pie", "left": 12000}, "tonic": {"id": "deepsteel", "left": 7200}}
+	farm.eaten = 20
+
+# The farm screens with a confirmation waiting, and the screens naming what works.
+func _farm_states(extent: Vector2i) -> void:
+	for pair in [["cultivation", "Uproot? "], ["provisions", "Replace "], ["provisions", "Cancel? "]]:
+		main.tabs.current_tab = Screens.IDS.find(pair[0])
+		main._refresh()
+		var page = main.venture_pages[pair[0]]
+		var asked: Array = page.buttons.filter(func(button): return button.has_meta("words") and button.visible and not button.disabled and button.get_meta("words")[1].begins_with(pair[1]))
+		check(not asked.is_empty(), "%s / a button asks '%s'" % [extent, pair[1]])
+		if asked.is_empty():
+			continue
+		asked[0].pressed.emit()
+		await settle()
+		check(asked[0].text.begins_with(pair[1]), "%s / the question is shown: %s" % [extent, asked[0].text])
+		_check_layout("%s / %s asking %s" % [extent, pair[0], pair[1]])
+		page.disarm()
+	var farm = main.session.ventures.farm
+	var working: Dictionary = farm.slots.tonic.duplicate()
+	for pair in [["excavation", "deepsteel"], ["guardians", "gatebreaker"], ["bastion", "bulwark"]]:
+		farm.slots.tonic.id = pair[1]
+		main.tabs.current_tab = Screens.IDS.find(pair[0])
+		main._refresh()
+		await settle()
+		check(main.working_note.visible, "%s / %s names what is working" % [extent, pair[0]])
+		_check_layout("%s / %s with a working note" % [extent, pair[0]])
+	farm.slots.tonic = working
+
 func _discovery() -> void:
 	var s = main.session
 	main.tabs.current_tab = Screens.IDS.size()
 	main._refresh()
-	check(not main.menu_page.tiles.market.visible and main.menu_page.next_label.visible, "fresh menu previews one discovery")
-	main.menu_page.archive_button.pressed.emit()
-	check(main.menu_page.tiles.market.visible and main.menu_page.tiles.market.disabled, "catalog exposes locked goals")
-	main.menu_page.archive_button.pressed.emit()
+	var market = main.menu_page.tiles.market
+	check(market.visible and market.locked and market.tooltip_text.contains("Locked: "), "a fresh menu shows locked goals")
 	check(main.forge_page.material_rows[0].visible and not main.forge_page.material_rows[1].visible, "fresh inventory shows discovered materials")
 	s.refinery.stock[9] = 7
 	main.forge_page.show_state(s)

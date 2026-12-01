@@ -3,13 +3,11 @@ extends RefCounted
 # earned by breaking rocks and open in a fixed order. All values are provisional.
 # Each Coffer opened is also one skill point (domains/skills/skill_tree.gd). Coffers
 # past the last sigil give only the point, and each needs more rocks than the last.
-const CACHE_ROCKS: int = 20
-const COFFER_ROCKS: int = 60
+const DropBalance = preload("res://content/balance/drops.gd")
 const SIGILS: Array[String] = ["keen", "ember", "ward"]
 const MAX_RANK: int = 3
 const SIGIL_COFFERS: int = 9 # SIGILS.size() * MAX_RANK
 const MAX_COFFERS: int = 33 # Enough points for every skill.
-const SUPPLIES: Array = [["ore", 5], ["bars", 1], ["marks", 5]]
 var rocks_broken: int = 0
 var caches_opened: int = 0
 var coffers_opened: int = 0
@@ -19,15 +17,16 @@ func record_rock() -> void:
 		rocks_broken += 1
 
 func caches_ready() -> int:
-	return rocks_broken / CACHE_ROCKS - caches_opened
+	# Never below none: more may be open than today's price would have given.
+	return maxi(0, rocks_broken / DropBalance.cache_rocks - caches_opened)
 
 func coffers_ready() -> int:
-	return coffers_earned() - coffers_opened
+	return maxi(0, coffers_earned() - coffers_opened)
 
 # Rocks broken in total that earn this many Coffers.
 static func coffer_total(count: int) -> int:
 	var extra := maxi(0, count - SIGIL_COFFERS)
-	return COFFER_ROCKS * (count - extra) + COFFER_ROCKS * extra * (extra + 3) / 2
+	return DropBalance.coffer_rocks * (count - extra) + DropBalance.coffer_rocks * extra * (extra + 3) / 2
 
 func coffers_earned() -> int:
 	var count := 0
@@ -36,7 +35,7 @@ func coffers_earned() -> int:
 	return count
 
 func cache_progress() -> float:
-	return float(rocks_broken % CACHE_ROCKS) / CACHE_ROCKS
+	return float(rocks_broken % DropBalance.cache_rocks) / DropBalance.cache_rocks
 
 func coffer_progress() -> float:
 	var count := coffers_earned()
@@ -49,7 +48,7 @@ func coffer_progress() -> float:
 func open_cache() -> Array:
 	if caches_ready() <= 0:
 		return []
-	var supply: Array = SUPPLIES[caches_opened % SUPPLIES.size()]
+	var supply: Array = DropBalance.chest_supplies[caches_opened % DropBalance.chest_supplies.size()]
 	caches_opened += 1
 	return supply.duplicate()
 

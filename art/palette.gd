@@ -1,26 +1,32 @@
 extends RefCounted
-# Warm Basalt design kit. Canonical semantic tokens; aliases preserve existing views.
-const EMBER := Color("#d96b27")
-const LOCKED := Color("#4a453f")
-const VOID := Color("#121110")
-const NAVY := Color("#1b1917")
-const SLATE := Color("#24211e")
-const EDGE := Color("#38332e")
+# Swiss industrial workshop. Canonical semantic tokens; aliases preserve existing views.
+const EMBER := Color("#d46a28")
+const LOCKED := Color("#4f4a44")
+const VOID := Color("#111010")
+const BACKDROP := Color("2b2723") # Behind menu pages. VOID stays for outlines and slots.
+const NAVY := Color("#181715")
+const SLATE := Color("#211f1c")
+const FUNDING := Color("#26231f")
+const RAISED := Color("#3a352e") # The face of a button or tile standing above chrome.
+const EDGE := Color("#2e2b28")
 const STONE := Color("#302c27")
-const STONE_LIGHT := Color("#4a453f")
-const TEAL := Color("#4e8c75")
-const TEAL_DIM := Color("#4e8c75")
-const AMBER := Color("#b88a4d")
-const AMBER_DIM := Color("#b88a4d")
-const VIOLET := Color("#7e6aa8")
-const VIOLET_DIM := Color("#7e6aa8")
-const DANGER := Color("#a84a3e")
-const TEXT := Color("#e4dfd7")
-const TEXT_DIM := Color("#8f887f")
+const STONE_LIGHT := Color("#4f4a44")
+const TEAL := Color("#548c73")
+const TEAL_DIM := Color("#548c73")
+const AMBER := Color("#c29a5b")
+const AMBER_DIM := Color("#c29a5b")
+const VIOLET := Color("#8770b5")
+const VIOLET_DIM := Color("#8770b5")
+const DANGER := Color("#a64b42")
+const TEXT := Color("#e6e1d8")
+const TEXT_DIM := Color("#8e877d")
 
 # One colour per material, in the order of content/materials.gd. Colour is never the
 # only cue: floors, costs and the Forge page always name the material too.
-const ORES: Array[Color] = [Color("#ff9d47"), Color("#8fcf6a"), Color("#e8a07a"), Color("#b9c6e8"), Color("#d9603f"), Color("#5f8dff"), Color("#e9e2c8"), Color("#ff5f6d"), Color("#7e6aa8"), Color("#ffd447")]
+const ORES: Array[Color] = [Color("#ff9d47"), Color("#8fcf6a"), Color("#e8a07a"), Color("#b9c6e8"), Color("#d9603f"), Color("#5f8dff"), Color("#e9e2c8"), Color("#ff5f6d"), Color("#8770b5"), Color("#ffd447")]
+# One colour for each group of ten guardians below the mine, in the order of the
+# themes in art/guardian_element.gd. Art only: no such worlds exist yet.
+const GUARDIAN_THEMES: Array[Color] = [Color("#8fd8e8"), Color("#a9c93e"), Color("#a79bff"), Color("#3fb8a9"), Color("#e27aa6"), Color("#b5a69a"), Color("#e8dfae"), Color("#58d6c0")]
 const ALLOYS: Array[Color] = [Color("#7fd4ff"), Color("#c9a227"), Color("#4fe0b5"), Color("#ff8fd8")]
 
 static func material(item: int) -> Color:

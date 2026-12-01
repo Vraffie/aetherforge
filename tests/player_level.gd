@@ -6,6 +6,9 @@ const Statistics = preload("res://domains/statistics.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -25,7 +28,7 @@ func _init() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 func _rules() -> void:
-	check(PlayerLevel.ROCK_XP.size() == 10, "one XP value for each material")
+	check(ProgressionBalance.rock_xp.size() == 10, "one XP value for each material")
 	check(PlayerLevel.cost(1) == 15 and PlayerLevel.cost(2) == 21 and PlayerLevel.cost(3) == 29, "level costs")
 	check(PlayerLevel.level_for(0) == 1 and PlayerLevel.level_for(-1) == 1, "starts at level 1")
 	for level in range(2, PlayerLevel.MAX_LEVEL + 1):
@@ -54,17 +57,26 @@ func _earning() -> void:
 	deep.levels.edge = 17
 	while deep.mining.nodes[0] > 0:
 		deep.strike(0)
-	check(deep.xp == PlayerLevel.ROCK_XP[9] * PlayerLevel.POINT, "deeper rocks give more")
+	check(deep.xp == ProgressionBalance.rock_xp[9] * PlayerLevel.POINT, "deeper rocks give more")
 	var noted = Session.new()
 	noted.levels.study = 3
 	while noted.mining.nodes[0] > 0:
 		noted.strike(0)
 	check(noted.xp == 130, "Field notes add parts of a point")
+	check(PlayerLevel.limit(0) == 5 and PlayerLevel.limit(1) == 10 and PlayerLevel.limit(10) == 55, "five more levels for each guardian")
 	var full = Session.new()
-	full.xp = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL) - 1
+	full.xp = PlayerLevel.total_for(full.level_limit()) - 1
 	while full.mining.nodes[0] > 0:
 		full.strike(0)
-	check(full.xp == PlayerLevel.total_for(PlayerLevel.MAX_LEVEL), "XP stops at the last level")
+	check(full.player_level() == 5 and full.xp == PlayerLevel.total_for(5), "XP stops at the level limit")
+	full.guardians.beaten = 1
+	check(full.gain_xp(PlayerLevel.POINT) == PlayerLevel.POINT and full.level_limit() == 10, "a guardian raises the limit")
+	# A level earned before the limit existed is kept, and gains nothing more.
+	var veteran = Session.new()
+	veteran.xp = PlayerLevel.total_for(40) + 7
+	var codec = Save.new()
+	var kept = codec.decode(codec.encode(veteran, 1)).session
+	check(kept.player_level() == 40 and kept.gain_xp(PlayerLevel.POINT) == 0 and kept.xp == veteran.xp, "earned levels are kept")
 	var idle = Session.new()
 	_add_automaton(idle)
 	idle.advance(600)
@@ -80,7 +92,7 @@ func _gates() -> void:
 		s.xp = PlayerLevel.total_for(needed) - 1
 		check(s.cap(id) == 0 and s.buy(id, 100) == 0 and s.levels[id] == 0, id + " waits for its level")
 		s.xp = PlayerLevel.total_for(needed)
-		check(s.cap(id) == Upgrades.TRACKS[id].max and s.buy(id) == 1, id + " opens at its level")
+		check(s.cap(id) == UpgradeBalance.tracks[id].max and s.buy(id) == 1, id + " opens at its level")
 	# Workshop upgrades and the first two Upgrades never wait.
 	var fresh = Session.new()
 	fresh.automation_unlocked = true
@@ -112,7 +124,7 @@ func _effects() -> void:
 func _reforge() -> void:
 	var s = Session.new()
 	s.automation_unlocked = true
-	s.mining.deepest = Reforge.GATE_FLOOR
+	s.mining.deepest = PrestigeBalance.gate_floor
 	s.bastion.best[0] = 1
 	s.xp = PlayerLevel.total_for(16)
 	s.refinery.stock.fill(100000)
@@ -144,7 +156,7 @@ func _saves() -> void:
 	old.levels.prospect = 5
 	var migrated: Dictionary = codec.decode(JSON.stringify(old))
 	check(not migrated.is_empty() and migrated.session.xp == 0 and migrated.session.levels.study == 0 and migrated.session.levels.prospect == 5 and migrated.session.stats.best_level == 1, "earlier saves start at level 1")
-	for bad in [-1, "12", PlayerLevel.total_for(PlayerLevel.MAX_LEVEL) + 1, null]:
+	for bad in [-1, "12", 1.5, null]:
 		var copy: Dictionary = JSON.parse_string(raw)
 		copy.xp = bad
 		var kept: Dictionary = codec.decode(JSON.stringify(copy))

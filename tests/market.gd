@@ -5,6 +5,8 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -23,7 +25,7 @@ func _init() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 func _selling() -> void:
-	check(Market.PRICES.size() == Session.new().mining.ores.size(), "every ore has a price")
+	check(ProgressionBalance.market_prices.size() == Session.new().mining.ores.size(), "every ore has a price")
 	check(Market.portion(0, 100) == 0 and Market.portion(1, 10) == 1 and Market.portion(101, 50) == 51 and Market.portion(200, 25) == 50, "portions round up")
 	check(Market.portion(9000000000000000000, 100) == 9000000000000000000, "a huge pile does not overflow")
 	var s = Session.new()
@@ -62,11 +64,11 @@ func _gear() -> void:
 	xp = s.xp
 	s._hit(1, s.damage)
 	check(with_notes == (s.xp - xp) * 150 / 100 and with_notes > 0, "Field Notes add XP")
-	for id in Market.GEAR:
+	for id in ProgressionBalance.market_gear:
 		while s.buy_gear(id):
 			pass
 		s.market.gold = 1000000
-		check(s.market.gear[id] == Market.GEAR[id].max and s.market.price(id) == 0, "%s stops at its limit" % id)
+		check(s.market.gear[id] == ProgressionBalance.market_gear[id].max and s.market.price(id) == 0, "%s stops at its limit" % id)
 
 func _contracts() -> void:
 	var s = Session.new()
@@ -83,7 +85,7 @@ func _contracts() -> void:
 		asked.append(s.market.wanted)
 		check(s.market.wanted <= preload("res://content/materials.gd").tier_of(12), "only reached materials are asked for")
 	check(asked.max() > asked.min(), "contracts rotate: %s" % str(asked))
-	s.market.contracts = Market.CONTRACT_MAX
+	s.market.contracts = ProgressionBalance.contract_max
 	check(not s.fill_contract(), "contracts end")
 
 func _reforge() -> void:
@@ -92,16 +94,17 @@ func _reforge() -> void:
 	s.market.gear.whetstone = 3
 	s.market.contracts = 4
 	s.market.wanted = 1
-	s.mining.deepest = Reforge.GATE_FLOOR
+	s.mining.deepest = PrestigeBalance.gate_floor
 	s.bastion.best[0] = 1
+	s.guardians.beaten = 4
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")
 	check(s.market.gold == 0 and s.market.gear.whetstone == 0 and s.market.contracts == 0 and s.market.wanted == 0 and s.market.bonus("damage") == 0, "Reforge resets the market")
 	check(Unlocks.open(s, "market"), "and the market stays open")
 	var fresh = Session.new()
-	fresh.mining.deepest = Unlocks.MARKET_FLOOR - 1
-	check(not Unlocks.open(fresh, "market") and Unlocks.goal(fresh, "market") == "Reach floor 5", "locked until floor 5")
-	fresh.mining.deepest = Unlocks.MARKET_FLOOR
-	check(Unlocks.open(fresh, "market"), "open at floor 5")
+	fresh.guardians.beaten = 1
+	check(not Unlocks.open(fresh, "market") and Unlocks.goal(fresh, "market") == "Beat the Ledger Golem on floor 6", "locked until the second guardian")
+	fresh.guardians.beaten = 2
+	check(Unlocks.open(fresh, "market"), "open once it is beaten")
 
 func _saves() -> void:
 	var codec = Save.new()
@@ -116,6 +119,6 @@ func _saves() -> void:
 	check(loaded.market.encode() == s.market.encode() and loaded.mining.ore_percent == s.mining.ore_percent and loaded.strike_damage() == s.strike_damage(), "the market survives a reload")
 	check(Envelope.CONTENT >= 5, "the content number covers the market")
 	var bad = Market.new()
-	for saved in [null, 3, {}, {"gold": 5, "gear": [], "contracts": -1, "wanted": 0}, {"gold": "-4", "gear": {"whetstone": 99, "sacks": 1.5}, "contracts": 3, "wanted": 40}, {"gold": "99999999999999999999"}]:
+	for saved in [null, 3, {}, {"gold": 5, "gear": [], "contracts": -1, "wanted": 0}, {"gold": "-4", "gear": {"whetstone": -1, "sacks": 1.5}, "contracts": 3, "wanted": 40}, {"gold": "99999999999999999999"}]:
 		bad.restore(saved)
 	check(bad.encode() == Market.new().encode(), "values that cannot be right are ignored: %s" % str(bad.encode()))

@@ -5,6 +5,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Veins = preload("res://domains/mining/veins.gd")
 const Materials = preload("res://content/materials.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 
 var failures: int = 0
 
@@ -40,15 +41,15 @@ func _initialize() -> void:
 	quit(0 if failures == 0 else 1)
 
 func _rules() -> void:
-	check(Veins.KINDS.size() == Materials.ITEMS and Veins.versions() == 84, "one kind per ore and alloy, 84 versions")
+	check(DropBalance.vein_kinds.size() == Materials.ITEMS and Veins.versions() == 84, "one kind per ore and alloy, 84 versions")
 	var total := 0
-	for form in range(Veins.FORMS.size()):
-		total += Veins.FORMS[form].permille
+	for form in range(DropBalance.vein_forms.size()):
+		total += DropBalance.vein_forms[form].permille
 		if form > 0:
-			check(Veins.FORMS[form].pays > Veins.FORMS[form - 1].pays and Veins.FORMS[form].limit > Veins.FORMS[form - 1].limit, "richer forms pay more and wait longer")
+			check(DropBalance.vein_forms[form].pays > DropBalance.vein_forms[form - 1].pays and DropBalance.vein_forms[form].limit > DropBalance.vein_forms[form - 1].limit, "richer forms pay more and wait longer")
 	check(total == 1000, "the form chances add up")
-	for kind in range(Veins.KINDS.size()):
-		check(Veins.EFFECTS.has(Veins.KINDS[kind].effect) and Veins.title(kind).ends_with(" vein"), "kind %d is described" % kind)
+	for kind in range(DropBalance.vein_kinds.size()):
+		check(Veins.EFFECTS.has(DropBalance.vein_kinds[kind].effect) and Veins.title(kind).ends_with(" vein"), "kind %d is described" % kind)
 		check(Veins.tiers(kind).size() == (1 if kind < Materials.BARS else 2), "kind %d has its floors" % kind)
 
 func _finding() -> void:
@@ -116,14 +117,14 @@ func _forms() -> void:
 			if form >= each:
 				waits[each] = 0
 	for form in range(1, 6):
-		check(worst[form] <= Veins.FORMS[form].limit, "form %d within its limit: %d" % [form, worst[form]])
+		check(worst[form] <= DropBalance.vein_forms[form].limit, "form %d within its limit: %d" % [form, worst[form]])
 	check(counts.all(func(count: int) -> bool: return count > 0), "every form turns up: %s" % str(counts))
 	check(counts[0] > counts[1] and counts[1] > counts[2] and counts[2] > counts[3], "richer forms are rarer: %s" % str(counts))
 	check(s.veins.found_versions(0) == 6 and s.veins.found_versions() == 6, "each version counts once")
 	check(s.veins.yield_percent() == 106, "each version adds 1% to yield")
 	# A form that is due is given.
 	s = surveying([0])
-	s.veins.since[5] = Veins.FORMS[5].limit - 1
+	s.veins.since[5] = DropBalance.vein_forms[5].limit - 1
 	s.veins.dry[0] = Veins.certain_within(0) - 1
 	s.veins.collect(77, 0)
 	var due: Array = s.veins.take_news()
@@ -135,7 +136,7 @@ func _forms() -> void:
 	while s.veins.found < 1:
 		s.veins.collect(77, 0)
 	var form: int = s.veins.take_news()[1]
-	check(s.veins.held[0] * 100 + s.veins.fraction[0] == Veins.FORMS[form].pays * 101, "part of a vein is carried over")
+	check(s.veins.held[0] * 100 + s.veins.fraction[0] == DropBalance.vein_forms[form].pays * 101, "part of a vein is carried over")
 
 func _surveys() -> void:
 	var s := Session.new()
@@ -173,7 +174,7 @@ func _carving() -> void:
 	check(s.strike_damage() == (before * 106 + 99) / 100, "pickaxe damage")
 	while s.carve_vein(0):
 		pass
-	check(s.veins.carved[0] == Veins.CARVE_MAX and s.veins.held[0] == 450, "carving stops at its limit")
+	check(s.veins.carved[0] == DropBalance.vein_carve_max and s.veins.held[0] == 450, "carving stops at its limit")
 
 	s = surveying([])
 	var ore: int = s.mining.ore_percent
@@ -234,10 +235,10 @@ func _keeping() -> void:
 	bad.restore({"rolls": -1, "found": 1.5, "since": [1], "dry": "none", "held": []})
 	check(bad.encode() == empty, "missing and wrong shapes are left out")
 	var wrong := {"rolls": "3", "found": -2}
-	var values := {"since": 100000, "dry": 100000, "surveyed": 1, "held": "-4", "carved": Veins.CARVE_MAX + 1, "seen": 64, "fraction": 100}
+	var values := {"since": -1, "dry": 1.5, "surveyed": 1, "held": "-4", "carved": -1, "seen": 64, "fraction": 100}
 	for key in values:
 		var list: Array = []
-		list.resize(Veins.FORMS.size() if key == "since" else Veins.KINDS.size())
+		list.resize(DropBalance.vein_forms.size() if key == "since" else DropBalance.vein_kinds.size())
 		list.fill(values[key])
 		wrong[key] = list
 	bad.restore(wrong)

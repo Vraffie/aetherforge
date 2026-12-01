@@ -18,6 +18,8 @@ const Bastion = preload("res://domains/bastion/prototype.gd")
 # Each action with the arguments it needs, all required, and their types.
 const ACTIONS: Dictionary = {
 	"strike": {"index": TYPE_INT},
+	# The same swing from a screen that knows which rocks lie beside this one.
+	"wide_strike": {"index": TYPE_INT, "near": TYPE_ARRAY},
 	"previous_floor": {},
 	"next_floor": {},
 	"set_repeat": {"on": TYPE_BOOL},
@@ -49,6 +51,17 @@ const ACTIONS: Dictionary = {
 	"resume_run": {},
 	"retire_run": {},
 	"set_bastion_speed": {"speed": TYPE_INT},
+	"venture_raise": {"id": TYPE_STRING},
+	"venture_equip": {"id": TYPE_STRING},
+	"venture_upgrade": {"id": TYPE_STRING},
+	"venture_start": {"id": TYPE_STRING},
+	"venture_collect": {"id": TYPE_STRING},
+	"venture_trade": {"id": TYPE_STRING},
+	"venture_repeat": {"id": TYPE_STRING},
+	"goal_claim": {"id": TYPE_STRING},
+	"trial_start": {"id": TYPE_STRING},
+	"trial_stop": {},
+	"tactics": {"op": TYPE_STRING, "id": TYPE_STRING},
 	"upgrade_defense": {"stat": TYPE_STRING},
 	"buy_automaton": {},
 	"upgrade_automata": {"id": TYPE_STRING},
@@ -59,12 +72,22 @@ const ACTIONS: Dictionary = {
 	"seed_heirlooms": {"seed": TYPE_INT},
 	"unlock_heirloom": {},
 	"upgrade_heirloom": {"id": TYPE_STRING},
+	"buy_great_heirloom": {"id": TYPE_STRING},
 	"set_guide_paused": {"on": TYPE_BOOL},
 	"finish_guide": {},
 	"set_pins": {"ids": TYPE_ARRAY},
+	"see_screen": {"id": TYPE_STRING},
+	"farm_plant": {"plot": TYPE_INT, "crop": TYPE_STRING},
+	"farm_harvest": {"plot": TYPE_INT},
+	"farm_replant": {"plot": TYPE_INT},
+	"farm_uproot": {"plot": TYPE_INT},
+	"provision_craft": {"id": TYPE_STRING},
+	"provision_cancel": {"index": TYPE_INT},
+	"provision_use": {"id": TYPE_STRING, "replace": TYPE_BOOL},
+	"provision_away": {"on": TYPE_BOOL},
 }
 # These are saved as soon as they succeed. The rest wait for the timed save.
-const SAVE_NOW: Array[String] = ["open_coffer", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "set_guide_paused", "finish_guide", "set_pins"]
+const SAVE_NOW: Array[String] = ["open_coffer", "venture_raise", "venture_equip", "venture_upgrade", "tactics", "goal_claim", "trial_start", "trial_stop", "venture_start", "venture_collect", "venture_trade", "venture_repeat", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen", "farm_plant", "farm_harvest", "farm_replant", "farm_uproot", "provision_craft", "provision_cancel", "provision_use", "provision_away"]
 
 var session
 var sequence: int = 0 # Numbers the events of this launch; not saved.
@@ -131,8 +154,8 @@ func _advance_run(run_speed: int, progress: Array[Dictionary]) -> void:
 	session.advance_bastion_tick(run_speed)
 	if b.paid_wave > paid:
 		progress.append({"kind": "wave", "run": b.run_serial, "tier": tier, "wave": b.paid_wave})
-	for milestone in b.MILESTONES:
-		if record < milestone[0] and b.best[tier - 1] >= milestone[0]:
+	if b.best[tier - 1] > record:
+		for milestone in b.milestones_between(record, b.best[tier - 1]):
 			progress.append({"kind": "milestone", "run": b.run_serial, "tier": tier, "wave": milestone[0]})
 	if b.status == b.FINISHED:
 		progress.append({"kind": "finished", "run": b.run_serial, "reason": b.summary.reason})
@@ -161,6 +184,7 @@ func _run(action: String, args: Dictionary) -> Variant:
 	var s = session
 	match action:
 		"strike": return s.strike(args.index)
+		"wide_strike": return s.strike(args.index, args.near)
 		"previous_floor": return s.mining.previous_floor()
 		"next_floor": return s.mining.next_floor()
 		"set_repeat":
@@ -197,6 +221,17 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"retire_run": return s.bastion.retire()
 		"set_bastion_speed": return s.bastion.set_speed(args.speed)
 		"upgrade_defense": return s.bastion.upgrade(args.stat)
+		"venture_raise": return s.raise_rank(args.id)
+		"venture_equip": return s.equip_venture(args.id)
+		"venture_upgrade": return s.upgrade_venture(args.id)
+		"venture_start": return s.start_job(args.id)
+		"venture_collect": return s.collect_job(args.id)
+		"venture_trade": return s.trade_job(args.id)
+		"venture_repeat": return s.toggle_repeat(args.id)
+		"goal_claim": return s.ventures.goals.claim(s, args.id)
+		"trial_start": return s.ventures.goals.start_trial(s, args.id)
+		"trial_stop": return s.ventures.goals.stop_trial(s)
+		"tactics": return s.act_tactics(args.op, args.id)
 		"buy_automaton": return s.automata.buy_automaton()
 		"upgrade_automata": return s.automata.buy_upgrade(args.id)
 		"buy_shell": return s.automata.buy_shell(args.id)
@@ -211,6 +246,7 @@ func _run(action: String, args: Dictionary) -> Variant:
 			return true
 		"unlock_heirloom": return s.unlock_heirloom()
 		"upgrade_heirloom": return s.upgrade_heirloom(args.id)
+		"buy_great_heirloom": return s.buy_great_heirloom(args.id)
 		"set_guide_paused":
 			s.guide.paused = args.on
 			return true
@@ -220,4 +256,13 @@ func _run(action: String, args: Dictionary) -> Variant:
 			s.guide.step = s.guide.DONE
 			return true
 		"set_pins": return s.set_pins(args.ids)
+		"see_screen": return s.see_screen(args.id)
+		"farm_plant": return s.farm_plant(args.plot, args.crop)
+		"farm_harvest": return s.farm_harvest(args.plot)
+		"farm_replant": return s.farm_replant(args.plot)
+		"farm_uproot": return s.farm_uproot(args.plot)
+		"provision_craft": return s.provision_craft(args.id)
+		"provision_cancel": return s.provision_cancel(args.index)
+		"provision_use": return s.provision_use(args.id, args.replace)
+		"provision_away": return s.provision_away(args.on)
 	return null

@@ -4,6 +4,7 @@ const Materials = preload("res://content/materials.gd")
 const Registry = preload("res://content/registry.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Palette = preload("res://art/palette.gd")
+const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -68,9 +69,9 @@ func _alloys() -> void:
 # pickaxe level never asks for ore from deeper than the next unmined material.
 func _costs() -> void:
 	var used := {}
-	for id in Upgrades.TRACKS:
+	for id in UpgradeBalance.tracks:
 		var previous := 0
-		for level in range(1 if id == "pickaxe" else 0, Upgrades.TRACKS[id].max):
+		for level in range(1 if id == "pickaxe" else 0, UpgradeBalance.tracks[id].max):
 			var price: Dictionary = Upgrades.cost(id, level)
 			check(price.item >= previous and price.item < Materials.ITEMS and price.amount > 0, "valid cost %s %d" % [id, level])
 			if id == "pickaxe":

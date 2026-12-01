@@ -509,3 +509,558 @@ chamfered frames. The Hollow's existing underground forge setting is retained.
 See `docs/UI_DESIGN.md` for the binding tokens, layout and future-change rules.
 Garden is a visibly locked pillar until cultivation gameplay is implemented;
 this presentation change does not introduce farming or buff mechanics.
+
+## 2026-11-30: Waves without end
+
+- A run has no last wave. It ends when the core falls or the player retires. This
+  replaces the earlier limit of 100,000 waves.
+- Milestones continue after wave 50: one every 25 waves, 100 Marks times the tier,
+  each paid once per tier.
+- Enemy health and damage grow with every wave until they reach 10^15, a limit that
+  keeps the numbers safe. A boss gets there between waves 440 and 490, far beyond what the
+  present upgrade caps can reach.
+- Upgrades still have caps, so they decide how far a run gets.
+
+## 2026-11-30: The guardian ladder
+
+Each guardian has a name and opens something the first time it is beaten. This
+replaces the floor goals that opened Research, the Market and Veins, and the rule
+that every research project and the whole Bench were open at once. Names and
+placements are placeholders.
+
+| Guardian | Floor | First defeat opens |
+|---|---|---|
+| Rubble Warden | 3 | The Research screen |
+| Ledger Golem | 6 | The Market |
+| Seam Stalker | 9 | Veins to survey and carve |
+| Lodestone Brute | 12 | Lode reading research, for Lode and blast kegs |
+| Gearjaw | 15 | Gear charts research |
+| Lamp Eater | 18 | Lamp relays and Long watch research |
+| Clockwork Sentinel | 21 | The Clockwork Hammer, for automatic Reforge |
+| Deep Colossus | 24 | Bit geometry research |
+| Cinder Matriarch | 27 | Forge draught research |
+| Heart of the Hollow | 30 | Hollow atlas research |
+
+- A Guardians screen, open from the start, shows the next guardian with what it
+  takes, pays and opens, then the rest of the ladder. The panel under the mine and
+  the victory message name the opening.
+- A screen that gains something is marked "New" until it is opened.
+- A save from before the ladder keeps everything it could already use.
+- The Reforge gate is unchanged: floor 15 and a first defense.
+
+## 2026-11-30: Level limit, one armour curve, second rewards
+
+- **Level limit:** XP is earned up to level 5, and each beaten guardian raises
+  the limit by 5, to 55 after the tenth. This replaces the fixed top level of 100.
+  Beaten guardians stay beaten through a Reforge, so the limit does too. A save
+  with a higher level keeps it until the next Reforge and earns no more XP until
+  the limit passes it. An XP geode opened at the limit gives 0 XP and says so.
+  The upgrade tracks that need a level (3, 7, 11 and 15) now also depend on the
+  first two guardians.
+- **Armour:** each guardian's armour is its health divided by 340, rounded. Health
+  is unchanged at 15 rocks of its floor, so both grow by the same factor from one
+  guardian to the next. From the first guardian down: 0, 1, 1, 2, 3, 4, 7, 11,
+  17 and 26.
+- **Second reward:** each guardian shows a place for a second reward, marked as
+  not built. It gives nothing yet.
+
+Numbers are placeholders and not tested with players. In the automated runs
+(`tools/pacing.gd`, seeds 77, 1 and 2024) cycle lengths were mostly the same as
+before. The level limit held back only the policy that leaves the game running
+between short sessions. One run that digs to floor 30 reached the last two
+guardians about 450 seconds later; the others differ by little or are faster.
+These are not human playtimes.
+
+## 2026-11-30: collections (first working version)
+
+Placeholder names and numbers, built to be played and tuned. All of it is earned
+in the game and stays through a Reforge.
+
+- Five groups: mining cards (from broken rocks, two slots), relics (one for each
+  beaten guardian), artifacts (from geodes), sigil etchings (from Sigil Coffers)
+  and rare equipment (from Bastion waves, one slot).
+- Each group shows its chance and how many more events make the next find
+  certain. A missing item comes first. A copy of an item at its top level pays a
+  shard, and shards raise the level of an owned item.
+- The Whetted Heart relic has no top level.
+- The Collections screen appears once something has been found.
+- Rules live in `domains/ventures/ventures.gd` and the tables in
+  `content/ventures.gd`, so further small systems are mostly new table entries.
+
+## 2026-11-30: timed work (first working version)
+
+Placeholder names and numbers throughout. All of it runs on the game clock, also during time away,
+is earned by playing and stays through a Reforge.
+
+- **Supplies** (opens past floor 3): parcels fill by themselves up to a store limit; workshop
+  machines turn ore into fuel, Cogs, blast kegs or bars, with a queue and, after three runs, a
+  repeat switch; fuel boosts the automatons for a while. Keg fillings are found by throwing kegs
+  and change what a throw does.
+- **Companions** (opens with the first one found): one is assigned for its bonus and grows with
+  broken rocks. Expeditions send the team out; companion levels raise what it brings back.
+- **Exploration** (opens past floor 6): dig sites (idols), passing visitors (take a gift or trade
+  ore for scrip), shooting stars (constellations) and fishing (fish cards). Anomalies turn up
+  rarely among them. Every find shows its chance and its certain-after limit.
+
+## Levels, spells and study (2026-11-30)
+
+First working versions; every name and number is a placeholder.
+
+- **Levels bought once** (`content/ranks.gd`): statues and monuments (Collections), shell tuning
+  (Supplies), telescope, fish tributes and skill study (Exploration), arcanist training, runes and
+  three specialization paths (Arcanum). The next level costs the base price times its number. A
+  Reforge keeps them.
+- **Arcanum** opens after the floor 9 guardian. A spell is cast with reagent, works while it lasts,
+  one at a time, and rests afterwards. Arcanist training opens the spells and lengthens them.
+- **Telescope:** room for more waiting shooting stars, then collection by itself.
+- **Skill study:** fragments from the old gallery and long descents buy extra skill points, still
+  outside Reforge.
+- **Shells:** Scholar (50% more XP) and Tinker (50% more Cogs) join Breaker and Hauler.
+
+## 2026-11-30: Goals (first working version)
+
+Optional goals on three screens. Every name and number is a placeholder. Tables
+are in `content/goals.gd`, state and rules in `domains/ventures/goals.gd`, saved
+inside the optional `ventures` field.
+
+| Screen | Opens at | Holds |
+|---|---|---|
+| Challenges | first guardian | Trials, task board, events, seasons |
+| Mastery | third guardian | World 1 mastery |
+| Records | first guardian | Completion checklist, achievements, milestones, run history, acquisition log |
+
+- **Trials**: five restricted runs, one at a time. A trial opens once its floor
+  has been reached, counts only rocks broken on that floor or deeper, and has a
+  limit in session time. Rules cut pickaxe damage or stop automatic mining,
+  automatons or blast kegs. Starting one refills the floor. Giving up or running
+  out costs nothing. Each is passed once for a permanent reward; two of them
+  lower guardian armour (2 and 3).
+- **Task board**: five repeatable tasks without a time limit, paying shards.
+  Each counts from its last claim.
+- **Events and seasons**: worked out from the session clock only, no service and
+  no device date. One event is on at a time (30 minutes of play each) and keeps
+  its progress while away; a full one can be claimed later and fills at most once
+  per turn. Four events make a season. Three seasons take turns, keep their
+  counts, and each gives one permanent reward after three event claims.
+- **Mastery**: eight tracks of three steps, claimed in order, each step a
+  permanent effect.
+- **Achievements**: sixteen, claimed once for shards.
+- **Checklist**: nine finite lines. Items without a top level are left out of the
+  top-level line.
+- **Reforge** keeps all of this except the running trial, which ends.
+
+## 2026-11-30: longer time away, Great Heirlooms and Temper pay
+
+Placeholder names and numbers. This replaces the one-hour base for time away and
+the Temper pay of one per floor described above.
+
+- **Time away:** four hours count from the start, still at half pace. Night
+  shift, Lamp relays and Long watch research add an hour each and the Night
+  Lantern adds another, for eight hours at most. The Research screen and the
+  Lantern show the current limit.
+- **Temper pay:** floor 15 pays 8 and floor 30 pays 16, rising by about one for
+  every two floors. Quick runs and deep runs are both worth doing. Held Temper,
+  Heirlooms and the Bench in older saves are unchanged.
+- **Great Heirlooms:** a second set on the Heirlooms view, opened by the Deep
+  Colossus on floor 24 and greyed with that goal until then. They are bought with
+  Temper in any order, nothing about them is random, and they stay through a
+  Reforge. The table gives the price of the first two levels; each level after
+  the second costs 25% more than the one before.
+
+| Great Heirloom | Each level | Top level | First level | Second level |
+|---|---|---:|---:|---:|
+| Colossus Anvil | +10% Temper from Reforge, added to the Quench Stone | 5 | 24 | 12 |
+| Siege Wedge | Guardian armour 2 lower | 5 | 16 | 8 |
+| Seam Dowser | +10% vein chance | 5 | 12 | 6 |
+| Night Lantern | +30 minutes of time away counted | 2 | 20 | 30 |
+
+- **Reforge screen:** before confirming it shows what the deepest floor pays,
+  the next floor that pays more, examples of what the Temper could buy, and what
+  this dig would lose right now.
+- **Save:** optional `great_heirlooms` in version 6. A wrong entry is left out
+  and never refuses the save.
+- **Pace:** in 45 minutes of automated play, always reforging at floor 15 earned
+  85% to 113% of the Temper earned by always digging to floor 30, depending on
+  how often the policy acts. Before this change it earned roughly a tenth. These
+  are not human playtimes.
+
+## 2026-11-30: Bastion counterplay, targeting and builds (first working version)
+
+Placeholder names and numbers, built to be played and tuned. Everything is earned
+in the Bastion and stays through a Reforge.
+
+- **Threats.** New runs use the rules "f3": the "f2" curves plus three threats, each
+  with a clear answer. Skitters (from wave 11) are fast and frail and come in
+  numbers. Carapaces (from wave 16) stop half of every hit. Veilers (from wave 21)
+  hang back through their own wave, and while one lives the other enemies take 15%
+  less damage. A run saved under "f1" or "f2" keeps its rules and meets none.
+- **Targeting.** Closest (as before), farthest, weakest or toughest first. It can be
+  changed during a run.
+- **Loadout.** Tactic cards (separate from mining cards), modules in the sockets of
+  three rings, and targeting. A run copies its loadout when it starts and saves the
+  copy, so a saved run plays on exactly the same and later changes wait for the
+  next run. Saved runs from before loadouts resume with none.
+- **Getting them.** Every cleared wave has a 6% chance of a tactic card, certain
+  within 20; every cleared elite or boss wave a 35% chance of a module, certain
+  within 4. Missing items come first, copies raise a card to level 3 and then pay
+  Marks. Rings open with tiers 1, 2 and 4. Research bought with Marks adds a
+  second and third card slot.
+- **Presets.** Three saved loadouts, switched in one tap on the new Tactics screen,
+  which opens after ten cleared waves.
+- **Builds.** Effects come with costs, so a loadout chooses between Marks, Charge,
+  damage and a sturdier core. With an empty loadout tier reachability is not worse
+  than before (`tools/pacing.gd -- tiers`, run seed 77). In automated probes the
+  example economy build earned the most Marks and reached the fewest waves, the
+  damage build broke boss walls the others could not, and the survival build went
+  furthest in long runs. These are automated runs, not human playtimes.
+
+### Run perks and automatic powers
+
+- After every tenth wave of an "f3" run, three run-only perks are offered (seeded by
+  the run); taking one adds its effect until the run ends. The Bastion screen says
+  when one is waiting; the choice is made on the Tactics screen.
+- One automatic power is carried in the loadout: Shockwave (earned at wave 25 on
+  any tier) throws a crowd at the core back, at most every 30 seconds; Last stand
+  (earned when tier 3 opens) raises a shield of a quarter of the core once a wave
+  below 30% core; Overdrive (earned after 300 cleared waves) doubles the fire rate
+  for 3 seconds in every 30. Perks, power timers and the offer are saved with the run.
+
+### Defense drones and the companion
+
+- Defense drones are separate from the mining automatons. Researching the Drone bay
+  (300 Marks, tier 2 open) lets one drone fly with a run. The Spark drone (200
+  Marks) shoots the weakest enemy in range for 40% damage every 1.5 seconds; the
+  Tender drone (200 Marks) repairs 2% of the core every 2 seconds. Drone tuning
+  (800 Marks, tier 4) raises both.
+- The Ember hound, the defense companion, is earned at wave 25 on any tier. It
+  catches one strike meant for the core every 11 seconds, a second faster per level,
+  and gains a level for every 50 waves cleared while it comes along (top level 10).
+
+### More enemies, bosses and local raids
+
+- Brood carriers (from wave 26) break into two skitters when they fall.
+- Under "f3" the boss of every 25th wave takes turns: the first boss, a Titan that
+  wears a carapace (wave 50, 125, ...) and a Siege engine whose strikes go past the
+  shield (wave 75, 150, ...).
+- Local raids: a raid seal comes with every 25 cleared waves, at most 3 kept. A seal
+  opens a raid on a tier already past wave 25: waves 21 to 25 with an elite in every
+  third enemy. Clearing wave 25 ends the raid as won and brings a certain tactic
+  card, a certain module and 50 Marks times the tier. A raid is saved and resumed
+  like any run. A lost raid keeps the Marks of its waves.
+
+Automated evidence after all of the above (`tools/pacing.gd`, run seed 77, empty
+loadout): every tier reaches waves 10, 25 and 50 with no more workshop levels than
+before, and up to 3 fewer. The `ladder` probe from a new Bastion opens all ten
+tiers and reaches wave 25 on the last in 29 runs and about 6.6 hours of combat at
+1x speed, against 43 runs and 9.8 hours before. Not human playtimes.
+
+## World 1 completion and statistics (2026-11-30, provisional)
+
+The owner asked for more statistics and a percentage counter. One completion
+percentage, worked out in `domains/completion.gd`, is shown on Statistics and as
+the heading of the Records checklist; the two screens read the same list.
+
+- It counts 17 areas of World 1 (floors 1 to 30), each from its own content
+  table: deepest floor, guardians, research projects, skills, Workshop levels (to
+  the limit floor 30 and Master Patterns allow), automatons with their upgrades
+  and shells, Lode upgrades, Bastion tiers open, Heirloom levels, Great Heirloom
+  levels, Bench levels, collectibles found and at top level, trials, mastery
+  steps, achievements and season rewards.
+- Only state that a Reforge keeps is counted, so the total never falls. Endless
+  things (rocks, ore, Cogs, Bastion waves, tasks, events) are left out; the
+  Bastion counts only its tiers.
+- Every area weighs the same. Each area and the total are rounded down to a
+  tenth of a percent, so 100% appears only when every area is full.
+- A later system adds one line to `Completion.areas()`; Statistics and Records
+  pick it up without other changes.
+
+Statistics adds a "This Reforge cycle" section (time played, floor, deepest
+floor, level, rocks, ore and bars since the last Reforge, and the Temper a
+Reforge would pay now) and lifetime totals for guardians, veins, kegs, research,
+Bastion tiers, waves and runs, goals, Temper earned, the most Temper from one
+Reforge and the fastest cycle. Bounded totals show "x of y" with a percentage.
+New saved fields are optional: a save without them loads, bad values are
+ignored, and a save with Reforges but no cycle start counts its cycle from the
+load and says so until the next Reforge.
+
+## 2026-11-30: cultivation and provisions (first working version)
+
+One loop: grow crops, make them into timed items, and use the items in mining,
+guardian fights, the Forge and Bastion combat. Every name and number is a
+placeholder. Tables are in `content/farm.gd`, rules and saved state in
+`domains/ventures/farm.gd`, upgrades in `content/ranks.gd`.
+
+- **Unlock**: the Cultivation and Provisions screens open at floor 7 (the
+  guardian on floor 6 beaten). Each crop and item also has its own floor, from 7
+  to 25, checked against the deepest floor ever reached.
+- **Crops**: planting costs ore. A ripe crop never withers, and a harvest that
+  would not fit in the store waits on its plot. Uprooting returns nothing. There
+  is one plot to start with; bar-priced upgrades add up to three more, up to 50%
+  faster growth and two more places on the bench.
+- **Bench**: an item costs crops plus ore or bars. Only the first item in the
+  queue counts down; extra places queue work and do not run side by side.
+  Cancelling returns the crops, and also the ore and bars unless a Reforge has
+  happened since the item was started.
+- **Slots**: one meal and one tonic work at once. A flask acts at once. Using the
+  working item again adds its time, up to twice its length. Another item
+  replaces it only after the player confirms.
+- **Clocks**: most items use up time while playing, Gatebreaker only during
+  guardian fights, and Bulwark only during Bastion combat. Chance effects draw
+  from the save's seed and only while they are working.
+- **Time away**: crops and the bench keep going. Items rest, except a meal when
+  the player has allowed meals to work while away.
+- **Limits**: ore from spells and meals together is capped at +60%. Each Hearth
+  pie eaten leaves +1% ore for good, up to +20%. Haste runs mining, automatons,
+  floor refills, kegs, research and the Forge twice per tick; timed work,
+  guardian fights, goals and the farm still run once.
+- **Reforge** keeps plots, crops, plot upgrades, items and whatever is working.
+- **Saves**: the farm is a new optional field inside `ventures`; the content
+  number is unchanged. A save without it loads with an empty farm, and values
+  that are not valid are dropped.
+- World 1 completion does not count any farm content yet.
+
+## 2026-11-30: trial and event timers
+
+Trials and events assumed ten ticks a second while the session clock runs at
+twenty during play. A trial counted down twice as fast as shown and an event turn
+lasted half as long. Both now count twenty, so the Goals section's 30 minutes of
+play per event holds.
+
+## 2026-11-30: cultivation balance, first measurement
+
+Measured with the automated player used for pacing, not by a person, and nothing
+has been tuned from it yet. The player ran until it first reached floors 7, 13,
+22 and 30 (two seeds). From each of those points, one item was kept working for
+five minutes with no purchases, then compared with no item. Items were tried even
+below the floor that unlocks them.
+
+**Extra ore** (both seeds, Repeat off and on):
+
+| Item | Extra ore |
+|---|---|
+| Embercap ration, Hearth pie | about 30% |
+| Moss pottage | 43 to 53% |
+| Cave loaf | 39 to 84% |
+| Glimmer cake | 21 to 29% |
+| Deepbrew | 11 to 17% |
+| Keen drops | 6 to 10% |
+| Ironsap | 0 to 80%, depending on whether the extra damage saves a hit |
+| Deepsteel tonic | 52 to 106% |
+| Quickening | 60 to 87% |
+
+Scholar stew adds no ore. It about halved the time to reach the level limit and
+did nothing once the player was at the limit.
+
+**What a full farm can keep up.** Share of play time an item can be working with
+four plots at full growth speed, limited by crops or the bench, whichever is
+lower: all of the time for Embercap ration, Cave loaf, Deepbrew, Scholar stew,
+Keen drops, Bulwark and Ironsap; 92% for Moss pottage; 90% for Blast salts (not
+in the table above); 83% for Glimmer cake; 67% for Hearth pie; 38% for Deepsteel;
+34% for Gatebreaker, whose time runs only in fights; 15% for Quickening. With one
+plot the best is 83% (Embercap ration) and the worst 3% (Quickening). These count
+one item alone; items share plots.
+All twenty pies take about 2.5 hours of play on a full farm, or about 15 hours on
+one plot, if the farm grows nothing else.
+
+**Cost against return.** As a rough sum that treats all ores as equal and a bar
+as five ore (one seed, Repeat off), an Embercap ration costs 90 ore and gave 320 to 540 extra, a Cave
+loaf 140 for 340 to 820, and Moss pottage 280 for 380 to 650. Deepbrew costs 180
+and gave about 100 extra at floors 7 and 13, less than it costs, and about 215
+at floors 22 and 30. Deeper materials are scarcer than this sum assumes.
+
+**Concerns to settle in balance work:**
+
+- Bulwark barely matters. In Bastion tiers 1 and 2 at four Workshop levels, a
+  draught added at most one wave, whether it worked all run, from the start or
+  only near the end.
+- Cave loaf often gives more ore than Moss pottage for half the cost, and opens
+  six floors earlier.
+- Deepbrew is weak for its cost early on.
+- No item speeds crops, the bench or harvest size, so better items do not feed
+  back into the farm. Only farm upgrades and Hearth pie build up over time.
+- Gatebreaker raises only damage that already gets past guardian armour, so it
+  cannot help against a guardian the pickaxe cannot scratch. It was not part of
+  the measurement.
+
+### Garden is open (2026-11-30)
+
+Cultivation gameplay now exists, so the Garden entry that the art direction
+update kept locked opens with it, at floor 7.
+
+## 2026-11-30: cultivation balance, first tuning
+
+Two values changed. Measured with the automated player, not by a person: three
+seeds, from the states where it first reached floors 7, 13, 22 and 30, five
+minutes with no purchases, kegs thrown when ready, compared with no item. Items
+were tried even below the floor that unlocks them. The figures are the median
+extra ore at each of those four points.
+
+| Item | Change | Before | After |
+|---|---|---|---|
+| Moss pottage | triple-ore chance 25% to 40% | 44 to 48% | 68 to 76% |
+| Deepbrew, tapping twice a second | mining speed 20% to 35% | 12 to 18% | 8 to 25% |
+| Deepbrew, no tapping, Repeat on | the same | 16 to 20% | 11 to 31% |
+
+Cave loaf gave 43 to 58% while tapping. Moss pottage now gives more than that,
+for twice the cost. At floor 7, below its unlock, it gave less than Cave loaf
+when nobody tapped.
+
+Deepbrew is still uneven: at one of the four points in each test, the faster
+value gave less than the old one, and 50% was no steadier. The reason has not
+been found. It is still weaker for ore than an Embercap ration, which costs half
+as much.
+
+Also measured, with nothing changed:
+
+- Gatebreaker tonic: guardian fights took 7 to 12 seconds without it and 5 to 9
+  with it. The guardians in this test had little armour (3 at most).
+- Blast salts: three or four kegs in five minutes instead of one or two, but
+  only 0 to 10% extra ore.
+- Bulwark draught, working for a whole Bastion run (tiers 1 to 3, four Workshop
+  levels): at 25% it added at most one wave. At 60% it usually added no more than
+  two, with one run going from wave 25 to 40. A larger number alone does not fix
+  it.
+
+
+## 2026-12-01: held pickaxe
+
+Four upgrade tracks, paid in bars, change how the held pickaxe plays. At level 0 it
+plays as before: one rock, two swings a second, no critical hits.
+
+| Track | Levels | Per level | Opens at player level |
+| --- | --- | --- | --- |
+| Swing speed | 8 | +0.25 held swings a second | start |
+| Swing width | 8 | one more nearby rock, at full damage | 4 |
+| Critical chance | 10 | +4% | 2 |
+| Critical force | 10 | +10%, from 150% | 5 |
+
+- Nearby means within a square around the struck rock, as the screen lays the rocks
+  out, nearest first.
+- There is one critical draw per swing. A critical hit is certain within twice the
+  average wait (200 divided by the chance, rounded up).
+- Automatons and time away are not affected.
+- Reforge resets the four levels and keeps the critical hit counts.
+- The new save field is optional and the save version is unchanged.
+
+## 2026-12-01: slower mine, first pacing step
+
+Rocks hold 220% of the health curve. Guardians stay on the curve, so their health
+and armour are unchanged. Older saves keep their rock health.
+
+Measured with the automated player (`tools/pacing.gd`), not a person: three seeds,
+mean minutes to floor 30.
+
+| Reforge run | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Active | 8.9 | 4.5 | 5.0 | 4.0 | 2.9 | 2.2 | 2.0 | 1.7 |
+| Hands off | 17.3 | 7.5 | 6.1 | 4.2 | 2.4 | 1.9 | 1.9 | 1.3 |
+
+The first run averages about 13 minutes across the two. The later runs are not
+finished: the goal is for each run to take about 80 to 85 percent as long as the
+one before, and these shorten far faster, above all from the first run to the
+second.
+
+Lowering rock health later needs saves written at this step to be clamped on load.
+
+## 2026-12-01: Balance tools
+
+This is the first step toward keeping the game's numbers in one place. Nothing the
+player sees has changed, and no number has moved yet.
+
+- `content/balance/targets.gd` holds the pacing targets: floor 30, a first run of
+  10 to 15 minutes, and each later run taking 75 to 90 percent as long as the one
+  before. Run-to-run ratios are judged on the hands-off player only.
+- `tools/balance.sh table` writes the live numbers as one table, using the game's
+  own formulas. It covers the mine, guardians, drops, upgrades, Automatons,
+  prestige and progression. Farm, goals, jobs, ranks, ventures, tactics and the
+  Bastion are not in it yet.
+- `tools/balance.sh pace` runs the automated players and reports each run against
+  the targets, with the share of time spent blocked by each cause.
+  `report` reads a saved log again and `compare` puts two side by side.
+- `tools/balance.sh check` confirms that the same input gives the same output.
+
+All of these use a throwaway home folder, so they cannot touch a real save.
+
+Building these found a fault in `tools/pacing.gd`: leftover swing time passed from
+one campaign to the next when several ran together. It is fixed, and `check` now
+fails if one campaign changes another. The pacing table in the section above was
+measured with the fault, so some of its figures are off by a few tenths of a
+minute. With the fix the hands-off runs are 17.3, 7.4, 6.4, 4.1, 2.3, 2.0, 1.8
+and 1.2 minutes, and the active runs 9.0, 4.6, 4.6, 3.4, 2.9, 2.2, 1.9 and 1.6.
+The conclusion is the same: later runs shorten too fast.
+
+## 2026-12-01: loading saves after a number changes
+
+Changing a number must never reject a save or take away something the player
+owns. Damaged data (the wrong type, a negative or fractional number, nonsense) is
+refused or dropped as before. Nothing the player sees has changed, no number has
+moved, and the save is still version 7.
+
+- Owned levels, items and automata above a maximum are kept.
+- Timers and bad-luck counts are cut to today's limit.
+- A rock healthier than its floor allows is cut to the floor's health. A guardian
+  damaged beyond its health is left on its last point of health.
+- Opened chests stay opened.
+- A skill tree that costs more than the points earned is emptied, so every point
+  can be spent again.
+- The Bastion keeps the record of each tier, including tiers no longer offered.
+
+The limits that tell damage apart from an old, higher value are in
+`core/saved.gd`. They are wide, so a save edited by hand is now more likely to
+load. `tests/retuned_save.gd` covers these cases by writing values above today's
+limits. Temper accounting and the length of the ore and bar lists are still
+strict and change with the next save version.
+
+## 2026-12-01: balance numbers for the mine and guardians
+
+The numbers for the mine, the swing and the guardians are now in
+`content/balance/mine.gd` and `content/balance/guardians.gd`. Each tunable number
+has a comment saying what raising it does. No number has moved, nothing the player
+sees has changed, and the save is still version 7.
+
+- The game only reads these numbers.
+- Sizes that saves and screens are built around (rocks on a screen, floors, the
+  spacing and count of guardians) are constants. The tools refuse to change them.
+- Rock health and guardian health can each be set for single floors in a table.
+  Rock health must never fall from one floor to the next.
+- `tools/balance.sh table set=file.name:value,...` shows the numbers after a
+  change, and `tools/balance.sh try file.name:value,...` also runs the automated
+  player before and after. Neither writes the change to a file.
+
+`tests/balance_layer.gd` checks that the game's scripts do not change these
+numbers, that rock health never falls with depth, what the tools refuse, and that
+saves load with each tunable number halved and doubled. The check for changes
+reads the source for direct writes; it does not follow a table passed on under
+another name.
+
+## 2026-12-01: balance numbers for drops
+
+The numbers for blast kegs, Lode, geodes, chests and veins now live in
+`content/balance/drops.gd`. No value changed. The vein wait per kind, which was
+written into the vein code, is now four settings there, and the Salvage Cache
+texts read the cache setting. Single numbers can be tried for one tool run with
+`set=drops.name:value`; the tables are edited in the file. Chest rank limits and
+other values that set the shape of a save stay with their systems.
+
+## 2026-12-01: balance numbers for upgrades
+
+The track limits, player-level unlocks and prices of the pickaxe, field kit and
+Workshop upgrades now live in `content/balance/upgrades.gd`, with the Workshop's
+depth limit. No value changed. Each bar-priced track is now described by its
+first bar, how many levels it stays on a bar, and how the amount rises, in place
+of a line of code per track. Raising a track past the last bar keeps asking for
+the last bar. The two depth-limit numbers can be tried for one tool run with
+`set=upgrades.name:value`; the track table is edited in the file.
+
+## 2026-12-01: balance numbers for automata
+
+The automaton prices, upgrade limits and prices, shell price and strength,
+swing timing and the Cogs a rock is worth now live in
+`content/balance/automata.gd`. No value changed. Shell descriptions are built
+from these numbers. A level past the end of its price list asks the last price.
+
+A new switch, `levels_reset_on_reforge`, decides whether a Reforge takes Power,
+Speed and Reach back to level 0. It is off, so a Reforge keeps them as before.
+Automatons, Cogs and shells are kept either way, and the Reforge screen's lists
+follow the switch. Single numbers and this switch can be tried for one tool run
+with `set=automata.name:value`.

@@ -6,7 +6,7 @@ func _initialize() -> void:
 	var view = MineFloor.new()
 	var hits: Array[int] = []
 	view.strike_requested.connect(func(index: int): hits.append(index))
-	var values: Array[int] = []
+	var values: Array[float] = []
 	values.resize(20)
 	values.fill(8)
 	# The last two leave room for a floating panel along the bottom.

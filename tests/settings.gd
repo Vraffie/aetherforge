@@ -36,7 +36,7 @@ func _file() -> void:
 		_put(bad)
 		check(Preferences.read(SCRATCH) == Preferences.DEFAULTS, "a bad file gives the defaults: " + bad.left(40))
 	_put("{\"reduced_motion\":true,\"later\":5}")
-	check(Preferences.read(SCRATCH) == {"reduced_motion": true}, "unknown keys are ignored")
+	check(Preferences.read(SCRATCH) == Preferences.DEFAULTS.merged({"reduced_motion": true}, true), "unknown keys are ignored")
 	check(Preferences.DEFAULTS.reduced_motion == false, "reading never changes the defaults")
 	_remove(SCRATCH)
 

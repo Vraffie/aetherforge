@@ -2,12 +2,13 @@ extends Control
 # Cave floor view: scattered rocks, tap or hold to mine. It reports requested
 # hits through a signal and reads node health; the simulation decides outcomes.
 signal strike_requested(index: int)
+const Design = preload("res://ui/design.gd")
 const Shapes = preload("res://art/shapes.gd")
 const Palette = preload("res://art/palette.gd")
 const Materials = preload("res://content/materials.gd")
+const Swing = preload("res://domains/mining/swing.gd")
 # Rocks take a floor-seeded subset of a finer lattice, which leaves irregular gaps.
 const LATTICE := Vector2i(5, 6)
-const HOLD_INTERVAL: float = 0.5 # Two hits a second while held.
 const MAX_POPUPS: int = 24
 const POPUP_LIFE: float = 0.7
 const LEFT_LANE: float = 52.0 # Kept clear for the floating meters.
@@ -16,12 +17,14 @@ const TOP: float = 28.0
 const WALL: float = 22.0
 var compact: bool = false
 var reduced_motion: bool = false
-var nodes: Array[int] = []
-var max_hp: int = 1
+var nodes: Array[float] = []
+var max_hp: float = 1.0
 var floor_number: int = 0
 var pointer := Vector2(-1000, -1000)
 var holding: bool = false
 var hold_time: float = 0.0
+var hold_interval: float = Swing.hold_interval(0) # Seconds between held swings.
+var width: int = 0 # How many rocks beside the target a swing also reaches.
 var time_scale: float = 1.0 # How fast the game clock runs; holding keeps up with it.
 var swing: float = 0.0
 var cursor: int = 0
@@ -32,7 +35,7 @@ var notice: String = "" # Short message, such as the contents of a chest.
 var notice_left: float = 0.0
 var lode_marks: Array[int] = [] # The Lode grade on each rock, -1 for none.
 const LODE_COLORS: Array[Color] = [Palette.TEAL, Palette.VIOLET, Palette.AMBER]
-# Height at the bottom covered by a floating panel. Rocks and messages stay above it.
+# Height at the bottom covered by a floating panel. Rocks stay above it.
 var bottom_lane: float = 0.0:
 	set(value):
 		if value != bottom_lane:
@@ -54,7 +57,7 @@ func _init() -> void:
 	focus_mode = Control.FOCUS_ALL
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
-func show_state(values: Array[int], maximum: int, floor_value: int) -> void:
+func show_state(values: Array[float], maximum: float, floor_value: int) -> void:
 	if floor_value != floor_number or values.size() != nodes.size():
 		popups.clear()
 		shake.clear()
@@ -67,7 +70,7 @@ func show_state(values: Array[int], maximum: int, floor_value: int) -> void:
 	if values == nodes and floor_value == floor_number and maximum == max_hp:
 		return
 	nodes = values.duplicate()
-	max_hp = maxi(1, maximum)
+	max_hp = maxf(1.0, maximum)
 	floor_number = floor_value
 	queue_redraw()
 
@@ -96,10 +99,10 @@ func _draw_automata() -> void:
 		var shell: String = automata_worn[unit] if automata_worn[unit] != "" else "plain"
 		Shapes.draw(self, "automaton." + shell, automaton_position(unit), radius)
 
-func _feedback(index: int, amount: int) -> void:
+func _feedback(index: int, amount: float) -> void:
 	if popups.size() >= MAX_POPUPS:
 		popups.pop_front()
-	popups.append({"index": index, "text": "-%d" % amount, "age": 0.0})
+	popups.append({"index": index, "text": "-%s" % Design.full(amount), "age": 0.0, "crit": false})
 	shake[index] = 0.18
 
 func show_lodes(grades: Array[int]) -> void:
@@ -149,6 +152,23 @@ func rock_position(index: int) -> Vector2:
 	jitter.x += 0.12 if row % 2 == 1 else -0.12
 	return Vector2(WALL + (0.0 if compact else LEFT_LANE), WALL + TOP) + cell * (Vector2(slot % LATTICE.x, row) + Vector2(0.5, 0.5) + jitter)
 
+# The rocks a swing at this one also reaches, nearest first, as laid out here.
+func footprint(index: int) -> Array[int]:
+	if width <= 0:
+		return []
+	var cell := _cell()
+	var places: Array[Vector2] = []
+	for i in range(nodes.size()):
+		places.append(rock_position(i) / cell)
+	return Swing.around(places, nodes, index, width)
+
+# The swing just shown was critical: say so over the rocks it hit.
+func mark_crit() -> void:
+	for popup in popups:
+		if popup.age == 0.0 and not popup.text.ends_with("!"):
+			popup.text += "!"
+			popup.crit = true
+
 # Nearest rock in a direction, for keyboard movement over the scattered layout.
 func neighbor(from: int, direction: Vector2) -> int:
 	var best := from
@@ -185,8 +205,8 @@ func advance_hold(delta: float) -> void:
 	if not holding:
 		return
 	# At most one hit per update, so a stalled frame cannot release a burst.
-	hold_time = minf(hold_time + delta, HOLD_INTERVAL)
-	if hold_time >= HOLD_INTERVAL:
+	hold_time = minf(hold_time + delta, hold_interval)
+	if hold_time >= hold_interval:
 		var target := rock_at(pointer)
 		if target >= 0:
 			hold_time = 0.0
@@ -281,28 +301,32 @@ func _draw() -> void:
 			var bar := Rect2(at + Vector2(-radius, radius + 6), Vector2(radius * 2, 4))
 			draw_rect(bar, Palette.VOID)
 			draw_rect(Rect2(bar.position, Vector2(bar.size.x * nodes[i] / max_hp, bar.size.y)), Palette.TEAL)
-			draw_string_outline(font, bar.position + Vector2(0, -4), "%d" % nodes[i], HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 14, 4, Palette.VOID)
-			draw_string(font, bar.position + Vector2(0, -4), "%d" % nodes[i], HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 14, Palette.TEXT)
+			draw_string_outline(font, bar.position + Vector2(0, -4), Design.full(nodes[i]), HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 14, 4, Palette.VOID)
+			draw_string(font, bar.position + Vector2(0, -4), Design.full(nodes[i]), HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 14, Palette.TEXT)
 	_draw_automata()
 	for popup in popups:
 		var rise: float = 0.0 if reduced_motion else 28.0 * popup.age / POPUP_LIFE
 		var at := rock_position(popup.index) + Vector2(-radius, -radius - rise)
 		var alpha: float = 1.0 - popup.age / POPUP_LIFE
-		draw_string_outline(font, at, popup.text, HORIZONTAL_ALIGNMENT_CENTER, radius * 2, 18, 4, Color(Palette.VOID, alpha))
-		draw_string(font, at, popup.text, HORIZONTAL_ALIGNMENT_CENTER, radius * 2, 18, Color(Palette.AMBER, alpha))
+		var size_px: int = 22 if popup.crit else 18
+		draw_string_outline(font, at, popup.text, HORIZONTAL_ALIGNMENT_CENTER, radius * 2, size_px, 4, Color(Palette.VOID, alpha))
+		draw_string(font, at, popup.text, HORIZONTAL_ALIGNMENT_CENTER, radius * 2, size_px, Color(Palette.TEXT if popup.crit else Palette.AMBER, alpha))
 	if holding or swing > 0.0:
 		var tilt := -0.5 if reduced_motion else -1.0 + 1.6 * (swing / 0.18)
 		Shapes.draw(self, "icon.damage", pointer + Vector2(18, -18), 18.0, 0, tilt)
-	var left := nodes.reduce(func(total: int, hp: int) -> int: return total + int(hp > 0), 0) as int
+	var left := nodes.reduce(func(total: int, hp: float) -> int: return total + int(hp > 0), 0) as int
 	var caption := "Floor %d  ·  %s  ·  %d rocks left" % [floor_number, Materials.ORES[tier], left] if left > 0 else "Floor %d  ·  %s  ·  cleared" % [floor_number, Materials.ORES[tier]]
 	draw_string_outline(font, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, 5, Palette.VOID)
 	draw_string(font, Vector2(0, 17), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 14, Palette.TEXT)
 	if notice_left > 0.0:
-		var line := Vector2(0, size.y - WALL - 8 - bottom_lane)
-		draw_string_outline(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, 6, Palette.VOID)
-		draw_string(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, Palette.AMBER)
+		# Under the caption: on a short screen the bottom of the floor is scrolled
+		# out of sight. Wrapped to the floor's width.
+		var width := size.x - 2 * WALL
+		var line := Vector2(WALL, 44)
+		draw_multiline_string_outline(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 17, -1, 6, Palette.VOID)
+		draw_multiline_string(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 17, -1, Palette.AMBER)
 
-func _draw_damage(at: Vector2, radius: float, variant: int, hp: int) -> void:
+func _draw_damage(at: Vector2, radius: float, variant: int, hp: float) -> void:
 	# One crack per fifth of durability lost.
 	for i in range(int(ceil(5.0 * (max_hp - hp) / max_hp))):
 		var angle := TAU * (i / 5.0 + 0.2 * Shapes.noise(variant, 80 + i))

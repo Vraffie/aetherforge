@@ -5,42 +5,9 @@ extends RefCounted
 # There are fourteen kinds, one per ore and one per alloy, so 84 versions.
 # Every name and number here is a placeholder.
 const Materials = preload("res://content/materials.gd")
-# Numbered as the stock items are: 0-9 follow the ores, 10-13 the alloys.
-const KINDS: Array[Dictionary] = [
-	{"effect": "damage", "per": 3},
-	{"effect": "ore", "per": 3},
-	{"effect": "xp", "per": 3},
-	{"effect": "cogs", "per": 4},
-	{"effect": "crew", "per": 3},
-	{"effect": "gold", "per": 3},
-	{"effect": "luck", "per": 4},
-	{"effect": "yield", "per": 5},
-	{"effect": "ore", "per": 5},
-	{"effect": "damage", "per": 5},
-	{"effect": "damage", "per": 5},
-	{"effect": "gold", "per": 6},
-	{"effect": "luck", "per": 6},
-	{"effect": "yield", "per": 8},
-]
+const Saved = preload("res://core/saved.gd")
+const DropBalance = preload("res://content/balance/drops.gd")
 const EFFECTS: Dictionary = {"damage": "pickaxe damage", "ore": "ore from rocks", "xp": "XP from rocks", "cogs": "Cogs", "crew": "automaton damage", "gold": "Gold from sales", "luck": "vein chance", "yield": "vein yield"}
-# `permille` is the chance of the form, `limit` the most veins it takes to see that
-# form or a better one, and `pays` how many veins it is worth.
-const FORMS: Array[Dictionary] = [
-	{"title": "Plain", "permille": 700, "pays": 1, "limit": 0},
-	{"title": "Banded", "permille": 190, "pays": 2, "limit": 12},
-	{"title": "Sunlit", "permille": 70, "pays": 5, "limit": 30},
-	{"title": "Prismatic", "permille": 30, "pays": 25, "limit": 100},
-	{"title": "Starlit", "permille": 9, "pays": 100, "limit": 350},
-	{"title": "Eclipse", "permille": 1, "pays": 500, "limit": 2000},
-]
-const CARVE_MAX: int = 10
-const ORE_CARVE_BASE: int = 10 # The next level costs this times its number.
-const ALLOY_CARVE_BASE: int = 8
-const SURVEY_BARS: int = 5 # Bars of the ore, once more for every tier.
-const SURVEY_VEINS: int = 15 # Veins of the ore before it.
-const ALLOY_SURVEY_BARS: int = 2
-const ALLOY_SURVEY_VEINS: int = 10 # Of each part.
-const CERTAIN: int = 3 # A kind is certain within this times its usual wait.
 const CHANCE_BASE: int = 10000
 const LIMIT: int = 9223372036854775807
 const COUNT_MAX: int = 1000000000000
@@ -54,55 +21,72 @@ var held: Array[int] = []
 var carved: Array[int] = []
 var seen: Array[int] = [] # Per kind: one bit for each form ever found.
 var fraction: Array[int] = [] # Per kind: hundredths of a vein carried over.
+var charm: int = 0 # Percent more vein chance from outside the carvings. Never saved.
 var _news: Array = [] # The best find not yet announced. Never saved.
 
 func _init() -> void:
-	since.resize(FORMS.size())
+	since.resize(DropBalance.vein_forms.size())
 	since.fill(0)
 	for list in [dry, held, carved, seen, fraction]:
-		list.resize(KINDS.size())
+		list.resize(DropBalance.vein_kinds.size())
 		list.fill(0)
-	surveyed.resize(KINDS.size())
+	surveyed.resize(DropBalance.vein_kinds.size())
 	surveyed.fill(false)
 
 static func exists(kind: int) -> bool:
-	return kind >= 0 and kind < KINDS.size()
+	return kind >= 0 and kind < DropBalance.vein_kinds.size()
 
 static func title(kind: int) -> String:
 	return "%s vein" % Materials.short_name(kind)
 
 static func versions() -> int:
-	return KINDS.size() * FORMS.size()
+	return DropBalance.vein_kinds.size() * DropBalance.vein_forms.size()
 
 # The ore tiers on whose floors this kind turns up.
 static func tiers(kind: int) -> Array:
 	return [kind] if kind < Materials.BARS else Materials.ALLOYS[kind - Materials.BARS].parts
 
+# Which kinds carve an effect, and which turn up on a tier. Hits and broken rocks
+# ask all the time, so each answer is worked out once.
+static var _by_effect: Dictionary = {}
+static var _by_tier: Dictionary = {}
+
+static func _giving(effect: String) -> Array:
+	if not _by_effect.has(effect):
+		_by_effect[effect] = range(DropBalance.vein_kinds.size()).filter(func(kind: int) -> bool: return DropBalance.vein_kinds[kind].effect == effect)
+	return _by_effect[effect]
+
+static func _on_tier(tier: int) -> Array:
+	if not _by_tier.has(tier):
+		_by_tier[tier] = range(DropBalance.vein_kinds.size()).filter(func(kind: int) -> bool: return tiers(kind).has(tier))
+	return _by_tier[tier]
+
 # One rock in this many holds the vein, before any bonus.
 static func rarity(kind: int) -> int:
-	return 15 + 3 * kind if kind < Materials.BARS else 60 + 20 * (kind - Materials.BARS)
+	if kind < Materials.BARS:
+		return DropBalance.vein_rarity_base + DropBalance.vein_rarity_step * kind
+	return DropBalance.vein_alloy_rarity_base + DropBalance.vein_alloy_rarity_step * (kind - Materials.BARS)
 
 static func certain_within(kind: int) -> int:
-	return CERTAIN * rarity(kind)
+	return DropBalance.vein_certain * rarity(kind)
 
 # Out of CHANCE_BASE, with the carved chance bonus counted.
 func threshold(kind: int) -> int:
-	return CHANCE_BASE * (100 + bonus("luck")) / (100 * rarity(kind))
+	return CHANCE_BASE * (100 + bonus("luck")) * (100 + charm) / (10000 * rarity(kind))
 
 # The whole of one carved effect.
 func bonus(effect: String) -> int:
 	var total := 0
-	for kind in range(KINDS.size()):
-		if KINDS[kind].effect == effect:
-			total += carved[kind] * KINDS[kind].per
+	for kind in _giving(effect):
+		total += carved[kind] * DropBalance.vein_kinds[kind].per
 	return total
 
 func found_versions(kind: int = -1) -> int:
 	var total := 0
-	for each in range(KINDS.size()):
+	for each in range(DropBalance.vein_kinds.size()):
 		if kind >= 0 and each != kind:
 			continue
-		for form in range(FORMS.size()):
+		for form in range(DropBalance.vein_forms.size()):
 			total += (seen[each] >> form) & 1
 	return total
 
@@ -113,12 +97,12 @@ func yield_percent() -> int:
 # What a survey takes: stock items and veins, each as [which, amount].
 static func survey_cost(kind: int) -> Dictionary:
 	if kind < Materials.BARS:
-		var veins: Array = [[kind - 1, SURVEY_VEINS]] if kind > 0 else []
-		return {"bars": [[kind, SURVEY_BARS * (kind + 1)]], "veins": veins}
+		var veins: Array = [[kind - 1, DropBalance.vein_survey_veins]] if kind > 0 else []
+		return {"bars": [[kind, DropBalance.vein_survey_bars * (kind + 1)]], "veins": veins}
 	var parts: Array = []
 	for part in tiers(kind):
-		parts.append([part, ALLOY_SURVEY_VEINS])
-	return {"bars": [[kind, ALLOY_SURVEY_BARS]], "veins": parts}
+		parts.append([part, DropBalance.vein_alloy_survey_veins])
+	return {"bars": [[kind, DropBalance.vein_alloy_survey_bars]], "veins": parts}
 
 # True when the floors this kind turns up on have been seen.
 func reached(kind: int, best_floor: int) -> bool:
@@ -145,10 +129,10 @@ func survey(kind: int, stock: Array[int], best_floor: int) -> bool:
 	return true
 
 func carve_cost(kind: int) -> int:
-	return (ORE_CARVE_BASE if kind < Materials.BARS else ALLOY_CARVE_BASE) * (carved[kind] + 1)
+	return (DropBalance.vein_ore_carve_base if kind < Materials.BARS else DropBalance.vein_alloy_carve_base) * (carved[kind] + 1)
 
 func can_carve(kind: int) -> bool:
-	return exists(kind) and surveyed[kind] and carved[kind] < CARVE_MAX and held[kind] >= carve_cost(kind)
+	return exists(kind) and surveyed[kind] and carved[kind] < DropBalance.vein_carve_max and held[kind] >= carve_cost(kind)
 
 func carve(kind: int) -> bool:
 	if not can_carve(kind):
@@ -160,8 +144,8 @@ func carve(kind: int) -> bool:
 # A rock of this ore tier broke. Its one digest decides every vein it can hold.
 func collect(seed_value: int, tier: int) -> void:
 	var here: Array[int] = []
-	for kind in range(KINDS.size()):
-		if surveyed[kind] and tiers(kind).has(tier):
+	for kind in _on_tier(tier):
+		if surveyed[kind]:
 			here.append(kind)
 	if here.is_empty() or rolls >= COUNT_MAX:
 		return
@@ -179,22 +163,22 @@ func collect(seed_value: int, tier: int) -> void:
 func _form(seed_value: int) -> int:
 	var roll: int = ("%d:vein-form:%d" % [seed_value, found]).sha256_buffer().decode_u32(0) % 1000
 	var form := 0
-	var below: int = FORMS[0].permille
-	while roll >= below and form < FORMS.size() - 1:
+	var below: int = DropBalance.vein_forms[0].permille
+	while roll >= below and form < DropBalance.vein_forms.size() - 1:
 		form += 1
-		below += FORMS[form].permille
-	for better in range(FORMS.size() - 1, form, -1):
-		if since[better] + 1 >= FORMS[better].limit:
+		below += DropBalance.vein_forms[form].permille
+	for better in range(DropBalance.vein_forms.size() - 1, form, -1):
+		if since[better] + 1 >= DropBalance.vein_forms[better].limit:
 			return better
 	return form
 
 func _find(seed_value: int, kind: int) -> void:
 	var form := _form(seed_value)
-	for each in range(1, FORMS.size()):
+	for each in range(1, DropBalance.vein_forms.size()):
 		since[each] = 0 if form >= each else since[each] + 1
 	var new_version: bool = (seen[kind] >> form) & 1 == 0
 	seen[kind] |= 1 << form
-	var total: int = FORMS[form].pays * yield_percent() + fraction[kind]
+	var total: int = DropBalance.vein_forms[form].pays * yield_percent() + fraction[kind]
 	var amount: int = total / 100
 	fraction[kind] = total % 100
 	held[kind] += mini(amount, LIMIT - held[kind])
@@ -229,26 +213,28 @@ func restore(saved: Variant) -> void:
 		rolls = int(saved.rolls)
 	if _whole(saved.get("found"), COUNT_MAX):
 		found = int(saved.found)
-	var waits := _list(saved, "since", FORMS.size())
+	var waits := _list(saved, "since", DropBalance.vein_forms.size())
 	for form in range(1, waits.size()):
-		if _whole(waits[form], FORMS[form].limit - 1):
-			since[form] = int(waits[form])
-	var open := _list(saved, "surveyed", KINDS.size())
-	var amounts := _list(saved, "held", KINDS.size())
-	var misses := _list(saved, "dry", KINDS.size())
-	var cuts := _list(saved, "carved", KINDS.size())
-	var forms := _list(saved, "seen", KINDS.size())
-	var parts := _list(saved, "fraction", KINDS.size())
-	for kind in range(KINDS.size()):
+		var passed := Saved.cut(waits[form], 0, DropBalance.vein_forms[form].limit - 1)
+		if passed >= 0:
+			since[form] = passed
+	var open := _list(saved, "surveyed", DropBalance.vein_kinds.size())
+	var amounts := _list(saved, "held", DropBalance.vein_kinds.size())
+	var misses := _list(saved, "dry", DropBalance.vein_kinds.size())
+	var cuts := _list(saved, "carved", DropBalance.vein_kinds.size())
+	var forms := _list(saved, "seen", DropBalance.vein_kinds.size())
+	var parts := _list(saved, "fraction", DropBalance.vein_kinds.size())
+	for kind in range(DropBalance.vein_kinds.size()):
 		if not open.is_empty() and open[kind] is bool:
 			surveyed[kind] = open[kind]
 		if not amounts.is_empty() and amounts[kind] is String and amounts[kind].length() <= 19 and amounts[kind].is_valid_int() and amounts[kind].to_int() >= 0 and str(amounts[kind].to_int()) == amounts[kind]:
 			held[kind] = amounts[kind].to_int()
-		if not misses.is_empty() and _whole(misses[kind], certain_within(kind) - 1):
-			dry[kind] = int(misses[kind])
-		if not cuts.is_empty() and _whole(cuts[kind], CARVE_MAX):
+		var missed := -1 if misses.is_empty() else Saved.cut(misses[kind], 0, certain_within(kind) - 1)
+		if missed >= 0:
+			dry[kind] = missed
+		if not cuts.is_empty() and Saved.level(cuts[kind]): # Kept above today's top.
 			carved[kind] = int(cuts[kind])
-		if not forms.is_empty() and _whole(forms[kind], (1 << FORMS.size()) - 1):
+		if not forms.is_empty() and _whole(forms[kind], (1 << DropBalance.vein_forms.size()) - 1):
 			seen[kind] = int(forms[kind])
 		if not parts.is_empty() and _whole(parts[kind], 99):
 			fraction[kind] = int(parts[kind])

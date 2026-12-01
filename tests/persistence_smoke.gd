@@ -28,7 +28,7 @@ func _countdown() -> void:
 	s.advance(15)
 	check(s.buy_skill("spark") and s.buy_skill("quiet") and not codec.decode(codec.encode(s,100)).is_empty(), "shorter wait still saves")
 	var data: Dictionary = JSON.parse_string(codec.encode(Session.new(),100))
-	for bad in [-1, 20, 1.5, "3"]:
+	for bad in [-1, 1.5, "3"]:
 		data.respawn_ticks = bad
 		check(codec.decode(JSON.stringify(data)).is_empty(), "rejects countdown %s" % str(bad))
 	data.erase("respawn_ticks")
@@ -57,7 +57,7 @@ func _marked(marks: int) -> String:
 # An unreadable file in the slot is kept, reported and never written over.
 func _slots() -> void:
 	var codec = Save.new()
-	var newer := _marked(1).replace('"version":6','"version":99')
+	var newer := _marked(1).replace('"version":7','"version":99')
 	check(newer != _marked(1), "made a save from a newer version")
 
 	_clear()

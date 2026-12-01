@@ -4,6 +4,11 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Page = preload("res://ui/reforge_page.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
+const Ladder = preload("res://domains/mining/ladder.gd")
+const Guardians = preload("res://domains/mining/guardians.gd")
+const AutomataBalance = preload("res://content/balance/automata.gd")
+const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 var failures: Array[String] = []
 
 func check(condition: bool, label: String) -> void:
@@ -15,11 +20,15 @@ func _init() -> void:
 	_gate()
 	_first_cycle()
 	_preview_and_apply()
+	_automaton_levels()
 	_bonus()
 	_heirlooms()
 	_saves()
 	_page()
 	_heirloom_page()
+	_great()
+	_great_saves()
+	_honest_preview()
 	for failure in failures.slice(0, 10):
 		print(failure)
 	print(JSON.stringify({"suite": "reforge", "passed": failures.is_empty()}))
@@ -80,16 +89,20 @@ func _gate() -> void:
 	check(not offer.available and offer.temper_gain == 0, "locked below floor 15")
 	var before: String = Save.new().encode(s, 1)
 	check(not Reforge.apply(s, offer.revision) and Save.new().encode(s, 1) == before, "locked apply changes nothing")
-	check(Reforge.temper_for(15, {}) == 1 and Reforge.temper_for(30, {}) == 16 and Reforge.temper_for(1, {}) == 0, "one Temper per floor from the gate")
-	check(Reforge.temper_for(15, {"quench": 1}) == 2 and Reforge.temper_for(24, {"quench": 1}) == 11 and Reforge.temper_for(30, {"quench": 10}) == 32 and Reforge.temper_for(14, {"quench": 10}) == 0, "Quench Stone raises the pay, rounded up")
-	check(Reforge.most_per_reforge() == 32, "largest single payment")
+	check(Reforge.temper_for(15, {}) == 8 and Reforge.temper_for(30, {}) == 16 and Reforge.temper_for(1, {}) == 0 and Reforge.temper_for(14, {}) == 0, "half at the gate, full at the last floor")
+	for deeper in range(16, 31):
+		check(Reforge.temper_for(deeper, {}) >= Reforge.temper_for(deeper - 1, {}), "floor %d never pays less" % deeper)
+	check(Reforge.temper_for(15, {"quench": 1}) == 9 and Reforge.temper_for(24, {"quench": 1}) == 14 and Reforge.temper_for(30, {"quench": 10}) == 32 and Reforge.temper_for(14, {"quench": 10}) == 0, "Quench Stone raises the pay, rounded up")
+	check(Reforge.temper_for(30, {"quench": 10}, {"anvil": 5}) == 40 and Reforge.temper_for(15, {}, {"anvil": 1}) == 9, "the Anvil adds to it")
+	check(Reforge.most_per_reforge() == 40, "largest single payment")
+	check(Reforge.next_floor(15, {}, {}) == 17 and Reforge.next_floor(30, {}, {}) == 0 and Reforge.next_floor(3, {}, {}) == 17, "the next floor that pays more")
 
 # Exercise the same domain actions used by the UI from a fresh game.
 # With a fixed Heirloom seed, a repeat run must produce the same saved state.
 func first_cycle(batch: int) -> String:
 	var s = Session.new()
 	s.heirloom_seed = 17
-	while s.mining.deepest < Reforge.GATE_FLOOR:
+	while s.mining.deepest < PrestigeBalance.gate_floor:
 		for index in range(s.mining.nodes.size()):
 			while s.mining.nodes[index] > 0:
 				s.strike(index)
@@ -116,8 +129,8 @@ func _first_cycle() -> void:
 	check(first == first_cycle(7), "fresh first-cycle action sequence reproduces the same persistent state")
 	var veteran = Session.new()
 	veteran.reforges = 1
-	veteran.mining.deepest = Reforge.GATE_FLOOR
-	veteran.guardians.beaten = veteran.guardians.passed_by(Reforge.GATE_FLOOR)
+	veteran.mining.deepest = PrestigeBalance.gate_floor
+	veteran.guardians.beaten = veteran.guardians.passed_by(PrestigeBalance.gate_floor)
 	check(Reforge.preview(veteran).available, "existing prestige players keep access")
 
 func _preview_and_apply() -> void:
@@ -126,7 +139,7 @@ func _preview_and_apply() -> void:
 	var before: String = codec.encode(s, 1)
 	var offer: Dictionary = Reforge.preview(s)
 	check(codec.encode(s, 1) == before, "preview changes nothing")
-	check(offer.available and offer.temper_gain == 6 and offer.reset == Reforge.RESET_TEXT and offer.kept == Reforge.KEPT_TEXT, "preview lists the offer")
+	check(offer.available and offer.temper_gain == 10 and offer.reset == Reforge.RESET_TEXT and offer.kept == Reforge.KEPT_TEXT, "preview lists the offer")
 	s.mining.deepest = 21
 	s.guardians.beaten = s.guardians.passed_by(21)
 	var deeper: String = codec.encode(s, 1)
@@ -152,11 +165,33 @@ func _preview_and_apply() -> void:
 	check(s.auto_enabled and s.automation_unlocked, "keeps automation")
 	check(s.chests == chests and chests.rocks_broken == 130 and chests.caches_opened == 2 and chests.coffers_opened == 2, "keeps chests and sigils")
 	check(s.bastion == bastion and bastion.marks == kept.marks and bastion.power == kept.power and bastion.best == kept.best and bastion.workshop == kept.workshop and bastion.tier == 2, "keeps the Bastion")
-	check(s.temper == 10 and s.reforges == 1, "pays Temper on top of what is held")
+	check(s.temper == 14 and s.reforges == 1, "pays Temper on top of what is held")
 	check(s.heirlooms == {"maul": 2, "compass": 1} and s.heirloom_seed == 9 and s.mining.ore_percent == 110 * (100 + 10 * s.levels.seams) / 100, "keeps Heirlooms and what they do")
 	check(s.automata.targets.is_empty(), "automatons forget the old floor")
 	check(s.refinery.duration == 60 - 10 * chests.rank("ember") - 2 * s.levels.bellows, "kept bonuses apply to the new forge")
 	check(s.cap("edge") == 3 and s.levels.edge == 5 and s.buy("edge") == 0, "kept levels stay above the depth cap")
+
+# Automatons, Cogs and shells are always kept. Their upgrade levels are kept or
+# start over, as the balance setting says, and the preview says which.
+func _automaton_levels() -> void:
+	var usual := AutomataBalance.levels_reset_on_reforge
+	for resets in [false, true]:
+		AutomataBalance.levels_reset_on_reforge = resets
+		var s = played()
+		s.automata.cogs = 100000
+		check(s.automata.buy_automaton() and s.automata.buy_shell("hauler") and s.automata.wear(0, "hauler"), "an automaton with a shell")
+		for id in AutomataBalance.tracks:
+			check(s.automata.buy_upgrade(id), "bought " + id)
+		var cogs: int = s.automata.cogs
+		var offer: Dictionary = Reforge.preview(s)
+		check(offer.reset.has("Automaton Power, Speed and Reach levels") == resets and offer.kept.has(Reforge.CREW_KEPT) != resets and offer.kept.has("Automatons, Cogs and shells") == resets, "the lists match the setting %s: %s" % [resets, offer.kept])
+		check(Reforge.apply(s, offer.revision), "reforges")
+		var level := 0 if resets else 1
+		for id in AutomataBalance.tracks:
+			check(s.automata.level(id) == level, "%s after a Reforge with the setting %s" % [id, resets])
+		check(s.automata.count == 1 and s.automata.cogs == cogs and s.automata.shells == ["hauler"] and s.automata.worn == ["hauler"], "keeps the automaton, Cogs and shell")
+		check(Save.new().decode(Save.new().encode(s, 1)).get("session") != null, "the save loads")
+	AutomataBalance.levels_reset_on_reforge = usual
 
 func _bonus() -> void:
 	var s = Session.new()
@@ -201,14 +236,14 @@ func _heirlooms() -> void:
 	s.temper = 100000
 	s.heirloom_seed = 7
 	var order: Array[String] = []
-	for i in range(Heirlooms.ITEMS.size()):
+	for i in range(PrestigeBalance.heirlooms.size()):
 		check(Heirlooms.unlock_price(s.heirlooms) == 1 << i, "unlock %d costs double the one before" % i)
 		var expected := Heirlooms.next_pick(s.heirlooms, 7)
 		var held: int = s.temper
 		var id: String = s.unlock_heirloom()
 		check(id == expected and held - s.temper == 1 << i and s.heirlooms.get(id, 0) == 1, "unlock %d gives level 1" % i)
 		order.append(id)
-	check(order[0] == Heirlooms.FIRST and s.heirlooms.size() == Heirlooms.ITEMS.size(), "maul first, then every other once")
+	check(order[0] == Heirlooms.FIRST and s.heirlooms.size() == PrestigeBalance.heirlooms.size(), "maul first, then every other once")
 	check(Heirlooms.unlock_price(s.heirlooms) == -1 and s.unlock_heirloom() == "", "nothing left to unlock")
 	var again = Session.new()
 	again.temper = 100000
@@ -219,7 +254,7 @@ func _heirlooms() -> void:
 	for seed_value in range(1, 201):
 		seconds[Heirlooms.next_pick({"maul": 1}, seed_value)] = true
 		check(Heirlooms.next_pick({}, seed_value) == "maul", "first is fixed")
-	check(seconds.size() == Heirlooms.ITEMS.size() - 1 and not seconds.has("maul"), "every other one can come second")
+	check(seconds.size() == PrestigeBalance.heirlooms.size() - 1 and not seconds.has("maul"), "every other one can come second")
 	var prices: Array[int] = []
 	for from in range(1, 6):
 		prices.append(Heirlooms.price_at("maul", from))
@@ -241,16 +276,16 @@ func _saves() -> void:
 	s.unlock_heirloom()
 	s.upgrade_heirloom("maul")
 	s.unlock_heirloom()
-	check(s.temper == 1 and s.heirlooms.size() == 2 and s.heirlooms.maul == 2, "spent 5 of 6 Temper")
+	check(s.temper == 5 and s.heirlooms.size() == 2 and s.heirlooms.maul == 2, "spent 5 of 10 Temper")
 	var raw: String = codec.encode(s, 100)
 	var loaded: Dictionary = codec.decode(raw)
 	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "reforged run reloads")
 	if not loaded.is_empty():
 		var back = loaded.session
-		check(back.temper == 1 and back.heirlooms == s.heirlooms and back.heirloom_seed == 11 and typeof(back.heirlooms.maul) == TYPE_INT, "Temper and Heirlooms restored")
+		check(back.temper == 5 and back.heirlooms == s.heirlooms and back.heirloom_seed == 11 and typeof(back.heirlooms.maul) == TYPE_INT, "Temper and Heirlooms restored")
 		check(back.strike_damage() == s.strike_damage() and back.mining.ore_percent == s.mining.ore_percent and back.refinery.duration == s.refinery.duration, "effects restored")
 	var data: Dictionary = JSON.parse_string(raw)
-	for broken in [["temper", -1], ["temper", 28], ["temper", 1.5], ["temper", "1"], ["reforges", "0"], ["reforges", "7"], ["reforges", "-1"], ["reforges", 1], ["heirlooms", []], ["heirlooms", {"compass": 1}], ["heirlooms", {"maul": 21}], ["heirlooms", {"maul": 0}], ["heirlooms", {"maul": 1.5}], ["heirlooms", {"maul": 1, "nope": 1}], ["heirlooms", {"maul": 20}], ["heirloom_seed", -1], ["heirloom_seed", 1.5]]:
+	for broken in [["temper", -1], ["temper", 36], ["temper", 1.5], ["temper", "1"], ["reforges", "0"], ["reforges", "11"], ["reforges", "-1"], ["reforges", 1], ["heirlooms", []], ["heirlooms", {"compass": 1}], ["heirlooms", {"maul": 21}], ["heirlooms", {"maul": 0}], ["heirlooms", {"maul": 1.5}], ["heirlooms", {"maul": 1, "nope": 1}], ["heirlooms", {"maul": 20}], ["heirloom_seed", -1], ["heirloom_seed", 1.5]]:
 		var copy := data.duplicate(true)
 		copy[broken[0]] = broken[1]
 		check(codec.decode(JSON.stringify(copy)).is_empty(), "rejects bad %s %s" % broken)
@@ -266,6 +301,7 @@ func _older_saves(codec, data: Dictionary) -> void:
 	for key in ["temper", "heirlooms", "heirloom_seed"]:
 		fifth.erase(key)
 	fifth.version = 5
+	fifth.nodes = fifth.nodes.map(func(text): return int(text)) # Numbers before version 7.
 	fifth.heat = 44
 	fifth.reforges = "3"
 	var migrated: Dictionary = codec.decode(JSON.stringify(fifth))
@@ -284,6 +320,105 @@ func _older_saves(codec, data: Dictionary) -> void:
 	check(not oldest.is_empty() and oldest.session.temper == 0 and oldest.session.reforges == 0, "version 4 loads with no Temper")
 	if not migrated.is_empty() and not oldest.is_empty():
 		check(migrated.session.strike_damage() == oldest.session.strike_damage() and migrated.session.mining.ore_percent == oldest.session.mining.ore_percent, "44 Temper adds no bonus until spent")
+
+func _great() -> void:
+	var s = Session.new()
+	s.temper = 1000
+	check(not s.buy_great_heirloom("anvil") and s.temper == 1000, "locked before the Deep Colossus")
+	s.guardians.beaten = 7
+	check(not s.buy_great_heirloom("anvil") and Ladder.goal(s, Heirlooms.GREAT_GATE) == "Beat the Deep Colossus on floor 24", "one guardian short")
+	s.guardians.beaten = 8
+	s.apply_bonuses()
+	check(not s.buy_great_heirloom("maul") and not s.buy_great_heirloom("nope"), "only Great Heirlooms")
+	var armour: int = s.guardians.armour()
+	var vein: int = s.veins.threshold(0)
+	check(s.buy_great_heirloom("wedge") and s.temper == 984 and s.guardians.armour() == armour - 2, "the Wedge cuts armour")
+	check(s.buy_great_heirloom("dowser") and s.temper == 972 and vein == 666 and s.veins.threshold(0) == 733, "the Dowser raises the vein chance")
+	check(Save.offline_limit(s) == ProgressionBalance.offline_seconds, "four hours without the Lantern")
+	check(s.buy_great_heirloom("lantern") and Save.offline_limit(s) == ProgressionBalance.offline_seconds + 1800, "half an hour more")
+	check(s.buy_great_heirloom("lantern") and not s.buy_great_heirloom("lantern") and s.temper == 972 - 50 and Save.offline_limit(s) == ProgressionBalance.offline_seconds + 3600, "an hour at the top")
+	for project in ["shift", "lamps", "watch"]:
+		s.research.done.append(project)
+	check(Save.offline_limit(s) == 8 * 3600 and ProgressionBalance.offline_seconds_most == 8 * 3600, "research and the Lantern reach eight hours")
+	var before: int = Reforge.temper_for(24, s.heirlooms, s.great_heirlooms)
+	check(s.buy_great_heirloom("anvil") and Reforge.temper_for(24, s.heirlooms, s.great_heirlooms) > before, "the Anvil raises Temper pay")
+	check(Heirlooms.great_spent(s.great_heirlooms) == 1000 - s.temper and Heirlooms.spent(s.heirlooms) == 0, "spent matches what was paid")
+	while s.buy_great_heirloom("anvil"):
+		pass
+	check(s.great_heirlooms.anvil == 5 and Heirlooms.great_price(s.great_heirlooms, "anvil") == -1, "stops at the top level")
+	s.temper = 0
+	check(not s.buy_great_heirloom("wedge") and s.great_heirlooms.wedge == 1, "cannot go below zero")
+	s.mining.deepest = 24
+	s.bastion.best[0] = 1
+	var held: Dictionary = s.great_heirlooms.duplicate()
+	check(Reforge.apply(s, Reforge.revision(s)) and s.great_heirlooms == held and s.guardians.armour() == Guardians.armour_of(8) - 2 and s.veins.charm == 10, "a Reforge keeps them")
+
+func _great_saves() -> void:
+	var codec = Save.new()
+	var s = played(24)
+	s.heirloom_seed = 11
+	s.reforges = 9
+	s.temper = 100
+	s.guardians.beaten = 8
+	check(s.buy_great_heirloom("anvil") and s.buy_great_heirloom("dowser"), "bought")
+	var raw: String = codec.encode(s, 100)
+	var loaded: Dictionary = codec.decode(raw)
+	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "Great Heirlooms reload")
+	if not loaded.is_empty():
+		check(loaded.session.great_heirlooms == s.great_heirlooms and typeof(loaded.session.great_heirlooms.anvil) == TYPE_INT and loaded.session.veins.charm == 10, "and work")
+	var data: Dictionary = JSON.parse_string(raw)
+	var older := data.duplicate(true)
+	older.erase("great_heirlooms")
+	var plain: Dictionary = codec.decode(JSON.stringify(older))
+	check(not plain.is_empty() and plain.session.great_heirlooms.is_empty() and plain.session.temper == s.temper, "a save without them loads")
+	for bad in [[], 7, "x", {"nope": 1}, {"anvil": 0}, {"anvil": 99}, {"anvil": 1.5}, {"anvil": "1"}]:
+		var copy := data.duplicate(true)
+		copy.great_heirlooms = bad
+		var kept: Dictionary = codec.decode(JSON.stringify(copy))
+		check(not kept.is_empty() and kept.session.great_heirlooms.is_empty() and kept.session.temper == s.temper, "left out, not refused: %s" % [bad])
+	var mixed := data.duplicate(true)
+	mixed.great_heirlooms = {"anvil": 1, "wedge": -3}
+	var some: Dictionary = codec.decode(JSON.stringify(mixed))
+	check(not some.is_empty() and some.session.great_heirlooms == {"anvil": 1}, "the good ones stay")
+	var rich := data.duplicate(true)
+	rich.reforges = "3"
+	rich.great_heirlooms = {"anvil": 5, "wedge": 5, "dowser": 5, "lantern": 2}
+	var trimmed: Dictionary = codec.decode(JSON.stringify(rich))
+	check(not trimmed.is_empty() and trimmed.session.great_heirlooms.is_empty(), "more than the Reforges paid is left out")
+	# A save made when a Reforge paid less keeps everything it holds.
+	var thrifty := data.duplicate(true)
+	thrifty.erase("great_heirlooms")
+	thrifty.reforges = "40"
+	thrifty.temper = 3
+	thrifty.heirlooms = {"maul": 3, "compass": 2}
+	var kept_all: Dictionary = codec.decode(JSON.stringify(thrifty))
+	check(kept_all.is_empty(), "less Temper than one per Reforge is still refused")
+	thrifty.reforges = "12"
+	kept_all = codec.decode(JSON.stringify(thrifty))
+	check(not kept_all.is_empty() and kept_all.session.temper == 3 and kept_all.session.heirlooms == {"maul": 3, "compass": 2}, "an older save keeps what it has")
+
+func _honest_preview() -> void:
+	var s = played(20)
+	var offer: Dictionary = Reforge.preview(s)
+	check(offer.floor_pay == 10 and offer.bonus_percent == 0 and offer.next_floor == 21 and offer.next_gain == 11, "how the pay is made up")
+	check(offer.buys[0] == "Unlock Founder's Maul, +15% pickaxe damage (1 Temper)", "names what the Temper buys: %s" % [offer.buys])
+	check(offer.losing.contains("deepest floor 20") and offer.losing.contains("%d Gold" % s.market.gold), "names what is lost now")
+	var page = Page.new()
+	page.show_state(s)
+	check(page.offer_label.text.contains("+10 Temper") and page.offer_label.text.contains("Floor 21 would pay 11"), page.offer_label.text)
+	check(page.buys_label.text.contains("any one of these") and page.losing_label.text == offer.losing, "shows both")
+	var words: String = page.offer_label.text + page.buys_label.text + page.losing_label.text
+	check(not words.to_lower().contains("multiplier"), "no total multiplier")
+	check(page.great_rows.size() == PrestigeBalance.great_heirlooms.size() and page.great_rows.anvil.buy.disabled and page.great_rows.anvil.buy.text == "Locked" and page.great_rows.anvil.effect.text.contains("Beat the Deep Colossus"), "locked with its goal")
+	s.guardians.beaten = 8
+	s.temper = 30
+	page.show_state(s)
+	var asked: Array[String] = []
+	page.great_requested.connect(func(id: String): asked.append(id))
+	check(not page.great_rows.anvil.buy.disabled and page.great_rows.anvil.buy.text.contains("24 Temper") and page.great_rows.lantern.effect.text.contains("4 h 0 min"), "open once beaten")
+	page.great_rows.anvil.buy.pressed.emit()
+	check(asked == (["anvil"] as Array[String]), "asks for it")
+	page.free()
 
 func _page() -> void:
 	var page = Page.new()
@@ -322,7 +457,7 @@ func _heirloom_page() -> void:
 	page.heirloom_tab.pressed.emit()
 	check(page.heirloom_view.visible and not page.reforge_view.visible and page.armed == "", "switching views drops the confirmation")
 	check(page.unlock_button.disabled and page.unlock_button.text.contains("1 Temper") and page.odds_label.text.contains("Founder's Maul"), "first unlock is announced")
-	check(page.rows.size() == Heirlooms.ITEMS.size() and page.rows.maul.buy.disabled and page.rows.maul.title.text.contains("locked"), "locked rows are listed")
+	check(page.rows.size() == PrestigeBalance.heirlooms.size() and page.rows.maul.buy.disabled and page.rows.maul.title.text.contains("locked"), "locked rows are listed")
 	s.temper = 10
 	page.show_state(s)
 	check(not page.unlock_button.disabled and page.held_label.text.contains("10 Temper"), "can unlock")
