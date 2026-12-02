@@ -278,3 +278,6 @@ static func guardians(adapter,updates:Dictionary)->void:
 static func mining(owner,updates:Dictionary)->void:preload("res://components/mining/testing.gd").patch(owner,updates)
 static func mining_path(owner,field:String,keys:Array,value:Variant)->void:preload("res://components/mining/testing.gd").path(owner,field,keys,value)
 static func mining_edit(owner,field:String,op:String,args:Array)->void:preload("res://components/mining/testing.gd").edit(owner,field,op,args)
+
+static func bench(owner,updates:Dictionary)->void:preload("res://components/bench/testing.gd").patch(owner,updates)
+static func bench_level(owner,id:String,value:int)->void:preload("res://components/bench/testing.gd").level(owner,id,value)

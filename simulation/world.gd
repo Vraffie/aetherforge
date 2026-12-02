@@ -1,4 +1,5 @@
 extends RefCounted
+const Bench=preload("res://components/bench/component.gd")
 const Mining=preload("res://components/mining/component.gd")
 const MiningContext=preload("res://contracts/mining_context.gd")
 const SkillTree=preload("res://domains/skills/skill_tree.gd")
@@ -145,7 +146,7 @@ static func goals_clock_frame(session) -> Dictionary:
 	return GoalsFrame.clock(session.sim_ticks,session.mining.floor_number(),session.bastion.summary())
 static func goals_progress_frame(session) -> Dictionary:
 	var facts:=goals_clock_frame(session)
-	facts.merge({"best_floor":session.best_floor(),"deepest":session.mining.deepest(),"current_level":session.player_level(),"reforges":session.reforges,"bench_since":session.bench.since,"metrics":{
+	facts.merge({"best_floor":session.best_floor(),"deepest":session.mining.deepest(),"current_level":session.player_level(),"reforges":session.reforges,"bench_since":session.bench.since(),"metrics":{
 		"rocks":session.chests.count("rocks"),"floor":session.best_floor(),"level":session.best_level(),"guardians":session.guardians.beaten(),"bars":session.stats.total("bars"),"cogs":session.stats.total("cogs"),"automatons":session.automata.count(),"waves":session.bastion.cleared_waves(),"geodes":session.ventures.count("geode"),"reforges":session.reforges,"finds":session.ventures.finds_view().owned.size()}})
 	return facts
 
@@ -464,3 +465,14 @@ static func mining_context(s):
 		func(amount):return s.bastion!=null and s.bastion.take_marks(amount),s.apply_bonuses)
 
 static func mining_header(d:Dictionary,current:bool)->Dictionary:return Mining.decode_header(d,current)
+
+static func create_bench()->Bench:return Bench.new()
+static func bench_currency(s):
+	if s==null:return CurrencyPort.new()
+	return CurrencyPort.new(func(_id):return s.temper,Callable(),func(_id,amount):
+		if amount<0 or s.temper<amount:return false
+		s.temper-=amount
+		return true)
+
+static func bench_gate(s,id:String)->bool:
+	return s!=null and s.guardians!=null and s.navigation!=null and Ladder.has(s,"bench."+id)

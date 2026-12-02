@@ -1320,3 +1320,10 @@ ceilings and time-away simulation stay unchanged. Forge remains the manual bar
 production action. Reforge still resets the dig and ordinary tool levels while
 keeping Workshop levels, critical counts and automatic mining. Reforge pay remains
 based on player level; no floor/level limit, pay or unlock changes are introduced.
+
+## 2026-12-02: Bench ownership, unchanged Temper upgrades
+
+Bench becomes its own Stage 2 component for upgrades and automatic-Reforge
+settings. Prices, effects, gates, wait choices and kept ownership remain unchanged.
+Saved legacy floor settings remain payload only; the trigger still uses player
+level. Reforge restarts the same wait. No offline Reforge or new upgrade added.

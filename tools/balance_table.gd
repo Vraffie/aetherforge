@@ -201,10 +201,11 @@ func _prestige() -> void:
 			held[id] = 1
 		_row("prestige", "heirloom_unlock_price", Heirlooms.unlock_price(held), owned)
 	_numbers("prestige", "bench", PrestigeBalance.bench)
-	var bench := Bench.new()
+	var bench := preload("res://simulation/world.gd").create_bench()
 	for id in PrestigeBalance.bench:
 		for level in range(PrestigeBalance.bench[id].max):
-			bench.levels = {id: level}
+			bench=preload("res://simulation/world.gd").create_bench()
+			bench.restore({"levels":{id:level}})
 			_row("prestige", "bench_price." + id, bench.price(id), level)
 	_row("prestige", "bench_auto_level_low", Bench.level_low())
 	_row("prestige", "bench_auto_level_high", Bench.LEVEL_HIGH)

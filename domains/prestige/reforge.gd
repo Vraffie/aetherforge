@@ -165,7 +165,7 @@ static func apply(s, seen: String) -> bool:
 	s.reset_refinery_provider()
 	s.reset_market_provider()
 	s.mining.reset_damage(1 + s.bench.bonus("edge"))
-	s.bench.since = s.sim_ticks
+	s.bench.record_reforge(s.sim_ticks)
 	s.guardians.stop()
 	s.xp.reset()
 	s.mining.reset_respawn()

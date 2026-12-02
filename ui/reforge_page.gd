@@ -432,9 +432,9 @@ func _show_bench(session) -> void:
 		row.buy.text = "Locked" if gate != "" else "%d Temper" % price if price >= 0 else "Complete"
 		row.buy.disabled = gate != "" or price < 0 or session.temper < price
 	var owned: bool = bench.level("clockwork") > 0
-	auto_level = bench.auto_level
-	auto_wait = bench.auto_wait
-	auto_toggle.set_pressed_no_signal(bench.auto_on)
+	auto_level = bench.auto_level()
+	auto_wait = bench.auto_wait()
+	auto_toggle.set_pressed_no_signal(bench.auto_on())
 	auto_toggle.disabled = not owned
 	lower_button.disabled = not owned or auto_level <= Bench.level_low()
 	higher_button.disabled = not owned or auto_level >= maxi(session.player_level(), session.level_limit())
@@ -445,7 +445,7 @@ func _show_bench(session) -> void:
 	if not owned:
 		var gate := Ladder.goal(session, "bench.clockwork")
 		auto_status.text = "Locked: buy the %s." % PrestigeBalance.bench.clockwork.title if gate == "" else "Locked. %s, then buy the %s." % [gate, PrestigeBalance.bench.clockwork.title]
-	elif not bench.auto_on:
+	elif not bench.auto_on():
 		auto_status.text = "Off."
 	elif left > 0:
 		auto_status.text = "On. Waits %s more, then for level %d. Current level: %d." % [GuardianPanel.clock(left), auto_level, session.player_level()]

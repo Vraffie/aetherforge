@@ -54,15 +54,15 @@ func _initialize() -> void:
 		var kept=loaded.session
 		var after: Dictionary=JSON.parse_string(codec.encode(kept,100))
 		_existing(original,after,"state")
-		check(kept.bench.auto_level==25 and kept.bench.auto_floor==25 and kept.bench.auto_on,"legacy target initializes level while retaining original floor payload")
+		check(kept.bench.auto_level()==25 and kept.bench.auto_floor()==25 and kept.bench.auto_on(),"legacy target initializes level while retaining original floor payload")
 		check(kept.set_auto_reforge(true,40,60),"level target can be changed")
 		var updated: Dictionary=JSON.parse_string(codec.encode(kept,100))
 		check(updated.bench.floor==25 and updated.bench.level==40,"new target does not overwrite the legacy saved setting")
-		check(codec.decode(JSON.stringify(updated)).session.bench.auto_level==40,"new level setting round-trips")
+		check(codec.decode(JSON.stringify(updated)).session.bench.auto_level()==40,"new level setting round-trips")
 		for bad in [null,"wrong",-1,1.5,{},[]]:
 			updated.bench.level=bad
 			var tolerant: Dictionary=codec.decode(JSON.stringify(updated))
-			check(not tolerant.is_empty() and tolerant.session.bench.auto_level==25,"malformed optional target falls back without losing ownership")
+			check(not tolerant.is_empty() and tolerant.session.bench.auto_level()==25,"malformed optional target falls back without losing ownership")
 		# Old version-5 Heat uses its historical bound and retains the balance.
 		var heat:=original.duplicate(true)
 		heat.version=5
@@ -87,18 +87,18 @@ func _initialize() -> void:
 	var automatic=Session.new()
 	automatic.reforges=1
 	automatic.temper=10
-	automatic.bench.levels={"clockwork":1}
+	preload("res://tests/component_fixture.gd").bench(automatic.bench,{"levels":{"clockwork":1}})
 	preload("res://tests/component_fixture.gd").guardians(automatic.guardians,{"beaten":10})
 	preload("res://tests/component_fixture.gd").mining(automatic.mining,{"deepest":30})
 	var game=Game.new(automatic)
 	check(game.act("set_auto_reforge",{"on":true,"level":20,"minutes":5}).ok,"level target is set through Game.act")
-	automatic.sim_ticks=automatic.bench.since+5*Bench.MINUTE_TICKS
+	automatic.sim_ticks=automatic.bench.since()+5*Bench.MINUTE_TICKS
 	at_level(automatic,19)
 	check(game.step(1).is_empty(),"deep floor and elapsed wait cannot bypass target level")
 	at_level(automatic,20)
 	var result: Dictionary=game.step(1)
 	check(result.get("ok",false) and automatic.reforges==2 and automatic.player_level()==1,"automatic level trigger pays and resets XP")
-	check(automatic.bench.auto_level==20,"level target is kept")
+	check(automatic.bench.auto_level()==20,"level target is kept")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"level_reforge","passed":failures.is_empty(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

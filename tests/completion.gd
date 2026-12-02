@@ -89,7 +89,7 @@ func _finish(s) -> void:
 	for id in PrestigeBalance.great_heirlooms:
 		s.great_heirlooms[id] = PrestigeBalance.great_heirlooms[id].max
 	for id in PrestigeBalance.bench:
-		s.bench.levels[id] = PrestigeBalance.bench[id].max
+		preload("res://tests/component_fixture.gd").bench_level(s.bench,id,PrestigeBalance.bench[id].max)
 	for group in Venture.GROUPS:
 		for entry in group.items:
 			preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned",entry.id,maxi(1, entry.max))

@@ -1,4 +1,6 @@
 extends RefCounted
+# Metadata compatibility for existing calibration consumers.
+const Upgrades=preload("res://domains/mining/upgrades.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
@@ -33,7 +35,7 @@ var guardians = World.create_guardians()
 var lodes = World.create_lodes()
 var kegs = World.create_kegs()
 var veins = World.create_veins()
-var bench = Bench.new()
+var bench = World.create_bench()
 var bastion = World.create_bastion()
 var navigation = World.create_navigation()
 var temper: int = 0 # Unspent; Reforge pays it.
@@ -82,13 +84,8 @@ func upgrade_heirloom(id: String) -> bool:
 func buy_great_heirloom(id: String) -> bool:
 	return Ladder.has(self, Heirlooms.GREAT_GATE) and Heirlooms.buy_great(self, id)
 
-func buy_bench(id: String) -> bool:
-	var price: int = bench.price(id)
-	if price < 0 or temper < price or not Ladder.has(self, "bench." + id):
-		return false
-	temper -= price
-	bench.levels[id] = bench.level(id) + 1
-	return true
+func buy_bench(id:String)->bool:
+	return bench.buy(id,World.bench_gate(self,id),World.bench_currency(self))
 
 func set_auto_reforge(on: bool, player_level: int, minutes: int) -> bool:
 	return bench.set_auto(on, player_level, minutes, sim_ticks)

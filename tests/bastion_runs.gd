@@ -482,7 +482,7 @@ func due_soon() -> Session:
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":20})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
 	s.mining.reset_trial_nodes()
-	s.sim_ticks = s.bench.since + 5 * s.bench.MINUTE_TICKS - 500
+	s.sim_ticks = s.bench.since() + 5 * s.bench.MINUTE_TICKS - 500
 	s.start_run()
 	return s
 

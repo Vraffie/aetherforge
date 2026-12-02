@@ -711,3 +711,24 @@ that original tick has no mutation. Remaining Session state is Prestige/Bench/
 Heirlooms and monotonic simulation clocks; aggregate persistence/away composition
 remains pending. Stage 2 is incomplete.
 [Evidence](development/COMPONENT-MINING-2026-12-02.md).
+
+## 2026-12-02: Bench separate from Prestige
+
+The proposed Prestige/Heirlooms/Bench group is refined into separate Bench and
+Prestige owners so each system owns its state and can run alone. World constructs
+Bench; allowed imports are own Bench content, Prestige balance, Saved and the
+existing CurrencyPort. Content imports Prestige balance and immutable Level
+metadata. The legacy Bench path exposes stateless metadata. Production uses
+copied levels/scalar queries, existing actions and record_reforge(now).
+
+Purchases preflight price, live held Temper and the supplied existing gate, then
+debit before incrementing. No bonus refresh is added. World temporarily binds the
+Temper port to legacy Prestige state; the subsequent Prestige extraction replaces
+that binding. Missing gate providers disable purchases. The same bench save block
+retains tolerant merges, legacy floor fallback, optional explicit level target,
+wait rounding and permissive noncanonical timestamp acceptance. Reforge changes
+only its since write to the public operation at the original point.
+
+Synthetic Bench setup stays in its package-owned test harness, forbidden to
+production. Architecture checks cover 25 owners and recognized alias/private
+bypasses. [Evidence](development/COMPONENT-BENCH-2026-12-02.md).

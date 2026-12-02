@@ -52,3 +52,9 @@ study or multi-day run. Software OpenGL emits its existing V-Sync warning.
 No push, PR or merge. Next: Prestige/Bench/Heirlooms, then aggregate persistence,
 clock/away ownership and final architecture audit. Stage 2 remains incomplete;
 no new supply chains or bridge features were started.
+
+Follow-up correction: Bench's full check found that the final unused-import
+cleanup removed Session.Upgrades after Mining's balance suite had run. The next
+Bench commit restores that calibration metadata alias and repeats its affected
+check group. The Mining trace/pacing evidence remains valid; the cleaned Mining
+commit alone had that balance-suite parse failure, not a gameplay-rule change.

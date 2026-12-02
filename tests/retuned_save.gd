@@ -212,10 +212,10 @@ func _prestige() -> void:
 	d.temper = 500
 	d.bench = {"levels": {"lessons": PrestigeBalance.bench.lessons.max + 5, "clockwork": 1}, "on": false, "floor": 99, "wait": 20, "since": "0"}
 	_keeps(d, "bench levels above the top", func(s): return s.bench.level("lessons"), PrestigeBalance.bench.lessons.max + 5)
-	_cuts(d, "automatic Reforge settings", func(s): return [s.bench.auto_floor, s.bench.auto_wait], [Bench.FLOOR_HIGH, 30])
+	_cuts(d, "automatic Reforge settings", func(s): return [s.bench.auto_floor(), s.bench.auto_wait()], [Bench.FLOOR_HIGH, 30])
 	d.bench.wait = HIGH
 	d.bench.floor = 1
-	_cuts(d, "automatic Reforge settings past both ends", func(s): return [s.bench.auto_floor, s.bench.auto_wait], [Bench.floor_low(), Bench.WAITS[-1]])
+	_cuts(d, "automatic Reforge settings past both ends", func(s): return [s.bench.auto_floor(), s.bench.auto_wait()], [Bench.floor_low(), Bench.WAITS[-1]])
 
 func _bastion() -> void:
 	var base := preload("res://simulation/world.gd").create_bastion()

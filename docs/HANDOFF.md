@@ -757,3 +757,14 @@ phone/desktop captures inspected externally.
 See [Mining report](development/COMPONENT-MINING-2026-12-02.md).
 Next: Prestige/Bench/Heirlooms and aggregate persistence/clock/away ownership audit.
 Stage 2 is incomplete; Stage 3 remains gated. No pushes, PRs or merges.
+
+## 2026-12-02 — Stage 2 Bench owner
+
+Twenty-five owners extracted. Bench upgrades/settings have private state and
+public payment/timing/save interfaces; Reforge pay remains level-based and all
+behavior stays unchanged. All 85 required checks passed on official Godot 4.4.1;
+139 historical traces and seed-77 pacing match. Independent review approved and
+fresh/progressed phone/desktop Bench captures inspected outside the repository.
+See [Bench report](development/COMPONENT-BENCH-2026-12-02.md).
+Next: Temper/Heirlooms/Reforge, aggregate persistence/clock/away ownership, final
+architecture audit. Stage 2 is incomplete; no features, pushes, PRs or merges.

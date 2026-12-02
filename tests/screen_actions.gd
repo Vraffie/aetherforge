@@ -693,10 +693,10 @@ func _bench() -> void:
 	check(fresh.bench.level("clockwork") == 1 and fresh.temper == 10 and saved() == 1, "the Clockwork Hammer is bought and saved")
 	check(not page.auto_toggle.disabled and page.auto_status.text == "Off.", page.auto_status.text)
 	page.auto_toggle.button_pressed = true
-	check(fresh.bench.auto_on and saved() == 1, "switching it on saves at once")
+	check(fresh.bench.auto_on() and saved() == 1, "switching it on saves at once")
 	page.lower_button.pressed.emit()
 	page.wait_button.pressed.emit()
-	check(fresh.bench.auto_level == 19 and fresh.bench.auto_wait == 30 and fresh.bench.auto_on, "level target and wait change")
+	check(fresh.bench.auto_level() == 19 and fresh.bench.auto_wait() == 30 and fresh.bench.auto_on(), "level target and wait change")
 	check(page.level_label.text == "Once player level 19 is reached" and page.wait_button.text.contains("30 minutes"), page.wait_button.text)
 	check(page.auto_status.text.begins_with("On. Waits 30:00"), page.auto_status.text)
 	for button in [page.auto_toggle, page.lower_button, page.higher_button, page.wait_button, page.bench_rows.edge.buy]:
@@ -707,7 +707,7 @@ func _bench() -> void:
 	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"deepest":19})
 	fresh.xp.restore(PlayerLevel.total_for(19))
 	fresh.mining.reset_trial_nodes()
-	fresh.sim_ticks = fresh.bench.since + fresh.bench.auto_wait * 1200
+	fresh.sim_ticks = fresh.bench.since() + fresh.bench.auto_wait() * 1200
 	main.guardians_seen = fresh.guardians.beaten() # Set here, not won on screen.
 	saved()
 	main._advance(1)

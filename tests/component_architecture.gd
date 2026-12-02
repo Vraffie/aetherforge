@@ -2,6 +2,7 @@ extends SceneTree
 ## Strict for extracted owners; legacy systems are not claimed migrated.
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
+	"components/bench/component.gd":["content/bench.gd","contracts/currency_port.gd","core/saved.gd","content/balance/prestige.gd"],
 	"components/mining/component.gd":["content/materials.gd","content/mine.gd","content/mining_upgrades.gd","content/mining_swing.gd","content/balance/upgrades.gd","core/large.gd","core/saved.gd","contracts/mining_context.gd","content/balance/mine.gd"],
 	"components/guardians/component.gd":["content/mine.gd","content/guardians.gd","contracts/guardian_frame.gd","content/materials.gd","core/large.gd","core/saved.gd","content/balance/guardians.gd"],
 	"components/tactics/component.gd":["content/tactics.gd","core/chance.gd","core/saved.gd","contracts/tactics_context.gd","content/balance/unlocks.gd"],
@@ -28,6 +29,7 @@ const OWNERS: Dictionary={
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const SUPPORT: Dictionary={
+	"components/bench/testing.gd":[],"content/bench.gd":["content/balance/prestige.gd","content/level.gd"],
 	"components/mining/testing.gd":[],"content/mining_upgrades.gd":["content/materials.gd","content/balance/upgrades.gd"],"content/mining_swing.gd":["core/chance.gd","content/balance/mine.gd"],"contracts/mining_context.gd":[],
 	"content/mine.gd":["content/balance/mine.gd","content/farm.gd"],"content/guardians.gd":["content/mine.gd","content/materials.gd","content/balance/guardians.gd"],"contracts/guardian_frame.gd":[],
 	"content/tactics.gd":[],"contracts/tactics_context.gd":["content/bastion.gd"],
@@ -204,6 +206,12 @@ static func violations(file: String, code: String) -> Array[String]:
 		if RegEx.create_from_string('\\bmining\\.(?:floor_number|deepest|repeating|ceiling|ores|ore_percent|ore_fraction|nodes|damage|levels|crit|automation_unlocked|auto_enabled|auto_ticks|respawn_ticks)\\b(?!\\s*\\()').search(access):out.append(file+": legacy Mining state access")
 		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.mining\\b(?=\\s*$)').search_all(access):
 			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(access):out.append(file+": aliased Mining private access")
+	if not file.begins_with("components/bench/"):
+		if RegEx.create_from_string('(?:preload|load)\\(\\s*["\']res://components/bench/testing\\.gd["\']').search(code):out.append(file+": production Bench harness import")
+		if RegEx.create_from_string('\\bbench\\.(?:_levels|_auto_on|_auto_floor|_auto_level|_auto_wait|_since|get|set)\\b').search(access):out.append(file+": Bench state bypass")
+		if RegEx.create_from_string('\\bbench\\.(?:levels|auto_on|auto_floor|auto_level|auto_wait|since)\\b(?!\\s*\\()').search(access):out.append(file+": legacy Bench access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.bench\\b(?=\\s*$)').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:_levels|_auto_on|_auto_floor|_auto_level|_auto_wait|_since|get|set)\\b').search(access):out.append(file+": aliased Bench state access")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -249,6 +257,8 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'var gate=s.guardians\ngate._beaten=10').is_empty():failures.append("Guardians alias bypass missed")
 	if violations("ui/example.gd",'const Test=preload("res://components/mining/testing.gd")').is_empty():failures.append("Mining production harness import missed")
 	if violations("ui/example.gd",'var rocks=s.mining\nrocks._nodes.clear()').is_empty():failures.append("Mining alias bypass missed")
+	if violations("ui/example.gd",'const Test=preload("res://components/bench/testing.gd")').is_empty():failures.append("Bench harness bypass missed")
+	if violations("ui/example.gd",'var workshop=s.bench\nworkshop._levels.clear()').is_empty():failures.append("Bench alias bypass missed")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

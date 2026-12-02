@@ -57,7 +57,7 @@ func _buying() -> void:
 func _effects() -> void:
 	var plain := reforged(40, 0)
 	var s := reforged(40, 0)
-	s.bench.levels = {"lessons": 10, "scales": 10, "edge": 8, "breaker": 10}
+	preload("res://tests/component_fixture.gd").bench(s.bench,{"levels":{"lessons": 10, "scales": 10, "edge": 8, "breaker": 10}})
 	for each in [plain, s]:
 		preload("res://tests/component_fixture.gd").mining(each.mining,{"damage":30})
 		preload("res://tests/component_fixture.gd").mining_path(each.mining,"nodes",[0],1)
@@ -77,7 +77,7 @@ func _automatic() -> void:
 	var s := reforged(10, 20)
 	var game = Game.new(s)
 	check(not s.set_auto_reforge(true, 20, 5), "locked without the Clockwork Hammer")
-	check(s.buy_bench("clockwork") and not s.bench.auto_on, "bought, and still off")
+	check(s.buy_bench("clockwork") and not s.bench.auto_on(), "bought, and still off")
 	check(not s.set_auto_reforge(true, 14, 5) and not s.set_auto_reforge(true, 101, 5) and not s.set_auto_reforge(true, 20, 1), "only offered settings")
 	deepen(s, 20)
 	s.sim_ticks = 1000000
@@ -85,7 +85,7 @@ func _automatic() -> void:
 	check(s.set_auto_reforge(true, 20, 5) and not s.set_auto_reforge(true, 20, 5), "switched on once")
 	check(game.step(1).is_empty(), "switching on never reforges at once")
 	var wait := 5 * Bench.MINUTE_TICKS
-	s.sim_ticks = s.bench.since + wait - 2
+	s.sim_ticks = s.bench.since() + wait - 2
 	check(game.step(1).is_empty() and s.bench.waiting(s.sim_ticks) == 1, "one tick short")
 	deepen(s, 19)
 	check(game.step(1).is_empty(), "one player level short")
@@ -98,7 +98,7 @@ func _automatic() -> void:
 	check(result.get("ok", false) and result.save, "it reforges and asks to be saved")
 	check(heard.size() == 1 and heard[0].action == "reforge", "through the same action as the button")
 	check(s.reforges == 11 and s.temper == temper + expected and s.mining.deepest() == 1, "and pays the same")
-	check(s.bench.auto_on and s.bench.since == s.sim_ticks, "it stays on and the wait restarts")
+	check(s.bench.auto_on() and s.bench.since() == s.sim_ticks, "it stays on and the wait restarts")
 	deepen(s, 25)
 	check(game.step(1200 - 1).is_empty(), "not again before the wait")
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],0)
@@ -124,12 +124,12 @@ func _saving() -> void:
 	var loaded: Dictionary = codec.decode(codec.encode(s, 0))
 	check(not loaded.is_empty() and loaded.session.bench.encode() == s.bench.encode(), "the Bench is saved")
 	var greedy := reforged(1, 0)
-	greedy.bench.levels = {"breaker": 20}
+	preload("res://tests/component_fixture.gd").bench(greedy.bench,{"levels":{"breaker": 20}})
 	check(codec.decode(codec.encode(greedy, 0)).is_empty(), "more Temper than the Reforges could pay is refused")
-	var bad := Bench.new()
+	var bad := preload("res://simulation/world.gd").create_bench()
 	bad.restore({"levels": {"edge": -1, "nothing": 1}, "on": true, "floor": "3", "wait": -7, "since": "x"})
-	check(bad.encode() == Bench.new().encode(), "bad values are left out")
+	check(bad.encode() == preload("res://simulation/world.gd").create_bench().encode(), "bad values are left out")
 	var old: Dictionary = JSON.parse_string(codec.encode(reforged(0, 0), 0))
 	old.erase("bench")
 	var before: Dictionary = codec.decode(JSON.stringify(old))
-	check(not before.is_empty() and before.session.bench.encode() == Bench.new().encode(), "an earlier save loads with an empty Bench")
+	check(not before.is_empty() and before.session.bench.encode() == preload("res://simulation/world.gd").create_bench().encode(), "an earlier save loads with an empty Bench")
