@@ -10,7 +10,7 @@ var failures: Array[String] = []
 func check(ok: bool, message: String) -> void:
 	if not ok: failures.append(message)
 func at_level(s, value: int) -> void:
-	s.xp=Level.total_for(value)
+	s.xp.restore(Level.total_for(value))
 func _initialize() -> void:
 	for pair in [[1,0],[14,0],[15,8],[20,10],[25,13],[30,16],[40,21],[55,29],[100,53]]:
 		check(Reforge.base_gain(pair[0])==pair[1] and Reforge.base_gain(pair[0],true)==pair[1],"approved pay at level %d" % pair[0])

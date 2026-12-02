@@ -138,7 +138,7 @@ var levels: Dictionary = {"drill": 0, "swing": 0, "sweep": 0, "aim": 0, "impact"
 # Pickaxe swings drawn for a critical hit, and those since the last one.
 var crit: Dictionary = {"rolls": 0, "dry": 0}
 # Hundredths of XP earned since the last Reforge. The player level comes from it.
-var xp: int = 0
+var xp = World.create_level()
 
 func level(id: String) -> int:
 	return damage if id == "pickaxe" else levels[id]
@@ -157,7 +157,7 @@ func plan(id: String, limit: int = 1) -> Dictionary:
 	return Upgrades.plan(id, level(id), mining.deepest, refinery.stock, allowed, extra_cap())
 
 func player_level() -> int:
-	return PlayerLevel.level_for(xp)
+	return xp.level()
 
 # No XP is earned past this level.
 func level_limit() -> int:
@@ -165,9 +165,7 @@ func level_limit() -> int:
 
 # Adds hundredths of XP up to the level limit and returns how many were added.
 func gain_xp(hundredths: int) -> int:
-	var added := clampi(hundredths, 0, maxi(0, PlayerLevel.total_for(level_limit()) - xp))
-	xp += added
-	return added
+	return xp.gain(hundredths, level_limit())
 
 # The highest player level ever reached.
 func best_level() -> int:

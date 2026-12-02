@@ -47,7 +47,7 @@ func _clock() -> void:
 	check(codec.catch_up(s, 0, 100000) == ProgressionBalance.offline_seconds and s.offline_ticks == 6000 + ProgressionBalance.offline_seconds * 10, "time away is capped")
 	var before: int = s.sim_ticks
 	s.mining.deepest = PrestigeBalance.gate_level
-	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	s.bastion.best[0] = 1
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.sim_ticks == before, "Reforge keeps the clock")
 
@@ -145,7 +145,7 @@ func _largest() -> void:
 		preload("res://tests/component_fixture.gd").statistics(s, total, most)
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	preload("res://tests/component_fixture.gd").statistics(s, "best_level", PlayerLevel.MAX_LEVEL)
-	s.xp = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL)
+	s.xp.restore(PlayerLevel.total_for(PlayerLevel.MAX_LEVEL))
 	check(codec.save_slot(SLOT, s, most), "a very large game saves")
 	check(FileAccess.get_file_as_string(SLOT).length() < 32768, "with plenty of room under the limit")
 

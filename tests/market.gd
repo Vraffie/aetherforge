@@ -56,14 +56,14 @@ func _gear() -> void:
 	var ore: int = s.mining.ore_percent
 	check(s.buy_gear("sacks") and s.mining.ore_percent == ore * 104 / 100, "Deep Sacks add ore at once")
 	preload("res://tests/component_fixture.gd").market_gear(s.market,"notes",10)
-	var xp: int = s.xp
+	var xp: int = s.xp.total()
 	s.damage = 1000000
 	s._hit(0, s.damage)
-	var with_notes: int = s.xp - xp
+	var with_notes: int = s.xp.total() - xp
 	preload("res://tests/component_fixture.gd").market_gear(s.market,"notes",0)
-	xp = s.xp
+	xp = s.xp.total()
 	s._hit(1, s.damage)
-	check(with_notes == (s.xp - xp) * 150 / 100 and with_notes > 0, "Field Notes add XP")
+	check(with_notes == (s.xp.total() - xp) * 150 / 100 and with_notes > 0, "Field Notes add XP")
 	for id in ProgressionBalance.market_gear:
 		while s.buy_gear(id):
 			pass
@@ -95,7 +95,7 @@ func _reforge() -> void:
 	preload("res://tests/component_fixture.gd").market(s.market,{"contracts":4})
 	preload("res://tests/component_fixture.gd").market(s.market,{"wanted":1})
 	s.mining.deepest = PrestigeBalance.gate_level
-	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	s.bastion.best[0] = 1
 	s.guardians.beaten = 4
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")

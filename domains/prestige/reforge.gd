@@ -167,7 +167,7 @@ static func apply(s, seen: String) -> bool:
 	s.damage = 1 + s.bench.bonus("edge")
 	s.bench.since = s.sim_ticks
 	s.guardians.stop()
-	s.xp = 0
+	s.xp.reset()
 	s.respawn_ticks = 0
 	s.automata.reset_work() # The rocks they pointed at are gone.
 	if AutomataBalance.levels_reset_on_reforge:

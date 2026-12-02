@@ -489,3 +489,17 @@ The manifest now covers fourteen owners/support modules, recognized Research sta
 bypasses and all production import cycles. Generic resource receipts/currency
 separation and new content remain separate work.
 [Compatibility evidence](development/COMPONENT-RESEARCH-2026-12-02.md).
+
+## 2026-12-02: Level numeric provider
+
+World alone creates `components/level/component.gd`, which imports only
+`content/level.gd` and `core/saved.gd`. Level content imports only progression
+balance data; the old domain path is a stateless compatibility metadata facade.
+The owner exposes total/level/gain, numeric encode/tolerant restore, reset,
+unlock/retention queries and a no-op step. Session passes the existing earning
+limit as a primitive; the owner has no guardian, Session or prestige dependency.
+UI and pacing read numeric totals. Aggregate persistence delegates the same numeric
+`xp` field; the sole Reforge edit calls reset where XP was already cleared.
+The manifest covers fifteen owners, their allowed support imports, recognized
+raw/reflective/aliased XP access and production dependency cycles.
+[Evidence](development/COMPONENT-LEVEL-2026-12-02.md).

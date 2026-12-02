@@ -592,7 +592,7 @@ func _refresh_level() -> void:
 		level_label.text = "Level %d  ·  %s" % [level, "Top level" if top else "Limit: beat %s" % Ladder.title(beaten)]
 		level_bar.tooltip_text = "" if top else "Beat the %s to raise the level limit to %d" % [Ladder.title(beaten), PlayerLevel.limit(beaten + 1)]
 		return
-	var into: int = session.xp - PlayerLevel.total_for(level)
+	var into: int = session.xp.total() - PlayerLevel.total_for(level)
 	var need: int = PlayerLevel.cost(level)
 	level_bar.value = 100.0 * into / (need * PlayerLevel.POINT)
 	var words := "Level %d  ·  %d / %d XP" % [level, into / PlayerLevel.POINT, need]

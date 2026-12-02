@@ -130,7 +130,7 @@ func _initialize() -> void:
 
 	# Reforge.
 	var r := at_floor(PrestigeBalance.gate_level)
-	r.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
+	r.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	r.bastion.best[0] = 1
 	r.damage = 40
 	r.challenge_guardian()

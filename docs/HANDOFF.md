@@ -645,3 +645,12 @@ match. Phone/desktop fresh/progressed captures inspected outside the repository.
 See [Research report](development/COMPONENT-RESEARCH-2026-12-02.md).
 Next: Level, Skills, Guide/navigation; Stage 2 remains incomplete. Prestige and
 floor-limit ownership move last, with explicit permission. Local commits only.
+
+## 2026-12-02 — Stage 2 Level owner
+
+Fifteen existing systems extracted. Level owns numeric XP; guardian earning limits
+and prestige rules remain in place. All 75 required checks passed on Godot 4.4.1,
+66 historical whole-save traces match and seed-77 pacing is byte-identical.
+Fresh/progressed phone and desktop mine captures inspected outside the repository.
+See [Level report](development/COMPONENT-LEVEL-2026-12-02.md). Next: Skills,
+Guide/navigation. No new features; prestige/floor-limit extraction remains last.

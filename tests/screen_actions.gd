@@ -242,7 +242,7 @@ func _skills() -> void:
 
 func _reforge_and_heirlooms() -> void:
 	var s = main.session
-	s.xp = PlayerLevel.total_for(20)
+	s.xp.restore(PlayerLevel.total_for(20))
 	main.reforge_page.unlock_requested.emit()
 	check(s.heirlooms.is_empty() and saved() == 0, "no Temper, no Heirloom")
 	main.reforge_page.reforge_requested.emit("stale")
@@ -705,7 +705,7 @@ func _bench() -> void:
 	fresh.apply_bonuses()
 	fresh.mining.floor_number = 19
 	fresh.mining.deepest = 19
-	fresh.xp = PlayerLevel.total_for(19)
+	fresh.xp.restore(PlayerLevel.total_for(19))
 	fresh.mining._reset_nodes()
 	fresh.sim_ticks = fresh.bench.since + fresh.bench.auto_wait * 1200
 	main.guardians_seen = fresh.guardians.beaten # Set here, not won on screen.
@@ -986,20 +986,20 @@ func _levels() -> void:
 	check(main.level_label.text == "Level 1  ·  0 / 15 XP", "level bar at the start: %s" % main.level_label.text)
 	var prospect: Dictionary = main.shop.prospect
 	check(not prospect.card.visible and prospect.button.disabled and main.shop_hint.text.contains("Critical chance opens at level 2"), "unavailable upgrades have a next-discovery hint")
-	s.xp = PlayerLevel.total_for(3) + PlayerLevel.cost(3) * PlayerLevel.POINT / 2
+	s.xp.restore(PlayerLevel.total_for(3) + PlayerLevel.cost(3) * PlayerLevel.POINT / 2)
 	main._refresh()
 	check(prospect.card.modulate.a == 1.0 and prospect.button.text != "Player level 3", "reaching the level opens it")
 	check(main.level_label.text.begins_with("Level 3  ·  14 / 29 XP"), "XP towards the next level: %s" % main.level_label.text)
 	check(main.level_bar.value > 49.0 and main.level_bar.value <= 50.0, "the bar fills with XP")
-	s.xp = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL)
+	s.xp.restore(PlayerLevel.total_for(PlayerLevel.MAX_LEVEL))
 	main._refresh()
 	check(main.level_label.text == "Level %d  ·  Top level" % PlayerLevel.MAX_LEVEL, "top level")
-	s.xp = PlayerLevel.total_for(s.level_limit())
+	s.xp.restore(PlayerLevel.total_for(s.level_limit()))
 	main._refresh()
 	check(main.level_label.text == "Level 5  ·  Limit: beat Rubble Warden", "at the limit: %s" % main.level_label.text)
 	check(main.shop_hint.text == "Field notes opens at level 7 · beat the Rubble Warden to raise your level limit", main.shop_hint.text)
 	s.guardians.beaten = 10
-	s.xp = PlayerLevel.total_for(s.level_limit())
+	s.xp.restore(PlayerLevel.total_for(s.level_limit()))
 	main._refresh()
 	check(main.level_label.text == "Level 55  ·  Top level", "the last limit: %s" % main.level_label.text)
 	main.upgrades_archive.button_pressed = true

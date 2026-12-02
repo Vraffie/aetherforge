@@ -102,7 +102,7 @@ func _effects() -> void:
 	s.refinery.stock.fill(100000)
 	s.buy("edge")
 	check(s.strike_damage() == 2, "first edge level adds damage")
-	s.xp = PlayerLevel.total_for(Upgrades.unlock_level("prospect"))
+	s.xp.restore(PlayerLevel.total_for(Upgrades.unlock_level("prospect")))
 	s.buy("prospect")
 	s.buy("seams")
 	check(s.mining.ore_percent == 121, "ore bonuses multiply")
@@ -121,7 +121,7 @@ func _saves() -> void:
 	s.mining.deepest = 12
 	s.guardians.beaten = s.guardians.passed_by(12)
 	s.refinery.stock.fill(200)
-	s.xp = PlayerLevel.total_for(15)
+	s.xp.restore(PlayerLevel.total_for(15))
 	for id in UpgradeBalance.tracks:
 		check(s.buy(id, 2) > 0, "buys " + id)
 	s.mining.ores[0] = 30

@@ -153,7 +153,7 @@ func _play_everything() -> String:
 	run.call("buy_shell", {"id": "breaker"})
 	run.call("wear_shell", {"unit": 0, "id": "breaker"})
 	run.call("buy_skill", {"id": "spark"})
-	s.xp = preload("res://domains/player_level.gd").total_for(20)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
 	run.call("reforge", {"revision": Reforge.preview(s).revision})
 	s.temper = 100
 	run.call("unlock_heirloom")

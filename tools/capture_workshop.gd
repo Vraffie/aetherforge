@@ -35,7 +35,7 @@ func _run() -> void:
 	s.mining.floor_number = 14
 	s.mining._reset_nodes()
 	s.damage = 14
-	s.xp = Level.total_for(22)
+	s.xp.restore(Level.total_for(22))
 	s.automation_unlocked = true
 	s.auto_enabled = true
 	s.reforges = 1

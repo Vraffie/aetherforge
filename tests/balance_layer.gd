@@ -142,7 +142,7 @@ func _prestige() -> void:
 	check(Reforge.base_gain(gate, true) == 3 * PrestigeBalance.gate_pay and Reforge.base_gain(gate) == PrestigeBalance.gate_pay, "the first Reforge has its own pay")
 	var s = Session.new()
 	s.mining.deepest = gate
-	s.xp = preload("res://domains/player_level.gd").total_for(gate)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(gate))
 	check(Reforge.preview(s).level_pay == PrestigeBalance.first_gate_pay, "a new dig is offered the first pay")
 	s.reforges = 1
 	check(Reforge.preview(s).level_pay == PrestigeBalance.gate_pay, "later digs are offered the usual pay")

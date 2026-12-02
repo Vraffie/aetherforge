@@ -45,10 +45,10 @@ func _add_automaton(s) -> void:
 func _earning() -> void:
 	var s = Session.new()
 	s.strike(0)
-	check(s.xp == 0, "a hit that breaks nothing gives no XP")
+	check(s.xp.total() == 0, "a hit that breaks nothing gives no XP")
 	while s.mining.nodes[0] > 0:
 		s.strike(0)
-	check(s.xp == PlayerLevel.POINT, "one XP for a first-floor rock")
+	check(s.xp.total() == PlayerLevel.POINT, "one XP for a first-floor rock")
 	var deep = Session.new()
 	deep.mining.floor_number = 30
 	deep.mining.deepest = 30
@@ -57,30 +57,30 @@ func _earning() -> void:
 	deep.levels.edge = 17
 	while deep.mining.nodes[0] > 0:
 		deep.strike(0)
-	check(deep.xp == ProgressionBalance.rock_xp[9] * PlayerLevel.POINT, "deeper rocks give more")
+	check(deep.xp.total() == ProgressionBalance.rock_xp[9] * PlayerLevel.POINT, "deeper rocks give more")
 	var noted = Session.new()
 	noted.levels.study = 3
 	while noted.mining.nodes[0] > 0:
 		noted.strike(0)
-	check(noted.xp == 130, "Field notes add parts of a point")
+	check(noted.xp.total() == 130, "Field notes add parts of a point")
 	check(PlayerLevel.limit(0) == 5 and PlayerLevel.limit(1) == 10 and PlayerLevel.limit(10) == 55, "five more levels for each guardian")
 	var full = Session.new()
-	full.xp = PlayerLevel.total_for(full.level_limit()) - 1
+	full.xp.restore(PlayerLevel.total_for(full.level_limit()) - 1)
 	while full.mining.nodes[0] > 0:
 		full.strike(0)
-	check(full.player_level() == 5 and full.xp == PlayerLevel.total_for(5), "XP stops at the level limit")
+	check(full.player_level() == 5 and full.xp.total() == PlayerLevel.total_for(5), "XP stops at the level limit")
 	full.guardians.beaten = 1
 	check(full.gain_xp(PlayerLevel.POINT) == PlayerLevel.POINT and full.level_limit() == 10, "a guardian raises the limit")
 	# A level earned before the limit existed is kept, and gains nothing more.
 	var veteran = Session.new()
-	veteran.xp = PlayerLevel.total_for(40) + 7
+	veteran.xp.restore(PlayerLevel.total_for(40) + 7)
 	var codec = Save.new()
 	var kept = codec.decode(codec.encode(veteran, 1)).session
-	check(kept.player_level() == 40 and kept.gain_xp(PlayerLevel.POINT) == 0 and kept.xp == veteran.xp, "earned levels are kept")
+	check(kept.player_level() == 40 and kept.gain_xp(PlayerLevel.POINT) == 0 and kept.xp.total() == veteran.xp.total(), "earned levels are kept")
 	var idle = Session.new()
 	_add_automaton(idle)
 	idle.advance(600)
-	check(idle.automata.count == 1 and idle.stats.total("ore") > 0 and idle.xp > 0, "automatons earn XP")
+	check(idle.automata.count == 1 and idle.stats.total("ore") > 0 and idle.xp.total() > 0, "automatons earn XP")
 
 func _gates() -> void:
 	var s = Session.new()
@@ -89,9 +89,9 @@ func _gates() -> void:
 	s.refinery.stock.fill(100000)
 	for id in ["prospect", "study", "grease", "salvage"]:
 		var needed: int = Upgrades.unlock_level(id)
-		s.xp = PlayerLevel.total_for(needed) - 1
+		s.xp.restore(PlayerLevel.total_for(needed) - 1)
 		check(s.cap(id) == 0 and s.buy(id, 100) == 0 and s.levels[id] == 0, id + " waits for its level")
-		s.xp = PlayerLevel.total_for(needed)
+		s.xp.restore(PlayerLevel.total_for(needed))
 		check(s.cap(id) == UpgradeBalance.tracks[id].max and s.buy(id) == 1, id + " opens at its level")
 	# Workshop upgrades and the first two Upgrades never wait.
 	var fresh = Session.new()
@@ -125,15 +125,15 @@ func _reforge() -> void:
 	var s = Session.new()
 	s.automation_unlocked = true
 	s.mining.deepest = PrestigeBalance.gate_level
-	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	s.bastion.best[0] = 1
-	s.xp = PlayerLevel.total_for(16)
+	s.xp.restore(PlayerLevel.total_for(16))
 	s.refinery.stock.fill(100000)
 	for id in ["prospect", "study", "grease", "salvage", "edge"]:
 		s.buy(id, 2)
 	check(s.best_level() == 16, "current level counts as the best")
 	check(Reforge.apply(s, Reforge.revision(s)), "reforges")
-	check(s.xp == 0 and s.player_level() == 1, "a Reforge resets the player level")
+	check(s.xp.total() == 0 and s.player_level() == 1, "a Reforge resets the player level")
 	check(s.levels.prospect == 0 and s.levels.study == 0 and s.levels.grease == 0 and s.levels.salvage == 0 and s.levels.edge == 2, "Upgrades reset, Workshop stays")
 	check(s.cap("study") == 0, "level upgrades lock again")
 	check(s.best_level() == 16, "highest level is remembered")
@@ -141,12 +141,12 @@ func _reforge() -> void:
 func _saves() -> void:
 	var codec = Save.new()
 	var s = Session.new()
-	s.xp = PlayerLevel.total_for(9) + 130
+	s.xp.restore(PlayerLevel.total_for(9) + 130)
 	s.levels.study = 2
 	preload("res://tests/component_fixture.gd").statistics(s, "best_level", 21)
 	var raw: String = codec.encode(s, 100)
 	var loaded: Dictionary = codec.decode(raw)
-	check(not loaded.is_empty() and loaded.session.xp == s.xp and loaded.session.levels.study == 2 and loaded.session.stats.view({}).best_level == 21, "level, XP and upgrades reload")
+	check(not loaded.is_empty() and loaded.session.xp.total() == s.xp.total() and loaded.session.levels.study == 2 and loaded.session.stats.view({}).best_level == 21, "level, XP and upgrades reload")
 	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "reload changes nothing")
 	# A save from before player levels has none of these.
 	var old: Dictionary = JSON.parse_string(raw)
@@ -156,10 +156,10 @@ func _saves() -> void:
 		old.levels.erase(id)
 	old.levels.prospect = 5
 	var migrated: Dictionary = codec.decode(JSON.stringify(old))
-	check(not migrated.is_empty() and migrated.session.xp == 0 and migrated.session.levels.study == 0 and migrated.session.levels.prospect == 5 and migrated.session.stats.view({}).best_level == 1, "earlier saves start at level 1")
+	check(not migrated.is_empty() and migrated.session.xp.total() == 0 and migrated.session.levels.study == 0 and migrated.session.levels.prospect == 5 and migrated.session.stats.view({}).best_level == 1, "earlier saves start at level 1")
 	for bad in [-1, "12", 1.5, null]:
 		var copy: Dictionary = JSON.parse_string(raw)
 		copy.xp = bad
 		var kept: Dictionary = codec.decode(JSON.stringify(copy))
-		check(not kept.is_empty() and kept.session.xp == 0, "unreadable XP does not refuse a save: " + str(bad))
+		check(not kept.is_empty() and kept.session.xp.total() == 0, "unreadable XP does not refuse a save: " + str(bad))
 	check(Envelope.CONTENT >= 2, "older builds are told to leave the save alone")

@@ -480,7 +480,7 @@ func due_soon() -> Session:
 	s.apply_bonuses()
 	s.mining.floor_number = 20
 	s.mining.deepest = 20
-	s.xp = preload("res://domains/player_level.gd").total_for(20)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
 	s.mining._reset_nodes()
 	s.sim_ticks = s.bench.since + 5 * s.bench.MINUTE_TICKS - 500
 	s.start_run()

@@ -145,7 +145,7 @@ func _mine() -> void:
 	d = _state()
 	var xp: int = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL) + 5000
 	d.xp = xp
-	_cuts(d, "XP past the last level", func(s): return s.xp >= xp and s.player_level() == PlayerLevel.MAX_LEVEL, true)
+	_cuts(d, "XP past the last level", func(s): return s.xp.total() >= xp and s.player_level() == PlayerLevel.MAX_LEVEL, true)
 	d = _state()
 	d.stats.best_floor = Grid.MAX_FLOOR + 4
 	d.stats.best_level = PlayerLevel.MAX_LEVEL + 4

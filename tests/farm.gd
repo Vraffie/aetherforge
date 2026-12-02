@@ -245,7 +245,7 @@ func _ore_effects() -> void:
 	bare.damage = 1000000
 	scholar.strike(0)
 	bare.strike(0)
-	check(bare.xp > 0 and scholar.xp == 2 * bare.xp, "scholar stew doubles rock XP")
+	check(bare.xp.total() > 0 and scholar.xp.total() == 2 * bare.xp.total(), "scholar stew doubles rock XP")
 
 func _strike_effects() -> void:
 	var s = _deep(30)
@@ -489,7 +489,7 @@ func _reforge() -> void:
 	s.provision_use("embercap_ration", false)
 	_give(s, "ironsap", 2)
 	var before: Dictionary = farm.encode()
-	s.xp = preload("res://domains/player_level.gd").total_for(20)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
 	var offer: Dictionary = Reforge.preview(s)
 	check(offer.available and Reforge.apply(s, offer.revision), "Reforge")
 	check(farm == s.ventures.farm and JSON.stringify(farm.encode()) == JSON.stringify(before), "all farm state kept, timers not refreshed")

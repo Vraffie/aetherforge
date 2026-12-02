@@ -1239,3 +1239,11 @@ a private Research owner. Existing three-field saved data, gates, prices, clocks
 Marks/bar routing, Reforge retention and epoch-based cancellation remain unchanged.
 UI and telemetry use public projections. No new project, queue capacity or offline
 limit is introduced. [Migration and verification](development/COMPONENT-RESEARCH-2026-12-02.md).
+
+## 2026-12-02: Level ownership, unchanged XP progression
+
+Stage 2 moves XP hundredths to a private Level component. Rock/reward earning,
+guardian earning limits, level costs, upgrade gates and Reforge pay stay unchanged.
+Existing above-cap XP remains owned; the optional top-level numeric `xp` key keeps
+its old validation and corruption bound. Reforge invokes the owner's reset at the
+same point, without moving prestige or floor-limit rules. No new content or clock.

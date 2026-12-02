@@ -62,7 +62,7 @@ func played(deepest: int = 20):
 	s.bastion.best[0] = 26
 	s.bastion.tier = 2
 	s.bastion.workshop.force = 3
-	s.xp = preload("res://domains/player_level.gd").total_for(deepest)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(deepest))
 	s.apply_bonuses()
 	return s
 
@@ -131,7 +131,7 @@ func _first_cycle() -> void:
 	var veteran = Session.new()
 	veteran.reforges = 1
 	veteran.mining.deepest = PrestigeBalance.gate_level
-	veteran.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
+	veteran.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	veteran.guardians.beaten = veteran.guardians.passed_by(PrestigeBalance.gate_level)
 	check(Reforge.preview(veteran).available, "existing prestige players keep access")
 
@@ -143,7 +143,7 @@ func _preview_and_apply() -> void:
 	check(codec.encode(s, 1) == before, "preview changes nothing")
 	check(offer.available and offer.temper_gain == 10 and offer.reset == Reforge.RESET_TEXT and offer.kept == Reforge.KEPT_TEXT, "preview lists the offer")
 	s.mining.deepest = 21
-	s.xp = preload("res://domains/player_level.gd").total_for(21)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(21))
 	s.guardians.beaten = s.guardians.passed_by(21)
 	var deeper: String = codec.encode(s, 1)
 	check(not Reforge.apply(s, offer.revision) and codec.encode(s, 1) == deeper, "an old preview is refused")
@@ -355,7 +355,7 @@ func _great() -> void:
 	s.temper = 0
 	check(not s.buy_great_heirloom("wedge") and s.great_heirlooms.wedge == 1, "cannot go below zero")
 	s.mining.deepest = 24
-	s.xp = preload("res://domains/player_level.gd").total_for(24)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(24))
 	s.bastion.best[0] = 1
 	var held: Dictionary = s.great_heirlooms.duplicate()
 	check(Reforge.apply(s, Reforge.revision(s)) and s.great_heirlooms == held and s.guardians.armour() == Guardians.armour_of(8) - 2 and s.veins.count("charm") == 10, "a Reforge keeps them")
@@ -435,7 +435,7 @@ func _page() -> void:
 	page.show_state(s)
 	check(page.start_button.disabled, "button locked below the gate")
 	s.mining.deepest = 15
-	s.xp = preload("res://domains/player_level.gd").total_for(15)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(15))
 	s.guardians.beaten = s.guardians.passed_by(15)
 	page.show_state(s)
 	page.start_button.pressed.emit()
@@ -444,7 +444,7 @@ func _page() -> void:
 	check(seen.is_empty() and page.start_button.visible, "cancel backs out")
 	page.start_button.pressed.emit()
 	s.mining.deepest = 16
-	s.xp = preload("res://domains/player_level.gd").total_for(16)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(16))
 	s.guardians.beaten = s.guardians.passed_by(16)
 	page.show_state(s)
 	check(page.start_button.visible and page.notice_label.text != "", "changed offer asks again")

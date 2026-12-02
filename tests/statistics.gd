@@ -107,7 +107,7 @@ func _saving() -> void:
 func _reforging() -> void:
 	var s = Session.new()
 	s.mining.deepest = PrestigeBalance.gate_level + 3
-	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level + 3)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level + 3))
 	s.bastion.best[0] = 1
 	preload("res://tests/component_fixture.gd").statistics(s, "ore", 44)
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforges")

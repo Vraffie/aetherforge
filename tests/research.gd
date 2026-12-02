@@ -135,7 +135,7 @@ func _effects() -> void:
 			one.mining.nodes[0] = 1
 			one.strike(0)
 			one.advance(600)
-	check(learned.xp > plain.xp, "XP")
+	check(learned.xp.total() > plain.xp.total(), "XP")
 	for one in [plain, learned]:
 		one.automata.cogs = 0
 		one.automata.buy_automaton()
@@ -171,7 +171,7 @@ func _reforge() -> void:
 
 func _gate(s) -> void:
 	s.mining.deepest = PrestigeBalance.gate_level
-	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	s.bastion.best[0] = 1
 
 func _saves() -> void:

@@ -26,7 +26,7 @@ func fixture(progressed: bool):
 		s.guardians.beaten = 10
 		s.mining.deepest = 30
 		s.automation_unlocked = true
-		s.xp = preload("res://domains/player_level.gd").total_for(30)
+		s.xp.restore(preload("res://domains/player_level.gd").total_for(30))
 		s.refinery.stock.fill(9223372036854775807)
 		s.mining.ores.fill(9223372036854775807)
 		s.pins.assign(["settings", "market", "reforge"])

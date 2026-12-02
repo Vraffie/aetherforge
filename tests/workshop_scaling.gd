@@ -52,7 +52,7 @@ func _run() -> void:
 	main.session.guardians.beaten=10
 	main.session.bastion.best[0]=1
 	for level in [14,30]:
-		main.session.xp=preload("res://domains/player_level.gd").total_for(level)
+		main.session.xp.restore(preload("res://domains/player_level.gd").total_for(level))
 		main._workshop_screen("reforge")
 		main._refresh()
 		for i in range(8): await process_frame

@@ -131,7 +131,7 @@ func show_state(model) -> void:
 		xp_text.text = "Level capped"
 		xp_bar.value = xp_bar.max_value
 		return
-	var into: int = model.xp - PlayerLevel.total_for(level)
+	var into: int = model.xp.total() - PlayerLevel.total_for(level)
 	var need: int = PlayerLevel.cost(level)
 	xp_text.text = "%d/%d XP" % [into / PlayerLevel.POINT, need]
 	xp_bar.value = 100.0 * into / (need * PlayerLevel.POINT)

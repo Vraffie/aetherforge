@@ -31,7 +31,7 @@ func deepen(s: Session, floor_number: int) -> void:
 	s.mining.floor_number = floor_number
 	s.mining.deepest = floor_number
 	s.mining._reset_nodes()
-	s.xp = preload("res://domains/player_level.gd").total_for(floor_number)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(floor_number))
 
 func _initialize() -> void:
 	_buying()
@@ -63,7 +63,7 @@ func _effects() -> void:
 		each.mining.nodes[0] = 1
 		each.strike(0)
 		each.mining.ores[0] = 100
-	check(s.xp == plain.xp * 2, "double XP at the top level")
+	check(s.xp.total() == plain.xp.total() * 2, "double XP at the top level")
 	check(s.market.quote(s, 0, 100)[1] == plain.market.quote(plain, 0, 100)[1] * 2, "double Gold at the top level")
 	var gold: int = s.market.quote(s, 0, 100)[1]
 	check(s.sell_ore(0, 100) and s.market.balance() == gold, "the sale pays what it showed")

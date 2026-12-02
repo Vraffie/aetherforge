@@ -169,7 +169,7 @@ func _keeping() -> void:
 	s.reforges = 0
 	s.bastion.best[0] = 1
 	s.mining.deepest = 20
-	s.xp = preload("res://domains/player_level.gd").total_for(20)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
 	var held: int = s.lodes.count("held")
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforge")
 	check(s.lodes.count("held") == held and s.lodes.level("satchel") == 2 and s.kegs.count("stored") == 5, "Lode and kegs are kept")

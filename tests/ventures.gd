@@ -162,7 +162,7 @@ func _saving() -> void:
 	s.reforges = 0
 	s.bastion.best[0] = 1
 	s.mining.deepest = PrestigeBalance.gate_level
-	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	var owned: Dictionary = s.ventures.finds_view().owned.duplicate()
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.ventures.finds_view().owned == owned, "a Reforge keeps collections")
 
@@ -338,7 +338,7 @@ func _job_saving() -> void:
 	s.reforges = 0
 	s.bastion.best[0] = 1
 	s.mining.deepest = PrestigeBalance.gate_level
-	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	var running: Dictionary = jobs.state_view().left.duplicate()
 	check(Reforge.apply(s, Reforge.preview(s).revision) and jobs.state_view().left == running, "a Reforge keeps the work")
 
@@ -397,7 +397,7 @@ func _ranks() -> void:
 	s.reforges = 0
 	s.bastion.best[0] = 1
 	s.mining.deepest = PrestigeBalance.gate_level
-	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	check(Reforge.apply(s, Reforge.preview(s).revision) and v.ranks.levels_view() == levels, "a Reforge keeps ranks")
 
 func _spells_and_stars() -> void:
@@ -453,7 +453,7 @@ func _shells_and_study() -> void:
 			if each.automata.swings > 0:
 				break
 			each._advance_automata()
-		gains[shell] = [each.xp, each.automata.cogs * 100 + each.automata.cog_fraction]
+		gains[shell] = [each.xp.total(), each.automata.cogs * 100 + each.automata.cog_fraction]
 	check(gains["scholar"][0] > gains[""][0] and gains["scholar"][1] == gains[""][1], "a scholar learns more")
 	check(gains["tinker"][1] > gains[""][1] and gains["tinker"][0] == gains[""][0], "a tinker brings more Cogs")
 	var points: int = SkillTree.available(s)

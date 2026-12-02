@@ -188,7 +188,7 @@ func _carving() -> void:
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",2,10)
 	break_rock(plain, 0)
 	break_rock(s, 0)
-	check(s.xp == plain.xp * 130 / 100 and s.xp > plain.xp, "XP: %d and %d" % [s.xp, plain.xp])
+	check(s.xp.total() == plain.xp.total() * 130 / 100 and s.xp.total() > plain.xp.total(), "XP: %d and %d" % [s.xp.total(), plain.xp.total()])
 
 	plain = surveying([])
 	s = surveying([])
@@ -246,7 +246,7 @@ func _keeping() -> void:
 	check(bad.encode() == empty, "bad values are left out")
 	s.bastion.best[0] = 1
 	s.mining.deepest = 20
-	s.xp = preload("res://domains/player_level.gd").total_for(20)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
 	var kept: Dictionary = s.veins.encode()
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforge")
 	check(s.veins.encode() == kept, "veins are kept through a Reforge")

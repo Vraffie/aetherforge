@@ -542,4 +542,4 @@ func _holdings(state) -> Dictionary:
 	var bars := 0
 	for amount in state.refinery.stock:
 		bars += amount
-	return {"ore": ore, "bars": bars, "cogs": state.automata.cogs, "xp": state.xp, "deepest": state.mining.deepest, "marks": state.bastion.marks, "wave": state.bastion.wave}
+	return {"ore": ore, "bars": bars, "cogs": state.automata.cogs, "xp": state.xp.total(), "deepest": state.mining.deepest, "marks": state.bastion.marks, "wave": state.bastion.wave}

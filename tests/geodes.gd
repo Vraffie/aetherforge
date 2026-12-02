@@ -126,7 +126,7 @@ func _opening() -> void:
 		preload("res://tests/component_fixture.gd").geodes(s.geodes, {"found":s.geodes.count("found") + 1, "rolls":s.geodes.count("rolls") + 1})
 		var bars: int = s.refinery.stock[Materials.tier_of(30)]
 		var cogs: int = s.automata.cogs
-		var xp: int = s.xp
+		var xp: int = s.xp.total()
 		var reloaded: Dictionary = codec.decode(codec.encode(s, 100))
 		var result: Array = s.open_geode()
 		check(not reloaded.is_empty() and reloaded.session.open_geode() == result, "reloading does not change what is inside")
@@ -134,23 +134,23 @@ func _opening() -> void:
 		match result[1]:
 			"bars": check(result[2] == worth and s.refinery.stock[Materials.tier_of(30)] == bars + worth, "bars arrive")
 			"cogs": check(result[2] == worth * 30 and s.automata.cogs == cogs + worth * 30, "Cogs arrive")
-			"xp": check(result[2] == worth * 10 * 27 and s.xp == xp + result[2] * PlayerLevel.POINT, "XP arrives")
+			"xp": check(result[2] == worth * 10 * 27 and s.xp.total() == xp + result[2] * PlayerLevel.POINT, "XP arrives")
 		seen[result[1]] = true
 	check(seen.size() == 3, "all three rewards appear")
 	var full = Session.new()
 	full.heirloom_seed = 17
-	full.xp = PlayerLevel.total_for(full.level_limit())
+	full.xp.restore(PlayerLevel.total_for(full.level_limit()))
 	preload("res://tests/component_fixture.gd").geodes(full.geodes, {"found":20})
 	while full.geodes.waiting() > 0:
 		full.open_geode()
-	check(full.xp == PlayerLevel.total_for(full.level_limit()), "XP stops at the level limit")
+	check(full.xp.total() == PlayerLevel.total_for(full.level_limit()), "XP stops at the level limit")
 
 func _reforge() -> void:
 	var s = Session.new()
 	_ready_to_mine(s)
 	s.automation_unlocked = true
 	s.mining.deepest = PrestigeBalance.gate_level
-	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	s.bastion.best[0] = 1
 	for i in range(10):
 		s.advance(1200)
