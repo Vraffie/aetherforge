@@ -86,6 +86,7 @@ func _states() -> void:
 	var marks: int = b.marks()
 	check(game.act("upgrade_defense", {"stat": "force"}).ok and b.run_levels().force == 1 and b.workshop().force == 8 and b.marks() == marks, "paused purchases cost Charge")
 	check(b.level("force") == 9, "run levels still count while paused")
+	_preview_checks(b, game)
 	check(not game.act("set_bastion_speed", {"speed": 3}).ok and not game.act("set_bastion_speed", {"speed": 1}).ok, "unknown or unchanged speed")
 	check(game.act("set_bastion_speed", {"speed": 4}).ok and b.speed() == 4, "speed is chosen")
 	check(game.act("resume_run").ok and b.running(), "resume")
@@ -645,3 +646,23 @@ func _notices() -> void:
 			game.step(1200)
 	check(s.bastion.status() == Bastion.FINISHED and heard.filter(func(e): return e.kind == "finished").size() == 1, "the end is reported once")
 	check(game.take_save_request(), "and saved")
+
+
+# The 1/10/max preview matches what repeated purchases really cost, and changes nothing.
+func _preview_checks(b, game) -> void:
+	var before: String = JSON.stringify(RunCodec.encode(b))
+	var one: Dictionary = b.upgrade_preview("tempo", 1)
+	var ten: Dictionary = b.upgrade_preview("tempo", 10)
+	var most: Dictionary = b.upgrade_preview("tempo", 0)
+	check(JSON.stringify(RunCodec.encode(b)) == before, "a preview changes nothing")
+	check(one.count == 1 and one.cost == b.run_cost("tempo") and one.level == b.run_levels().tempo + 1, "preview of one level")
+	check(ten.count == 10 and ten.cost > one.cost * 10 and ten.level == b.run_levels().tempo + 10, "preview of ten levels")
+	check(most.count >= ten.count and most.cost <= b.charge() / 100 and most.level <= b.RUN_MAX, "max stays within Charge and the run cap")
+	var paid: int = b.charge()
+	var bought := 0
+	for i in range(ten.count):
+		if game.act("upgrade_defense", {"stat": "tempo"}).ok:
+			bought += 1
+	check(bought == ten.count and paid - b.charge() == ten.cost * 100, "buying a previewed amount costs exactly the preview")
+	check(b.upgrade_preview("tempo", 0).count >= 0 and b.upgrade_preview("tempo", 1000).level <= b.RUN_MAX, "an oversized amount stops at the cap")
+

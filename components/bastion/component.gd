@@ -143,6 +143,8 @@ func run_cost(stat: String) -> int:
 	return _model.run_cost(stat)
 func can_upgrade(stat: String) -> bool:
 	return _model.can_upgrade(stat)
+func upgrade_preview(stat: String, amount: int) -> Dictionary:
+	return _model.upgrade_preview(stat, amount)
 func upgrade(stat: String) -> bool:
 	return _model.upgrade(stat)
 func start(player_seed: int = 0, now: int = 0) -> bool:

@@ -210,13 +210,37 @@ func workshop_max() -> int:
 static func workshop_max_for(tier_number: int) -> int:
 	return Content.workshop_max_for(tier_number)
 func workshop_cost(stat: String) -> int:
-	var now: int = workshop[stat]
+	return _workshop_cost_at(workshop[stat])
+
+static func _workshop_cost_at(now: int) -> int:
 	var steep := mini(now, WORKSHOP_BASE_MAX)
 	return int(ceil(5.0 * pow(1.25, steep) * pow(1.08, now - steep)))
 
 # In whole Charge.
 func run_cost(stat: String) -> int:
-	return int(ceil(8.0 * pow(1.18, run_levels[stat])))
+	return _run_cost_at(run_levels[stat])
+
+static func _run_cost_at(now: int) -> int:
+	return int(ceil(8.0 * pow(1.18, now)))
+
+# What buying `amount` levels of a stat in a row would do, without buying: {count,
+# cost, level}. An amount below 1 means as many as can be paid for. The cost is in
+# Charge during a run and in Marks otherwise. Reads state only.
+func upgrade_preview(stat: String, amount: int) -> Dictionary:
+	var active := has_active_run()
+	var now: int = run_levels[stat] if active else workshop[stat]
+	var top: int = RUN_MAX if active else workshop_max()
+	var budget: int = charge / 100 if active else marks
+	var want: int = amount if amount > 0 else top
+	var count := 0
+	var cost := 0
+	while count < want and now + count < top:
+		var next: int = _run_cost_at(now + count) if active else _workshop_cost_at(now + count)
+		if cost + next > budget:
+			break
+		cost += next
+		count += 1
+	return {"count": count, "cost": cost, "level": now + count}
 
 func can_upgrade(stat: String) -> bool:
 	if has_active_run():

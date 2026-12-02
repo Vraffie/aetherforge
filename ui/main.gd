@@ -55,6 +55,8 @@ var mine_toolbar: VBoxContainer
 var meter_controls: BoxContainer
 var floor_controls: BoxContainer
 var bastion_grid: GridContainer
+var buy_amount: int = 1 # Levels a Bastion upgrade button buys: 1, 10, or 0 for as many as can be paid.
+var amount_buttons: Dictionary = {}
 var compact: bool = false
 var nav_bar: NavBar
 var menu_page: MenuPage
@@ -857,6 +859,19 @@ func _build_bastion(page: VBoxContainer) -> void:
 	tiers.add_child(tier_label)
 	tier_up = _small_button(tiers, "▶", "Higher tier", func(): _do("select_tier", {"tier": session.bastion.tier() + 1}))
 	speed_button = _small_button(tiers, "×1", "Run speed", _cycle_speed)
+	var amounts := _row(page)
+	var amount_group := ButtonGroup.new()
+	for option in [["×1", 1], ["×10", 10], ["Max", 0]]:
+		var pick := _button(amounts, "Buy " + option[0], func():
+			buy_amount = option[1]
+			_refresh())
+		pick.custom_minimum_size.y = Design.TOUCH
+		pick.theme_type_variation = "TabButton"
+		pick.toggle_mode = true
+		pick.button_group = amount_group
+		pick.set_pressed_no_signal(option[1] == buy_amount)
+		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		amount_buttons[option[1]] = pick
 	var upgrades := _column(_panel(page))
 	defense_status = _heading(upgrades)
 	_build_categories(upgrades)
@@ -889,8 +904,16 @@ func _stat_card(parent: Control, group: String, stat: String) -> void:
 	var title := Label.new()
 	title.add_theme_font_size_override("font_size", 14)
 	card.add_child(title)
-	var buy := _button(card, "", func(): _do("upgrade_defense", {"stat": stat}))
+	var buy := _button(card, "", func(): _buy_upgrades(stat))
 	cards[stat] = {"group": group, "panel": card.get_parent(), "title": title, "buy": buy}
+
+# Buys up to the chosen amount of levels, one action each, so every purchase is the
+# ordinary one. A button never buys more than the preview showed.
+func _buy_upgrades(stat: String) -> void:
+	var count: int = session.bastion.upgrade_preview(stat, buy_amount).count
+	for i in range(maxi(1, count)):
+		if not _do("upgrade_defense", {"stat": stat}).ok:
+			break
 
 func _show_category(title: String) -> void:
 	category = title
@@ -1221,6 +1244,8 @@ func _refresh_bastion() -> void:
 	tier_down.disabled = active or bastion.tier() <= 1
 	tier_up.disabled = active or bastion.tier() >= bastion.unlocked_tier()
 	speed_button.text = "×%d" % bastion.speed()
+	for option in amount_buttons:
+		amount_buttons[option].set_pressed_no_signal(option == buy_amount)
 	defense_status.text = "Run upgrades  ·  %d Charge" % (bastion.charge() / 100) if active else "Workshop  ·  permanent, costs Marks"
 	for stat in bastion.STATS:
 		var card: Dictionary = cards[stat]
@@ -1231,7 +1256,12 @@ func _refresh_bastion() -> void:
 			var more: bool = not active and bastion.workshop_max() < bastion.WORKSHOP_TOP
 			card.buy.text = "Maxed until tier %d" % (bastion.unlocked_tier() + 1) if more else "Maxed"
 		else:
-			card.buy.text = "%d %s" % [bastion.run_cost(stat) if active else bastion.workshop_cost(stat), "Charge" if active else "Marks"]
+			var plan: Dictionary = bastion.upgrade_preview(stat, buy_amount)
+			var unit := "Charge" if active else "Marks"
+			if plan.count > 1:
+				card.buy.text = "+%d → %d · %d %s" % [plan.count, plan.level, plan.cost, unit]
+			else:
+				card.buy.text = "%d %s" % [bastion.run_cost(stat) if active else bastion.workshop_cost(stat), unit]
 		card.buy.disabled = not bastion.can_upgrade(stat)
 	power_value.text = "Power %d / %d\n+%d%% damage" % [bastion.power(), MineBalance.power_max, 10 * (bastion.power() + bastion.ward() - 1)]
 	if bastion.ward() > 0:
