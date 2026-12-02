@@ -500,12 +500,17 @@ func _tick() -> void:
 	_fire()
 	_mend()
 	var total := enemy_count(wave)
-	if spawned >= total and ((enemies.is_empty() and elapsed >= SPAWN_TICKS) or elapsed >= SPAWN_TICKS + CLEANUP_TICKS):
+	var timed: bool = Content.overlaps(rules)
+	if spawned >= total and ((timed and elapsed >= Content.OVERLAP_TICKS) or (enemies.is_empty() and elapsed >= SPAWN_TICKS) or elapsed >= SPAWN_TICKS + CLEANUP_TICKS):
 		_clear_wave()
 
 # How many of a wave's enemies are scheduled to have appeared after `ticks`.
 static func due_spawns(wave_number: int, ticks: int) -> int:
 	return Content.due_spawns(wave_number,ticks)
+# Ticks a wave lasts at most: its own timer when waves overlap.
+func wave_ticks() -> int:
+	return Content.OVERLAP_TICKS if Content.overlaps(rules) else SPAWN_TICKS + CLEANUP_TICKS
+
 func spawns_waiting() -> bool:
 	return has_active_run() and enemies.size() >= MAX_ENEMIES and spawned < due_spawns(wave, elapsed)
 

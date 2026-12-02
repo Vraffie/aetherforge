@@ -95,6 +95,8 @@ func enemies()->Array[Dictionary]:return _model.enemies.duplicate(true)
 func kills()->int:return _model.kills
 func run_marks()->int:return _model.run_marks
 func elapsed()->int:return _model.elapsed
+func wave_ticks()->int:return _model.wave_ticks()
+func left_over()->int:return _model.enemies.filter(func(e: Dictionary) -> bool: return e.wave < _model.wave).size()
 func clock()->int:return _model.clock
 func spawned()->int:return _model.spawned
 func next_id()->int:return _model.next_id

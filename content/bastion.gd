@@ -32,6 +32,8 @@ const REPEAT: Array = ["marks", 100]
 const TIER_UNLOCK_WAVE: int = 25
 const SPAWN_TICKS: int = 600
 const CLEANUP_TICKS: int = 300
+# Ticks one wave lasts when waves overlap (spawns still run over SPAWN_TICKS).
+const OVERLAP_TICKS: int = 750
 const SPAWN_DISTANCE: int = 1000
 const ANGLE_STEPS: int = 3600
 const RANGE: int = 700
@@ -82,7 +84,7 @@ const RAID_ELITE: int = 3
 const SPEEDS: Array[int] = [1, 2, 4]
 const MAX_ENEMIES: int = 256 # Further spawns wait until there is room.
 # Spawn and stat rules a run was started with. A saved run keeps them.
-const RULES: String = "f4"
+const RULES: String = "f5"
 # Enemy growth by rules: per wave up to LATE_WAVE, per wave after it, and per
 # tier. "f1" is kept for runs saved under it: its upper tiers could not be cleared.
 const LATE_WAVE: int = 25
@@ -95,6 +97,9 @@ const CURVES: Dictionary = {
 	# from the first wave and each tier is a bigger step up. Upgrades, cards and
 	# modules then ease it over time.
 	"f4": {"health": [1.135, 1.05, 1.30], "damage": [1.10, 1.035, 1.20]},
+	# The "f4" curves with waves that overlap: the next wave starts on its timer
+	# whether or not the field is clear.
+	"f5": {"health": [1.135, 1.05, 1.30], "damage": [1.10, 1.035, 1.20]},
 }
 const NO_KIT: Dictionary = {"targeting": "closest", "effects": {}}
 # Run counters of automatic powers and helpers, with the most each may hold.
@@ -140,6 +145,11 @@ static func enemy_damage(wave_number: int, tier_number: int, kind: String = "nor
 static func _growth(curve: Array, wave_number: int, tier_number: int) -> float:
 	var late := maxi(0, wave_number - LATE_WAVE)
 	return pow(curve[0], wave_number - 1 - late) * pow(curve[1], late) * pow(curve[2], tier_number - 1)
+
+
+# Rules from "f5" on start each wave on a timer, whatever is left on the field.
+static func overlaps(ruleset: String) -> bool:
+	return ruleset == "f5"
 
 
 # Rules from "f3" on bring the threats, bosses and perks.

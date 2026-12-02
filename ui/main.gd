@@ -1216,6 +1216,8 @@ func _refresh_bastion() -> void:
 	if active:
 		core_label.text = "Core %d / %d  ·  Shield %d" % [bastion.health(), bastion.max_health(), bastion.shield()]
 		wave_label.text = "%s %d  ·  %d destroyed" % ["Paused at wave" if paused else "Wave", bastion.wave(), bastion.kills()]
+		if bastion.left_over() > 0:
+			wave_label.text += "  ·  %d left over" % bastion.left_over()
 		if paused:
 			note = "The run waits for you. The Bastion does not fight while the game is closed."
 		elif bastion.spawns_waiting():
@@ -1235,7 +1237,7 @@ func _refresh_bastion() -> void:
 	run_note.visible = note != ""
 	core_bar.max_value = bastion.max_health()
 	core_bar.value = bastion.health() if active else bastion.max_health()
-	wave_bar.max_value = bastion.SPAWN_TICKS + bastion.CLEANUP_TICKS
+	wave_bar.max_value = bastion.wave_ticks()
 	wave_bar.value = bastion.elapsed() if active else 0
 	var goal: Array = bastion.next_milestone()
 	var reward := "wave %d: %d %s" % [goal[0], goal[2] * bastion.tier(), Materials.item_name(0, goal[2] * bastion.tier()) if goal[1] == "bars" else "Marks"]

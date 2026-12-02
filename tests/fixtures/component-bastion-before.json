@@ -915,7 +915,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 1600.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 0.0,
@@ -956,7 +956,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "ee2cfcfae65e5b7e26c1b95020e20500b8f633821fb37763209e7fbfbfaf3ebb"
+					"sha256": "3e2d4e4d8f7c21e16914b47a6c1b1712da40776b05430b971770667705856b9a"
 				},
 				{
 					"defense": {
@@ -1017,7 +1017,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1058,7 +1058,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "9ec2e0680cf9fcd46ca9432ffff7f2e02c1b8d46ba9a2ed2876bd1c8b8e77f07"
+					"sha256": "878347fda603357b928379c5ad1511f64c98e27a30927cd648e0a02ae9a7ff0c"
 				},
 				{
 					"defense": {
@@ -1119,7 +1119,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1160,7 +1160,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "5106840b52cf62656794278b847c1b62a0f705e98097a3f7e13bbfa4690e0414"
+					"sha256": "6fab32c168129cbe060aba2307f41d306ce2773941ff324ab0d2d1d1261c3e67"
 				},
 				{
 					"defense": {
@@ -1221,7 +1221,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1262,7 +1262,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "2eead799df4ba25d5142669dc6d6a7c012d4602425ccf5b2952345c1e712599c"
+					"sha256": "487692e33414aefa63721d9779cf26c359cf5958d6778bb3931f8cb02c20ec49"
 				}
 			]
 		},
@@ -1364,7 +1364,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 1600.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "342366451409620087",
 							"shield": 20.0,
 							"spawned": 0.0,
@@ -1381,7 +1381,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "2d708e58bc476253c9060cc95656756cb532e92accffec66b4f96cdd896c5e6d"
+					"sha256": "3c1d552c12c21b108e33e9521cdb67fd08cbd2eefbbff71ebc54de8a22a2b9de"
 				},
 				{
 					"defense": {
@@ -1442,7 +1442,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "342366451409620087",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1459,7 +1459,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "aa364ed481926266980770ab769ccef8a0d84a5b7f842a9edbe1c1380f6cbfe5"
+					"sha256": "c25c71171c02962335926b1d9906fb0c8ed1b4b156c96b63c618dfbe4b59eaf8"
 				},
 				{
 					"defense": {
@@ -1520,7 +1520,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "342366451409620087",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1537,7 +1537,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "5894260fb0489bf458a26e76aaf356ccb05f54a3498104e1357ff2694dda8585"
+					"sha256": "5b7b0498e9974506abdf7cefe8071138b73ae2e9a2ccd1c56989050a8f170795"
 				},
 				{
 					"defense": {
@@ -1598,7 +1598,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "342366451409620087",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1615,7 +1615,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "f9c8eba671baeb3a6299de3c07184e74b39fc9d68e1a47f1505b00a8e189b6c2"
+					"sha256": "da1b6b9c79f8e5676ec73af8633f820771b6765f65c5157db78ce3e0b3dca9fa"
 				}
 			]
 		},
@@ -1717,7 +1717,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 1600.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 0.0,
@@ -1734,7 +1734,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "9b76602d2101a394aba020ad897db63fcc8bee4d0b595f8b7a141e15bf7b7636"
+					"sha256": "17df7ba5c0ccf5b21faec685a3bd6373867e272436713c5f8ca58f28b27801ae"
 				},
 				{
 					"defense": {
@@ -1795,7 +1795,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1812,7 +1812,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "245b151a4361c904e720881a334e82beffb05730c7182253c4b10fd1106809c5"
+					"sha256": "2d015f66784be56532b32f4516343a59e80d1264ea7988ea3a1486d2276258c3"
 				},
 				{
 					"defense": {
@@ -1873,7 +1873,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1890,7 +1890,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "504aaff143b039ef6c4fdb81558025c2ec517f572919e99a998b46b78fcd2109"
+					"sha256": "ea4df6296a716ece89700b32e291f61b1f42290bb245456e071b08f722b312c9"
 				},
 				{
 					"defense": {
@@ -1951,7 +1951,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1968,7 +1968,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "e047e4a6378f4facca145282d9220584b4d396c39c2ac7b43bac6e7aa56f5c1d"
+					"sha256": "7a94dbfcf57ef49c4eabbd349788d19431cac76960411e2d97fb83cbd9ee7d2c"
 				}
 			]
 		},
@@ -2070,7 +2070,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 1600.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 0.0,
@@ -2087,7 +2087,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "9b76602d2101a394aba020ad897db63fcc8bee4d0b595f8b7a141e15bf7b7636"
+					"sha256": "17df7ba5c0ccf5b21faec685a3bd6373867e272436713c5f8ca58f28b27801ae"
 				},
 				{
 					"defense": {
@@ -2148,7 +2148,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -2165,7 +2165,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "245b151a4361c904e720881a334e82beffb05730c7182253c4b10fd1106809c5"
+					"sha256": "2d015f66784be56532b32f4516343a59e80d1264ea7988ea3a1486d2276258c3"
 				},
 				{
 					"defense": {
@@ -2226,7 +2226,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -2243,7 +2243,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "504aaff143b039ef6c4fdb81558025c2ec517f572919e99a998b46b78fcd2109"
+					"sha256": "ea4df6296a716ece89700b32e291f61b1f42290bb245456e071b08f722b312c9"
 				},
 				{
 					"defense": {
@@ -2304,7 +2304,7 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
-							"rules": "f4",
+							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -2321,7 +2321,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "e047e4a6378f4facca145282d9220584b4d396c39c2ac7b43bac6e7aa56f5c1d"
+					"sha256": "7a94dbfcf57ef49c4eabbd349788d19431cac76960411e2d97fb83cbd9ee7d2c"
 				}
 			]
 		},
