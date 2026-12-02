@@ -153,7 +153,7 @@ func show_state(s) -> void:
 	var mastered := 0
 	var steps := 0
 	for track in Goals.MASTERY:
-		mastered += goals.steps.get(track.id, 0)
+		mastered += goals.state_view().steps.get(track.id, 0)
 		steps += track.steps.size()
 	var statistics: Dictionary = s.statistics_view()
 	var shown := _cycle(s)
@@ -167,8 +167,8 @@ func show_state(s) -> void:
 		"automata": of(s.automata.count, Swarm.MAX_COUNT), "cogs": str(statistics.cogs),
 		"wave": "None yet" if tier == 0 else "Tier %d, wave %d" % [tier, wave], "tiers": of(s.bastion.unlocked_tier(), s.bastion.MAX_TIER),
 		"waves": str(s.bastion.cleared_waves), "runs": str(s.bastion.run_serial), "marks": str(statistics.marks),
-		"feats": of(goals.feats.size(), Goals.ACHIEVEMENTS.size()), "trials": of(goals.passed.size(), Goals.TRIALS.size()), "mastery": of(mastered, steps),
-		"tasks": str(goals.measure(s, "tasks")), "contracts": str(goals.contracts), "finds": of(finds, items),
+		"feats": of(goals.state_view().feats.size(), Goals.ACHIEVEMENTS.size()), "trials": of(goals.state_view().passed.size(), Goals.TRIALS.size()), "mastery": of(mastered, steps),
+		"tasks": str(goals.measure(s, "tasks")), "contracts": str(goals.state_view().contracts), "finds": of(finds, items),
 		"reforges": str(s.reforges), "heirlooms": str(s.heirlooms.size() + s.great_heirlooms.size()),
 		"temper_earned": str(statistics.temper), "temper_best": "None yet" if statistics.best_temper == 0 else str(statistics.best_temper),
 		"fastest": "None yet" if statistics.fastest == 0 else span(statistics.fastest / TICKS_PER_SECOND),

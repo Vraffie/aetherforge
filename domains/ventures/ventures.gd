@@ -4,7 +4,7 @@ extends RefCounted
 # earned by playing and stays through a Reforge.
 const Content = preload("res://content/ventures.gd")
 const Jobs = preload("res://domains/ventures/jobs.gd")
-const Goals = preload("res://domains/ventures/goals.gd")
+const GoalContent = preload("res://content/goals.gd")
 const Farm = preload("res://domains/ventures/farm.gd")
 const FarmContent = preload("res://content/farm.gd")
 
@@ -24,13 +24,15 @@ var jobs = Jobs.new()
 var ranks
 var farm = Farm.new()
 var _totals: Dictionary = {} # Effect to total, worked out from the above.
-var goals = Goals.new() # Trials, tasks, mastery and records.
+var goals # Public legacy Goal projection/action adapter, constructed by World.
 
 func _init(wallet = null, currency = null) -> void:
 	_wallet=wallet
 	_currency=currency
 func attach_finds(provider) -> void:
 	_finds=provider
+func attach_goals(provider) -> void:
+	goals=provider
 func attach_ranks(provider) -> void:
 	ranks=provider
 func currency_port():
@@ -63,7 +65,7 @@ static func item(id: String) -> Dictionary:
 # spells is temporary and counts in temporary_ore() instead.
 func bonus(effect: String) -> int:
 	var running: int = 0 if effect == "ore" else jobs.running_bonus(effect)
-	return _totals.get(effect, 0) + running + goals.bonus(effect)
+	return _totals.get(effect, 0) + running + (goals.bonus(effect) if goals!=null else 0)
 
 # Ore from spells and meals together, as its own multiplier with a cap.
 func temporary_ore() -> int:
@@ -133,7 +135,7 @@ func upgrade(_s, id: String) -> bool:
 # What a screen shows: {"intro", "sections": [{"title", "note", "rows":
 # [{"title", "text", "buttons": [{"text", "enabled", "action", "args"}]}]}]}.
 func view(s, screen: String) -> Dictionary:
-	if Goals.Content.SCREENS.has(screen):
+	if GoalContent.SCREENS.has(screen):
 		return goals.view(s, screen)
 	if Content.FARM_SCREENS.has(screen):
 		var farming: Array = farm.view(s, screen)
@@ -181,7 +183,7 @@ func _group_view(group: Dictionary) -> Dictionary:
 
 func encode() -> Dictionary:
 	var saved:=finds_encode()
-	saved.merge({"wallet":_wallet.encode() if _wallet!=null else {},"jobs":jobs.encode(),"ranks":ranks.encode() if ranks!=null else {},"goals":goals.encode(),"farm":farm.encode()})
+	saved.merge({"wallet":_wallet.encode() if _wallet!=null else {},"jobs":jobs.encode(),"ranks":ranks.encode() if ranks!=null else {},"goals":goals.encode() if goals!=null else {},"farm":farm.encode()})
 	return saved
 
 # Missing in earlier saves. Whatever cannot be right starts from nothing: none
@@ -194,4 +196,4 @@ func restore(saved: Variant) -> void:
 	jobs.restore(saved.get("jobs"))
 	farm.restore(saved.get("farm"))
 	_refresh_totals()
-	goals.restore(saved.get("goals"))
+	if goals!=null: goals.restore(saved.get("goals"))

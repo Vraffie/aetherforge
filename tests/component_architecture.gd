@@ -2,6 +2,7 @@ extends SceneTree
 ## Strict for extracted owners; legacy systems are not claimed migrated.
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
+	"components/goals/component.gd":["content/goals.gd","core/saved.gd","core/large.gd","contracts/goals_frame.gd","contracts/currency_port.gd"],
 	"components/statistics/component.gd":["core/saved.gd","content/statistics.gd","contracts/statistics_frame.gd"],
 	"components/ranks/component.gd":["core/saved.gd","content/ranks.gd","contracts/job_costs.gd","contracts/rank_frame.gd"],
 	"components/finds/component.gd":["core/saved.gd","core/chance.gd","contracts/currency_port.gd","content/finds.gd","content/balance/unlocks.gd"],
@@ -13,6 +14,7 @@ const OWNERS: Dictionary={
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const SUPPORT: Dictionary={
+	"content/goals.gd":["content/ventures.gd"],"contracts/goals_frame.gd":[],
 	"content/statistics.gd":[],"content/chests.gd":[],"content/kegs.gd":[],"content/wallet.gd":[],
 	"content/geodes.gd":["content/balance/drops.gd","core/chance.gd"],
 	"content/lodes.gd":["content/balance/mine.gd"],
@@ -85,6 +87,12 @@ static func violations(file: String, code: String) -> Array[String]:
 	if file!="components/ranks/component.gd":
 		if RegEx.create_from_string('\\branks\\.(?:levels|_levels)\\b').search(access): out.append(file+": Rank state access")
 		if RegEx.create_from_string('\\branks\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Rank state access")
+	if file!="components/goals/component.gd":
+		var raw: String="passed|run|bases|turns|steps|feats|progress|filled|seasons|honours|contracts|logged_run|runs|_passed|_run|_bases|_turns|_steps|_feats|_progress|_filled|_seasons|_honours|_contracts|_logged_run|_runs|_totals"
+		if RegEx.create_from_string('\\bgoals\\.(?:'+raw+')\\b').search(access): out.append(file+": Goals state access")
+		if RegEx.create_from_string('\\bgoals\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Goals state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.goals\\b').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(access): out.append(file+": aliased Goals state access")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -112,6 +120,7 @@ func _initialize() -> void:
 	if violations("content/finds.gd",'const Hidden=preload("res://domains/mining/grid.gd")').is_empty(): failures.append("support-module import bypass missed")
 	if violations("ui/example.gd",'s.ventures.ranks.levels.clear()').is_empty(): failures.append("Rank state bypass missed")
 	if not violations("components/ranks/component.gd",'const explanation="Costs %s. session.mining.nodes"').is_empty(): failures.append("text mistaken for state access")
+	if violations("ui/example.gd",'var goals=s.ventures.goals\ngoals.run.clear()').is_empty(): failures.append("Goals state bypass missed")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

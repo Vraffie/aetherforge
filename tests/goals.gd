@@ -1,6 +1,7 @@
 extends SceneTree
 # Goals: trials and their rules, tasks, events, seasons, mastery, achievements,
 # records, saving and the screens.
+const Fixture=preload("res://tests/component_fixture.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Codec = preload("res://persistence/excavation_save.gd")
 const Game = preload("res://simulation/game.gd")
@@ -71,36 +72,36 @@ func _trials() -> void:
 	check(game.act("trial_start", {"id": "trial_blunt"}).ok and s.mining.nodes[0] == s.mining.node_health(), "it starts on whole rocks")
 	check(not game.act("trial_start", {"id": "trial_hands"}).ok, "one trial at a time")
 	_break(s)
-	check(s.ventures.goals.run.rocks == 0, "a rock above the floor does not count")
+	check(s.ventures.goals.state_view().run.rocks == 0, "a rock above the floor does not count")
 	s.mining.floor_number = 4
 	for i in range(59):
 		_break(s)
-	check(s.ventures.goals.run.rocks == 59 and s.ventures.bonus("sharp") == 0, "no reward before the target")
+	check(s.ventures.goals.state_view().run.rocks == 59 and s.ventures.bonus("sharp") == 0, "no reward before the target")
 	_break(s)
-	check(s.ventures.goals.run.is_empty() and s.ventures.goals.passed == ["trial_blunt"] and s.ventures.bonus("sharp") == 2, "the last rock passes it")
+	check(s.ventures.goals.state_view().run.is_empty() and s.ventures.goals.state_view().passed == ["trial_blunt"] and s.ventures.bonus("sharp") == 2, "the last rock passes it")
 	check(not game.act("trial_start", {"id": "trial_blunt"}).ok, "passed once")
 	check(game.act("trial_start", {"id": "trial_hands"}).ok, "the next can start")
-	check(s.ventures.goals.run.left == 5 * 60 * 20 and Content.EVENT_TICKS == 30 * 60 * 20, "trials and events last their shown minutes at twenty ticks a second")
+	check(s.ventures.goals.state_view().run.left == 5 * 60 * 20 and Content.EVENT_TICKS == 30 * 60 * 20, "trials and events last their shown minutes at twenty ticks a second")
 	for i in range(4):
 		s.advance(1200)
 	s.advance(1199)
-	check(s.ventures.goals.run.left == 1, "time counts down")
+	check(s.ventures.goals.state_view().run.left == 1, "time counts down")
 	s.advance(1)
-	check(s.ventures.goals.run.is_empty() and s.ventures.goals.passed.size() == 1 and "out of time" in s.ventures.goals.runs[-1], "time runs out")
+	check(s.ventures.goals.state_view().run.is_empty() and s.ventures.goals.state_view().passed.size() == 1 and "out of time" in s.ventures.goals.state_view().runs[-1], "time runs out")
 	check(game.act("trial_start", {"id": "trial_hands"}).ok and game.act("trial_stop").ok and not game.act("trial_stop").ok, "free to give up and retry")
 	s.guardians.beaten = 6
 	var armour: int = s.guardians.armour()
 	check(game.act("trial_start", {"id": "trial_dull"}).ok, "the armour trial starts")
 	s.mining.floor_number = 9
-	s.ventures.goals.run.rocks = 99
+	Fixture.goal_value(s,"run","rocks",99)
 	_break(s)
 	check(s.guardians.armour() == maxi(0, armour - 2), "its reward cuts guardian armour")
 	game.act("trial_start", {"id": "trial_hands"})
 	s.bastion.best[0] = 1
 	s.xp = preload("res://domains/player_level.gd").total_for(20)
 	check(Reforge.apply(s, Reforge.preview(s).revision), "a Reforge runs")
-	check(s.ventures.goals.run.is_empty() and s.ventures.goals.passed.size() == 2 and s.ventures.bonus("armour") == 2, "it ends the running trial and keeps rewards")
-	check(s.ventures.goals.runs[-1].begins_with("Reforge 1: floor 20") and "ended by Reforge" in s.ventures.goals.runs[-2], "both are in the history")
+	check(s.ventures.goals.state_view().run.is_empty() and s.ventures.goals.state_view().passed.size() == 2 and s.ventures.bonus("armour") == 2, "it ends the running trial and keeps rewards")
+	check(s.ventures.goals.state_view().runs[-1].begins_with("Reforge 1: floor 20") and "ended by Reforge" in s.ventures.goals.state_view().runs[-2], "both are in the history")
 
 func _rules() -> void:
 	var s = Session.new()
@@ -150,24 +151,24 @@ func _events() -> void:
 		s.ventures.event(s, "rock")
 	s.sim_ticks = Content.EVENT_TICKS
 	s.ventures.event(s, "rock")
-	check(g.progress[rush.id] == rush.target - 1, "an event only counts while on")
+	check(g.state_view().progress[rush.id] == rush.target - 1, "an event only counts while on")
 	s.sim_ticks = Content.EVENT_TICKS * Content.EVENTS.size()
-	check(g.progress[rush.id] == rush.target - 1, "progress waits for its return")
+	check(g.state_view().progress[rush.id] == rush.target - 1, "progress waits for its return")
 	s.ventures.event(s, "rock")
 	s.ventures.event(s, "rock")
-	check(g.progress[rush.id] == rush.target, "and fills")
+	check(g.state_view().progress[rush.id] == rush.target, "and fills")
 	s.sim_ticks += Content.EVENT_TICKS * 13 # Long after, in another season.
 	var season: Dictionary = Goals.season_at(Content.EVENTS.size())
 	check(g.claim(s, "event:" + rush.id) and s.ventures.held("shards") == rush.shards, "a full event is claimable later")
-	check(g.seasons == {season.id: 1}, "it counts for the season it filled in")
+	check(g.state_view().seasons == {season.id: 1}, "it counts for the season it filled in")
 	check(not g.claim(s, "event:" + rush.id) and not g.claim(s, "season:" + season.id), "once each")
 	s.sim_ticks = 0
 	for i in range(rush.target):
 		s.ventures.event(s, "rock")
 	check(g.claim(s, "event:" + rush.id), "a later turn fills again")
 	s.ventures.event(s, "rock")
-	check(not g.progress.has(rush.id), "but only once in a turn")
-	g.seasons[season.id] = season.claims
+	check(not g.state_view().progress.has(rush.id), "but only once in a turn")
+	Fixture.goal_value(s,"seasons",season.id,season.claims)
 	var before: int = s.ventures.bonus(season.effect)
 	check(g.claim(s, "season:" + season.id) and s.ventures.bonus(season.effect) == before + season.amount, "a season reward lasts")
 
@@ -195,21 +196,21 @@ func _records() -> void:
 	s.bastion.retire()
 	s.advance(1)
 	s.advance(1)
-	check(g.runs.size() == 1 and g.runs[0].begins_with("Bastion run 1") and g.runs[0].ends_with("retired"), "a run is listed once")
+	check(g.state_view().runs.size() == 1 and g.state_view().runs[0].begins_with("Bastion run 1") and g.state_view().runs[0].ends_with("retired"), "a run is listed once")
 	for i in range(40):
-		g._log("line %d" % i)
-	check(g.runs.size() == Goals.LOG_SIZE, "the history is bounded")
+		g.record_run("line %d" % i)
+	check(g.state_view().runs.size() == Goals.LOG_SIZE, "the history is bounded")
 	# Everything done reads as complete.
 	s.guardians.beaten = 10
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	for trial in Content.TRIALS:
-		g.passed.append(trial.id)
+		Fixture.goal_append(s,"passed",trial.id)
 	for track in Content.MASTERY:
-		g.steps[track.id] = track.steps.size()
+		Fixture.goal_value(s,"steps",track.id,track.steps.size())
 	for feat in Content.ACHIEVEMENTS:
-		g.feats.append(feat.id)
+		Fixture.goal_append(s,"feats",feat.id)
 	for season in Content.SEASONS:
-		g.honours.append(season.id)
+		Fixture.goal_append(s,"honours",season.id)
 	for group in Venture.GROUPS:
 		for entry in group.items:
 			preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned",entry.id,maxi(1, entry.max))
@@ -223,36 +224,36 @@ func _saving() -> void:
 	var g = s.ventures.goals
 	s.mining.deepest = 20
 	s.guardians.beaten = 6
-	g.passed.append("trial_blunt")
+	Fixture.goal_append(s,"passed","trial_blunt")
 	g.start_trial(s, "trial_dull")
-	g.run.rocks = 7
+	Fixture.goal_value(s,"run","rocks",7)
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 1200)
 	g.claim(s, "task:task_quarry")
 	g.claim(s, "mastery:mastery_quarry")
 	g.claim(s, "feat:feat_gate")
 	s.ventures.event(s, "rock")
 	s.ventures.event(s, "contract")
-	g.filled["event_night"] = 0
-	g.seasons["season_ember"] = 3
+	Fixture.goal_value(s,"filled","event_night",0)
+	Fixture.goal_value(s,"seasons","season_ember",3)
 	g.claim(s, "season:season_ember")
-	g.logged_run = 2
+	Fixture.goals(s,{"logged_run":"2"})
 	s.apply_bonuses()
 	var raw: String = Codec.new().encode(s, 0)
 	var back: Dictionary = Codec.new().decode(raw)
 	check(not back.is_empty(), "the save reads")
 	var v = back.session.ventures.goals
 	for field in ["passed", "run", "bases", "turns", "steps", "feats", "progress", "filled", "seasons", "honours", "contracts", "logged_run", "runs"]:
-		check(v.get(field) == g.get(field), "%s comes back" % field)
+		check(v.state_view().get(field) == g.state_view().get(field), "%s comes back" % field)
 	check(back.session.strike_damage() == s.strike_damage() and back.session.mining.ore_percent == s.mining.ore_percent and back.session.refinery.duration == s.refinery.duration, "bonuses come back")
 	var data: Dictionary = JSON.parse_string(raw)
 	data.ventures.erase("goals")
 	var old: Dictionary = Codec.new().decode(JSON.stringify(data))
-	check(not old.is_empty() and old.session.ventures.goals.passed.is_empty(), "an earlier save starts empty")
+	check(not old.is_empty() and old.session.ventures.goals.state_view().passed.is_empty(), "an earlier save starts empty")
 	data.ventures["goals"] = {"passed": ["trial_dull", 3, "nothing", "trial_dull"], "run": {"id": "trial_dull", "rocks": 5, "left": 5}, "bases": {"task_quarry": "-1"}, "turns": 4, "steps": {"mastery_depth": -1, "mastery_gates": 1.5}, "feats": "x", "progress": {"event_rush": -1}, "filled": {"event_rush": -2}, "seasons": {"season_ember": 3}, "honours": [null], "contracts": [], "logged_run": "x", "runs": [3, "kept"]}
 	var odd: Dictionary = Codec.new().decode(JSON.stringify(data))
 	check(not odd.is_empty(), "bad values never refuse a save")
 	v = odd.session.ventures.goals
-	check(v.passed == ["trial_dull"] and v.run.is_empty() and v.bases.is_empty() and v.turns.is_empty() and v.steps.is_empty() and v.feats.is_empty() and v.progress.is_empty() and v.filled.is_empty() and v.honours.is_empty() and v.contracts == 0 and v.runs == ["kept"] and v.bonus("armour") == 2, "bad values are dropped")
+	check(v.state_view().passed == ["trial_dull"] and v.state_view().run.is_empty() and v.state_view().bases.is_empty() and v.state_view().turns.is_empty() and v.state_view().steps.is_empty() and v.state_view().feats.is_empty() and v.state_view().progress.is_empty() and v.state_view().filled.is_empty() and v.state_view().honours.is_empty() and v.state_view().contracts == 0 and v.state_view().runs == ["kept"] and v.bonus("armour") == 2, "bad values are dropped")
 	data.ventures["goals"] = [1]
 	check(not Codec.new().decode(JSON.stringify(data)).is_empty(), "nor does a wrong kind of value")
 
@@ -281,4 +282,4 @@ func _pages() -> void:
 				button.pressed.emit()
 				break
 		page.free()
-	check(not s.ventures.goals.run.is_empty() and s.ventures.goals.steps.size() == 1 and s.ventures.goals.feats.size() == 1, "a button starts a trial and claims rewards")
+	check(not s.ventures.goals.state_view().run.is_empty() and s.ventures.goals.state_view().steps.size() == 1 and s.ventures.goals.state_view().feats.size() == 1, "a button starts a trial and claims rewards")

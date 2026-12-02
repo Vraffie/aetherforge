@@ -388,3 +388,22 @@ Legacy Session/Ventures route facts and capabilities through World helpers. The
 architecture manifest now covers nine owners and support modules. State guards
 mask literals/comments before checking access; import checks use original source.
 [Compatibility and verification](development/COMPONENT-RANKS-2026-12-02.md).
+
+## 2026-12-02: Goals facts and public action capabilities
+
+`components/goals/component.gd` imports only core Saved/Large, own Goals content,
+`contracts/goals_frame.gd` and CurrencyPort. Goals content depends only on shared
+venture effect text. World constructs the owner and binds currency grants, history
+notes, effect notifications and a current-provider trial-reset action. GoalsFrame
+imports no implementation and supplies detached primitive clock/progress/summary
+facts; internal metrics are derived from private state. Missing/refused ties do
+not mutate state. No bridge or general transaction system is introduced.
+
+The legacy Goals file is a stateless presentation/action adapter; it retains
+read-only dependencies on Completion, guardian/ladder metadata and existing balance
+content for the existing screens. It holds only its public provider capability.
+UI consumes detached state projections. Signals preserve original synchronous
+bonus timing; restore emits none. Trial timers and Reforge history keep their
+original scheduling. The manifest now enforces ten owners, their allowed support
+dependencies and recognized Goals state bypasses, plus production import cycles.
+[Save and ordering details](development/COMPONENT-GOALS-2026-12-02.md).

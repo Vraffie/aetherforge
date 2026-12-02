@@ -88,3 +88,22 @@ static func rank_value(ventures, id: String, value: int) -> void:
 	var levels: Dictionary=ventures.ranks.encode()
 	levels[id]=value
 	rank_levels(ventures,levels)
+
+static func goals(session, updates: Dictionary) -> void:
+	var saved: Dictionary=session.ventures.goals.encode()
+	for key in updates: saved[key]=updates[key]
+	var world=preload("res://simulation/world.gd")
+	var replacement=world.create_goals(session.ventures.currency_port(),session.ventures.record_note)
+	replacement.restore(saved)
+	assert(replacement.encode()==saved,"invalid Goals fixture")
+	world.bind_goals(session.ventures,replacement)
+	world.bind_goal_reset(session.ventures,session.reset_trial_rocks)
+	replacement.effects_changed.connect(session.apply_bonuses)
+static func goal_value(session, field: String, id: String, value: Variant) -> void:
+	var saved: Dictionary=session.ventures.goals.encode()
+	saved[field][id]=str(value) if field in ["bases","turns","seasons"] else value
+	goals(session,{field:saved[field]})
+static func goal_append(session, field: String, id: String) -> void:
+	var saved: Dictionary=session.ventures.goals.encode()
+	saved[field].append(id)
+	goals(session,{field:saved[field]})

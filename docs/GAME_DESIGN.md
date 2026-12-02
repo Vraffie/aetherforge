@@ -1197,3 +1197,11 @@ Permanent rank levels, costs, prerequisites and effects now have a private owner
 Current facts and an adapter to existing payments replace Session dependencies.
 Gameplay, numeric saved map, text, gates and Reforge retention remain unchanged.
 [Migration and verification](development/COMPONENT-RANKS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Goals owner
+
+Trials, task/event/season claims, mastery, achievements and run history now have a
+private Goals owner. Existing rewards, timing, event ordering, thirteen saved
+fields and Reforge retention remain unchanged. Challenges/Mastery/Records keep
+their screen IDs and use public projections. No new gameplay or supply chain.
+[Migration and verification](development/COMPONENT-GOALS-2026-12-02.md).

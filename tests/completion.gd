@@ -1,6 +1,7 @@
 extends SceneTree
 # World 1 completion and the statistics added with it: the percentage, what it
 # counts, that a Reforge never lowers it, the cycle totals, saving and the screens.
+const Fixture=preload("res://tests/component_fixture.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Completion = preload("res://domains/completion.gd")
@@ -93,13 +94,13 @@ func _finish(s) -> void:
 		for entry in group.items:
 			preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned",entry.id,maxi(1, entry.max))
 	for trial in Goals.TRIALS:
-		g.passed.append(trial.id)
+		Fixture.goal_append(s,"passed",trial.id)
 	for track in Goals.MASTERY:
-		g.steps[track.id] = track.steps.size()
+		Fixture.goal_value(s,"steps",track.id,track.steps.size())
 	for feat in Goals.ACHIEVEMENTS:
-		g.feats.append(feat.id)
+		Fixture.goal_append(s,"feats",feat.id)
 	for season in Goals.SEASONS:
-		g.honours.append(season.id)
+		Fixture.goal_append(s,"honours",season.id)
 
 func _everything() -> void:
 	var s = Session.new()
@@ -110,9 +111,11 @@ func _everything() -> void:
 	s.research.done.remove_at(0)
 	check(Completion.percent(s) < 1000, "one research short is below 100%")
 	s.research.done.append(Research.PROJECTS[0].id)
-	s.ventures.goals.feats.remove_at(0)
+	var feats: Array=s.ventures.goals.state_view().feats
+	feats.remove_at(0)
+	Fixture.goals(s,{"feats":feats})
 	check(Completion.percent(s) < 1000, "one achievement short is below 100%")
-	s.ventures.goals.feats.append(Goals.ACHIEVEMENTS[0].id)
+	Fixture.goal_append(s,"feats",Goals.ACHIEVEMENTS[0].id)
 	s.levels["edge"] = 0
 	check(Completion.percent(s) < 1000, "workshop levels count")
 	# The workshop counts to the limit the deepest floor of World 1 allows.

@@ -1009,7 +1009,7 @@ func _refresh_context() -> void:
 		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.temper,
 		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout.targeting, "settings": "Display, saving & help", "": "Discoveries & navigation"}
 	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))
-	if current == "excavation" and not session.ventures.goals.run.is_empty():
+	if current == "excavation" and not session.ventures.goals.state_view().run.is_empty():
 		page_context.text = session.ventures.goals.banner()
 	working_note.text = _working_text(current)
 	working_note.visible = working_note.text != ""

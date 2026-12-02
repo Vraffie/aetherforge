@@ -340,12 +340,12 @@ func _goals() -> void:
 	d.ventures.goals.run = {"id": trial.id, "rocks": HIGH, "left": HIGH}
 	d.ventures.goals.steps = {track.id: track.steps.size() + 2}
 	d.ventures.goals.progress = {on.id: HIGH}
-	_keeps(d, "mastery steps above the top", func(s): return s.ventures.goals.steps.get(track.id), track.steps.size() + 2)
+	_keeps(d, "mastery steps above the top", func(s): return s.ventures.goals.state_view().steps.get(track.id), track.steps.size() + 2)
 	var loaded = _read(d)
 	if loaded != null:
-		var run: Dictionary = loaded.ventures.goals.run
+		var run: Dictionary = loaded.ventures.goals.state_view().run
 		check(run.get("rocks") == trial.rocks - 1 and run.get("left") == trial.minutes * 60 * 20, "trial counts cut: %s" % str(run))
-		check(loaded.ventures.goals.progress.get(on.id) == on.target, "event progress cut")
+		check(loaded.ventures.goals.state_view().progress.get(on.id) == on.target, "event progress cut")
 		check(not loaded.ventures.goals.claim(loaded, "mastery:" + track.id), "no step past the last")
 
 func _farm() -> void:

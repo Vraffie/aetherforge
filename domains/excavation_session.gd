@@ -62,6 +62,7 @@ var refinery = Refinery.new()
 func _init() -> void:
 	mining.ceiling = guardians.ceiling()
 	World.bind_venture_effects(ventures,apply_bonuses)
+	World.bind_goal_reset(ventures,reset_trial_rocks)
 
 # Primitive facts for the extracted Statistics owner; this legacy composition
 # adapter is replaced owner-by-owner as the remaining systems migrate.
@@ -717,3 +718,10 @@ func rank_frame() -> Dictionary:
 	return World.rank_frame(self)
 func job_costs():
 	return World.job_costs(self)
+
+func reset_trial_rocks() -> bool:
+	return mining.reset_trial_nodes()
+func goals_clock_frame() -> Dictionary:
+	return World.goals_clock_frame(self)
+func goals_progress_frame() -> Dictionary:
+	return World.goals_progress_frame(self)

@@ -97,3 +97,7 @@ func respawn() -> bool:
 	if repeating or not can_descend():
 		return repeat_floor()
 	return next_floor()
+
+func reset_trial_nodes() -> bool:
+	nodes.fill(node_health())
+	return true

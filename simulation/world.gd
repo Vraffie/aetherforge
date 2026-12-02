@@ -1,6 +1,9 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const Goals = preload("res://components/goals/component.gd")
+const LegacyGoals = preload("res://domains/ventures/goals.gd")
+const GoalsFrame = preload("res://contracts/goals_frame.gd")
 const Ranks = preload("res://components/ranks/component.gd")
 const RankContent = preload("res://content/ranks.gd")
 const RankFrame = preload("res://contracts/rank_frame.gd")
@@ -54,6 +57,7 @@ static func create_ventures():
 	var ventures=LegacyVentures.new(wallet,currency)
 	bind_ranks(ventures,create_ranks())
 	bind_finds(ventures,create_finds(currency))
+	bind_goals(ventures,create_goals(currency,ventures.record_note))
 	return ventures
 static func create_finds(currency = null):
 	return Finds.new(currency)
@@ -62,6 +66,7 @@ static func bind_finds(ventures, finds) -> void:
 	finds.effects_changed.connect(ventures.provider_changed)
 static func bind_venture_effects(ventures, callback: Callable) -> void:
 	ventures.effects_changed.connect(callback)
+	ventures.goals.provider().effects_changed.connect(callback)
 
 static func create_ranks():
 	return Ranks.new()
@@ -85,3 +90,18 @@ static func job_costs(session):
 			LegacyJobs.pay(session,costs)
 			return true,
 		func(costs):return LegacyJobs.items_text(session,costs))
+
+static func create_goals(currency = null, note: Callable = Callable()):
+	return Goals.new(currency,note)
+static func bind_goals(ventures, goals) -> void:
+	if ventures.goals==null: ventures.attach_goals(LegacyGoals.new(goals))
+	else: ventures.goals.attach_provider(goals)
+static func bind_goal_reset(ventures, reset: Callable) -> void:
+	ventures.goals.provider().bind_trial_reset(reset)
+static func goals_clock_frame(session) -> Dictionary:
+	return GoalsFrame.clock(session.sim_ticks,session.mining.floor_number,session.bastion.summary)
+static func goals_progress_frame(session) -> Dictionary:
+	var facts:=goals_clock_frame(session)
+	facts.merge({"best_floor":session.best_floor(),"deepest":session.mining.deepest,"current_level":session.player_level(),"reforges":session.reforges,"bench_since":session.bench.since,"metrics":{
+		"rocks":session.chests.count("rocks"),"floor":session.best_floor(),"level":session.best_level(),"guardians":session.guardians.beaten,"bars":session.stats.total("bars"),"cogs":session.stats.total("cogs"),"automatons":session.automata.count,"waves":session.bastion.cleared_waves,"geodes":session.ventures.count("geode"),"reforges":session.reforges,"finds":session.ventures.finds_view().owned.size()}})
+	return facts

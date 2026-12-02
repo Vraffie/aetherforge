@@ -576,3 +576,18 @@ thirty-two historical whole-save traces and same-seed pacing match.
 [Migration and evidence](development/COMPONENT-RANKS-2026-12-02.md). Phone rank rows
 inspected outside repo. Next: Goals, including its trials and logs. No new chain
 content or push/PR/merge. Final prestige/floor-limit migration needs permission.
+
+## 2026-12-02: Stage 2 in progress — Goals
+
+Ranks is local commit `ca13edb` (69/69 official Godot 4.4.1 checks). Goals now owns
+its thirteen private fields, trial rules, claims and retained run history. World
+binds primitive facts, currency/history capabilities and current-provider reset.
+Import, 68 suites and startup pass (70/70), with thirty-six historical whole-save
+traces and identical same-seed pacing. A monolithic check runner was interrupted;
+the completed grouped rerun supplies the recorded results.
+[Migration and evidence](development/COMPONENT-GOALS-2026-12-02.md). Challenges and
+Records phone/desktop projections inspected outside repo, fresh and progressed;
+fresh views are fixture-rendered below their unchanged normal navigation gates.
+Next: Jobs, then Farm, preserving wake/resume/pool and callback order. Stage 2 is
+incomplete. No new chains or push/PR/merge. Final prestige/floor-limit migration
+remains last and requires permission.

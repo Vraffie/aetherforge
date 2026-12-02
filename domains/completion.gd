@@ -65,15 +65,15 @@ static func areas(s) -> Array[Dictionary]:
 				topped += int(s.ventures.level(entry.id) >= entry.max)
 	_area(out, "finds", "Collectibles found", found, items)
 	_area(out, "finds_top", "Collectibles at top level", topped, tops)
-	_area(out, "trials", "Trials passed", goals.passed.size(), Goals.TRIALS.size())
+	_area(out, "trials", "Trials passed", goals.state_view().passed.size(), Goals.TRIALS.size())
 	var mastered := 0
 	var all_steps := 0
 	for track in Goals.MASTERY:
-		mastered += goals.steps.get(track.id, 0)
+		mastered += goals.state_view().steps.get(track.id, 0)
 		all_steps += track.steps.size()
 	_area(out, "mastery", "Mastery steps", mastered, all_steps)
-	_area(out, "achievements", "Achievements", goals.feats.size(), Goals.ACHIEVEMENTS.size())
-	_area(out, "seasons", "Season rewards", goals.honours.size(), Goals.SEASONS.size())
+	_area(out, "achievements", "Achievements", goals.state_view().feats.size(), Goals.ACHIEVEMENTS.size())
+	_area(out, "seasons", "Season rewards", goals.state_view().honours.size(), Goals.SEASONS.size())
 	return out
 
 static func _area(out: Array[Dictionary], id: String, title: String, done: int, of: int) -> void:
