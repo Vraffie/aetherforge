@@ -3,6 +3,7 @@ extends SceneTree
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
 	"components/statistics/component.gd":["core/saved.gd","content/statistics.gd","contracts/statistics_frame.gd"],
+	"components/geodes/component.gd":["core/saved.gd","core/chance.gd","content/geodes.gd","content/balance/drops.gd"],
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const RAW_FIELDS: String="ore|bars|cogs|marks|temper|best_floor|best_level|best_temper|fastest|cycle_known|cycle|_state|_unstarted"
@@ -26,6 +27,12 @@ static func violations(file: String, code: String) -> Array[String]:
 		if RegEx.create_from_string('\\bchests\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Chests state access")
 		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.chests\\b').search_all(code):
 			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:rocks_broken|caches_opened|coffers_opened|_rocks_broken|_caches_opened|_coffers_opened)\\b').search(code): out.append(file+": aliased Chests state access")
+	if not file=="components/geodes/component.gd":
+		var raw: String="rolls|dry|found|opened|since_best|_rolls|_dry|_found|_opened|_since_best"
+		if RegEx.create_from_string('\\bgeodes\\.(?:'+raw+')\\b').search(code): out.append(file+": Geodes state access")
+		if RegEx.create_from_string('\\bgeodes\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Geodes state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.geodes\\b').search_all(code):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(code): out.append(file+": aliased Geodes state access")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -43,6 +50,7 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'var mirror=s.stats\nmirror.ore=1').is_empty(): failures.append("aliased state negative fixture missed")
 	if violations("ui/example.gd",'s.stats.get("ore")').is_empty(): failures.append("reflection negative fixture missed")
 	if violations("ui/example.gd",'var vault=s.chests\nvault.rocks_broken=1').is_empty(): failures.append("Chests alias negative fixture missed")
+	if violations("ui/example.gd",'var vault=s.geodes\nvault.found=1').is_empty(): failures.append("Geodes alias negative fixture missed")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

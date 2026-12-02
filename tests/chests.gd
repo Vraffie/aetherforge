@@ -83,8 +83,7 @@ func _open_all() -> void:
 	s.heirloom_seed = 17
 	s.mining.deepest = 12
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 700) # 35 caches and 10 coffers.
-	s.geodes.rolls = 40
-	s.geodes.found = 40
+	preload("res://tests/component_fixture.gd").geodes(s.geodes, {"rolls":40, "found":40})
 	var raw: String = codec.encode(s, 100)
 	s = codec.decode(raw).session # Both start from the same loaded game.
 	var single = codec.decode(raw).session

@@ -4,7 +4,7 @@ extends RefCounted
 # earned by playing and stays through a Reforge.
 const Saved = preload("res://core/saved.gd")
 const Content = preload("res://content/ventures.gd")
-const Geodes = preload("res://domains/vault/geodes.gd")
+const Chance = preload("res://core/chance.gd")
 const Jobs = preload("res://domains/ventures/jobs.gd")
 const Ranks = preload("res://domains/ventures/ranks.gd")
 const Goals = preload("res://domains/ventures/goals.gd")
@@ -140,14 +140,14 @@ func _roll(s, group: Dictionary) -> void:
 	var id: String = group.id
 	tries[id] = tries.get(id, 0) + 1
 	dry[id] = dry.get(id, 0) + 1
-	if dry[id] < group.limit and Geodes.draw(s.heirloom_seed, "find." + id, tries[id]) >= group.percent:
+	if dry[id] < group.limit and Chance.draw(s.heirloom_seed, "find." + id, tries[id]) >= group.percent:
 		return
 	dry[id] = 0
 	found[id] = found.get(id, 0) + 1
 	var pool: Array = group.items.filter(func(entry: Dictionary): return level(entry.id) == 0)
 	if pool.is_empty():
 		pool = group.items
-	var entry: Dictionary = pool[Geodes.draw(s.heirloom_seed, "which." + id, found[id]) % pool.size()]
+	var entry: Dictionary = pool[Chance.draw(s.heirloom_seed, "which." + id, found[id]) % pool.size()]
 	var before := level(entry.id)
 	if before >= _top(entry):
 		give("shards", 1)

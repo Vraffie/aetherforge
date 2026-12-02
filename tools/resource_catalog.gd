@@ -163,7 +163,7 @@ func _rule_edges() -> void:
 	_op("market.contract",[_requirement(_all_bars(),1,"rotating reached material")],[],0,true,"domains/market/market.gd:fill","%d per run; reset each Reforge." % Progression.contract_max)
 	_op("rock.xp",[],[_one("xp")],0,true,"domains/excavation_session.gd:_hit","Material-specific XP; level capped by beaten guardians.")
 	_op("level.growth",[_one("xp")],[],0,true,"domains/player_level.gd:level_for","Cumulative threshold, not debited; XP resets each Reforge.")
-	_op("rock.geode",[],[_one("geodes")],0,true,"domains/vault/geodes.gd:record_rock","Find probability/pity and rarity from drops balance.")
+	_op("rock.geode",[],[_one("geodes")],0,true,"components/geodes/component.gd:record_rock","Find probability/pity and rarity from drops balance.")
 	_op("open.geode",[_one("geodes")],[_requirement(_all_bars(),1,"deepest"),_one("cogs"),_one("xp")],0,true,"domains/excavation_session.gd:open_geode","ONE reward category, not all outputs; size and type odds from geodes rules.")
 	_op("rock.cache",[],[_one("caches")],0,true,"components/chests/component.gd:record_rock","One cache per configured rock count.")
 	_op("open.cache",[_one("caches")],[_requirement(_all_ores(),1,"deepest"),_requirement(_all_bars(),1,"deepest"),_one("marks")],0,true,"domains/excavation_session.gd:open_cache","Rotating ONE category, not all outputs; quantities from chest rules/effects.")

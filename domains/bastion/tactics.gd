@@ -4,7 +4,7 @@ extends RefCounted
 # saved presets. A run copies its loadout when it starts (prototype.gd `kit`), so
 # changing it here never touches a run already going. Tables: content/tactics.gd.
 const Content = preload("res://content/tactics.gd")
-const Geodes = preload("res://domains/vault/geodes.gd")
+const Chance = preload("res://core/chance.gd")
 const Saved = preload("res://core/saved.gd")
 const LIMIT: int = 9223372036854775807
 const LOG_SIZE: int = 12
@@ -137,7 +137,7 @@ func _roll(s, group: String, table: Array, certain: bool = false) -> void:
 	var drop: Dictionary = Content.DROPS[group]
 	if rolls[group] >= LIMIT:
 		return
-	var draw := Geodes.draw(s.heirloom_seed, "tactics." + group, rolls[group])
+	var draw := Chance.draw(s.heirloom_seed, "tactics." + group, rolls[group])
 	rolls[group] += 1
 	if not certain and dry[group] < drop.limit - 1 and draw >= drop.percent:
 		dry[group] += 1
@@ -146,7 +146,7 @@ func _roll(s, group: String, table: Array, certain: bool = false) -> void:
 	var pool: Array = table.filter(func(entry: Dictionary) -> bool: return not _owned(group, entry.id))
 	if pool.is_empty():
 		pool = table
-	var entry: Dictionary = pool[Geodes.draw(s.heirloom_seed, "tactics.which." + group, rolls[group]) % pool.size()]
+	var entry: Dictionary = pool[Chance.draw(s.heirloom_seed, "tactics.which." + group, rolls[group]) % pool.size()]
 	if group == "cards" and cards.get(entry.id, 0) < Content.CARD_MAX:
 		cards[entry.id] = cards.get(entry.id, 0) + 1
 		_note("Found %s (level %d)" % [entry.title, cards[entry.id]])

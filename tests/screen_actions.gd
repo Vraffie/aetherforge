@@ -295,17 +295,15 @@ func _navigation() -> void:
 	check(not main.geode_meter.disabled, "the geode meter shows the odds with nothing waiting")
 	main.geode_meter.pressed.emit()
 	check(tabs.get_tab_title(tabs.current_tab) == "Geodes" and main.geode_page.open_button.disabled and saved() == 0, "it opens the Geodes screen")
-	var opened: int = s.geodes.opened
-	s.geodes.rolls += 1
-	s.geodes.found += 1
+	var opened: int = s.geodes.count("opened")
+	preload("res://tests/component_fixture.gd").geodes(s.geodes, {"rolls":s.geodes.count("rolls") + 1, "found":s.geodes.count("found") + 1})
 	main._refresh()
 	main.geode_page.open_button.pressed.emit()
-	check(s.geodes.opened == opened + 1 and saved() == 1 and main.geode_page.result_label.text.contains("geode: +"), "opening a geode saves and says what was inside")
+	check(s.geodes.count("opened") == opened + 1 and saved() == 1 and main.geode_page.result_label.text.contains("geode: +"), "opening a geode saves and says what was inside")
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 700) # 35 caches and 10 coffers earned.
 	preload("res://tests/component_fixture.gd").chests(s, "caches", 30)
 	preload("res://tests/component_fixture.gd").chests(s, "coffers", 8)
-	s.geodes.rolls += 2
-	s.geodes.found += 2
+	preload("res://tests/component_fixture.gd").geodes(s.geodes, {"rolls":s.geodes.count("rolls") + 2, "found":s.geodes.count("found") + 2})
 	main._open_screen("excavation")
 	main._refresh()
 	var waiting: int = s.openable()
@@ -316,8 +314,7 @@ func _navigation() -> void:
 	check(main.open_all_result.visible and main.open_all_result.text.begins_with("Opened ") and main.geode_page.result_label.text == main.open_all_result.text, "and shows the totals")
 	main._open_screen("geodes")
 	check(not main.open_all_result.visible and not main.geode_page.open_all_button.visible, "the totals clear and nothing waits")
-	s.geodes.rolls += 2
-	s.geodes.found += 2
+	preload("res://tests/component_fixture.gd").geodes(s.geodes, {"rolls":s.geodes.count("rolls") + 2, "found":s.geodes.count("found") + 2})
 	main._refresh()
 	main.geode_page.open_all_button.pressed.emit()
 	check(s.openable() == 0 and saved() == 1 and main.geode_page.result_label.text.begins_with("Opened 2 geodes."), "the Geodes screen opens everything too")

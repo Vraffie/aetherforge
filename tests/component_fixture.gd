@@ -9,3 +9,13 @@ static func chests(session, key: String, value: int) -> void:
 	var saved: Dictionary=session.chests.encode()
 	saved[key]=value if key=="coffers" else str(value)
 	assert(session.chests.restore(saved),"invalid Chests fixture")
+
+static func geodes(owner, updates: Dictionary) -> void:
+	var saved: Dictionary=owner.encode()
+	for key in updates:
+		saved[key]=str(updates[key]) if key in ["rolls","found","opened"] else updates[key]
+	# Some original opening-only fixtures set found without simulating rocks.
+	# Keep the same pending rewards using a valid saved section.
+	if int(saved.found)>int(saved.rolls): saved.rolls=saved.found
+	owner.restore(saved)
+	assert(owner.encode()==saved,"invalid Geodes fixture")

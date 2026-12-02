@@ -4,7 +4,7 @@ extends VBoxContainer
 signal upgrade_requested(id: String)
 const Design = preload("res://ui/design.gd")
 const Lodes = preload("res://domains/mining/lodes.gd")
-const Geodes = preload("res://domains/vault/geodes.gd")
+const Chance = preload("res://core/chance.gd")
 const GuardianPanel = preload("res://ui/guardian_panel.gd")
 const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Palette = preload("res://art/palette.gd")
@@ -71,6 +71,6 @@ func show_state(s) -> void:
 		kegs_label.text = "%d of %d stored, %s. Each does %s damage to every rock. Guardians are unharmed." % [s.kegs.stored, full_kegs, refill, Design.full(s.keg_damage())]
 	else:
 		kegs_label.text = "Reach floor %d to throw blast kegs." % DropBalance.keg_unlock_floor
-	chance_label.text = "%d%% of rocks show Lode, about %.1f%% counting the limit." % [s.lode_percent(), 100.0 / Geodes.average_wait(s.lode_percent(), DropBalance.lode_find_limit)] if s.lode_percent() > 0 else "Research Lode reading to find Lode."
+	chance_label.text = "%d%% of rocks show Lode, about %.1f%% counting the limit." % [s.lode_percent(), 100.0 / Chance.average_wait(s.lode_percent(), DropBalance.lode_find_limit)] if s.lode_percent() > 0 else "Research Lode reading to find Lode."
 	var left: int = DropBalance.lode_find_limit - s.lodes.dry
 	certain_label.text = "Lode is certain within %d more rock%s." % [left, "" if left == 1 else "s"]

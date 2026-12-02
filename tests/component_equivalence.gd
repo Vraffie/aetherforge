@@ -7,10 +7,14 @@ func _initialize() -> void:
 	for entry in chests_fixture.cases:
 		var actual: Array=JSON.parse_string(JSON.stringify(preload("res://tools/chests_probe.gd").trace(entry.initial)))
 		if actual!=entry.trace: failures.append(entry.name+": pre-Chests save/action/Reforge/away trace differs")
+	var geodes_fixture: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/component-geodes-before.json"))
+	for entry in geodes_fixture.cases:
+		var actual: Array=JSON.parse_string(JSON.stringify(preload("res://tools/geodes_probe.gd").trace(entry.initial)))
+		if actual!=entry.trace: failures.append(entry.name+": pre-Geodes save/action/Reforge/away trace differs")
 	for entry in fixture.cases:
 		var actual: Array=JSON.parse_string(JSON.stringify(Probe.trace(entry.initial)))
 		if actual!=entry.trace:
 			failures.append(entry.name+": pre-extraction save/action/tick trace differs")
 	for message in failures: printerr(message)
-	print(JSON.stringify({"suite":"component_equivalence","passed":failures.is_empty(),"baseline":fixture.baseline,"cases":fixture.cases.size(),"failures":failures}))
+	print(JSON.stringify({"suite":"component_equivalence","passed":failures.is_empty(),"baseline":fixture.baseline,"cases":fixture.cases.size()+chests_fixture.cases.size()+geodes_fixture.cases.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

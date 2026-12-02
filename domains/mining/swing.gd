@@ -2,7 +2,7 @@ extends RefCounted
 # The held pickaxe: how often it swings, which rocks a wide swing also reaches,
 # and its critical hits. Automatons and time away are not affected. Each part
 # comes from an upgrade track, and at level 0 a swing hits one rock, twice a second.
-const Geodes = preload("res://domains/vault/geodes.gd")
+const Chance = preload("res://core/chance.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const MOST_NEAR: int = 8 # The rest of a three by three block.
 
@@ -29,7 +29,7 @@ static func draw_crit(count: Dictionary, seed_value: int, chance: int) -> bool:
 		return false
 	count.rolls += 1
 	count.dry += 1
-	if count.dry < certain_within(chance) and Geodes.draw(seed_value, "pickaxe.crit", count.rolls) >= chance:
+	if count.dry < certain_within(chance) and Chance.draw(seed_value, "pickaxe.crit", count.rolls) >= chance:
 		return false
 	count.dry = 0
 	return true

@@ -283,3 +283,14 @@ Unlocks/Save/UI use public queries or serialization pending their own moves.
 The architecture manifest now covers both extracted owners, forbids recognized
 raw/reflective/aliased chest access and still checks all production import cycles.
 [Compatibility details](development/COMPONENT-CHESTS-2026-12-02.md).
+
+## 2026-12-02: enforced Geodes boundary and shared chance math
+
+`components/geodes/component.gd` imports only `core/saved.gd`, `core/chance.gd`,
+`content/geodes.gd` and `content/balance/drops.gd`. World alone imports its
+constructor. Own content imports core chance math and drops data; core imports
+no owner. Legacy Kegs/Lode/Swing/Farm/Finds/Tactics share the stateless core draw
+without depending on Geodes. UI consumes content/core odds and public counts;
+Session still dispatches rock events and returned rewards pending migration.
+Saved types, RNG streams and pity restore are unchanged. Architecture coverage
+now includes all three extracted owners. [Details](development/COMPONENT-GEODES-2026-12-02.md).

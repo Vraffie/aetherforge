@@ -3,7 +3,7 @@ extends RefCounted
 # buys permanent upgrades. Each rock slot rolls again only after its rock is broken,
 # so changing floors never rerolls one. Ore bonuses do not change what a rock pays.
 # Every name and number here is a placeholder.
-const Geodes = preload("res://domains/vault/geodes.gd") # For the seeded draw.
+const Chance = preload("res://core/chance.gd") # For the seeded draw.
 const Grid = preload("res://domains/mining/grid.gd")
 const Saved = preload("res://core/saved.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
@@ -46,9 +46,9 @@ func grade(seed_value: int, slot: int, percent: int) -> int:
 	if percent <= 0 or slot < 0 or slot >= broken.size():
 		return -1
 	var number: int = broken[slot] * Grid.NODE_COUNT + slot
-	if Geodes.draw(seed_value, "lode", number) >= percent:
+	if Chance.draw(seed_value, "lode", number) >= percent:
 		return -1
-	var roll := Geodes.draw(seed_value, "lode-grade", number)
+	var roll := Chance.draw(seed_value, "lode-grade", number)
 	var below := 0
 	for index in range(DropBalance.lode_grades.size()):
 		below += DropBalance.lode_grades[index].percent

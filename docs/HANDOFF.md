@@ -507,3 +507,12 @@ startup pass (62/62); pre-change save traces and same-seed pacing match.
 Statistics captures inspected outside repo. Next: Geodes, including moving its
 shared stateless draw out of the owner so other systems need not import it.
 Stage 2 remains incomplete; no new chain features or push/PR/merge.
+
+## 2026-12-02: Stage 2 in progress — Geodes
+
+Chests is local commit `3e3a84d`. Geodes is extracted with shared draw/probability
+math moved unchanged into core. Official Godot 4.4.1 import, 61 suites and startup
+pass (63/63), eight historical whole-save traces match, and same-seed pacing is
+byte-identical. [Review and evidence](development/COMPONENT-GEODES-2026-12-02.md).
+Phone Geodes capture inspected outside repo. Next: Lode, then Kegs and Veins.
+No new chains or push/PR/merge; final prestige/floor-limit move needs permission.

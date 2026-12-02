@@ -1151,7 +1151,7 @@ func _refresh() -> void:
 	values.bar.text = Design.amount(session.refinery.stock[tier])
 	values.bar.tooltip_text = str(session.refinery.stock[tier])
 	forge_page.show_state(session)
-	geode_meter.show_state(session.geodes.dry / float(DropBalance.geode_find_limit), session.geodes.waiting())
+	geode_meter.show_state(session.geodes.count("dry") / float(DropBalance.geode_find_limit), session.geodes.waiting())
 	# One thing waiting is a tap on its own button, so this needs two.
 	var openable: int = session.openable()
 	open_all_button.visible = openable > 1

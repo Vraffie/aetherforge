@@ -4,7 +4,7 @@ extends RefCounted
 # while. The venture engine owns it. It all stays through a Reforge.
 const Content = preload("res://content/farm.gd")
 const Jobs = preload("res://domains/ventures/jobs.gd")
-const Geodes = preload("res://domains/vault/geodes.gd") # For the seeded draw.
+const Chance = preload("res://core/chance.gd") # For the seeded draw.
 const Materials = preload("res://content/materials.gd")
 const Saved = preload("res://core/saved.gd")
 
@@ -285,7 +285,7 @@ func roll(s, key: String) -> bool:
 	if chance <= 0:
 		return false
 	rolls[key] = rolls.get(key, 0) + 1
-	return Geodes.draw(s.heirloom_seed, "farm." + key, rolls[key]) < chance
+	return Chance.draw(s.heirloom_seed, "farm." + key, rolls[key]) < chance
 
 # A cleared floor has come back: it may gleam.
 func respawned(s) -> void:

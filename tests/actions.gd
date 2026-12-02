@@ -116,8 +116,7 @@ func _play_everything() -> String:
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 100000)
 	run.call("open_cache")
 	run.call("open_coffer")
-	s.geodes.rolls = 1
-	s.geodes.found = 1
+	preload("res://tests/component_fixture.gd").geodes(s.geodes, {"rolls":1, "found":1})
 	run.call("open_geode")
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", s.chests.count("rocks") + 100)
 	run.call("open_all")

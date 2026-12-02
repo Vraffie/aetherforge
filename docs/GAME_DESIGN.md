@@ -1148,3 +1148,10 @@ No chain or new player action is added. [Migration and verification](development
 Chests now owns cache/coffer progress, sigil ranks and its original saved section.
 Rewards, costs, rock thresholds, current and grandfathered counts, Reforge retention
 and visible screens remain unchanged. [Migration and evidence](development/COMPONENT-CHESTS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Geodes owner
+
+Geodes now owns its counters, deterministic openings and both bad-luck limits.
+Shared chance math moved unchanged into core; displayed odds use own content.
+Rewards, saved data, Reforge retention and mining/event timing stay identical.
+[Migration and evidence](development/COMPONENT-GEODES-2026-12-02.md).

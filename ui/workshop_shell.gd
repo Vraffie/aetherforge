@@ -744,7 +744,7 @@ func _refresh_cards(model) -> void:
 	find_tracks.coffer.value = model.chests.coffer_progress()*100
 	for kind in meter_bars:
 		meter_bars[kind].value = find_tracks[kind].value
-	find_tracks.geode.value = model.geodes.dry*100.0/DropBalance.geode_find_limit
+	find_tracks.geode.value = model.geodes.count("dry")*100.0/DropBalance.geode_find_limit
 	crew_note.text = "%d / %d automatons\n%d Cogs\n%s damage per automaton" % [model.automata.count,model.automata.MAX_COUNT,model.automata.cogs,D.full(model.automaton_damage(0))]
 	var price: int = model.automata.automaton_price()
 	claim_crew.text = "Claim free automaton" if model.automata.count == 0 else "Recruit · %d Cogs" % price

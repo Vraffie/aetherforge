@@ -12,7 +12,7 @@ const Upgrades = preload("res://domains/mining/upgrades.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Chests = preload("res://components/chests/component.gd")
-const Geodes = preload("res://domains/vault/geodes.gd")
+const Geodes = preload("res://components/geodes/component.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
@@ -262,8 +262,8 @@ func _gathering() -> void:
 	check(early != null and early.kegs.progress == Kegs.refill_ticks(early.lodes) - 1, "keg timer cut")
 	d = _state()
 	d.geodes = {"rolls": "1000", "dry": 999, "found": "100", "opened": "50", "since_best": 40}
-	_keeps(d, "geode record", func(s): return [s.geodes.opened, s.geodes.found], [50, 100], false)
-	_cuts(d, "geode bad-luck counts", func(s): return [s.geodes.dry, s.geodes.since_best], [DropBalance.geode_find_limit - 1, mini(40, DropBalance.geode_best_limit - 1)])
+	_keeps(d, "geode record", func(s): return [s.geodes.count("opened"), s.geodes.count("found")], [50, 100], false)
+	_cuts(d, "geode bad-luck counts", func(s): return [s.geodes.count("dry"), s.geodes.count("since_best")], [DropBalance.geode_find_limit - 1, mini(40, DropBalance.geode_best_limit - 1)])
 	d = _state()
 	d.veins.since[1] = HIGH
 	d.veins.dry[0] = HIGH

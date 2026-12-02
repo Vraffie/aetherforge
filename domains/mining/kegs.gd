@@ -2,7 +2,7 @@ extends RefCounted
 # Blast kegs: a stored charge that hits every rock on the floor at once. They refill
 # on the game's clock, also during time away, and do nothing to guardians. Lode
 # upgrades improve them. Every name and number here is a placeholder.
-const Geodes = preload("res://domains/vault/geodes.gd") # For the seeded draw.
+const Chance = preload("res://core/chance.gd") # For the seeded draw.
 const Lodes = preload("res://domains/mining/lodes.gd")
 const Large = preload("res://core/large.gd")
 const Saved = preload("res://core/saved.gd")
@@ -36,7 +36,7 @@ func advance_tick(lodes: Lodes) -> void:
 # Uses one keg for a throw, unless the lucky wick keeps it. True when it was kept.
 func spend(seed_value: int, lodes: Lodes) -> bool:
 	thrown = mini(thrown + 1, COUNT_MAX)
-	if Geodes.draw(seed_value, "wick", thrown) < lodes.bonus("spare"):
+	if Chance.draw(seed_value, "wick", thrown) < lodes.bonus("spare"):
 		return true
 	stored -= 1
 	return false
