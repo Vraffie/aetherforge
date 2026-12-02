@@ -12,7 +12,7 @@ each stage and the bridge task need an explicit owner go-ahead.
 | 0 | Live resource and coupling audit | Done | `e4c2032` | [audit](COMPONENT-AUDIT-2026-12-01.md), [resource map](RESOURCE-MAP-2026-12-01.md) |
 | 1 | Component and supply-chain proposal | Done, proposal only | `c840b2d` | [design](COMPONENT-CHAIN-DESIGN-2026-12-01.md) |
 | 2 | 30 components, one composition point, no gameplay change | Done | verified gameplay `6c3d63a`; approved baseline `9640c55` | [final report](COMPONENT-STAGE2-2026-12-02.md), [per-component](COMPONENTS-2026-12-02.md) |
-| 3 | Atomic multi-input recipe infrastructure, no new content | Done, reviewed | `ee6c2d2`, PR #48 (open, not merged) | [Stage 3](COMPONENT-STAGE3-2026-12-02.md) |
+| 3 | Atomic multi-input recipe infrastructure, no new content | Done, reviewed | `ee6c2d2` + follow-up `2d5e462`, PR #48 (open, not merged) | [Stage 3](COMPONENT-STAGE3-2026-12-02.md) |
 | 4 | Banked fuel chain and first new content | Queued, not started, not authorized | none | [design, Stage 4](COMPONENT-CHAIN-DESIGN-2026-12-01.md) |
 | 5, 6 | Long or repeatable sinks; bottleneck planning and longer queues | Proposed only | none | same design |
 
@@ -26,9 +26,10 @@ sake. New values belong in content/balance data with overrides.
 
 From the independent review (details in the Stage 3 report):
 
-1. Refuse cancelling a queue entry that has no receipt, so the work finishes
-   instead of being dropped. Adopt this first.
-2. Cancel warning text still reads the legacy refund view.
+1. Done (`2d5e462`): cancelling an `inputs` entry with no receipt is refused, so the
+   work finishes instead of being dropped.
+2. Partly done: the warning no longer promises a refund without a receipt; with a
+   receipt it still reads the legacy view.
 3. Bare wallet ids outside the known currencies have no refund room.
 4. A crop held above its limit blocks the refund until it drops.
 5. A recipe that lists its own output as an input understates item room by one.
