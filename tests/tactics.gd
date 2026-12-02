@@ -117,7 +117,7 @@ func _targeting() -> void:
 	check(preload("res://tests/component_fixture.gd").bastion_phase(b,"_pick",[-1]) == 0, "range reaches further")
 	var s := Session.new()
 	var game = Game.new(s)
-	check(game.act("tactics", {"op": "target", "id": "weakest"}).ok and s.tactics.loadout.targeting == "weakest", "targeting is chosen")
+	check(game.act("tactics", {"op": "target", "id": "weakest"}).ok and s.tactics.loadout().targeting == "weakest", "targeting is chosen")
 	check(not game.act("tactics", {"op": "target", "id": "weakest"}).ok and not game.act("tactics", {"op": "target", "id": "nowhere"}).ok, "the same or an unknown targeting is refused")
 	check(s.start_run() and s.bastion.kit().targeting == "weakest", "a run starts with it")
 	check(game.act("tactics", {"op": "target", "id": "toughest"}).ok and s.bastion.kit().targeting == "toughest", "and it changes a run that is going")
@@ -137,13 +137,13 @@ func _old_runs_unchanged() -> void:
 
 func _snapshot() -> void:
 	var s := Session.new()
-	s.tactics.cards = {"overcharge": 2}
-	s.tactics.loadout.cards = ["overcharge"]
+	preload("res://tests/component_fixture.gd").tactics(s.tactics,{"cards":{"overcharge": 2}})
+	preload("res://tests/component_fixture.gd").tactics_path(s.tactics,"loadout",["cards"],["overcharge"])
 	var game = Game.new(s)
 	check(game.act("start_run").ok, "a run starts")
 	check(s.bastion.kit().effects == {"damage": 30, "health": -20}, "it copied the loadout: %s" % s.bastion.kit())
 	var before := s.bastion.weapon_damage()
-	check(game.act("tactics", {"op": "card", "id": "overcharge"}).ok and s.tactics.loadout.cards.is_empty(), "the loadout changes during a run")
+	check(game.act("tactics", {"op": "card", "id": "overcharge"}).ok and s.tactics.loadout().cards.is_empty(), "the loadout changes during a run")
 	check(s.bastion.weapon_damage() == before and s.bastion.kit().effects.has("damage"), "but the run keeps its copy")
 	check(s.bastion.retire() and s.start_run() and s.bastion.kit().effects.is_empty(), "the next run takes the new loadout")
 	check(s.bastion.retire() and s.bastion.fx("damage") == 0, "effects end with the run")
@@ -157,15 +157,15 @@ func _saved_runs() -> void:
 	s.heirloom_seed = 77
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"workshop",["force"],10)
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"workshop",["bulwark"],10)
-	s.tactics.cards = {"entrench": 3}
-	s.tactics.loadout = Tactics.blank().merged({"targeting": "toughest", "cards": ["entrench"]}, true)
+	preload("res://tests/component_fixture.gd").tactics(s.tactics,{"cards":{"entrench": 3}})
+	preload("res://tests/component_fixture.gd").tactics(s.tactics,{"loadout":Tactics.blank().merged({"targeting": "toughest", "cards": ["entrench"]}, true)})
 	s.start_run()
 	s.advance_bastion(4000)
 	var copy := reload(s)
 	check(copy.bastion.kit() == s.bastion.kit() and copy.bastion.shield() == s.bastion.shield() and copy.bastion.health() == s.bastion.health(), "a saved run keeps its loadout")
 	check(copy.bastion.max_health() == s.bastion.max_health() and s.bastion.max_health() > Bastion.max_health_for(10), "and its raised core")
 	copy.bastion.resume()
-	copy.tactics.loadout = Content.BUILDS.damage.duplicate(true)
+	preload("res://tests/component_fixture.gd").tactics(copy.tactics,{"loadout":Content.BUILDS.damage.duplicate(true)})
 	s.advance_bastion(3000)
 	copy.advance_bastion(3000)
 	check(copy.bastion.kills() == s.bastion.kills() and copy.bastion.health() == s.bastion.health() and copy.bastion.enemies() == s.bastion.enemies(), "and goes on exactly as if never saved")
@@ -189,16 +189,16 @@ func _finds() -> void:
 	s.heirloom_seed = 3
 	for wave in range(1, Content.DROPS.cards.limit + 1):
 		s.tactics.wave_cleared(s, wave)
-	check(not s.tactics.cards.is_empty(), "a card within %d waves" % Content.DROPS.cards.limit)
-	check(not s.tactics.modules.is_empty() or s.tactics.dry.modules == 2, "modules roll on elite waves only")
+	check(not s.tactics.cards().is_empty(), "a card within %d waves" % Content.DROPS.cards.limit)
+	check(not s.tactics.modules().is_empty() or s.tactics.dry().modules == 2, "modules roll on elite waves only")
 	for wave in range(1, 400):
 		s.tactics.wave_cleared(s, wave)
-	check(s.tactics.cards.size() == Content.CARDS.size(), "every card turns up: %s" % s.tactics.cards)
-	check(s.tactics.modules.size() == Content.MODULES.size(), "every module turns up: %s" % [s.tactics.modules])
+	check(s.tactics.cards().size() == Content.CARDS.size(), "every card turns up: %s" % s.tactics.cards())
+	check(s.tactics.modules().size() == Content.MODULES.size(), "every module turns up: %s" % [s.tactics.modules()])
 	var marks: int = s.bastion.marks()
 	for wave in range(1, 2000):
 		s.tactics.wave_cleared(s, wave)
-	check(s.tactics.cards.values().max() <= Content.CARD_MAX and s.bastion.marks() > marks, "copies past the top pay Marks")
+	check(s.tactics.cards().values().max() <= Content.CARD_MAX and s.bastion.marks() > marks, "copies past the top pay Marks")
 	var again := Session.new()
 	again.heirloom_seed = 3
 	for wave in range(1, 400):
@@ -215,13 +215,13 @@ func _finds() -> void:
 	played.start_run()
 	for i in range(30):
 		played.advance_bastion(1200)
-	check(played.bastion.paid_wave() >= 10 and (played.tactics.rolls.cards == played.bastion.paid_wave()), "each cleared wave rolls once (%d waves)" % played.bastion.paid_wave())
+	check(played.bastion.paid_wave() >= 10 and (played.tactics.rolls().cards == played.bastion.paid_wave()), "each cleared wave rolls once (%d waves)" % played.bastion.paid_wave())
 
 func _choices() -> void:
 	var s := Session.new()
 	var game = Game.new(s)
 	check(not game.act("tactics", {"op": "card", "id": "pierce"}).ok, "a card not found cannot be equipped")
-	s.tactics.cards = {"pierce": 1, "tithe": 2}
+	preload("res://tests/component_fixture.gd").tactics(s.tactics,{"cards":{"pierce": 1, "tithe": 2}})
 	check(game.act("tactics", {"op": "card", "id": "pierce"}).ok, "a found card is equipped")
 	check(not game.act("tactics", {"op": "card", "id": "tithe"}).ok, "one slot at first")
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":1000})
@@ -229,28 +229,28 @@ func _choices() -> void:
 	check(game.act("tactics", {"op": "research", "id": "slot2"}).ok and s.bastion.marks() == 1000 - Content.research("slot2").marks, "research costs Marks")
 	check(not game.act("tactics", {"op": "research", "id": "slot2"}).ok, "and is bought once")
 	check(game.act("tactics", {"op": "card", "id": "tithe"}).ok and s.tactics.kit(s).effects.has("marks"), "a second slot")
-	s.tactics.modules.assign(["breech", "capacitor"])
+	preload("res://tests/component_fixture.gd").tactics_edit(s.tactics,"modules","assign",[["breech", "capacitor"]])
 	check(game.act("tactics", {"op": "module", "id": "breech"}).ok, "a module in an open socket")
 	check(not game.act("tactics", {"op": "module", "id": "capacitor"}).ok, "a socket of a closed ring is refused")
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],Bastion.TIER_UNLOCK_WAVE)
 	check(game.act("tactics", {"op": "module", "id": "capacitor"}).ok, "the middle ring opens with tier 2")
-	check(game.act("tactics", {"op": "save", "id": "1"}).ok and s.tactics.presets[0] == s.tactics.loadout, "a preset is saved")
+	check(game.act("tactics", {"op": "save", "id": "1"}).ok and s.tactics.presets()[0] == s.tactics.loadout(), "a preset is saved")
 	check(game.act("tactics", {"op": "card", "id": "pierce"}).ok and game.act("tactics", {"op": "target", "id": "farthest"}).ok, "the loadout changes")
-	check(game.act("tactics", {"op": "load", "id": "1"}).ok and s.tactics.loadout.cards == ["pierce", "tithe"] and s.tactics.loadout.targeting == "closest", "and the preset brings it back")
+	check(game.act("tactics", {"op": "load", "id": "1"}).ok and s.tactics.loadout().cards == ["pierce", "tithe"] and s.tactics.loadout().targeting == "closest", "and the preset brings it back")
 	check(not game.act("tactics", {"op": "load", "id": "1"}).ok and not game.act("tactics", {"op": "load", "id": "2"}).ok and not game.act("tactics", {"op": "save", "id": "9"}).ok, "an unchanged, empty or unknown preset is refused")
-	s.tactics.cards.erase("tithe")
+	preload("res://tests/component_fixture.gd").tactics_edit(s.tactics,"cards","erase",["tithe"])
 	check(s.tactics.kit(s).effects.get("marks", 0) == 0, "a card no longer held is left out")
 
 func _saving() -> void:
 	var s := Session.new()
-	s.tactics.cards = {"pierce": 2}
-	s.tactics.modules.assign(["breech"])
-	s.tactics.research.assign(["slot2"])
-	s.tactics.loadout = Tactics.blank().merged({"targeting": "weakest", "cards": ["pierce"], "modules": {"weapon": "breech"}}, true)
-	s.tactics.presets[2] = s.tactics.loadout.duplicate(true)
-	s.tactics.rolls.cards = 41
-	s.tactics.dry.cards = 7
-	s.tactics.history.assign(["Found Piercing rounds (level 2)"])
+	preload("res://tests/component_fixture.gd").tactics(s.tactics,{"cards":{"pierce": 2}})
+	preload("res://tests/component_fixture.gd").tactics_edit(s.tactics,"modules","assign",[["breech"]])
+	preload("res://tests/component_fixture.gd").tactics_edit(s.tactics,"research","assign",[["slot2"]])
+	preload("res://tests/component_fixture.gd").tactics(s.tactics,{"loadout":Tactics.blank().merged({"targeting": "weakest", "cards": ["pierce"], "modules": {"weapon": "breech"}}, true)})
+	preload("res://tests/component_fixture.gd").tactics_path(s.tactics,"presets",[2],s.tactics.loadout().duplicate(true))
+	preload("res://tests/component_fixture.gd").tactics_path(s.tactics,"rolls",["cards"],41)
+	preload("res://tests/component_fixture.gd").tactics_path(s.tactics,"dry",["cards"],7)
+	preload("res://tests/component_fixture.gd").tactics_edit(s.tactics,"history","assign",[["Found Piercing rounds (level 2)"]])
 	var copy := reload(s)
 	check(copy.tactics.encode() == s.tactics.encode(), "tactics are saved: %s" % copy.tactics.encode())
 	var state: Dictionary = JSON.parse_string(Save.new().encode(s, 0))
@@ -258,21 +258,21 @@ func _saving() -> void:
 	var odd: Dictionary = Save.new().decode(JSON.stringify(state))
 	check(odd.has("session"), "an odd tactics block never refuses a save")
 	var t = odd.session.tactics
-	check(t.cards == {"tithe": 1} and t.modules == ["breech"] and t.research.is_empty() and t.loadout == Tactics.blank().merged({"cards": ["pierce"]}, true), "and keeps what reads soundly")
-	check(t.presets[0].is_empty() and t.presets[2].cards == ["tithe"] and t.rolls.cards == 0 and t.dry.cards == 0 and t.history == ["ok"], "the rest starts over")
+	check(t.cards() == {"tithe": 1} and t.modules() == ["breech"] and t.research().is_empty() and t.loadout() == Tactics.blank().merged({"cards": ["pierce"]}, true), "and keeps what reads soundly")
+	check(t.presets()[0].is_empty() and t.presets()[2].cards == ["tithe"] and t.rolls().cards == 0 and t.dry().cards == 0 and t.history() == ["ok"], "the rest starts over")
 	state.erase("tactics")
 	check(Save.new().decode(JSON.stringify(state)).session.tactics.encode() == Session.new().tactics.encode(), "a save from before tactics has none")
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
-	check(Reforge.apply(s, Reforge.preview(s).revision) and s.tactics.cards == {"pierce": 2} and s.tactics.research == ["slot2"], "a Reforge keeps tactics")
+	check(Reforge.apply(s, Reforge.preview(s).revision) and s.tactics.cards() == {"pierce": 2} and s.tactics.research() == ["slot2"], "a Reforge keeps tactics")
 
 func _screen() -> void:
 	var s := Session.new()
 	check(not Unlocks.open(s, "tactics") and Unlocks.goal(s, "tactics").contains("0/10"), "the screen opens after ten waves")
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"cleared_waves":10})
 	check(Unlocks.open(s, "tactics"), "and then it is open")
-	s.tactics.cards = {"pierce": 1}
+	preload("res://tests/component_fixture.gd").tactics(s.tactics,{"cards":{"pierce": 1}})
 	var data: Dictionary = s.tactics.view(s)
 	check(data.sections.size() >= 5, "the screen has its sections")
 	var actions := 0
@@ -442,7 +442,7 @@ func _helpers() -> void:
 	s.start_run()
 	for wave in range(1, 51):
 		s.tactics.wave_cleared(s, wave)
-	check(s.tactics.hound_level() == 2 and reload(s).tactics.hound_waves == 50, "the hound levels with waves and is saved")
+	check(s.tactics.hound_level() == 2 and reload(s).tactics.hound_waves() == 50, "the hound levels with waves and is saved")
 
 func _bosses() -> void:
 	check(Bastion.enemy_kind(50, Bastion.enemy_count(50) - 1, 1, "f3") == "titan" and Bastion.enemy_kind(75, Bastion.enemy_count(75) - 1, 1, "f3") == "siege", "bosses take turns")
@@ -469,11 +469,11 @@ func _raids() -> void:
 	check(not game.act("tactics", {"op": "raid", "id": "1"}).ok, "a raid needs a seal and a tier past wave 25")
 	for wave in range(1, Content.RAID_WAVES + 1):
 		s.tactics.wave_cleared(s, wave)
-	check(s.tactics.seals == 1, "a seal every %d waves" % Content.RAID_WAVES)
-	check(not game.act("tactics", {"op": "raid", "id": "1"}).ok and s.tactics.seals == 1, "the tier must be past its waves")
+	check(s.tactics.seals() == 1, "a seal every %d waves" % Content.RAID_WAVES)
+	check(not game.act("tactics", {"op": "raid", "id": "1"}).ok and s.tactics.seals() == 1, "the tier must be past its waves")
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],30)
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"cleared_waves":30})
-	check(game.act("tactics", {"op": "raid", "id": "1"}).ok and s.tactics.seals == 0 and s.bastion.mode() == "raid" and s.bastion.wave() == Bastion.RAID_FIRST, "a raid starts at wave %d" % Bastion.RAID_FIRST)
+	check(game.act("tactics", {"op": "raid", "id": "1"}).ok and s.tactics.seals() == 0 and s.bastion.mode() == "raid" and s.bastion.wave() == Bastion.RAID_FIRST, "a raid starts at wave %d" % Bastion.RAID_FIRST)
 	check(not game.act("tactics", {"op": "raid", "id": "1"}).ok, "one at a time")
 	s.advance_bastion(200)
 	var elites: int = s.bastion.enemies().filter(func(e: Dictionary) -> bool: return e.kind == "elite").size()
@@ -481,9 +481,9 @@ func _raids() -> void:
 	var copy := reload(s)
 	check(copy.bastion.mode() == "raid" and copy.bastion.wave() == s.bastion.wave(), "a saved raid resumes as a raid")
 	var cards: int = 0
-	for level in s.tactics.cards.values():
+	for level in s.tactics.cards().values():
 		cards += level
-	var modules: int = s.tactics.modules.size()
+	var modules: int = s.tactics.modules().size()
 	var marks: int = s.bastion.marks()
 	for i in range(60):
 		if not s.bastion.has_active_run():
@@ -491,8 +491,8 @@ func _raids() -> void:
 		s.advance_bastion(1200)
 	check(s.bastion.summary().get("reason") == Bastion.RAIDED and s.bastion.summary().wave == Bastion.RAID_LAST, "clearing wave %d wins the raid: %s" % [Bastion.RAID_LAST, s.bastion.summary()])
 	var after: int = 0
-	for level in s.tactics.cards.values():
+	for level in s.tactics.cards().values():
 		after += level
-	check(after > cards and s.tactics.modules.size() > modules and s.bastion.marks() >= marks + Content.RAID_MARKS, "and pays a card, a module and Marks")
+	check(after > cards and s.tactics.modules().size() > modules and s.bastion.marks() >= marks + Content.RAID_MARKS, "and pays a card, a module and Marks")
 	check(reload(s).bastion.summary().reason == Bastion.RAIDED, "the won raid is remembered")
 	check(s.start_run() and s.bastion.mode() == "tier" and s.bastion.wave() == 1, "the next run is a normal one")

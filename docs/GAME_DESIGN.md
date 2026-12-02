@@ -1294,3 +1294,11 @@ prices, Marks/Charge, milestones, loadouts, run recovery and Reforge retention s
 unchanged. The existing bar milestone remains; replacing it with a bridge is a
 separate queued task. All saved keys, rule identifiers and run schema are retained.
 No new feature, currency, screen or bonus is introduced.
+
+## 2026-12-02: Tactics ownership, unchanged finds and loadouts
+
+Stage 2 moves cards, modules, research, presets, drop counters and raid seals
+into the Tactics owner. Existing loadout, targeting, companion, research, raid
+and drop rules remain unchanged. Marks are paid and credited through live public
+ports, preserving capped reward and statistics order. Reforge keeps Tactics;
+saved keys, types, tolerant restoration and grandfathered ownership stay identical.

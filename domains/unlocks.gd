@@ -29,7 +29,7 @@ static func open(s, id: String) -> bool:
 		"collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum": return s.ventures.screen_open(s, id)
 		"challenges", "records": return s.guardians.beaten >= UnlocksBalance.challenge_guardians
 		"mastery": return s.guardians.beaten >= UnlocksBalance.mastery_guardians
-		"tactics": return s.bastion.cleared_waves() >= UnlocksBalance.tactics_waves or not s.tactics.cards.is_empty() or not s.tactics.modules.is_empty()
+		"tactics": return s.tactics.unlocked(s)
 		"automatons": return s.automata.unlocked(s.damage,s.reforges)
 		"skills": return s.skills.unlocked(s.chests.coffers_earned())
 		"veins": return s.veins.unlocked(Ladder.has(s,id))

@@ -633,3 +633,21 @@ Guardians is deferred with Mining: its beaten/ceiling and legacy floor-migration
 authority belong to the reserved final checkpoint. Next: Tactics and aggregate
 persistence, then the explicit floor-limit/prestige checkpoint. Stage 2 remains
 incomplete. [Evidence](development/COMPONENT-BASTION-2026-12-02.md).
+
+## 2026-12-02: Tactics primitive context
+
+World constructs the private Tactics owner and its stateless legacy adapter.
+Allowed owner imports are own Tactics content, Chance, Saved, unlock balance and
+TacticsContext. The context imports only immutable Bastion content for absent-
+provider presentation defaults; content remains acyclic. It exposes live primitive
+observations, Marks debit, guaranteed synchronous reward delivery after readiness,
+and target/perk/raid actions. No owner imports Session or another implementation.
+
+Target and preset assignment precede the live targeting callback; raid start sees
+the existing seal and current kit before success spends the seal. Missing reward
+readiness returns before any wave mutation. Paid research appends only after
+successful debit. All public collections are detached. Save restoration retains
+its existing merges, appends, oversized readable presets and grandfathered cards.
+Root fixtures restore a fresh owner and rebind its legacy adapter through World.
+Architecture checks cover 22 owners, private/raw access and alias bypasses.
+[Evidence](development/COMPONENT-TACTICS-2026-12-02.md).

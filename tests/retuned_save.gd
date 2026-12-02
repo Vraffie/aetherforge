@@ -402,13 +402,13 @@ func _tactics() -> void:
 	d.tactics.seal_waves = HIGH
 	for group in TacticsContent.DROPS:
 		d.tactics.dry[group] = HIGH
-	_keeps(d, "cards, seals and presets above the top", func(s): return [s.tactics.cards.get(card), s.tactics.seals, s.tactics.presets.size()],
+	_keeps(d, "cards, seals and presets above the top", func(s): return [s.tactics.cards().get(card), s.tactics.seals(), s.tactics.presets().size()],
 		[TacticsContent.CARD_MAX + 2, TacticsContent.RAID_SEALS + 5, TacticsContent.PRESETS + 1])
 	var loaded = _read(d)
 	if loaded != null:
-		check(loaded.tactics.seal_waves == TacticsContent.RAID_WAVES - 1, "raid count cut")
+		check(loaded.tactics.seal_waves() == TacticsContent.RAID_WAVES - 1, "raid count cut")
 		for group in TacticsContent.DROPS:
-			check(loaded.tactics.dry[group] == TacticsContent.DROPS[group].limit - 1, "%s bad-luck count cut" % group)
+			check(loaded.tactics.dry()[group] == TacticsContent.DROPS[group].limit - 1, "%s bad-luck count cut" % group)
 
 # Damage is refused as before.
 func _damaged() -> void:

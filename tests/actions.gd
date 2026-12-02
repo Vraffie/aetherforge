@@ -184,7 +184,7 @@ func _play_everything() -> String:
 	run.call("goal_claim", {"id": "feat:feat_gate"}) # Guardians are beaten above.
 	run.call("trial_start", {"id": "trial_blunt"})
 	run.call("trial_stop")
-	s.tactics.cards["pierce"] = 1
+	preload("res://tests/component_fixture.gd").tactics_path(s.tactics,"cards",["pierce"],1)
 	run.call("tactics", {"op": "card", "id": "pierce"})
 	var farm = s.ventures.farm # Cultivation opens at floor 7, reached above.
 	s.mining.ores.fill(1000)

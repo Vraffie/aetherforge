@@ -2,6 +2,7 @@ extends SceneTree
 ## Strict for extracted owners; legacy systems are not claimed migrated.
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
+	"components/tactics/component.gd":["content/tactics.gd","core/chance.gd","core/saved.gd","contracts/tactics_context.gd","content/balance/unlocks.gd"],
 	"components/bastion/component.gd":["components/bastion/model.gd","components/bastion/run_codec.gd","content/bastion.gd","core/saved.gd","content/balance/mine.gd"],
 	"components/forge/component.gd":["content/materials.gd","content/balance/progression.gd","content/forge.gd","core/saved.gd"],
 	"components/automata/component.gd":["content/automata.gd","content/balance/automata.gd","core/rng.gd","core/saved.gd"],
@@ -25,6 +26,7 @@ const OWNERS: Dictionary={
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const SUPPORT: Dictionary={
+	"content/tactics.gd":[],"contracts/tactics_context.gd":["content/bastion.gd"],
 	"components/bastion/model.gd":["content/bastion.gd"],"components/bastion/run_codec.gd":["content/bastion_run.gd","components/bastion/model.gd","content/tactics.gd"],"components/bastion/testing.gd":[],
 	"content/bastion.gd":["content/tactics.gd"],"content/bastion_run.gd":[],
 	"content/forge.gd":[],"contracts/ore_stock.gd":["contracts/stock_payment.gd"],
@@ -179,6 +181,12 @@ static func violations(file: String, code: String) -> Array[String]:
 			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:_model|_Model|_Codec|get|set)\\b').search(access):out.append(file+": aliased Bastion private access")
 		if RegEx.create_from_string('\\bbastion\\.(?:marks|power|ward|draught|tier|workshop|best|speed|run_serial|cleared_waves|pending_bars|summary|loadout|status|running|run_seed|rules|kit|mode|start_tick|base_ticks|paid_wave|run_bars|wave|health|shield|charge|run_levels|enemies|kills|run_marks|elapsed|clock|spawned|next_id|reload|mend_progress|timers|perks|offer|aim|last_shot|fallen)\\b(?!\\s*\\()').search(access):out.append(file+": legacy Bastion state access")
 	if file!="components/bastion/testing.gd" and RegEx.create_from_string('(?:preload|load)\\(\\s*["\']res://components/bastion/testing\\.gd["\']').search(code):out.append(file+": production Bastion test harness import")
+	if file!="components/tactics/component.gd":
+		var raw:String="_cards|_modules|_research|_loadout|_presets|_rolls|_dry|_history|_hound_waves|_seals|_seal_waves|_provider"
+		if file!="domains/bastion/tactics.gd" and RegEx.create_from_string('\\btactics\\.(?:'+raw+'|get|set)\\b').search(access):out.append(file+": Tactics state bypass")
+		if RegEx.create_from_string('\\btactics\\.(?:cards|modules|research|loadout|presets|rolls|dry|history|hound_waves|seals|seal_waves)\\b(?!\\s*\\()').search(access):out.append(file+": legacy Tactics state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.tactics\\b(?=\\s*$)').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+'|get|set)\\b').search(access):out.append(file+": aliased Tactics state access")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -220,6 +228,7 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'var forge=s.refinery\nforge._stock.clear()').is_empty():failures.append("Forge alias bypass missed")
 	if violations("ui/example.gd",'const Test=preload("res://components/bastion/testing.gd")').is_empty():failures.append("Bastion production harness import missed")
 	if violations("components/forge/component.gd",'const Private=preload("res://components/bastion/model.gd")').is_empty():failures.append("Bastion sibling private import missed")
+	if violations("ui/example.gd",'var planning=s.tactics\nplanning._cards.clear()').is_empty():failures.append("Tactics alias bypass missed")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

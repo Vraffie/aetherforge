@@ -237,3 +237,31 @@ static func bastion_edit(owner,field:String,op:String,args:Array)->void:
 	preload("res://components/bastion/testing.gd").edit(owner,field,op,args)
 static func bastion_phase(owner,name:String,args:Array=[])->Variant:
 	return preload("res://components/bastion/testing.gd").phase(owner,name,args)
+
+static func tactics(adapter,updates:Dictionary)->void:
+	var saved:Dictionary=adapter.encode()
+	for key in updates:
+		var value:Variant=updates[key]
+		if key=="hound_waves":saved.hound=str(value)
+		elif key=="rolls":
+			saved.rolls={}
+			for group in value:saved.rolls[group]=str(value[group])
+		else:saved[key]=value.duplicate(true) if value is Array or value is Dictionary else value
+	var fresh=preload("res://simulation/world.gd").create_tactics_owner()
+	fresh.restore(saved)
+	preload("res://simulation/world.gd").bind_tactics_provider(adapter,fresh)
+static func tactics_path(adapter,field:String,keys:Array,value:Variant)->void:
+	var copied:Variant=adapter.call(field).duplicate(true)
+	var cursor:Variant=copied
+	for i in range(keys.size()-1):cursor=cursor[keys[i]]
+	cursor[keys.back()]=value
+	tactics(adapter,{field:copied})
+static func tactics_edit(adapter,field:String,op:String,args:Array)->void:
+	var copied:Variant=adapter.call(field).duplicate(true)
+	match op:
+		"assign":copied.assign(args[0])
+		"erase":copied.erase(args[0])
+		"append":copied.append(args[0])
+		"clear":copied.clear()
+		_:assert(false,"unknown Tactics fixture edit")
+	tactics(adapter,{field:copied})

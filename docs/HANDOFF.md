@@ -719,3 +719,14 @@ See [Bastion report](development/COMPONENT-BASTION-2026-12-02.md).
 Next: Tactics and unblocked persistence work. Mining/Guardians and prestige/floor-
 limit ownership remain reserved for the explicit final checkpoint. Stage 2 is
 incomplete; no new features, pushes, PRs or merges.
+
+## 2026-12-02 — Stage 2 Tactics owner
+
+Twenty-two owners extracted. Tactics state and rules use primitive live read,
+payment, reward and action ports. Saves, drop streams and callback order remain
+unchanged. All 82 required checks passed on official Godot 4.4.1; 115 historical
+whole-save/action/view traces and seed-77 pacing match. Independent review approved;
+fresh/progressed phone/desktop captures inspected outside the repository.
+See [Tactics report](development/COMPONENT-TACTICS-2026-12-02.md).
+Next: persistence audit and remaining Stage 2 ownership. No new features,
+pushes, PRs or merges. Stage 2 remains incomplete.

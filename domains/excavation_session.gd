@@ -51,7 +51,7 @@ var skills = World.create_skills() # Owned skills, in the order bought.
 var automata = World.create_automata()
 var stats = World.create_statistics()
 var ventures = World.create_ventures() # The smaller systems: collections and the like.
-var tactics = Tactics.new() # Bastion loadout, tactic cards, modules and presets.
+var tactics = World.create_tactics() # Bastion loadout, tactic cards, modules and presets.
 var mining = Grid.new()
 var refinery = World.create_forge()
 
@@ -727,3 +727,6 @@ func guide_frame()->Dictionary:
 
 func reset_refinery_provider()->void:
 	refinery=World.create_forge()
+
+func tactics_context():
+	return World.tactics_context(self)

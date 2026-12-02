@@ -1,6 +1,9 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const TacticsOwner=preload("res://components/tactics/component.gd")
+const LegacyTactics=preload("res://domains/bastion/tactics.gd")
+const TacticsContext=preload("res://contracts/tactics_context.gd")
 const BastionOwner=preload("res://components/bastion/component.gd")
 const Forge=preload("res://components/forge/component.gd")
 const ForgeContent=preload("res://content/forge.gd")
@@ -356,3 +359,45 @@ static func forge_ore_stock(session):
 
 static func create_bastion()->BastionOwner:
 	return BastionOwner.new()
+
+static func create_tactics_owner():
+	return TacticsOwner.new()
+static func create_tactics():
+	var adapter=LegacyTactics.new()
+	adapter.attach_provider(create_tactics_owner())
+	return adapter
+static func bind_tactics_provider(adapter,owner)->void:adapter.attach_provider(owner)
+static func tactics_fact(s,key:String)->Variant:
+	if key=="seed":return s.heirloom_seed
+	if key=="wave_ready":return s.bastion!=null and s.stats!=null
+	if s.bastion==null:return null
+	match key:
+		"open_tier":return s.bastion.unlocked_tier()
+		"best_wave":return s.bastion.best().max()
+		"waves":return s.bastion.cleared_waves()
+		"mode":return s.bastion.mode()
+		"tier":return s.bastion.tier()
+		"marks":return s.bastion.marks()
+		"hound":return s.bastion.kit().effects.get("hound",0)
+		"active":return s.bastion.has_active_run()
+		"kit":return s.bastion.kit()
+		"offer":return s.bastion.offer()
+		"perks":return s.bastion.perks()
+		"wave":return s.bastion.wave()
+		"best":return s.bastion.best()
+	return null
+static func tactics_pay(s,amount:int)->bool:return s.bastion!=null and s.bastion.take_marks(amount)
+static func tactics_credit(s,amount:int,raid:bool)->void:
+	if raid:s.bastion.credit_raid_marks(amount)
+	else:s.bastion.give_marks(amount)
+	s.stats.add("marks",amount)
+static func tactics_action(s,op:String,id:String)->bool:
+	if s.bastion==null:return false
+	match op:
+		"target":return s.bastion.set_targeting(id)
+		"perk":return s.bastion.take_perk(id)
+		"raid":return s.tactics!=null and s.start_raid(id.to_int())
+	return false
+static func tactics_context(s):
+	if s==null:return TacticsContext.new()
+	return TacticsContext.new(func(key):return tactics_fact(s,key),func(amount):return tactics_pay(s,amount),func(amount,raid):tactics_credit(s,amount,raid),func(op,id):return tactics_action(s,op,id))

@@ -152,12 +152,12 @@ func _rule_edges() -> void:
 	_op("bastion.shop",[_one("marks")],[],0,false,"components/bastion/model.gd:upgrade","Caps increase by opened tier; retained.")
 	_op("bastion.power()",[_one(stock(0))],[],0,false,"domains/excavation_session.gd:raise_power","Finite Cinderite-bar power track.")
 	_op("bastion.charge()",[_one("charge")],[],0,true,"components/bastion/model.gd:upgrade","Run upgrades; new runs clear Charge.")
-	_op("tactics.seals",[],[_one("raid_seals")],0,true,"domains/bastion/tactics.gd:wave_cleared","%d cleared waves per seal, capped at %d." % [Tactics.RAID_WAVES,Tactics.RAID_SEALS])
-	_op("tactics.raid",[_one("raid_seals")],[_one("marks")],0,true,"domains/bastion/tactics.gd:act,wave_cleared","Raid must be fought; not instant exchange; cards/modules also rewarded.")
+	_op("tactics.seals",[],[_one("raid_seals")],0,true,"components/tactics/component.gd:wave_cleared","%d cleared waves per seal, capped at %d." % [Tactics.RAID_WAVES,Tactics.RAID_SEALS])
+	_op("tactics.raid",[_one("raid_seals")],[_one("marks")],0,true,"components/tactics/component.gd:act,wave_cleared","Raid must be fought; not instant exchange; cards/modules also rewarded.")
 	for rows in [[Tactics.CARDS,"tactic.card."],[Tactics.MODULES,"tactic.module."]]:
 		for item in rows[0]:
 			_op("drop."+rows[1]+item.id,[],[_one(rows[1]+item.id)],0,true,"content/tactics.gd:DROPS","Wave/elite draws and won raids; odds/pity in DROPS; capped duplicates pay Marks.")
-			_op("equip."+rows[1]+item.id,[_one(rows[1]+item.id)],[],0,false,"domains/bastion/tactics.gd:loadout","Not consumed; bounded slot effects.",true)
+			_op("equip."+rows[1]+item.id,[_one(rows[1]+item.id)],[],0,false,"components/tactics/component.gd:loadout","Not consumed; bounded slot effects.",true)
 	for row in Tactics.RESEARCH: _op("tactics.study."+row.id,[_one("marks",row.marks)],[],0,false,"content/tactics.gd:RESEARCH")
 	_op("gold.gear",[_one("gold")],[],0,true,"components/market/component.gd:buy","Finite gear per Reforge; price from progression balance.")
 	_op("market.contract",[_requirement(_all_bars(),1,"rotating reached material")],[],0,true,"components/market/component.gd:fill","%d per run; reset each Reforge." % Progression.contract_max)
@@ -178,7 +178,7 @@ func _rule_edges() -> void:
 	_op("keg.slag",[_one("kegs")],[_requirement(_all_bars(),1,"deepest"),_one("wallet.scrip")],0,true,"domains/excavation_session.gd:throw_keg","Conditional filling effects; not both with one equipped filling; actual rock yields separate.")
 	_op("prestige.pay",[],[_one("temper")],0,true,"domains/prestige/reforge.gd:apply","Requires current level/defense; burns reset stocks and run state; not free value.")
 	_op("prestige.shop",[_one("temper")],[],0,false,"domains/prestige/heirlooms.gd,domains/prestige/bench.gd","Finite Heirlooms/Great Heirlooms/Bench; prices and pay unchanged.")
-	_op("duplicate.tactics",[],[_one("marks")],0,true,"domains/bastion/tactics.gd:_roll","Maxed cards and owned modules convert eligible duplicate drops to Marks.")
+	_op("duplicate.tactics",[],[_one("marks")],0,true,"components/tactics/component.gd:_roll","Maxed cards and owned modules convert eligible duplicate drops to Marks.")
 	_op("duplicate.finds",[],[_one("wallet.shards")],0,true,"components/finds/component.gd:_roll","Only maxed duplicate draws; not a conversion button.")
 	for id in Chests.SIGILS:
 		_op("coffer.sigil."+id,[_one("coffers")],[_one("sigil."+id)],0,false,"components/chests/component.gd:open_coffer","First nine openings only; rotating ranks, not extra coffer consumption.")
