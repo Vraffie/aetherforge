@@ -38,7 +38,7 @@ func _rich():
 
 func _finish(s, ids: Array) -> void:
 	for id in ids:
-		s.research.done.append(id)
+		preload("res://tests/component_fixture.gd").research_done(s.research,[id])
 	s.apply_bonuses()
 
 func _catalogue() -> void:
@@ -85,13 +85,13 @@ func _progress() -> void:
 		var step := mini(1200, left)
 		s.advance(step)
 		left -= step
-	check(s.research.done.is_empty() and s.research.progress == need - 1 and s.research.ticks_left() == 1, "one tick short is not done")
+	check(s.research.state_view().done.is_empty() and s.research.state_view().progress == need - 1 and s.research.ticks_left() == 1, "one tick short is not done")
 	s.advance(1)
-	check(s.research.done == (["survey"] as Array[String]) and s.research.progress == 0, "the last tick finishes it")
-	check(s.research.queue.size() == 1 and s.research.queue[0].id == "flues", "the next one starts")
+	check(s.research.state_view().done == (["survey"] as Array[String]) and s.research.state_view().progress == 0, "the last tick finishes it")
+	check(s.research.state_view().queue.size() == 1 and s.research.state_view().queue[0].id == "flues", "the next one starts")
 	check(s.mining.ore_percent == 110, "its bonus applies at once")
 	s.advance(600)
-	check(s.research.progress == 600, "only the first makes progress")
+	check(s.research.state_view().progress == 600, "only the first makes progress")
 
 func _cancelling() -> void:
 	var s = _rich()
@@ -100,12 +100,12 @@ func _cancelling() -> void:
 	s.start_research("flues")
 	s.advance(100)
 	check(s.research.cancelled_with("survey") == (["survey", "tips"] as Array[String]), "dependents go too")
-	check(s.cancel_research("tips") == 1 and s.research.progress == 100, "cancelling a waiting one keeps the progress ahead of it")
+	check(s.cancel_research("tips") == 1 and s.research.state_view().progress == 100, "cancelling a waiting one keeps the progress ahead of it")
 	check(s.refinery.stock[2] == 1000, "its price comes back")
 	s.start_research("tips")
-	check(s.cancel_research("survey") == 2 and s.research.progress == 0, "cancelling the first loses its progress")
+	check(s.cancel_research("survey") == 2 and s.research.state_view().progress == 0, "cancelling the first loses its progress")
 	check(s.refinery.stock[0] == 1000 and s.refinery.stock[2] == 1000, "both prices come back")
-	check(s.research.queue.size() == 1 and s.research.queue[0].id == "flues", "an unrelated project stays")
+	check(s.research.state_view().queue.size() == 1 and s.research.state_view().queue[0].id == "flues", "an unrelated project stays")
 	check(s.cancel_research("survey") == 0, "nothing to cancel")
 	# A chain through two links.
 	s = _rich()
@@ -113,7 +113,7 @@ func _cancelling() -> void:
 	s.start_research("survey")
 	s.start_research("shift")
 	s.start_research("lamps")
-	check(s.cancel_research("survey") == 3 and s.research.queue.is_empty() and s.bastion.marks == 1000, "the whole chain goes, Marks returned")
+	check(s.cancel_research("survey") == 3 and s.research.state_view().queue.is_empty() and s.bastion.marks == 1000, "the whole chain goes, Marks returned")
 
 func _effects() -> void:
 	var s = Session.new()
@@ -153,7 +153,7 @@ func _reforge() -> void:
 	s.advance(300)
 	_gate(s)
 	check(Reforge.apply(s, Reforge.revision(s)), "can reforge")
-	check(s.research.done.has("survey") and s.research.progress == 300 and s.research.queue.size() == 1, "research is kept and goes on")
+	check(s.research.state_view().done.has("survey") and s.research.state_view().progress == 300 and s.research.state_view().queue.size() == 1, "research is kept and goes on")
 	check(s.mining.ore_percent >= 110, "with its bonuses")
 	var bars: int = s.refinery.stock[2]
 	check(s.cancel_research("tips") == 1 and s.refinery.stock[2] == bars, "bars paid before a Reforge do not return")
@@ -189,17 +189,17 @@ func _saves() -> void:
 	var old: Dictionary = data.duplicate(true)
 	old.erase("research")
 	var kept: Dictionary = save.decode(JSON.stringify(old))
-	check(not kept.is_empty() and kept.session.research.done.is_empty(), "an earlier save has none")
+	check(not kept.is_empty() and kept.session.research.state_view().done.is_empty(), "an earlier save has none")
 	for bad in [7, "x", [], {"done": 5, "queue": "no", "progress": "many"}, {"done": ["tips", "nothing", 4], "queue": [["atlas", "0"], ["survey"], ["survey", "9"], ["survey", "-1"], ["survey", "x"], 3], "progress": 50}]:
 		var broken: Dictionary = data.duplicate(true)
 		broken.research = bad
 		kept = save.decode(JSON.stringify(broken))
-		check(not kept.is_empty() and kept.session.research.done.is_empty() and kept.session.research.queue.is_empty() and kept.session.research.progress == 0, "bad research is left out: %s" % [bad])
+		check(not kept.is_empty() and kept.session.research.state_view().done.is_empty() and kept.session.research.state_view().queue.is_empty() and kept.session.research.state_view().progress == 0, "bad research is left out: %s" % [bad])
 	for progress in [-1, 0.5, "700"]:
 		var broken: Dictionary = data.duplicate(true)
 		broken.research.progress = progress
 		kept = save.decode(JSON.stringify(broken))
-		check(not kept.is_empty() and kept.session.research.progress == 0 and kept.session.research.queue.size() == 2, "bad progress starts again: %s" % [progress])
+		check(not kept.is_empty() and kept.session.research.state_view().progress == 0 and kept.session.research.state_view().queue.size() == 2, "bad progress starts again: %s" % [progress])
 	check(Envelope.CONTENT >= 4, "older builds are told to leave the save alone")
 
 func _offline() -> void:
@@ -220,4 +220,4 @@ func _offline() -> void:
 	var away = _rich()
 	away.start_research("survey")
 	Save.new().catch_up(away, 0, Research.ticks_for("survey") / 10 + 1)
-	check(away.research.done.has("survey"), "time away works on research")
+	check(away.research.state_view().done.has("survey"), "time away works on research")

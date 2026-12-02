@@ -22,7 +22,7 @@ func at_six(researched: bool = true) -> Session:
 	s.heirloom_seed = 77
 	s.guardians.beaten = 1
 	if researched:
-		s.research.done.assign(["survey", "lodes"])
+		preload("res://tests/component_fixture.gd").research_done(s.research,["survey", "lodes"],true)
 	s.apply_bonuses()
 	s.mining.floor_number = 6
 	s.mining.deepest = 6

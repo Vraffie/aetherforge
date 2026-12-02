@@ -112,13 +112,13 @@ func show_state(s) -> void:
 	away_label.text = "Research survives a Reforge. Time away counts at half pace, up to %d h %d min." % [limit / 3600, limit / 60 % 60]
 	var research = s.research
 	queued_ids.clear()
-	for entry in research.queue:
+	for entry in research.state_view().queue:
 		queued_ids.append(entry.id)
 	if not queued_ids.has(armed):
 		armed = ""
 	queue_title.text = "Queue · %d of %d" % [queued_ids.size(), Research.QUEUE_MAX] if not queued_ids.is_empty() else "Choose your next discovery"
 	progress_bar.visible = not queued_ids.is_empty()
-	progress_bar.value = 0 if queued_ids.is_empty() else research.progress * 1000 / Research.ticks_for(queued_ids[0])
+	progress_bar.value = 0 if queued_ids.is_empty() else research.state_view().progress * 1000 / Research.ticks_for(queued_ids[0])
 	note_label.text = ""
 	for i in range(Research.QUEUE_MAX):
 		queue_rows[i].visible = i < queued_ids.size()
@@ -131,7 +131,7 @@ func show_state(s) -> void:
 		if armed == id:
 			var others: Array = research.cancelled_with(id).slice(1)
 			var warning: String = "" if others.is_empty() else " This also cancels %s." % title_list(others)
-			var kept: String = "The price comes back." if research.queue[i].paid == s.reforges else "Paid before a Reforge: the price does not come back."
+			var kept: String = "The price comes back." if research.state_view().queue[i].paid == s.reforges else "Paid before a Reforge: the price does not come back."
 			note_label.text = "Progress will be lost. %s%s" % [kept, warning]
 	note_label.visible = note_label.text != ""
 	for project in Research.PROJECTS:
@@ -141,7 +141,7 @@ func show_state(s) -> void:
 		var text := ""
 		var button: Button = project_buttons[id]
 		var label: Label = project_labels[id]
-		if research.done.has(id):
+		if research.state_view().done.has(id):
 			text += "Finished"
 			button.text = "Done"
 		else:
@@ -154,11 +154,11 @@ func show_state(s) -> void:
 				button.text = "In queue"
 			elif not need.is_empty() or gate != "":
 				button.text = "Locked"
-			elif research.queue.size() >= Research.QUEUE_MAX:
+			elif research.state_view().queue.size() >= Research.QUEUE_MAX:
 				button.text = "Queue full"
 			else:
-				button.text = "Research" if research.queue.is_empty() else "Add to queue"
+				button.text = "Research" if research.state_view().queue.is_empty() else "Add to queue"
 		button.disabled = not research.can_start(s, id)
 		label.text = Research.effect_text(id)
 		project_details[id].text = text
-		project_titles[id].add_theme_color_override("font_color", Palette.TEXT if need.is_empty() and (gate == "" or research.done.has(id)) else Palette.TEXT_DIM)
+		project_titles[id].add_theme_color_override("font_color", Palette.TEXT if need.is_empty() and (gate == "" or research.state_view().done.has(id)) else Palette.TEXT_DIM)

@@ -40,7 +40,7 @@ func _run() -> void:
 			s.mining.floor_number = 24
 			s.guardians.beaten = 10
 			preload("res://tests/component_fixture.gd").chests(s, "rocks", 100)
-			s.research.done.assign(["survey", "lodes"])
+			preload("res://tests/component_fixture.gd").research_done(s.research,["survey", "lodes"],true)
 			s.automata.cogs = 100000
 			for i in range(4):
 				s.automata.buy_automaton()

@@ -1231,3 +1231,11 @@ caps, rounding, prices, effects, four-field saved data and Reforge reset remain
 unchanged. UI and Ledger use public queries. The existing Reforge reset delegates
 Market construction to World without moving prestige rules. No new gameplay.
 [Migration and verification](development/COMPONENT-MARKET-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Research owner
+
+Permanent projects, their paid prerequisite queue, progress and effects now have
+a private Research owner. Existing three-field saved data, gates, prices, clocks,
+Marks/bar routing, Reforge retention and epoch-based cancellation remain unchanged.
+UI and telemetry use public projections. No new project, queue capacity or offline
+limit is introduced. [Migration and verification](development/COMPONENT-RESEARCH-2026-12-02.md).

@@ -133,7 +133,7 @@ func build(include_dependencies: bool = true) -> Dictionary:
 		var cost: Array = []
 		for tier in project.bars: cost.append(_one(stock(tier),int(project.bars[tier])))
 		if project.marks>0: cost.append(_one("marks",project.marks))
-		_op("research."+project.id,cost,[],project.minutes*Research.TICKS_PER_MINUTE,false,"domains/research/research.gd:PROJECTS","Paid queue; kept progress; same-epoch cancellation only; gate/prerequisites apply.")
+		_op("research."+project.id,cost,[],project.minutes*Research.TICKS_PER_MINUTE,false,"content/research.gd:PROJECTS","Paid queue; kept progress; same-epoch cancellation only; gate/prerequisites apply.")
 	for id in UpgradeBalance.tracks:
 		var row: Dictionary = UpgradeBalance.tracks[id]
 		for level in range(1 if id=="pickaxe" else 0,row.max):

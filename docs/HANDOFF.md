@@ -634,3 +634,14 @@ historical whole-save/quote traces and seed-77 pacing remain identical.
 Market phone/desktop captures inspected outside repo. Next: Research; continue
 without routine confirmations. No new features or push/PR/merge. Stage 2 remains
 incomplete; prestige/floor-limit extraction stays last and requires permission.
+
+## 2026-12-02 — Stage 2 Research owner
+
+Fourteen existing systems extracted. Research owns finished projects, paid queue
+and progress behind public projections and a World-bound payment/gate contract.
+No behavior, numbers, save keys or types changed. Full 74/74 checks passed on
+Godot 4.4.1; all 57 historical whole-save traces and seed-77 two-cycle pacing
+match. Phone/desktop fresh/progressed captures inspected outside the repository.
+See [Research report](development/COMPONENT-RESEARCH-2026-12-02.md).
+Next: Level, Skills, Guide/navigation; Stage 2 remains incomplete. Prestige and
+floor-limit ownership move last, with explicit permission. Local commits only.

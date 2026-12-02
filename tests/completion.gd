@@ -71,7 +71,7 @@ func _finish(s) -> void:
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	s.guardians.beaten = 10
 	for project in Research.PROJECTS:
-		s.research.done.append(project.id)
+		preload("res://tests/component_fixture.gd").research_done(s.research,[project.id])
 	s.skills.assign(SkillTree.SKILLS.keys())
 	for id in Completion.WORKSHOP:
 		s.levels[id] = UpgradeBalance.tracks[id].max
@@ -108,9 +108,9 @@ func _everything() -> void:
 	check(Completion.percent(s) == 1000, "everything done is 100%")
 	check(Completion.areas(s).all(func(a): return a.done == a.of), "and every area is full")
 	# Taking away any single thing drops it below 100%.
-	s.research.done.remove_at(0)
+	preload("res://tests/component_fixture.gd").research_remove_leaf(s.research,Research.PROJECTS[-1].id)
 	check(Completion.percent(s) < 1000, "one research short is below 100%")
-	s.research.done.append(Research.PROJECTS[0].id)
+	preload("res://tests/component_fixture.gd").research_done(s.research,[Research.PROJECTS[-1].id])
 	var feats: Array=s.ventures.goals.state_view().feats
 	feats.remove_at(0)
 	Fixture.goals(s,{"feats":feats})

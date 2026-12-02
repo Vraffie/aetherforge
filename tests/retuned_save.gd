@@ -288,8 +288,8 @@ func _market_and_research() -> void:
 	d = _state()
 	d.research = {"done": [], "queue": queue, "progress": HIGH}
 	var early = _read(d)
-	check(early != null and early.research.queue.size() == queue.size(), "a long research queue is kept")
-	check(early != null and early.research.progress == Research.ticks_for(chain[0].id) - 1, "research timer cut")
+	check(early != null and early.research.state_view().queue.size() == queue.size(), "a long research queue is kept")
+	check(early != null and early.research.state_view().progress == Research.ticks_for(chain[0].id) - 1, "research timer cut")
 	_loads(d, "a long research queue")
 
 func _ventures() -> void:

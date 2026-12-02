@@ -344,7 +344,7 @@ func _great() -> void:
 	check(s.buy_great_heirloom("lantern") and Save.offline_limit(s) == ProgressionBalance.offline_seconds + 1800, "half an hour more")
 	check(s.buy_great_heirloom("lantern") and not s.buy_great_heirloom("lantern") and s.temper == 972 - 50 and Save.offline_limit(s) == ProgressionBalance.offline_seconds + 3600, "an hour at the top")
 	for project in ["shift", "lamps", "watch"]:
-		s.research.done.append(project)
+		preload("res://tests/component_fixture.gd").research_done(s.research,[project])
 	check(Save.offline_limit(s) == 8 * 3600 and ProgressionBalance.offline_seconds_most == 8 * 3600, "research and the Lantern reach eight hours")
 	var before: int = Reforge.temper_for(24, s.heirlooms, s.great_heirlooms)
 	check(s.buy_great_heirloom("anvil") and Reforge.temper_for(24, s.heirlooms, s.great_heirlooms) > before, "the Anvil raises Temper pay")

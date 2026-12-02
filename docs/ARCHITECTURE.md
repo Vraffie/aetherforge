@@ -470,3 +470,22 @@ is unchanged; missing/refusing providers disable their tie before mutation.
 The manifest now enforces thirteen owners and their support imports, recognized
 Market state bypasses and all production import cycles.
 [Compatibility and evidence](development/COMPONENT-MARKET-2026-12-02.md).
+
+## 2026-12-02: Research gates, known epochs and ordered refunds
+
+`components/research/component.gd` imports only core Saved, own Research content
+and `contracts/research_context.gd`. Both support modules import no owner. World
+binds existing Ladder gates, the current epoch, bar/Marks check/debit capabilities
+and preflighted synchronous refunds to current providers. Start debits before
+capturing paid epoch; cancellation validates all required providers before clearing
+progress, then preserves reverse per-project bar/Marks/refund/removal order.
+Unknown epoch or missing/refusing providers cannot discard current entitlement.
+
+World alone constructs Research and its stateless legacy adapter. The original
+Session completion-ID/bonus point and all three saved keys/restore semantics stay
+unchanged; no prestige or Bastion rules move. UI/completion/pacing use detached
+views. Fixture setup uses public composition/serializers with valid prerequisites.
+The manifest now covers fourteen owners/support modules, recognized Research state
+bypasses and all production import cycles. Generic resource receipts/currency
+separation and new content remain separate work.
+[Compatibility evidence](development/COMPONENT-RESEARCH-2026-12-02.md).

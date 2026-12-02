@@ -177,3 +177,28 @@ static func market_gear(adapter, id: String, value: int) -> void:
 	var saved: Dictionary=adapter.encode()
 	saved.gear[id]=value
 	market(adapter,{"gear":saved.gear})
+
+static func research(adapter, updates: Dictionary) -> void:
+	var saved: Dictionary=adapter.encode()
+	for key in updates: saved[key]=updates[key]
+	var epoch: int=0
+	for entry in saved.queue: epoch=maxi(epoch,int(entry[1]))
+	var world=preload("res://simulation/world.gd")
+	var replacement=world.create_research()
+	replacement.restore(saved,epoch)
+	assert(replacement.encode()==saved,"invalid Research fixture")
+	world.bind_research_provider(adapter,replacement.provider())
+static func _research_add(ids: Array, id: String) -> void:
+	if ids.has(id): return
+	var content=preload("res://content/research.gd")
+	for need in content.find(id).needs: _research_add(ids,need)
+	ids.append(id)
+static func research_done(adapter, requested: Array, replace: bool = false) -> void:
+	var saved: Dictionary=adapter.encode()
+	var ids: Array=[] if replace else saved.done.duplicate()
+	for id in requested: _research_add(ids,id)
+	research(adapter,{"done":ids})
+static func research_remove_leaf(adapter, id: String) -> void:
+	var ids: Array=adapter.encode().done
+	ids.erase(id)
+	research(adapter,{"done":ids})

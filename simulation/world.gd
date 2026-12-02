@@ -1,6 +1,11 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const Research=preload("res://components/research/component.gd")
+const LegacyResearch=preload("res://domains/research/research.gd")
+const ResearchContent=preload("res://content/research.gd")
+const ResearchContext=preload("res://contracts/research_context.gd")
+const Ladder=preload("res://domains/mining/ladder.gd")
 const Market=preload("res://components/market/component.gd")
 const LegacyMarket=preload("res://domains/market/market.gd")
 const MarketContext=preload("res://contracts/market_context.gd")
@@ -263,3 +268,32 @@ static func market_take_ore(session, tier: int, amount: int) -> bool:
 static func market_context(session):
 	if session==null: return MarketContext.new()
 	return MarketContext.new(func(key,tier):return market_fact(session,key,tier),func(tier,amount):return market_take_ore(session,tier,amount),stock_payment(session.refinery))
+
+static func create_research():
+	return LegacyResearch.new(Research.new())
+static func bind_research_provider(adapter, owner) -> void:
+	adapter.attach_provider(owner)
+static func research_gate(session, id: String) -> bool:
+	return Ladder.has(session,"research."+id) if session.guardians!=null else session.access.has("research."+id)
+static func research_can_pay(session, bars: Dictionary, marks: int) -> bool:
+	if session.refinery==null or (marks>0 and (session.bastion==null or session.bastion.marks<marks)): return false
+	var costs: Array=[]
+	for item in bars: costs.append([item,bars[item]])
+	return session.refinery.can_take_stock(costs)
+static func research_pay(session, bars: Dictionary, marks: int) -> bool:
+	if not research_can_pay(session,bars,marks): return false
+	var costs: Array=[]
+	for item in bars: costs.append([item,bars[item]])
+	if not session.refinery.take_stock(costs): return false
+	if marks>0: session.bastion.marks-=marks
+	return true
+static func research_can_refund(session, bars: Dictionary, marks: int) -> bool:
+	return (bars.is_empty() or session.refinery!=null) and (marks==0 or session.bastion!=null)
+static func research_refund(session, bars: Dictionary, marks: int) -> void:
+	for item in bars: session.refinery.add(item,bars[item])
+	if marks>0: session.bastion.marks+=mini(marks,ResearchContent.LIMIT-session.bastion.marks)
+static func research_context(session):
+	if session==null: return ResearchContext.new()
+	return ResearchContext.new(func(id):return research_gate(session,id),func():return session.reforges,
+		func(bars,marks):return research_can_pay(session,bars,marks),func(bars,marks):return research_pay(session,bars,marks),
+		func(bars,marks):return research_can_refund(session,bars,marks),func(bars,marks):research_refund(session,bars,marks))

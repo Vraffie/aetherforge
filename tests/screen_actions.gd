@@ -345,11 +345,11 @@ func _navigation() -> void:
 	s.refinery.stock[0] = 20
 	main._refresh()
 	main.research_page.project_buttons.survey.pressed.emit()
-	check(s.research.queue.size() == 1 and s.refinery.stock[0] == 0 and saved() == 1, "starting research saves")
+	check(s.research.state_view().queue.size() == 1 and s.refinery.stock[0] == 0 and saved() == 1, "starting research saves")
 	main.research_page.cancel_buttons[0].pressed.emit()
-	check(s.research.queue.size() == 1 and main.research_page.cancel_buttons[0].text == "Tap again" and saved() == 0, "one tap does not cancel")
+	check(s.research.state_view().queue.size() == 1 and main.research_page.cancel_buttons[0].text == "Tap again" and saved() == 0, "one tap does not cancel")
 	main.research_page.cancel_buttons[0].pressed.emit()
-	check(s.research.queue.is_empty() and s.refinery.stock[0] == 20 and saved() == 1, "the second tap cancels and saves")
+	check(s.research.state_view().queue.is_empty() and s.refinery.stock[0] == 20 and saved() == 1, "the second tap cancels and saves")
 	s.refinery.stock[0] = bars
 	main._refresh()
 	main.nav_bar.buttons.bastion.pressed.emit()
@@ -581,7 +581,7 @@ func _lodes() -> void:
 	main._refresh()
 	check(main.keg_button.disabled and main.keg_button.text == "Kegs: floor 6", main.keg_button.text)
 	check(main.mine_floor.lode_marks.max() == -1, "no marked rocks before the research")
-	fresh.research.done.assign(["survey", "lodes"])
+	preload("res://tests/component_fixture.gd").research_done(fresh.research,["survey", "lodes"],true)
 	fresh.mining.deepest = 6
 	fresh.guardians.beaten = 1
 	main._refresh()

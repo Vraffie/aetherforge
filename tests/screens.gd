@@ -84,7 +84,7 @@ func _ladder() -> void:
 	check(not Ladder.has(s, "bench.clockwork") and Ladder.goal(s, "research.atlas") == "Beat the Heart of the Hollow on floor 30", "closed ids say who holds them")
 	check(Ladder.has(s, "research.survey"), "what no guardian holds is open")
 	s.temper = 1000
-	s.research.done.assign(["survey"])
+	preload("res://tests/component_fixture.gd").research_done(s.research,["survey"],true)
 	s.bastion.marks = 100000
 	s.refinery.stock.fill(100000)
 	check(not s.buy_bench("clockwork") and not s.research.can_start(s, "lodes"), "the bench and research wait for their guardian")
@@ -172,7 +172,7 @@ func _unlocking() -> void:
 	s.automation_unlocked = true
 	check(_locked(s) == ["lodes", "collections", "companions", "tactics"], "so does automatic mining, and guardians stay beaten")
 	check(Unlocks.goal(s, "lodes") == "Research Lode reading", Unlocks.goal(s, "lodes"))
-	s.research.done.assign(["survey", "lodes"])
+	preload("res://tests/component_fixture.gd").research_done(s.research,["survey", "lodes"],true)
 	check(_locked(s) == ["collections", "companions", "tactics"], "the research opens Lode")
 	# What was open stays open after a Reforge resets the pickaxe and the floor.
 	s.mining.deepest = PrestigeBalance.gate_level
