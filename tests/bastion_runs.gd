@@ -88,6 +88,7 @@ func _states() -> void:
 	check(b.level("force") == 9, "run levels still count while paused")
 	_preview_checks(b, game)
 	_later_stat_checks(b)
+	_economy_stat_checks(b)
 	check(not game.act("set_bastion_speed", {"speed": 3}).ok and not game.act("set_bastion_speed", {"speed": 1}).ok, "unknown or unchanged speed")
 	check(game.act("set_bastion_speed", {"speed": 4}).ok and b.speed() == 4, "speed is chosen")
 	check(game.act("resume_run").ok and b.running(), "resume")
@@ -686,3 +687,36 @@ func _later_stat_checks(b) -> void:
 	for stat in Bastion.LATER_STATS:
 		older.run.levels.erase(stat)
 	check(RunCodec.restore(older, b) == "" and b.run_levels().precision == 0 and b.has_active_run(), "a saved run without the later stats still loads")
+
+
+# Bounty and interest pay Charge when a wave is cleared; luck makes some purchases free.
+func _economy_stat_checks(b) -> void:
+	var fixture := preload("res://tests/component_fixture.gd")
+	fixture.bastion_path(b, "run_levels", ["bounty"], 0)
+	fixture.bastion_path(b, "run_levels", ["interest"], 0)
+	fixture.bastion_path(b, "run_levels", ["luck"], 0)
+	fixture.bastion(b, {"charge": 100000})
+	var plain: int = b.charge()
+	fixture.bastion_phase(b, "_clear_wave")
+	check(b.charge() == plain, "no bounty or interest pays nothing")
+	fixture.bastion(b, {"charge": 100000})
+	fixture.bastion_path(b, "run_levels", ["bounty"], 3)
+	fixture.bastion_path(b, "run_levels", ["interest"], 10)
+	var wave_now: int = b.wave()
+	fixture.bastion_phase(b, "_clear_wave")
+	check(b.charge() >= 100000 + 3 * (100 + 10 * wave_now) + 100000 * 10 / 200, "bounty and interest pay on a cleared wave")
+	fixture.bastion_path(b, "run_levels", ["interest"], 5000)
+	fixture.bastion(b, {"charge": 100000})
+	fixture.bastion_phase(b, "_clear_wave")
+	check(b.charge() <= 100000 + 3 * (100 + 10 * (wave_now + 1)) + 100000 * 30 / 200, "interest stops at its cap")
+	fixture.bastion_path(b, "run_levels", ["interest"], 0)
+	fixture.bastion_path(b, "run_levels", ["bounty"], 0)
+	fixture.bastion_path(b, "run_levels", ["luck"], 25)
+	fixture.bastion(b, {"charge": 100000000})
+	var free := 0
+	for i in range(40):
+		var before: int = b.charge()
+		if b.upgrade("tempo") and b.charge() == before:
+			free += 1
+	check(free > 5 and free < 35, "luck makes about half of the purchases free: %d of 40" % free)
+	fixture.bastion_path(b, "run_levels", ["luck"], 0)

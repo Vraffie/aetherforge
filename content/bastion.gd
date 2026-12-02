@@ -4,9 +4,9 @@ extends RefCounted
 # Enemy curves follow the candidates in docs/GAME_DESIGN.md; the rest is provisional.
 const LIMIT: int = 9223372036854775807
 # The first six are in every save; LATER_STATS are optional ids that an older save lacks.
-const LATER_STATS: Array[String] = ["precision", "split", "barbs"]
-const STATS: Array[String] = ["force", "tempo", "bulwark", "plating", "mend", "salvage", "precision", "split", "barbs"]
-const CATEGORIES: Dictionary = {"Attack": ["force", "tempo", "precision", "split"], "Defense": ["bulwark", "plating", "mend", "barbs"], "Utility": ["salvage"]}
+const LATER_STATS: Array[String] = ["precision", "split", "barbs", "bounty", "interest", "luck"]
+const STATS: Array[String] = ["force", "tempo", "bulwark", "plating", "mend", "salvage", "precision", "split", "barbs", "bounty", "interest", "luck"]
+const CATEGORIES: Dictionary = {"Attack": ["force", "tempo", "precision", "split"], "Defense": ["bulwark", "plating", "mend", "barbs"], "Utility": ["salvage", "bounty", "interest", "luck"]}
 # A copy of a stat-to-level table without the later stats that are still 0.
 static func without_unused(levels: Dictionary) -> Dictionary:
 	var out := levels.duplicate()

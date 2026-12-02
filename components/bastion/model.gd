@@ -4,6 +4,8 @@ const Content=preload("res://content/bastion.gd")
 const LIMIT=Content.LIMIT
 const STATS=Content.STATS
 const LATER_STATS=Content.LATER_STATS
+const INTEREST_TOP = 30
+const LUCK_TOP = 50 # Percent chance that a run upgrade is free.
 static func without_unused(levels: Dictionary) -> Dictionary:
 	return Content.without_unused(levels)
 const STAT_EFFECTS=Content.STAT_EFFECTS
@@ -191,6 +193,9 @@ func stat_text(stat: String) -> String:
 		"mend": return "%d repair/s" % (level("mend") + fx("mend"))
 		"precision": return "%d%% crit, double damage" % mini(level("precision"), STAT_EFFECTS.precision[2])
 		"split": return "%d%% of shots hit a second enemy" % mini(level("split"), STAT_EFFECTS.split[2])
+		"bounty": return "+%d Charge each wave, more later" % level("bounty")
+		"interest": return "+%.1f%% of unspent Charge each wave" % (0.5 * mini(level("interest"), INTEREST_TOP))
+		"luck": return "%d%% chance an upgrade is free" % mini(2 * level("luck"), LUCK_TOP)
 		"barbs": return "%d%% of a shot back at attackers" % mini(2 * level("barbs"), STAT_EFFECTS.barbs[2])
 	return "+%d%% Charge" % (10 * level("salvage"))
 
@@ -267,7 +272,10 @@ func upgrade(stat: String) -> bool:
 		return false
 	var core_before := max_health()
 	if has_active_run():
-		charge -= run_cost(stat) * 100
+		# A lucky purchase is free. The roll depends on the run, its clock and the levels bought.
+		var free: bool = _roll(977 + run_levels.values().reduce(func(a, b): return a + b, 0)) < mini(2 * level("luck"), LUCK_TOP)
+		if not free:
+			charge -= run_cost(stat) * 100
 		run_levels[stat] += 1
 		health += max_health() - core_before
 	else:
@@ -654,7 +662,14 @@ func _mend() -> void:
 
 static func wave_reward(wave_number: int, tier_number: int) -> int:
 	return Content.wave_reward(wave_number,tier_number)
+# Charge paid when a wave is cleared: a bounty that grows with the wave, and interest on
+# what is still unspent (half a percent a level, at most fifteen).
+func _pay_wave_charge() -> void:
+	var gain: int = level("bounty") * (100 + 10 * wave) + charge * mini(level("interest"), INTEREST_TOP) / 200
+	charge += mini(gain, LIMIT - charge)
+
 func _clear_wave() -> void:
+	_pay_wave_charge()
 	_pay_marks(wave_reward(wave, tier) * maxi(0, 100 + fx("marks")) / 100)
 	if wave > best[tier - 1]:
 		for milestone in milestones_between(best[tier - 1], wave):
