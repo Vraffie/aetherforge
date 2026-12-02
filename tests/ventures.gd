@@ -235,7 +235,7 @@ func _machines() -> void:
 	check(not jobs.start(s, "forage") and not jobs.start(s, "parcel") and not jobs.start(s, "nothing"), "only open work starts")
 	var damage: int = 0
 	s.damage = 100
-	s.automata.cogs = 100000
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000})
 	s.automata.buy_automaton()
 	damage = s.automaton_damage(0)
 	s.ventures.give("fuel", 3)
@@ -436,9 +436,9 @@ func _shells_and_study() -> void:
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	v.give("fuel", 100)
 	check(not s.raise_rank("tune_breaker"), "needs the shell")
-	s.automata.count = 1
-	s.automata.worn.assign(["breaker"])
-	s.automata.shells.assign(["breaker"])
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"count":1})
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"worn":["breaker"]})
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"shells":["breaker"]})
 	s.damage = 10
 	var plain: int = s.automaton_damage(0)
 	check(s.raise_rank("tune_breaker") and s.automaton_damage(0) > plain, "plating adds to the shell")
@@ -447,13 +447,13 @@ func _shells_and_study() -> void:
 	for shell in ["", "scholar", "tinker"]:
 		var each = Session.new()
 		each.damage = 100
-		each.automata.count = 1
-		each.automata.worn.assign([shell])
+		preload("res://tests/component_fixture.gd").automata(each.automata,{"count":1})
+		preload("res://tests/component_fixture.gd").automata(each.automata,{"worn":[shell]})
 		for i in range(200):
-			if each.automata.swings > 0:
+			if each.automata.swings() > 0:
 				break
 			each._advance_automata()
-		gains[shell] = [each.xp.total(), each.automata.cogs * 100 + each.automata.cog_fraction]
+		gains[shell] = [each.xp.total(), each.automata.cogs() * 100 + each.automata.cog_fraction()]
 	check(gains["scholar"][0] > gains[""][0] and gains["scholar"][1] == gains[""][1], "a scholar learns more")
 	check(gains["tinker"][1] > gains[""][1] and gains["tinker"][0] == gains[""][0], "a tinker brings more Cogs")
 	var points: int = SkillTree.available(s)

@@ -188,8 +188,8 @@ func _skills_and_automata() -> void:
 	worn.fill("")
 	d.automata = {"cogs": "0", "fraction": 0, "count": count, "power": AutomataBalance.tracks.power.max + 3, "speed": AutomataBalance.tracks.speed.max + 3, "reach": AutomataBalance.tracks.reach.max + 3, "shells": [], "worn": worn, "ticks": HIGH}
 	var early = _read(d)
-	check(early != null and early.automata.ticks == AutomataBalance.swing_ticks - 1, "automaton timer cut")
-	_keeps(d, "automatons above the top", func(s): return [s.automata.count, s.automata.power, s.automata.speed, s.automata.reach, s.automata.worn.size()],
+	check(early != null and early.automata.ticks() == AutomataBalance.swing_ticks - 1, "automaton timer cut")
+	_keeps(d, "automatons above the top", func(s): return [s.automata.count(), s.automata.power(), s.automata.speed(), s.automata.reach(), s.automata.worn().size()],
 		[count, AutomataBalance.tracks.power.max + 3, AutomataBalance.tracks.speed.max + 3, AutomataBalance.tracks.reach.max + 3, count])
 	var loaded = _read(d)
 	if loaded != null:

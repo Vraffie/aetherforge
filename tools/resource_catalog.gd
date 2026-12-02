@@ -145,7 +145,7 @@ func build(include_dependencies: bool = true) -> Dictionary:
 
 func _rule_edges() -> void:
 	_op("crew.rock",[],[_one("cogs")],0,true,"domains/excavation_session.gd:_advance_automata","Cogs scale with floor and effects; requires a walking worker to break a rock.")
-	_op("crew.shop",[_one("cogs")],[],0,false,"domains/automata/swarm.gd:buy_automaton,upgrade,buy_shell","Count/upgrade/shell caps; all kept by default.")
+	_op("crew.shop",[_one("cogs")],[],0,false,"components/automata/component.gd:buy_automaton,upgrade,buy_shell","Count/upgrade/shell caps; all kept by default.")
 	_op("guardian.rewards",[],[_requirement(_all_bars(),1,"guardian material"),_one("cogs")],0,false,"domains/mining/guardians.gd:reward","One reward per guardian, actual amounts use guardian balance; no change.")
 	_op("wave.rewards",[],[_one("marks"),_one("charge")],0,true,"domains/bastion/prototype.gd:_pay_marks","Combat; bars also from finite milestone claims.")
 	_op("bastion.milestone",[],[_one(stock(0))],0,false,"domains/bastion/prototype.gd:_clear_wave","Fixed milestone claims are once per tier; later endless milestones pay Marks, not necessarily bars.")

@@ -243,49 +243,11 @@ func decode_skills(d: Dictionary, s) -> bool:
 	return s.skills.restore(d.get("tree", []), SkillTree.earned(s))
 
 func encode_automata(a) -> Dictionary:
-	return {"cogs":str(a.cogs),"fraction":a.cog_fraction,"count":a.count,"power":a.power,"speed":a.speed,"reach":a.reach,"shells":a.shells,"worn":a.worn,"ticks":a.ticks,"work":a.encode_work()}
+	return a.encode()
 
 # Missing in saves from before automatons.
 func decode_automata(d: Dictionary, a) -> bool:
-	if not d.has("automata"):
-		return true
-	var saved: Variant = d.automata
-	if not saved is Dictionary or not counter(saved.get("cogs")) or not bounded(saved.get("fraction"),0,99) or not Saved.level(saved.get("count")):
-		return false
-	var ticks := Saved.cut(saved.get("ticks"),0,AutomataBalance.swing_ticks-1)
-	if ticks < 0:
-		return false
-	for id in AutomataBalance.tracks:
-		if not Saved.level(saved.get(id)):
-			return false
-	var shells: Variant = saved.get("shells")
-	var worn: Variant = saved.get("worn")
-	if not shells is Array or not worn is Array or worn.size() != int(saved.count):
-		return false
-	var owned: Dictionary = {}
-	for id in shells:
-		if typeof(id) != TYPE_STRING or not Swarm.SHELLS.has(id) or owned.has(id):
-			return false
-		owned[id] = false # Not worn yet.
-	for id in worn:
-		if typeof(id) != TYPE_STRING or (id != "" and owned.get(id, true)):
-			return false
-		if id != "":
-			owned[id] = true
-	# Upgrades and shells need an automaton.
-	if int(saved.count) == 0 and (not shells.is_empty() or int(saved.power)+int(saved.speed)+int(saved.reach) > 0):
-		return false
-	a.cogs = int(saved.cogs)
-	a.cog_fraction = int(saved.fraction)
-	a.count = int(saved.count)
-	a.power = int(saved.power)
-	a.speed = int(saved.speed)
-	a.reach = int(saved.reach)
-	a.ticks = ticks
-	a.shells.assign(shells)
-	a.worn.assign(worn)
-	a.restore_work(saved.get("work"),Grid.MAX_FLOOR,Grid.NODE_COUNT)
-	return true
+	return a.restore(d.automata,Grid.MAX_FLOOR,Grid.NODE_COUNT) if d.has("automata") else true
 
 # Held and spent Temper must fit the maximum saved-level payment and historical
 # floor-era ceiling. This is a conservative ownership check, not an earning ledger.

@@ -551,3 +551,26 @@ untouched and prestige extraction is still deferred. UI uses public projections
 and unchanged Game actions. Eighteen owners/support imports, recognized state/
 alias/reflection/legacy bypasses and production cycles are enforced.
 [Compatibility evidence](development/COMPONENT-NAVIGATION-2026-12-02.md).
+
+## 2026-12-02: Automatons state and primitive work step
+
+World alone constructs `components/automata/component.gd`. Allowed imports are
+own `content/automata.gd`, existing Automata balance, core RNG and core Saved.
+Own content imports only Automata balance; the domain Swarm path is stateless
+metadata/static geometry compatibility. Private state includes Cogs/fraction,
+count/upgrades, owned/worn shells, clock, persistent routes/RNG and transient hits.
+Public numeric/copied queries, purchases, work preparation/step, reward credit,
+clock/hit recording, encode/restore and unlock/retention queries expose the owner.
+
+Session preserves its ordered per-unit mining loop and supplies nodes, seed,
+interval and effort as primitives. Travel still consumes one tick while wind-up
+uses effort. Each unit still reads a fresh interval after earlier effects; the
+owner imports no Mining, Session or sibling implementation. Missing producer data
+cannot invent a strike. Aggregate save delegates the unchanged section and passes
+existing floor/node bounds to tolerant work restore. Cog rewards route through
+saturating public credit without changing statistics timing. Reforge's only edit
+reads upgrade getters for existing loss text; reset/pay/floor logic stays put.
+The unchanged screen unlock query now takes primitive pickaxe damage/Reforges.
+Nineteen owners/support imports, recognized state/alias/reflection/legacy bypasses
+and production cycles are enforced.
+[Evidence](development/COMPONENT-AUTOMATA-2026-12-02.md).

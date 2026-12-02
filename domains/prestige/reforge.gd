@@ -125,7 +125,7 @@ static func losses(s) -> String:
 		levels += s.levels[id]
 	var text := "Right now: deepest floor %d back to 1, player level %d back to 1, pickaxe damage %d back to %d, %d ore, %d bars and alloys, %d Gold, %d Upgrade and Field kit levels." % [s.mining.deepest, s.player_level(), s.damage, 1 + s.bench.bonus("edge"), ore, bars, s.market.balance(), levels]
 	if AutomataBalance.levels_reset_on_reforge:
-		text += " Also %d automaton upgrade levels." % (s.automata.power + s.automata.speed + s.automata.reach)
+		text += " Also %d automaton upgrade levels." % (s.automata.power() + s.automata.speed() + s.automata.reach())
 	return text
 
 # Reads the session and changes nothing.

@@ -42,7 +42,7 @@ static func areas(s) -> Array[Dictionary]:
 		workshop_top += top
 		workshop += mini(s.levels.get(id, 0), top)
 	_area(out, "workshop", "Workshop levels", workshop, workshop_top)
-	var crew: int = s.automata.count + s.automata.power + s.automata.speed + s.automata.reach + s.automata.shells.size()
+	var crew: int = s.automata.count() + s.automata.power() + s.automata.speed() + s.automata.reach() + s.automata.shells().size()
 	var crew_top: int = Swarm.MAX_COUNT + Swarm.SHELLS.size()
 	for id in AutomataBalance.tracks:
 		crew_top += AutomataBalance.tracks[id].max

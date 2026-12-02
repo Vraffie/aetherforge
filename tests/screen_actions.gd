@@ -219,17 +219,17 @@ func _bastion() -> void:
 func _automata() -> void:
 	var s = main.session
 	main.automata_page.automaton_requested.emit()
-	check(s.automata.count == 1 and saved() == 1, "the first automaton saves at once")
-	s.automata.cogs = 0
+	check(s.automata.count() == 1 and saved() == 1, "the first automaton saves at once")
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":0})
 	main.automata_page.automaton_requested.emit()
-	check(s.automata.count == 1 and saved() == 0, "no Cogs, no automaton, no save")
-	s.automata.cogs = 1000000
+	check(s.automata.count() == 1 and saved() == 0, "no Cogs, no automaton, no save")
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":1000000})
 	main.automata_page.upgrade_requested.emit("power")
-	check(s.automata.power == 1 and saved() == 1, "automaton upgrade saves at once")
+	check(s.automata.power() == 1 and saved() == 1, "automaton upgrade saves at once")
 	main.automata_page.shell_requested.emit("breaker")
-	check(s.automata.shells == ["breaker"] and saved() == 1, "shell saves at once")
+	check(s.automata.shells() == ["breaker"] and saved() == 1, "shell saves at once")
 	main.automata_page.wear_requested.emit(0, "breaker")
-	check(s.automata.worn[0] == "breaker" and saved() == 1, "wearing a shell saves at once")
+	check(s.automata.worn()[0] == "breaker" and saved() == 1, "wearing a shell saves at once")
 	main.automata_page.wear_requested.emit(5, "breaker")
 	check(saved() == 0, "a refused change does not save")
 
@@ -531,7 +531,7 @@ func _guardian_panel() -> void:
 	main._refresh()
 	screen.challenge_button.pressed.emit()
 	fresh.guardians.swing = fresh.strike_interval() - 1
-	var cogs: int = fresh.automata.cogs
+	var cogs: int = fresh.automata.cogs()
 	main.game.step(1, 1)
 	main._refresh()
 	check(fresh.guardians.beaten == 1, "the guardian falls")
@@ -539,7 +539,7 @@ func _guardian_panel() -> void:
 	check(not screen.challenge_button.visible and screen.reward_label.text.begins_with("Opened: The Research screen"), screen.reward_label.text)
 	screen.close_button.pressed.emit()
 	check(view.notice.begins_with("Rubble Warden beaten!\n+4 "), view.notice)
-	check(view.notice.ends_with("+%d Cogs\nLevel limit 10\nOpened: The Research screen" % (fresh.automata.cogs - cogs)), view.notice)
+	check(view.notice.ends_with("+%d Cogs\nLevel limit 10\nOpened: The Research screen" % (fresh.automata.cogs() - cogs)), view.notice)
 	check(not panel.visible and view.bottom_lane == 0.0, "the panel leaves until the next gate")
 	check(not main.floor_button.disabled, "the way down opens")
 	view.announce("")

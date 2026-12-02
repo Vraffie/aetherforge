@@ -92,9 +92,9 @@ func _limits() -> void:
 func _ready_to_mine(s) -> void:
 	s.heirloom_seed = 17
 	s.damage = 40
-	s.automata.cogs = 100000
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000})
 	s.automata.buy_automaton()
-	s.automata.cogs = 0
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":0})
 
 func _earning() -> void:
 	var s = Session.new()
@@ -125,7 +125,7 @@ func _opening() -> void:
 	for i in range(40):
 		preload("res://tests/component_fixture.gd").geodes(s.geodes, {"found":s.geodes.count("found") + 1, "rolls":s.geodes.count("rolls") + 1})
 		var bars: int = s.refinery.stock[Materials.tier_of(30)]
-		var cogs: int = s.automata.cogs
+		var cogs: int = s.automata.cogs()
 		var xp: int = s.xp.total()
 		var reloaded: Dictionary = codec.decode(codec.encode(s, 100))
 		var result: Array = s.open_geode()
@@ -133,7 +133,7 @@ func _opening() -> void:
 		var worth: int = DropBalance.geode_grades[result[0]].worth
 		match result[1]:
 			"bars": check(result[2] == worth and s.refinery.stock[Materials.tier_of(30)] == bars + worth, "bars arrive")
-			"cogs": check(result[2] == worth * 30 and s.automata.cogs == cogs + worth * 30, "Cogs arrive")
+			"cogs": check(result[2] == worth * 30 and s.automata.cogs() == cogs + worth * 30, "Cogs arrive")
 			"xp": check(result[2] == worth * 10 * 27 and s.xp.total() == xp + result[2] * PlayerLevel.POINT, "XP arrives")
 		seen[result[1]] = true
 	check(seen.size() == 3, "all three rewards appear")

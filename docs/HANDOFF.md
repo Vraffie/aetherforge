@@ -682,3 +682,14 @@ metadata to name the retained owner. All 78 required checks passed on Godot 4.4.
 menu captures inspected outside the repo.
 See [Navigation report](development/COMPONENT-NAVIGATION-2026-12-02.md).
 Next: Automatons. Stage 2 remains incomplete; prestige/floor-limit ownership last.
+
+## 2026-12-02 — Stage 2 Automatons owner
+
+Nineteen owners extracted. Automatons owns Cogs, upgrades, shells, routes/RNG and
+movement clocks behind public methods. Saved sections, per-unit effect timing,
+prices and walking behavior remain unchanged. All 79 final required checks passed
+on Godot 4.4.1; 93 historical whole-save traces and same-seed pacing match.
+Fresh/progressed phone/desktop captures inspected outside the repository.
+See [Automatons report](development/COMPONENT-AUTOMATA-2026-12-02.md).
+Next: Mining, Forge and Guardians. Stage 2 remains incomplete; prestige/floor-limit
+ownership stays last. Local commits only; no new features or supply chains.

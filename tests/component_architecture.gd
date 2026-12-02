@@ -2,6 +2,7 @@ extends SceneTree
 ## Strict for extracted owners; legacy systems are not claimed migrated.
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
+	"components/automata/component.gd":["content/automata.gd","content/balance/automata.gd","core/rng.gd","core/saved.gd"],
 	"components/navigation/component.gd":["content/screens.gd","content/ladder.gd"],
 	"components/guide/component.gd":["content/guide.gd","core/saved.gd"],
 	"components/skills/component.gd":["content/skills.gd"],
@@ -22,6 +23,7 @@ const OWNERS: Dictionary={
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const SUPPORT: Dictionary={
+	"content/automata.gd":["content/balance/automata.gd"],
 	"content/screens.gd":[],"content/ladder.gd":[],
 	"content/guide.gd":["content/balance/drops.gd","content/balance/prestige.gd"],"contracts/guide_frame.gd":[],
 	"content/skills.gd":[],
@@ -151,6 +153,13 @@ static func violations(file: String, code: String) -> Array[String]:
 		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.navigation\\b').search_all(access):
 			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:_pins|_access|_fresh|get|set)\\b').search(access):out.append(file+": aliased Navigation state access")
 	if RegEx.create_from_string('\\b(?:s|session|model)\\.(?:pins|access|fresh)\\b').search(access):out.append(file+": legacy Navigation state bypass")
+	if file!="components/automata/component.gd":
+		var raw:String="_cogs|_cog_fraction|_count|_power|_speed|_reach|_shells|_worn|_ticks|_targets|_swings|_work_floor|_target_state|_routes"
+		var fields:String="cogs|cog_fraction|count|power|speed|reach|shells|worn|ticks|targets|swings|work_floor|target_state|routes"
+		if RegEx.create_from_string('\\bautomata\\.(?:'+fields+')\\b(?!\\s*\\()').search(access):out.append(file+": legacy Automaton field access")
+		if RegEx.create_from_string('\\bautomata\\.(?:'+raw+'|get|set|set_deferred|get_indexed)\\b').search(access):out.append(file+": Automaton state bypass")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.automata\\b').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+'|get|set)\\b').search(access):out.append(file+": aliased Automaton state access")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -188,6 +197,7 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'var tree=s.skills\ntree._owned.append("spark")').is_empty():failures.append("Skills alias bypass missed")
 	if violations("ui/example.gd",'var guidance=s.guide\nguidance._step=3').is_empty():failures.append("Guide alias bypass missed")
 	if violations("ui/example.gd",'var nav=s.navigation\nnav._pins.clear()').is_empty():failures.append("Navigation alias bypass missed")
+	if violations("ui/example.gd",'var crew=s.automata\ncrew._cogs=1').is_empty():failures.append("Automaton alias bypass missed")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

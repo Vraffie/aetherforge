@@ -164,7 +164,7 @@ func show_state(s) -> void:
 		"rocks": str(s.chests.count("rocks")), "ore": str(statistics.ore), "bars": str(statistics.bars), "veins": str(s.veins.count("found")), "kegs": str(s.kegs.count("thrown")),
 		"caches": str(s.chests.count("caches")), "coffers": str(s.chests.count("coffers")), "geodes": "%d, %d opened" % [s.geodes.count("found"), s.geodes.count("opened")],
 		"skills": of(s.skills.size(), SkillTree.SKILLS.size()), "research": of(s.research.state_view().done.size(), Research.PROJECTS.size()),
-		"automata": of(s.automata.count, Swarm.MAX_COUNT), "cogs": str(statistics.cogs),
+		"automata": of(s.automata.count(), Swarm.MAX_COUNT), "cogs": str(statistics.cogs),
 		"wave": "None yet" if tier == 0 else "Tier %d, wave %d" % [tier, wave], "tiers": of(s.bastion.unlocked_tier(), s.bastion.MAX_TIER),
 		"waves": str(s.bastion.cleared_waves), "runs": str(s.bastion.run_serial), "marks": str(statistics.marks),
 		"feats": of(goals.state_view().feats.size(), Goals.ACHIEVEMENTS.size()), "trials": of(goals.state_view().passed.size(), Goals.TRIALS.size()), "mastery": of(mastered, steps),

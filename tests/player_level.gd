@@ -38,9 +38,9 @@ func _rules() -> void:
 	check(PlayerLevel.level_for(Statistics.LIMIT) == PlayerLevel.MAX_LEVEL, "levels stop at the maximum")
 
 func _add_automaton(s) -> void:
-	s.automata.cogs = 100000
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000})
 	s.automata.buy_automaton()
-	s.automata.cogs = 0
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":0})
 
 func _earning() -> void:
 	var s = Session.new()
@@ -80,7 +80,7 @@ func _earning() -> void:
 	var idle = Session.new()
 	_add_automaton(idle)
 	idle.advance(600)
-	check(idle.automata.count == 1 and idle.stats.total("ore") > 0 and idle.xp.total() > 0, "automatons earn XP")
+	check(idle.automata.count() == 1 and idle.stats.total("ore") > 0 and idle.xp.total() > 0, "automatons earn XP")
 
 func _gates() -> void:
 	var s = Session.new()

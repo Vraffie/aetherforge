@@ -84,7 +84,7 @@ func _initialize() -> void:
 	win.damage = 20
 	var item: int = Guardians.reward(0).item
 	var bars: int = win.refinery.stock[item]
-	var cogs: int = win.automata.cogs
+	var cogs: int = win.automata.cogs()
 	win.auto_enabled = false
 	win.challenge_guardian()
 	win.guardians.dealt = Guardians.health(0) - 1
@@ -92,7 +92,7 @@ func _initialize() -> void:
 	run_ticks(win, win.strike_interval())
 	check(win.guardians.beaten == 1 and win.guardians.fight == 0 and win.guardians.dealt == 0 and win.guardians.cooldown == 0, "the last hit beats it, with no cooldown")
 	check(win.refinery.stock[item] == bars + 4, "the first defeat gives bars")
-	check(win.automata.cogs >= cogs + earned, "and Cogs")
+	check(win.automata.cogs() >= cogs + earned, "and Cogs")
 	check(win.mining.ceiling == 6, "the way is open to the next guardian")
 	clear_floor(win)
 	check(win.mining.can_descend(), "and the cleared floor leads down")

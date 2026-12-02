@@ -1,6 +1,7 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const Automata=preload("res://components/automata/component.gd")
 const Navigation=preload("res://components/navigation/component.gd")
 const Guide=preload("res://components/guide/component.gd")
 const LegacyGuide=preload("res://domains/guided_start.gd")
@@ -109,7 +110,7 @@ static func rank_frame(session) -> Dictionary:
 	for group in FindsContent.GROUPS: groups[group.id]=session.ventures.levels_in(group.id)
 	var titles: Dictionary={}
 	for id in session.automata.SHELLS: titles[id]=session.automata.SHELLS[id].title
-	return RankFrame.make(screens,groups,session.automata.shells,titles)
+	return RankFrame.make(screens,groups,session.automata.shells(),titles)
 static func job_costs(session):
 	if session==null: return JobCosts.new()
 	return JobCosts.new(
@@ -131,7 +132,7 @@ static func goals_clock_frame(session) -> Dictionary:
 static func goals_progress_frame(session) -> Dictionary:
 	var facts:=goals_clock_frame(session)
 	facts.merge({"best_floor":session.best_floor(),"deepest":session.mining.deepest,"current_level":session.player_level(),"reforges":session.reforges,"bench_since":session.bench.since,"metrics":{
-		"rocks":session.chests.count("rocks"),"floor":session.best_floor(),"level":session.best_level(),"guardians":session.guardians.beaten,"bars":session.stats.total("bars"),"cogs":session.stats.total("cogs"),"automatons":session.automata.count,"waves":session.bastion.cleared_waves,"geodes":session.ventures.count("geode"),"reforges":session.reforges,"finds":session.ventures.finds_view().owned.size()}})
+		"rocks":session.chests.count("rocks"),"floor":session.best_floor(),"level":session.best_level(),"guardians":session.guardians.beaten,"bars":session.stats.total("bars"),"cogs":session.stats.total("cogs"),"automatons":session.automata.count(),"waves":session.bastion.cleared_waves,"geodes":session.ventures.count("geode"),"reforges":session.reforges,"finds":session.ventures.finds_view().owned.size()}})
 	return facts
 
 static func create_jobs():
@@ -175,7 +176,7 @@ static func job_grant(session, kind: String, amount: int) -> void:
 			var tier: int=Materials.tier_of(session.mining.deepest)
 			session.mining.ores[tier]+=mini(amount,JobContent.LIMIT-session.mining.ores[tier])
 		"bars": session.refinery.add(Materials.tier_of(session.mining.deepest),amount)
-		"cogs": session.automata.cogs+=mini(amount,JobContent.LIMIT-session.automata.cogs)
+		"cogs": session.automata.credit_cogs(amount)
 		"xp": session.gain_xp(amount*PlayerLevel.POINT)
 		"kegs": session.kegs.receive(amount)
 		_: session.ventures.give(kind,amount)
@@ -315,10 +316,13 @@ static func create_guide():
 	adapter.attach(create_guide_owner())
 	return adapter
 static func guide_frame(s)->Dictionary:
-	return GuideFrame.make(s.chests.count("rocks") if s.chests!=null else 0,s.chests.count("caches") if s.chests!=null else 0,s.refinery.stock[0] if s.refinery!=null else 0,s.damage,s.automata.count if s.automata!=null else 0,s.bastion.best[0] if s.bastion!=null else 0,s.bastion.marks if s.bastion!=null else 0,s.automation_unlocked,s.auto_enabled)
+	return GuideFrame.make(s.chests.count("rocks") if s.chests!=null else 0,s.chests.count("caches") if s.chests!=null else 0,s.refinery.stock[0] if s.refinery!=null else 0,s.damage,s.automata.count() if s.automata!=null else 0,s.bastion.best[0] if s.bastion!=null else 0,s.bastion.marks if s.bastion!=null else 0,s.automation_unlocked,s.auto_enabled)
 
 static func create_guide_owner():
 	return Guide.new()
 
 static func create_navigation():
 	return Navigation.new()
+
+static func create_automata():
+	return Automata.new()

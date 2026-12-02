@@ -75,11 +75,11 @@ func _finish(s) -> void:
 	s.skills.restore(SkillTree.SKILLS.keys(), SkillTree.total_cost())
 	for id in Completion.WORKSHOP:
 		s.levels[id] = UpgradeBalance.tracks[id].max
-	s.automata.count = Swarm.MAX_COUNT
-	s.automata.power = AutomataBalance.tracks.power.max
-	s.automata.speed = AutomataBalance.tracks.speed.max
-	s.automata.reach = AutomataBalance.tracks.reach.max
-	s.automata.shells.assign(Swarm.SHELLS.keys())
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"count":Swarm.MAX_COUNT})
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"power":AutomataBalance.tracks.power.max})
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"speed":AutomataBalance.tracks.speed.max})
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"reach":AutomataBalance.tracks.reach.max})
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"shells":Swarm.SHELLS.keys()})
 	for id in DropBalance.lode_upgrades:
 		preload("res://tests/component_fixture.gd").lode_level(s.lodes, id, DropBalance.lode_upgrades[id].max)
 	for i in range(s.bastion.best.size()):

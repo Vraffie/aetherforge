@@ -194,15 +194,15 @@ func _carving() -> void:
 	s = surveying([])
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",3,10)
 	for each in [plain, s]:
-		each.automata.count = 1
-		each.automata.worn.assign([""])
+		preload("res://tests/component_fixture.gd").automata(each.automata,{"count":1})
+		preload("res://tests/component_fixture.gd").automata(each.automata,{"worn":[""]})
 		each.damage = 1000
 		each.advance(1200)
-	check(s.automata.cogs > plain.automata.cogs, "Cogs: %d and %d" % [s.automata.cogs, plain.automata.cogs])
+	check(s.automata.cogs() > plain.automata.cogs(), "Cogs: %d and %d" % [s.automata.cogs(), plain.automata.cogs()])
 
 	s = surveying([])
-	s.automata.count = 1
-	s.automata.worn.assign([""])
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"count":1})
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"worn":[""]})
 	s.damage = 100
 	var crew: int = s.automaton_damage(0)
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",4,10)

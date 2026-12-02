@@ -202,3 +202,21 @@ static func research_remove_leaf(adapter, id: String) -> void:
 	var ids: Array=adapter.encode().done
 	ids.erase(id)
 	research(adapter,{"done":ids})
+
+static func automata(owner,updates:Dictionary)->void:
+	var saved:Dictionary=owner.encode()
+	for key in updates:
+		if key in ["targets","swings"]:continue
+		saved["fraction" if key=="cog_fraction" else key]=str(updates[key]) if key=="cogs" else updates[key]
+	if updates.has("targets") and saved.count<updates.targets.size():saved.count=updates.targets.size()
+	if updates.has("count") or updates.has("targets"):
+		saved.worn.resize(int(saved.count))
+		for i in range(saved.worn.size()):
+			if saved.worn[i]==null:saved.worn[i]=""
+	if updates.has("worn"):
+		for shell in saved.worn:
+			if shell!="" and not saved.shells.has(shell):saved.shells.append(shell)
+	assert(owner.restore(saved,preload("res://domains/mining/grid.gd").MAX_FLOOR,preload("res://domains/mining/grid.gd").NODE_COUNT),"invalid Automaton fixture")
+	if updates.has("targets"):
+		owner.prepare_floor(1)
+		for unit in range(updates.targets.size()):owner.record_hits(unit,updates.targets[unit])

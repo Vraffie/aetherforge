@@ -745,11 +745,11 @@ func _refresh_cards(model) -> void:
 	for kind in meter_bars:
 		meter_bars[kind].value = find_tracks[kind].value
 	find_tracks.geode.value = model.geodes.count("dry")*100.0/DropBalance.geode_find_limit
-	crew_note.text = "%d / %d automatons\n%d Cogs\n%s damage per automaton" % [model.automata.count,model.automata.MAX_COUNT,model.automata.cogs,D.full(model.automaton_damage(0))]
+	crew_note.text = "%d / %d automatons\n%d Cogs\n%s damage per automaton" % [model.automata.count(),model.automata.MAX_COUNT,model.automata.cogs(),D.full(model.automaton_damage(0))]
 	var price: int = model.automata.automaton_price()
-	claim_crew.text = "Claim free automaton" if model.automata.count == 0 else "Recruit · %d Cogs" % price
+	claim_crew.text = "Claim free automaton" if model.automata.count() == 0 else "Recruit · %d Cogs" % price
 	claim_crew.visible = price >= 0
-	claim_crew.disabled = not Unlocks.open(model,"automatons") or model.automata.cogs < price
+	claim_crew.disabled = not Unlocks.open(model,"automatons") or model.automata.cogs() < price
 
 func _status(model, id: String) -> Color:
 	if id == "excavation" and model.guardians.reached(model) and model.guardians.refusal(model) == "":

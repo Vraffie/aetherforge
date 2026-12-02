@@ -109,7 +109,7 @@ func _rules() -> void:
 	s.damage = 100
 	s.automation_unlocked = true
 	s.auto_enabled = true
-	s.automata.count = 2
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"count":2})
 	preload("res://tests/component_fixture.gd").kegs(s, {"stored":1})
 	var full: int = s.strike_damage()
 	s.ventures.goals.start_trial(s, "trial_warden")
@@ -121,7 +121,7 @@ func _rules() -> void:
 	check(s.mining.nodes == before, "automatons rest")
 	s.ventures.goals.stop_trial(s)
 	check(s.strike_damage() == full and s.can_throw_keg(), "the rules end with the trial")
-	s.automata.count = 0
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"count":0})
 	s.auto_enabled = true
 	s.ventures.goals.start_trial(s, "trial_hands")
 	s.advance(100)

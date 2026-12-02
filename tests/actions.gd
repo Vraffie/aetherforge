@@ -147,7 +147,7 @@ func _play_everything() -> String:
 	run.call("resume_run")
 	run.call("set_bastion_speed", {"speed": 4})
 	run.call("retire_run")
-	s.automata.cogs = 1000000
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":1000000})
 	run.call("buy_automaton")
 	run.call("upgrade_automata", {"id": "power"})
 	run.call("buy_shell", {"id": "breaker"})

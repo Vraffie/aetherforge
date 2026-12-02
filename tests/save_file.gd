@@ -140,7 +140,7 @@ func _largest() -> void:
 	s.mining.ores.fill(most)
 	s.refinery.stock.fill(most)
 	s.bastion.marks = most
-	s.automata.cogs = most
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":most})
 	for total in s.stats.TOTALS:
 		preload("res://tests/component_fixture.gd").statistics(s, total, most)
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)

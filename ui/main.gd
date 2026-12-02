@@ -1004,7 +1004,7 @@ func _refresh_context() -> void:
 	var captions := {"excavation": "Floor %d · %s · %.1f ore per rock" % [session.mining.floor_number, Materials.ORES[tier], session.mining.ore_percent / 100.0],
 		"bastion": "Defend the forge · mining continues in the Hollow",
 		"forge": "Materials & alloys", "guardians": "%d of %d beaten" % [session.guardians.beaten, Guardians.COUNT], "market": "%d Gold · sell ore and improve your tools" % session.market.balance(),
-		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs,
+		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs(),
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
 		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.temper,
 		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout.targeting, "settings": "Display, saving & help", "": "Discoveries & navigation"}
@@ -1170,7 +1170,7 @@ func _refresh() -> void:
 	mine_floor.width = session.level("sweep")
 	mine_floor.hold_interval = Swing.hold_interval(session.level("swing"))
 	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
-	mine_floor.show_automata(session.automata.worn, session.automata.targets, session.automata.swings, session.automata.routes)
+	mine_floor.show_automata(session.automata.worn(), session.automata.targets(), session.automata.swings(), session.automata.routes())
 	_refresh_lodes()
 	_refresh_veins()
 	_refresh_guardian()

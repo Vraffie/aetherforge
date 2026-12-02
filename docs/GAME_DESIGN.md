@@ -1269,3 +1269,11 @@ private Navigation component. The three top-level saved lists, screen IDs, pin
 capacity, guardian unlock rules and legacy access migration remain unchanged.
 Empty pins remain a choice; notification lists are not limited by pin capacity.
 Reforge keeps the same selections and entitlements. No screens or features added.
+
+## 2026-12-02: Automatons ownership, unchanged movement and Cogs
+
+Stage 2 moves automaton ownership, Cog stock/fraction, shared upgrades, shells,
+clock and route/RNG state into their component. Prices, unlocks, random target
+choices, travel speed, wind-up, reach, rewards and offline progression stay
+unchanged. The same saved `automata` section retains existing and grandfathered
+ownership. Reforge keeps the crew and follows the existing upgrade-reset setting.

@@ -314,7 +314,7 @@ func _machine_effects() -> void:
 		var s = _deep(30)
 		s.automation_unlocked = true
 		s.auto_enabled = true
-		s.automata.cogs = 100000000
+		preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000000})
 		s.automata.buy_automaton()
 		if brew:
 			_give(s, "deepbrew")
@@ -327,19 +327,19 @@ func _machine_effects() -> void:
 		var left: int = 0
 		for index in range(s.mining.nodes.size()):
 			left += s.mining.nodes[index]
-		counts.append([total - left, s.automata.swings])
+		counts.append([total - left, s.automata.swings()])
 	check(counts[1][1] * 100 >= counts[0][1] * 115, "automatons swing about 20%% more (%s)" % [counts])
 	check(counts[1][0] > counts[0][0], "more is dug")
 	# Reach also gives automatons one more rock.
 	var loaf = _deep(30)
-	loaf.automata.cogs = 100000000
+	preload("res://tests/component_fixture.gd").automata(loaf.automata,{"cogs":100000000})
 	loaf.automata.buy_automaton()
 	_give(loaf, "cave_loaf")
 	loaf.provision_use("cave_loaf", false)
 	loaf.mining.nodes.fill(100000000)
 	loaf.advance(1)
-	loaf.advance(loaf.automata.routes[0].total + loaf.automaton_interval() - 1)
-	check(loaf.automata.targets.size() == 1 and loaf.automata.targets[0].size() == loaf.automata.rocks_per_swing() + 1, "automatons reach one more rock")
+	loaf.advance(loaf.automata.routes()[0].total + loaf.automaton_interval() - 1)
+	check(loaf.automata.targets().size() == 1 and loaf.automata.targets()[0].size() == loaf.automata.rocks_per_swing() + 1, "automatons reach one more rock")
 	# Blast salts: double keg damage and refill.
 	var salts = _deep(13)
 	var bare = _deep(13)
@@ -566,7 +566,7 @@ func _determinism() -> void:
 		var s = _deep(25)
 		s.automation_unlocked = true
 		s.auto_enabled = true
-		s.automata.cogs = 100000000
+		preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000000})
 		s.automata.buy_automaton()
 		preload("res://tests/component_fixture.gd").farm(s.ventures.farm,{"crops":{"embercap": 40, "rimecap": 4, "ironroot": 6, "lampmoss": 6}})
 		s.provision_craft("embercap_ration")

@@ -137,11 +137,11 @@ func _effects() -> void:
 			one.advance(600)
 	check(learned.xp.total() > plain.xp.total(), "XP")
 	for one in [plain, learned]:
-		one.automata.cogs = 0
+		preload("res://tests/component_fixture.gd").automata(one.automata,{"cogs":0})
 		one.automata.buy_automaton()
 		for i in range(10):
 			one.advance(1200)
-	check(learned.automata.count == 1 and one_cogs(learned) > one_cogs(plain), "Cogs")
+	check(learned.automata.count() == 1 and one_cogs(learned) > one_cogs(plain), "Cogs")
 
 func one_cogs(s) -> int:
 	return s.stats.total("cogs")

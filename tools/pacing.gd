@@ -119,7 +119,7 @@ func _decide(target: int, stall: bool) -> void:
 	_prestige(target, stall)
 	for id in _ids("res://domains/skills/skill_tree.gd", "SKILLS"):
 		_act("buy_skill", {"id": id})
-	if s.damage > 1 and s.automata.count == 0:
+	if s.damage > 1 and s.automata.count() == 0:
 		_act("buy_automaton")
 	if not s.automation_unlocked:
 		if _act("research_auto_mine"):
@@ -133,7 +133,7 @@ func _decide(target: int, stall: bool) -> void:
 		_act("raise_power")
 	for id in AutomataBalance.tracks.keys():
 		_act("upgrade_automata", {"id": id})
-	if s.automata.count > 0:
+	if s.automata.count() > 0:
 		_act("buy_automaton")
 	for id in _ids("res://domains/research/research.gd", "PROJECTS"):
 		if Unlocks.open(s, "research"):
@@ -372,7 +372,7 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 		var cause := _bottleneck()
 		held[cause] = held.get(cause, 0) + 1
 		_mark(milestones, "first pickaxe upgrade", s.damage > 1)
-		_mark(milestones, "first automaton", s.automata.count > 0)
+		_mark(milestones, "first automaton", s.automata.count() > 0)
 		_mark(milestones, "automatic mining", s.automation_unlocked)
 		_mark(milestones, "first reforge", s.reforges > 0)
 		_mark(milestones, "first heirloom", not s.heirlooms.is_empty())
@@ -399,7 +399,7 @@ func _mark(milestones: Dictionary, id: String, reached: bool) -> void:
 
 func _snapshot() -> Dictionary:
 	var great: Variant = s.get("great_heirlooms")
-	var out := {"deepest": s.mining.deepest, "best_floor": s.best_floor(), "pickaxe": s.damage, "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count, "guardians": s.guardians.beaten, "reforges": s.reforges, "temper": s.temper, "heirlooms": s.heirlooms.duplicate(), "marks": s.bastion.marks, "bastion_best": s.bastion.best.duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power, "workshop": s.bastion.workshop.duplicate(), "research": s.research.state_view().done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power, "speed": s.automata.speed, "reach": s.automata.reach}, "mining_levels": s.levels.duplicate(), "cogs": s.automata.cogs, "skills": s.skills.owned(), "bench": s.bench.levels.duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
+	var out := {"deepest": s.mining.deepest, "best_floor": s.best_floor(), "pickaxe": s.damage, "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count(), "guardians": s.guardians.beaten, "reforges": s.reforges, "temper": s.temper, "heirlooms": s.heirlooms.duplicate(), "marks": s.bastion.marks, "bastion_best": s.bastion.best.duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power, "workshop": s.bastion.workshop.duplicate(), "research": s.research.state_view().done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power(), "speed": s.automata.speed(), "reach": s.automata.reach()}, "mining_levels": s.levels.duplicate(), "cogs": s.automata.cogs(), "skills": s.skills.owned(), "bench": s.bench.levels.duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
 	return out
 
 # --- Bastion tiers ------------------------------------------------------------
@@ -542,4 +542,4 @@ func _holdings(state) -> Dictionary:
 	var bars := 0
 	for amount in state.refinery.stock:
 		bars += amount
-	return {"ore": ore, "bars": bars, "cogs": state.automata.cogs, "xp": state.xp.total(), "deepest": state.mining.deepest, "marks": state.bastion.marks, "wave": state.bastion.wave}
+	return {"ore": ore, "bars": bars, "cogs": state.automata.cogs(), "xp": state.xp.total(), "deepest": state.mining.deepest, "marks": state.bastion.marks, "wave": state.bastion.wave}

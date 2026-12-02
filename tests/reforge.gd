@@ -154,7 +154,7 @@ func _preview_and_apply() -> void:
 	offer = Reforge.preview(s)
 	s.mining.ores[0] += 9
 	var kept: Dictionary = {"levels": s.levels.duplicate(), "marks": s.bastion.marks, "power": s.bastion.power, "best": s.bastion.best.duplicate(), "workshop": s.bastion.workshop.duplicate()}
-	s.automata.targets.assign([[3]])
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"targets":[[3]]})
 	var chests = s.chests
 	var bastion = s.bastion
 	check(Reforge.apply(s, offer.revision), "applies with mining still running")
@@ -170,7 +170,7 @@ func _preview_and_apply() -> void:
 	check(s.bastion == bastion and bastion.marks == kept.marks and bastion.power == kept.power and bastion.best == kept.best and bastion.workshop == kept.workshop and bastion.tier == 2, "keeps the Bastion")
 	check(s.temper == 14 and s.reforges == 1, "pays Temper on top of what is held")
 	check(s.heirlooms == {"maul": 2, "compass": 1} and s.heirloom_seed == 9 and s.mining.ore_percent == 110 * (100 + 10 * s.levels.seams) / 100, "keeps Heirlooms and what they do")
-	check(s.automata.targets.is_empty(), "automatons forget the old floor")
+	check(s.automata.targets().is_empty(), "automatons forget the old floor")
 	check(s.refinery.duration == 60 - 10 * chests.rank("ember") - 2 * s.levels.bellows, "kept bonuses apply to the new forge")
 	check(s.cap("edge") == 3 and s.levels.edge == 5 and s.buy("edge") == 0, "kept levels stay above the depth cap")
 
@@ -181,18 +181,18 @@ func _automaton_levels() -> void:
 	for resets in [false, true]:
 		AutomataBalance.levels_reset_on_reforge = resets
 		var s = played()
-		s.automata.cogs = 100000
+		preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000})
 		check(s.automata.buy_automaton() and s.automata.buy_shell("hauler") and s.automata.wear(0, "hauler"), "an automaton with a shell")
 		for id in AutomataBalance.tracks:
 			check(s.automata.buy_upgrade(id), "bought " + id)
-		var cogs: int = s.automata.cogs
+		var cogs: int = s.automata.cogs()
 		var offer: Dictionary = Reforge.preview(s)
 		check(offer.reset.has("Automaton Power, Speed and Reach levels") == resets and offer.kept.has(Reforge.CREW_KEPT) != resets and offer.kept.has("Automatons, Cogs and shells") == resets, "the lists match the setting %s: %s" % [resets, offer.kept])
 		check(Reforge.apply(s, offer.revision), "reforges")
 		var level := 0 if resets else 1
 		for id in AutomataBalance.tracks:
 			check(s.automata.level(id) == level, "%s after a Reforge with the setting %s" % [id, resets])
-		check(s.automata.count == 1 and s.automata.cogs == cogs and s.automata.shells == ["hauler"] and s.automata.worn == ["hauler"], "keeps the automaton, Cogs and shell")
+		check(s.automata.count() == 1 and s.automata.cogs() == cogs and s.automata.shells() == ["hauler"] and s.automata.worn() == ["hauler"], "keeps the automaton, Cogs and shell")
 		check(Save.new().decode(Save.new().encode(s, 1)).get("session") != null, "the save loads")
 	AutomataBalance.levels_reset_on_reforge = usual
 
@@ -226,14 +226,14 @@ func _cogs_after_one_swing(heirlooms: Dictionary) -> int:
 	var s = Session.new()
 	s.heirlooms = heirlooms
 	s.damage = 100000
-	s.automata.cogs = 0
-	s.automata.count = 1
-	s.automata.worn.assign([""])
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":0})
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"count":1})
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"worn":[""]})
 	for tick in range(200):
-		if s.automata.swings > 0:
+		if s.automata.swings() > 0:
 			break
 		s.advance(1)
-	return s.automata.cogs
+	return s.automata.cogs()
 
 func _heirlooms() -> void:
 	var s = Session.new()

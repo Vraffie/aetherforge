@@ -179,13 +179,14 @@ func _unlock_text() -> void:
 	UnlocksBalance.mastery_guardians = mastery
 
 func _prices() -> void:
-	var swarm = Swarm.new()
+	var swarm = preload("res://simulation/world.gd").create_automata()
+	swarm.buy_automaton()
 	check(AutomataBalance.count_prices.size() == Swarm.MAX_COUNT and AutomataBalance.count_prices[0] == 0, "every automaton has a price and the first is free")
 	for id in AutomataBalance.tracks:
 		var prices: Array[int] = AutomataBalance.reach_prices if id == "reach" else AutomataBalance.track_prices
 		check(prices.size() >= AutomataBalance.tracks[id].max, id + " has a level without a price")
 		for level in range(AutomataBalance.tracks[id].max):
-			swarm.set(id, level)
+			preload("res://tests/component_fixture.gd").automata(swarm,{id:level})
 			check(swarm.upgrade_price(id) > 0, "%s level %d has no usable price" % [id, level])
 	var items := Session.Materials.BARS + Session.Materials.ALLOYS.size()
 	for id in UpgradeBalance.tracks:
@@ -259,7 +260,7 @@ func _played(resting: bool) -> Session:
 	return s
 
 func _owned(s: Session) -> Array:
-	return [s.guardians.beaten, s.mining.floor_number, s.mining.deepest, s.mining.ores.duplicate(), s.refinery.stock.duplicate(), s.bastion.power, s.damage, s.levels.duplicate(), s.automata.cogs,
+	return [s.guardians.beaten, s.mining.floor_number, s.mining.deepest, s.mining.ores.duplicate(), s.refinery.stock.duplicate(), s.bastion.power, s.damage, s.levels.duplicate(), s.automata.cogs(),
 		s.chests.count("rocks"), s.chests.count("caches"), s.chests.count("coffers"), s.geodes.count("rolls"), s.geodes.count("found"), s.geodes.count("opened"),
 		s.lodes.count("held"), s.lodes.view().levels.duplicate(), s.kegs.count("stored"), s.kegs.count("thrown"),
 		s.veins.count("rolls"), s.veins.count("found"), s.veins.view().surveyed.duplicate(), s.veins.view().held.duplicate(), s.veins.view().carved.duplicate(), s.veins.view().seen.duplicate()]

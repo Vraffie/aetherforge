@@ -48,10 +48,10 @@ func _run() -> void:
 	preload("res://tests/component_fixture.gd").market(s.market,{"gold":5120})
 	s.bastion.marks = 94
 	s.temper = 85
-	s.automata.cogs = 5000
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":5000})
 	s.automata.buy_automaton()
 	s.automata.buy_automaton()
-	s.automata.targets = [[6],[12]]
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"targets":[[6],[12]]})
 	s.apply_bonuses()
 	main.session = s
 	main.guardians_seen = s.guardians.beaten

@@ -48,7 +48,7 @@ var great_heirlooms: Dictionary = {} # The second set, id to level.
 var heirloom_seed: int = 0 # Fixes the Heirloom order and geode results. The screen picks it once.
 var reforges: int = 0
 var skills = World.create_skills() # Owned skills, in the order bought.
-var automata = Swarm.new()
+var automata = World.create_automata()
 var stats = World.create_statistics()
 var ventures = World.create_ventures() # The smaller systems: collections and the like.
 var tactics = Tactics.new() # Bastion loadout, tactic cards, modules and presets.
@@ -301,7 +301,7 @@ func _reward_guardian(index: int) -> void:
 	var reward: Dictionary = Guardians.reward(index)
 	refinery.add(reward.item, reward.bars)
 	ventures.event(self, "guardian")
-	automata.cogs += mini(guardian_cogs(index), LIMIT - automata.cogs)
+	automata.credit_cogs(guardian_cogs(index))
 	mining.ceiling = guardians.ceiling()
 	navigation.mark_openings(Ladder.RUNGS[index].opens)
 
@@ -439,7 +439,7 @@ func throw_keg() -> bool:
 
 func automaton_damage(unit: int) -> float:
 	var claws: int = SkillTree.pick(skills, "claws", SkillTree.CLAWS_PERCENT, 100)
-	var breaker: bool = unit >= 0 and unit < automata.count and automata.worn[unit] == "breaker"
+	var breaker: bool = unit >= 0 and unit < automata.count() and automata.worn()[unit] == "breaker"
 	var shell: int = AutomataBalance.breaker_percent + ventures.bonus("breaker") if breaker else 100
 	var grease: int = 100 + 10 * levels.grease
 	var factors: int = automata.power_percent() * claws * shell * _heirloom_percent("spring") * grease
@@ -448,21 +448,21 @@ func automaton_damage(unit: int) -> float:
 	return Large.up(amount, 100 + ventures.bonus("swarm"))
 
 func automaton_interval() -> int:
-	return maxi(1, (AutomataBalance.swing_ticks - AutomataBalance.swing_step * automata.speed) * SkillTree.pick(skills, "springs", SkillTree.SPRINGS_PERCENT, 100) / 100)
+	return maxi(1, (AutomataBalance.swing_ticks - AutomataBalance.swing_step * automata.speed()) * SkillTree.pick(skills, "springs", SkillTree.SPRINGS_PERCENT, 100) / 100)
 
 # Crew work has a saved random destination and a travel clock per automaton.
 func _advance_automata() -> void:
-	if automata.count == 0 or ventures.goals.forbids("crew"):
+	if automata.count() == 0 or ventures.goals.forbids("crew"):
 		return
 	if mining.cleared():
 		automata.reset_work()
 		return
 	automata.prepare_floor(mining.floor_number)
 	var effort: int = 1 + ventures.farm.extra("speed", "crew")
-	automata.ticks = (automata.ticks + effort) % automaton_interval()
+	automata.advance_clock(effort,automaton_interval())
 	var reach: int = automata.rocks_per_swing() + ventures.farm.effect("reach")
 	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") * (100 + 10 * levels.salvage) * _research_percent("cogs") / 1000000 * (100 + veins.bonus("cogs")) / 100 * (100 + ventures.bonus("cogs")) / 100
-	for unit in range(automata.count):
+	for unit in range(automata.count()):
 		var target: int = automata.work(unit,mining.nodes,heirloom_seed,automaton_interval(),effort)
 		if target < 0:
 			continue
@@ -477,7 +477,7 @@ func _advance_automata() -> void:
 			var db := Swarm.rock_point(b).distance_squared_to(Swarm.rock_point(target))
 			return a < b if da == db else da < db)
 		var amount := automaton_damage(unit)
-		var worn: String = automata.worn[unit]
+		var worn: String = automata.worn()[unit]
 		var ore_bonus: int = AutomataBalance.hauler_percent + ventures.bonus("hauler") if worn == "hauler" else 100
 		var xp_bonus: int = AutomataBalance.scholar_percent + ventures.bonus("scholar") if worn == "scholar" else 100
 		var tinker: int = AutomataBalance.tinker_percent + ventures.bonus("tinker") if worn == "tinker" else 100
@@ -486,11 +486,10 @@ func _advance_automata() -> void:
 			if _hit(index, amount, ore_bonus, xp_bonus):
 				hit.append(index)
 				if mining.nodes[index] == 0:
-					var cogs_before: int = automata.cogs
+					var cogs_before: int = automata.cogs()
 					automata.earn(mining.floor_number, cog_percent * tinker / 100)
-					stats.add("cogs", automata.cogs - cogs_before)
-		automata.targets[unit] = hit
-		automata.swings += 1
+					stats.add("cogs", automata.cogs() - cogs_before)
+		automata.record_hits(unit,hit)
 
 func open_cache() -> Array:
 	var supply: Array = chests.open_cache()
@@ -516,7 +515,7 @@ func open_geode() -> Array:
 	var amount := geode_amount(result[0], result[1])
 	match result[1]:
 		"bars": refinery.add(Materials.tier_of(mining.deepest), amount)
-		"cogs": automata.cogs += mini(amount, LIMIT - automata.cogs)
+		"cogs": automata.credit_cogs(amount)
 		"xp": amount = gain_xp(amount * PlayerLevel.POINT) / PlayerLevel.POINT # Report what arrived.
 	result.append(amount)
 	return result

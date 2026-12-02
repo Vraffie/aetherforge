@@ -65,12 +65,11 @@ func _forge() -> void:
 
 func _automata() -> void:
 	var s = Session.new()
-	s.automata.count = 1
-	s.automata.worn.append("")
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"count":1})
 	s.advance(1200)
-	check(s.stats.total("cogs") == s.automata.cogs and s.stats.total("cogs") > 0, "Cogs are counted")
+	check(s.stats.total("cogs") == s.automata.cogs() and s.stats.total("cogs") > 0, "Cogs are counted")
 	var earned: int = s.stats.total("cogs")
-	s.automata.cogs = 0
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":0})
 	check(s.stats.total("cogs") == earned, "spending does not lower the total")
 
 func _bastion() -> void:

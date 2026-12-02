@@ -284,7 +284,7 @@ func _actions() -> void:
 	main.workshop.auto_button.button_pressed = true
 	check(main.session.auto_enabled,"auto toggle retains action wiring")
 	main.workshop.claim_crew.pressed.emit()
-	check(main.session.automata.count == 1,"free automaton remains claimable")
+	check(main.session.automata.count() == 1,"free automaton remains claimable")
 	preload("res://tests/component_fixture.gd").chests(main.session, "rocks", 20)
 	main._refresh()
 	main.workshop.find_buttons.cache.pressed.emit()
