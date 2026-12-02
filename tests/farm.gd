@@ -60,7 +60,7 @@ func _ore(s) -> int:
 	return s.mining.ores[Materials.tier_of(s.mining.deepest)]
 
 func _give(s, id: String, amount: int = 1) -> void:
-	s.ventures.farm.held[id] = s.ventures.farm.item_held(id) + amount
+	preload("res://tests/component_fixture.gd").farm_value(s.ventures.farm,"held",id,s.ventures.farm.item_held(id) + amount)
 
 func _tables() -> void:
 	var seen := {}
@@ -106,19 +106,19 @@ func _loop() -> void:
 	check(farm.ripe(0) and not s.farm_uproot(0), "ripe after exactly its ticks, and kept")
 	check(s.farm_replant(0) and farm.crop_held("embercap") == 2 and s.mining.ores[tier] == 60, "harvest and replant")
 	s.advance(1200)
-	check(s.farm_uproot(0) and farm.plots[0].is_empty() and s.mining.ores[tier] == 60, "uprooting returns nothing")
+	check(s.farm_uproot(0) and farm.state_view().plots[0].is_empty() and s.mining.ores[tier] == 60, "uprooting returns nothing")
 	check(s.farm_plant(0, "embercap"), "planted again")
 	for i in range(3):
 		s.advance(1200)
 	check(s.farm_harvest(0) and farm.crop_held("embercap") == 4, "second harvest")
 	check(not s.provision_craft("embercap_ration"), "a ration needs 50 ore")
 	s.mining.ores[tier] = 50
-	check(s.provision_craft("embercap_ration") and farm.crop_held("embercap") == 0 and s.mining.ores[tier] == 0 and farm.queue.size() == 1, "crafting takes crops and ore")
+	check(s.provision_craft("embercap_ration") and farm.crop_held("embercap") == 0 and s.mining.ores[tier] == 0 and farm.state_view().queue.size() == 1, "crafting takes crops and ore")
 	check(not s.provision_use("embercap_ration", false), "not made yet")
 	s.advance(1199)
 	check(farm.item_held("embercap_ration") == 0, "one tick short on the bench")
 	s.advance(1)
-	check(farm.item_held("embercap_ration") == 1 and farm.queue.is_empty(), "made")
+	check(farm.item_held("embercap_ration") == 1 and farm.state_view().queue.is_empty(), "made")
 	var base: int = s.mining.ore_percent
 	check(s.provision_use("embercap_ration", false) and farm.item_held("embercap_ration") == 0, "eaten")
 	check(s.mining.ore_percent == base * 130 / 100 and s.ventures.temporary_ore() == 30, "the ration adds ore")
@@ -143,24 +143,24 @@ func _upgrades() -> void:
 	check(not farm.ripe(0), "lamps: 3272 ticks is short")
 	s.advance(1)
 	check(farm.ripe(0), "lamps: 10% faster, rounded up")
-	farm.crops["embercap"] = 20
+	preload("res://tests/component_fixture.gd").farm_value(farm,"crops","embercap",20)
 	check(s.provision_craft("embercap_ration") and s.provision_craft("embercap_ration") and not s.provision_craft("embercap_ration"), "two places on the bench")
 	s.advance(1200)
-	check(farm.item_held("embercap_ration") == 1 and farm.queue.size() == 1, "the bench works one at a time")
-	farm.held["embercap_ration"] = Content.ITEM_LIMIT - 1
+	check(farm.item_held("embercap_ration") == 1 and farm.state_view().queue.size() == 1, "the bench works one at a time")
+	preload("res://tests/component_fixture.gd").farm_value(farm,"held","embercap_ration",Content.ITEM_LIMIT - 1)
 	check(not s.provision_craft("embercap_ration"), "the item limit counts the bench")
 
 func _cancel() -> void:
 	var s = _deep(10)
 	var farm = s.ventures.farm
-	farm.crops = {"ironroot": 5, "embercap": 5}
+	preload("res://tests/component_fixture.gd").farm(farm,{"crops":{"ironroot": 5, "embercap": 5}})
 	var bars: int = s.refinery.stock[1]
 	check(s.provision_craft("gatebreaker") and s.refinery.stock[1] == bars - 5 and farm.crop_held("ironroot") == 3, "paid")
 	s.advance(100)
 	check(not s.provision_cancel(1) and not s.provision_cancel(-1), "no such place")
 	check(s.provision_cancel(0) and s.refinery.stock[1] == bars and farm.crop_held("ironroot") == 5 and farm.crop_held("embercap") == 5, "cancel returns all of it")
 	var ore: int = _ore(s)
-	farm.crops["embercap"] = 4
+	preload("res://tests/component_fixture.gd").farm_value(farm,"crops","embercap",4)
 	check(s.provision_craft("embercap_ration") and s.provision_cancel(0) and _ore(s) == ore and farm.crop_held("embercap") == 4, "ore comes back too")
 
 # An item works for exactly its ticks, on its own clock.
@@ -175,7 +175,7 @@ func _durations() -> void:
 		if s.mining.ore_percent > base:
 			boosted += 1
 		s.advance(1)
-	check(boosted == 6000 and not farm.slots.has("meal") and s.mining.ore_percent == base, "a ration works 6000 ticks")
+	check(boosted == 6000 and not farm.state_view().slots.has("meal") and s.mining.ore_percent == base, "a ration works 6000 ticks")
 	_give(s, "embercap_ration")
 	s.provision_use("embercap_ration", false)
 	s.advance(1200)
@@ -183,15 +183,15 @@ func _durations() -> void:
 	s.advance(1200)
 	s.advance(1200)
 	s.advance(1199)
-	check(farm.slots.meal.left == 1 and s.mining.ore_percent > base, "expiry inside a batch: one tick left")
+	check(farm.state_view().slots.meal.left == 1 and s.mining.ore_percent > base, "expiry inside a batch: one tick left")
 	s.advance(1200)
-	check(not farm.slots.has("meal") and s.mining.ore_percent == base, "and gone within the next")
+	check(not farm.state_view().slots.has("meal") and s.mining.ore_percent == base, "and gone within the next")
 
 func _stacking() -> void:
 	var s = _deep(22)
 	var farm = s.ventures.farm
 	_give(s, "embercap_ration", 3)
-	check(s.provision_use("embercap_ration", false) and s.provision_use("embercap_ration", false) and farm.slots.meal.left == 12000, "the same item twice adds its time")
+	check(s.provision_use("embercap_ration", false) and s.provision_use("embercap_ration", false) and farm.state_view().slots.meal.left == 12000, "the same item twice adds its time")
 	check(farm.use_refusal(s, "embercap_ration") != "" and not s.provision_use("embercap_ration", false), "not a third time")
 	check(s.ventures.temporary_ore() == 30, "time adds, strength does not")
 	s.advance(1200)
@@ -199,10 +199,10 @@ func _stacking() -> void:
 	s.advance(1200)
 	s.advance(1200)
 	s.advance(1200)
-	check(s.provision_use("embercap_ration", false) and farm.slots.meal.left == 12000, "again once one portion is left")
+	check(s.provision_use("embercap_ration", false) and farm.state_view().slots.meal.left == 12000, "again once one portion is left")
 	_give(s, "cave_loaf")
 	check(farm.replaces("cave_loaf") == "embercap_ration" and not s.provision_use("cave_loaf", false) and farm.item_held("cave_loaf") == 1, "replacing must be asked for")
-	check(s.provision_use("cave_loaf", true) and farm.slots.meal.id == "cave_loaf" and farm.slots.meal.left == 4800 and s.ventures.temporary_ore() == 0, "replaced; the ration's time is lost")
+	check(s.provision_use("cave_loaf", true) and farm.state_view().slots.meal.id == "cave_loaf" and farm.state_view().slots.meal.left == 4800 and s.ventures.temporary_ore() == 0, "replaced; the ration's time is lost")
 	_give(s, "ironsap")
 	check(farm.replaces("ironsap") == "" and s.provision_use("ironsap", false) and farm.effect("reach") == 1 and farm.effect("damage") == 30, "a meal and a tonic work together")
 	# Spells and meals share one capped multiplier.
@@ -210,12 +210,12 @@ func _stacking() -> void:
 	_give(s, "hearth_pie")
 	s.provision_use("hearth_pie", true)
 	check(s.ventures.jobs.running_bonus("ore") == 50 and s.ventures.temporary_ore() == Content.TEMPORARY_ORE_CAP, "spell and meal are capped together")
-	check(farm.eaten == 1 and s.ventures.bonus("ore") >= 1, "a pie leaves a little for good")
-	farm.eaten = Content.PERMANENT_CAP
+	check(farm.state_view().eaten == 1 and s.ventures.bonus("ore") >= 1, "a pie leaves a little for good")
+	preload("res://tests/component_fixture.gd").farm(farm,{"eaten":Content.PERMANENT_CAP})
 	_give(s, "hearth_pie")
-	farm.slots.meal.left = 1
+	preload("res://tests/component_fixture.gd").farm_nested(farm,"slots","meal","left",1)
 	s.provision_use("hearth_pie", false)
-	check(farm.eaten == Content.PERMANENT_CAP, "up to the cap")
+	check(farm.state_view().eaten == Content.PERMANENT_CAP, "up to the cap")
 
 func _ore_effects() -> void:
 	var plain = _deep(19)
@@ -224,7 +224,7 @@ func _ore_effects() -> void:
 	s.provision_use("glimmer_cake", false)
 	check(s.veins.count("charm") == plain.veins.count("charm") + 50, "the cake adds vein chance")
 	var farm = s.ventures.farm
-	farm.gleam_floor = s.mining.floor_number
+	preload("res://tests/component_fixture.gd").farm(farm,{"gleam_floor":s.mining.floor_number})
 	s.mining.ore_percent = 100
 	s.mining.ore_fraction = 0
 	s.damage = 1000000
@@ -236,7 +236,7 @@ func _ore_effects() -> void:
 		for index in range(s.mining.nodes.size()):
 			s.mining.nodes[index] = 0
 		s.advance(s.respawn_delay())
-	check(farm.rolls.get("gleam", 0) == 30, "every respawn rolls once")
+	check(farm.state_view().rolls.get("gleam", 0) == 30, "every respawn rolls once")
 	var scholar = _deep(13)
 	var bare = _deep(13)
 	_give(scholar, "scholar_stew")
@@ -276,8 +276,8 @@ func _strike_effects() -> void:
 		check(dealt == d or dealt == Large.down(d, Content.CRIT_PERCENT), "a strike or a crit")
 		if dealt > d:
 			crits += 1
-	check(crits > 100 and crits < 200 and keen.ventures.farm.rolls.crit == 1000, "about 15%% crits (%d)" % crits)
-	check(not bare.ventures.farm.rolls.has("crit"), "no draws without the tonic")
+	check(crits > 100 and crits < 200 and keen.ventures.farm.state_view().rolls.crit == 1000, "about 15%% crits (%d)" % crits)
+	check(not bare.ventures.farm.state_view().rolls.has("crit"), "no draws without the tonic")
 	var deep = _deep(30)
 	_give(deep, "deepsteel")
 	deep.provision_use("deepsteel", false)
@@ -299,13 +299,13 @@ func _rock_effects() -> void:
 		check(got == 1 or got == 3, "plain or triple")
 		if got == 3:
 			rich += 1
-	check(rich > 60 and rich < 140 and s.ventures.farm.rolls.rich == 400, "about 25%% rich rocks (%d)" % rich)
+	check(rich > 60 and rich < 140 and s.ventures.farm.state_view().rolls.rich == 400, "about 25%% rich rocks (%d)" % rich)
 	# Hits that do not break a rock draw nothing.
 	s.damage = 1
 	s.apply_bonuses()
 	s.mining.nodes.fill(1000000)
 	s.strike(0)
-	check(s.ventures.farm.rolls.rich == 400, "rich only rolls on a break")
+	check(s.ventures.farm.state_view().rolls.rich == 400, "rich only rolls on a break")
 
 func _machine_effects() -> void:
 	# Deepbrew: automatic mining and automatons swing 20% more often.
@@ -369,7 +369,7 @@ func _machine_effects() -> void:
 	slow.advance(20)
 	check(full > 40 and full - quick.refinery.remaining == 40 and full - slow.refinery.remaining == 20, "haste: the Forge runs twice")
 	check(quick.kegs.count("progress") == 40 and slow.kegs.count("progress") == 20, "haste: kegs too")
-	quick.ventures.farm.slots.tonic.left = 10
+	preload("res://tests/component_fixture.gd").farm_nested(quick.ventures.farm,"slots","tonic","left",10)
 	quick.guardians.beaten = 0
 	quick.damage = 1000
 	check(quick.challenge_guardian(), "a fight under haste")
@@ -377,7 +377,7 @@ func _machine_effects() -> void:
 	quick.advance(5)
 	check(fight - quick.guardians.fight == 5, "haste: guardians once a tick")
 	quick.advance(10)
-	check(not quick.ventures.farm.slots.has("tonic"), "quickening ends")
+	check(not quick.ventures.farm.state_view().slots.has("tonic"), "quickening ends")
 
 func _guardian_tonic() -> void:
 	var s = _deep(10)
@@ -389,7 +389,7 @@ func _guardian_tonic() -> void:
 	s.provision_use("gatebreaker", false)
 	check(s.guardians.blow(s) == (bare * 140 + 99) / 100, "gatebreaker: 40% harder blows")
 	s.advance(500)
-	check(s.ventures.farm.slots.tonic.left == 1200, "it waits outside fights")
+	check(s.ventures.farm.state_view().slots.tonic.left == 1200, "it waits outside fights")
 	check(s.ventures.farm.banner("guardians").contains("Gatebreaker"), "shown on the guardian page")
 	if s.challenge_guardian():
 		var fought: int = 0
@@ -397,7 +397,7 @@ func _guardian_tonic() -> void:
 			if s.guardians.fight > 0:
 				fought += 1
 			s.advance(1)
-		var left: int = s.ventures.farm.slots.tonic.left if s.ventures.farm.slots.has("tonic") else 0
+		var left: int = s.ventures.farm.state_view().slots.tonic.left if s.ventures.farm.state_view().slots.has("tonic") else 0
 		check(left == 1200 - fought, "used up only by fight ticks (%d fought)" % fought)
 	else:
 		check(false, "a guardian fight starts")
@@ -412,17 +412,17 @@ func _bastion_draught() -> void:
 	check(s.start_run(), "a run")
 	var farm = s.ventures.farm
 	s.advance(300)
-	check(farm.slots.tonic.left == 3600, "session time does not use it")
+	check(farm.state_view().slots.tonic.left == 3600, "session time does not use it")
 	s.advance_bastion(4)
-	check(farm.slots.tonic.left == 3596 and s.bastion.draught == 0, "four combat ticks, and the value is cleared after")
+	check(farm.state_view().slots.tonic.left == 3596 and s.bastion.draught == 0, "four combat ticks, and the value is cleared after")
 	s.bastion.pause()
 	s.advance_bastion(4)
-	check(farm.slots.tonic.left == 3596, "paused: nothing used")
+	check(farm.state_view().slots.tonic.left == 3596, "paused: nothing used")
 	s.bastion.resume()
-	farm.slots.tonic.left = 3
+	preload("res://tests/component_fixture.gd").farm_nested(farm,"slots","tonic","left",3)
 	var clock: int = s.bastion.clock
 	s.advance_bastion(8)
-	check(not farm.slots.has("tonic") and s.bastion.clock - clock == 8, "ends inside a step, the rest still fought")
+	check(not farm.state_view().slots.has("tonic") and s.bastion.clock - clock == 8, "ends inside a step, the rest still fought")
 	check(farm.banner("bastion") == "", "gone from the Bastion banner")
 
 func _flasks() -> void:
@@ -442,7 +442,7 @@ func _flasks() -> void:
 	_give(s, "arcane_curd")
 	preload("res://tests/component_fixture.gd").job_value(s,"cooling","spell_seam",1000)
 	check(s.provision_use("arcane_curd", false) and not s.ventures.jobs.state_view().cooling.has("spell_seam"), "arcane curd rests spells")
-	check(farm.slots.is_empty(), "flasks take no slot")
+	check(farm.state_view().slots.is_empty(), "flasks take no slot")
 
 # Away: by default nothing works and nothing is used; opt in for meals only.
 func _away() -> void:
@@ -455,22 +455,22 @@ func _away() -> void:
 	s.provision_use("embercap_ration", false)
 	s.provision_use("bulwark", false)
 	s.farm_plant(0, "embercap")
-	farm.crops["embercap"] = 4
+	preload("res://tests/component_fixture.gd").farm_value(farm,"crops","embercap",4)
 	s.provision_craft("embercap_ration")
 	farm.set_away(s, true)
 	check(s.mining.ore_percent == base and farm.effect("ore") == 0, "away: no ration bonus")
 	farm.set_away(s, false)
 	check(s.mining.ore_percent > base, "back: bonus again")
 	check(codec.catch_up(s, 0, 300) == 300, "300 s away")
-	check(farm.slots.meal.left == 6000 and farm.slots.tonic.left == 3600 and not farm.away, "default: kept")
-	check(farm.plots[0].left == 600 * Farm.GROWTH and farm.item_held("embercap_ration") == 1, "crops grow and the bench works away")
+	check(farm.state_view().slots.meal.left == 6000 and farm.state_view().slots.tonic.left == 3600 and not farm.state_view().away, "default: kept")
+	check(farm.state_view().plots[0].left == 600 * Farm.GROWTH and farm.item_held("embercap_ration") == 1, "crops grow and the bench works away")
 	check(s.mining.ore_percent > base, "working again after")
 	check(codec.catch_up(s, 0, 300) == 0, "the same time is not credited twice")
 	check(s.provision_away(true) and not s.provision_away(true), "opt in")
 	codec.catch_up(s, 300, 600)
-	check(farm.slots.meal.left == 3000 and farm.slots.tonic.left == 3600, "opted in: the meal is used, the draught waits")
+	check(farm.state_view().slots.meal.left == 3000 and farm.state_view().slots.tonic.left == 3600, "opted in: the meal is used, the draught waits")
 	var limit: int = Codec.offline_limit(s)
-	check(codec.catch_up(s, 600, 600 + limit + 5000) == limit and not farm.slots.has("meal"), "capped, and a meal can run out away")
+	check(codec.catch_up(s, 600, 600 + limit + 5000) == limit and not farm.state_view().slots.has("meal"), "capped, and a meal can run out away")
 	check(s.mining.ore_percent == base, "nothing left")
 	var closed = Session.new()
 	check(not closed.provision_away(true), "closed before floor 7")
@@ -482,7 +482,7 @@ func _reforge() -> void:
 	s.raise_rank("farm_burner")
 	s.farm_plant(0, "embercap")
 	s.advance(100)
-	farm.crops = {"ironroot": 4, "embercap": 6}
+	preload("res://tests/component_fixture.gd").farm(farm,{"crops":{"ironroot": 4, "embercap": 6}})
 	var bars: int = s.refinery.stock[1]
 	check(s.provision_craft("gatebreaker") and s.provision_craft("gatebreaker"), "two crafting")
 	_give(s, "embercap_ration")
@@ -508,7 +508,7 @@ func _saving() -> void:
 	s.farm_plant(0, "embercap")
 	s.farm_plant(1, "rimecap")
 	s.advance(77)
-	farm.crops = {"embercap": 30, "ironroot": 10, "lampmoss": 10, "rimecap": 5}
+	preload("res://tests/component_fixture.gd").farm(farm,{"crops":{"embercap": 30, "ironroot": 10, "lampmoss": 10, "rimecap": 5}})
 	s.provision_craft("embercap_ration")
 	s.provision_craft("keen_drops")
 	s.advance(33)
@@ -517,7 +517,7 @@ func _saving() -> void:
 	s.provision_use("glimmer_cake", false)
 	s.provision_use("deepsteel", false)
 	s.provision_away(true)
-	farm.eaten = 3
+	preload("res://tests/component_fixture.gd").farm(farm,{"eaten":3})
 	s.ventures.changed(s)
 	s.strike(0)
 	s.advance(41)
@@ -535,15 +535,15 @@ func _saving() -> void:
 	var old: Dictionary = JSON.parse_string(codec.encode(Session.new(), 0))
 	old.ventures.erase("farm")
 	var older: Dictionary = codec.decode(JSON.stringify(old))
-	check(not older.is_empty() and older.session.ventures.farm.plots[0].is_empty(), "a save without a farm loads")
+	check(not older.is_empty() and older.session.ventures.farm.state_view().plots[0].is_empty(), "a save without a farm loads")
 
 func _bad_saves() -> void:
 	var junk: Array = [null, 4, "x", [], {"plots": "x", "crops": [], "held": 3, "queue": {}, "slots": [], "rolls": 5, "carry": "x"}]
 	for value in junk:
-		var farm = Farm.new()
+		var farm = preload("res://simulation/world.gd").create_farm()
 		farm.restore(value)
-		check(farm.crops.is_empty() and farm.queue.is_empty() and farm.slots.is_empty() and farm.plots[0].is_empty(), "junk %s" % [value])
-	var farm = Farm.new()
+		check(farm.state_view().crops.is_empty() and farm.state_view().queue.is_empty() and farm.state_view().slots.is_empty() and farm.state_view().plots[0].is_empty(), "junk %s" % [value])
+	var farm = preload("res://simulation/world.gd").create_farm()
 	farm.restore({
 		"plots": [{"crop": "embercap", "left": -1}, {"crop": "nothing", "left": 5}, {"crop": "embercap", "left": 1.5}, {"crop": "lampmoss", "left": 50.5}, {"crop": "ironroot", "left": 7}],
 		"crops": {"embercap": -1, "ironroot": -2, "lampmoss": 3.5, "rimecap": 4, "weed": 9},
@@ -552,12 +552,12 @@ func _bad_saves() -> void:
 		"slots": {"meal": {"id": "ironsap", "left": 5}, "tonic": {"id": "ironsap", "left": -1}, "flask": {"id": "keg_charge", "left": 1}},
 		"use_away": "yes", "eaten": -1, "rolls": {"crit": "-3", "rich": "12", "gleam": 4}, "gleam_floor": -1, "carry": {"speed": -1, "keg": 50},
 	})
-	check(farm.plots[0].is_empty() and farm.plots[1].is_empty() and farm.plots[2].is_empty() and farm.plots[3].is_empty(), "bad plots are dropped (and only 4 kept)")
-	check(farm.crops == {"rimecap": 4}, "bad crops are dropped")
-	check(farm.held == {"ironsap": 2}, "bad items are dropped")
-	check(farm.queue == [{"id": "ironsap", "left": 5, "cycle": 2, "tier": 1}], "bad bench work is dropped")
-	check(farm.slots.is_empty() and farm.effect("damage") == 0, "a wrong slot or too much time is dropped")
-	check(not farm.use_away and farm.eaten == 0 and farm.rolls == {"rich": 12} and farm.gleam_floor == 0 and farm.carry == {"keg": 50}, "bad flags and counters are dropped")
+	check(farm.state_view().plots[0].is_empty() and farm.state_view().plots[1].is_empty() and farm.state_view().plots[2].is_empty() and farm.state_view().plots[3].is_empty(), "bad plots are dropped (and only 4 kept)")
+	check(farm.state_view().crops == {"rimecap": 4}, "bad crops are dropped")
+	check(farm.state_view().held == {"ironsap": 2}, "bad items are dropped")
+	check(farm.state_view().queue == [{"id": "ironsap", "left": 5, "cycle": 2, "tier": 1}], "bad bench work is dropped")
+	check(farm.state_view().slots.is_empty() and farm.effect("damage") == 0, "a wrong slot or too much time is dropped")
+	check(not farm.state_view().use_away and farm.state_view().eaten == 0 and farm.state_view().rolls == {"rich": 12} and farm.state_view().gleam_floor == 0 and farm.state_view().carry == {"keg": 50}, "bad flags and counters are dropped")
 
 # Splitting the same time differently changes nothing.
 func _determinism() -> void:
@@ -568,7 +568,7 @@ func _determinism() -> void:
 		s.auto_enabled = true
 		s.automata.cogs = 100000000
 		s.automata.buy_automaton()
-		s.ventures.farm.crops = {"embercap": 40, "rimecap": 4, "ironroot": 6, "lampmoss": 6}
+		preload("res://tests/component_fixture.gd").farm(s.ventures.farm,{"crops":{"embercap": 40, "rimecap": 4, "ironroot": 6, "lampmoss": 6}})
 		s.provision_craft("embercap_ration")
 		s.farm_plant(0, "embercap")
 		for id in ["moss_pottage", "keen_drops"]:

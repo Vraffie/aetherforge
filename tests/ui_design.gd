@@ -110,15 +110,15 @@ func _run() -> void:
 func _busy_farm(s) -> void:
 	var farm = s.ventures.farm
 	preload("res://tests/component_fixture.gd").rank_levels(s.ventures,{"farm_plots": 3, "farm_burner": 2})
-	farm.plots = [{"crop": "embercap", "left": 0}, {"crop": "ironroot", "left": 500000}, {"crop": "sunthread", "left": 2000000}, {}]
-	farm.crops = {"embercap": 999, "ironroot": 999, "lampmoss": 999, "rimecap": 999, "sunthread": 999}
+	preload("res://tests/component_fixture.gd").farm(farm,{"plots":[{"crop": "embercap", "left": 0}, {"crop": "ironroot", "left": 500000}, {"crop": "sunthread", "left": 2000000}, {}]})
+	preload("res://tests/component_fixture.gd").farm(farm,{"crops":{"embercap": 999, "ironroot": 999, "lampmoss": 999, "rimecap": 999, "sunthread": 999}})
 	for entry in FarmContent.ITEMS:
-		farm.held[entry.id] = 20
-	farm.held.erase("hearth_pie")
+		preload("res://tests/component_fixture.gd").farm_value(farm,"held",entry.id,20)
+	preload("res://tests/component_fixture.gd").farm_erase(farm,"held","hearth_pie")
 	for id in ["deepsteel", "quickening", "moss_pottage"]:
-		farm.queue.append({"id": id, "left": 1200, "cycle": 0, "tier": 9})
-	farm.slots = {"meal": {"id": "hearth_pie", "left": 12000}, "tonic": {"id": "deepsteel", "left": 7200}}
-	farm.eaten = 20
+		preload("res://tests/component_fixture.gd").farm_append(farm,"queue",{"id": id, "left": 1200, "cycle": 0, "tier": 9})
+	preload("res://tests/component_fixture.gd").farm(farm,{"slots":{"meal": {"id": "hearth_pie", "left": 12000}, "tonic": {"id": "deepsteel", "left": 7200}}})
+	preload("res://tests/component_fixture.gd").farm(farm,{"eaten":20})
 
 # The farm screens with a confirmation waiting, and the screens naming what works.
 func _farm_states(extent: Vector2i) -> void:
@@ -136,15 +136,15 @@ func _farm_states(extent: Vector2i) -> void:
 		_check_layout("%s / %s asking %s" % [extent, pair[0], pair[1]])
 		page.disarm()
 	var farm = main.session.ventures.farm
-	var working: Dictionary = farm.slots.tonic.duplicate()
+	var working: Dictionary = farm.state_view().slots.tonic.duplicate()
 	for pair in [["excavation", "deepsteel"], ["guardians", "gatebreaker"], ["bastion", "bulwark"]]:
-		farm.slots.tonic.id = pair[1]
+		preload("res://tests/component_fixture.gd").farm_nested(farm,"slots","tonic","id",pair[1])
 		main.tabs.current_tab = Screens.IDS.find(pair[0])
 		main._refresh()
 		await settle()
 		check(main.working_note.visible, "%s / %s names what is working" % [extent, pair[0]])
 		_check_layout("%s / %s with a working note" % [extent, pair[0]])
-	farm.slots.tonic = working
+	preload("res://tests/component_fixture.gd").farm_slot(farm,"tonic",working)
 
 func _discovery() -> void:
 	var s = main.session

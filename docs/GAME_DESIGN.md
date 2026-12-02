@@ -1214,3 +1214,12 @@ Reforge retention, time-away behavior and UI remain unchanged. Farm provisions
 use public timer operations. The three existing bar-paying jobs remain unchanged;
 no new recipes or bar routes are added.
 [Migration and verification](development/COMPONENT-JOBS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Farm owner
+
+Cultivation, the serial provision bench, meal/tonic clocks, flasks, permanent pie
+ore and seeded effects now have a private Farm owner. Existing ten-field saved
+data, prices, caps, timing, time-away behavior and Reforge/refund rules remain
+unchanged. Current-epoch cancellation uses the original paid ore tier; after
+Reforge only crops return. No new recipes, bar routes or UI are introduced.
+[Migration and verification](development/COMPONENT-FARM-2026-12-02.md).

@@ -1,6 +1,10 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const FarmContent=preload("res://content/farm.gd")
+const Farm=preload("res://components/farm/component.gd")
+const LegacyFarm=preload("res://domains/ventures/farm.gd")
+const FarmContext=preload("res://contracts/farm_context.gd")
 const Jobs=preload("res://components/jobs/component.gd")
 const JobContext=preload("res://contracts/job_context.gd")
 const JobRewards=preload("res://contracts/job_rewards.gd")
@@ -67,6 +71,7 @@ static func create_ventures():
 	bind_ranks(ventures,create_ranks())
 	bind_finds(ventures,create_finds(currency))
 	bind_goals(ventures,create_goals(currency,ventures.record_note))
+	bind_farm(ventures,create_farm())
 	return ventures
 static func create_finds(currency = null):
 	return Finds.new(currency)
@@ -94,7 +99,7 @@ static func rank_frame(session) -> Dictionary:
 static func job_costs(session):
 	if session==null: return JobCosts.new()
 	return JobCosts.new(
-		func(costs):return LegacyJobs.can_pay(session,costs),
+		func(costs):return job_can_pay(session,costs),
 		func(costs):
 			LegacyJobs.pay(session,costs)
 			return true,
@@ -166,3 +171,71 @@ static func job_context(session):
 		func(rewards,events):return job_delivery_ready(session,rewards,events),
 		func(kind,amount):job_grant(session,kind,amount),
 		func(event):session.ventures.event(session,event)))
+
+static func create_farm():
+	return Farm.new()
+static func bind_farm_provider(adapter, farm) -> void:
+	adapter.attach_provider(farm)
+	farm.effects_changed.connect(adapter.effects_changed.emit)
+	farm.venture_effects_changed.connect(adapter.venture_effects_changed.emit)
+static func bind_farm(ventures, farm) -> void:
+	if ventures.farm==null: ventures.attach_farm(LegacyFarm.new())
+	bind_farm_provider(ventures.farm,farm)
+static func bind_farm_effects(ventures, bonuses: Callable, combined: Callable) -> void:
+	ventures.farm.effects_changed.connect(bonuses)
+	ventures.farm.venture_effects_changed.connect(combined)
+static func farm_fact(session, key: String, id: String) -> int:
+	match key:
+		"open": return job_fact(session,"screen","cultivation")
+		"rank": return job_fact(session,"rank",id)
+		"best_floor": return session.best_floor() if session.mining!=null and session.stats!=null else 0
+		"epoch": return session.reforges
+		"tier": return Materials.tier_of(session.mining.deepest) if session.mining!=null else 0
+		"seed": return session.heirloom_seed
+		"floor": return session.mining.floor_number if session.mining!=null else 0
+		"forge_remaining": return session.refinery.remaining if session.refinery!=null else 0
+		"kegs_open": return int(session.kegs_open()) if session.kegs!=null and session.mining!=null and session.stats!=null else 0
+		"keg_room": return job_fact(session,"keg_room","")
+	return 0
+static func farm_can_refund(session, costs: Dictionary, _tier: int) -> bool:
+	for kind in costs:
+		if kind=="ore":
+			if session.mining==null: return false
+		elif kind.begins_with("bar"):
+			if session.refinery==null: return false
+		elif session.ventures==null or session.ventures.currency_port()==null: return false
+	return true
+static func farm_refund(session, kind: String, amount: int, tier: int) -> void:
+	if kind=="ore": session.mining.ores[tier]+=mini(amount,FarmContent.LIMIT-session.mining.ores[tier])
+	elif kind.begins_with("bar"): session.refinery.add(kind.trim_prefix("bar").to_int(),amount)
+	else: session.ventures.give(kind,amount)
+static func farm_operation(session, kind: String, amount: int, apply: bool) -> bool:
+	match kind:
+		"forge":
+			if session.refinery==null or session.stats==null or session.refinery.remaining==0: return false
+			if apply:
+				if amount>=session.refinery.remaining: session.stats.add("bars",session.refinery.batch_size())
+				session.refinery.advance(amount)
+			return true
+		"kegs":
+			if farm_fact(session,"kegs_open","")==0 or farm_fact(session,"keg_room","")<=0: return false
+			if apply: session.kegs.fill(session.keg_effects())
+			return true
+		"work": return session.ventures!=null and session.ventures.jobs!=null and session.ventures.jobs.shorten_work(amount,apply)
+		"arcane": return session.ventures!=null and session.ventures.jobs!=null and session.ventures.jobs.clear_spell_rest(apply)
+	return false
+static func farm_context(session):
+	if session==null: return FarmContext.new()
+	return FarmContext.new(func(key,id):return farm_fact(session,key,id),job_costs(session),
+		func(costs,tier):return farm_can_refund(session,costs,tier),
+		func(kind,amount,tier):farm_refund(session,kind,amount,tier),
+		func(kind,amount,apply):return farm_operation(session,kind,amount,apply))
+
+static func job_can_pay(session, costs: Dictionary) -> bool:
+	for kind in costs:
+		if kind=="ore":
+			if session.mining==null: return false
+		elif kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
+			if session.refinery==null: return false
+		elif session.ventures==null or session.ventures.currency_port()==null: return false
+	return LegacyJobs.can_pay(session,costs)

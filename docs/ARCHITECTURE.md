@@ -428,3 +428,27 @@ UI reads detached projections. All six saved keys and merge restore are preserve
 The architecture manifest covers eleven owners and support modules, rejects
 recognized raw/reflective/aliased Jobs state access and production import cycles.
 [Ordering and compatibility evidence](development/COMPONENT-JOBS-2026-12-02.md).
+
+## 2026-12-02: Farm facts, refunds and two effect channels
+
+`components/farm/component.gd` imports only core Saved/Chance, shared Materials,
+own Farm content and `contracts/farm_context.gd`. Farm content imports Jobs content
+for shared time text only. FarmContext imports JobCosts and no owner; it exposes
+live primitive facts, preflighted synchronous ordered refunds and public provision
+actions. Missing/refusing payment/refund/flask ties do not consume owned state.
+Exact private snapshots handle rollback; tolerant restore is not a transaction.
+
+World alone constructs Farm and its legacy stateless presentation/action adapter.
+It binds current providers, the existing cost dictionary, original-tier refunds
+and existing Forge/Kegs/Jobs actions. The shared cost preflight now rejects absent
+Mining/Forge/wallet dependencies. No generic resource transaction/receipt system
+or new production recipe is introduced. Signals forwarded by the facade preserve
+combined venture refresh for use/pies and direct Session bonus refresh for expiry/
+away mode; preference changes and restore emit no additional signal. All ten
+saved fields retain their old locations and restore rules; away mode stays transient.
+
+Ventures and UI query detached state/permanent-ore accessors; fixtures rebind public
+providers through World. The manifest now covers twelve owners and support modules,
+recognized raw/reflective/aliased Farm access and all production import cycles.
+Legacy adapters and the remaining Session/provider bridges continue to shrink;
+Stage 2 is not complete. [Save, ordering and verification](development/COMPONENT-FARM-2026-12-02.md).

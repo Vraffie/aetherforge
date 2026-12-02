@@ -161,7 +161,7 @@ func _garden() -> void:
 	main._refresh()
 	check(not shell.rail_buttons.cultivation.button.disabled,"Garden opens once reached")
 	var farm = main.session.ventures.farm
-	farm.held = {"embercap_ration": 1}
+	preload("res://tests/component_fixture.gd").farm(farm,{"held":{"embercap_ration": 1}})
 	for extent in [Vector2i(360,800),Vector2i(1440,810)]:
 		root.size = extent
 		main.size = Vector2(extent)
@@ -170,7 +170,7 @@ func _garden() -> void:
 		check(main._current_screen() == "cultivation","Garden leads to Cultivation")
 		layout("%s / garden" % extent)
 		main._workshop_screen("excavation")
-		if farm.slots.is_empty():
+		if farm.state_view().slots.is_empty():
 			main._refresh()
 			check(not shell.preparations_box.visible,"nothing working, nothing named")
 			main._do("provision_use",{"id":"embercap_ration","replace":false})

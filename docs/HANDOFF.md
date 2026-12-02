@@ -606,3 +606,18 @@ Arcanum phone/desktop projections inspected outside repo, fresh and progressed.
 Existing crate/foundry/survey bar payouts remain unchanged; no new chains.
 Next: Farm. Stage 2 remains incomplete. No push, PR or merge; final prestige/
 floor-limit migration remains last and still needs permission.
+
+## 2026-12-02: Stage 2 in progress — Farm
+
+Jobs is local commit `3fb310c` (71/71 official Godot 4.4.1 checks). Farm now owns
+its ten saved fields plus transient away/effect state. World supplies primitive
+facts, existing payments, saved-tier refunds and existing provision actions.
+Separate direct/combined effect signals preserve original callback timing.
+Import, 70 suites and startup pass (72/72); one group's final suite was interrupted
+and rerun after retaining its completed check results. Forty-six historical
+whole-save/UI traces and seed-77 handoff pacing match (15.2 and 7.0 minutes).
+[Migration and evidence](development/COMPONENT-FARM-2026-12-02.md). Phone/desktop
+Cultivation and Provisions projections inspected outside repo, fresh/progressed.
+Fixtures use World/serializers; no production state setters. New chains and Stage 3
+remain deferred. Next: Market, then Research. Stage 2 remains incomplete. No push,
+PR or merge; final prestige/floor-limit migration still requires permission.

@@ -1,5 +1,5 @@
 extends RefCounted
-# Crops, meals, tonics and flasks for domains/ventures/farm.gd. These are first
+# Crops, meals, tonics and flasks for the Farm component. These are first
 # working versions: every name and number is a placeholder.
 #
 # Times are in game ticks: twenty a second while playing, ten a second of time
@@ -80,3 +80,47 @@ const FLASKS: Dictionary = {
 	"work": "Takes 5 minutes off all running timed work",
 	"arcane": "Rests every spell at once",
 }
+
+const ID: String="farm"
+const SAVE_KEY: String="ventures.farm"
+const TimeText=preload("res://content/jobs.gd")
+const LIMIT: int = 9223372036854775807
+const PLOT_MAX: int = 4
+const BURNER_MAX: int = 2
+const QUEUE_KEPT: int = 100 # Paid work a save may hold, whatever today's room is.
+const GROWTH: int = 100 # Hundredths of a tick a plot grows in one tick, before lamps.
+const LAMP_PERCENT: int = 10
+static var _crops: Dictionary={}
+static var _items: Dictionary={}
+
+static func crop(id: String) -> Dictionary:
+	if _crops.is_empty():
+		for entry in CROPS:
+			_crops[entry.id] = entry
+	return _crops.get(id, {})
+
+static func item(id: String) -> Dictionary:
+	if _items.is_empty():
+		for entry in ITEMS:
+			_items[entry.id] = entry
+	return _items.get(id, {})
+
+static func effect_text(entry: Dictionary) -> String:
+	if entry.slot == "flask":
+		return FLASKS[entry.instant]
+	var parts: Array = []
+	for key in entry.effects:
+		var words: String = EFFECTS[key]
+		parts.append(words % entry.effects[key] if words.contains("%d") else words)
+	if entry.has("permanent"):
+		parts.append("and +%d%% ore for good, up to %d%%" % [entry.permanent, PERMANENT_CAP])
+	return ", ".join(parts)
+
+static func _time_left(entry: Dictionary, ticks: int) -> String:
+	var words := TimeText.time_text(ticks)
+	match entry.clock:
+		"fight": return "%s of guardian fighting" % words
+		"combat": return "%s of Bastion combat" % words
+	return words
+
+# Lines about what is working that matters on a screen, or "".

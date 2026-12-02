@@ -191,15 +191,15 @@ func _play_everything() -> String:
 	run.call("farm_plant", {"plot": 0, "crop": "embercap"})
 	run.call("farm_uproot", {"plot": 0})
 	run.call("farm_plant", {"plot": 0, "crop": "embercap"})
-	farm.plots[0].left = 0
+	preload("res://tests/component_fixture.gd").farm_nested(farm,"plots",0,"left",0)
 	run.call("farm_harvest", {"plot": 0})
 	run.call("farm_plant", {"plot": 0, "crop": "embercap"})
-	farm.plots[0].left = 0
+	preload("res://tests/component_fixture.gd").farm_nested(farm,"plots",0,"left",0)
 	run.call("farm_replant", {"plot": 0})
-	farm.crops["embercap"] = 20
+	preload("res://tests/component_fixture.gd").farm_value(farm,"crops","embercap",20)
 	run.call("provision_craft", {"id": "embercap_ration"})
 	run.call("provision_cancel", {"index": 0})
-	farm.held["embercap_ration"] = 1
+	preload("res://tests/component_fixture.gd").farm_value(farm,"held","embercap_ration",1)
 	run.call("provision_use", {"id": "embercap_ration", "replace": false})
 	run.call("provision_away", {"on": true})
 	for action in Game.ACTIONS:

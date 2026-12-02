@@ -365,21 +365,21 @@ func _farm() -> void:
 	d.ventures.farm.eaten = FarmContent.PERMANENT_CAP + 9
 	d.ventures.farm.queue = queue
 	d.ventures.farm.slots = {meal.slot: {"id": meal.id, "left": HIGH}}
-	_keeps(d, "crops, food and pies above the top", func(s): return [s.ventures.farm.crop_held(crop.id), s.ventures.farm.item_held(meal.id), s.ventures.farm.eaten],
+	_keeps(d, "crops, food and pies above the top", func(s): return [s.ventures.farm.crop_held(crop.id), s.ventures.farm.item_held(meal.id), s.ventures.farm.state_view().eaten],
 		[FarmContent.CROP_LIMIT + 9, FarmContent.ITEM_LIMIT + 9, FarmContent.PERMANENT_CAP + 9], false)
 	var loaded = _read(d)
 	if loaded == null:
 		return
 	var farm = loaded.ventures.farm
-	check(farm.queue.size() == 6, "a long bench queue is kept")
-	check(farm.queue.is_empty() or farm.queue[0].left == meal.craft, "bench timer cut")
-	check(farm.plots[0].get("left") == crop.ticks * 100, "plot timer cut")
-	check(farm.slots.get(meal.slot, {}).get("left") == 2 * meal.ticks, "meal timer cut")
+	check(farm.state_view().queue.size() == 6, "a long bench queue is kept")
+	check(farm.state_view().queue.is_empty() or farm.state_view().queue[0].left == meal.craft, "bench timer cut")
+	check(farm.state_view().plots[0].get("left") == crop.ticks * 100, "plot timer cut")
+	check(farm.state_view().slots.get(meal.slot, {}).get("left") == 2 * meal.ticks, "meal timer cut")
 	# Getting crops back must not trim what was above the limit.
 	var crops_before := {}
 	for name in meal.crops:
 		crops_before[name] = farm.crop_held(name)
-	farm.cancel(loaded, farm.queue.size() - 1)
+	farm.cancel(loaded, farm.state_view().queue.size() - 1)
 	for name in meal.crops:
 		check(farm.crop_held(name) >= crops_before[name], "cancelling keeps the crops held")
 	if not pie.is_empty():
@@ -389,7 +389,7 @@ func _farm() -> void:
 		d.floor = 1
 		loaded = _read(d)
 		check(loaded.ventures.farm.use(loaded, pie.id, true), "the pie is eaten")
-		check(loaded.ventures.farm.eaten == FarmContent.PERMANENT_CAP + 9, "eating keeps what pies left behind")
+		check(loaded.ventures.farm.state_view().eaten == FarmContent.PERMANENT_CAP + 9, "eating keeps what pies left behind")
 
 func _tactics() -> void:
 	var card: String = TacticsContent.CARDS[0].id

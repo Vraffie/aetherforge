@@ -111,7 +111,7 @@ func build(include_dependencies: bool = true) -> Dictionary:
 		var cost := _costs(item.get("cost",{}))
 		for crop in item.crops: cost.append(_one("crop."+crop,int(item.crops[crop])))
 		_op("craft."+item.id,cost,[_one("provision."+item.id)],item.craft,true,"content/farm.gd:"+item.id,"Floor %d; one serial bench queue. Refund crops; ore/bars only in original Reforge epoch." % item.floor)
-		_op("use."+item.id,[_one("provision."+item.id)],[],0,true,"domains/ventures/farm.gd:use", "Clock=%s; duration=%d ticks; effects=%s" % [item.get("clock","instant"),item.get("ticks",0),str(item.get("effects",item.get("instant","")))])
+		_op("use."+item.id,[_one("provision."+item.id)],[],0,true,"components/farm/component.gd:use", "Clock=%s; duration=%d ticks; effects=%s" % [item.get("clock","instant"),item.get("ticks",0),str(item.get("effects",item.get("instant","")))])
 	for rank in Ranks.RANKS:
 		_op("rank."+rank.id,_costs(rank.cost),[],0,false,"content/ranks.gd:"+rank.id,"Max %d; base costs multiply by next level; requires %s." % [rank.max,str(rank.get("need",{}))])
 	for group in Ventures.GROUPS:

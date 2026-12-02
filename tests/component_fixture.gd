@@ -121,3 +121,46 @@ static func job_value(session, field: String, id: String, value: int) -> void:
 	var saved: Dictionary=session.ventures.jobs.encode()
 	saved[field][id]=value
 	jobs(session,{field:saved[field]})
+
+static func farm(adapter, updates: Dictionary) -> void:
+	var saved: Dictionary=adapter.encode()
+	var away: bool=adapter.state_view().away
+	for key in updates: saved[key]=updates[key]
+	# Use the original tolerant serializer's canonical state for fixtures too.
+	# Runtime crop debits can retain zero entries; old saves drop those on load.
+	for field in ["crops","held"]:
+		for id in saved[field].keys():
+			if saved[field][id]==0: saved[field].erase(id)
+	# Old layout fixtures reused a long tonic time while swapping its ID.
+	# Keep those projections within that item's existing saved duration limit.
+	var content=preload("res://content/farm.gd")
+	for slot in saved.slots:
+		var entry: Dictionary=content.item(saved.slots[slot].id)
+		saved.slots[slot].left=mini(saved.slots[slot].left,2*entry.ticks)
+	var world=preload("res://simulation/world.gd")
+	var replacement=world.create_farm()
+	replacement.restore(saved)
+	assert(replacement.encode()==saved,"invalid Farm fixture")
+	if away: replacement.set_away(preload("res://contracts/farm_context.gd").new(),true)
+	world.bind_farm_provider(adapter,replacement)
+static func farm_value(adapter, field: String, id: String, value: int) -> void:
+	var saved: Dictionary=adapter.encode()
+	saved[field][id]=value
+	farm(adapter,{field:saved[field]})
+static func farm_nested(adapter, field: String, id: Variant, key: String, value: Variant) -> void:
+	var saved: Dictionary=adapter.encode()
+	saved[field][id][key]=value
+	farm(adapter,{field:saved[field]})
+static func farm_append(adapter, field: String, value: Variant) -> void:
+	var saved: Dictionary=adapter.encode()
+	saved[field].append(value)
+	farm(adapter,{field:saved[field]})
+static func farm_erase(adapter, field: String, id: String) -> void:
+	var saved: Dictionary=adapter.encode()
+	saved[field].erase(id)
+	farm(adapter,{field:saved[field]})
+
+static func farm_slot(adapter, slot: String, value: Dictionary) -> void:
+	var saved: Dictionary=adapter.encode()
+	saved.slots[slot]=value
+	farm(adapter,{"slots":saved.slots})

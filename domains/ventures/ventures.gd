@@ -4,7 +4,6 @@ extends RefCounted
 # earned by playing and stays through a Reforge.
 const Content = preload("res://content/ventures.gd")
 const GoalContent = preload("res://content/goals.gd")
-const Farm = preload("res://domains/ventures/farm.gd")
 const FarmContent = preload("res://content/farm.gd")
 
 const FindsContent=preload("res://content/finds.gd")
@@ -21,7 +20,7 @@ var _currency
 var _wallet # Public wallet port, injected only by composition; no live balance map.
 var jobs # Public legacy Jobs adapter, constructed by World.
 var ranks
-var farm = Farm.new()
+var farm # Public legacy Farm adapter, constructed by World.
 var _totals: Dictionary = {} # Effect to total, worked out from the above.
 var goals # Public legacy Goal projection/action adapter, constructed by World.
 
@@ -30,6 +29,8 @@ func _init(wallet = null, currency = null) -> void:
 	_currency=currency
 func attach_finds(provider) -> void:
 	_finds=provider
+func attach_farm(provider) -> void:
+	farm=provider
 func attach_jobs(provider) -> void:
 	jobs=provider
 func attach_goals(provider) -> void:
@@ -103,7 +104,7 @@ func _refresh_totals() -> void:
 	if ranks!=null:
 		var bonuses: Dictionary=ranks.effects()
 		for effect in bonuses: _totals[effect]=_totals.get(effect,0)+bonuses[effect]
-	if farm.eaten>0: _totals["ore"]=_totals.get("ore",0)+farm.eaten
+	if farm.permanent_ore()>0: _totals["ore"]=_totals.get("ore",0)+farm.permanent_ore()
 
 # One thing that happened in the game.
 func event(s, name: String) -> void:

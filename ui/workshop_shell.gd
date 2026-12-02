@@ -651,7 +651,7 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 		instruction.text = "Guardian blocks descent · " + ("Menu → Tools" if stacked else "see Tools")
 	previous_button.disabled = model.mining.floor_number <= 1
 	next_button.disabled = not model.mining.can_descend()
-	var working_now: int = model.ventures.farm.slots.size()
+	var working_now: int = model.ventures.farm.state_view().slots.size()
 	buff.text = "" if working_now == 0 else "%d active preparation%s" % [working_now, "" if working_now == 1 else "s"]
 	buff.tooltip_text = "Meals and tonics are made and used in Provisions"
 	cap.text = "Away cap  %d h · 50%%" % (Save.offline_limit(model)/3600)

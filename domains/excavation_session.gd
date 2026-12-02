@@ -64,6 +64,7 @@ func _init() -> void:
 	World.bind_venture_effects(ventures,apply_bonuses)
 	World.bind_goal_reset(ventures,reset_trial_rocks)
 	World.bind_job_effects(ventures,venture_jobs_changed)
+	World.bind_farm_effects(ventures,apply_bonuses,venture_farm_changed)
 
 # Primitive facts for the extracted Statistics owner; this legacy composition
 # adapter is replaced owner-by-owner as the remaining systems migrate.
@@ -730,4 +731,9 @@ func goals_progress_frame() -> Dictionary:
 func jobs_context():
 	return World.job_context(self)
 func venture_jobs_changed() -> void:
+	ventures.changed(self)
+
+func farm_context():
+	return World.farm_context(self)
+func venture_farm_changed() -> void:
 	ventures.changed(self)
