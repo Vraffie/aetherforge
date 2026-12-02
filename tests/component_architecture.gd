@@ -2,6 +2,7 @@ extends SceneTree
 ## Strict for extracted owners; legacy systems are not claimed migrated.
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
+	"components/completion/component.gd":["content/completion.gd"],
 	"components/preferences/component.gd":["content/preferences.gd"],
 	"components/clock/component.gd":[],
 	"components/prestige/component.gd":["content/reforge.gd","content/heirlooms.gd","content/bench.gd","content/balance/prestige.gd","content/balance/automata.gd","content/balance/unlocks.gd","core/saved.gd","contracts/prestige_context.gd"],
@@ -32,6 +33,7 @@ const OWNERS: Dictionary={
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const SUPPORT: Dictionary={
+	"content/completion.gd":["content/mine.gd", "content/guardians.gd", "content/mining_upgrades.gd", "content/research.gd", "content/skills.gd", "content/automata.gd", "content/balance/automata.gd", "content/bastion.gd", "content/heirlooms.gd", "content/bench.gd", "content/goals.gd", "content/ventures.gd", "content/balance/drops.gd", "content/balance/prestige.gd"],
 	"content/preferences.gd":[],
 	"components/clock/testing.gd":[],
 	"components/prestige/testing.gd":[],"contracts/prestige_context.gd":[],"content/heirlooms.gd":["core/saved.gd","content/balance/prestige.gd"],"content/reforge.gd":["content/level.gd","content/heirlooms.gd","content/bench.gd","content/balance/automata.gd","content/balance/prestige.gd"],

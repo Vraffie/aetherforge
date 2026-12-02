@@ -610,3 +610,5 @@ func tactics_context():
 func guardian_frame()->Dictionary:return World.guardian_frame(self)
 
 func prestige_context():return World.prestige_context(self)
+
+func completion_areas()->Array[Dictionary]:return World.completion_areas(self)

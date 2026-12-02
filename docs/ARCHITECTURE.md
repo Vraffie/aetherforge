@@ -792,3 +792,20 @@ no operation on device state. Device display choices retain their existing UI
 path; gameplay actions still use Game.act. There are 28 declared owners.
 No UI source, saved screen ID or save-slot schema changes.
 [Evidence](development/COMPONENT-PREFERENCES-2026-12-02.md).
+
+## 2026-12-02: Completion as a pure projection
+
+World creates Completion on demand and supplies detached primitive facts from
+public providers: progress counts, copied levels/holdings and unlocked tier. An
+absent neighbor supplies zero/empty facts. Completion imports own completion
+metadata only; that metadata imports immutable Mine/Guardians/upgrade/research/
+skill/automata/Bastion/Heirloom/Bench/Goal/venture tables and existing balance data.
+The architecture manifest lists each exact dependency. No implementation cycle.
+
+The legacy Completion facade imports formatting metadata only and forwards areas
+through Session.completion_areas to World. This keeps World→legacy Goals→Completion
+acyclic without caching a Session in the projection. The 17-area order, cap and
+integer averaging are unchanged. This derived owner has no persistent section,
+tick or Reforge mutation; encode is empty and optional restoration is ignored.
+There are 29 declared owners. Shared orchestration and aggregate persistence
+remain pending. [Evidence](development/COMPONENT-COMPLETION-2026-12-02.md).

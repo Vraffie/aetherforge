@@ -1348,3 +1348,10 @@ No offline limit, production rate or automatic-Reforge behavior changes are adde
 Stage 2 isolates the existing device preferences. Reduced motion and notation keep
 their defaults, path and JSON representation. They survive Reforge and unreadable
 game saves. No new setting, screen, game-save field or gameplay behavior is added.
+
+## 2026-12-02: Completion projection boundary
+
+Stage 2 separates the shared Statistics/Records completion calculation. The same
+17 finite areas, reachable tops, equal weighting, integer rounding and explanatory
+text remain. It derives from kept progress, owns no stock and adds no save fields,
+features, screens or progression gates.

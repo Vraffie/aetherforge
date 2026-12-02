@@ -1,4 +1,5 @@
 extends RefCounted
+const Completion=preload("res://components/completion/component.gd")
 const Preferences=preload("res://components/preferences/component.gd")
 const Clock=preload("res://components/clock/component.gd")
 const Prestige=preload("res://components/prestige/component.gd")
@@ -540,3 +541,25 @@ static func create_clock()->Clock:return Clock.new()
 
 static func create_preferences()->Preferences:
 	return Preferences.new()
+
+static func create_completion()->Completion:return Completion.new()
+static func completion_facts(s)->Dictionary:
+	var progress:Dictionary=s.ventures.goals.state_view() if s.ventures!=null and s.ventures.goals!=null else {}
+	var finds:Dictionary={}
+	if s.ventures!=null:
+		for group in preload("res://content/ventures.gd").GROUPS:
+			for entry in group.items:finds[entry.id]=s.ventures.level(entry.id)
+	return {
+		"best_floor":s.best_floor() if s.mining!=null and s.stats!=null else 0,
+		"guardians":s.guardians.beaten() if s.guardians!=null else 0,
+		"research":s.research.state_view().done.size() if s.research!=null else 0,
+		"skills":s.skills.size() if s.skills!=null else 0,
+		"workshop":s.mining.levels() if s.mining!=null else {},
+		"automata":{"count":s.automata.count(),"power":s.automata.power(),"speed":s.automata.speed(),"reach":s.automata.reach(),"shells":s.automata.shells().size()} if s.automata!=null else {},
+		"lode":s.lodes.view().levels if s.lodes!=null else {},
+		"bastion":s.bastion.unlocked_tier() if s.bastion!=null else 0,
+		"heirlooms":s.prestige.heirlooms() if s.prestige!=null else {},
+		"great":s.prestige.great_heirlooms() if s.prestige!=null else {},
+		"bench":s.bench.levels() if s.bench!=null else {},"finds":finds,
+		"goals":{"passed":progress.get("passed",[]).size(),"steps":progress.get("steps",{}),"feats":progress.get("feats",[]).size(),"honours":progress.get("honours",[]).size()}}
+static func completion_areas(s)->Array[Dictionary]:return create_completion().areas(completion_facts(s))
