@@ -7,7 +7,6 @@ const Completion = preload("res://domains/completion.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
-const Lodes = preload("res://domains/mining/lodes.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Research = preload("res://domains/research/research.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
@@ -81,7 +80,7 @@ func _finish(s) -> void:
 	s.automata.reach = AutomataBalance.tracks.reach.max
 	s.automata.shells.assign(Swarm.SHELLS.keys())
 	for id in DropBalance.lode_upgrades:
-		s.lodes.levels[id] = DropBalance.lode_upgrades[id].max
+		preload("res://tests/component_fixture.gd").lode_level(s.lodes, id, DropBalance.lode_upgrades[id].max)
 	for i in range(s.bastion.best.size()):
 		s.bastion.best[i] = s.bastion.TIER_UNLOCK_WAVE
 	for id in PrestigeBalance.heirlooms:

@@ -594,18 +594,18 @@ func _lodes() -> void:
 	main.keg_button.pressed.emit()
 	check(fresh.kegs.stored == 2 and fresh.mining.nodes[19] < health, "the button throws a keg")
 	check(saved() == 1, "a throw saves at once")
-	fresh.lodes.held = 0 # The throw above paid some.
+	preload("res://tests/component_fixture.gd").lodes(fresh.lodes, {"held":0}) # The throw above paid some.
 	main._open_screen("lodes")
 	main._refresh()
 	check(main._current_screen() == "lodes", "the Lode screen opens")
 	var row: Dictionary = main.lode_page.rows.edge
 	check(row.button.disabled and row.button.text == "3 Lode" and row.words.text.contains("Next: +5%"), row.words.text)
-	fresh.lodes.held += 5
+	preload("res://tests/component_fixture.gd").lodes(fresh.lodes, {"held":fresh.lodes.count("held") + 5})
 	main._refresh()
 	check(main.mine_floor.notice == "Rich find: +5 Lode", main.mine_floor.notice)
 	saved()
 	row.button.pressed.emit()
-	check(fresh.lodes.level("edge") == 1 and fresh.lodes.held == 2, "the upgrade is bought")
+	check(fresh.lodes.level("edge") == 1 and fresh.lodes.count("held") == 2, "the upgrade is bought")
 	check(saved() == 1, "an upgrade saves at once")
 	for id in main.lode_page.rows:
 		check(main.lode_page.rows[id].button.custom_minimum_size.y >= 48, "%s target" % id)
@@ -616,7 +616,7 @@ func _lodes() -> void:
 	check(main.lode_page.get_combined_minimum_size().y <= page.size.y, "the Lode screen fits: %s in %s" % [main.lode_page.get_combined_minimum_size().y, page.size.y])
 	main.session = shown
 	main.game.session = shown
-	main.lodes_seen = shown.lodes.held
+	main.lodes_seen = shown.lodes.count("held")
 	main.guardians_seen = shown.guardians.beaten
 	main.tabs.current_tab = 0
 	main._refresh()
@@ -662,7 +662,7 @@ func _veins() -> void:
 	check(main.veins_page.get_combined_minimum_size().x <= page.size.x, "the Veins screen fits across")
 	main.session = shown
 	main.game.session = shown
-	main.lodes_seen = shown.lodes.held
+	main.lodes_seen = shown.lodes.count("held")
 	main.guardians_seen = shown.guardians.beaten
 	main.tabs.current_tab = 0
 	main._refresh()
@@ -716,7 +716,7 @@ func _bench() -> void:
 	page.show_view(false)
 	main.session = shown
 	main.game.session = shown
-	main.lodes_seen = shown.lodes.held
+	main.lodes_seen = shown.lodes.count("held")
 	main.guardians_seen = shown.guardians.beaten
 	main.tabs.current_tab = 0
 	main._refresh()
@@ -737,7 +737,7 @@ func _farm_session(floor_number: int) -> Variant:
 	main.session = s
 	main.game.session = s
 	main.guardians_seen = s.guardians.beaten
-	main.lodes_seen = s.lodes.held
+	main.lodes_seen = s.lodes.count("held")
 	main.tabs.current_tab = 0
 	main._refresh()
 	saved()
@@ -747,7 +747,7 @@ func _restore_session(shown) -> void:
 	main.session = shown
 	main.game.session = shown
 	main.guardians_seen = shown.guardians.beaten
-	main.lodes_seen = shown.lodes.held
+	main.lodes_seen = shown.lodes.count("held")
 	main.tabs.current_tab = 0
 	main._refresh()
 

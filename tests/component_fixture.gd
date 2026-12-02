@@ -19,3 +19,13 @@ static func geodes(owner, updates: Dictionary) -> void:
 	if int(saved.found)>int(saved.rolls): saved.rolls=saved.found
 	owner.restore(saved)
 	assert(owner.encode()==saved,"invalid Geodes fixture")
+
+static func lodes(owner, updates: Dictionary) -> void:
+	var saved: Dictionary=owner.encode()
+	for key in updates: saved[key]=str(updates[key]) if key=="held" else updates[key]
+	owner.restore(saved)
+	assert(owner.encode()==saved,"invalid Lode fixture")
+static func lode_level(owner, id: String, value: int) -> void:
+	var levels: Dictionary=owner.view().levels
+	levels[id]=value
+	lodes(owner,{"levels":levels})

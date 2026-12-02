@@ -3,7 +3,6 @@ extends RefCounted
 # on the game's clock, also during time away, and do nothing to guardians. Lode
 # upgrades improve them. Every name and number here is a placeholder.
 const Chance = preload("res://core/chance.gd") # For the seeded draw.
-const Lodes = preload("res://domains/mining/lodes.gd")
 const Large = preload("res://core/large.gd")
 const Saved = preload("res://core/saved.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
@@ -14,17 +13,17 @@ var progress: int = 0 # Ticks towards the next keg.
 var thrown: int = 0
 var extra: int = 0 # Capacity from outside Lode; derived, never saved.
 
-func capacity(lodes: Lodes) -> int:
+func capacity(lodes) -> int:
 	return DropBalance.keg_capacity + extra + lodes.bonus("satchel")
 
-static func refill_ticks(lodes: Lodes) -> int:
+static func refill_ticks(lodes) -> int:
 	return maxi(1, DropBalance.keg_refill_ticks * (100 - lodes.bonus("fuse")) / 100)
 
 # Damage to each rock for a pickaxe hit of `strike`.
-static func damage(strike: float, lodes: Lodes) -> float:
+static func damage(strike: float, lodes) -> float:
 	return Large.down(strike, DropBalance.keg_hits * (100 + lodes.bonus("powder")))
 
-func advance_tick(lodes: Lodes) -> void:
+func advance_tick(lodes) -> void:
 	if stored >= capacity(lodes):
 		progress = 0
 		return
@@ -34,7 +33,7 @@ func advance_tick(lodes: Lodes) -> void:
 		progress = 0
 
 # Uses one keg for a throw, unless the lucky wick keeps it. True when it was kept.
-func spend(seed_value: int, lodes: Lodes) -> bool:
+func spend(seed_value: int, lodes) -> bool:
 	thrown = mini(thrown + 1, COUNT_MAX)
 	if Chance.draw(seed_value, "wick", thrown) < lodes.bonus("spare"):
 		return true
@@ -46,7 +45,7 @@ func encode() -> Dictionary:
 
 # Missing in earlier saves, which start with full kegs. Restore Lode first: it sets
 # how many fit. Bad values never refuse a save.
-func restore(saved: Variant, lodes: Lodes) -> void:
+func restore(saved: Variant, lodes) -> void:
 	if not saved is Dictionary:
 		return
 	if Saved.level(saved.get("stored")): # Kegs over today's room are kept.

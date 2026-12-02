@@ -516,3 +516,13 @@ pass (63/63), eight historical whole-save traces match, and same-seed pacing is
 byte-identical. [Review and evidence](development/COMPONENT-GEODES-2026-12-02.md).
 Phone Geodes capture inspected outside repo. Next: Lode, then Kegs and Veins.
 No new chains or push/PR/merge; final prestige/floor-limit move needs permission.
+
+## 2026-12-02: Stage 2 in progress — Lode
+
+Geodes is local commit `e623291`. Lode is extracted with unchanged slot numbering,
+pity, effects and saved section. Four additional historical whole-save traces
+match; pacing remains byte-identical. [Migration and check evidence](development/COMPONENT-LODES-2026-12-02.md).
+Phone Lode capture inspected outside repo. Interrupted full verification was
+restarted after server recovery; only the completed run may be counted. Next:
+Kegs, using primitive Lode-effect facts, then Veins. No new chains or push/PR/merge.
+Final prestige/floor-limit migration remains last and needs permission.

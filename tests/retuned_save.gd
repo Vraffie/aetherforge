@@ -21,7 +21,7 @@ const AutomataBalance = preload("res://content/balance/automata.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
 const Tactics = preload("res://domains/bastion/tactics.gd")
 const TacticsContent = preload("res://content/tactics.gd")
-const Lodes = preload("res://domains/mining/lodes.gd")
+const Lodes = preload("res://components/lodes/component.gd")
 const Kegs = preload("res://domains/mining/kegs.gd")
 const Veins = preload("res://domains/mining/veins.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
@@ -252,7 +252,7 @@ func _gathering() -> void:
 	var top: int = DropBalance.lode_upgrades[id].max
 	d.lodes = {"held": "7", "broken": d.lodes.broken, "dry": HIGH, "since_best": HIGH, "levels": {id: top + 4}}
 	_keeps(d, "Lode upgrades above the top", func(s): return s.lodes.level(id), top + 4)
-	_cuts(d, "Lode bad-luck counts", func(s): return [s.lodes.dry, s.lodes.since_best], [DropBalance.lode_find_limit - 1, DropBalance.lode_best_limit - 1])
+	_cuts(d, "Lode bad-luck counts", func(s): return [s.lodes.count("dry"), s.lodes.count("since_best")], [DropBalance.lode_find_limit - 1, DropBalance.lode_best_limit - 1])
 	d = _state()
 	d.kegs = {"stored": 50, "progress": 0, "thrown": "0"}
 	_keeps(d, "more kegs than fit", func(s): return s.kegs.stored, 50)

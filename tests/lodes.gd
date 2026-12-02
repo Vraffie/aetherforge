@@ -4,7 +4,7 @@ const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Research = preload("res://domains/research/research.gd")
-const Lodes = preload("res://domains/mining/lodes.gd")
+const Lodes = preload("res://components/lodes/component.gd")
 const Kegs = preload("res://domains/mining/kegs.gd")
 const Grid = preload("res://domains/mining/grid.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
@@ -56,7 +56,7 @@ func _finding() -> void:
 	var plain := at_six(false)
 	for i in range(200):
 		break_rock(plain, i % Grid.NODE_COUNT)
-	check(plain.lodes.held == 0 and plain.lodes.dry == 0 and plain.lode_grades().max() == -1, "no Lode before the research")
+	check(plain.lodes.count("held") == 0 and plain.lodes.count("dry") == 0 and plain.lode_grades().max() == -1, "no Lode before the research")
 	var s := at_six()
 	check(s.lode_percent() == project.amount, "the research sets the chance")
 	var before := s.lode_grades()
@@ -72,9 +72,9 @@ func _finding() -> void:
 	for i in range(20000):
 		var slot := i % Grid.NODE_COUNT
 		var shown: int = s.lodes.grade(s.heirloom_seed, slot, s.lode_percent())
-		var held: int = s.lodes.held
+		var held: int = s.lodes.count("held")
 		break_rock(s, slot)
-		var paid: int = s.lodes.held - held
+		var paid: int = s.lodes.count("held") - held
 		if shown >= 0:
 			# A marked rock pays at least what it showed; the limit can raise it.
 			matched = matched and paid >= DropBalance.lode_grades[shown].yield
@@ -99,15 +99,15 @@ func _finding() -> void:
 	for i in range(500):
 		break_rock(boosted, i % Grid.NODE_COUNT)
 		break_rock(normal, i % Grid.NODE_COUNT)
-	check(boosted.mining.ores[1] > normal.mining.ores[1] and boosted.lodes.held == normal.lodes.held, "ore bonuses leave Lode alone")
+	check(boosted.mining.ores[1] > normal.mining.ores[1] and boosted.lodes.count("held") == normal.lodes.count("held"), "ore bonuses leave Lode alone")
 
 func _upgrades() -> void:
 	var s := at_six()
 	s.damage = 20
 	check(not s.buy_lode_upgrade("edge") and not s.buy_lode_upgrade("nothing"), "nothing is bought without Lode")
-	s.lodes.held = 1000000
+	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"held":1000000})
 	var strike: int = s.strike_damage()
-	check(s.buy_lode_upgrade("edge") and s.lodes.held == 1000000 - 3, "the first level costs the base")
+	check(s.buy_lode_upgrade("edge") and s.lodes.count("held") == 1000000 - 3, "the first level costs the base")
 	check(s.lodes.cost("edge") == 6 and s.strike_damage() > strike, "it adds damage and costs more next")
 	for id in DropBalance.lode_upgrades:
 		while s.buy_lode_upgrade(id):
@@ -141,7 +141,7 @@ func _kegs() -> void:
 	s.kegs.stored = 0
 	check(not s.can_throw_keg(), "none left")
 	var lucky := at_six()
-	lucky.lodes.levels["spare"] = 5
+	preload("res://tests/component_fixture.gd").lode_level(lucky.lodes, "spare", 5)
 	lucky.kegs.stored = 100000
 	var kept := 0
 	for i in range(1000):
@@ -150,8 +150,8 @@ func _kegs() -> void:
 
 func _keeping() -> void:
 	var s := at_six()
-	s.lodes.levels["satchel"] = 2
-	s.lodes.held = 12
+	preload("res://tests/component_fixture.gd").lode_level(s.lodes, "satchel", 2)
+	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"held":12})
 	s.kegs.stored = 5
 	s.kegs.progress = 40
 	s.kegs.thrown = 9
@@ -170,7 +170,7 @@ func _keeping() -> void:
 	s.bastion.best[0] = 1
 	s.mining.deepest = 20
 	s.xp = preload("res://domains/player_level.gd").total_for(20)
-	var held: int = s.lodes.held
+	var held: int = s.lodes.count("held")
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforge")
-	check(s.lodes.held == held and s.lodes.level("satchel") == 2 and s.kegs.stored == 5, "Lode and kegs are kept")
+	check(s.lodes.count("held") == held and s.lodes.level("satchel") == 2 and s.kegs.stored == 5, "Lode and kegs are kept")
 	check(s.kegs_open(), "kegs stay open after a Reforge")

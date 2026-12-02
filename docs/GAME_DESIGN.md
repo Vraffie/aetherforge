@@ -1155,3 +1155,10 @@ Geodes now owns its counters, deterministic openings and both bad-luck limits.
 Shared chance math moved unchanged into core; displayed odds use own content.
 Rewards, saved data, Reforge retention and mining/event timing stay identical.
 [Migration and evidence](development/COMPONENT-GEODES-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Lode owner
+
+Lode now owns stock, upgrade and per-rock counters, pity, save restore and its
+existing visibility predicate. Research, effects, costs, grandfathered ownership
+and Reforge retention stay identical. No floor-limit code or gameplay numbers
+change. [Migration and verification](development/COMPONENT-LODES-2026-12-02.md).

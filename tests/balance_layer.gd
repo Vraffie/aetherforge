@@ -238,10 +238,10 @@ func _played(resting: bool) -> Session:
 	preload("res://tests/component_fixture.gd").chests(s, "caches", 20)
 	preload("res://tests/component_fixture.gd").chests(s, "coffers", 7)
 	preload("res://tests/component_fixture.gd").geodes(s.geodes, {"rolls":500, "found":45, "opened":40, "dry":DropBalance.geode_find_limit - 1, "since_best":DropBalance.geode_best_limit - 1})
-	s.lodes.held = 77
-	s.lodes.dry = DropBalance.lode_find_limit - 1
-	s.lodes.since_best = DropBalance.lode_best_limit - 1
-	s.lodes.levels = {"edge": 3, "satchel": 2}
+	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"held":77})
+	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"dry":DropBalance.lode_find_limit - 1})
+	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"since_best":DropBalance.lode_best_limit - 1})
+	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"levels":{"edge": 3, "satchel": 2}})
 	s.kegs.stored = DropBalance.keg_capacity + 2
 	s.kegs.thrown = 9
 	s.veins.rolls = 500
@@ -261,7 +261,7 @@ func _played(resting: bool) -> Session:
 func _owned(s: Session) -> Array:
 	return [s.guardians.beaten, s.mining.floor_number, s.mining.deepest, s.mining.ores.duplicate(), s.refinery.stock.duplicate(), s.bastion.power, s.damage, s.levels.duplicate(), s.automata.cogs,
 		s.chests.count("rocks"), s.chests.count("caches"), s.chests.count("coffers"), s.geodes.count("rolls"), s.geodes.count("found"), s.geodes.count("opened"),
-		s.lodes.held, s.lodes.levels.duplicate(), s.kegs.stored, s.kegs.thrown,
+		s.lodes.count("held"), s.lodes.view().levels.duplicate(), s.kegs.stored, s.kegs.thrown,
 		s.veins.rolls, s.veins.found, s.veins.surveyed.duplicate(), s.veins.held.duplicate(), s.veins.carved.duplicate(), s.veins.seen.duplicate()]
 
 func _retuned() -> void:

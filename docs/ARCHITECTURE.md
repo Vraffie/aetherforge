@@ -294,3 +294,14 @@ without depending on Geodes. UI consumes content/core odds and public counts;
 Session still dispatches rock events and returned rewards pending migration.
 Saved types, RNG streams and pity restore are unchanged. Architecture coverage
 now includes all three extracted owners. [Details](development/COMPONENT-GEODES-2026-12-02.md).
+
+## 2026-12-02: enforced Lode boundary
+
+`components/lodes/component.gd` imports only `core/chance.gd`, `core/saved.gd`,
+`content/lodes.gd` and `content/balance/drops.gd`; World alone imports its
+constructor in production. Own content reads the existing rock-count data from
+MineBalance, without importing Mining. Kegs' legacy concrete Lode type dependency
+is removed; public bonus calls remain unchanged. Session uses public collection/
+effect methods; Completion/UI use detached views. The architecture manifest now
+covers four owners and recognized private/aliased/reflective Lode field access.
+[Compatibility and proof](development/COMPONENT-LODES-2026-12-02.md).

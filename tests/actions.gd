@@ -129,7 +129,7 @@ func _play_everything() -> String:
 	run.call("throw_keg") # Open, with floor 20 reached.
 	s.fresh.assign(["research"])
 	run.call("see_screen", {"id": "research"})
-	s.lodes.held = 100
+	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"held":100})
 	run.call("buy_lode_upgrade", {"id": "edge"})
 	s.refinery.stock[0] += 5
 	run.call("survey_vein", {"kind": 0})

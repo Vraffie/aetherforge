@@ -12,7 +12,6 @@ extends RefCounted
 const Grid = preload("res://domains/mining/grid.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
-const Lodes = preload("res://domains/mining/lodes.gd")
 const Research = preload("res://domains/research/research.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
@@ -48,7 +47,7 @@ static func areas(s) -> Array[Dictionary]:
 	for id in AutomataBalance.tracks:
 		crew_top += AutomataBalance.tracks[id].max
 	_area(out, "automatons", "Automatons, upgrades and shells", crew, crew_top)
-	_area(out, "lode", "Lode upgrades", _levels(s.lodes.levels, DropBalance.lode_upgrades), _tops(DropBalance.lode_upgrades))
+	_area(out, "lode", "Lode upgrades", _levels(s.lodes.view().levels, DropBalance.lode_upgrades), _tops(DropBalance.lode_upgrades))
 	_area(out, "bastion", "Bastion tiers open", s.bastion.unlocked_tier(), Bastion.MAX_TIER)
 	_area(out, "heirlooms", "Heirloom levels", _levels(s.heirlooms, PrestigeBalance.heirlooms), _tops(PrestigeBalance.heirlooms))
 	_area(out, "great", "Great Heirloom levels", _levels(s.great_heirlooms, PrestigeBalance.great_heirlooms), _tops(PrestigeBalance.great_heirlooms))

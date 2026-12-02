@@ -1,6 +1,7 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const Lodes = preload("res://components/lodes/component.gd")
 const Geodes = preload("res://components/geodes/component.gd")
 const Chests = preload("res://components/chests/component.gd")
 const Statistics = preload("res://components/statistics/component.gd")
@@ -15,3 +16,6 @@ static func create_chests():
 
 static func create_geodes():
 	return Geodes.new()
+
+static func create_lodes():
+	return Lodes.new()

@@ -25,7 +25,6 @@ const MarketPage = preload("res://ui/market_page.gd")
 const LodePage = preload("res://ui/lode_page.gd")
 const VeinsPage = preload("res://ui/veins_page.gd")
 const Veins = preload("res://domains/mining/veins.gd")
-const Lodes = preload("res://domains/mining/lodes.gd")
 const GuardianPanel = preload("res://ui/guardian_panel.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
@@ -220,7 +219,7 @@ func _step_away() -> void:
 		_after_away(finished.then)
 
 func _after_away(then: Callable) -> void:
-	lodes_seen = session.lodes.held # Lode mined while away is no single find.
+	lodes_seen = session.lodes.count("held") # Lode mined while away is no single find.
 	session.veins.take_news()
 	then.call()
 
@@ -783,10 +782,10 @@ func _refresh_lodes() -> void:
 		keg_button.text = "Blast keg %d/%d" % [session.kegs.stored, session.kegs.capacity(session.lodes)]
 	keg_button.visible = session.kegs_open()
 	keg_button.disabled = not session.can_throw_keg()
-	var gained: int = session.lodes.held - lodes_seen
+	var gained: int = session.lodes.count("held") - lodes_seen
 	if gained >= DropBalance.lode_grades[1].yield:
 		mine_floor.announce("Rich find: +%d Lode" % gained)
-	lodes_seen = session.lodes.held
+	lodes_seen = session.lodes.count("held")
 	lode_page.show_state(session)
 
 # The Veins screen. New versions and the richer forms are called out on the mine.
@@ -1007,7 +1006,7 @@ func _refresh_context() -> void:
 		"forge": "Materials & alloys", "guardians": "%d of %d beaten" % [session.guardians.beaten, Guardians.COUNT], "market": "%d Gold · sell ore and improve your tools" % session.market.gold,
 		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs,
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
-		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.held, "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.temper,
+		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.temper,
 		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout.targeting, "settings": "Display, saving & help", "": "Discoveries & navigation"}
 	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))
 	if current == "excavation" and not session.ventures.goals.run.is_empty():
