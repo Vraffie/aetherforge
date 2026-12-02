@@ -25,6 +25,7 @@ func _initialize() -> void:
 	_payouts()
 	_enemy_limit()
 	_stable_targets()
+	_new_effects()
 	_largest_save()
 	_order_of_time()
 	_reforge_leaves_bastion()
@@ -435,6 +436,68 @@ func _stable_targets() -> void:
 			if enemy.hp < enemy.max_hp:
 				hit.append(enemy.id)
 		check(hit == [3], "a tie in %s goes to the lowest id, hit %s" % [mode, hit])
+
+# Crit, knockback and retaliation: bounded, seeded and without a side effect on the list.
+func _lone(kind: String, hp: int, distance: int, cooldown: int = 0):
+	var fixture = preload("res://tests/component_fixture.gd")
+	var b = Session.new().bastion
+	b.start()
+	fixture.bastion_edit(b, "enemies", "clear", [])
+	fixture.bastion_edit(b, "enemies", "append", [{"id": 1, "kind": kind, "hp": hp, "max_hp": hp, "damage": 1, "distance": distance, "step": 0, "angle": 0.0, "cooldown": cooldown, "wave": 1, "index": 0}])
+	fixture.bastion(b, {"next_id": 2, "reload": Bastion.CHARGE_UNIT})
+	return b
+
+func _new_effects() -> void:
+	var fixture = preload("res://tests/component_fixture.gd")
+	var b = _lone("normal", 1000000, 300)
+	var plain: int = b.weapon_damage()
+	fixture.bastion_path(b, "kit", ["effects", "crit"], 100)
+	fixture.bastion_phase(b, "_fire", [])
+	check(1000000 - b.enemies()[0].hp == plain * 2, "a sure crit hits for double")
+	var rolls := 0
+	for clock in range(1000):
+		var c = _lone("normal", 1000000, 300)
+		fixture.bastion_path(c, "kit", ["effects", "crit"], 30)
+		fixture.bastion(c, {"clock": clock})
+		fixture.bastion_phase(c, "_fire", [])
+		if 1000000 - c.enemies()[0].hp == c.weapon_damage() * 2:
+			rolls += 1
+	check(rolls > 230 and rolls < 370, "a 30%% crit lands about 30%% of the time, got %d in 1000" % rolls)
+	var again = _lone("normal", 1000000, 300)
+	fixture.bastion_path(again, "kit", ["effects", "crit"], 30)
+	fixture.bastion(again, {"clock": 17})
+	fixture.bastion_phase(again, "_fire", [])
+	var twin = _lone("normal", 1000000, 300)
+	fixture.bastion_path(twin, "kit", ["effects", "crit"], 30)
+	fixture.bastion(twin, {"clock": 17})
+	fixture.bastion_phase(twin, "_fire", [])
+	check(again.enemies()[0].hp == twin.enemies()[0].hp, "the same tick rolls the same crit")
+	var back = _lone("normal", 1000000, 300)
+	fixture.bastion_path(back, "kit", ["effects", "knock"], 120)
+	fixture.bastion_phase(back, "_fire", [])
+	check(back.enemies()[0].distance == 420, "a hit pushes the enemy back")
+	var edge = _lone("normal", 1000000, Bastion.SPAWN_DISTANCE - 10)
+	fixture.bastion_path(edge, "kit", ["effects", "knock"], 300)
+	fixture.bastion(edge, {"enemies": edge.enemies()})
+	fixture.bastion_phase(edge, "_fire", [])
+	check(edge.enemies().is_empty() or edge.enemies()[0].distance <= Bastion.SPAWN_DISTANCE, "a push never goes past the spawn ring")
+	var boss = _lone("titan", 1000000, 300)
+	fixture.bastion_path(boss, "kit", ["effects", "knock"], 120)
+	fixture.bastion_phase(boss, "_fire", [])
+	check(boss.enemies()[0].distance == 300, "a boss is not pushed")
+	var thorny = _lone("normal", 1000000, Bastion.CORE_DISTANCE)
+	fixture.bastion_path(thorny, "kit", ["effects", "thorns"], 200)
+	var shot: int = thorny.weapon_damage()
+	fixture.bastion_phase(thorny, "_move_and_strike", [])
+	check(1000000 - thorny.enemies()[0].hp == shot * 2, "a striker takes thorns damage")
+	var fragile = _lone("normal", 1, Bastion.CORE_DISTANCE)
+	fixture.bastion_path(fragile, "kit", ["effects", "thorns"], 100)
+	fixture.bastion_phase(fragile, "_move_and_strike", [])
+	check(fragile.enemies().is_empty() and fragile.kills() == 1, "thorns can kill, and the kill counts")
+	var quiet = _lone("normal", 1000000, Bastion.CORE_DISTANCE, 5)
+	fixture.bastion_path(quiet, "kit", ["effects", "thorns"], 200)
+	fixture.bastion_phase(quiet, "_move_and_strike", [])
+	check(quiet.enemies()[0].hp == 1000000, "no strike, no thorns")
 
 # The largest run the rules allow still fits the file limit.
 func _largest_save() -> void:

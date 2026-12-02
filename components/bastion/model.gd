@@ -477,6 +477,7 @@ func _spawn() -> void:
 		spawned += 1
 
 func _move_and_strike() -> void:
+	var struck: Array = []
 	for enemy in enemies:
 		# A Veiler hangs back through its own wave, then closes in like the rest.
 		var stop: int = KINDS[enemy.kind].get("hold", CORE_DISTANCE) if enemy.wave == wave else CORE_DISTANCE
@@ -495,6 +496,7 @@ func _move_and_strike() -> void:
 			var absorbed := 0 if KINDS[enemy.kind].get("breach", false) else mini(shield, hit)
 			shield -= absorbed
 			health -= hit - absorbed
+			struck.append(enemy)
 			if fx("laststand") > 0 and health > 0 and health * 100 < max_health() * 30 and timers.get("stand", 0) == 0:
 				timers.stand = 1 # Last stand: once a wave, a shield of a quarter of the core.
 				shield = max_shield() + max_health() / 4
@@ -502,6 +504,17 @@ func _move_and_strike() -> void:
 				health = 0
 				_finish(DEFEATED, enemy.kind)
 				return
+	# Retaliation lands after every strike of the tick, so the field does not change under the loop.
+	if fx("thorns") > 0 and not struck.is_empty():
+		var veiled := _veiled()
+		var back := maxi(1, weapon_damage() * fx("thorns") / 100)
+		var slain := false
+		for enemy in struck:
+			slain = _hit(enemy, back, veiled) or slain
+		if slain:
+			for i in range(enemies.size() - 1, -1, -1):
+				if enemies[i].hp <= 0:
+					enemies.remove_at(i)
 
 # Targets by the run's targeting among the enemies in range; the older enemy
 # wins ties. A scattered part of the shot hits the next pick.
@@ -518,6 +531,8 @@ func _fire() -> void:
 	aim = enemy.angle
 	last_shot = {"tick": clock, "angle": enemy.angle, "distance": enemy.distance}
 	var damage := weapon_damage()
+	if fx("crit") > 0 and _roll(enemy.id) < fx("crit"):
+		damage *= 2
 	var second := _pick(target) if fx("scatter") > 0 else -1
 	var veiled := _veiled()
 	var killed := _hit(enemy, damage, veiled)
@@ -527,6 +542,13 @@ func _fire() -> void:
 		for i in range(enemies.size() - 1, -1, -1):
 			if enemies[i].hp <= 0:
 				enemies.remove_at(i)
+
+# A whole number from 0 to 99 that depends only on the run's seed, the tick and `salt`.
+func _roll(salt: int) -> int:
+	var x: int = (run_seed + clock * 7919 + salt * 104729) & 0xFFFFFFFF
+	x = ((x ^ (x >> 15)) * 2246822519) & 0xFFFFFFFF
+	x = ((x ^ (x >> 13)) * 3266489917) & 0xFFFFFFFF
+	return (x ^ (x >> 16)) % 100
 
 # The enemy in range the targeting prefers, other than `skip`, or -1.
 func _pick(skip: int) -> int:
@@ -566,6 +588,8 @@ func _hit(enemy: Dictionary, damage: int, veiled: bool) -> bool:
 		damage = damage * (100 - VEIL) / 100
 	enemy.hp -= maxi(1, damage)
 	if enemy.hp > 0:
+		if fx("knock") > 0 and not KINDS[enemy.kind].get("boss", false):
+			enemy.distance = mini(SPAWN_DISTANCE, enemy.distance + fx("knock"))
 		return false
 	for i in range(KINDS[enemy.kind].get("brood", 0)):
 		if enemies.size() < MAX_ENEMIES:
