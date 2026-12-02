@@ -101,6 +101,7 @@ var charge: int = 0 # Hundredths.
 var run_levels: Dictionary = _levels()
 var enemies: Array[Dictionary] = []
 var kills: int = 0
+var report: Dictionary = Content.empty_report() # Battle report counters of this run.
 var run_marks: int = 0
 var elapsed: int = 0 # Ticks in this wave.
 var clock: int = 0
@@ -120,6 +121,8 @@ static func _levels() -> Dictionary:
 	return Content._levels()
 static func _no_best() -> Array[int]:
 	return Content._no_best()
+static func empty_report() -> Dictionary:
+	return Content.empty_report()
 static func enemy_count(wave_number: int) -> int:
 	return Content.enemy_count(wave_number)
 static func enemy_health(wave_number: int, tier_number: int, kind: String = "normal", ruleset: String = RULES) -> int:
@@ -304,6 +307,7 @@ func start(player_seed: int = 0, now: int = 0) -> bool:
 	enemies.clear()
 	_clear_effects()
 	kills = 0
+	report = Content.empty_report()
 	run_marks = 0
 	clock = 0
 	reload = 0
@@ -369,7 +373,7 @@ func _helpers() -> void:
 			weakest = i
 	if weakest < 0:
 		return # Ready, waiting for a target.
-	if _hit(enemies[weakest], maxi(1, weapon_damage() * fx("drone_shot") / 100), _veiled()):
+	if _hit(enemies[weakest], maxi(1, weapon_damage() * fx("drone_shot") / 100), _veiled(), "drone"):
 		enemies.remove_at(weakest)
 	timers.drone = DRONE_SHOT_TICKS
 
@@ -463,7 +467,7 @@ func _finish(reason: String, source: String) -> void:
 		final_stats[stat] = level(stat)
 	summary = {
 		"run": run_serial, "reason": reason, "source": source, "tier": tier,
-		"wave": wave, "cleared": paid_wave, "kills": kills,
+		"wave": wave, "cleared": paid_wave, "kills": kills, "report": report.duplicate(),
 		"base_ticks": base_ticks, "combat_ticks": clock,
 		"marks": run_marks, "bars": run_bars, "unspent": charge,
 		"health": health, "max_health": final_health, "stats": final_stats,
@@ -543,8 +547,11 @@ func _move_and_strike() -> void:
 			var hit := damage_taken(enemy.damage)
 			if fx("hound") > 0 and timers.get("hound", 0) == 0:
 				timers.hound = 20 * (12 - fx("hound")) # The hound catches this one.
+				_tally("defense.hound", 1)
 				continue
 			var absorbed := 0 if KINDS[enemy.kind].get("breach", false) else mini(shield, hit)
+			_tally("defense.shield", absorbed)
+			_tally("taken." + enemy.kind, mini(health, hit - absorbed))
 			shield -= absorbed
 			health -= hit - absorbed
 			struck.append(enemy)
@@ -561,7 +568,7 @@ func _move_and_strike() -> void:
 		var back := maxi(1, weapon_damage() * fx("thorns") / 100)
 		var slain := false
 		for enemy in struck:
-			slain = _hit(enemy, back, veiled) or slain
+			slain = _hit(enemy, back, veiled, "thorns") or slain
 		if slain:
 			for i in range(enemies.size() - 1, -1, -1):
 				if enemies[i].hp <= 0:
@@ -582,13 +589,15 @@ func _fire() -> void:
 	aim = enemy.angle
 	last_shot = {"tick": clock, "angle": enemy.angle, "distance": enemy.distance}
 	var damage := weapon_damage()
+	var source := "shots"
 	if fx("crit") > 0 and _roll(enemy.id) < fx("crit"):
 		damage *= 2
+		source = "crits"
 	var second := _pick(target) if fx("scatter") > 0 else -1
 	var veiled := _veiled()
-	var killed := _hit(enemy, damage, veiled)
+	var killed := _hit(enemy, damage, veiled, source)
 	if second >= 0:
-		killed = _hit(enemies[second], maxi(1, damage * fx("scatter") / 100), veiled) or killed
+		killed = _hit(enemies[second], maxi(1, damage * fx("scatter") / 100), veiled, "scatter") or killed
 	if killed:
 		for i in range(enemies.size() - 1, -1, -1):
 			if enemies[i].hp <= 0:
@@ -632,11 +641,12 @@ func _veiled() -> bool:
 	return false
 
 # One hit, after carapace and veil. True when it killed.
-func _hit(enemy: Dictionary, damage: int, veiled: bool) -> bool:
+func _hit(enemy: Dictionary, damage: int, veiled: bool, source: String = "shots") -> bool:
 	var guard: int = KINDS[enemy.kind].get("guard", 0) * (100 - clampi(fx("pierce"), 0, 100)) / 100
 	damage = damage * (100 - guard) / 100
 	if veiled and enemy.kind != "veiler":
 		damage = damage * (100 - VEIL) / 100
+	_tally("dealt." + source, mini(enemy.hp, maxi(1, damage)))
 	enemy.hp -= maxi(1, damage)
 	if enemy.hp > 0:
 		if fx("knock") > 0 and not KINDS[enemy.kind].get("boss", false):
@@ -648,7 +658,10 @@ func _hit(enemy: Dictionary, damage: int, veiled: bool) -> bool:
 			enemies.append({"id": next_id, "kind": "skitter", "hp": hp, "max_hp": hp, "damage": enemy_damage(enemy.wave, tier, "skitter", rules), "distance": enemy.distance, "step": enemy.step, "angle": enemy.angle, "cooldown": 0, "wave": enemy.wave, "index": enemy.index})
 			next_id += 1
 	kills += 1
-	charge += mini(KINDS[enemy.kind].charge * maxi(0, 100 + 10 * level("salvage") + fx("charge")), LIMIT - charge)
+	var salvage := mini(KINDS[enemy.kind].charge * maxi(0, 100 + 10 * level("salvage") + fx("charge")), LIMIT - charge)
+	charge += salvage
+	_tally("slain." + enemy.kind, 1)
+	_tally("charge.kills", salvage)
 	fallen.append({"tick": clock, "angle": enemy.angle, "distance": enemy.distance, "kind": enemy.kind})
 	if fallen.size() > MAX_FALLEN:
 		fallen.pop_front()
@@ -670,8 +683,17 @@ static func wave_reward(wave_number: int, tier_number: int) -> int:
 # Charge paid when a wave is cleared: a bounty that grows with the wave, and interest on
 # what is still unspent (half a percent a level, at most fifteen).
 func _pay_wave_charge() -> void:
-	var gain: int = level("bounty") * (100 + 10 * wave) + charge * mini(level("interest"), INTEREST_TOP) / 200
+	var bounty: int = level("bounty") * (100 + 10 * wave)
+	var interest: int = charge * mini(level("interest"), INTEREST_TOP) / 200
+	var gain: int = bounty + interest
 	charge += mini(gain, LIMIT - charge)
+	_tally("charge.bounty", bounty)
+	_tally("charge.interest", interest)
+
+# Adds to one battle report counter; a counter stops at LIMIT.
+func _tally(key: String, amount: int) -> void:
+	if amount > 0:
+		report[key] = LIMIT if report[key] > LIMIT - amount else report[key] + amount
 
 func _clear_wave() -> void:
 	_pay_wave_charge()

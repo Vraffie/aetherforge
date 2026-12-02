@@ -34,6 +34,10 @@ const SPAWN_TICKS: int = 600
 const CLEANUP_TICKS: int = 300
 # Ticks one wave lasts when waves overlap (spawns still run over SPAWN_TICKS).
 const OVERLAP_TICKS: int = 750
+# The battle report: counters of a run, by where damage, Charge and harm came from.
+const REPORT_DEALT: Array[String] = ["shots", "crits", "scatter", "thorns", "drone"]
+const REPORT_CHARGE: Array[String] = ["kills", "bounty", "interest"]
+const REPORT_DEFENSE: Array[String] = ["shield", "hound"]
 const SPAWN_DISTANCE: int = 1000
 const ANGLE_STEPS: int = 3600
 const RANGE: int = 700
@@ -251,3 +255,24 @@ static func wave_reward(wave_number: int, tier_number: int) -> int:
 
 # Enemies still alive stay on the field when the cleanup time runs out.
 # Pays the wave once. The best record marks which milestones are already paid.
+
+# Every key of a battle report, in display order: "group.name".
+static func report_keys() -> Array[String]:
+	var out: Array[String] = []
+	for name in REPORT_DEALT:
+		out.append("dealt." + name)
+	for kind in KINDS:
+		out.append("taken." + kind)
+	for kind in KINDS:
+		out.append("slain." + kind)
+	for name in REPORT_CHARGE:
+		out.append("charge." + name)
+	for name in REPORT_DEFENSE:
+		out.append("defense." + name)
+	return out
+
+static func empty_report() -> Dictionary:
+	var out := {}
+	for key in report_keys():
+		out[key] = 0
+	return out

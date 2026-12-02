@@ -93,6 +93,54 @@ func charge()->int:return _model.charge
 func run_levels()->Dictionary:return _model.run_levels.duplicate(true)
 func enemies()->Array[Dictionary]:return _model.enemies.duplicate(true)
 func kills()->int:return _model.kills
+func report()->Dictionary:return _model.report.duplicate()
+
+# 1234 -> "1.2K"; whole numbers below a thousand.
+static func _short(amount: int) -> String:
+	var units := ["", "K", "M", "B", "T", "Q"]
+	var value := float(amount)
+	var step := 0
+	while value >= 1000.0 and step < units.size() - 1:
+		value /= 1000.0
+		step += 1
+	return str(amount) if step == 0 else "%.1f%s" % [value, units[step]]
+
+# The battle report as text lines: of the run now, or else of the last one that ended.
+func report_lines()->Array[String]:
+	var counts: Dictionary = _model.report if has_active_run() else _model.summary.get("report", {})
+	var out: Array[String] = []
+	var dealt := 0
+	for name in _model.Content.REPORT_DEALT:
+		dealt += counts.get("dealt." + name, 0)
+	if dealt == 0:
+		return out
+	var parts: Array[String] = []
+	for name in _model.Content.REPORT_DEALT:
+		var amount: int = counts.get("dealt." + name, 0)
+		if amount > 0:
+			parts.append("%s %d%%" % [name, 100 * amount / dealt])
+	out.append("Damage dealt %s: %s." % [_short(dealt), ", ".join(parts)])
+	var harm := 0
+	var worst := ""
+	for kind in _model.KINDS:
+		var amount: int = counts.get("taken." + kind, 0)
+		harm += amount
+		if worst == "" or amount > counts.get("taken." + worst, 0):
+			worst = kind
+	if harm > 0:
+		out.append("Core lost %s, most to %s (%d%%). The shield soaked %s." % [_short(harm), worst, 100 * counts.get("taken." + worst, 0) / harm, _short(counts.get("defense.shield", 0))])
+	var slain: Array[String] = []
+	for kind in _model.KINDS:
+		if counts.get("slain." + kind, 0) > 0:
+			slain.append("%d %s" % [counts["slain." + kind], kind])
+	out.append("Destroyed: %s." % ", ".join(slain))
+	var charge := 0
+	for name in _model.Content.REPORT_CHARGE:
+		charge += counts.get("charge." + name, 0)
+	out.append("Charge earned %s: kills %s, wave bounty %s, interest %s." % [_short(charge / 100), _short(counts.get("charge.kills", 0) / 100), _short(counts.get("charge.bounty", 0) / 100), _short(counts.get("charge.interest", 0) / 100)])
+	if counts.get("defense.hound", 0) > 0:
+		out.append("The hound caught %d strikes." % counts["defense.hound"])
+	return out
 func run_marks()->int:return _model.run_marks
 func elapsed()->int:return _model.elapsed
 func wave_ticks()->int:return _model.wave_ticks()

@@ -142,6 +142,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 1600.0,
+							"report": {
+								"charge.kills": "8100",
+								"dealt.shots": "183",
+								"slain.normal": "18"
+							},
 							"rules": "f3",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -159,7 +164,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "c1c0f9df15493d9f32ffa8cb71fd523150f1189afac46c111f721bcc3d8837f7"
+					"sha256": "a6536c9133a0527090dc5ef67f1d9fde4e3c7ddbf4e21923a63dc460051d030f"
 				},
 				{
 					"defense": {
@@ -220,6 +225,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "196",
+								"slain.normal": "19"
+							},
 							"rules": "f3",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -237,7 +247,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "f4c8934c0f50aea16f6c3777f383e95ae1962fcd9ed3fe5d123b8ae382f27bbe"
+					"sha256": "6706d37881d11e4927f8d2ed30a4a5c1a7140229be30947fc4bd880565d03550"
 				},
 				{
 					"defense": {
@@ -298,6 +308,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "196",
+								"slain.normal": "19"
+							},
 							"rules": "f3",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -315,7 +330,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "987de592dba2a1efc5622694ddefdd708409f812bf927fde29c63fb73ee140e7"
+					"sha256": "6260518b391e71857e8c5c5f78430d72e8d753eebe6ee0df07c959c1de155c94"
 				},
 				{
 					"defense": {
@@ -376,6 +391,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "196",
+								"slain.normal": "19"
+							},
 							"rules": "f3",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -393,7 +413,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "e454a385788c35c72a493c93cb402f923c6d9793db645cce311e4e8e8ce7640a"
+					"sha256": "bbe8473da1c50e5871f5daebc644e435bc3d34906b32460538f3834f3ef814dd"
 				}
 			]
 		},
@@ -538,6 +558,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 1600.0,
+							"report": {
+								"charge.kills": "8100",
+								"dealt.shots": "183",
+								"slain.normal": "18"
+							},
 							"rules": "f3",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -555,7 +580,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "c1c0f9df15493d9f32ffa8cb71fd523150f1189afac46c111f721bcc3d8837f7"
+					"sha256": "a6536c9133a0527090dc5ef67f1d9fde4e3c7ddbf4e21923a63dc460051d030f"
 				},
 				{
 					"defense": {
@@ -616,6 +641,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "196",
+								"slain.normal": "19"
+							},
 							"rules": "f3",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -633,7 +663,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "f4c8934c0f50aea16f6c3777f383e95ae1962fcd9ed3fe5d123b8ae382f27bbe"
+					"sha256": "6706d37881d11e4927f8d2ed30a4a5c1a7140229be30947fc4bd880565d03550"
 				},
 				{
 					"defense": {
@@ -694,6 +724,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "196",
+								"slain.normal": "19"
+							},
 							"rules": "f3",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -711,7 +746,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "987de592dba2a1efc5622694ddefdd708409f812bf927fde29c63fb73ee140e7"
+					"sha256": "6260518b391e71857e8c5c5f78430d72e8d753eebe6ee0df07c959c1de155c94"
 				},
 				{
 					"defense": {
@@ -772,6 +807,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "196",
+								"slain.normal": "19"
+							},
 							"rules": "f3",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -789,7 +829,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "e454a385788c35c72a493c93cb402f923c6d9793db645cce311e4e8e8ce7640a"
+					"sha256": "bbe8473da1c50e5871f5daebc644e435bc3d34906b32460538f3834f3ef814dd"
 				}
 			]
 		},
@@ -915,6 +955,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 1600.0,
+							"report": {
+								"charge.kills": "8100",
+								"dealt.shots": "187",
+								"slain.normal": "18"
+							},
 							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
@@ -956,7 +1001,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "3e2d4e4d8f7c21e16914b47a6c1b1712da40776b05430b971770667705856b9a"
+					"sha256": "4c82354f78263036a4d738b9ac757ea2644d6a66ff08d27979fbcde69cc55040"
 				},
 				{
 					"defense": {
@@ -1017,6 +1062,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "201",
+								"slain.normal": "19"
+							},
 							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
@@ -1058,7 +1108,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "878347fda603357b928379c5ad1511f64c98e27a30927cd648e0a02ae9a7ff0c"
+					"sha256": "87c7cabc1b631a016100c9e45d7efd71058a08d5ce0af843efde876c396b0a76"
 				},
 				{
 					"defense": {
@@ -1119,6 +1169,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "201",
+								"slain.normal": "19"
+							},
 							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
@@ -1160,7 +1215,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "6fab32c168129cbe060aba2307f41d306ce2773941ff324ab0d2d1d1261c3e67"
+					"sha256": "728a1f17108ebcad67e00dc7ce9d29abaf20ab27b4f3c7a1666b075f5657caf6"
 				},
 				{
 					"defense": {
@@ -1221,6 +1276,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "201",
+								"slain.normal": "19"
+							},
 							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
@@ -1262,7 +1322,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "487692e33414aefa63721d9779cf26c359cf5958d6778bb3931f8cb02c20ec49"
+					"sha256": "01ff4c621746d73bbbfd54aa7d63ebe6dbafde97680bd61f561ddfc784d4a19c"
 				}
 			]
 		},
@@ -1364,6 +1424,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 1600.0,
+							"report": {
+								"charge.kills": "8100",
+								"dealt.shots": "187",
+								"slain.normal": "18"
+							},
 							"rules": "f5",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -1381,7 +1446,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "3c1d552c12c21b108e33e9521cdb67fd08cbd2eefbbff71ebc54de8a22a2b9de"
+					"sha256": "180aa33cee38af96e0d9b5a4b55cafffd26174e01abc95d2151d4212a6827e07"
 				},
 				{
 					"defense": {
@@ -1442,6 +1507,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "201",
+								"slain.normal": "19"
+							},
 							"rules": "f5",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -1459,7 +1529,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "c25c71171c02962335926b1d9906fb0c8ed1b4b156c96b63c618dfbe4b59eaf8"
+					"sha256": "6c5ca957d76864109021efe044712296efb40ee1a7b0cdeb1bef381901e95d96"
 				},
 				{
 					"defense": {
@@ -1520,6 +1590,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "201",
+								"slain.normal": "19"
+							},
 							"rules": "f5",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -1537,7 +1612,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "5b7b0498e9974506abdf7cefe8071138b73ae2e9a2ccd1c56989050a8f170795"
+					"sha256": "d280de062c81943f7b27751b23fff179ce56f346f99d2c0e622a03062fc56d3c"
 				},
 				{
 					"defense": {
@@ -1598,6 +1673,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "201",
+								"slain.normal": "19"
+							},
 							"rules": "f5",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -1615,7 +1695,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "da1b6b9c79f8e5676ec73af8633f820771b6765f65c5157db78ce3e0b3dca9fa"
+					"sha256": "8bbe1d62d0b54c0d29cf63dae6f8e2247a6efbce150411962e827fe92432a8c8"
 				}
 			]
 		},
@@ -1717,6 +1797,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 1600.0,
+							"report": {
+								"charge.kills": "8100",
+								"dealt.shots": "187",
+								"slain.normal": "18"
+							},
 							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
@@ -1734,7 +1819,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "17df7ba5c0ccf5b21faec685a3bd6373867e272436713c5f8ca58f28b27801ae"
+					"sha256": "a569b5adac8b8699d9056b51251c66719c2603d39022c02c62a35fbc3466c7e8"
 				},
 				{
 					"defense": {
@@ -1795,6 +1880,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "201",
+								"slain.normal": "19"
+							},
 							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
@@ -1812,7 +1902,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "2d015f66784be56532b32f4516343a59e80d1264ea7988ea3a1486d2276258c3"
+					"sha256": "2dfb1e094c349905178b04217855d28517bdcc0372d1e16157da6ab1ed7cd49a"
 				},
 				{
 					"defense": {
@@ -1873,6 +1963,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "201",
+								"slain.normal": "19"
+							},
 							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
@@ -1890,7 +1985,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "ea4df6296a716ece89700b32e291f61b1f42290bb245456e071b08f722b312c9"
+					"sha256": "ab69ee4234a9db406f09ec4e73029e482b71a120b9a324962df419b744873519"
 				},
 				{
 					"defense": {
@@ -1951,6 +2046,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "201",
+								"slain.normal": "19"
+							},
 							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
@@ -1968,7 +2068,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "7a94dbfcf57ef49c4eabbd349788d19431cac76960411e2d97fb83cbd9ee7d2c"
+					"sha256": "cb3f68c789d977c6b09d204b6dad1de02c11a23fdaa08b0672cf89d7c7a01534"
 				}
 			]
 		},
@@ -2070,6 +2170,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 1600.0,
+							"report": {
+								"charge.kills": "8100",
+								"dealt.shots": "187",
+								"slain.normal": "18"
+							},
 							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
@@ -2087,7 +2192,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "17df7ba5c0ccf5b21faec685a3bd6373867e272436713c5f8ca58f28b27801ae"
+					"sha256": "a569b5adac8b8699d9056b51251c66719c2603d39022c02c62a35fbc3466c7e8"
 				},
 				{
 					"defense": {
@@ -2148,6 +2253,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "201",
+								"slain.normal": "19"
+							},
 							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
@@ -2165,7 +2275,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "2d015f66784be56532b32f4516343a59e80d1264ea7988ea3a1486d2276258c3"
+					"sha256": "2dfb1e094c349905178b04217855d28517bdcc0372d1e16157da6ab1ed7cd49a"
 				},
 				{
 					"defense": {
@@ -2226,6 +2336,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "201",
+								"slain.normal": "19"
+							},
 							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
@@ -2243,7 +2358,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "ea4df6296a716ece89700b32e291f61b1f42290bb245456e071b08f722b312c9"
+					"sha256": "ab69ee4234a9db406f09ec4e73029e482b71a120b9a324962df419b744873519"
 				},
 				{
 					"defense": {
@@ -2304,6 +2419,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "201",
+								"slain.normal": "19"
+							},
 							"rules": "f5",
 							"seed": "265642731545593223",
 							"shield": 20.0,
@@ -2321,7 +2441,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "7a94dbfcf57ef49c4eabbd349788d19431cac76960411e2d97fb83cbd9ee7d2c"
+					"sha256": "cb3f68c789d977c6b09d204b6dad1de02c11a23fdaa08b0672cf89d7c7a01534"
 				}
 			]
 		},
@@ -2466,6 +2586,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 1600.0,
+							"report": {
+								"charge.kills": "8100",
+								"dealt.shots": "183",
+								"slain.normal": "18"
+							},
 							"rules": "f3",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -2483,7 +2608,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "df417fd79ac9fe742a361d1807e509ae2aa5c2b73597c7936975298d7189fd0c"
+					"sha256": "3f8b4fe5d3d3af6be80230d45444b1dc8b61c9df5f79d923b66c5904df4a86a0"
 				},
 				{
 					"defense": {
@@ -2544,6 +2669,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "196",
+								"slain.normal": "19"
+							},
 							"rules": "f3",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -2561,7 +2691,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "9e56148b3cc789cfff24aac956cd5289e197184b85d03490b3392b07ac39f578"
+					"sha256": "beb6230c0ae78d29bf715e1e3aecd42bf33e38ebbd753a9482512b8a4d6e274d"
 				},
 				{
 					"defense": {
@@ -2622,6 +2752,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "196",
+								"slain.normal": "19"
+							},
 							"rules": "f3",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -2639,7 +2774,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "8a96d55e00fdece2f5690b77744c7cf4be59befe2abe3a6f8a1412908f72231c"
+					"sha256": "ebda60315afacea3b0a82b437e3b9bba30acb0c06b3fb76e20e44e4f9596a6f8"
 				},
 				{
 					"defense": {
@@ -2700,6 +2835,11 @@
 							"paid": 4.0,
 							"perks": [],
 							"reload": 250.0,
+							"report": {
+								"charge.kills": "8550",
+								"dealt.shots": "196",
+								"slain.normal": "19"
+							},
 							"rules": "f3",
 							"seed": "342366451409620087",
 							"shield": 20.0,
@@ -2717,7 +2857,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "137d9fd6919c32d5e682f397a9f5c50b9798c2f52a25d5aa42ccd8b647a74787"
+					"sha256": "bf58a664e62f29a672c3650a63711c9615edb844fee6d4f44285f2a3154cc0c8"
 				}
 			]
 		},

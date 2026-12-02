@@ -101,6 +101,7 @@ var defense_status: Label
 var defense_start: Button
 var retire_button: Button
 var run_note: Label
+var report_note: Label
 var recovery_panel: Control # Shown instead of the game until the player has chosen.
 var defense_upgrade: Button
 const SLOT = "user://excavation_save.json"
@@ -842,6 +843,7 @@ func _build_bastion(page: VBoxContainer) -> void:
 	waves.add_child(wave_label)
 	wave_bar = _bar(waves)
 	run_note = Design.line(page, "", "detail")
+	report_note = Design.line(page, "", "detail")
 	var controls := _row(page)
 	defense_start = _button(controls, "", _toggle_run)
 	defense_start.theme_type_variation = "PrimaryButton"
@@ -1235,6 +1237,9 @@ func _refresh_bastion() -> void:
 			note = "Last run, tier %d: %d waves cleared, %d destroyed, +%d Marks, +%d %s." % [result.tier, result.cleared, result.kills, result.marks, result.bars, Materials.item_name(0, result.bars)]
 	run_note.text = note
 	run_note.visible = note != ""
+	var report: Array[String] = bastion.report_lines()
+	report_note.text = "Battle report\n" + "\n".join(report)
+	report_note.visible = not report.is_empty()
 	core_bar.max_value = bastion.max_health()
 	core_bar.value = bastion.health() if active else bastion.max_health()
 	wave_bar.max_value = bastion.wave_ticks()

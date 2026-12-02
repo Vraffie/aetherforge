@@ -21,6 +21,7 @@ func _initialize() -> void:
 	_states()
 	_resuming()
 	_unusable_runs()
+	_report_checks()
 	_recovery()
 	_payouts()
 	_enemy_limit()
@@ -720,3 +721,33 @@ func _economy_stat_checks(b) -> void:
 			free += 1
 	check(free > 5 and free < 35, "luck makes about half of the purchases free: %d of 40" % free)
 	fixture.bastion_path(b, "run_levels", ["luck"], 0)
+
+# The battle report counts where damage, Charge and harm came from, and is saved with the run.
+func _report_checks() -> void:
+	var s := midway()
+	var b = s.bastion
+	var report: Dictionary = b.report()
+	var slain := 0
+	for kind in Bastion.KINDS:
+		slain += report["slain." + kind]
+	check(b.kills() > 0 and slain == b.kills(), "every kill is counted by kind: %d of %d" % [slain, b.kills()])
+	check(report["dealt.shots"] + report["dealt.crits"] > 0 and report["charge.kills"] > 0, "shots and salvage are counted")
+	check(b.report_lines().size() >= 3, "a running battle has a report")
+	var copy := reload(s)
+	check(copy.bastion.report() == report, "a saved run keeps its report")
+	var state := state_of(s)
+	state.bastion_runtime.run.erase("report")
+	var old: Dictionary = Save.new().decode(JSON.stringify(state))
+	check(not old.has("run_problem") and old.session.bastion.report().values().all(func(v: int) -> bool: return v == 0), "a run saved without one starts at nothing")
+	for bad in [{"dealt.nothing": "5"}, {"dealt.shots": "-1"}, {"dealt.shots": 5}, "x"]:
+		state = state_of(s)
+		state.bastion_runtime.run.report = bad
+		check(Save.new().decode(JSON.stringify(state)).get("run_problem") == RunCodec.DAMAGED, "a damaged report is damaged: %s" % [bad])
+	check(b.retire(), "the run ends")
+	var summary: Dictionary = b.summary()
+	check(summary.report == report, "the summary keeps the report")
+	copy = reload(s)
+	check(copy.bastion.summary().report == report and copy.bastion.report_lines() == b.report_lines(), "a finished run keeps its report")
+	state = state_of(s)
+	state.bastion_runtime.summary.report = {"taken.ghost": "1"}
+	check(Save.new().decode(JSON.stringify(state)).get("run_problem") == RunCodec.DAMAGED, "a damaged summary report is damaged")
