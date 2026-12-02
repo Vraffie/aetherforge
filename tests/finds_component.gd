@@ -1,0 +1,67 @@
+extends SceneTree
+const Finds=preload("res://components/finds/component.gd")
+const Content=preload("res://content/finds.gd")
+const Currency=preload("res://contracts/currency_port.gd")
+const Wallet=preload("res://components/wallet/component.gd")
+const Chance=preload("res://core/chance.gd")
+var failures: Array[String]=[]
+func check(ok: bool, message: String) -> void:
+	if not ok: failures.append(message)
+func _initialize() -> void:
+	var alone=Finds.new()
+	check(alone.actions()==(["venture_equip","venture_upgrade"] as Array[String]),"existing player actions only")
+	var initial:=alone.encode()
+	check(alone.advance(1200) and alone.advance(1200,true) and not alone.advance(-1) and alone.encode()==initial,"standalone clock steps invent no finds")
+	alone.restore({"owned":{"card_pickman":1}})
+	initial=alone.encode()
+	check(not alone.upgrade("card_pickman") and alone.encode()==initial,"missing currency provider disables purchase")
+	check(alone.equip("card_pickman") and alone.effects().damage==5,"missing listeners leave independent equipment effects usable")
+	var funds=Wallet.new()
+	funds.give("shards",10)
+	var owner=Finds.new(Currency.new(funds.held,funds.give,funds.take))
+	owner.restore({"owned":{"card_pickman":1,"pet_moth":1},"equipped":["pet_moth"],"growth":{"pet_moth":149},"dry":{"cards":119,"companions":199}})
+	var snapshots: Array=[]
+	var observed: Callable=func(): snapshots.append(owner.view())
+	owner.effects_changed.connect(observed)
+	owner.event("rock",77)
+	owner.effects_changed.disconnect(observed)
+	check(snapshots.size()==3,"each find/growth emits synchronously, without batching")
+	if snapshots.size()==3:
+		check(snapshots[0].found.cards==1 and snapshots[0].owned.pet_moth==1,"cards resolve before companion growth")
+		check(snapshots[1].owned.pet_moth==2 and not snapshots[1].found.has("companions"),"growth applies before its group's roll")
+		check(snapshots[2].found.companions==1,"group pity resolves after growth")
+	check(owner.count("rock")==1 and owner.tracked("dry","cards")==0,"event and pity counters preserved")
+	check(owner.upgrade("card_pickman") and owner.level("card_pickman")==2 and funds.held("shards")==8,"same shard cost through public currency port")
+	var saved:=owner.encode()
+	var projected:=owner.view()
+	projected.owned.clear()
+	projected.history.clear()
+	var effects:=owner.effects()
+	effects.xp=999
+	check(owner.encode()==saved and owner.effects().get("xp",0)!=999,"state and effect projections detach collections")
+	var restored=Finds.new()
+	restored.restore(saved)
+	check(restored.encode()==saved,"flattened save section round-trips")
+	var merged=Finds.new()
+	merged.restore({"owned":{"card_pickman":1},"equipped":["card_pickman"],"tries":{"cards":"5"},"counts":{"rock":"5"},"history":["first"]})
+	merged.restore({"owned":{"card_hauler":2},"history":["second"]})
+	check(merged.level("card_pickman")==1 and merged.level("card_hauler")==2 and merged.is_equipped("card_pickman") and merged.view().history==["first","second"] and merged.tracked("tries","cards")==0 and merged.count("rock")==0,"original merge/append versus replacement restore semantics")
+	var capped=Finds.new(Currency.new(funds.held,funds.give,funds.take))
+	var top: Dictionary={}
+	for entry in Content.GROUPS[0].items: top[entry.id]=entry.max
+	var next: int=1
+	while Chance.draw(77,"find.companions",next)<1: next+=1
+	capped.restore({"owned":top,"dry":{"cards":119},"tries":{"companions":str(next-1)}})
+	var changed: Array=[]
+	var listener: Callable=func(): changed.append(true)
+	capped.effects_changed.connect(listener)
+	capped.event("rock",77)
+	capped.effects_changed.disconnect(listener)
+	check(funds.held("shards")==9 and changed.is_empty(),"top-level duplicate grants shard without changed callback")
+	var membership: Array=Content._listening("rock")
+	membership.clear()
+	check(not Content._listening("rock").is_empty(),"catalog listener order cannot be mutated externally")
+	check(owner.reforge_policy()=={"kept":Content.SAVE_PATHS,"reset":[]},"all original flattened fields retained")
+	for message in failures: printerr(message)
+	print(JSON.stringify({"suite":"finds_component","passed":failures.is_empty(),"failures":failures}))
+	quit(0 if failures.is_empty() else 1)

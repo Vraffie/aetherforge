@@ -67,10 +67,10 @@ func _finds() -> void:
 	var longest := 0
 	var since := 0
 	for i in range(3000):
-		var before: int = s.ventures.found.get("cards", 0)
+		var before: int = s.ventures.finds_view().found.get("cards", 0)
 		s.ventures.event(s, "rock")
 		since += 1
-		if s.ventures.found.get("cards", 0) > before:
+		if s.ventures.finds_view().found.get("cards", 0) > before:
 			longest = maxi(longest, since)
 			since = 0
 	check(longest > 0 and longest <= cards.limit, "a find is certain within the limit (%d)" % longest)
@@ -80,22 +80,22 @@ func _finds() -> void:
 	var first = Session.new()
 	first.heirloom_seed = 5
 	first.ventures.event(first, "guardian")
-	check(first.ventures.owned.size() == 1, "a guardian gives a relic")
+	check(first.ventures.finds_view().owned.size() == 1, "a guardian gives a relic")
 	for i in range(2):
 		first.ventures.event(first, "guardian")
-	check(first.ventures.owned.size() == 3, "missing items come first")
+	check(first.ventures.finds_view().owned.size() == 3, "missing items come first")
 	var twin = Session.new()
 	twin.heirloom_seed = 5
 	for i in range(3):
 		twin.ventures.event(twin, "guardian")
-	check(twin.ventures.owned == first.ventures.owned, "the same seed finds the same")
+	check(twin.ventures.finds_view().owned == first.ventures.finds_view().owned, "the same seed finds the same")
 
 func _slots_and_shards() -> void:
 	var s = Session.new()
 	var v = s.ventures
 	check(not v.equip(s, "card_pickman"), "an unfound card cannot be equipped")
 	for id in ["card_pickman", "card_hauler", "card_scholar", "relic_seal"]:
-		v.owned[id] = 1
+		preload("res://tests/component_fixture.gd").finds_value(v,"owned",id,1)
 	check(v.equip(s, "card_pickman") and v.equip(s, "card_hauler"), "two slots fill")
 	check(not v.equip(s, "card_scholar"), "no third card")
 	check(not v.equip(s, "relic_seal"), "a passive item takes no slot")
@@ -112,22 +112,22 @@ func _effects() -> void:
 	s.damage = 100
 	var strike: int = s.strike_damage()
 	var ore: int = s.mining.ore_percent
-	v.owned["card_pickman"] = 2
-	v.owned["relic_lantern"] = 1
+	preload("res://tests/component_fixture.gd").finds_value(v,"owned","card_pickman",2)
+	preload("res://tests/component_fixture.gd").finds_value(v,"owned","relic_lantern",1)
 	v.changed(s)
 	check(s.strike_damage() == strike and s.mining.ore_percent == ore * 104 / 100, "a card waits for its slot, a relic works at once")
 	v.equip(s, "card_pickman")
 	check(s.strike_damage() == strike * 110 / 100, "an equipped card adds damage")
-	v.owned["relic_whetheart"] = 7
+	preload("res://tests/component_fixture.gd").finds_value(v,"owned","relic_whetheart",7)
 	v.changed(s)
 	check(s.strike_damage() == ((strike + 7) * 110 + 99) / 100, "the uncapped relic adds flat damage")
 	s.guardians.beaten = 6
 	var armour: int = s.guardians.armour()
-	v.owned["relic_seal"] = 2
+	preload("res://tests/component_fixture.gd").finds_value(v,"owned","relic_seal",2)
 	v.changed(s)
 	check(s.guardians.armour() == armour - 2, "armour is cut")
 	var refine: int = s.refinery.duration
-	v.owned["artifact_ember"] = 2
+	preload("res://tests/component_fixture.gd").finds_value(v,"owned","artifact_ember",2)
 	v.changed(s)
 	check(s.refinery.duration == refine * 100 / 110, "refining is faster")
 
@@ -138,7 +138,7 @@ func _saving() -> void:
 		s.ventures.event(s, "rock")
 	s.ventures.event(s, "guardian")
 	var card: String = ""
-	for id in s.ventures.owned:
+	for id in s.ventures.finds_view().owned:
 		if id.begins_with("card_"):
 			card = id
 	check(s.ventures.equip(s, card), "a found card equips")
@@ -148,23 +148,23 @@ func _saving() -> void:
 	var back: Dictionary = Codec.new().decode(raw)
 	check(not back.is_empty(), "the save reads")
 	var v = back.session.ventures
-	check(v.owned == s.ventures.owned and v.equipped == s.ventures.equipped and v.dry == s.ventures.dry and v.tries == s.ventures.tries and v.found == s.ventures.found and v.wallet_view() == s.ventures.wallet_view() and v.counts == s.ventures.counts and v.history == s.ventures.history, "everything comes back")
+	check(v.finds_view().owned == s.ventures.finds_view().owned and v.finds_view().equipped == s.ventures.finds_view().equipped and v.finds_view().dry == s.ventures.finds_view().dry and v.finds_view().tries == s.ventures.finds_view().tries and v.finds_view().found == s.ventures.finds_view().found and v.wallet_view() == s.ventures.wallet_view() and v.finds_view().counts == s.ventures.finds_view().counts and v.finds_view().history == s.ventures.finds_view().history, "everything comes back")
 	check(back.session.strike_damage() == s.strike_damage() and back.session.mining.ore_percent == s.mining.ore_percent, "bonuses come back")
 	var data: Dictionary = JSON.parse_string(raw)
 	data.erase("ventures")
 	var old: Dictionary = Codec.new().decode(JSON.stringify(data))
-	check(not old.is_empty() and old.session.ventures.owned.is_empty(), "an earlier save starts empty")
+	check(not old.is_empty() and old.session.ventures.finds_view().owned.is_empty(), "an earlier save starts empty")
 	data["ventures"] = {"owned": {"card_pickman": -1, "nothing": 1, "relic_seal": 2}, "equipped": ["card_pickman", 4, "relic_seal"], "wallet": {"shards": "-3"}, "dry": {"cards": -1}, "history": [3]}
 	var odd: Dictionary = Codec.new().decode(JSON.stringify(data))
 	check(not odd.is_empty(), "bad values never refuse a save")
 	v = odd.session.ventures
-	check(v.owned == {"relic_seal": 2} and v.equipped.is_empty() and v.held("shards") == 0 and v.dry.is_empty() and v.history.is_empty(), "bad values are dropped")
+	check(v.finds_view().owned == {"relic_seal": 2} and v.finds_view().equipped.is_empty() and v.held("shards") == 0 and v.finds_view().dry.is_empty() and v.finds_view().history.is_empty(), "bad values are dropped")
 	s.reforges = 0
 	s.bastion.best[0] = 1
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
-	var owned: Dictionary = s.ventures.owned.duplicate()
-	check(Reforge.apply(s, Reforge.preview(s).revision) and s.ventures.owned == owned, "a Reforge keeps collections")
+	var owned: Dictionary = s.ventures.finds_view().owned.duplicate()
+	check(Reforge.apply(s, Reforge.preview(s).revision) and s.ventures.finds_view().owned == owned, "a Reforge keeps collections")
 
 func _job_tables() -> void:
 	var sections: Dictionary = {}
@@ -248,11 +248,11 @@ func _teams_and_trades() -> void:
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 7)
 	var jobs = s.ventures.jobs
 	check(not jobs.start(s, "forage"), "an expedition needs a companion")
-	s.ventures.owned["pet_moth"] = 2
+	preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned","pet_moth",2)
 	check(jobs.start(s, "forage") and not jobs.start(s, "forage"), "one team")
 	s.ventures.give("scrip", 2)
 	check(not jobs.start(s, "survey"), "a longer trip needs two")
-	s.ventures.owned["pet_mole"] = 1
+	preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned","pet_mole",1)
 	check(not jobs.start(s, "survey"), "the team is out")
 	_run(s, 18000)
 	var ore: int = s.mining.ores[0]
@@ -280,23 +280,23 @@ func _kegs_and_growth() -> void:
 	preload("res://tests/component_fixture.gd").kegs(s, {"stored":2})
 	check(jobs.collect(s, "assembler") and s.kegs.count("stored") == 3 and jobs.ready.assembler == 4, "kegs come only as far as they fit")
 	check(not jobs.collect(s, "assembler"), "a full rack takes none")
-	s.ventures.owned["filling_rack"] = 2
+	preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned","filling_rack",2)
 	check(s.ventures.equip(s, "filling_rack") and s.kegs.capacity(s.keg_effects()) == 5, "a rack holds more")
 	check(jobs.collect(s, "assembler") and s.kegs.count("stored") == 5, "and takes them")
 	var back: Dictionary = Codec.new().decode(Codec.new().encode(s, 0))
 	check(back.session.kegs.count("stored") == 5, "extra kegs survive a save")
 	s.ventures.equip(s, "filling_rack")
-	s.ventures.owned["filling_slag"] = 3
+	preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned","filling_slag",3)
 	s.ventures.equip(s, "filling_slag")
 	var bars: int = s.refinery.stock[0]
 	check(s.throw_keg() and s.refinery.stock[0] == bars + 3 and s.ventures.count("keg") == 1, "a filling pays on the throw")
-	s.ventures.owned["pet_moth"] = 1
+	preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned","pet_moth",1)
 	for i in range(150):
 		s.ventures.event(s, "rock")
 	var before: int = s.ventures.level("pet_moth")
 	s.ventures.equip(s, "pet_moth")
-	s.ventures.owned["pet_moth"] = 1
-	s.ventures.growth.clear()
+	preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned","pet_moth",1)
+	preload("res://tests/component_fixture.gd").finds_field(s.ventures,"growth",{})
 	for i in range(149):
 		s.ventures.event(s, "rock")
 	check(s.ventures.level("pet_moth") == 1 and before >= 1, "growing takes a while")
@@ -368,7 +368,7 @@ func _ranks() -> void:
 	var v = s.ventures
 	s.mining.ores[0] = 100000
 	check(not s.raise_rank("statue_miner"), "no screen yet")
-	v.owned["card_pickman"] = 1
+	preload("res://tests/component_fixture.gd").finds_value(v,"owned","card_pickman",1)
 	var before: int = s.strike_damage()
 	var ore: int = s.mining.ores[0]
 	check(s.raise_rank("statue_miner") and v.bonus("damage") == 2 and s.mining.ores[0] == ore - 150, "a statue level")
@@ -381,7 +381,7 @@ func _ranks() -> void:
 	check(s.raise_rank("gild_miner") and s.strike_damage() >= before, "gilding opens")
 	v.give("scrip", 100)
 	check(s.raise_rank("monument_gate") and s.guardians.cut == 3, "a monument cuts armour at once")
-	v.owned["fish_eel"] = 1
+	preload("res://tests/component_fixture.gd").finds_value(v,"owned","fish_eel",1)
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	check(s.raise_rank("tribute_tide") and not s.raise_rank("tribute_tide"), "each tribute needs more fish")
 	var codec = Codec.new()
@@ -468,7 +468,7 @@ func _pages() -> void:
 	var s = Session.new()
 	for group in Content.GROUPS:
 		for entry in group.items:
-			s.ventures.owned[entry.id] = 1
+			preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned",entry.id,1)
 	s.ventures.give("shards", 100)
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	for screen in Content.SCREENS:

@@ -556,3 +556,13 @@ historical whole-save traces match and pacing stays byte-identical.
 [Migration and evidence](development/COMPONENT-WALLET-2026-12-02.md).
 Next: Finds, then Ranks/Goals individually. No new chains or push/PR/merge.
 Stage 2 remains incomplete; final prestige/floor-limit migration needs permission.
+
+## 2026-12-02: Stage 2 in progress — Finds
+
+Wallet is local commit `08b0300` (67/67 official Godot 4.4.1 checks). Finds now owns
+its eight private fields and rules. Synchronous per-change signals preserve old
+combined effect timing and Goals-first order. Twenty-eight historical whole-save
+traces match and pacing remains byte-identical.
+[Migration and evidence](development/COMPONENT-FINDS-2026-12-02.md). Cards/Collections
+phone captures inspected outside repo. Next: Ranks, then Goals individually. No
+new chains or push/PR/merge; final prestige/floor-limit migration needs permission.

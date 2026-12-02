@@ -3,6 +3,7 @@ extends SceneTree
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
 	"components/statistics/component.gd":["core/saved.gd","content/statistics.gd","contracts/statistics_frame.gd"],
+	"components/finds/component.gd":["core/saved.gd","core/chance.gd","contracts/currency_port.gd","content/finds.gd","content/balance/unlocks.gd"],
 	"components/wallet/component.gd":["content/wallet.gd"],
 	"components/veins/component.gd":["core/saved.gd","content/materials.gd","content/veins.gd","content/balance/drops.gd","contracts/stock_payment.gd"],
 	"components/kegs/component.gd":["core/saved.gd","core/chance.gd","core/large.gd","contracts/keg_effects.gd","content/kegs.gd","content/balance/drops.gd"],
@@ -10,18 +11,28 @@ const OWNERS: Dictionary={
 	"components/geodes/component.gd":["core/saved.gd","core/chance.gd","content/geodes.gd","content/balance/drops.gd"],
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
+const SUPPORT: Dictionary={
+	"content/statistics.gd":[],"content/chests.gd":[],"content/kegs.gd":[],"content/wallet.gd":[],
+	"content/geodes.gd":["content/balance/drops.gd","core/chance.gd"],
+	"content/lodes.gd":["content/balance/mine.gd"],
+	"content/veins.gd":["content/materials.gd","content/balance/drops.gd"],
+	"content/finds.gd":["content/ventures.gd"],
+	"contracts/statistics_frame.gd":[],"contracts/keg_effects.gd":[],"contracts/stock_payment.gd":[],"contracts/currency_port.gd":[],
+	"core/chance.gd":[],
+}
 const RAW_FIELDS: String="ore|bars|cogs|marks|temper|best_floor|best_level|best_temper|fastest|cycle_known|cycle|_state|_unstarted"
 var failures: Array[String]=[]
 static func violations(file: String, code: String) -> Array[String]:
 	var out: Array[String]=[]
-	if OWNERS.has(file):
+	if OWNERS.has(file) or SUPPORT.has(file):
+		var allowed: Array=OWNERS.get(file,SUPPORT.get(file,[]))
 		var literal:=RegEx.create_from_string('(?:preload|load)\\(\\s*["\']res://([^"\']+)["\']|extends\\s+["\']res://([^"\']+)["\']')
 		for hit in literal.search_all(code):
 			var path: String=hit.get_string(1) if hit.get_string(1)!="" else hit.get_string(2)
-			if path not in OWNERS[file]: out.append(file+": forbidden import "+path)
+			if path not in allowed: out.append(file+": forbidden import "+path)
 		if RegEx.create_from_string('\\b(?:s|session)\\.').search(code): out.append(file+": Session-shaped dependency")
 		if RegEx.create_from_string('(?:preload|load)\\(\\s*[^\\s"\']').search(code): out.append(file+": dynamic script dependency")
-	else:
+	if file!="components/statistics/component.gd":
 		if RegEx.create_from_string('\\bstats\\.(?:'+RAW_FIELDS+')\\b').search(code): out.append(file+": Statistics state access")
 		if RegEx.create_from_string('\\bstats\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Statistics state access")
 		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.stats\\b').search_all(code):
@@ -59,6 +70,11 @@ static func violations(file: String, code: String) -> Array[String]:
 		if RegEx.create_from_string('\\b(?:wallet|_wallet)\\._state\\b').search(code): out.append(file+": Wallet state access")
 		if RegEx.create_from_string('\\b(?:wallet|_wallet)\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Wallet state access")
 	if file!="domains/ventures/ventures.gd" and RegEx.create_from_string('\\bventures\\.(?:wallet|_wallet)\\b').search(code.replace('"ventures.wallet"','""')): out.append(file+": venture Wallet bypass")
+	if file!="components/finds/component.gd":
+		var raw: String="owned|equipped|tries|dry|found|counts|history|growth|_owned|_equipped|_tries|_dry|_found|_counts|_history|_growth|_totals"
+		if RegEx.create_from_string('\\b(?:finds|_finds)\\.(?:'+raw+')\\b').search(code): out.append(file+": Finds state access")
+		if RegEx.create_from_string('\\b(?:finds|_finds)\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Finds state access")
+		if file!="content/finds.gd" and RegEx.create_from_string('\\bventures\\.(?:owned|equipped|tries|dry|found|counts|history|growth)\\b').search(code): out.append(file+": legacy Finds state bypass")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -68,6 +84,7 @@ func _initialize() -> void:
 	for path in files:
 		var file: String=path.trim_prefix("res://")
 		if file.begins_with("components/") and not OWNERS.has(file): failures.append("owner missing dependency allowlist: "+file)
+		if file.begins_with("contracts/") and not SUPPORT.has(file): failures.append("contract missing dependency allowlist: "+file)
 		failures.append_array(violations(file,FileAccess.get_file_as_string(path)))
 	for edge in graph.imports:
 		if OWNERS.has(edge.target) and edge.file!="simulation/world.gd": failures.append("component constructor import outside composition: "+edge.file)
@@ -81,6 +98,8 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'var rack=s.kegs\nrack.stored=3').is_empty(): failures.append("Keg alias negative fixture missed")
 	if violations("ui/example.gd",'var seam=s.veins\nseam.held[0]=1').is_empty(): failures.append("Vein alias negative fixture missed")
 	if violations("ui/example.gd",'s.ventures.wallet["fuel"]=1').is_empty(): failures.append("Wallet bypass negative fixture missed")
+	if violations("ui/example.gd",'s.ventures.owned.clear()').is_empty(): failures.append("Finds bypass negative fixture missed")
+	if violations("content/finds.gd",'const Hidden=preload("res://domains/mining/grid.gd")').is_empty(): failures.append("support-module import bypass missed")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

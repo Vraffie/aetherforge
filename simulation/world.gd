@@ -1,6 +1,8 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const Finds = preload("res://components/finds/component.gd")
+const CurrencyPort = preload("res://contracts/currency_port.gd")
 const Wallet = preload("res://components/wallet/component.gd")
 const LegacyVentures = preload("res://domains/ventures/ventures.gd")
 const Veins = preload("res://components/veins/component.gd")
@@ -41,4 +43,15 @@ static func stock_payment(provider = null):
 static func create_wallet():
 	return Wallet.new()
 static func create_ventures():
-	return LegacyVentures.new(create_wallet())
+	var wallet=create_wallet()
+	var currency=CurrencyPort.new(wallet.held,wallet.give,wallet.take)
+	var ventures=LegacyVentures.new(wallet,currency)
+	bind_finds(ventures,create_finds(currency))
+	return ventures
+static func create_finds(currency = null):
+	return Finds.new(currency)
+static func bind_finds(ventures, finds) -> void:
+	ventures.attach_finds(finds)
+	finds.effects_changed.connect(ventures.finds_changed)
+static func bind_venture_effects(ventures, callback: Callable) -> void:
+	ventures.effects_changed.connect(callback)

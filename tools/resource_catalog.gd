@@ -120,7 +120,7 @@ func build(include_dependencies: bool = true) -> Dictionary:
 			_op("effect."+item.id,[_one("find."+item.id)],[],0,false,"domains/ventures/ventures.gd:_refresh_totals","Passive/equipped %s bonus; max %d (0 uses defensive level limit). Not consumed." % [item.effect,item.max],true)
 			_op("raise."+item.id,[_one("wallet.shards",VentureRules.UPGRADE_SHARDS)],[_one("find."+item.id)],0,false,"domains/ventures/ventures.gd:upgrade_price","Shard price is base × owned level; bounded even for max=0.")
 			if group.has("grows"):
-				_op("grow.find."+item.id,[],[_one("find."+item.id)],0,true,"domains/ventures/ventures.gd:_grow","Equipped companion grows after per × current level rock events, up to item cap.")
+				_op("grow.find."+item.id,[],[_one("find."+item.id)],0,true,"components/finds/component.gd:_grow","Equipped companion grows after per × current level rock events, up to item cap.")
 	for tier in range(Materials.ITEMS):
 		_op("discover.vein.%d" % tier,[],[_one("vein.%d" % tier)],0,true,"components/veins/component.gd:collect","Needs survey and eligible material; base chance/rarity/bad-luck limits derive from content/balance/drops.gd.")
 		_op("carve.vein.%d" % tier,[_one("vein.%d" % tier)],[],0,false,"components/veins/component.gd:carve","%d carvings per kind; formula-priced; survey next kind also consumes previous vein stock." % Drops.vein_carve_max)
@@ -179,7 +179,7 @@ func _rule_edges() -> void:
 	_op("prestige.pay",[],[_one("temper")],0,true,"domains/prestige/reforge.gd:apply","Requires current level/defense; burns reset stocks and run state; not free value.")
 	_op("prestige.shop",[_one("temper")],[],0,false,"domains/prestige/heirlooms.gd,domains/prestige/bench.gd","Finite Heirlooms/Great Heirlooms/Bench; prices and pay unchanged.")
 	_op("duplicate.tactics",[],[_one("marks")],0,true,"domains/bastion/tactics.gd:_roll","Maxed cards and owned modules convert eligible duplicate drops to Marks.")
-	_op("duplicate.finds",[],[_one("wallet.shards")],0,true,"domains/ventures/ventures.gd:_roll","Only maxed duplicate draws; not a conversion button.")
+	_op("duplicate.finds",[],[_one("wallet.shards")],0,true,"components/finds/component.gd:_roll","Only maxed duplicate draws; not a conversion button.")
 	for id in Chests.SIGILS:
 		_op("coffer.sigil."+id,[_one("coffers")],[_one("sigil."+id)],0,false,"components/chests/component.gd:open_coffer","First nine openings only; rotating ranks, not extra coffer consumption.")
 		_op("sigil.effect."+id,[_one("sigil."+id)],[],0,false,"domains/excavation_session.gd:apply_bonuses","Passive effect; not consumed.",true)

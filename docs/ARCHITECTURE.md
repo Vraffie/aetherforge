@@ -352,3 +352,24 @@ by Wallet; projections are detached and its nested saved section remains unchang
 The architecture manifest covers seven owners and rejects raw venture-wallet
 bypasses, while recognizing the literal saved-key ID as data.
 [Compatibility details](development/COMPONENT-WALLET-2026-12-02.md).
+
+## 2026-12-02: Finds, currency capabilities and synchronous effects
+
+`components/finds/component.gd` imports only core Saved/Chance, own Finds content,
+existing unlock data and `contracts/currency_port.gd`. Own content imports existing
+venture data only. CurrencyPort imports no owner and offers held/give/take through
+Callables, with missing/refused operations disabled. World constructs Wallet,
+Finds and legacy Ventures, binding the public currency capability and signals.
+
+Goals notifications still precede Finds counts. Each growth/find signal refreshes
+legacy combined effects, then Session bonuses synchronously at its original point.
+Construction/restore emit no signal. All eight fields retain their existing saved
+locations and merge/append/replacement semantics. Legacy Ventures retains the
+unmigrated Rank/Jobs/Farm/Goals owners and structured presentation routing; only
+Finds' public methods/projections are used for its state. Fixture rebinds also use
+World and serializers, preserving the original restore contract.
+
+The architecture suite now restricts support content/contracts and shared chance
+imports as well as eight owner entry scripts; unknown contracts fail registration.
+It rejects recognized legacy Finds state bypasses and production cycles.
+[Ordering and compatibility evidence](development/COMPONENT-FINDS-2026-12-02.md).

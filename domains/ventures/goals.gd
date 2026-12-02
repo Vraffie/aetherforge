@@ -162,7 +162,7 @@ func _pass(s, trial: Dictionary) -> void:
 	_log("Trial %s: passed with %s left" % [trial.title, _clock(run.left)])
 	run = {}
 	passed.append(trial.id)
-	s.ventures._note("Trial reward: %s" % _reward(trial))
+	s.ventures.record_note("Trial reward: %s" % _reward(trial))
 	_changed(s)
 
 func measure(s, metric: String) -> int:
@@ -178,7 +178,7 @@ func measure(s, metric: String) -> int:
 		"geodes": return s.ventures.count("geode")
 		"contracts": return contracts
 		"reforges": return s.reforges
-		"finds": return s.ventures.owned.size()
+		"finds": return s.ventures.finds_view().owned.size()
 		"trials": return passed.size()
 		"tasks": return turns.values().reduce(func(sum: int, value: int): return sum + value, 0)
 	return 0
@@ -215,7 +215,7 @@ func claim(s, key: String) -> bool:
 			if season.is_empty() or honours.has(id) or seasons.get(id, 0) < season.claims:
 				return false
 			honours.append(id)
-			s.ventures._note("%s: %s" % [season.title, _reward(season)])
+			s.ventures.record_note("%s: %s" % [season.title, _reward(season)])
 			_changed(s)
 		"mastery":
 			var track := find(Content.MASTERY, id)
@@ -225,7 +225,7 @@ func claim(s, key: String) -> bool:
 			if step >= track.steps.size() or measure(s, track.metric) < track.steps[step]:
 				return false
 			steps[id] = step + 1
-			s.ventures._note("%s mastery %d: %s" % [track.title, step + 1, _reward(track)])
+			s.ventures.record_note("%s mastery %d: %s" % [track.title, step + 1, _reward(track)])
 			_changed(s)
 		"feat":
 			var feat := find(Content.ACHIEVEMENTS, id)
@@ -239,7 +239,7 @@ func claim(s, key: String) -> bool:
 
 func _pay(s, entry: Dictionary) -> void:
 	s.ventures.give("shards", entry.shards)
-	s.ventures._note("%s: shards +%d" % [entry.title, entry.shards])
+	s.ventures.record_note("%s: shards +%d" % [entry.title, entry.shards])
 
 static func _reward(entry: Dictionary) -> String:
 	return Venture.EFFECTS[entry.effect] % entry.amount
@@ -396,7 +396,7 @@ static func _latest(lines: Array, empty: String) -> String:
 func _logs(s) -> Dictionary:
 	return _section("Logs", "Newest first.", [
 		_row("Run history", _latest(runs, "Finished Bastion runs, trials and Reforges are listed here.")),
-		_row("Acquisition log", _latest(s.ventures.history, "Finds and claimed rewards are listed here.")),
+		_row("Acquisition log", _latest(s.ventures.finds_view().history, "Finds and claimed rewards are listed here.")),
 	])
 
 func encode() -> Dictionary:

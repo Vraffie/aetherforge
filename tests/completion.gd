@@ -91,7 +91,7 @@ func _finish(s) -> void:
 		s.bench.levels[id] = PrestigeBalance.bench[id].max
 	for group in Venture.GROUPS:
 		for entry in group.items:
-			s.ventures.owned[entry.id] = maxi(1, entry.max)
+			preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned",entry.id,maxi(1, entry.max))
 	for trial in Goals.TRIALS:
 		g.passed.append(trial.id)
 	for track in Goals.MASTERY:

@@ -22,7 +22,7 @@ func with_points(points: int):
 	return s
 
 func forget_finds(s) -> void:
-	s.ventures.owned.clear()
+	preload("res://tests/component_fixture.gd").finds_field(s.ventures,"owned",{})
 	s.ventures.changed(s)
 
 func buy_all(s) -> int:

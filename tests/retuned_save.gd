@@ -299,7 +299,7 @@ func _ventures() -> void:
 	d.ventures.owned = {item.id: item.max + 3}
 	d.ventures.dry = {group.id: HIGH}
 	_keeps(d, "a collectible above its top", func(s): return s.ventures.level(item.id), item.max + 3)
-	_cuts(d, "collectible bad-luck count", func(s): return s.ventures.dry.get(group.id), group.limit - 1)
+	_cuts(d, "collectible bad-luck count", func(s): return s.ventures.finds_view().dry.get(group.id), group.limit - 1)
 	for growing in VentureContent.GROUPS:
 		if growing.has("grows"):
 			var one: Dictionary = growing.items[0]
@@ -307,7 +307,7 @@ func _ventures() -> void:
 			d.ventures.owned = {one.id: 1}
 			d.ventures.growth = {one.id: HIGH}
 			var early = _read(d)
-			check(early != null and early.ventures.growth.get(one.id) == growing.grows.per - 1, "growth cut")
+			check(early != null and early.ventures.finds_view().growth.get(one.id) == growing.grows.per - 1, "growth cut")
 			break
 	var rank: Dictionary = RankContent.RANKS[0]
 	d = _state()

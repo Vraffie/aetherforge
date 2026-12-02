@@ -61,6 +61,7 @@ var refinery = Refinery.new()
 
 func _init() -> void:
 	mining.ceiling = guardians.ceiling()
+	World.bind_venture_effects(ventures,apply_bonuses)
 
 # Primitive facts for the extracted Statistics owner; this legacy composition
 # adapter is replaced owner-by-owner as the remaining systems migrate.

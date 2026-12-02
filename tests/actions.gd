@@ -167,7 +167,7 @@ func _play_everything() -> String:
 	s.guide.step = s.guide.PREVIEW
 	run.call("finish_guide")
 	run.call("set_pins", {"ids": ["skills", "forge"]})
-	s.ventures.owned["card_pickman"] = 1
+	preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned","card_pickman",1)
 	run.call("venture_equip", {"id": "card_pickman"})
 	s.ventures.give("shards",10-s.ventures.held("shards"))
 	run.call("venture_upgrade", {"id": "card_pickman"})

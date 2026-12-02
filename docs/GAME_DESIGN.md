@@ -1183,3 +1183,10 @@ The five existing venture currencies now have a private Wallet owner and public
 grants/spends. Saved nesting, income, prices, caps, zero-entry load behavior and
 Reforge retention remain unchanged. No new currency or screen.
 [Migration and verification](development/COMPONENT-WALLET-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Finds owner
+
+Collections, equipment, growth, drop counters and acquisition history now have a
+private Finds owner. Goals-before-Finds ordering, immediate bonus updates, shard
+duplicates, prices, saved fields and Reforge retention stay identical.
+[Migration and verification](development/COMPONENT-FINDS-2026-12-02.md).

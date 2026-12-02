@@ -182,7 +182,7 @@ func _mastery_and_feats() -> void:
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 10)
 	check(g.claim(s, "mastery:mastery_depth") and s.guardians.armour() == armour - 1, "mastery cuts armour")
 	check(g.claim(s, "feat:feat_gate") and not g.claim(s, "feat:feat_gate") and s.ventures.held("shards") == 1, "an achievement pays once")
-	check("First gate: shards +1" in s.ventures.history, "claims are logged")
+	check("First gate: shards +1" in s.ventures.finds_view().history, "claims are logged")
 	s.ventures.event(s, "contract")
 	check(g.claim(s, "feat:feat_deal"), "contracts are counted")
 
@@ -212,7 +212,7 @@ func _records() -> void:
 		g.honours.append(season.id)
 	for group in Venture.GROUPS:
 		for entry in group.items:
-			s.ventures.owned[entry.id] = maxi(1, entry.max)
+			preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned",entry.id,maxi(1, entry.max))
 	# The rest of the list is checked to 100% in tests/completion.gd.
 	var goal_lines := ["Guardians beaten", "Deepest floor", "Trials passed", "Mastery steps", "Achievements", "Season rewards", "Collectibles found", "Collectibles at top level"]
 	check(g.checklist(s).filter(func(line): return goal_lines.has(line[0])).size() == goal_lines.size(), "the goal lines are listed")

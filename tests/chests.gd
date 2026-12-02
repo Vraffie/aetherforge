@@ -18,7 +18,7 @@ func mine(s, rocks: int) -> void:
 				s.strike(i)
 
 func forget_finds(s) -> void:
-	s.ventures.owned.clear()
+	preload("res://tests/component_fixture.gd").finds_field(s.ventures,"owned",{})
 	s.ventures.changed(s)
 
 func _initialize() -> void:

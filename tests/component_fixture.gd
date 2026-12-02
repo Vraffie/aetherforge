@@ -53,3 +53,27 @@ static func vein_value(owner, key: String, index: int, value: Variant) -> void:
 	saved[key][index]=str(value) if key=="held" else value
 	owner.restore(saved)
 	assert(owner.encode()==saved,"invalid Vein value fixture")
+
+static func _replace_finds(ventures, saved: Dictionary) -> void:
+	# Compose a fresh owner so legacy merge/append restore is never mistaken for
+	# an arbitrary production setter. Ports/signals bind through World only.
+	var world=preload("res://simulation/world.gd")
+	var replacement=world.create_finds(ventures.currency_port())
+	replacement.restore(saved)
+	# Legacy restore filters counters to declared find sources. Runtime contract
+	# notifications are not one; replay their no-listener notifications so this
+	# fixture-only rebind preserves the original live state without a raw setter.
+	var catalog=preload("res://content/finds.gd")
+	for source in saved.counts:
+		if not catalog.SOURCES.has(source) and catalog._listening(source).is_empty():
+			for event in range(int(saved.counts[source])): replacement.event(source,0)
+	assert(replacement.encode()==saved,"invalid Finds fixture")
+	world.bind_finds(ventures,replacement)
+static func finds_value(ventures, field: String, id: String, value: int) -> void:
+	var saved: Dictionary=ventures.finds_encode()
+	saved[field][id]=str(value) if field in ["tries","found","counts"] else value
+	_replace_finds(ventures,saved)
+static func finds_field(ventures, field: String, value: Variant) -> void:
+	var saved: Dictionary=ventures.finds_encode()
+	saved[field]=value
+	_replace_finds(ventures,saved)
