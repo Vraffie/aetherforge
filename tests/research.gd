@@ -144,7 +144,7 @@ func _effects() -> void:
 	check(learned.automata.count == 1 and one_cogs(learned) > one_cogs(plain), "Cogs")
 
 func one_cogs(s) -> int:
-	return s.stats.cogs
+	return s.stats.total("cogs")
 
 func _reforge() -> void:
 	var s = _rich()

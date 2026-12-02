@@ -180,7 +180,7 @@ func decode(raw: String) -> Dictionary:
 	s.access = Ladder.restore(d.access) if d.has("access") else Ladder.earned_before(s)
 	s.fresh = Screens.known(d.get("fresh"))
 	s.apply_bonuses()
-	s.stats.settle(s)
+	s.stats.settle(s.statistics_frame())
 	var out := {"version":int(d.version),"session":s,"saved_at":d.saved_at.to_int()}
 	if run_problem != "":
 		out["run_problem"] = run_problem

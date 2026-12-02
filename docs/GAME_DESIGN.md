@@ -1135,3 +1135,10 @@ Three-seed, three-cycle automated first-run means: level-15 target 5.93 minutes
 active / 10.41 handoff; level-30 target 8.49 / 17.00. These are scripts, not human
 playtimes or a finished balance claim. This is the separately authorized prestige
 change; the proposed component extraction is not implemented by this commit.
+
+## 2026-12-02: Stage 2 — Statistics owner
+
+Statistics is the first extracted component. Counters, bests and cycle snapshots
+now have a private owner, detached views and primitive clock/rock facts. Gameplay,
+serialized keys, retention, reward timing and partial-cycle loading stay identical.
+No chain or new player action is added. [Migration and verification](development/COMPONENT-STATISTICS-2026-12-02.md).

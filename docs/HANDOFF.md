@@ -487,3 +487,13 @@ Suggested answers are in brackets. None of them is approved.
 - Is an alloy the intended two-ore bar, and is it fine that Palecopper and
   Duskcobalt are in no alloy?
 - Balance and pacing numbers are placeholders.
+
+## 2026-12-02: Stage 2 in progress — Statistics
+
+Local component branch includes level-based Reforge prerequisite `9640c55`.
+Statistics extraction retains saved keys and behavior; 61/61 official Godot 4.4.1
+checks pass, synthetic before/after save traces and seed-77 two-cycle pacing match.
+[Evidence and migration](development/COMPONENT-STATISTICS-2026-12-02.md).
+Next: Chests, then remaining approved owners, one checked commit each. Reforge/
+floor-limit migration remains last and requires permission. No Stage 3 features,
+push, PR or merge.

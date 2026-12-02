@@ -153,9 +153,9 @@ func _unlocking() -> void:
 	for id in ["cultivation", "provisions"]:
 		check(Unlocks.goal(s, id) == "Beat the guardian on floor 6", "%s names its goal" % id)
 		var deep = Session.new()
-		deep.stats.best_floor = 6
+		preload("res://tests/component_fixture.gd").statistics(deep, "best_floor", 6)
 		check(not Unlocks.open(deep, id), "%s waits at floor 6" % id)
-		deep.stats.best_floor = 7
+		preload("res://tests/component_fixture.gd").statistics(deep, "best_floor", 7)
 		check(Unlocks.open(deep, id), "floor 7 opens %s" % id)
 	s.guardians.beaten = 1
 	check(Unlocks.open(s, "challenges") and Unlocks.open(s, "records") and not Unlocks.open(s, "mastery"), "the first guardian opens Challenges and Records")
@@ -167,7 +167,7 @@ func _unlocking() -> void:
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	check(_locked(s) == ["lodes", "collections", "companions", "tactics"], "the Reforge floor opens Reforge")
-	s.stats.best_floor = PrestigeBalance.gate_level # As play records it.
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", PrestigeBalance.gate_level)
 	s.mining.deepest = 1
 	s.automation_unlocked = true
 	check(_locked(s) == ["lodes", "collections", "companions", "tactics"], "so does automatic mining, and guardians stay beaten")

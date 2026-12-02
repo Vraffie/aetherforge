@@ -160,9 +160,7 @@ static func apply(s, seen: String) -> bool:
 		return false
 	s.temper = offer.temper_after
 	s.reforges += 1
-	s.stats.best_floor = s.best_floor()
-	s.stats.best_level = s.best_level()
-	s.stats.record_reforge(s, offer.temper_gain)
+	s.stats.record_reforge(offer.temper_gain, s.statistics_frame(), s.best_floor(), s.best_level())
 	s.ventures.goals.record_reforge(s, offer.temper_gain)
 	s.mining = Grid.new()
 	s.refinery = Refinery.new()

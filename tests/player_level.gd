@@ -2,7 +2,7 @@ extends SceneTree
 const Session = preload("res://domains/excavation_session.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
-const Statistics = preload("res://domains/statistics.gd")
+const Statistics = preload("res://components/statistics/component.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
@@ -80,7 +80,7 @@ func _earning() -> void:
 	var idle = Session.new()
 	_add_automaton(idle)
 	idle.advance(600)
-	check(idle.automata.count == 1 and idle.stats.ore > 0 and idle.xp > 0, "automatons earn XP")
+	check(idle.automata.count == 1 and idle.stats.total("ore") > 0 and idle.xp > 0, "automatons earn XP")
 
 func _gates() -> void:
 	var s = Session.new()
@@ -119,7 +119,7 @@ func _effects() -> void:
 		session.damage = 40
 		_add_automaton(session)
 		session.advance(1200)
-	check(plain.stats.cogs > 0 and greased.stats.cogs > plain.stats.cogs, "Cog salvage brings more Cogs")
+	check(plain.stats.total("cogs") > 0 and greased.stats.total("cogs") > plain.stats.total("cogs"), "Cog salvage brings more Cogs")
 
 func _reforge() -> void:
 	var s = Session.new()
@@ -143,10 +143,10 @@ func _saves() -> void:
 	var s = Session.new()
 	s.xp = PlayerLevel.total_for(9) + 130
 	s.levels.study = 2
-	s.stats.best_level = 21
+	preload("res://tests/component_fixture.gd").statistics(s, "best_level", 21)
 	var raw: String = codec.encode(s, 100)
 	var loaded: Dictionary = codec.decode(raw)
-	check(not loaded.is_empty() and loaded.session.xp == s.xp and loaded.session.levels.study == 2 and loaded.session.stats.best_level == 21, "level, XP and upgrades reload")
+	check(not loaded.is_empty() and loaded.session.xp == s.xp and loaded.session.levels.study == 2 and loaded.session.stats.view({}).best_level == 21, "level, XP and upgrades reload")
 	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "reload changes nothing")
 	# A save from before player levels has none of these.
 	var old: Dictionary = JSON.parse_string(raw)
@@ -156,7 +156,7 @@ func _saves() -> void:
 		old.levels.erase(id)
 	old.levels.prospect = 5
 	var migrated: Dictionary = codec.decode(JSON.stringify(old))
-	check(not migrated.is_empty() and migrated.session.xp == 0 and migrated.session.levels.study == 0 and migrated.session.levels.prospect == 5 and migrated.session.stats.best_level == 1, "earlier saves start at level 1")
+	check(not migrated.is_empty() and migrated.session.xp == 0 and migrated.session.levels.study == 0 and migrated.session.levels.prospect == 5 and migrated.session.stats.view({}).best_level == 1, "earlier saves start at level 1")
 	for bad in [-1, "12", 1.5, null]:
 		var copy: Dictionary = JSON.parse_string(raw)
 		copy.xp = bad

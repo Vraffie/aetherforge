@@ -195,7 +195,7 @@ func _stocks() -> void:
 	var jobs = s.ventures.jobs
 	_run(s, 20000)
 	check(jobs.ready.is_empty() and jobs.left.is_empty(), "nothing fills before its screen opens")
-	s.stats.best_floor = 4
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 4)
 	_run(s, 17999)
 	check(jobs.ready.get("parcel", 0) == 0, "a parcel takes its time")
 	_run(s, 1)
@@ -208,13 +208,13 @@ func _stocks() -> void:
 	_run(s, 1)
 	check(jobs.left.has("parcel"), "it fills again")
 	var away = Session.new()
-	away.stats.best_floor = 4
+	preload("res://tests/component_fixture.gd").statistics(away, "best_floor", 4)
 	Codec.new().catch_up(away, 100, 100 + 3600)
 	check(away.ventures.jobs.ready.get("parcel", 0) == 2, "parcels fill while away")
 
 func _machines() -> void:
 	var s = Session.new()
-	s.stats.best_floor = 4
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 4)
 	var jobs = s.ventures.jobs
 	check(not jobs.start(s, "kiln"), "no ore, no start")
 	s.mining.ores[0] = 1000
@@ -245,7 +245,7 @@ func _machines() -> void:
 
 func _teams_and_trades() -> void:
 	var s = Session.new()
-	s.stats.best_floor = 7
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 7)
 	var jobs = s.ventures.jobs
 	check(not jobs.start(s, "forage"), "an expedition needs a companion")
 	s.ventures.owned["pet_moth"] = 2
@@ -274,7 +274,7 @@ func _teams_and_trades() -> void:
 
 func _kegs_and_growth() -> void:
 	var s = Session.new()
-	s.stats.best_floor = 7
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 7)
 	var jobs = s.ventures.jobs
 	jobs.ready["assembler"] = 5
 	s.kegs.stored = 2
@@ -305,7 +305,7 @@ func _kegs_and_growth() -> void:
 
 func _job_saving() -> void:
 	var s = Session.new()
-	s.stats.best_floor = 7
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 7)
 	var jobs = s.ventures.jobs
 	s.mining.ores[0] = 5000
 	jobs.runs["kiln"] = 3
@@ -326,7 +326,7 @@ func _job_saving() -> void:
 	var one = Session.new()
 	var many = Session.new()
 	for each in [one, many]:
-		each.stats.best_floor = 7
+		preload("res://tests/component_fixture.gd").statistics(each, "best_floor", 7)
 		each.mining.ores[0] = 5000
 		each.ventures.jobs.runs["cast"] = 3
 		each.ventures.jobs.toggle_repeat(each, "cast")
@@ -382,7 +382,7 @@ func _ranks() -> void:
 	v.give("scrip", 100)
 	check(s.raise_rank("monument_gate") and s.guardians.cut == 3, "a monument cuts armour at once")
 	v.owned["fish_eel"] = 1
-	s.stats.best_floor = 30
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	check(s.raise_rank("tribute_tide") and not s.raise_rank("tribute_tide"), "each tribute needs more fish")
 	var codec = Codec.new()
 	var raw: String = codec.encode(s, 0)
@@ -404,7 +404,7 @@ func _spells_and_stars() -> void:
 	var s = Session.new()
 	var v = s.ventures
 	var jobs = v.jobs
-	s.stats.best_floor = 30
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	s.mining.ores[0] = 100000
 	v.give("reagent", 100)
 	check(not jobs.start(s, "spell_edge"), "a spell needs the arcanist")
@@ -433,7 +433,7 @@ func _spells_and_stars() -> void:
 func _shells_and_study() -> void:
 	var s = Session.new()
 	var v = s.ventures
-	s.stats.best_floor = 30
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	v.give("fuel", 100)
 	check(not s.raise_rank("tune_breaker"), "needs the shell")
 	s.automata.count = 1
@@ -470,7 +470,7 @@ func _pages() -> void:
 		for entry in group.items:
 			s.ventures.owned[entry.id] = 1
 	s.ventures.give("shards", 100)
-	s.stats.best_floor = 30
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	for screen in Content.SCREENS:
 		var data: Dictionary = s.ventures.view(s, screen)
 		check(data.intro != "" and not data.sections.is_empty(), "%s has content" % screen)

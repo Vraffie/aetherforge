@@ -21,7 +21,7 @@ const Swarm = preload("res://domains/automata/swarm.gd")
 const AutomataBalance = preload("res://content/balance/automata.gd")
 const Screens = preload("res://domains/screens.gd")
 const Large = preload("res://core/large.gd")
-const Statistics = preload("res://domains/statistics.gd")
+const World = preload("res://simulation/world.gd")
 const Ventures = preload("res://domains/ventures/ventures.gd")
 const Tactics = preload("res://domains/bastion/tactics.gd")
 const Swing = preload("res://domains/mining/swing.gd")
@@ -58,7 +58,7 @@ var reforges: int = 0
 var skills: Array[String] = [] # Owned skills, in the order bought.
 var automata = Swarm.new()
 var pins: Array[String] = Screens.DEFAULT_PINS.duplicate() # Screens on the bottom bar, in order.
-var stats = Statistics.new()
+var stats = World.create_statistics()
 var ventures = Ventures.new() # The smaller systems: collections and the like.
 var tactics = Tactics.new() # Bastion loadout, tactic cards, modules and presets.
 var mining = Grid.new()
@@ -67,9 +67,16 @@ var refinery = Refinery.new()
 func _init() -> void:
 	mining.ceiling = guardians.ceiling()
 
+# Primitive facts for the extracted Statistics owner; this legacy composition
+# adapter is replaced owner-by-owner as the remaining systems migrate.
+func statistics_frame() -> Dictionary:
+	return World.statistics_frame(sim_ticks,offline_ticks,chests.rocks_broken)
+func statistics_view() -> Dictionary:
+	return stats.view(statistics_frame())
+
 # The deepest floor of any cycle; Reforge resets the one in `mining`.
 func best_floor() -> int:
-	return maxi(stats.best_floor, mining.deepest)
+	return maxi(stats.recorded_floor(), mining.deepest)
 
 func set_pins(ids: Array) -> bool:
 	if not Screens.valid(ids) or Array(pins) == ids:
@@ -167,7 +174,7 @@ func gain_xp(hundredths: int) -> int:
 
 # The highest player level ever reached.
 func best_level() -> int:
-	return maxi(stats.best_level, player_level())
+	return maxi(stats.recorded_level(), player_level())
 
 # Buys up to `limit` levels at once and returns how many were bought.
 func buy(id: String, limit: int = 1) -> int:

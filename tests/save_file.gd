@@ -142,9 +142,9 @@ func _largest() -> void:
 	s.bastion.marks = most
 	s.automata.cogs = most
 	for total in s.stats.TOTALS:
-		s.stats.set(total, most)
-	s.stats.best_floor = 30
-	s.stats.best_level = PlayerLevel.MAX_LEVEL
+		preload("res://tests/component_fixture.gd").statistics(s, total, most)
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
+	preload("res://tests/component_fixture.gd").statistics(s, "best_level", PlayerLevel.MAX_LEVEL)
 	s.xp = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL)
 	check(codec.save_slot(SLOT, s, most), "a very large game saves")
 	check(FileAccess.get_file_as_string(SLOT).length() < 32768, "with plenty of room under the limit")

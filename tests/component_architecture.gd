@@ -1,0 +1,39 @@
+extends SceneTree
+## Strict for extracted owners; legacy systems are not claimed migrated.
+const Dependencies=preload("res://tools/dependency_map.gd")
+const OWNERS: Dictionary={"components/statistics/component.gd":["core/saved.gd","content/statistics.gd","contracts/statistics_frame.gd"]}
+const RAW_FIELDS: String="ore|bars|cogs|marks|temper|best_floor|best_level|best_temper|fastest|cycle_known|cycle|_state|_unstarted"
+var failures: Array[String]=[]
+static func violations(file: String, code: String) -> Array[String]:
+	var out: Array[String]=[]
+	if OWNERS.has(file):
+		var literal:=RegEx.create_from_string('(?:preload|load)\\(\\s*["\']res://([^"\']+)["\']|extends\\s+["\']res://([^"\']+)["\']')
+		for hit in literal.search_all(code):
+			var path: String=hit.get_string(1) if hit.get_string(1)!="" else hit.get_string(2)
+			if path not in OWNERS[file]: out.append(file+": forbidden import "+path)
+		if RegEx.create_from_string('\\b(?:s|session)\\.').search(code): out.append(file+": Session-shaped dependency")
+		if RegEx.create_from_string('(?:preload|load)\\(\\s*[^\\s"\']').search(code): out.append(file+": dynamic script dependency")
+	else:
+		if RegEx.create_from_string('\\bstats\\.(?:'+RAW_FIELDS+')\\b').search(code): out.append(file+": Statistics state access")
+		if RegEx.create_from_string('\\bstats\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Statistics state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.stats\\b').search_all(code):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+RAW_FIELDS+')\\b').search(code): out.append(file+": aliased Statistics state access")
+	return out
+func _initialize() -> void:
+	var graph:=Dependencies.build()
+	if not graph.import_cycles.is_empty(): failures.append("circular production imports: "+str(graph.import_cycles))
+	var files: Array=[]
+	for folder in Dependencies.ROOTS: Dependencies._files("res://"+folder,files)
+	for path in files:
+		var file: String=path.trim_prefix("res://")
+		if file.begins_with("components/") and not OWNERS.has(file): failures.append("owner missing dependency allowlist: "+file)
+		failures.append_array(violations(file,FileAccess.get_file_as_string(path)))
+	for edge in graph.imports:
+		if OWNERS.has(edge.target) and edge.file!="simulation/world.gd": failures.append("component constructor import outside composition: "+edge.file)
+	if violations("components/statistics/component.gd",'const Other=preload("res://domains/mining/grid.gd")').is_empty(): failures.append("forbidden import negative fixture missed")
+	if violations("components/statistics/component.gd",'func x(session): return session.mining.nodes').is_empty(): failures.append("Session dependency negative fixture missed")
+	if violations("ui/example.gd",'var mirror=s.stats\nmirror.ore=1').is_empty(): failures.append("aliased state negative fixture missed")
+	if violations("ui/example.gd",'s.stats.get("ore")').is_empty(): failures.append("reflection negative fixture missed")
+	for message in failures: printerr(message)
+	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
+	quit(0 if failures.is_empty() else 1)

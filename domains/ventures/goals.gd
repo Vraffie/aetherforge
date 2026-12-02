@@ -172,8 +172,8 @@ func measure(s, metric: String) -> int:
 		"floor": return s.best_floor()
 		"level": return s.best_level()
 		"guardians": return s.guardians.beaten
-		"bars": return s.stats.bars
-		"cogs": return s.stats.cogs
+		"bars": return s.stats.total("bars")
+		"cogs": return s.stats.total("cogs")
 		"automatons": return s.automata.count
 		"waves": return s.bastion.cleared_waves
 		"geodes": return s.ventures.count("geode")

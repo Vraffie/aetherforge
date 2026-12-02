@@ -254,3 +254,20 @@ retain all prior fields; malformed extension data falls back safely. State versi
 7, envelope content 15/format 1 remain unchanged. This is an authorized behavior
 change with save tests, separate from a future behavior-preserving component move.
 See [the implementation evidence](development/LEVEL-REFORGE-2026-12-01.md).
+
+## 2026-12-02: enforced Statistics boundary
+
+The first Stage 2 owner is `components/statistics/component.gd`. Its exact allowed
+imports are `core/saved.gd`, `content/statistics.gd` and
+`contracts/statistics_frame.gd`. Only `simulation/world.gd` imports its constructor
+in production. The frame contract and own content import no owner. Public calls
+are income, totals/bests, detached view, cycle facts, encode/restore, Reforge
+notification/retention, unlock/actions and a no-op deterministic step.
+
+Legacy adapters awaiting migration: Session (income, clocks, best projections),
+Farm/Tactics (public income), Goals (totals), Reforge (pre-reset notification),
+Save (existing stats section and settle), UI (detached Session projection). They
+may call the public interface; none may access Statistics fields. Other legacy
+owners remain unchanged and are not claimed isolated. `tests/component_architecture.gd`
+enforces the extracted-owner manifest, constructor boundary, recognized forbidden
+state access and acyclic production imports. See [scope and limits](development/COMPONENT-STATISTICS-2026-12-02.md).

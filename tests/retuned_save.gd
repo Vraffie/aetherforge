@@ -149,7 +149,7 @@ func _mine() -> void:
 	d = _state()
 	d.stats.best_floor = Grid.MAX_FLOOR + 4
 	d.stats.best_level = PlayerLevel.MAX_LEVEL + 4
-	_keeps(d, "best floor and level", func(s): return [s.stats.best_floor, s.stats.best_level], [Grid.MAX_FLOOR + 4, PlayerLevel.MAX_LEVEL + 4])
+	_keeps(d, "best floor and level", func(s): return [s.stats.view({}).best_floor, s.stats.view({}).best_level], [Grid.MAX_FLOOR + 4, PlayerLevel.MAX_LEVEL + 4])
 
 func _forge_and_chests() -> void:
 	var d := _state()

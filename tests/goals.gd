@@ -179,7 +179,7 @@ func _mastery_and_feats() -> void:
 	var armour: int = s.guardians.armour()
 	check(g.claim(s, "mastery:mastery_gates") and g.claim(s, "mastery:mastery_gates") and not g.claim(s, "mastery:mastery_gates"), "steps in order, as far as earned")
 	check(s.ventures.bonus("damage") == 8, "each step adds")
-	s.stats.best_floor = 10
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 10)
 	check(g.claim(s, "mastery:mastery_depth") and s.guardians.armour() == armour - 1, "mastery cuts armour")
 	check(g.claim(s, "feat:feat_gate") and not g.claim(s, "feat:feat_gate") and s.ventures.held("shards") == 1, "an achievement pays once")
 	check("First gate: shards +1" in s.ventures.history, "claims are logged")
@@ -201,7 +201,7 @@ func _records() -> void:
 	check(g.runs.size() == Goals.LOG_SIZE, "the history is bounded")
 	# Everything done reads as complete.
 	s.guardians.beaten = 10
-	s.stats.best_floor = 30
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	for trial in Content.TRIALS:
 		g.passed.append(trial.id)
 	for track in Content.MASTERY:

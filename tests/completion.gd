@@ -68,7 +68,7 @@ func _rounding() -> void:
 # Sets every counted thing to its top.
 func _finish(s) -> void:
 	var g = s.ventures.goals
-	s.stats.best_floor = 30
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	s.guardians.beaten = 10
 	for project in Research.PROJECTS:
 		s.research.done.append(project.id)
@@ -142,28 +142,28 @@ func _play(s, ticks: int) -> void:
 
 func _cycle() -> void:
 	var s = Session.new()
-	check(s.stats.cycle_known and s.stats.this_cycle(s).rocks == 0, "a new game is its first cycle")
+	check(s.stats.view({}).cycle_known and s.stats.this_cycle(s.statistics_frame()).rocks == 0, "a new game is its first cycle")
 	_play(s, 2400)
 	s.chests.rocks_broken = 50
-	s.stats.ore = 70
-	check(s.stats.this_cycle(s).rocks == 50 and s.stats.this_cycle(s).ore == 70 and s.stats.cycle_played(s) == 2400, "the cycle counts from the start")
+	preload("res://tests/component_fixture.gd").statistics(s, "ore", 70)
+	check(s.stats.this_cycle(s.statistics_frame()).rocks == 50 and s.stats.this_cycle(s.statistics_frame()).ore == 70 and s.stats.cycle_played(s.statistics_frame()) == 2400, "the cycle counts from the start")
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	s.bastion.best[0] = 1
 	var gain: int = Reforge.preview(s).temper_gain
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforges")
-	check(s.stats.temper == gain and s.stats.best_temper == gain and s.stats.fastest == 2400, "a Reforge records its Temper and time")
-	check(s.stats.this_cycle(s).rocks == 0 and s.stats.cycle_played(s) == 0, "and starts a new cycle")
+	check(s.stats.total("temper") == gain and s.stats.view({}).best_temper == gain and s.stats.view({}).fastest == 2400, "a Reforge records its Temper and time")
+	check(s.stats.this_cycle(s.statistics_frame()).rocks == 0 and s.stats.cycle_played(s.statistics_frame()) == 0, "and starts a new cycle")
 	s.advance(1200)
 	s.mining.deepest = 30
 	s.xp = preload("res://domains/player_level.gd").total_for(30)
 	var second: int = Reforge.preview(s).temper_gain
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforges again")
-	check(s.stats.temper == gain + second and s.stats.best_temper == maxi(gain, second) and s.stats.fastest == 1200, "totals add up, best and fastest are kept")
+	check(s.stats.total("temper") == gain + second and s.stats.view({}).best_temper == maxi(gain, second) and s.stats.view({}).fastest == 1200, "totals add up, best and fastest are kept")
 	_play(s, 4000)
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
-	check(Reforge.apply(s, Reforge.preview(s).revision) and s.stats.fastest == 1200, "a slower cycle is not the fastest")
+	check(Reforge.apply(s, Reforge.preview(s).revision) and s.stats.view({}).fastest == 1200, "a slower cycle is not the fastest")
 
 func _saving() -> void:
 	var s = Session.new()
@@ -175,8 +175,8 @@ func _saving() -> void:
 	Reforge.apply(s, Reforge.preview(s).revision)
 	s.chests.rocks_broken = 20
 	var loaded = codec.decode(codec.encode(s, 1)).session
-	check(loaded.stats.temper == s.stats.temper and loaded.stats.best_temper == s.stats.best_temper and loaded.stats.fastest == s.stats.fastest, "the new totals are saved")
-	check(loaded.stats.cycle_known and loaded.stats.this_cycle(loaded).rocks == 11, "the cycle start is saved")
+	check(loaded.stats.total("temper") == s.stats.total("temper") and loaded.stats.view({}).best_temper == s.stats.view({}).best_temper and loaded.stats.view({}).fastest == s.stats.view({}).fastest, "the new totals are saved")
+	check(loaded.stats.view({}).cycle_known and loaded.stats.this_cycle(loaded.statistics_frame()).rocks == 11, "the cycle start is saved")
 	# An earlier save, with Reforges and no cycle start: counted from the load on.
 	var state: Dictionary = JSON.parse_string(codec.encode(s, 1))
 	state.stats.erase("cycle")
@@ -187,15 +187,15 @@ func _saving() -> void:
 	var old = codec.decode(JSON.stringify(state))
 	check(not old.is_empty(), "an earlier save loads")
 	var o = old.session
-	check(not o.stats.cycle_known and o.stats.this_cycle(o).rocks == 0 and o.stats.temper == 0 and o.stats.fastest == 0, "and its cycle starts at the load")
+	check(not o.stats.view({}).cycle_known and o.stats.this_cycle(o.statistics_frame()).rocks == 0 and o.stats.total("temper") == 0 and o.stats.view({}).fastest == 0, "and its cycle starts at the load")
 	o.chests.rocks_broken += 4
 	var again = codec.decode(codec.encode(o, 1)).session
-	check(not again.stats.cycle_known and again.stats.this_cycle(again).rocks == 4, "the partial cycle survives a reload")
+	check(not again.stats.view({}).cycle_known and again.stats.this_cycle(again.statistics_frame()).rocks == 4, "the partial cycle survives a reload")
 	o.mining.deepest = PrestigeBalance.gate_level
 	o.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	o.advance(100)
 	Reforge.apply(o, Reforge.preview(o).revision)
-	check(o.stats.cycle_known and o.stats.fastest == 0, "a partial cycle is never the fastest, and the next is full")
+	check(o.stats.view({}).cycle_known and o.stats.view({}).fastest == 0, "a partial cycle is never the fastest, and the next is full")
 	# Bad values never refuse a save.
 	for odd in [{"cycle": "x"}, {"cycle": {"ticks": "-4"}}, {"cycle": [1]}, {"temper": -5, "best_temper": "1.5", "fastest": {}}, {"cycle_known": "yes"}, {"cycle": {"ticks": "1", "away": "0", "rocks": "99999999999999999999", "ore": "0", "bars": "0"}}]:
 		var bad: Dictionary = JSON.parse_string(codec.encode(s, 1))
@@ -204,12 +204,12 @@ func _saving() -> void:
 		check(not result.is_empty(), "loads with stats %s" % str(odd))
 		if not result.is_empty():
 			var r = result.session
-			check(r.stats.temper >= 0 and r.stats.fastest >= 0 and r.stats.this_cycle(r).rocks >= 0, "and reads sensibly with %s" % str(odd))
+			check(r.stats.total("temper") >= 0 and r.stats.view({}).fastest >= 0 and r.stats.this_cycle(r.statistics_frame()).rocks >= 0, "and reads sensibly with %s" % str(odd))
 
 func _records_agree() -> void:
 	var s = Session.new()
 	s.guardians.beaten = 3
-	s.stats.best_floor = 12
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 12)
 	var g = s.ventures.goals
 	var records: Dictionary = g.view(s, "records")
 	var heading: String = records.sections[0].title
@@ -220,7 +220,7 @@ func _records_agree() -> void:
 func _screen() -> void:
 	var s = Session.new()
 	s.guardians.beaten = 2
-	s.stats.best_floor = 9
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 9)
 	var page = StatisticsPage.new()
 	root.add_child(page)
 	page.show_state(s)

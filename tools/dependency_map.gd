@@ -1,6 +1,6 @@
 extends RefCounted
 ## Static evidence, not a claim that aliases/reflection are fully understood.
-const ROOTS: Array[String] = ["core","content","domains","simulation","persistence","ui","art"]
+const ROOTS: Array[String] = ["components","contracts","core","content","domains","simulation","persistence","ui","art"]
 const FIELDS: Dictionary = {"mining":"mining","refinery":"forge","automata":"automata","bastion":"bastion","tactics":"tactics","research":"research","market":"market","guardians":"guardians","chests":"chests","geodes":"geodes","lodes":"lodes","kegs":"kegs","veins":"veins","ventures":"ventures","stats":"statistics","skills":"skills","bench":"prestige","temper":"prestige","heirlooms":"prestige","great_heirlooms":"prestige","reforges":"prestige","xp":"level","levels":"mining","guide":"guide"}
 
 static func _files(path: String, out: Array) -> void:

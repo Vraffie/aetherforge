@@ -733,7 +733,7 @@ func _farm_session(floor_number: int) -> Variant:
 	var s = Session.new()
 	s.heirloom_seed = 77
 	s.guide.step = s.guide.DONE
-	s.stats.best_floor = floor_number
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", floor_number)
 	s.mining.deepest = floor_number
 	s.mining.ores.fill(1000000)
 	s.refinery.stock.fill(1000)

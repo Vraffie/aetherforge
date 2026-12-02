@@ -157,7 +157,7 @@ func _garden() -> void:
 	check(shell.rail_buttons.cultivation.button.disabled,"Garden is locked in a new game")
 	main.session = fixture(true)
 	main.guardians_seen = main.session.guardians.beaten
-	main.session.stats.best_floor = 30
+	preload("res://tests/component_fixture.gd").statistics(main.session, "best_floor", 30)
 	main._refresh()
 	check(not shell.rail_buttons.cultivation.button.disabled,"Garden opens once reached")
 	var farm = main.session.ventures.farm
