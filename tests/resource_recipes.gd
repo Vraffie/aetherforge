@@ -303,8 +303,10 @@ func _damaged() -> void:
 			"duplicate": work.paid.lines.append(work.paid.lines[0].duplicate())
 		bind_farm(s, saved)
 		check(queue(s).size() == 1 and not queue(s)[0].has("paid"), "%s: a receipt that cannot be right is left out" % mode)
-		# The work can still be dropped, and nothing is returned twice, because nothing is owed.
-		check(s.provision_cancel(0) and queue(s).is_empty() and lanes(s) == paid, "%s: cancel drops the work and returns nothing" % mode)
+		# Cancelling is refused, so the work finishes and nothing is lost or returned twice.
+		check(not s.provision_cancel(0) and queue(s).size() == 1 and lanes(s) == paid, "%s: cancel is refused and changes nothing" % mode)
+		var farm = s.ventures.farm
+		check(not farm.refunds(s, 0), "%s: the warning does not promise a refund" % mode)
 
 func _legacy() -> void:
 	var s = stage(null)

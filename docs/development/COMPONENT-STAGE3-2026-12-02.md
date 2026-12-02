@@ -56,9 +56,10 @@ checked, so duplicate inputs cannot be paid twice or overflow while being counte
 
 ## Known trade-offs
 
-- A queue entry whose receipt is missing or damaged cancels as plain work: kept
-  inputs that were paid are not returned. Returning them would need guessing from
-  current prices, which can duplicate or lose resources, so the entry is dropped.
+- A queue entry with `inputs` whose receipt is missing or damaged cannot be cancelled:
+  the cancel is refused and the work finishes. Returning kept inputs would need
+  guessing from current prices, which can duplicate or lose resources, and dropping
+  the entry would lose them. Entries without `inputs` are unaffected.
 - A tampered save can inflate a receipt's amounts. This is not defended; a save file
   can already be edited to give anything. A receipt is trusted only after the
   shape, epoch and per-line limits check out.
@@ -79,11 +80,12 @@ bar lines. Its non-blocking concerns, kept as limits for later recipes:
 - A recipe whose inputs include its own output item counts the entry being cancelled
   in the item room, understating it by one.
 - Before a shipped item moves from `cost` to `inputs`, saves queued under the old
-  form have no receipt and need a rule; refusing a cancel without a receipt (so the
-  work finishes) is safer than dropping it and should be adopted first.
+  form have no receipt and need a rule. Cancel is now refused without a receipt
+  (adopted after the review), so such work finishes rather than being dropped.
 - An older build loading a new save drops `paid` from queue entries.
-- The cancel warning text still reads the legacy refund view, so it can misdescribe
-  an `inputs` recipe.
+- The cancel warning for an `inputs` recipe now says only the crops come back when
+  there is no receipt; with a receipt it still reads the legacy view and can
+  misdescribe the exact inputs.
 
 ## Checks
 
