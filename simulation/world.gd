@@ -1,4 +1,5 @@
 extends RefCounted
+const Preferences=preload("res://components/preferences/component.gd")
 const Clock=preload("res://components/clock/component.gd")
 const Prestige=preload("res://components/prestige/component.gd")
 const PrestigeContext=preload("res://contracts/prestige_context.gd")
@@ -536,3 +537,6 @@ static func prestige_context(s):
 	return PrestigeContext.new(func(key,id):return prestige_fact(s,key,id),func(id):return prestige_gate(s,id),s.apply_bonuses,func(gain):prestige_reset(s,gain),func(saved):return prestige_restore_bench(s,saved))
 
 static func create_clock()->Clock:return Clock.new()
+
+static func create_preferences()->Preferences:
+	return Preferences.new()

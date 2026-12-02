@@ -2,6 +2,7 @@ extends SceneTree
 ## Strict for extracted owners; legacy systems are not claimed migrated.
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
+	"components/preferences/component.gd":["content/preferences.gd"],
 	"components/clock/component.gd":[],
 	"components/prestige/component.gd":["content/reforge.gd","content/heirlooms.gd","content/bench.gd","content/balance/prestige.gd","content/balance/automata.gd","content/balance/unlocks.gd","core/saved.gd","contracts/prestige_context.gd"],
 	"components/bench/component.gd":["content/bench.gd","contracts/currency_port.gd","core/saved.gd","content/balance/prestige.gd"],
@@ -31,6 +32,7 @@ const OWNERS: Dictionary={
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const SUPPORT: Dictionary={
+	"content/preferences.gd":[],
 	"components/clock/testing.gd":[],
 	"components/prestige/testing.gd":[],"contracts/prestige_context.gd":[],"content/heirlooms.gd":["core/saved.gd","content/balance/prestige.gd"],"content/reforge.gd":["content/level.gd","content/heirlooms.gd","content/bench.gd","content/balance/automata.gd","content/balance/prestige.gd"],
 	"components/bench/testing.gd":[],"content/bench.gd":["content/balance/prestige.gd","content/level.gd"],

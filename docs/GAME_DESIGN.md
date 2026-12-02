@@ -1342,3 +1342,9 @@ Stage 2 moves total simulation ticks and credited away ticks into Clock. Fixed
 phases, catch-up limits, saved counter strings and Reforge retention stay identical.
 Partial catch-up advances total ticks; credited away ticks change once, on completion.
 No offline limit, production rate or automatic-Reforge behavior changes are added.
+
+## 2026-12-02: Device preferences ownership
+
+Stage 2 isolates the existing device preferences. Reduced motion and notation keep
+their defaults, path and JSON representation. They survive Reforge and unreadable
+game saves. No new setting, screen, game-save field or gameplay behavior is added.

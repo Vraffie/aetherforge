@@ -780,3 +780,15 @@ Read-only projections use safe empty time facts. Reforge keeps Clock. Package-on
 fixtures remain forbidden in production; architecture checks cover 27 owners.
 Completion projection, preferences, persistence and final shared coordination are
 still pending. [Evidence](development/COMPONENT-CLOCK-2026-12-02.md).
+
+## 2026-12-02: Device preferences boundary
+
+World alone constructs Preferences. The owner imports content/preferences only;
+that metadata imports nothing. Its persisted state is the separate device file,
+with no gameplay cache. Public read/write and pure encode/restore expose existing
+JSON, matching-type filtering, unknown-key write preservation and file-size budget.
+The legacy persistence path forwards through World. Reforge and game time have
+no operation on device state. Device display choices retain their existing UI
+path; gameplay actions still use Game.act. There are 28 declared owners.
+No UI source, saved screen ID or save-slot schema changes.
+[Evidence](development/COMPONENT-PREFERENCES-2026-12-02.md).

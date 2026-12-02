@@ -1,0 +1,248 @@
+{
+  "baseline": "8a30fd9",
+  "cases": [
+    {
+      "initial": null,
+      "name": "preferences-0",
+      "trace": {
+        "after": {
+          "notation": "standard",
+          "reduced_motion": true
+        },
+        "before": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "defaults": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "raw": "{\"future\":{\"enabled\":true},\"notation\":\"standard\",\"reduced_motion\":true}",
+        "written": true
+      },
+      "values": {
+        "future": {
+          "enabled": true
+        },
+        "notation": "standard",
+        "reduced_motion": true
+      }
+    },
+    {
+      "initial": "",
+      "name": "preferences-1",
+      "trace": {
+        "after": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "before": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "defaults": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "raw": "{\"future\":{\"enabled\":true},\"notation\":\"standard\",\"reduced_motion\":false}",
+        "written": true
+      },
+      "values": {
+        "future": {
+          "enabled": true
+        },
+        "notation": "standard",
+        "reduced_motion": false
+      }
+    },
+    {
+      "initial": "broken",
+      "name": "preferences-2",
+      "trace": {
+        "after": {
+          "notation": "standard",
+          "reduced_motion": true
+        },
+        "before": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "defaults": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "raw": "{\"future\":{\"enabled\":true},\"notation\":\"standard\",\"reduced_motion\":true}",
+        "written": true
+      },
+      "values": {
+        "future": {
+          "enabled": true
+        },
+        "notation": "standard",
+        "reduced_motion": true
+      }
+    },
+    {
+      "initial": "[true]",
+      "name": "preferences-3",
+      "trace": {
+        "after": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "before": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "defaults": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "raw": "{\"future\":{\"enabled\":true},\"notation\":\"standard\",\"reduced_motion\":false}",
+        "written": true
+      },
+      "values": {
+        "future": {
+          "enabled": true
+        },
+        "notation": "standard",
+        "reduced_motion": false
+      }
+    },
+    {
+      "initial": "{\"reduced_motion\":true,\"notation\":\"scientific\"}",
+      "name": "preferences-4",
+      "trace": {
+        "after": {
+          "notation": "standard",
+          "reduced_motion": true
+        },
+        "before": {
+          "notation": "scientific",
+          "reduced_motion": true
+        },
+        "defaults": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "raw": "{\"future\":{\"enabled\":true},\"notation\":\"standard\",\"reduced_motion\":true}",
+        "written": true
+      },
+      "values": {
+        "future": {
+          "enabled": true
+        },
+        "notation": "standard",
+        "reduced_motion": true
+      }
+    },
+    {
+      "initial": "{\"reduced_motion\":1,\"notation\":false}",
+      "name": "preferences-5",
+      "trace": {
+        "after": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "before": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "defaults": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "raw": "{\"future\":{\"enabled\":true},\"notation\":\"standard\",\"reduced_motion\":false}",
+        "written": true
+      },
+      "values": {
+        "future": {
+          "enabled": true
+        },
+        "notation": "standard",
+        "reduced_motion": false
+      }
+    },
+    {
+      "initial": "{\"notation\":\"custom future value\",\"unknown\":42}",
+      "name": "preferences-6",
+      "trace": {
+        "after": {
+          "notation": "standard",
+          "reduced_motion": true
+        },
+        "before": {
+          "notation": "custom future value",
+          "reduced_motion": false
+        },
+        "defaults": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "raw": "{\"future\":{\"enabled\":true},\"notation\":\"standard\",\"reduced_motion\":true}",
+        "written": true
+      },
+      "values": {
+        "future": {
+          "enabled": true
+        },
+        "notation": "standard",
+        "reduced_motion": true
+      }
+    },
+    {
+      "initial": "{\"reduced_motion\":true,\"padding\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      "name": "preferences-7",
+      "trace": {
+        "after": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "before": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "defaults": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "raw": "{\"future\":{\"enabled\":true},\"notation\":\"standard\",\"reduced_motion\":false}",
+        "written": true
+      },
+      "values": {
+        "future": {
+          "enabled": true
+        },
+        "notation": "standard",
+        "reduced_motion": false
+      }
+    },
+    {
+      "initial": "{\"reduced_motion\":true}",
+      "name": "preferences-8",
+      "trace": {
+        "after": {
+          "notation": "standard",
+          "reduced_motion": true
+        },
+        "before": {
+          "notation": "standard",
+          "reduced_motion": true
+        },
+        "defaults": {
+          "notation": "standard",
+          "reduced_motion": false
+        },
+        "raw": "{\"future\":{\"enabled\":true},\"notation\":\"standard\",\"reduced_motion\":true}",
+        "written": true
+      },
+      "values": {
+        "future": {
+          "enabled": true
+        },
+        "notation": "standard",
+        "reduced_motion": true
+      }
+    }
+  ]
+}

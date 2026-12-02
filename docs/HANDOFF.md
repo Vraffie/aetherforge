@@ -792,3 +792,12 @@ See [Clock report](development/COMPONENT-CLOCK-2026-12-02.md).
 Next: preferences, persistence, Completion projection, shared composition and final
 audit. Continue autonomously within Stage 2; stop before new features. No pushes,
 PRs or merges.
+
+## 2026-12-02 — Stage 2 Preferences owner
+
+Twenty-eight owners extracted. Device preferences have independent IO and tolerant
+JSON restoration, preserving defaults and their separate file. Independent review
+approved. Full check/pacing results are recorded in the linked report.
+See [Preferences report](development/COMPONENT-PREFERENCES-2026-12-02.md).
+Continue with Completion projection, persistence and final shared composition;
+Stage 2 remains incomplete. No new features, pushes, PRs or merges.
