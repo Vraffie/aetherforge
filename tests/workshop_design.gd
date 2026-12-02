@@ -23,7 +23,7 @@ func fixture(progressed: bool):
 	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 	if progressed:
 		s.reforges = 1
-		s.guardians.beaten = 10
+		preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 		s.mining.deepest = 30
 		s.automation_unlocked = true
 		s.xp.restore(preload("res://domains/player_level.gd").total_for(30))
@@ -41,7 +41,7 @@ func _run() -> void:
 	var shell = main.workshop
 	for progressed in [false,true]:
 		main.session = fixture(progressed)
-		main.guardians_seen = main.session.guardians.beaten
+		main.guardians_seen = main.session.guardians.beaten()
 		main._refresh()
 		var before: String = main.codec.encode(main.session,1)
 		for extent in [Vector2i(360,800),Vector2i(375,667),Vector2i(390,844),Vector2i(412,915),Vector2i(430,932),Vector2i(667,375),Vector2i(844,390),Vector2i(932,430),Vector2i(720,900),Vector2i(768,1024),Vector2i(800,1280),Vector2i(820,1180),Vector2i(834,1194),Vector2i(1024,1366),Vector2i(1024,768),Vector2i(1180,820),Vector2i(1280,800),Vector2i(1366,1024),Vector2i(1280,720),Vector2i(1440,810),Vector2i(1920,1080)]:
@@ -156,7 +156,7 @@ func _garden() -> void:
 	main._refresh()
 	check(shell.rail_buttons.cultivation.button.disabled,"Garden is locked in a new game")
 	main.session = fixture(true)
-	main.guardians_seen = main.session.guardians.beaten
+	main.guardians_seen = main.session.guardians.beaten()
 	preload("res://tests/component_fixture.gd").statistics(main.session, "best_floor", 30)
 	main._refresh()
 	check(not shell.rail_buttons.cultivation.button.disabled,"Garden opens once reached")

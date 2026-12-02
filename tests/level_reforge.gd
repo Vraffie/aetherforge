@@ -16,7 +16,7 @@ func _initialize() -> void:
 		check(Reforge.base_gain(pair[0])==pair[1] and Reforge.base_gain(pair[0],true)==pair[1],"approved pay at level %d" % pair[0])
 	var s=Session.new()
 	s.mining.deepest=30
-	s.guardians.beaten=10
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	at_level(s,14)
 	var codec=Save.new()
@@ -76,7 +76,7 @@ func _initialize() -> void:
 		check(not old_heat.is_empty() and old_heat.session.temper==50,"version-5 Heat is preserved")
 	var high=Session.new()
 	high.mining.deepest=30
-	high.guardians.beaten=10
+	preload("res://tests/component_fixture.gd").guardians(high.guardians,{"beaten":10})
 	preload("res://tests/component_fixture.gd").bastion_path(high.bastion,"best",[0],1)
 	at_level(high,100)
 	check(Reforge.apply(high,Reforge.revision(high)) and high.temper==53,"a retained level-100 run earns the new payout")
@@ -88,7 +88,7 @@ func _initialize() -> void:
 	automatic.reforges=1
 	automatic.temper=10
 	automatic.bench.levels={"clockwork":1}
-	automatic.guardians.beaten=10
+	preload("res://tests/component_fixture.gd").guardians(automatic.guardians,{"beaten":10})
 	automatic.mining.deepest=30
 	var game=Game.new(automatic)
 	check(game.act("set_auto_reforge",{"on":true,"level":20,"minutes":5}).ok,"level target is set through Game.act")

@@ -79,7 +79,7 @@ func _run() -> void:
 	root.add_child(main)
 	main.set_process(false)
 	main.session.guide.restore(main.session.guide.encode().merged({"step":main.session.guide.DONE},true))
-	main.session.guardians.beaten = 10
+	preload("res://tests/component_fixture.gd").guardians(main.session.guardians,{"beaten":10})
 	main.guardians_seen = 10
 	main.session.apply_bonuses()
 	for extent in [Vector2i(390,844),Vector2i(1440,810)]:

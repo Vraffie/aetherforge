@@ -49,7 +49,7 @@ func _rows(rows: Array[Label]) -> void:
 
 func show_state(s) -> void:
 	var guardians = s.guardians
-	var beaten: int = guardians.beaten
+	var beaten: int = guardians.beaten()
 	summary_label.text = "A beaten guardian stays beaten through a Reforge."
 	next_panel.visible = not guardians.all_beaten()
 	if next_panel.visible:

@@ -34,7 +34,7 @@ var chests = World.create_chests()
 var geodes = World.create_geodes()
 var research = World.create_research()
 var market = World.create_market()
-var guardians = Guardians.new()
+var guardians = World.create_guardians()
 var lodes = World.create_lodes()
 var kegs = World.create_kegs()
 var veins = World.create_veins()
@@ -150,7 +150,7 @@ func player_level() -> int:
 
 # No XP is earned past this level.
 func level_limit() -> int:
-	return PlayerLevel.limit(guardians.beaten)
+	return PlayerLevel.limit(guardians.beaten())
 
 # Adds hundredths of XP up to the level limit and returns how many were added.
 func gain_xp(hundredths: int) -> int:
@@ -630,7 +630,7 @@ func apply_bonuses() -> void:
 	refinery.configure_cost(SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, ProgressionBalance.refine_cost))
 	bastion.configure_ward(chests.rank("ward"))
 	mining.ceiling = guardians.ceiling()
-	guardians.cut = ventures.bonus("armour") + Heirlooms.great_bonus(great_heirlooms, "wedge")
+	guardians.configure_cut(ventures.bonus("armour") + Heirlooms.great_bonus(great_heirlooms, "wedge"))
 	veins.configure_charm(Heirlooms.great_bonus(great_heirlooms, "dowser") + ventures.farm.effect("vein"))
 	kegs.configure_extra(ventures.bonus("keg_store"))
 
@@ -644,7 +644,7 @@ func advance(ticks: int) -> bool:
 		sim_ticks += 1
 		# Haste runs the world twice; guardians, jobs, goals and the farm once.
 		var runs: int = 2 if farm.effect("haste") > 0 else 1
-		var fought: bool = guardians.fight > 0
+		var fought: bool = guardians.fight() > 0
 		for run in range(runs):
 			_world_early()
 		ventures.jobs.advance_tick(self)
@@ -730,3 +730,5 @@ func reset_refinery_provider()->void:
 
 func tactics_context():
 	return World.tactics_context(self)
+
+func guardian_frame()->Dictionary:return World.guardian_frame(self)

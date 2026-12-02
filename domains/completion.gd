@@ -31,7 +31,7 @@ static func areas(s) -> Array[Dictionary]:
 	var goals = s.ventures.goals
 	var out: Array[Dictionary] = []
 	_area(out, "floors", "Deepest floor", s.best_floor(), Grid.MAX_FLOOR)
-	_area(out, "guardians", "Guardians beaten", s.guardians.beaten, Guardians.COUNT)
+	_area(out, "guardians", "Guardians beaten", s.guardians.beaten(), Guardians.COUNT)
 	_area(out, "research", "Research finished", s.research.state_view().done.size(), Research.PROJECTS.size())
 	_area(out, "skills", "Skills learned", s.skills.size(), SkillTree.SKILLS.size())
 	var workshop := 0

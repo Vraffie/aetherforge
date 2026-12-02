@@ -265,3 +265,12 @@ static func tactics_edit(adapter,field:String,op:String,args:Array)->void:
 		"clear":copied.clear()
 		_:assert(false,"unknown Tactics fixture edit")
 	tactics(adapter,{field:copied})
+
+static func guardians(adapter,updates:Dictionary)->void:
+	var saved:Dictionary=adapter.encode()
+	for key in updates:
+		if key!="cut":saved[key]=preload("res://core/large.gd").to_text(float(updates[key])) if key=="dealt" else updates[key]
+	var fresh=preload("res://simulation/world.gd").create_guardians_owner()
+	fresh.restore(saved,1)
+	fresh.configure_cut(updates.get("cut",adapter.cut()))
+	preload("res://simulation/world.gd").bind_guardians_provider(adapter,fresh)

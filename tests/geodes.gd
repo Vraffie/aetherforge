@@ -119,7 +119,7 @@ func _opening() -> void:
 	check(s.open_geode().is_empty(), "nothing to open")
 	s.heirloom_seed = 17
 	s.mining.deepest = 30
-	s.guardians.beaten = 10 # Room for the XP.
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 	var seen := {}
 	var codec = Save.new()
 	for i in range(40):

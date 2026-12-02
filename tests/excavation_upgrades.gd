@@ -71,7 +71,7 @@ func _buying() -> void:
 	for session in [one, bulk]:
 		preload("res://tests/component_fixture.gd").forge_fill(session.refinery,30)
 		session.mining.deepest = 30
-		session.guardians.beaten = session.guardians.passed_by(30)
+		preload("res://tests/component_fixture.gd").guardians(session.guardians,{"beaten":session.guardians.passed_by(30)})
 	var bought := 0
 	while one.buy("pickaxe") == 1:
 		bought += 1
@@ -81,10 +81,10 @@ func _buying() -> void:
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	check(s.buy("edge", 100) == 3 and s.cap("edge") == 3, "workshop starts capped at 3")
 	s.mining.deepest = 9
-	s.guardians.beaten = s.guardians.passed_by(9)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(9)})
 	check(s.cap("edge") == 7 and s.buy("edge", 100) == 4, "depth raises workshop caps")
 	s.mining.deepest = 30
-	s.guardians.beaten = s.guardians.passed_by(30)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(30)})
 	check(s.cap("edge") == 17 and s.cap("bellows") == 10, "caps at the last floor")
 	check(s.buy("drill") == 0, "drill waits for automatic mining")
 	s.automation_unlocked = true
@@ -119,7 +119,7 @@ func _saves() -> void:
 	var s = Session.new()
 	s.automation_unlocked = true
 	s.mining.deepest = 12
-	s.guardians.beaten = s.guardians.passed_by(12)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(12)})
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,200)
 	s.xp.restore(PlayerLevel.total_for(15))
 	for id in UpgradeBalance.tracks:

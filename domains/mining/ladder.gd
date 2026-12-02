@@ -9,7 +9,7 @@ static func screen_of(id:String)->String:return Content.screen_of(id)
 static func title(index:int)->String:return Content.title(index)
 static func restore(saved:Variant)->Array[String]:return Content.restore(saved)
 static func has(s, id: String) -> bool:
-	return s.guardians.beaten >= rung_of(id) or s.navigation.has_access(id)
+	return s.guardians.beaten() >= rung_of(id) or s.navigation.has_access(id)
 
 # What the player has to do for a closed id, or "" for an open one.
 static func goal(s, id: String) -> String:
@@ -35,6 +35,6 @@ static func earned_before(s) -> Array[String]:
 				earned = reforged
 			elif id == "heirlooms.great":
 				earned = false # Newer than the ladder, so no older save had it.
-			if earned and s.guardians.beaten < rung_of(id):
+			if earned and s.guardians.beaten() < rung_of(id):
 				ids.append(id)
 	return ids

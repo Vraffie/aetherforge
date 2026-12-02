@@ -121,7 +121,7 @@ func _effects() -> void:
 	preload("res://tests/component_fixture.gd").finds_value(v,"owned","relic_whetheart",7)
 	v.changed(s)
 	check(s.strike_damage() == ((strike + 7) * 110 + 99) / 100, "the uncapped relic adds flat damage")
-	s.guardians.beaten = 6
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":6})
 	var armour: int = s.guardians.armour()
 	preload("res://tests/component_fixture.gd").finds_value(v,"owned","relic_seal",2)
 	v.changed(s)
@@ -380,7 +380,7 @@ func _ranks() -> void:
 	check(v.ranks.level("statue_miner") == 10 and not s.raise_rank("statue_miner"), "statues have a top level")
 	check(s.raise_rank("gild_miner") and s.strike_damage() >= before, "gilding opens")
 	v.give("scrip", 100)
-	check(s.raise_rank("monument_gate") and s.guardians.cut == 3, "a monument cuts armour at once")
+	check(s.raise_rank("monument_gate") and s.guardians.cut() == 3, "a monument cuts armour at once")
 	preload("res://tests/component_fixture.gd").finds_value(v,"owned","fish_eel",1)
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	check(s.raise_rank("tribute_tide") and not s.raise_rank("tribute_tide"), "each tribute needs more fish")
@@ -388,7 +388,7 @@ func _ranks() -> void:
 	var raw: String = codec.encode(s, 0)
 	var back: Dictionary = Codec.new().decode(raw)
 	check(not back.is_empty() and back.session.ventures.ranks.levels_view() == v.ranks.levels_view(), "ranks survive a save")
-	check(back.session.guardians.cut == s.guardians.cut and back.session.strike_damage() == s.strike_damage(), "and work after it")
+	check(back.session.guardians.cut() == s.guardians.cut() and back.session.strike_damage() == s.strike_damage(), "and work after it")
 	var data: Dictionary = JSON.parse_string(raw)
 	data.ventures.ranks = {"statue_miner": -1, "nothing": 2, "monument_gate": "yes"}
 	var odd: Dictionary = Codec.new().decode(JSON.stringify(data))

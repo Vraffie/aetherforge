@@ -17,7 +17,7 @@ func check(ok: bool, what: String) -> void:
 # A session that has dug to `floor_number`, having beaten the guardians above it.
 func at_floor(floor_number: int) -> Session:
 	var s := Session.new()
-	s.guardians.beaten = Guardians.passed_by(floor_number)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":Guardians.passed_by(floor_number)})
 	s.apply_bonuses()
 	s.mining.floor_number = floor_number
 	s.mining.deepest = floor_number
@@ -72,12 +72,12 @@ func _initialize() -> void:
 	run_ticks(weak, GuardianBalance.fight_ticks)
 	var hits: int = GuardianBalance.fight_ticks / weak.strike_interval()
 	var each: float = weak.guardians.pierce(weak.strike_damage())
-	check(weak.guardians.fight == 0 and weak.guardians.beaten == 9, "the fight ends on time")
-	check(weak.guardians.dealt == hits * each and weak.guardians.dealt > 0, "every swing counts, less the armour")
-	check(weak.guardians.cooldown == GuardianBalance.cooldown_ticks and weak.guardians.refusal(weak) == "cooldown", "a lost fight starts the cooldown")
-	var dealt: float = weak.guardians.dealt
+	check(weak.guardians.fight() == 0 and weak.guardians.beaten() == 9, "the fight ends on time")
+	check(weak.guardians.dealt() == hits * each and weak.guardians.dealt() > 0, "every swing counts, less the armour")
+	check(weak.guardians.cooldown() == GuardianBalance.cooldown_ticks and weak.guardians.refusal(weak) == "cooldown", "a lost fight starts the cooldown")
+	var dealt: float = weak.guardians.dealt()
 	run_ticks(weak, GuardianBalance.cooldown_ticks)
-	check(weak.guardians.cooldown == 0 and weak.guardians.dealt == dealt and weak.challenge_guardian(), "after the cooldown the damage is still there")
+	check(weak.guardians.cooldown() == 0 and weak.guardians.dealt() == dealt and weak.challenge_guardian(), "after the cooldown the damage is still there")
 
 	# A won fight.
 	var win := at_floor(3)
@@ -87,10 +87,10 @@ func _initialize() -> void:
 	var cogs: int = win.automata.cogs()
 	win.auto_enabled = false
 	win.challenge_guardian()
-	win.guardians.dealt = Guardians.health(0) - 1
+	preload("res://tests/component_fixture.gd").guardians(win.guardians,{"dealt":Guardians.health(0) - 1})
 	var earned: int = 20 * preload("res://domains/automata/swarm.gd").rock_cogs(3)
 	run_ticks(win, win.strike_interval())
-	check(win.guardians.beaten == 1 and win.guardians.fight == 0 and win.guardians.dealt == 0 and win.guardians.cooldown == 0, "the last hit beats it, with no cooldown")
+	check(win.guardians.beaten() == 1 and win.guardians.fight() == 0 and win.guardians.dealt() == 0 and win.guardians.cooldown() == 0, "the last hit beats it, with no cooldown")
 	check(win.refinery.stock()[item] == bars + 4, "the first defeat gives bars")
 	check(win.automata.cogs() >= cogs + earned, "and Cogs")
 	check(win.mining.ceiling == 6, "the way is open to the next guardian")
@@ -99,7 +99,7 @@ func _initialize() -> void:
 	var last := at_floor(30)
 	last.damage = 40
 	last.challenge_guardian()
-	last.guardians.dealt = Guardians.health(9) - 1
+	preload("res://tests/component_fixture.gd").guardians(last.guardians,{"dealt":Guardians.health(9) - 1})
 	run_ticks(last, last.strike_interval())
 	check(last.guardians.all_beaten() and last.guardians.refusal(last) == "done" and last.mining.ceiling == Grid.MAX_FLOOR, "after the tenth there is nothing left to fight")
 
@@ -110,7 +110,7 @@ func _initialize() -> void:
 	var raw: Dictionary = JSON.parse_string(codec.encode(at_floor(8), 100))
 	raw.erase("guardians")
 	var old: Dictionary = codec.decode(JSON.stringify(raw))
-	check(old.session.guardians.beaten == 2 and old.session.mining.ceiling == 9, "a game already past a guardian has beaten it")
+	check(old.session.guardians.beaten() == 2 and old.session.mining.ceiling == 9, "a game already past a guardian has beaten it")
 	# A save from before version 7 never refuses over its guardian fields.
 	var sixth: Dictionary = raw.duplicate(true)
 	sixth.version = 6
@@ -120,7 +120,7 @@ func _initialize() -> void:
 	for bad in [null, 7, "x", {}, {"beaten": 99, "fight": -1, "cooldown": 1.5, "swing": "a"}, {"beaten": 99, "dealt": "99999999999999999999", "fight": -1, "cooldown": 1.5, "swing": "a"}, {"beaten": 2.5, "dealt": 3}]:
 		sixth["guardians"] = bad
 		var loaded: Dictionary = codec.decode(JSON.stringify(sixth))
-		junk = junk and not loaded.is_empty() and loaded.session.guardians.beaten == 2 and loaded.session.guardians.dealt == 0 and loaded.session.guardians.fight == 0
+		junk = junk and not loaded.is_empty() and loaded.session.guardians.beaten() == 2 and loaded.session.guardians.dealt() == 0 and loaded.session.guardians.fight() == 0
 		# From version 7, damage that cannot be read refuses the save.
 		raw["guardians"] = bad
 		var unreadable: bool = bad is Dictionary and bad.has("dealt")
@@ -134,10 +134,10 @@ func _initialize() -> void:
 	preload("res://tests/component_fixture.gd").bastion_path(r.bastion,"best",[0],1)
 	r.damage = 40
 	r.challenge_guardian()
-	r.guardians.dealt = 5
-	var was: int = r.guardians.beaten
+	preload("res://tests/component_fixture.gd").guardians(r.guardians,{"dealt":5})
+	var was: int = r.guardians.beaten()
 	check(Reforge.apply(r, Reforge.preview(r).revision), "reforged")
-	check(r.guardians.beaten == was and r.guardians.dealt == 5 and r.guardians.fight == 0, "a Reforge keeps guardians beaten and stops the fight")
+	check(r.guardians.beaten() == was and r.guardians.dealt() == 5 and r.guardians.fight() == 0, "a Reforge keeps guardians beaten and stops the fight")
 	check(r.mining.ceiling == Guardians.floor_of(was), "and the dig stops at the same gate")
 
 	print(JSON.stringify({"suite": "guardians", "passed": failures == 0}))

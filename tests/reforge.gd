@@ -38,7 +38,7 @@ func _init() -> void:
 func played(deepest: int = 20):
 	var s = Session.new()
 	s.mining.deepest = deepest
-	s.guardians.beaten = s.guardians.passed_by(deepest)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(deepest)})
 	s.mining.floor_number = deepest - 2
 	s.mining.repeating = true
 	s.mining._reset_nodes()
@@ -132,7 +132,7 @@ func _first_cycle() -> void:
 	veteran.reforges = 1
 	veteran.mining.deepest = PrestigeBalance.gate_level
 	veteran.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
-	veteran.guardians.beaten = veteran.guardians.passed_by(PrestigeBalance.gate_level)
+	preload("res://tests/component_fixture.gd").guardians(veteran.guardians,{"beaten":veteran.guardians.passed_by(PrestigeBalance.gate_level)})
 	check(Reforge.preview(veteran).available, "existing prestige players keep access")
 
 func _preview_and_apply() -> void:
@@ -144,7 +144,7 @@ func _preview_and_apply() -> void:
 	check(offer.available and offer.temper_gain == 10 and offer.reset == Reforge.RESET_TEXT and offer.kept == Reforge.KEPT_TEXT, "preview lists the offer")
 	s.mining.deepest = 21
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(21))
-	s.guardians.beaten = s.guardians.passed_by(21)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(21)})
 	var deeper: String = codec.encode(s, 1)
 	check(not Reforge.apply(s, offer.revision) and codec.encode(s, 1) == deeper, "an old preview is refused")
 	s.temper = 3
@@ -331,9 +331,9 @@ func _great() -> void:
 	var s = Session.new()
 	s.temper = 1000
 	check(not s.buy_great_heirloom("anvil") and s.temper == 1000, "locked before the Deep Colossus")
-	s.guardians.beaten = 7
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":7})
 	check(not s.buy_great_heirloom("anvil") and Ladder.goal(s, Heirlooms.GREAT_GATE) == "Beat the Deep Colossus on floor 24", "one guardian short")
-	s.guardians.beaten = 8
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":8})
 	s.apply_bonuses()
 	check(not s.buy_great_heirloom("maul") and not s.buy_great_heirloom("nope"), "only Great Heirlooms")
 	var armour: int = s.guardians.armour()
@@ -366,7 +366,7 @@ func _great_saves() -> void:
 	s.heirloom_seed = 11
 	s.reforges = 9
 	s.temper = 100
-	s.guardians.beaten = 8
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":8})
 	check(s.buy_great_heirloom("anvil") and s.buy_great_heirloom("dowser"), "bought")
 	var raw: String = codec.encode(s, 100)
 	var loaded: Dictionary = codec.decode(raw)
@@ -417,7 +417,7 @@ func _honest_preview() -> void:
 	var words: String = page.offer_label.text + page.buys_label.text + page.losing_label.text
 	check(not words.to_lower().contains("multiplier"), "no total multiplier")
 	check(page.great_rows.size() == PrestigeBalance.great_heirlooms.size() and page.great_rows.anvil.buy.disabled and page.great_rows.anvil.buy.text == "Locked" and page.great_rows.anvil.effect.text.contains("Beat the Deep Colossus"), "locked with its goal")
-	s.guardians.beaten = 8
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":8})
 	s.temper = 30
 	page.show_state(s)
 	var asked: Array[String] = []
@@ -436,7 +436,7 @@ func _page() -> void:
 	check(page.start_button.disabled, "button locked below the gate")
 	s.mining.deepest = 15
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(15))
-	s.guardians.beaten = s.guardians.passed_by(15)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(15)})
 	page.show_state(s)
 	page.start_button.pressed.emit()
 	check(seen.is_empty() and page.confirm_button.visible and not page.start_button.visible, "first press only asks")
@@ -445,7 +445,7 @@ func _page() -> void:
 	page.start_button.pressed.emit()
 	s.mining.deepest = 16
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(16))
-	s.guardians.beaten = s.guardians.passed_by(16)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(16)})
 	page.show_state(s)
 	check(page.start_button.visible and page.notice_label.text != "", "changed offer asks again")
 	page.start_button.pressed.emit()

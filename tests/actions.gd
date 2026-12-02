@@ -158,10 +158,10 @@ func _play_everything() -> String:
 	s.temper = 100
 	run.call("unlock_heirloom")
 	run.call("upgrade_heirloom", {"id": Heirlooms.FIRST})
-	s.guardians.beaten = 7
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":7})
 	run.call("buy_bench", {"id": "clockwork"})
 	run.call("set_auto_reforge", {"on": true, "level": 20, "minutes": 15})
-	s.guardians.beaten = 8
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":8})
 	run.call("buy_great_heirloom", {"id": "wedge"})
 	run.call("set_guide_paused", {"on": true})
 	s.guide.restore(s.guide.encode().merged({"step":s.guide.PREVIEW},true))

@@ -175,7 +175,7 @@ func _start(opened: Dictionary) -> void:
 	var loaded: Dictionary = opened.loaded
 	if not loaded.is_empty():
 		session = loaded.session
-		guardians_seen = session.guardians.beaten
+		guardians_seen = session.guardians.beaten()
 		_credit_away(loaded.saved_at, _finish_start)
 	else:
 		_finish_start()
@@ -304,7 +304,7 @@ func _build_ui() -> void:
 	guardian_screen = GuardianScreen.new()
 	guardian_screen.challenge_requested.connect(func():
 		# Looking at another guardian must never redirect a challenge to the next one.
-		if guardian_screen.shown == session.guardians.beaten:
+		if guardian_screen.shown == session.guardians.beaten():
 			_do("challenge_guardian"))
 	add_child(guardian_screen)
 	market_page = MarketPage.new()
@@ -587,7 +587,7 @@ func _refresh_level() -> void:
 	var level: int = session.player_level()
 	if level >= session.level_limit():
 		level_bar.value = level_bar.max_value
-		var beaten: int = session.guardians.beaten
+		var beaten: int = session.guardians.beaten()
 		var top: bool = level >= PlayerLevel.MAX_LEVEL or session.guardians.all_beaten()
 		level_label.text = "Level %d  ·  %s" % [level, "Top level" if top else "Limit: beat %s" % Ladder.title(beaten)]
 		level_bar.tooltip_text = "" if top else "Beat the %s to raise the level limit to %d" % [Ladder.title(beaten), PlayerLevel.limit(beaten + 1)]
@@ -670,7 +670,7 @@ func _refresh_shop() -> void:
 	var next: String = Upgrades.next_unlock(session.player_level())
 	shop_hint.text = "%s opens at level %d" % [UpgradeBalance.tracks[next].title, Upgrades.unlock_level(next)] if next != "" else "All equipment tracks discovered"
 	if next != "" and Upgrades.unlock_level(next) > session.level_limit() and not session.guardians.all_beaten():
-		shop_hint.text += " · beat the %s to raise your level limit" % Ladder.title(session.guardians.beaten)
+		shop_hint.text += " · beat the %s to raise your level limit" % Ladder.title(session.guardians.beaten())
 	buy_mode.text = "Buy max" if buy_mode.button_pressed else "Buy ×1"
 	for id in shop:
 		var card: Dictionary = shop[id]
@@ -810,13 +810,13 @@ func _refresh_guardian() -> void:
 	guardian_screen.show_state(session)
 	# Guardian information never consumes the mine's interaction area.
 	mine_floor.bottom_lane = 0.0
-	if session.guardians.beaten > guardians_seen:
-		var index: int = session.guardians.beaten - 1
+	if session.guardians.beaten() > guardians_seen:
+		var index: int = session.guardians.beaten() - 1
 		var reward: Dictionary = Guardians.reward(index)
 		var opens: Array = Ladder.RUNGS[index].opens
 		var gained := "" if opens.all(func(id): return session.navigation.access().has(id)) else "\nOpened: %s" % Ladder.RUNGS[index].gives
 		mine_floor.announce("%s beaten!\n+%d %s, +%d Cogs\nLevel limit %d%s" % [Ladder.title(index), reward.bars, Materials.item_name(reward.item, reward.bars), session.guardian_cogs(index), session.level_limit(), gained])
-	guardians_seen = session.guardians.beaten
+	guardians_seen = session.guardians.beaten()
 
 func _floor_control(parent: Control, text_value: String, hint: String, action: Callable) -> Button:
 	var button := _button(parent, text_value, action)
@@ -1003,7 +1003,7 @@ func _refresh_context() -> void:
 	var tier: int = session.mining.tier()
 	var captions := {"excavation": "Floor %d · %s · %.1f ore per rock" % [session.mining.floor_number, Materials.ORES[tier], session.mining.ore_percent / 100.0],
 		"bastion": "Defend the forge · mining continues in the Hollow",
-		"forge": "Materials & alloys", "guardians": "%d of %d beaten" % [session.guardians.beaten, Guardians.COUNT], "market": "%d Gold · sell ore and improve your tools" % session.market.balance(),
+		"forge": "Materials & alloys", "guardians": "%d of %d beaten" % [session.guardians.beaten(), Guardians.COUNT], "market": "%d Gold · sell ore and improve your tools" % session.market.balance(),
 		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs(),
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
 		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.temper,
@@ -1030,7 +1030,7 @@ func _working_text(screen: String) -> String:
 		return ""
 	var farm = session.ventures.farm
 	var lines: Array = Array(farm.banner(screen).split("\n", false))
-	if screen == "excavation" and session.guardians.fight > 0: # The fight is fought here.
+	if screen == "excavation" and session.guardians.fight() > 0: # The fight is fought here.
 		for line in farm.banner("guardians").split("\n", false):
 			if not lines.has(line):
 				lines.append(line)

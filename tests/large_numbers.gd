@@ -55,8 +55,8 @@ func _old_saves() -> void:
 	s.mining.deepest = 6
 	s.mining.floor_number = 6
 	s.mining.respawn()
-	s.guardians.beaten = 1
-	s.guardians.dealt = 7.0
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":1})
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"dealt":7.0})
 	s.mining.nodes[0] -= 3
 	var data: Dictionary = JSON.parse_string(codec.encode(s, 100))
 	data.version = 6
@@ -66,7 +66,7 @@ func _old_saves() -> void:
 	check(not loaded.is_empty(), "version 6 loads")
 	if loaded.is_empty():
 		return
-	check(loaded.version == 6 and loaded.session.mining.nodes == s.mining.nodes and loaded.session.guardians.dealt == 7.0, "rock and guardian damage carry over")
+	check(loaded.version == 6 and loaded.session.mining.nodes == s.mining.nodes and loaded.session.guardians.dealt() == 7.0, "rock and guardian damage carry over")
 	var file := FileAccess.open(SLOT, FileAccess.WRITE)
 	file.store_string(sixth)
 	file.close()

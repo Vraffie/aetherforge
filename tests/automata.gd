@@ -171,7 +171,7 @@ func _kept_and_saved() -> void:
 	var before: Dictionary = codec.encode_automata(s.automata).duplicate(true)
 	s.mining.deepest = 15
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(15))
-	s.guardians.beaten = s.guardians.passed_by(15)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(15)})
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	check(Reforge.apply(s, Reforge.preview(s).revision) and codec.encode_automata(s.automata) == before, "Reforge keeps automatons")
 	s.advance(17)

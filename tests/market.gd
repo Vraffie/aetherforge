@@ -97,14 +97,14 @@ func _reforge() -> void:
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
-	s.guardians.beaten = 4
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":4})
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")
 	check(s.market.balance() == 0 and s.market.state_view().gear.whetstone == 0 and s.market.state_view().contracts == 0 and s.market.state_view().wanted == 0 and s.market.bonus("damage") == 0, "Reforge resets the market")
 	check(Unlocks.open(s, "market"), "and the market stays open")
 	var fresh = Session.new()
-	fresh.guardians.beaten = 1
+	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":1})
 	check(not Unlocks.open(fresh, "market") and Unlocks.goal(fresh, "market") == "Beat the Ledger Golem on floor 6", "locked until the second guardian")
-	fresh.guardians.beaten = 2
+	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":2})
 	check(Unlocks.open(fresh, "market"), "open once it is beaten")
 
 func _saves() -> void:

@@ -20,7 +20,7 @@ func check(ok: bool, what: String) -> void:
 func at_six(researched: bool = true) -> Session:
 	var s := Session.new()
 	s.heirloom_seed = 77
-	s.guardians.beaten = 1
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":1})
 	if researched:
 		preload("res://tests/component_fixture.gd").research_done(s.research,["survey", "lodes"],true)
 	s.apply_bonuses()
@@ -123,10 +123,10 @@ func _kegs() -> void:
 	var health: int = s.mining.node_health()
 	var amount: int = s.keg_damage()
 	check(amount == s.strike_damage() * DropBalance.keg_hits, "a keg is worth several hits")
-	var gate_damage: int = s.guardians.dealt
+	var gate_damage: int = s.guardians.dealt()
 	check(s.throw_keg() and s.kegs.count("stored") == DropBalance.keg_capacity - 1, "a throw uses a keg")
 	check(s.mining.nodes.all(func(hp: int) -> bool: return hp == maxi(0, health - amount)), "it hits every rock")
-	check(s.guardians.dealt == gate_damage and s.guardians.fight == 0, "guardians are untouched")
+	check(s.guardians.dealt() == gate_damage and s.guardians.fight() == 0, "guardians are untouched")
 	s.damage = 1000
 	var rocks: int = s.chests.count("rocks")
 	check(s.throw_keg() and s.mining.cleared() and s.chests.count("rocks") == rocks + Grid.NODE_COUNT, "broken rocks count")

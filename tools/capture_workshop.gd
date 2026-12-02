@@ -30,7 +30,7 @@ func _run() -> void:
 	var s = Session.new()
 	s.heirloom_seed = 77
 	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
-	s.guardians.beaten = 4
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":4})
 	s.mining.deepest = 14
 	s.mining.floor_number = 14
 	s.mining._reset_nodes()
@@ -54,7 +54,7 @@ func _run() -> void:
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"targets":[[6],[12]]})
 	s.apply_bonuses()
 	main.session = s
-	main.guardians_seen = s.guardians.beaten
+	main.guardians_seen = s.guardians.beaten()
 	main._refresh()
 	await shot("excavation-desktop")
 	for extent in [Vector2i(1280,720),Vector2i(390,844),Vector2i(360,800),Vector2i(768,1024),Vector2i(820,1180),Vector2i(1024,768),Vector2i(844,390)]:

@@ -257,13 +257,13 @@ func _reforge_and_heirlooms() -> void:
 	check(saved() == 1 and main.reforge_page.news_label.visible, "an unlock is announced and saved")
 	main.reforge_page.upgrade_requested.emit("maul")
 	check(s.heirlooms.maul == 2 and saved() == 1, "raising a level saves at once")
-	var beaten: int = s.guardians.beaten
+	var beaten: int = s.guardians.beaten()
 	main.reforge_page.great_requested.emit("anvil")
 	check(s.great_heirlooms.is_empty() and saved() == 0, "no Great Heirloom before its guardian")
-	s.guardians.beaten = 8
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":8})
 	main.reforge_page.great_requested.emit("anvil")
 	check(s.great_heirlooms == {"anvil": 1} and saved() == 1, "a Great Heirloom saves at once")
-	s.guardians.beaten = beaten
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":beaten})
 	s.great_heirlooms.clear()
 
 # The bar's buttons from left to right, by their captions.
@@ -492,7 +492,7 @@ func _guardian_panel() -> void:
 	panel.open_button.pressed.emit()
 	await process_frame
 	check(screen.visible and screen.get_index() == main.get_child_count() - 1, "it pops out over everything")
-	check(saved() == 0 and fresh.guardians.fight == 0, "opening starts no fight")
+	check(saved() == 0 and fresh.guardians.fight() == 0, "opening starts no fight")
 	for i in range(4):
 		await process_frame
 	check(Rect2(Vector2.ZERO, screen.size).encloses(screen.frame.get_rect()), "the guardian screen fits: %s in %s" % [screen.frame.get_rect(), screen.size])
@@ -515,26 +515,26 @@ func _guardian_panel() -> void:
 	check(not screen.visible, "Escape closes it")
 	panel.open_button.pressed.emit()
 	screen.challenge_button.pressed.emit()
-	check(fresh.guardians.fight > 0, "challenge starts a fight")
+	check(fresh.guardians.fight() > 0, "challenge starts a fight")
 	check(saved() == 1, "a challenge saves at once")
 	check(screen.challenge_button.disabled and panel.state_label.text.begins_with("Fighting") and screen.state_label.text.begins_with("Fighting"), screen.state_label.text)
 	screen.close_button.pressed.emit()
-	check(not screen.visible and fresh.guardians.fight > 0, "closing leaves the fight running")
+	check(not screen.visible and fresh.guardians.fight() > 0, "closing leaves the fight running")
 	panel.open_button.pressed.emit()
-	fresh.guardians.fight = 1
-	fresh.guardians.swing = 0
+	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"fight":1})
+	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"swing":0})
 	main.game.step(1, 1)
 	main._refresh()
 	check(screen.challenge_button.disabled and panel.state_label.text.begins_with("Ready again in 5:00") and screen.state_label.text.begins_with("Ready again in 5:00"), screen.state_label.text)
-	fresh.guardians.cooldown = 0
-	fresh.guardians.dealt = fresh.guardians.health(0) - 1
+	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"cooldown":0})
+	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"dealt":fresh.guardians.health(0) - 1})
 	main._refresh()
 	screen.challenge_button.pressed.emit()
-	fresh.guardians.swing = fresh.strike_interval() - 1
+	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"swing":fresh.strike_interval() - 1})
 	var cogs: int = fresh.automata.cogs()
 	main.game.step(1, 1)
 	main._refresh()
-	check(fresh.guardians.beaten == 1, "the guardian falls")
+	check(fresh.guardians.beaten() == 1, "the guardian falls")
 	check(screen.visible and screen.title_label.text == "Rubble Warden" and screen.state_label.text.begins_with("Beaten"), "the screen shows the win")
 	check(not screen.challenge_button.visible and screen.reward_label.text.begins_with("Opened: The Research screen"), screen.reward_label.text)
 	screen.close_button.pressed.emit()
@@ -554,7 +554,7 @@ func _guardian_panel() -> void:
 	check(ladder.next_title.text == "Next: Ledger Golem · floor 6" and ladder.next_opens.text == "Opens: The Market\nRaises the level limit from 10 to 15." and ladder.next_second.text == "Second reward: not built yet", ladder.next_title.text)
 	check(ladder.behind[0].visible and not ladder.behind[1].visible and ladder.ahead[2].visible and not ladder.ahead[1].visible, "the ladder shows what is behind and ahead")
 	main._open_screen("excavation")
-	fresh.guardians.beaten = 9
+	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":9})
 	fresh.mining.floor_number = 30
 	fresh.mining.deepest = 30
 	main._refresh()
@@ -565,7 +565,7 @@ func _guardian_panel() -> void:
 	main.guardian_screen.close()
 	main.session = shown
 	main.game.session = shown
-	main.guardians_seen = shown.guardians.beaten
+	main.guardians_seen = shown.guardians.beaten()
 	main._refresh()
 
 # The keg button, the marked rocks and the Lode screen.
@@ -583,7 +583,7 @@ func _lodes() -> void:
 	check(main.mine_floor.lode_marks.max() == -1, "no marked rocks before the research")
 	preload("res://tests/component_fixture.gd").research_done(fresh.research,["survey", "lodes"],true)
 	fresh.mining.deepest = 6
-	fresh.guardians.beaten = 1
+	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":1})
 	main._refresh()
 	await process_frame
 	check(main.mine_floor.lode_marks == fresh.lode_grades(), "the floor marks the rocks that hold Lode")
@@ -617,7 +617,7 @@ func _lodes() -> void:
 	main.session = shown
 	main.game.session = shown
 	main.lodes_seen = shown.lodes.count("held")
-	main.guardians_seen = shown.guardians.beaten
+	main.guardians_seen = shown.guardians.beaten()
 	main.tabs.current_tab = 0
 	main._refresh()
 
@@ -627,7 +627,7 @@ func _veins() -> void:
 	fresh.heirloom_seed = 77
 	fresh.guide.restore(fresh.guide.encode().merged({"paused":true},true))
 	fresh.mining.deepest = 4
-	fresh.guardians.beaten = 3
+	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":3})
 	main.guardians_seen = 3
 	main.session = fresh
 	main.game.session = fresh
@@ -663,7 +663,7 @@ func _veins() -> void:
 	main.session = shown
 	main.game.session = shown
 	main.lodes_seen = shown.lodes.count("held")
-	main.guardians_seen = shown.guardians.beaten
+	main.guardians_seen = shown.guardians.beaten()
 	main.tabs.current_tab = 0
 	main._refresh()
 
@@ -675,7 +675,7 @@ func _bench() -> void:
 	fresh.guide.restore(fresh.guide.encode().merged({"paused":true},true))
 	fresh.reforges = 10
 	fresh.temper = 20
-	fresh.guardians.beaten = 7
+	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":7})
 	main.session = fresh
 	main.game.session = fresh
 	main.guardians_seen = 7
@@ -701,14 +701,14 @@ func _bench() -> void:
 	check(page.auto_status.text.begins_with("On. Waits 30:00"), page.auto_status.text)
 	for button in [page.auto_toggle, page.lower_button, page.higher_button, page.wait_button, page.bench_rows.edge.buy]:
 		check(button.custom_minimum_size.y >= 48, "bench target")
-	fresh.guardians.beaten = fresh.guardians.passed_by(19)
+	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":fresh.guardians.passed_by(19)})
 	fresh.apply_bonuses()
 	fresh.mining.floor_number = 19
 	fresh.mining.deepest = 19
 	fresh.xp.restore(PlayerLevel.total_for(19))
 	fresh.mining._reset_nodes()
 	fresh.sim_ticks = fresh.bench.since + fresh.bench.auto_wait * 1200
-	main.guardians_seen = fresh.guardians.beaten # Set here, not won on screen.
+	main.guardians_seen = fresh.guardians.beaten() # Set here, not won on screen.
 	saved()
 	main._advance(1)
 	check(fresh.reforges == 11 and fresh.mining.deepest == 1 and saved() == 1, "the running game reforges and saves")
@@ -717,7 +717,7 @@ func _bench() -> void:
 	main.session = shown
 	main.game.session = shown
 	main.lodes_seen = shown.lodes.count("held")
-	main.guardians_seen = shown.guardians.beaten
+	main.guardians_seen = shown.guardians.beaten()
 	main.tabs.current_tab = 0
 	main._refresh()
 
@@ -736,7 +736,7 @@ func _farm_session(floor_number: int) -> Variant:
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,1000)
 	main.session = s
 	main.game.session = s
-	main.guardians_seen = s.guardians.beaten
+	main.guardians_seen = s.guardians.beaten()
 	main.lodes_seen = s.lodes.count("held")
 	main.tabs.current_tab = 0
 	main._refresh()
@@ -746,7 +746,7 @@ func _farm_session(floor_number: int) -> Variant:
 func _restore_session(shown) -> void:
 	main.session = shown
 	main.game.session = shown
-	main.guardians_seen = shown.guardians.beaten
+	main.guardians_seen = shown.guardians.beaten()
 	main.lodes_seen = shown.lodes.count("held")
 	main.tabs.current_tab = 0
 	main._refresh()
@@ -969,7 +969,7 @@ func _working_notes() -> void:
 	main.guardian_panel.open_button.pressed.emit()
 	main.guardian_screen.challenge_button.pressed.emit()
 	main.guardian_screen.close()
-	check(s.guardians.fight > 0 and main.working_note.text.contains("\nGatebreaker tonic: +40% damage to guardians · "), "a fight names its tonic: " + main.working_note.text)
+	check(s.guardians.fight() > 0 and main.working_note.text.contains("\nGatebreaker tonic: +40% damage to guardians · "), "a fight names its tonic: " + main.working_note.text)
 	main.size = Vector2(360, 800)
 	main._refresh()
 	var short: PackedStringArray = main.working_note.text.split("\n")
@@ -998,7 +998,7 @@ func _levels() -> void:
 	main._refresh()
 	check(main.level_label.text == "Level 5  ·  Limit: beat Rubble Warden", "at the limit: %s" % main.level_label.text)
 	check(main.shop_hint.text == "Field notes opens at level 7 · beat the Rubble Warden to raise your level limit", main.shop_hint.text)
-	s.guardians.beaten = 10
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 	s.xp.restore(PlayerLevel.total_for(s.level_limit()))
 	main._refresh()
 	check(main.level_label.text == "Level 55  ·  Top level", "the last limit: %s" % main.level_label.text)

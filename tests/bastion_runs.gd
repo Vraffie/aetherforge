@@ -476,7 +476,7 @@ func due_soon() -> Session:
 	s.buy_bench("clockwork")
 	s.sim_ticks = 5000
 	s.set_auto_reforge(true, 15, 5)
-	s.guardians.beaten = s.guardians.passed_by(20)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(20)})
 	s.apply_bonuses()
 	s.mining.floor_number = 20
 	s.mining.deepest = 20

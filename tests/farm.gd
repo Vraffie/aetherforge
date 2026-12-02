@@ -46,7 +46,7 @@ func _initialize() -> void:
 func _deep(floor_number: int) -> Variant:
 	var s = Session.new()
 	s.heirloom_seed = 77
-	s.guardians.beaten = Guardians.passed_by(floor_number)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":Guardians.passed_by(floor_number)})
 	s.mining.deepest = floor_number
 	s.mining.floor_number = floor_number
 	s.mining.repeating = true
@@ -90,7 +90,7 @@ func _loop() -> void:
 	s.mining.ores[0] = 1000
 	check(not s.farm_plant(0, "embercap"), "closed before floor 7")
 	s.mining.deepest = 7
-	s.guardians.beaten = Guardians.passed_by(7)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":Guardians.passed_by(7)})
 	var tier: int = Materials.tier_of(7)
 	s.mining.ores[tier] = 100
 	check(not s.farm_plant(0, "ironroot"), "ironroot waits for floor 10")
@@ -370,18 +370,18 @@ func _machine_effects() -> void:
 	check(full > 40 and full - quick.refinery.remaining() == 40 and full - slow.refinery.remaining() == 20, "haste: the Forge runs twice")
 	check(quick.kegs.count("progress") == 40 and slow.kegs.count("progress") == 20, "haste: kegs too")
 	preload("res://tests/component_fixture.gd").farm_nested(quick.ventures.farm,"slots","tonic","left",10)
-	quick.guardians.beaten = 0
+	preload("res://tests/component_fixture.gd").guardians(quick.guardians,{"beaten":0})
 	quick.damage = 1000
 	check(quick.challenge_guardian(), "a fight under haste")
-	var fight: int = quick.guardians.fight
+	var fight: int = quick.guardians.fight()
 	quick.advance(5)
-	check(fight - quick.guardians.fight == 5, "haste: guardians once a tick")
+	check(fight - quick.guardians.fight() == 5, "haste: guardians once a tick")
 	quick.advance(10)
 	check(not quick.ventures.farm.state_view().slots.has("tonic"), "quickening ends")
 
 func _guardian_tonic() -> void:
 	var s = _deep(10)
-	s.guardians.beaten = 0 # The first guardian, easily reached.
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":0})
 	s.damage = 1000 # Enough to get through its armour.
 	s.apply_bonuses()
 	var bare: int = s.guardians.blow(s)
@@ -394,7 +394,7 @@ func _guardian_tonic() -> void:
 	if s.challenge_guardian():
 		var fought: int = 0
 		for i in range(300):
-			if s.guardians.fight > 0:
+			if s.guardians.fight() > 0:
 				fought += 1
 			s.advance(1)
 		var left: int = s.ventures.farm.state_view().slots.tonic.left if s.ventures.farm.state_view().slots.has("tonic") else 0

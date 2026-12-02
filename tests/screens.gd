@@ -89,10 +89,10 @@ func _ladder() -> void:
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":100000})
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	check(not s.buy_bench("clockwork") and not s.research.can_start(s, "lodes"), "the bench and research wait for their guardian")
-	s.guardians.beaten = 6
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":6})
 	s._reward_guardian(5)
 	check(s.navigation.fresh() == ["research"], "two projects on one screen mark it once")
-	s.guardians.beaten = 7
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":7})
 	s._reward_guardian(6)
 	check(s.navigation.fresh() == ["research", "reforge"] and s.buy_bench("clockwork"), "the bench item opens and marks Reforge")
 	s.temper = 0
@@ -111,7 +111,7 @@ func _ladder() -> void:
 	var kept = codec.decode(JSON.stringify(state)).session
 	check(Unlocks.open(kept, "research") and Unlocks.open(kept, "veins") and not Unlocks.open(kept, "market"), "floor 4 had Research and Veins")
 	check(Ladder.has(kept, "research.atlas") and not Ladder.has(kept, "bench.clockwork"), "every project, no bench yet")
-	kept.guardians.beaten = 2
+	preload("res://tests/component_fixture.gd").guardians(kept.guardians,{"beaten":2})
 	kept._reward_guardian(1)
 	check(kept.navigation.fresh() == ["market"], "a new opening is marked")
 	kept._reward_guardian(2)
@@ -158,12 +158,12 @@ func _unlocking() -> void:
 		check(not Unlocks.open(deep, id), "%s waits at floor 6" % id)
 		preload("res://tests/component_fixture.gd").statistics(deep, "best_floor", 7)
 		check(Unlocks.open(deep, id), "floor 7 opens %s" % id)
-	s.guardians.beaten = 1
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":1})
 	check(Unlocks.open(s, "challenges") and Unlocks.open(s, "records") and not Unlocks.open(s, "mastery"), "the first guardian opens Challenges and Records")
 	s.mining.deepest = PrestigeBalance.gate_level - 1
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level - 1))
 	check(Unlocks.goal(s, "lodes") == "Beat the Lodestone Brute on floor 12", Unlocks.goal(s, "lodes"))
-	s.guardians.beaten = 4
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":4})
 	check(_locked(s) == ["lodes", "reforge", "collections", "companions", "tactics"], "four guardians, one floor short")
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))

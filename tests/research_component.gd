@@ -60,7 +60,7 @@ func _initialize() -> void:
 	check(working.advance(1,true) and not working.advance(-1) and working.reforge_policy()=={"kept":["research"],"reset":[]},"standalone clock and retention")
 	var world=preload("res://simulation/world.gd")
 	var partial=preload("res://domains/excavation_session.gd").new()
-	partial.guardians.beaten=10
+	preload("res://tests/component_fixture.gd").guardians(partial.guardians,{"beaten":10})
 	preload("res://tests/component_fixture.gd").forge_fill(partial.refinery,1000)
 	var bastion=partial.bastion
 	partial.bastion=null

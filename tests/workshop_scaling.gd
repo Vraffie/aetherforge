@@ -49,7 +49,7 @@ func _run() -> void:
 	root.size=Vector2i(1206,2622)
 	main.session.automation_unlocked=true
 	main.session.guide.restore(main.session.guide.encode().merged({"step":main.session.guide.DONE},true))
-	main.session.guardians.beaten=10
+	preload("res://tests/component_fixture.gd").guardians(main.session.guardians,{"beaten":10})
 	preload("res://tests/component_fixture.gd").bastion_path(main.session.bastion,"best",[0],1)
 	for level in [14,30]:
 		main.session.xp.restore(preload("res://domains/player_level.gd").total_for(level))

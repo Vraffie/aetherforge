@@ -221,7 +221,7 @@ func _overrides() -> void:
 # A game part way through, with a hurt guardian, hurt rocks and things to lose.
 func _played(resting: bool) -> Session:
 	var s := Session.new()
-	s.guardians.beaten = 4
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":4})
 	s.apply_bonuses()
 	s.mining.floor_number = 14
 	s.mining.deepest = 14
@@ -234,7 +234,7 @@ func _played(resting: bool) -> Session:
 	for id in UpgradeBalance.tracks:
 		if UpgradeBalance.tracks[id].menu == "Workshop":
 			s.levels[id] = Session.Upgrades.cap(id, 14)
-	s.guardians.dealt = floor(Guardians.health(4) * 0.9)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"dealt":floor(Guardians.health(4) * 0.9)})
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 500)
 	preload("res://tests/component_fixture.gd").chests(s, "caches", 20)
 	preload("res://tests/component_fixture.gd").chests(s, "coffers", 7)
@@ -254,13 +254,13 @@ func _played(resting: bool) -> Session:
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"since",1,DropBalance.vein_forms[1].limit - 1)
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"dry",0,Session.Veins.certain_within(0) - 1)
 	if resting:
-		s.guardians.cooldown = GuardianBalance.cooldown_ticks - 1
+		preload("res://tests/component_fixture.gd").guardians(s.guardians,{"cooldown":GuardianBalance.cooldown_ticks - 1})
 	else:
-		s.guardians.fight = GuardianBalance.fight_ticks - 1
+		preload("res://tests/component_fixture.gd").guardians(s.guardians,{"fight":GuardianBalance.fight_ticks - 1})
 	return s
 
 func _owned(s: Session) -> Array:
-	return [s.guardians.beaten, s.mining.floor_number, s.mining.deepest, s.mining.ores.duplicate(), s.refinery.stock().duplicate(), s.bastion.power(), s.damage, s.levels.duplicate(), s.automata.cogs(),
+	return [s.guardians.beaten(), s.mining.floor_number, s.mining.deepest, s.mining.ores.duplicate(), s.refinery.stock().duplicate(), s.bastion.power(), s.damage, s.levels.duplicate(), s.automata.cogs(),
 		s.chests.count("rocks"), s.chests.count("caches"), s.chests.count("coffers"), s.geodes.count("rolls"), s.geodes.count("found"), s.geodes.count("opened"),
 		s.lodes.count("held"), s.lodes.view().levels.duplicate(), s.kegs.count("stored"), s.kegs.count("thrown"),
 		s.veins.count("rolls"), s.veins.count("found"), s.veins.view().surveyed.duplicate(), s.veins.view().held.duplicate(), s.veins.view().carved.duplicate(), s.veins.view().seen.duplicate()]
@@ -290,7 +290,7 @@ func _retuned() -> void:
 					if loaded == null:
 						continue
 					check(_owned(loaded) == owned[i], "%s: something owned changed: %s" % [what, _owned(loaded)])
-					check(loaded.guardians.dealt > 0 and loaded.guardians.remaining() > 0, what + ": the hurt guardian is not as it was")
+					check(loaded.guardians.dealt() > 0 and loaded.guardians.remaining() > 0, what + ": the hurt guardian is not as it was")
 					loaded.advance(300)
 					check(Save.new().decode(Save.new().encode(loaded, 2000)).get("session") != null, what + ": its next save is refused")
 				script.set(name, usual)

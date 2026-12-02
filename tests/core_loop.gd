@@ -40,7 +40,7 @@ func _floors() -> void:
 	check(s.mining.next_floor() and s.mining.floor_number == 2, "reached floor open without clearing")
 	check(not s.mining.next_floor(), "unreached floor stays locked")
 	s.mining.repeating = false
-	s.guardians.beaten = s.guardians.COUNT # Guardians have their own suite.
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.COUNT})
 	s.apply_bonuses()
 	for i in range(28):
 		clear_floor(s)

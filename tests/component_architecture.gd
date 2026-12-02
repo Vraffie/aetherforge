@@ -2,6 +2,7 @@ extends SceneTree
 ## Strict for extracted owners; legacy systems are not claimed migrated.
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
+	"components/guardians/component.gd":["content/mine.gd","content/guardians.gd","contracts/guardian_frame.gd","content/materials.gd","core/large.gd","core/saved.gd","content/balance/guardians.gd"],
 	"components/tactics/component.gd":["content/tactics.gd","core/chance.gd","core/saved.gd","contracts/tactics_context.gd","content/balance/unlocks.gd"],
 	"components/bastion/component.gd":["components/bastion/model.gd","components/bastion/run_codec.gd","content/bastion.gd","core/saved.gd","content/balance/mine.gd"],
 	"components/forge/component.gd":["content/materials.gd","content/balance/progression.gd","content/forge.gd","core/saved.gd"],
@@ -26,6 +27,7 @@ const OWNERS: Dictionary={
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const SUPPORT: Dictionary={
+	"content/mine.gd":["content/balance/mine.gd"],"content/guardians.gd":["content/mine.gd","content/materials.gd","content/balance/guardians.gd"],"contracts/guardian_frame.gd":[],
 	"content/tactics.gd":[],"contracts/tactics_context.gd":["content/bastion.gd"],
 	"components/bastion/model.gd":["content/bastion.gd"],"components/bastion/run_codec.gd":["content/bastion_run.gd","components/bastion/model.gd","content/tactics.gd"],"components/bastion/testing.gd":[],
 	"content/bastion.gd":["content/tactics.gd"],"content/bastion_run.gd":[],
@@ -187,6 +189,12 @@ static func violations(file: String, code: String) -> Array[String]:
 		if RegEx.create_from_string('\\btactics\\.(?:cards|modules|research|loadout|presets|rolls|dry|history|hound_waves|seals|seal_waves)\\b(?!\\s*\\()').search(access):out.append(file+": legacy Tactics state access")
 		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.tactics\\b(?=\\s*$)').search_all(access):
 			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+'|get|set)\\b').search(access):out.append(file+": aliased Tactics state access")
+	if file!="components/guardians/component.gd":
+		var raw:String="_beaten|_dealt|_fight|_cooldown|_swing|_cut|_provider"
+		if file!="domains/mining/guardians.gd" and RegEx.create_from_string('\\bguardians\\.(?:'+raw+'|get|set)\\b').search(access):out.append(file+": Guardians state bypass")
+		if RegEx.create_from_string('\\bguardians\\.(?:beaten|dealt|fight|cooldown|swing|cut)\\b(?!\\s*\\()').search(access):out.append(file+": legacy Guardians state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.guardians\\b(?=\\s*$)').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+'|get|set)\\b').search(access):out.append(file+": aliased Guardians state access")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -229,6 +237,7 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'const Test=preload("res://components/bastion/testing.gd")').is_empty():failures.append("Bastion production harness import missed")
 	if violations("components/forge/component.gd",'const Private=preload("res://components/bastion/model.gd")').is_empty():failures.append("Bastion sibling private import missed")
 	if violations("ui/example.gd",'var planning=s.tactics\nplanning._cards.clear()').is_empty():failures.append("Tactics alias bypass missed")
+	if violations("ui/example.gd",'var gate=s.guardians\ngate._beaten=10').is_empty():failures.append("Guardians alias bypass missed")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

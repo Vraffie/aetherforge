@@ -69,7 +69,7 @@ func _earning() -> void:
 	while full.mining.nodes[0] > 0:
 		full.strike(0)
 	check(full.player_level() == 5 and full.xp.total() == PlayerLevel.total_for(5), "XP stops at the level limit")
-	full.guardians.beaten = 1
+	preload("res://tests/component_fixture.gd").guardians(full.guardians,{"beaten":1})
 	check(full.gain_xp(PlayerLevel.POINT) == PlayerLevel.POINT and full.level_limit() == 10, "a guardian raises the limit")
 	# A level earned before the limit existed is kept, and gains nothing more.
 	var veteran = Session.new()

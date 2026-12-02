@@ -33,7 +33,7 @@ func _rich():
 	for item in range(s.refinery.stock().size()):
 		preload("res://tests/component_fixture.gd").forge_stock(s.refinery,item,1000)
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":1000})
-	s.guardians.beaten = 10 # Every project open.
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 	return s
 
 func _finish(s, ids: Array) -> void:
@@ -162,7 +162,7 @@ func _reforge() -> void:
 	# The lock never closes again.
 	var fresh = Session.new()
 	check(not Unlocks.open(fresh, "research") and Unlocks.goal(fresh, "research") == "Beat the Rubble Warden on floor 3", "locked at the start")
-	fresh.guardians.beaten = 1
+	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":1})
 	check(Unlocks.open(fresh, "research"), "opens with the first guardian")
 	_gate(fresh)
 	Reforge.apply(fresh, Reforge.revision(fresh))

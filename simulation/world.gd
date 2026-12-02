@@ -1,4 +1,7 @@
 extends RefCounted
+const GuardiansOwner=preload("res://components/guardians/component.gd")
+const LegacyGuardians=preload("res://domains/mining/guardians.gd")
+const GuardianFrame=preload("res://contracts/guardian_frame.gd")
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
 const TacticsOwner=preload("res://components/tactics/component.gd")
@@ -139,7 +142,7 @@ static func goals_clock_frame(session) -> Dictionary:
 static func goals_progress_frame(session) -> Dictionary:
 	var facts:=goals_clock_frame(session)
 	facts.merge({"best_floor":session.best_floor(),"deepest":session.mining.deepest,"current_level":session.player_level(),"reforges":session.reforges,"bench_since":session.bench.since,"metrics":{
-		"rocks":session.chests.count("rocks"),"floor":session.best_floor(),"level":session.best_level(),"guardians":session.guardians.beaten,"bars":session.stats.total("bars"),"cogs":session.stats.total("cogs"),"automatons":session.automata.count(),"waves":session.bastion.cleared_waves(),"geodes":session.ventures.count("geode"),"reforges":session.reforges,"finds":session.ventures.finds_view().owned.size()}})
+		"rocks":session.chests.count("rocks"),"floor":session.best_floor(),"level":session.best_level(),"guardians":session.guardians.beaten(),"bars":session.stats.total("bars"),"cogs":session.stats.total("cogs"),"automatons":session.automata.count(),"waves":session.bastion.cleared_waves(),"geodes":session.ventures.count("geode"),"reforges":session.reforges,"finds":session.ventures.finds_view().owned.size()}})
 	return facts
 
 static func create_jobs():
@@ -401,3 +404,16 @@ static func tactics_action(s,op:String,id:String)->bool:
 static func tactics_context(s):
 	if s==null:return TacticsContext.new()
 	return TacticsContext.new(func(key):return tactics_fact(s,key),func(amount):return tactics_pay(s,amount),func(amount,raid):tactics_credit(s,amount,raid),func(op,id):return tactics_action(s,op,id))
+
+static func create_guardians_owner():return GuardiansOwner.new()
+static func create_guardians():
+	var adapter=LegacyGuardians.new()
+	adapter.attach_provider(create_guardians_owner())
+	return adapter
+static func bind_guardians_provider(adapter,owner)->void:adapter.attach_provider(owner)
+static func guardian_frame(s)->Dictionary:
+	if s==null:return GuardianFrame.make()
+	for provider in [s.mining,s.bench,s.ventures,s.skills,s.chests,s.research,s.market,s.lodes,s.veins]:
+		if provider==null:return GuardianFrame.make()
+	if s.ventures.farm==null or s.ventures.goals==null:return GuardianFrame.make()
+	return GuardianFrame.make(s.strike_damage(),s.strike_interval(),s.mining.deepest,s.bench.bonus("breaker"),s.ventures.farm.effect("guardian"))

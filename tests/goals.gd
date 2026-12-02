@@ -89,7 +89,7 @@ func _trials() -> void:
 	s.advance(1)
 	check(s.ventures.goals.state_view().run.is_empty() and s.ventures.goals.state_view().passed.size() == 1 and "out of time" in s.ventures.goals.state_view().runs[-1], "time runs out")
 	check(game.act("trial_start", {"id": "trial_hands"}).ok and game.act("trial_stop").ok and not game.act("trial_stop").ok, "free to give up and retry")
-	s.guardians.beaten = 6
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":6})
 	var armour: int = s.guardians.armour()
 	check(game.act("trial_start", {"id": "trial_dull"}).ok, "the armour trial starts")
 	s.mining.floor_number = 9
@@ -176,7 +176,7 @@ func _mastery_and_feats() -> void:
 	var s = Session.new()
 	var g = s.ventures.goals
 	check(not g.claim(s, "mastery:mastery_gates") and not g.claim(s, "feat:feat_gate"), "unearned")
-	s.guardians.beaten = 6
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":6})
 	var armour: int = s.guardians.armour()
 	check(g.claim(s, "mastery:mastery_gates") and g.claim(s, "mastery:mastery_gates") and not g.claim(s, "mastery:mastery_gates"), "steps in order, as far as earned")
 	check(s.ventures.bonus("damage") == 8, "each step adds")
@@ -201,7 +201,7 @@ func _records() -> void:
 		g.record_run("line %d" % i)
 	check(g.state_view().runs.size() == Goals.LOG_SIZE, "the history is bounded")
 	# Everything done reads as complete.
-	s.guardians.beaten = 10
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
 	for trial in Content.TRIALS:
 		Fixture.goal_append(s,"passed",trial.id)
@@ -223,7 +223,7 @@ func _saving() -> void:
 	var s = Session.new()
 	var g = s.ventures.goals
 	s.mining.deepest = 20
-	s.guardians.beaten = 6
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":6})
 	Fixture.goal_append(s,"passed","trial_blunt")
 	g.start_trial(s, "trial_dull")
 	Fixture.goal_value(s,"run","rocks",7)
@@ -260,7 +260,7 @@ func _saving() -> void:
 # The shared page draws the three screens and its buttons act.
 func _pages() -> void:
 	var s = Session.new()
-	s.guardians.beaten = 3
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":3})
 	s.mining.deepest = 9
 	var game = Game.new(s)
 	for screen in Content.SCREENS:

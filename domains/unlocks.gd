@@ -27,8 +27,8 @@ static func open(s, id: String) -> bool:
 	match id:
 		# Reforge resets the pickaxe and the deepest floor, so it counts too.
 		"collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum": return s.ventures.screen_open(s, id)
-		"challenges", "records": return s.guardians.beaten >= UnlocksBalance.challenge_guardians
-		"mastery": return s.guardians.beaten >= UnlocksBalance.mastery_guardians
+		"challenges", "records": return s.guardians.beaten() >= UnlocksBalance.challenge_guardians
+		"mastery": return s.guardians.beaten() >= UnlocksBalance.mastery_guardians
 		"tactics": return s.tactics.unlocked(s)
 		"automatons": return s.automata.unlocked(s.damage,s.reforges)
 		"skills": return s.skills.unlocked(s.chests.coffers_earned())

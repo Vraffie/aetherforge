@@ -38,7 +38,7 @@ func _run() -> void:
 			s.automation_unlocked = true
 			s.mining.deepest = 30
 			s.mining.floor_number = 24
-			s.guardians.beaten = 10
+			preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 			preload("res://tests/component_fixture.gd").chests(s, "rocks", 100)
 			preload("res://tests/component_fixture.gd").research_done(s.research,["survey", "lodes"],true)
 			preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000})

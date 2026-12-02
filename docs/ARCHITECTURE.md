@@ -651,3 +651,30 @@ its existing merges, appends, oversized readable presets and grandfathered cards
 Root fixtures restore a fresh owner and rebind its legacy adapter through World.
 Architecture checks cover 22 owners, private/raw access and alias bypasses.
 [Evidence](development/COMPONENT-TACTICS-2026-12-02.md).
+
+## 2026-12-02: Guardians and remaining migration authorization
+
+The owner's newer instruction to continue without asking supersedes the earlier
+reserved approval checkpoint for behavior-identical Stage 2 ownership moves.
+It does not authorize Stage 3 features or gameplay changes. Persistence still
+contains Mining/Prestige restore logic; finish those serializers first, then move
+the aggregate codec/IO and away coordinator. Guardians moves before Mining to
+remove their implementation dependency safely. Stage 2 remains incomplete.
+
+World alone constructs the private Guardians owner and its stateless legacy
+adapter. Allowed imports are own guardian content/balance, shared immutable Mine
+health metadata/material IDs, Large, Saved and GuardianFrame. Guardian content
+imports shared Mine/material/balance data only; Mine content imports Mine balance.
+GuardianFrame imports nothing. Grid's static curve functions are compatibility
+wrappers around that same shared metadata. Guardian health still uses the base
+curve; rock overrides/percentage remain separate.
+
+Combat consumes primitive strike/interval/depth and Bench/Farm bonus facts. World
+preflights required providers before deriving them; an absent producer suspends
+the tie before fight mutation. Session still awards existing rewards and screen
+openings at the original defeat phase. Public queries and armour configuration
+replace production field access. Restore retains partial readable fields and
+legacy passed-by migration even when unreadable damage reports failure. Owner
+fixtures restore a fresh provider/rebind the legacy facade; no debug setter added.
+Architecture checks cover 23 owners, dependencies, private/raw access and aliases.
+[Evidence](development/COMPONENT-GUARDIANS-2026-12-02.md).

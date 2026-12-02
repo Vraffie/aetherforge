@@ -21,12 +21,12 @@ func reforged(count: int, temper: int) -> Session:
 	s.heirloom_seed = 77
 	s.reforges = count
 	s.temper = temper
-	s.guardians.beaten = 7 # The Clockwork Hammer is open.
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":7})
 	return s
 
 # Puts the dig on a floor past every guardian before it.
 func deepen(s: Session, floor_number: int) -> void:
-	s.guardians.beaten = s.guardians.passed_by(floor_number)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(floor_number)})
 	s.apply_bonuses()
 	s.mining.floor_number = floor_number
 	s.mining.deepest = floor_number

@@ -244,9 +244,9 @@ func _gathering() -> void:
 	var d := _state()
 	var hurt := Guardians.health(0) * 5
 	d.guardians = {"beaten": 0, "dealt": Large.to_text(hurt), "fight": HIGH, "cooldown": HIGH, "swing": 0}
-	_cuts(d, "guardian damage past its health", func(s): return s.guardians.dealt, Large.below(Guardians.health(0)))
+	_cuts(d, "guardian damage past its health", func(s): return s.guardians.dealt(), Large.below(Guardians.health(0)))
 	var early = _read(d)
-	check(early != null and early.guardians.fight == GuardianBalance.fight_ticks and early.guardians.cooldown == GuardianBalance.cooldown_ticks, "guardian timers cut")
+	check(early != null and early.guardians.fight() == GuardianBalance.fight_ticks and early.guardians.cooldown() == GuardianBalance.cooldown_ticks, "guardian timers cut")
 	d = _state()
 	var id: String = DropBalance.lode_upgrades.keys()[0]
 	var top: int = DropBalance.lode_upgrades[id].max

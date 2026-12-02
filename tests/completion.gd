@@ -69,7 +69,7 @@ func _rounding() -> void:
 func _finish(s) -> void:
 	var g = s.ventures.goals
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
-	s.guardians.beaten = 10
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 	for project in Research.PROJECTS:
 		preload("res://tests/component_fixture.gd").research_done(s.research,[project.id])
 	s.skills.restore(SkillTree.SKILLS.keys(), SkillTree.total_cost())
@@ -128,7 +128,7 @@ func _reforge_keeps() -> void:
 	s.mining.deepest = PrestigeBalance.gate_level + 5
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level + 5))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
-	s.guardians.beaten = preload("res://domains/mining/guardians.gd").passed_by(s.mining.deepest) # As play would have it.
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":preload("res://domains/mining/guardians.gd").passed_by(s.mining.deepest)})
 	s.levels["edge"] = 3
 	s.levels["drill"] = 2
 	var before := Completion.percent(s)
@@ -210,7 +210,7 @@ func _saving() -> void:
 
 func _records_agree() -> void:
 	var s = Session.new()
-	s.guardians.beaten = 3
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":3})
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 12)
 	var g = s.ventures.goals
 	var records: Dictionary = g.view(s, "records")
@@ -221,7 +221,7 @@ func _records_agree() -> void:
 
 func _screen() -> void:
 	var s = Session.new()
-	s.guardians.beaten = 2
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":2})
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 9)
 	var page = StatisticsPage.new()
 	root.add_child(page)

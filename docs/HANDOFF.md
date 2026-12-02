@@ -730,3 +730,17 @@ fresh/progressed phone/desktop captures inspected outside the repository.
 See [Tactics report](development/COMPONENT-TACTICS-2026-12-02.md).
 Next: persistence audit and remaining Stage 2 ownership. No new features,
 pushes, PRs or merges. Stage 2 remains incomplete.
+
+## 2026-12-02 — Stage 2 Guardians owner and remaining checkpoint waiver
+
+Twenty-three owners extracted. Guardians owns combat/defeat state with primitive
+facts and unchanged ceiling/reward/save rules. The newer instruction to continue
+without asking authorizes remaining behavior-identical Stage 2 moves; the old
+reserved checkpoint is superseded. Stage 3 is still gated. Persistence follows
+Mining and Prestige serializers rather than introducing a partial IO layer first.
+All 83 required checks passed on official Godot 4.4.1; 123 historical traces and
+seed-77 pacing match. Independent review approved after a missing-provider fix.
+Fresh/progressed phone/desktop roster and encounter captures inspected externally.
+See [Guardians report](development/COMPONENT-GUARDIANS-2026-12-02.md).
+Next: Mining, Prestige including Bench/Heirlooms, aggregate persistence and clock/
+away ownership audit. Stage 2 remains incomplete. No new chains, pushes or merges.

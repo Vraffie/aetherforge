@@ -1302,3 +1302,11 @@ into the Tactics owner. Existing loadout, targeting, companion, research, raid
 and drop rules remain unchanged. Marks are paid and credited through live public
 ports, preserving capped reward and statistics order. Reforge keeps Tactics;
 saved keys, types, tolerant restoration and grandfathered ownership stay identical.
+
+## 2026-12-02: Guardians ownership, unchanged gates and combat
+
+Stage 2 moves beaten guardians, persistent damage and fight/cooldown/swing state
+into the Guardians owner. Health, armour, timing, first-defeat bars/Cogs, floor
+ceilings and unlocks stay identical. Existing saved damage and legacy floor-based
+migration retain their validation behavior. Reforge keeps defeated guardians and
+damage and stops the active fight as before. No floors or guardian content added.

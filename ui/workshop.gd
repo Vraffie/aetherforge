@@ -124,7 +124,7 @@ func _refresh_workshop() -> void:
 	# The pages host owns visibility; leave TabContainer itself visible.
 	workshop.refresh(session,current,status.text,page_context.text,save_notice if not can_save else ("Save failed · open Settings to retry" if save_failed else ""),_working_text(current))
 	mine_guardian_button.visible = current == "excavation" and not workshop.panel_shown()
-	mine_guardian_button.tooltip_text = "View guardian roster" if session.guardians.all_beaten() else ("Open the active guardian fight" if session.guardians.fight>0 else "Inspect the guardian on floor %d" % Guardians.floor_of(session.guardians.beaten))
+	mine_guardian_button.tooltip_text = "View guardian roster" if session.guardians.all_beaten() else ("Open the active guardian fight" if session.guardians.fight()>0 else "Inspect the guardian on floor %d" % Guardians.floor_of(session.guardians.beaten()))
 	menu_page.show_panels(workshop.stacked, session.guardians.reached(session), not (workshop.find_buttons.cache.disabled and workshop.find_buttons.coffer.disabled))
 	# The panel's own notice line is out of sight while it is closed.
 	mine_floor.draws_notice = workshop.stacked and not workshop.panel_open
