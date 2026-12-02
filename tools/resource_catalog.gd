@@ -57,6 +57,18 @@ func _costs(values: Dictionary, output: bool = false) -> Array:
 				else: out.append(_one("wallet."+key if key in VentureRules.CURRENCIES else key,int(values[key])))
 	return out
 
+# Recipe input lines {id, amount}: crops, one ore tier, stocked items, Cogs, bars or a wallet currency.
+func _lines(lines: Array) -> Array:
+	var out: Array = []
+	for line in lines:
+		var id: String = line.id
+		var amount: int = int(line.amount)
+		if id.begins_with("crop:"): out.append(_one("crop."+id.substr(5),amount))
+		elif id.begins_with("ore:"): out.append(_one(ore(int(id.substr(4))),amount))
+		elif id.begins_with("item:"): out.append(_one("provision."+id.substr(5),amount))
+		else: out.append_array(_costs({id: amount}))
+	return out
+
 func _op(id: String, inputs: Array, outputs: Array, ticks: int, repeatable: bool, evidence: String, note: String = "", long_running: bool = false) -> void:
 	var row := {"id":id,"inputs":inputs,"outputs":outputs,"ticks":ticks,"play_seconds":ticks/20.0 if ticks>0 else null,"clock":"fixed game ticks; active 20/s, credited away 10/s" if ticks>0 else "action/event; no fixed production time, see note","repeatable":repeatable,"long_running":long_running,"output_mode":"one category" if id in ["open.geode","open.cache"] else ("conditional equipped effect" if id=="keg.slag" else "all"),"evidence":evidence,"note":note,"amount_mode":"exact table/base" if evidence.begins_with("content/") or id.begins_with("forge.") or id.begins_with("sell.") or id.begins_with("alloy.") or id.begins_with("upgrade.") else "presence edge; see rule anchor/formula note, not a quantity quote"}
 	operations.append(row)
@@ -92,8 +104,8 @@ func build(include_dependencies: bool = true) -> Dictionary:
 	for index in range(Materials.ALLOYS.size()):
 		var alloy: Dictionary = Materials.ALLOYS[index]
 		_op("alloy."+alloy.name,[_one(stock(alloy.parts[0])),_one(stock(alloy.parts[1]))],[_one(stock(Materials.BARS+index))],0,true,"components/forge/component.gd:make_alloy","Manual Forge action; one of each bar.")
-	for job in Jobs.JOBS:
-		var inputs := _costs(job.get("cost",{}))
+	for job in Jobs.all_jobs():
+		var inputs := _lines(job.inputs) if job.has("inputs") else _costs(job.get("cost",{}))
 		var outputs := _costs(job.reward,true)
 		# Stock/finished-job claimables are inventories, separate from their rewards.
 		if not job.reward.is_empty():
@@ -114,10 +126,7 @@ func build(include_dependencies: bool = true) -> Dictionary:
 		_op("craft."+item.id,cost,[_one("provision."+item.id)],item.craft,true,"content/farm.gd:"+item.id,"Floor %d; one serial bench queue. Refund crops; ore/bars only in original Reforge epoch." % item.floor)
 		_op("use."+item.id,[_one("provision."+item.id)],[],0,true,"components/farm/component.gd:use", "Clock=%s; duration=%d ticks; effects=%s" % [item.get("clock","instant"),item.get("ticks",0),str(item.get("effects",item.get("instant","")))])
 	for item in Farm.materials():
-		var cost: Array = []
-		for line in item.inputs:
-			if line.id.begins_with("crop:"): cost.append(_one("crop."+line.id.substr(5),int(line.amount)))
-			elif line.id.begins_with("ore:"): cost.append(_one(ore(int(line.id.substr(4))),int(line.amount)))
+		var cost: Array = _lines(item.inputs)
 		_op("craft."+item.id,cost,[_one("provision."+item.id,int(item.yields))],item.craft,true,"content/farm.gd:"+item.id,"Floor %d; needs a Reforge, Great Heirlooms and a crew; one serial bench queue. Refund crops; ore only in the original Reforge epoch." % item.floor)
 	for rank in Ranks.RANKS:
 		_op("rank."+rank.id,_costs(rank.cost),[],0,false,"content/ranks.gd:"+rank.id,"Max %d; base costs multiply by next level; requires %s." % [rank.max,str(rank.get("need",{}))])
@@ -195,7 +204,7 @@ func _rule_edges() -> void:
 	for row in Goals.EVENTS: _op("event."+row.id,[],[_one("wallet.shards",row.shards)],Goals.EVENT_TICKS,true,"content/goals.gd:EVENTS","Must satisfy quota; one claim per turn.")
 
 # Stocks whose first use arrives in a later Stage 4 step. Empty once Vent jackets and Banked fuel use them.
-const AWAITING_USE: Array[String] = ["provision.mossbinder"]
+const AWAITING_USE: Array[String] = ["wallet.jackets"]
 
 func validate() -> Array[String]:
 	var out: Array[String] = errors.duplicate()

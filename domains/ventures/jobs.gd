@@ -83,7 +83,7 @@ static func can_pay(s, cost: Dictionary) -> bool:
 static func pay(s, cost: Dictionary) -> void:
 	s.legacy_job_pay(cost)
 
-static func items_text(s, values: Dictionary) -> String:
+static func items_text(s, values: Variant) -> String:
 	return s.legacy_job_items_text(values)
 
 # Sections in the form the venture engine's screens use.
@@ -97,8 +97,8 @@ func view(s, screen: String) -> Array:
 		if section.screen != screen:
 			continue
 		var rows: Array = []
-		for entry in Content.JOBS:
-			if entry.section == section.id:
+		for entry in Content.all_jobs():
+			if entry.section == section.id and (not entry.get("chain", false) or available(s, entry)):
 				rows.append(_stock_row(s, entry) if entry.kind == "stock" else _work_row(s, entry))
 		sections.append({"title": section.title, "note": section.note, "rows": rows})
 	return sections
@@ -133,7 +133,7 @@ func _work_row(s, entry: Dictionary) -> Dictionary:
 		lines.append("Gives %s.%s" % [items_text(s, amounts(s, entry, entry.reward)), " May bring a find." if entry.has("events") else ""])
 	for effect in entry.get("while", {}):
 		lines.append("While it runs: %s." % Effects.effect_text(effect, entry["while"][effect]))
-	var cost: Dictionary = entry.get("cost", {})
+	var cost: Variant = entry.inputs if entry.has("inputs") else entry.get("cost", {})
 	var spell: bool = entry.has("cool")
 	lines.append("%s %s%s." % ["Lasts" if spell else "Takes", time_text(duration(s, entry)), "" if cost.is_empty() else ", costs " + items_text(s, cost)])
 	if spell:

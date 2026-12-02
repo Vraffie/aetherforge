@@ -9,7 +9,7 @@ work stays on hold. Each step is one verified commit; values live in
 | Step | What | State |
 |---|---|---|
 | 4a | Mossbinder on the Farm bench | done, below |
-| 4b | Vent jackets in Jobs | not started |
+| 4b | Vent jackets in Jobs | done, below |
 | 4c | Banked fuel and the Automatons tank | not started |
 | 4d | Combustion tuning | not started |
 
@@ -26,16 +26,37 @@ work stays on hold. Each step is one verified commit; values live in
 - **Stock:** held like the other bench items (limit 20 counting the queue, and a run
   counts its whole yield against that room). It is a `material` slot, so it cannot be
   used alone and has no timed effect. Reforge keeps it. It has no use yet; the
-  resource map lists it as awaiting one until 4b/4c.
+  Vent jackets use it.
 - **Screen:** a separate Materials section on the Farm screen with cost, time, yield
   and a Craft button. It does not touch the meal/tonic/flask slots.
 - **Save:** version 7, envelope 1, content stays 15. Nothing is reinterpreted, only an
   optional held id is added. An older build ignores the unknown id and so loses the
   stock; this is the approved forward-compatible-only rule.
 
+## 4b — Vent jackets
+
+- **Recipe:** 2 Mossbinder and 100 Cogs make 1 jacket, as a Jobs work entry in the
+  Workshop machines section (Supplies screen). It uses the `inputs` form, so the
+  payment is atomic. One more install may queue behind a running one; there is no
+  repeat and no batching.
+- **Clocks:** the first install takes 8 hours (576000 ticks), every later one 4 hours
+  (288000). "Later" means the job has finished a run before, so the rule survives a
+  save and a Reforge (Jobs keep their run counts). Time away counts half, as for
+  every job.
+- **Gate:** the same `World.chain_open`. Jobs read it as the `chain` fact; until it
+  is true the row is hidden and the start is refused with nothing paid.
+- **Stock:** the jackets are a new wallet currency (`jackets`), kept through a
+  Reforge like the other venture currencies. Nothing uses them yet, so the resource
+  map lists them as awaiting Banked fuel (4c). An older build drops the unknown
+  currency, the same forward-compatible-only rule as 4a.
+- **Code:** chain jobs are built on demand from `content/balance/chains.gd`
+  (`Jobs.chain_jobs()`), not stored in the constant table, so tools can change a
+  number. The `JOBS` table and its bytes are untouched.
+- **Save:** version 7, envelope 1, content 15, no new key.
+
 ## Checks
 
-New suite `tests/chain_mossbinder.gd`: each missing gate piece, a fresh game, payment,
+New suite `tests/chain_mossbinder.gd` (4a) and `tests/chain_jackets.gd` (4b: gate pieces, both clocks, queue, payment, short inputs, save and reload): each missing gate piece, a fresh game, payment,
 one tick short, the yield, the 20-item limit, short Lampmoss and short Cinderite
 changing nothing, save and reload mid-run, cancel, and the stock after a save. Full
 check PASS, 92 suites, Godot 4.4.1. Seed-77 two-cycle handoff pacing is identical to

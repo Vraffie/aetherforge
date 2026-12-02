@@ -256,6 +256,7 @@ static func job_fact(session, key: String, id: String) -> int:
 		"screen": return int(session.ventures.screen_open(session,id)) if session.ventures!=null and session.mining!=null and session.stats!=null else 0
 		"rank": return session.ventures.ranks.level(id) if session.ventures!=null and session.ventures.ranks!=null else 0
 		"companions": return session.ventures.owned_in("companions") if session.ventures!=null else 0
+		"chain": return int(chain_open(session))
 		"companion_levels": return session.ventures.levels_in("companions") if session.ventures!=null else 0
 		"bonus": return session.ventures.bonus(id) if session.ventures!=null else 0
 		"cog_factor": return Swarm.rock_cogs(session.mining.deepest()) if session.mining!=null else 0
