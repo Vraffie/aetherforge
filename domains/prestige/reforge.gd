@@ -118,7 +118,7 @@ static func losses(s) -> String:
 	for amount in s.mining.ores:
 		ore += amount
 	var bars := 0
-	for amount in s.refinery.stock:
+	for amount in s.refinery.stock():
 		bars += amount
 	var levels := 0
 	for id in RESET.levels:
@@ -162,7 +162,7 @@ static func apply(s, seen: String) -> bool:
 	s.stats.record_reforge(offer.temper_gain, s.statistics_frame(), s.best_floor(), s.best_level())
 	s.ventures.goals.record_reforge(s, offer.temper_gain)
 	s.mining = Grid.new()
-	s.refinery = Refinery.new()
+	s.reset_refinery_provider()
 	s.reset_market_provider()
 	s.damage = 1 + s.bench.bonus("edge")
 	s.bench.since = s.sim_ticks

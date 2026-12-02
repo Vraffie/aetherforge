@@ -220,3 +220,10 @@ static func automata(owner,updates:Dictionary)->void:
 	if updates.has("targets"):
 		owner.prepare_floor(1)
 		for unit in range(updates.targets.size()):owner.record_hits(unit,updates.targets[unit])
+
+static func forge_stock(owner,item:int,value:int)->void:
+	var held:int=owner.stock()[item]
+	if value>=held:owner.add(item,value-held)
+	else:assert(owner.take_stock([[item,held-value]]),"invalid Forge fixture debit")
+static func forge_fill(owner,value:int)->void:
+	for item in range(owner.stock().size()):forge_stock(owner,item,value)

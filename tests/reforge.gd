@@ -45,7 +45,7 @@ func played(deepest: int = 20):
 	s.mining.nodes[0] = 0
 	s.mining.ores.fill(40)
 	s.mining.ore_fraction = 55
-	s.refinery.stock.fill(300)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,300)
 	s.automation_unlocked = true
 	for id in ["pickaxe", "drill", "prospect", "edge", "seams", "bellows"]:
 		s.buy(id, 5)
@@ -161,7 +161,7 @@ func _preview_and_apply() -> void:
 	check(not Reforge.apply(s, offer.revision), "cannot apply twice")
 	var fresh = Session.new()
 	check(s.mining.floor_number == 1 and s.mining.deepest == 1 and not s.mining.repeating and s.mining.ores == fresh.mining.ores and s.mining.ore_fraction == 0 and s.mining.nodes == fresh.mining.nodes, "mine starts over")
-	check(s.refinery.stock == fresh.refinery.stock and s.refinery.batch_size() == 0 and s.refinery.remaining == 0, "forge is empty")
+	check(s.refinery.stock() == fresh.refinery.stock() and s.refinery.batch_size() == 0 and s.refinery.remaining() == 0, "forge is empty")
 	check(s.damage == 1 and s.levels.drill == 0 and s.levels.prospect == 0 and s.auto_ticks == 0 and s.respawn_ticks == 0, "upgrades start over")
 	for id in Reforge.KEPT.levels:
 		check(s.levels[id] == kept.levels[id] and s.levels[id] > 0, "keeps " + id)
@@ -171,7 +171,7 @@ func _preview_and_apply() -> void:
 	check(s.temper == 14 and s.reforges == 1, "pays Temper on top of what is held")
 	check(s.heirlooms == {"maul": 2, "compass": 1} and s.heirloom_seed == 9 and s.mining.ore_percent == 110 * (100 + 10 * s.levels.seams) / 100, "keeps Heirlooms and what they do")
 	check(s.automata.targets().is_empty(), "automatons forget the old floor")
-	check(s.refinery.duration == 60 - 10 * chests.rank("ember") - 2 * s.levels.bellows, "kept bonuses apply to the new forge")
+	check(s.refinery.duration() == 60 - 10 * chests.rank("ember") - 2 * s.levels.bellows, "kept bonuses apply to the new forge")
 	check(s.cap("edge") == 3 and s.levels.edge == 5 and s.buy("edge") == 0, "kept levels stay above the depth cap")
 
 # Automatons, Cogs and shells are always kept. Their upgrade levels are kept or
@@ -215,7 +215,7 @@ func _bonus() -> void:
 	s = Session.new()
 	s.heirlooms = {"maul": 1, "coal": 10, "pulse": 5}
 	s.apply_bonuses()
-	check(s.refinery.duration == 36 and s.respawn_delay() == 10, "coal and pulse shorten waits")
+	check(s.refinery.duration() == 36 and s.respawn_delay() == 10, "coal and pulse shorten waits")
 	s.heirlooms = {"maul": 1, "pulse": 1}
 	check(s.respawn_delay() == 18, "one pulse level")
 	var plain := _cogs_after_one_swing({})
@@ -289,7 +289,7 @@ func _saves() -> void:
 	if not loaded.is_empty():
 		var back = loaded.session
 		check(back.temper == 5 and back.heirlooms == s.heirlooms and back.heirloom_seed == 11 and typeof(back.heirlooms.maul) == TYPE_INT, "Temper and Heirlooms restored")
-		check(back.strike_damage() == s.strike_damage() and back.mining.ore_percent == s.mining.ore_percent and back.refinery.duration == s.refinery.duration, "effects restored")
+		check(back.strike_damage() == s.strike_damage() and back.mining.ore_percent == s.mining.ore_percent and back.refinery.duration() == s.refinery.duration(), "effects restored")
 	var data: Dictionary = JSON.parse_string(raw)
 	for broken in [["temper", -1], ["temper", Reforge.most_per_reforge()], ["temper", 1.5], ["temper", "1"], ["reforges", "0"], ["reforges", "11"], ["reforges", "-1"], ["reforges", 1], ["heirlooms", []], ["heirlooms", {"compass": 1}], ["heirlooms", {"maul": 21}], ["heirlooms", {"maul": 0}], ["heirlooms", {"maul": 1.5}], ["heirlooms", {"maul": 1, "nope": 1}], ["heirlooms", {"maul": 20}], ["heirloom_seed", -1], ["heirloom_seed", 1.5]]:
 		var copy := data.duplicate(true)

@@ -2,6 +2,7 @@ extends SceneTree
 ## Strict for extracted owners; legacy systems are not claimed migrated.
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
+	"components/forge/component.gd":["content/materials.gd","content/balance/progression.gd","content/forge.gd","core/saved.gd"],
 	"components/automata/component.gd":["content/automata.gd","content/balance/automata.gd","core/rng.gd","core/saved.gd"],
 	"components/navigation/component.gd":["content/screens.gd","content/ladder.gd"],
 	"components/guide/component.gd":["content/guide.gd","core/saved.gd"],
@@ -23,6 +24,7 @@ const OWNERS: Dictionary={
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const SUPPORT: Dictionary={
+	"content/forge.gd":[],"contracts/ore_stock.gd":["contracts/stock_payment.gd"],
 	"content/automata.gd":["content/balance/automata.gd"],
 	"content/screens.gd":[],"content/ladder.gd":[],
 	"content/guide.gd":["content/balance/drops.gd","content/balance/prestige.gd"],"contracts/guide_frame.gd":[],
@@ -160,6 +162,12 @@ static func violations(file: String, code: String) -> Array[String]:
 		if RegEx.create_from_string('\\bautomata\\.(?:'+raw+'|get|set|set_deferred|get_indexed)\\b').search(access):out.append(file+": Automaton state bypass")
 		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.automata\\b').search_all(access):
 			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+'|get|set)\\b').search(access):out.append(file+": aliased Automaton state access")
+	if file!="components/forge/component.gd":
+		var raw:String="_stock|_batch|_remaining|_duration|_cost"
+		if RegEx.create_from_string('\\brefinery\\.(?:'+raw+'|get|set|set_deferred|get_indexed)\\b').search(access):out.append(file+": Forge state bypass")
+		if RegEx.create_from_string('\\brefinery\\.(?:stock|batch|remaining|duration|cost)\\b(?!\\s*\\()').search(access):out.append(file+": legacy Forge state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.refinery\\b').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+'|get|set)\\b').search(access):out.append(file+": aliased Forge state access")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -198,6 +206,7 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'var guidance=s.guide\nguidance._step=3').is_empty():failures.append("Guide alias bypass missed")
 	if violations("ui/example.gd",'var nav=s.navigation\nnav._pins.clear()').is_empty():failures.append("Navigation alias bypass missed")
 	if violations("ui/example.gd",'var crew=s.automata\ncrew._cogs=1').is_empty():failures.append("Automaton alias bypass missed")
+	if violations("ui/example.gd",'var forge=s.refinery\nforge._stock.clear()').is_empty():failures.append("Forge alias bypass missed")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

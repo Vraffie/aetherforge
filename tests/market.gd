@@ -73,13 +73,13 @@ func _gear() -> void:
 func _contracts() -> void:
 	var s = Session.new()
 	check(s.market.order_size() == 2 and s.market.state_view().wanted == 0 and not s.fill_contract(), "the first contract needs bars")
-	s.refinery.stock[0] = 5
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,5)
 	s.damage = 100
-	check(s.fill_contract() and s.refinery.stock[0] == 3 and s.market.state_view().contracts == 1, "the bars are taken")
+	check(s.fill_contract() and s.refinery.stock()[0] == 3 and s.market.state_view().contracts == 1, "the bars are taken")
 	check(s.market.order_size() == 3 and s.strike_damage() == 102, "the next asks more and damage rises")
 	s.mining.deepest = 12
 	var asked: Array = []
-	s.refinery.stock.fill(1000)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,1000)
 	for i in range(6):
 		check(s.fill_contract(), "filled")
 		asked.append(s.market.state_view().wanted)

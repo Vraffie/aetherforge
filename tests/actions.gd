@@ -74,8 +74,8 @@ func _events() -> void:
 	check(result.ok and result.event.lost == {"marks": 10} and result.event.gained == {}, "research reports its price")
 	game.session.mining.ores[0] = 100
 	var batch: int = game.act("refine_all").value
-	check(batch > 0 and heard[1].lost == {"ore:0": batch * game.session.refinery.cost}, "refining reports the ore taken")
-	game.session.refinery.stock[0] = 3
+	check(batch > 0 and heard[1].lost == {"ore:0": batch * game.session.refinery.cost()}, "refining reports the ore taken")
+	preload("res://tests/component_fixture.gd").forge_stock(game.session.refinery,0,3)
 	check(game.act("raise_power").event.lost == {"bar:0": 2}, "power reports the bars used")
 	preload("res://tests/component_fixture.gd").chests(game.session, "rocks", 100000)
 	var cache: Dictionary = game.act("open_cache")
@@ -109,7 +109,7 @@ func _play_everything() -> String:
 	run.call("set_auto_mine", {"on": true})
 	s.mining.ores[0] = 100
 	run.call("refine_all")
-	s.refinery.stock.fill(100000)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	run.call("make_alloy", {"alloy": 0, "limit": 2})
 	run.call("buy_upgrade", {"id": "pickaxe", "limit": 100})
 	run.call("raise_power")
@@ -131,7 +131,7 @@ func _play_everything() -> String:
 	run.call("see_screen", {"id": "research"})
 	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"held":100})
 	run.call("buy_lode_upgrade", {"id": "edge"})
-	s.refinery.stock[0] += 5
+	s.refinery.add(0,5)
 	run.call("survey_vein", {"kind": 0})
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,10)
 	run.call("carve_vein", {"kind": 0})

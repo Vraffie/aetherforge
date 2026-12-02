@@ -45,8 +45,8 @@ func _start() -> void:
 		for level in range(UpgradeBalance.tracks[id].max):
 			var price: Dictionary = Upgrades.cost(id, level)
 			check(price.item >= 0 and price.item < 10 and price.amount > 0, "%s level %d is paid in a bar" % [id, level])
-	s.refinery.stock[0] = 100
-	check(s.buy("swing", 1) == 1 and s.level("swing") == 1 and s.refinery.stock[0] == 97, "bars buy a swing level")
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,100)
+	check(s.buy("swing", 1) == 1 and s.level("swing") == 1 and s.refinery.stock()[0] == 97, "bars buy a swing level")
 
 func _width() -> void:
 	var places: Array[Vector2] = []

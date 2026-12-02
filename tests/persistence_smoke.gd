@@ -128,7 +128,7 @@ func _initialize() -> void:
 	if not decoded.is_empty():
 		var restored = decoded.session
 		ok = ok and codec.encode(restored,100) == raw
-		ok = ok and codec.catch_up(restored,100,106) == 6 and restored.refinery.stock[0] == 2
+		ok = ok and codec.catch_up(restored,100,106) == 6 and restored.refinery.stock()[0] == 2
 		ok = ok and codec.catch_up(restored,106,102) == 0
 	_countdown()
 	_slots()

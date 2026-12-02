@@ -76,7 +76,7 @@ static func _held(s, kind: String) -> int:
 	if kind == "ore":
 		return s.mining.ores[Materials.tier_of(s.mining.deepest)]
 	if kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
-		return s.refinery.stock[kind.trim_prefix("bar").to_int()]
+		return s.refinery.stock()[kind.trim_prefix("bar").to_int()]
 	return s.ventures.held(kind)
 
 # Ore is the one of the deepest floor reached; anything else is a currency.
@@ -92,7 +92,7 @@ static func pay(s, cost: Dictionary) -> void:
 		if kind == "ore":
 			s.mining.ores[Materials.tier_of(s.mining.deepest)] -= cost[kind]
 		elif kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
-			s.refinery.stock[kind.trim_prefix("bar").to_int()] -= cost[kind]
+			s.refinery.take_stock([[kind.trim_prefix("bar").to_int(),cost[kind]]])
 		else:
 			s.ventures.spend(kind,cost[kind])
 

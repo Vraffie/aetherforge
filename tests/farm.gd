@@ -51,7 +51,7 @@ func _deep(floor_number: int) -> Variant:
 	s.mining.floor_number = floor_number
 	s.mining.repeating = true
 	s.mining.ores[Materials.tier_of(floor_number)] = 100000
-	s.refinery.stock.fill(1000)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,1000)
 	s.apply_bonuses()
 	s.mining.nodes.fill(s.mining.node_health())
 	return s
@@ -131,9 +131,9 @@ func _upgrades() -> void:
 	var s = _deep(10)
 	var farm = s.ventures.farm
 	check(farm.plot_count(s) == 1 and farm.bench_room(s) == 1, "one plot and one burner")
-	var bars: int = s.refinery.stock[0]
-	check(s.raise_rank("farm_plots") and farm.plot_count(s) == 2 and s.refinery.stock[0] == bars - 15, "a plot is bought with bars")
-	check(s.raise_rank("farm_plots") and s.refinery.stock[0] == bars - 45, "the next costs twice")
+	var bars: int = s.refinery.stock()[0]
+	check(s.raise_rank("farm_plots") and farm.plot_count(s) == 2 and s.refinery.stock()[0] == bars - 15, "a plot is bought with bars")
+	check(s.raise_rank("farm_plots") and s.refinery.stock()[0] == bars - 45, "the next costs twice")
 	check(s.raise_rank("farm_burner") and farm.bench_room(s) == 2, "a second burner")
 	check(s.raise_rank("farm_lamps") and farm.growth(s) == 110, "lamps")
 	check(s.farm_plant(0, "embercap"), "planted under lamps")
@@ -154,11 +154,11 @@ func _cancel() -> void:
 	var s = _deep(10)
 	var farm = s.ventures.farm
 	preload("res://tests/component_fixture.gd").farm(farm,{"crops":{"ironroot": 5, "embercap": 5}})
-	var bars: int = s.refinery.stock[1]
-	check(s.provision_craft("gatebreaker") and s.refinery.stock[1] == bars - 5 and farm.crop_held("ironroot") == 3, "paid")
+	var bars: int = s.refinery.stock()[1]
+	check(s.provision_craft("gatebreaker") and s.refinery.stock()[1] == bars - 5 and farm.crop_held("ironroot") == 3, "paid")
 	s.advance(100)
 	check(not s.provision_cancel(1) and not s.provision_cancel(-1), "no such place")
-	check(s.provision_cancel(0) and s.refinery.stock[1] == bars and farm.crop_held("ironroot") == 5 and farm.crop_held("embercap") == 5, "cancel returns all of it")
+	check(s.provision_cancel(0) and s.refinery.stock()[1] == bars and farm.crop_held("ironroot") == 5 and farm.crop_held("embercap") == 5, "cancel returns all of it")
 	var ore: int = _ore(s)
 	preload("res://tests/component_fixture.gd").farm_value(farm,"crops","embercap",4)
 	check(s.provision_craft("embercap_ration") and s.provision_cancel(0) and _ore(s) == ore and farm.crop_held("embercap") == 4, "ore comes back too")
@@ -364,10 +364,10 @@ func _machine_effects() -> void:
 		preload("res://tests/component_fixture.gd").kegs(s, {"stored":0})
 	_give(quick, "quickening")
 	quick.provision_use("quickening", false)
-	var full: int = slow.refinery.remaining
+	var full: int = slow.refinery.remaining()
 	quick.advance(20)
 	slow.advance(20)
-	check(full > 40 and full - quick.refinery.remaining == 40 and full - slow.refinery.remaining == 20, "haste: the Forge runs twice")
+	check(full > 40 and full - quick.refinery.remaining() == 40 and full - slow.refinery.remaining() == 20, "haste: the Forge runs twice")
 	check(quick.kegs.count("progress") == 40 and slow.kegs.count("progress") == 20, "haste: kegs too")
 	preload("res://tests/component_fixture.gd").farm_nested(quick.ventures.farm,"slots","tonic","left",10)
 	quick.guardians.beaten = 0
@@ -432,8 +432,8 @@ func _flasks() -> void:
 	check(farm.use_refusal(s, "bellows_flask") != "" and not s.provision_use("bellows_flask", false), "no Forge batch: nothing to do")
 	s.mining.ores[0] = 1000
 	s.refine_all()
-	var left: int = s.refinery.remaining
-	check(s.provision_use("bellows_flask", false) and s.refinery.remaining == maxi(0, left - 3600) and farm.item_held("bellows_flask") == 0, "the bellows flask")
+	var left: int = s.refinery.remaining()
+	check(s.provision_use("bellows_flask", false) and s.refinery.remaining() == maxi(0, left - 3600) and farm.item_held("bellows_flask") == 0, "the bellows flask")
 	_give(s, "keg_charge")
 	preload("res://tests/component_fixture.gd").kegs(s, {"stored":0})
 	check(s.provision_use("keg_charge", false) and s.kegs.count("stored") == s.kegs.capacity(s.keg_effects()), "a keg charge fills the rack")
@@ -483,7 +483,7 @@ func _reforge() -> void:
 	s.farm_plant(0, "embercap")
 	s.advance(100)
 	preload("res://tests/component_fixture.gd").farm(farm,{"crops":{"ironroot": 4, "embercap": 6}})
-	var bars: int = s.refinery.stock[1]
+	var bars: int = s.refinery.stock()[1]
 	check(s.provision_craft("gatebreaker") and s.provision_craft("gatebreaker"), "two crafting")
 	_give(s, "embercap_ration")
 	s.provision_use("embercap_ration", false)
@@ -494,10 +494,10 @@ func _reforge() -> void:
 	check(offer.available and Reforge.apply(s, offer.revision), "Reforge")
 	check(farm == s.ventures.farm and JSON.stringify(farm.encode()) == JSON.stringify(before), "all farm state kept, timers not refreshed")
 	check(s.mining.ore_percent > 100 or s.ventures.temporary_ore() == 30, "the ration still works")
-	check(s.refinery.stock[1] == 0 and s.provision_cancel(1) and s.refinery.stock[1] == 0 and farm.crop_held("ironroot") == 2, "old-cycle cancel: crops back, bars not")
+	check(s.refinery.stock()[1] == 0 and s.provision_cancel(1) and s.refinery.stock()[1] == 0 and farm.crop_held("ironroot") == 2, "old-cycle cancel: crops back, bars not")
 	check(not s.provision_cancel(1), "and only once")
-	s.refinery.stock[1] = 5
-	check(s.provision_craft("gatebreaker") and s.provision_cancel(1) and s.refinery.stock[1] == 5, "a new-cycle craft refunds in full")
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,1,5)
+	check(s.provision_craft("gatebreaker") and s.provision_cancel(1) and s.refinery.stock()[1] == 5, "a new-cycle craft refunds in full")
 	check(bars > 0, "bars were paid")
 
 func _saving() -> void:

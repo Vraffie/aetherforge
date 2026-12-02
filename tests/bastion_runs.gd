@@ -361,10 +361,10 @@ func _payouts() -> void:
 	check(b.marks == Bastion.LIMIT and b.run_marks == 1, "a full purse records what was paid")
 	b.best[0] = 24
 	b.wave = 25
-	s.refinery.stock[0] = Bastion.LIMIT - 2
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,Bastion.LIMIT - 2)
 	b._clear_wave()
 	s.advance_bastion(0)
-	check(s.refinery.stock[0] == Bastion.LIMIT and b.run_bars == 2 and b.pending_bars == 0, "a full store records the bars it took")
+	check(s.refinery.stock()[0] == Bastion.LIMIT and b.run_bars == 2 and b.pending_bars == 0, "a full store records the bars it took")
 	b.retire()
 	check(b.summary.bars == 2, "in the summary too")
 	_endless()

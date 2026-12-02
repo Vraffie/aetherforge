@@ -37,7 +37,7 @@ var revision: int = 0 # Counts the saves of the open game.
 var accounted_until: int = 0
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":VERSION,"crit":{"rolls":str(s.crit.rolls),"dry":s.crit.dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills.encode(),"automata":encode_automata(s.automata),"levels":s.levels.merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes.map(Large.to_text),"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":s.chests.encode(),"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best},"bastion_runtime":RunCodec.encode(s.bastion)})
+	return JSON.stringify({"version":VERSION,"crit":{"rolls":str(s.crit.rolls),"dry":s.crit.dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills.encode(),"automata":encode_automata(s.automata),"levels":s.levels.merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes.map(Large.to_text),"ores":counters(s.mining.ores),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":s.chests.encode(),"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best},"bastion_runtime":RunCodec.encode(s.bastion)})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -94,18 +94,11 @@ func decode(raw: String) -> Dictionary:
 	var s = Session.new()
 	s.mining.floor_number = int(d.floor)
 	s.mining.nodes.assign(left)
-	s.refinery.remaining = remaining
 	if int(d.version) >= 4:
-		if not decode_counters(d.get("ores"),s.mining.ores) or not decode_counters(d.get("stock"),s.refinery.stock) or not decode_counters(d.get("batch"),s.refinery.batch):
+		if not decode_counters(d.get("ores"),s.mining.ores) or not s.refinery.restore({"stock":d.get("stock"),"batch":d.get("batch"),"remaining":d.get("remaining")}):
 			return {}
 	elif not decode_single_material(d,s):
 		return {}
-	# A running batch holds bars, an idle forge holds none, and every bar must fit.
-	if (s.refinery.remaining > 0) != (s.refinery.batch_size() > 0):
-		return {}
-	for tier in range(Materials.BARS):
-		if s.refinery.batch[tier] > 9223372036854775807 - s.refinery.stock[tier]:
-			return {}
 	s.damage = int(d.damage)
 	if int(d.version) >= 2:
 		if not counter(d.get("marks")) or not Saved.level(d.get("power"),1) or typeof(d.get("automation_unlocked")) != TYPE_BOOL:
@@ -197,18 +190,7 @@ func decode_single_material(d: Dictionary, s) -> bool:
 	if not counter(d.get("ore")) or not counter(d.get("bars")):
 		return false
 	s.mining.ores[0] = d.ore.to_int()
-	s.refinery.stock[0] = d.bars.to_int()
-	var queued := 0
-	if int(d.version) == 3:
-		if not counter(d.get("queued")):
-			return false
-		queued = d.queued.to_int()
-	if s.refinery.remaining == 0:
-		return queued == 0
-	if queued >= 9223372036854775807 - s.refinery.stock[0]:
-		return false
-	s.refinery.batch[0] = 1 + queued
-	return true
+	return s.refinery.restore_legacy(d.get("bars"),d.get("queued"),int(d.version),d.get("remaining"))
 
 # The critical hit counts. Saves from before them, and unreadable ones, start at none.
 func _decode_crit(saved: Variant, s) -> void:
@@ -233,7 +215,7 @@ func decode_forge(d: Dictionary, s) -> bool:
 	# Auto-feed has been removed; bars come only from the Forge. Whoever bought it
 	# gets the price back. It is saved as unbought, so this happens once.
 	if bounded(saved.get("feeder"),1,1):
-		s.refinery.add(0, clampi(FEEDER_REFUND, 0, s.refinery.LIMIT - s.refinery.stock[0] - s.refinery.batch[0]))
+		s.refinery.add(0, clampi(FEEDER_REFUND, 0, s.refinery.LIMIT - s.refinery.stock()[0] - s.refinery.batch()[0]))
 	s.mining.ore_fraction = int(d.ore_fraction)
 	return true
 

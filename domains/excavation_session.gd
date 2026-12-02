@@ -24,8 +24,8 @@ const GuardianBalance = preload("res://content/balance/guardians.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 const ProgressionBalance = preload("res://content/balance/progression.gd")
-const BELLOWS_TICKS: int = 2
-const EMBER_TICKS: int = 10
+const BELLOWS_TICKS: int = preload("res://content/forge.gd").BELLOWS_TICKS
+const EMBER_TICKS: int = preload("res://content/forge.gd").EMBER_TICKS
 const LIMIT: int = 9223372036854775807
 const OPEN_ALL: int = 1000 # Of each kind in one go.
 var respawn_ticks: int = 0
@@ -53,7 +53,7 @@ var stats = World.create_statistics()
 var ventures = World.create_ventures() # The smaller systems: collections and the like.
 var tactics = Tactics.new() # Bastion loadout, tactic cards, modules and presets.
 var mining = Grid.new()
-var refinery = Refinery.new()
+var refinery = World.create_forge()
 
 func _init() -> void:
 	mining.ceiling = guardians.ceiling()
@@ -108,23 +108,17 @@ func extra_cap() -> int:
 	return SkillTree.pick(skills, "patterns", SkillTree.PATTERNS_LEVELS, 0)
 
 func refine_all() -> int:
-	return refinery.start(mining.ores)
+	return refinery.start(World.forge_ore_stock(self))
 
 # How many of this alloy the held bars make.
 func alloy_room(alloy: int) -> int:
-	var count: int = LIMIT - refinery.stock[Materials.BARS + alloy]
-	for part in Materials.ALLOYS[alloy].parts:
-		count = mini(count, refinery.stock[part])
-	return count
+	return refinery.alloy_room(alloy)
 
 # Alloys are made at once, so a running batch never blocks them.
 func make_alloy(alloy: int, limit: int = 1) -> int:
 	if alloy < 0 or alloy >= Materials.ALLOYS.size():
 		return 0
-	var count := clampi(alloy_room(alloy), 0, maxi(0, limit))
-	for part in Materials.ALLOYS[alloy].parts:
-		refinery.stock[part] -= count
-	refinery.add(Materials.BARS + alloy, count)
+	var count:int=refinery.make_alloy(alloy,limit)
 	stats.add("bars", count)
 	return count
 
@@ -149,7 +143,7 @@ func cap(id: String) -> int:
 
 func plan(id: String, limit: int = 1) -> Dictionary:
 	var allowed := clampi(cap(id) - level(id), 0, maxi(0, limit))
-	return Upgrades.plan(id, level(id), mining.deepest, refinery.stock, allowed, extra_cap())
+	return Upgrades.plan(id, level(id), mining.deepest, refinery.stock(), allowed, extra_cap())
 
 func player_level() -> int:
 	return xp.level()
@@ -172,8 +166,9 @@ func buy(id: String, limit: int = 1) -> int:
 		return 0
 	var deal := plan(id, limit)
 	if deal.count > 0:
-		for item in deal.cost:
-			refinery.stock[item] -= deal.cost[item]
+		var costs:Array=[]
+		for item in deal.cost:costs.append([item,deal.cost[item]])
+		if not refinery.take_stock(costs):return 0
 		if id == "pickaxe":
 			damage += deal.count
 		else:
@@ -197,13 +192,13 @@ func unlock_automation() -> bool:
 	return true
 
 func can_raise_power() -> bool:
-	return bastion.power < MineBalance.power_max and refinery.stock[0] >= MineBalance.power_bars
+	return bastion.power < MineBalance.power_max and refinery.stock()[0] >= MineBalance.power_bars
 
 # Forges bars into one more level of Bastion power.
 func raise_power() -> bool:
 	if not can_raise_power():
 		return false
-	refinery.stock[0] -= MineBalance.power_bars
+	if not refinery.take_stock([[0,MineBalance.power_bars]]):return false
 	bastion.power += 1
 	return true
 
@@ -618,7 +613,7 @@ func advance_bastion(ticks: int) -> void:
 		tactics.wave_cleared(self, waves_before + 1 + i)
 	if bastion.pending_bars > 0:
 		# The stock and a running batch must still fit one number together.
-		var paid: int = clampi(bastion.pending_bars, 0, LIMIT - refinery.stock[0] - refinery.batch[0])
+		var paid: int = clampi(bastion.pending_bars, 0, LIMIT - refinery.stock()[0] - refinery.batch()[0])
 		refinery.add(0, paid)
 		if paid < bastion.pending_bars:
 			bastion.return_bars(bastion.pending_bars - paid)
@@ -626,16 +621,17 @@ func advance_bastion(ticks: int) -> void:
 
 # Effects are derived from sigils, levels, skills and Heirlooms, never stored twice.
 func apply_bonuses() -> void:
-	refinery.duration = ProgressionBalance.refine_ticks - EMBER_TICKS * chests.rank("ember") - BELLOWS_TICKS * levels.bellows
-	refinery.duration = refinery.duration * SkillTree.pick(skills, "crucible", SkillTree.CRUCIBLE_PERCENT, 100) / 100
-	refinery.duration = refinery.duration * (100 - Heirlooms.bonus(heirlooms, "coal")) / 100
-	refinery.duration = refinery.duration * (100 - research.bonus("refine")) / 100
-	refinery.duration = maxi(1, refinery.duration * 100 / (100 + ventures.bonus("refine")))
+	var forge_duration:int = ProgressionBalance.refine_ticks - EMBER_TICKS * chests.rank("ember") - BELLOWS_TICKS * levels.bellows
+	forge_duration = forge_duration * SkillTree.pick(skills, "crucible", SkillTree.CRUCIBLE_PERCENT, 100) / 100
+	forge_duration = forge_duration * (100 - Heirlooms.bonus(heirlooms, "coal")) / 100
+	forge_duration = forge_duration * (100 - research.bonus("refine")) / 100
+	forge_duration = maxi(1, forge_duration * 100 / (100 + ventures.bonus("refine")))
+	refinery.configure_duration(forge_duration)
 	var skill_ore: int = SkillTree.pick(skills, "pockets", SkillTree.POCKETS_PERCENT, 100) * SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_PERCENT, 100)
 	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * _heirloom_percent("compass") * skill_ore * _research_percent("ore") / 10000000000 * (100 + market.bonus("ore")) / 100 * (100 + veins.bonus("ore")) / 100 * (100 + ventures.bonus("ore")) / 100
 	# Spells and meals: their own multiplier, capped together.
 	mining.ore_percent = mining.ore_percent * (100 + ventures.temporary_ore()) / 100
-	refinery.cost = SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, ProgressionBalance.refine_cost)
+	refinery.configure_cost(SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, ProgressionBalance.refine_cost))
 	bastion.ward = chests.rank("ward")
 	mining.ceiling = guardians.ceiling()
 	guardians.cut = ventures.bonus("armour") + Heirlooms.great_bonus(great_heirlooms, "wedge")
@@ -676,7 +672,7 @@ func _world_early() -> void:
 
 # The part after: the Forge, the floor, automatons and automatic mining.
 func _world_late() -> void:
-	var finishing: int = refinery.batch_size() if refinery.remaining == 1 else 0
+	var finishing: int = refinery.batch_size() if refinery.remaining() == 1 else 0
 	refinery.advance(1)
 	stats.add("bars", finishing)
 	if mining.cleared():
@@ -732,3 +728,6 @@ func research_context():
 
 func guide_frame()->Dictionary:
 	return World.guide_frame(self)
+
+func reset_refinery_provider()->void:
+	refinery=World.create_forge()

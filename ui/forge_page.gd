@@ -61,11 +61,11 @@ func _init() -> void:
 # What the furnace button says. The Excavation screen shows the same.
 static func refine_text(refinery, ores: Array[int]) -> String:
 	var room: int = refinery.room(ores)
-	return "Refine all (+%d %s)" % [room, "bar" if room == 1 else "bars"] if room > 0 else "Refine (%d ore per bar)" % refinery.cost
+	return "Refine all (+%d %s)" % [room, "bar" if room == 1 else "bars"] if room > 0 else "Refine (%d ore per bar)" % refinery.cost()
 
 static func status_text(refinery) -> String:
 	var batch: int = refinery.batch_size()
-	return "Forge idle" if refinery.remaining == 0 else "Refining %d %s: %.1f s" % [batch, "bar" if batch == 1 else "bars", refinery.remaining / 20.0]
+	return "Forge idle" if refinery.remaining() == 0 else "Refining %d %s: %.1f s" % [batch, "bar" if batch == 1 else "bars", refinery.remaining() / 20.0]
 
 func show_state(session) -> void:
 	current = session
@@ -75,10 +75,10 @@ func show_state(session) -> void:
 	var deepest: int = session.best_floor()
 	var next_tier: int = -1
 	for tier in range(Materials.BARS):
-		var discovered: bool = Materials.first_floor(tier) <= deepest or session.mining.ores[tier] > 0 or session.refinery.stock[tier] > 0
+		var discovered: bool = Materials.first_floor(tier) <= deepest or session.mining.ores[tier] > 0 or session.refinery.stock()[tier] > 0
 		material_rows[tier].visible = archive or discovered
 		ore_labels[tier].text = "%d ore" % session.mining.ores[tier]
-		bar_labels[tier].text = "%d %s" % [session.refinery.stock[tier], "bar" if session.refinery.stock[tier] == 1 else "bars"]
+		bar_labels[tier].text = "%d %s" % [session.refinery.stock()[tier], "bar" if session.refinery.stock()[tier] == 1 else "bars"]
 		if not discovered and next_tier < 0:
 			next_tier = tier
 	next_material.visible = next_tier >= 0 and not archive
@@ -91,12 +91,12 @@ func show_state(session) -> void:
 		var needs: Array[String] = []
 		var discovered := true
 		for part in info.parts:
-			needs.append("1 %s bar · %d held" % [Materials.ORES[part], session.refinery.stock[part]])
-			discovered = discovered and (Materials.first_floor(part) <= deepest or session.refinery.stock[part] > 0)
+			needs.append("1 %s bar · %d held" % [Materials.ORES[part], session.refinery.stock()[part]])
+			discovered = discovered and (Materials.first_floor(part) <= deepest or session.refinery.stock()[part] > 0)
 		var row: Dictionary = alloy_rows[alloy]
-		row.row.visible = archive or discovered or session.refinery.stock[Materials.BARS + alloy] > 0
+		row.row.visible = archive or discovered or session.refinery.stock()[Materials.BARS + alloy] > 0
 		any = any or row.row.visible
-		row.title.text = "%s · %d held" % [info.name, session.refinery.stock[Materials.BARS + alloy]]
+		row.title.text = "%s · %d held" % [info.name, session.refinery.stock()[Materials.BARS + alloy]]
 		row.text.text = "\n".join(needs)
 		var room: int = session.alloy_room(alloy)
 		row.all.text = "Make all (%d)" % room

@@ -30,8 +30,8 @@ func _init() -> void:
 
 func _rich():
 	var s = Session.new()
-	for item in range(s.refinery.stock.size()):
-		s.refinery.stock[item] = 1000
+	for item in range(s.refinery.stock().size()):
+		preload("res://tests/component_fixture.gd").forge_stock(s.refinery,item,1000)
 	s.bastion.marks = 1000
 	s.guardians.beaten = 10 # Every project open.
 	return s
@@ -52,16 +52,16 @@ func _catalogue() -> void:
 		check(effects.has(project.effect) and project.amount > 0 and project.minutes > 0 and project.marks >= 0, "%s is well formed" % project.id)
 		check(not project.bars.is_empty(), "%s has a price in bars" % project.id)
 		for item in project.bars:
-			check(item >= 0 and item < Session.new().refinery.stock.size() and project.bars[item] > 0, "%s asks for a real item" % project.id)
+			check(item >= 0 and item < Session.new().refinery.stock().size() and project.bars[item] > 0, "%s asks for a real item" % project.id)
 		check(Research.effect_text(project.id) != "", "effect has words")
 	check(Research.PROJECTS.any(func(p: Dictionary) -> bool: return p.needs.size() > 1), "some project needs two others")
 
 func _queueing() -> void:
 	var s = Session.new()
 	check(not s.start_research("survey"), "needs its price")
-	s.refinery.stock[0] = 25
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,25)
 	check(not s.start_research("nothing") and not s.start_research("tips"), "unknown or locked cannot start")
-	check(s.start_research("survey") and s.refinery.stock[0] == 5, "the price is taken at once")
+	check(s.start_research("survey") and s.refinery.stock()[0] == 5, "the price is taken at once")
 	check(not s.start_research("survey"), "not twice")
 	s = _rich()
 	check(s.start_research("survey") and s.start_research("tips"), "a project can wait for one queued ahead of it")
@@ -101,10 +101,10 @@ func _cancelling() -> void:
 	s.advance(100)
 	check(s.research.cancelled_with("survey") == (["survey", "tips"] as Array[String]), "dependents go too")
 	check(s.cancel_research("tips") == 1 and s.research.state_view().progress == 100, "cancelling a waiting one keeps the progress ahead of it")
-	check(s.refinery.stock[2] == 1000, "its price comes back")
+	check(s.refinery.stock()[2] == 1000, "its price comes back")
 	s.start_research("tips")
 	check(s.cancel_research("survey") == 2 and s.research.state_view().progress == 0, "cancelling the first loses its progress")
-	check(s.refinery.stock[0] == 1000 and s.refinery.stock[2] == 1000, "both prices come back")
+	check(s.refinery.stock()[0] == 1000 and s.refinery.stock()[2] == 1000, "both prices come back")
 	check(s.research.state_view().queue.size() == 1 and s.research.state_view().queue[0].id == "flues", "an unrelated project stays")
 	check(s.cancel_research("survey") == 0, "nothing to cancel")
 	# A chain through two links.
@@ -118,11 +118,11 @@ func _cancelling() -> void:
 func _effects() -> void:
 	var s = Session.new()
 	var damage: int = s.strike_damage()
-	var duration: int = s.refinery.duration
+	var duration: int = s.refinery.duration()
 	_finish(s, ["survey", "flues", "tips"])
 	check(s.mining.ore_percent == 110, "ore")
 	check(s.strike_damage() == (damage * 110 + 99) / 100, "pickaxe damage")
-	check(s.refinery.duration == duration * 90 / 100, "refine time")
+	check(s.refinery.duration() == duration * 90 / 100, "refine time")
 	check(s.research.bonus("ore") == 10 and s.research.bonus("xp") == 0, "bonuses add by effect")
 	_finish(s, ["tallies", "strata"])
 	check(s.research.bonus("ore") == 25 and s.mining.ore_percent == 125, "two projects of one kind add up")
@@ -155,10 +155,10 @@ func _reforge() -> void:
 	check(Reforge.apply(s, Reforge.revision(s)), "can reforge")
 	check(s.research.state_view().done.has("survey") and s.research.state_view().progress == 300 and s.research.state_view().queue.size() == 1, "research is kept and goes on")
 	check(s.mining.ore_percent >= 110, "with its bonuses")
-	var bars: int = s.refinery.stock[2]
-	check(s.cancel_research("tips") == 1 and s.refinery.stock[2] == bars, "bars paid before a Reforge do not return")
-	s.refinery.stock[2] = 30
-	check(s.start_research("tips") and s.cancel_research("tips") == 1 and s.refinery.stock[2] == 30, "bars paid since then do")
+	var bars: int = s.refinery.stock()[2]
+	check(s.cancel_research("tips") == 1 and s.refinery.stock()[2] == bars, "bars paid before a Reforge do not return")
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,2,30)
+	check(s.start_research("tips") and s.cancel_research("tips") == 1 and s.refinery.stock()[2] == 30, "bars paid since then do")
 	# The lock never closes again.
 	var fresh = Session.new()
 	check(not Unlocks.open(fresh, "research") and Unlocks.goal(fresh, "research") == "Beat the Rubble Warden on floor 3", "locked at the start")
@@ -184,7 +184,7 @@ func _saves() -> void:
 	var text: String = save.encode(s, 1000)
 	var back: Dictionary = save.decode(text)
 	check(not back.is_empty() and back.session.research.encode() == s.research.encode(), "round trip")
-	check(not back.is_empty() and back.session.mining.ore_percent == s.mining.ore_percent and back.session.refinery.duration == s.refinery.duration, "bonuses return with it")
+	check(not back.is_empty() and back.session.mining.ore_percent == s.mining.ore_percent and back.session.refinery.duration() == s.refinery.duration(), "bonuses return with it")
 	var data: Dictionary = JSON.parse_string(text)
 	var old: Dictionary = data.duplicate(true)
 	old.erase("research")

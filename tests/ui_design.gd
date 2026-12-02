@@ -47,7 +47,7 @@ func _run() -> void:
 			for id in s.automata.SHELLS:
 				s.automata.buy_shell(id)
 			s.mining.ores.fill(123456789)
-			s.refinery.stock.fill(123456789)
+			preload("res://tests/component_fixture.gd").forge_fill(s.refinery,123456789)
 			_busy_farm(s)
 		main.session = s
 		main._refresh()
@@ -153,7 +153,7 @@ func _discovery() -> void:
 	var market = main.menu_page.tiles.market
 	check(market.visible and market.locked and market.tooltip_text.contains("Locked: "), "a fresh menu shows locked goals")
 	check(main.forge_page.material_rows[0].visible and not main.forge_page.material_rows[1].visible, "fresh inventory shows discovered materials")
-	s.refinery.stock[9] = 7
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,9,7)
 	main.forge_page.show_state(s)
 	check(main.forge_page.material_rows[9].visible, "owned late material stays visible on an early floor")
 

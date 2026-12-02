@@ -109,15 +109,15 @@ func _excavation() -> void:
 func _forge_and_chests() -> void:
 	var s = main.session
 	s.mining.ores[0] = 50
-	var cost: int = s.refinery.cost
+	var cost: int = s.refinery.cost()
 	main.refine_button.pressed.emit()
 	var batch: int = s.refinery.batch_size()
-	check(batch > 0 and s.mining.ores[0] == 50 - batch * cost and s.refinery.remaining > 0, "refine all starts one batch")
+	check(batch > 0 and s.mining.ores[0] == 50 - batch * cost and s.refinery.remaining() > 0, "refine all starts one batch")
 
 	# The Forge screen smelts too.
-	s.refinery.advance(s.refinery.remaining)
+	s.refinery.advance(s.refinery.remaining())
 	s.mining.ores[0] = cost * 2
-	var bars: int = s.refinery.stock[0]
+	var bars: int = s.refinery.stock()[0]
 	main._open_screen("forge")
 	main._refresh()
 	check(not main.forge_page.refine_button.disabled and main.forge_page.refine_button.text == "Refine all (+2 bars)", "the Forge offers to smelt")
@@ -125,16 +125,16 @@ func _forge_and_chests() -> void:
 	check(s.refinery.batch_size() == 2 and s.mining.ores[0] == 0 and main.forge_page.refine_button.disabled and main.forge_page.furnace_status.text.begins_with("Refining 2 bars"), "and starts the batch")
 	main._open_screen("excavation")
 
-	s.refinery.stock.fill(100000)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	var parts: Array = Materials.ALLOYS[0].parts
-	var alloys: int = s.refinery.stock[Materials.BARS]
+	var alloys: int = s.refinery.stock()[Materials.BARS]
 	main.forge_page.make_requested.emit(0, 3)
-	check(s.refinery.stock[Materials.BARS] == alloys + 3 and s.refinery.stock[parts[0]] == 99997, "alloys cost one of each part")
+	check(s.refinery.stock()[Materials.BARS] == alloys + 3 and s.refinery.stock()[parts[0]] == 99997, "alloys cost one of each part")
 
 	var damage: int = s.damage
-	var held: Array = s.refinery.stock.duplicate()
+	var held: Array = s.refinery.stock().duplicate()
 	main.shop.pickaxe.button.pressed.emit()
-	check(s.damage == damage + 1 and s.refinery.stock != held, "buys one pickaxe level")
+	check(s.damage == damage + 1 and s.refinery.stock() != held, "buys one pickaxe level")
 	main.buy_mode.button_pressed = true
 	var offered: int = s.plan("pickaxe", 100).count
 	main.shop.pickaxe.button.pressed.emit()
@@ -142,16 +142,16 @@ func _forge_and_chests() -> void:
 	main.buy_mode.button_pressed = false
 
 	var power: int = s.bastion.power
-	s.refinery.stock[0] = 5
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,5)
 	main.defense_upgrade.pressed.emit()
-	check(s.bastion.power == power + 1 and s.refinery.stock[0] == 3, "defense power costs two bars")
-	s.refinery.stock[0] = 1
+	check(s.bastion.power == power + 1 and s.refinery.stock()[0] == 3, "defense power costs two bars")
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,1)
 	main.defense_upgrade.pressed.emit()
-	check(s.bastion.power == power + 1 and s.refinery.stock[0] == 1, "defense power needs two bars")
+	check(s.bastion.power == power + 1 and s.refinery.stock()[0] == 1, "defense power needs two bars")
 	s.bastion.power = 20
-	s.refinery.stock[0] = 5
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,5)
 	main.defense_upgrade.pressed.emit()
-	check(s.bastion.power == 20 and s.refinery.stock[0] == 5, "defense power stops at 20")
+	check(s.bastion.power == 20 and s.refinery.stock()[0] == 5, "defense power stops at 20")
 	s.bastion.power = power
 	check(saved() == 0, "forge actions do not save at once")
 
@@ -320,9 +320,9 @@ func _navigation() -> void:
 	check(s.openable() == 0 and saved() == 1 and main.geode_page.result_label.text.begins_with("Opened 2 geodes."), "the Geodes screen opens everything too")
 	main._open_screen("market")
 	var held: int = s.mining.ores[0]
-	var stock: int = s.refinery.stock[s.market.state_view().wanted]
+	var stock: int = s.refinery.stock()[s.market.state_view().wanted]
 	s.mining.ores[0] = 100
-	s.refinery.stock[s.market.state_view().wanted] = 50
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,s.market.state_view().wanted,50)
 	preload("res://tests/component_fixture.gd").market(s.market,{"gold":40})
 	main._refresh()
 	main.market_page.portion_buttons[10].pressed.emit()
@@ -339,18 +339,18 @@ func _navigation() -> void:
 	main.market_page.contract_button.pressed.emit()
 	check(s.market.state_view().contracts == filled + 1 and saved() == 1, "delivering saves")
 	s.mining.ores[0] = held
-	s.refinery.stock[0] = stock
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,stock)
 	main._open_screen("research")
-	var bars: int = s.refinery.stock[0]
-	s.refinery.stock[0] = 20
+	var bars: int = s.refinery.stock()[0]
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,20)
 	main._refresh()
 	main.research_page.project_buttons.survey.pressed.emit()
-	check(s.research.state_view().queue.size() == 1 and s.refinery.stock[0] == 0 and saved() == 1, "starting research saves")
+	check(s.research.state_view().queue.size() == 1 and s.refinery.stock()[0] == 0 and saved() == 1, "starting research saves")
 	main.research_page.cancel_buttons[0].pressed.emit()
 	check(s.research.state_view().queue.size() == 1 and main.research_page.cancel_buttons[0].text == "Tap again" and saved() == 0, "one tap does not cancel")
 	main.research_page.cancel_buttons[0].pressed.emit()
-	check(s.research.state_view().queue.is_empty() and s.refinery.stock[0] == 20 and saved() == 1, "the second tap cancels and saves")
-	s.refinery.stock[0] = bars
+	check(s.research.state_view().queue.is_empty() and s.refinery.stock()[0] == 20 and saved() == 1, "the second tap cancels and saves")
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,bars)
 	main._refresh()
 	main.nav_bar.buttons.bastion.pressed.emit()
 	check(tabs.current_tab == 1 and _lit() == "Bastion", "a pinned screen opens from the bar")
@@ -639,11 +639,11 @@ func _veins() -> void:
 	check(rows[0].button.visible and rows[0].button.disabled and rows[0].button.text == "Survey" and rows[0].words.text.contains("5 Cinderite bars"), rows[0].words.text)
 	check(not rows[2].button.visible and rows[2].words.text.contains("Reach floor 7"), "a kind further down shows its goal: " + rows[2].words.text)
 	check(not rows[10].button.visible and rows[10].words.text.contains("First survey Cinderite and Mossiron"), rows[10].words.text)
-	fresh.refinery.stock[0] = 5
+	preload("res://tests/component_fixture.gd").forge_stock(fresh.refinery,0,5)
 	main._refresh()
 	saved()
 	rows[0].button.pressed.emit()
-	check(fresh.veins.value("surveyed",0) and fresh.refinery.stock[0] == 0 and saved() == 1, "a survey saves at once")
+	check(fresh.veins.value("surveyed",0) and fresh.refinery.stock()[0] == 0 and saved() == 1, "a survey saves at once")
 	check(rows[0].button.text == "Carve · 10" and rows[0].button.disabled and rows[0].words.text.contains("6.66% per rock"), rows[0].words.text)
 	preload("res://tests/component_fixture.gd").vein_value(fresh.veins,"held",0,12)
 	main._refresh()
@@ -733,7 +733,7 @@ func _farm_session(floor_number: int) -> Variant:
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", floor_number)
 	s.mining.deepest = floor_number
 	s.mining.ores.fill(1000000)
-	s.refinery.stock.fill(1000)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,1000)
 	main.session = s
 	main.game.session = s
 	main.guardians_seen = s.guardians.beaten

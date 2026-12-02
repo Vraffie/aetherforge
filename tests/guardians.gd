@@ -83,7 +83,7 @@ func _initialize() -> void:
 	var win := at_floor(3)
 	win.damage = 20
 	var item: int = Guardians.reward(0).item
-	var bars: int = win.refinery.stock[item]
+	var bars: int = win.refinery.stock()[item]
 	var cogs: int = win.automata.cogs()
 	win.auto_enabled = false
 	win.challenge_guardian()
@@ -91,7 +91,7 @@ func _initialize() -> void:
 	var earned: int = 20 * preload("res://domains/automata/swarm.gd").rock_cogs(3)
 	run_ticks(win, win.strike_interval())
 	check(win.guardians.beaten == 1 and win.guardians.fight == 0 and win.guardians.dealt == 0 and win.guardians.cooldown == 0, "the last hit beats it, with no cooldown")
-	check(win.refinery.stock[item] == bars + 4, "the first defeat gives bars")
+	check(win.refinery.stock()[item] == bars + 4, "the first defeat gives bars")
 	check(win.automata.cogs() >= cogs + earned, "and Cogs")
 	check(win.mining.ceiling == 6, "the way is open to the next guardian")
 	clear_floor(win)

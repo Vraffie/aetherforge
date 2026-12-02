@@ -82,7 +82,7 @@ func _effects() -> void:
 	plain.guardians.beaten = plain.guardians.passed_by(9)
 	var damage: int = plain.strike_damage()
 	var ore: int = plain.mining.ore_percent
-	var duration: int = plain.refinery.duration
+	var duration: int = plain.refinery.duration()
 	var edge: int = plain.cap("edge")
 	check(s.buy_skill("spark") and s.strike_damage() == damage + 1, "spark")
 	check(s.respawn_delay() == 20 and s.buy_skill("quiet") and s.respawn_delay() == 10 and s.strike_damage() == damage + 2, "quiet")
@@ -97,14 +97,14 @@ func _effects() -> void:
 	var held: int = s.mining.ores[tier]
 	check(s.open_cache() == ["ore", 10] and s.mining.ores[tier] == held + 10, "pockets doubles the cache and says so")
 	check(s.buy_skill("motherlode") and s.mining.ore_percent == ore * 132 / 100 and s.strike_damage() == ((damage + 2) * 110 + 99) / 100, "motherlode")
-	check(s.refinery.duration == duration and s.buy_skill("crucible") and s.refinery.duration == duration * 75 / 100, "crucible")
+	check(s.refinery.duration() == duration and s.buy_skill("crucible") and s.refinery.duration() == duration * 75 / 100, "crucible")
 	check(s.cap("edge") == edge and s.buy_skill("patterns") and s.cap("edge") == edge + 2 and s.cap("drill") == plain.cap("drill"), "patterns raises workshop limits only")
-	s.refinery.stock.fill(100000)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	check(s.buy("edge", 100) == edge + 2, "extra levels can be bought")
 	s.mining.deepest = 30
 	s.guardians.beaten = s.guardians.passed_by(30)
 	check(s.cap("edge") == 19 and s.cap("bellows") == 10 and s.cap("seams") == 19, "patterns stops at the top level")
-	check(s.refinery.cost == 5 and s.buy_skill("mould") and s.refinery.cost == 4, "mould")
+	check(s.refinery.cost() == 5 and s.buy_skill("mould") and s.refinery.cost() == 4, "mould")
 	s.mining.ores.fill(0)
 	s.mining.ores[0] = 11
 	check(s.refine_all() == 2 and s.mining.ores[0] == 3, "four ore per bar")
@@ -130,12 +130,12 @@ func _saves() -> void:
 		s.buy_skill(id)
 	s.mining.deepest = 9
 	s.guardians.beaten = s.guardians.passed_by(9)
-	s.refinery.stock.fill(100000)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	s.buy("edge", 100)
 	var raw: String = codec.encode(s, 100)
 	var loaded: Dictionary = codec.decode(raw)
 	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "round trip")
-	check(not loaded.is_empty() and loaded.session.skills.owned() == s.skills.owned() and loaded.session.refinery.duration == s.refinery.duration and loaded.session.cap("edge") == s.cap("edge"), "effects reload")
+	check(not loaded.is_empty() and loaded.session.skills.owned() == s.skills.owned() and loaded.session.refinery.duration() == s.refinery.duration() and loaded.session.cap("edge") == s.cap("edge"), "effects reload")
 	var data: Dictionary = JSON.parse_string(raw)
 	data.erase("tree")
 	loaded = codec.decode(JSON.stringify(data))

@@ -126,10 +126,10 @@ func _effects() -> void:
 	preload("res://tests/component_fixture.gd").finds_value(v,"owned","relic_seal",2)
 	v.changed(s)
 	check(s.guardians.armour() == armour - 2, "armour is cut")
-	var refine: int = s.refinery.duration
+	var refine: int = s.refinery.duration()
 	preload("res://tests/component_fixture.gd").finds_value(v,"owned","artifact_ember",2)
 	v.changed(s)
-	check(s.refinery.duration == refine * 100 / 110, "refining is faster")
+	check(s.refinery.duration() == refine * 100 / 110, "refining is faster")
 
 func _saving() -> void:
 	var s = Session.new()
@@ -288,8 +288,8 @@ func _kegs_and_growth() -> void:
 	s.ventures.equip(s, "filling_rack")
 	preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned","filling_slag",3)
 	s.ventures.equip(s, "filling_slag")
-	var bars: int = s.refinery.stock[0]
-	check(s.throw_keg() and s.refinery.stock[0] == bars + 3 and s.ventures.count("keg") == 1, "a filling pays on the throw")
+	var bars: int = s.refinery.stock()[0]
+	check(s.throw_keg() and s.refinery.stock()[0] == bars + 3 and s.ventures.count("keg") == 1, "a filling pays on the throw")
 	preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned","pet_moth",1)
 	for i in range(150):
 		s.ventures.event(s, "rock")

@@ -1277,3 +1277,12 @@ clock and route/RNG state into their component. Prices, unlocks, random target
 choices, travel speed, wind-up, reach, rewards and offline progression stay
 unchanged. The same saved `automata` section retains existing and grandfathered
 ownership. Reforge keeps the crew and follows the existing upgrade-reset setting.
+
+## 2026-12-02: Forge ownership, unchanged manual production
+
+Stage 2 moves Forge stocks, paid batch, timer and alloy rules into their owner.
+The same manual Forge action pays every ore tier atomically through a narrow
+resource port. No ore-to-bar route, recipe, output or automation is added. Existing
+bar-paying jobs stay unchanged: crate 8, foundry 60 and survey 12, with their
+existing team scaling. Prices, effects, production times, unlocks and time away
+remain identical. Reforge still clears Forge; all saved keys/types are unchanged.

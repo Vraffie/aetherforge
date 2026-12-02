@@ -228,7 +228,7 @@ func _played(resting: bool) -> Session:
 	s.mining._reset_nodes()
 	s.mining.nodes[0] = floor(s.mining.nodes[0] / 2)
 	s.mining.ores[0] = 500
-	s.refinery.stock[0] = 80
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,80)
 	s.bastion.power = MineBalance.power_max - 1
 	s.damage = 12
 	for id in UpgradeBalance.tracks:
@@ -260,7 +260,7 @@ func _played(resting: bool) -> Session:
 	return s
 
 func _owned(s: Session) -> Array:
-	return [s.guardians.beaten, s.mining.floor_number, s.mining.deepest, s.mining.ores.duplicate(), s.refinery.stock.duplicate(), s.bastion.power, s.damage, s.levels.duplicate(), s.automata.cogs(),
+	return [s.guardians.beaten, s.mining.floor_number, s.mining.deepest, s.mining.ores.duplicate(), s.refinery.stock().duplicate(), s.bastion.power, s.damage, s.levels.duplicate(), s.automata.cogs(),
 		s.chests.count("rocks"), s.chests.count("caches"), s.chests.count("coffers"), s.geodes.count("rolls"), s.geodes.count("found"), s.geodes.count("opened"),
 		s.lodes.count("held"), s.lodes.view().levels.duplicate(), s.kegs.count("stored"), s.kegs.count("thrown"),
 		s.veins.count("rolls"), s.veins.count("found"), s.veins.view().surveyed.duplicate(), s.veins.view().held.duplicate(), s.veins.view().carved.duplicate(), s.veins.view().seen.duplicate()]

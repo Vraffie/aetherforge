@@ -244,7 +244,7 @@ func _saving() -> void:
 	var v = back.session.ventures.goals
 	for field in ["passed", "run", "bases", "turns", "steps", "feats", "progress", "filled", "seasons", "honours", "contracts", "logged_run", "runs"]:
 		check(v.state_view().get(field) == g.state_view().get(field), "%s comes back" % field)
-	check(back.session.strike_damage() == s.strike_damage() and back.session.mining.ore_percent == s.mining.ore_percent and back.session.refinery.duration == s.refinery.duration, "bonuses come back")
+	check(back.session.strike_damage() == s.strike_damage() and back.session.mining.ore_percent == s.mining.ore_percent and back.session.refinery.duration() == s.refinery.duration(), "bonuses come back")
 	var data: Dictionary = JSON.parse_string(raw)
 	data.ventures.erase("goals")
 	var old: Dictionary = Codec.new().decode(JSON.stringify(data))

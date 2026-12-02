@@ -626,7 +626,7 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	preparations.text = working
 	preparations_box.visible = working != ""
 	var tier: int = model.mining.tier()
-	var amounts := {"ore":model.mining.ores[tier],"bar":model.refinery.stock[tier],"gold":model.market.balance(),"marks":model.bastion.marks,"temper":model.temper,"floor":model.mining.floor_number}
+	var amounts := {"ore":model.mining.ores[tier],"bar":model.refinery.stock()[tier],"gold":model.market.balance(),"marks":model.bastion.marks,"temper":model.temper,"floor":model.mining.floor_number}
 	for key in amounts:
 		hud_values[key].text = D.amount(amounts[key])
 		hud_values[key].tooltip_text = str(amounts[key])
@@ -707,7 +707,7 @@ func _refresh_cards(model) -> void:
 			var effect: String = {"prospect":"ore modifier", "study":"XP modifier", "grease":"crew power", "salvage":"Cog modifier", "edge":"mine modifier", "seams":"ore modifier"}.get(id,"modifier")
 			card.delta.text = "+10 pp %s" % effect
 		var price: Dictionary = Upgrades.cost(id,mini(level,UpgradeBalance.tracks[id].max-1))
-		var held: int = model.refinery.stock[price.item]
+		var held: int = model.refinery.stock()[price.item]
 		card.cost.text = "%d %s" % [price.amount,Materials.item_name(price.item,price.amount)]
 		card.reason.text = "%s / %s held" % [D.amount(held),D.amount(price.amount)]
 		card.buy.funding = minf(1, float(held)/price.amount)
@@ -725,9 +725,9 @@ func _refresh_cards(model) -> void:
 			card.delta.text = "Maximum level"
 			card.cost.text = "Complete"
 			card.reason.text = "All ranks acquired"
-	var left: int = model.refinery.remaining
+	var left: int = model.refinery.remaining()
 	forge_note.text = "%d bars · %04.1f s remaining" % [model.refinery.batch_size(),left/20.0] if left > 0 else "No batch in progress"
-	forge_bar.value = 100.0*(model.refinery.duration-left)/maxi(1,model.refinery.duration) if left > 0 else 0
+	forge_bar.value = 100.0*(model.refinery.duration()-left)/maxi(1,model.refinery.duration()) if left > 0 else 0
 	health_note.text = "Mine power  %s    Ore / rock  %.2f\nPlayer level  %d" % [D.full(model.strike_damage()),model.mining.ore_percent/100.0,model.player_level()]
 	repeat_button.set_pressed_no_signal(model.mining.repeating)
 	auto_button.set_pressed_no_signal(model.auto_enabled)
@@ -754,7 +754,7 @@ func _refresh_cards(model) -> void:
 func _status(model, id: String) -> Color:
 	if id == "excavation" and model.guardians.reached(model) and model.guardians.refusal(model) == "":
 		return P.EMBER
-	if id == "forge" and model.refinery.remaining > 0:
+	if id == "forge" and model.refinery.remaining() > 0:
 		return P.EMBER
 	if id == "research" and Unlocks.open(model,id):
 		for project in model.research.PROJECTS:

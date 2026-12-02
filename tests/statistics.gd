@@ -52,15 +52,15 @@ func _forge() -> void:
 	s.mining.ores[0] = 12
 	s.mining.ores[1] = 5
 	check(s.refine_all() == 3, "a batch starts")
-	s.advance(s.refinery.duration - 1)
+	s.advance(s.refinery.duration() - 1)
 	check(s.stats.total("bars") == 0, "an unfinished batch is not counted")
 	s.advance(1)
-	check(s.stats.total("bars") == 3 and s.refinery.stock[0] == 2, "a finished batch is counted")
+	check(s.stats.total("bars") == 3 and s.refinery.stock()[0] == 2, "a finished batch is counted")
 	s.advance(200)
 	check(s.stats.total("bars") == 3, "and only once")
 	var parts: Array = Materials.ALLOYS[0].parts
 	for part in parts:
-		s.refinery.stock[part] = 4
+		preload("res://tests/component_fixture.gd").forge_stock(s.refinery,part,4)
 	check(s.make_alloy(0, 3) == 3 and s.stats.total("bars") == 6, "alloys count as bars made")
 
 func _automata() -> void:

@@ -123,7 +123,7 @@ func show_state(s) -> void:
 	if market.state_view().contracts >= ProgressionBalance.contract_max:
 		contract_label.text = "Every contract is filled."
 	else:
-		contract_label.text = "Contract %d: deliver %d %s (you have %d)." % [market.state_view().contracts + 1, size_now, Materials.item_name(market.state_view().wanted, size_now), s.refinery.stock[market.state_view().wanted]]
+		contract_label.text = "Contract %d: deliver %d %s (you have %d)." % [market.state_view().contracts + 1, size_now, Materials.item_name(market.state_view().wanted, size_now), s.refinery.stock()[market.state_view().wanted]]
 	contract_note.text = "Each filled contract adds %d%% pickaxe damage. Filled since the last Reforge: %d, for +%d%%." % [ProgressionBalance.contract_damage, market.state_view().contracts, ProgressionBalance.contract_damage * market.state_view().contracts]
 	contract_button.text = "Deliver"
 	contract_button.disabled = not market.can_fill(s)

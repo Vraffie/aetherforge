@@ -75,10 +75,14 @@ func _initialize() -> void:
 	for entry in automata_fixture.cases:
 		var actual: Array=JSON.parse_string(JSON.stringify(preload("res://tools/automata_probe.gd").trace(entry.initial)))
 		if actual!=entry.trace: failures.append(entry.name+": pre-Automaton save/action/Reforge/away trace differs")
+	var forge_fixture: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/component-forge-before.json"))
+	for entry in forge_fixture.cases:
+		var actual: Array=JSON.parse_string(JSON.stringify(preload("res://tools/forge_probe.gd").trace(entry.initial)))
+		if actual!=entry.trace: failures.append(entry.name+": pre-Forge save/action/Reforge/away trace differs")
 	for entry in fixture.cases:
 		var actual: Array=JSON.parse_string(JSON.stringify(Probe.trace(entry.initial)))
 		if actual!=entry.trace:
 			failures.append(entry.name+": pre-extraction save/action/tick trace differs")
 	for message in failures: printerr(message)
-	print(JSON.stringify({"suite":"component_equivalence","passed":failures.is_empty(),"baseline":fixture.baseline,"cases":fixture.cases.size()+chests_fixture.cases.size()+geodes_fixture.cases.size()+lodes_fixture.cases.size()+kegs_fixture.cases.size()+veins_fixture.cases.size()+wallet_fixture.cases.size()+finds_fixture.cases.size()+ranks_fixture.cases.size()+goals_fixture.cases.size()+jobs_fixture.cases.size()+farm_fixture.cases.size()+market_fixture.cases.size()+research_fixture.cases.size()+level_fixture.cases.size()+skills_fixture.cases.size()+guide_fixture.cases.size()+navigation_fixture.cases.size()+automata_fixture.cases.size(),"failures":failures}))
+	print(JSON.stringify({"suite":"component_equivalence","passed":failures.is_empty(),"baseline":fixture.baseline,"cases":fixture.cases.size()+chests_fixture.cases.size()+geodes_fixture.cases.size()+lodes_fixture.cases.size()+kegs_fixture.cases.size()+veins_fixture.cases.size()+wallet_fixture.cases.size()+finds_fixture.cases.size()+ranks_fixture.cases.size()+goals_fixture.cases.size()+jobs_fixture.cases.size()+farm_fixture.cases.size()+market_fixture.cases.size()+research_fixture.cases.size()+level_fixture.cases.size()+skills_fixture.cases.size()+guide_fixture.cases.size()+navigation_fixture.cases.size()+automata_fixture.cases.size()+forge_fixture.cases.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

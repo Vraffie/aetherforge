@@ -574,3 +574,28 @@ The unchanged screen unlock query now takes primitive pickaxe damage/Reforges.
 Nineteen owners/support imports, recognized state/alias/reflection/legacy bypasses
 and production cycles are enforced.
 [Evidence](development/COMPONENT-AUTOMATA-2026-12-02.md).
+
+## 2026-12-02: Forge stock ownership and ore debit capability
+
+World alone constructs `components/forge/component.gd`. Allowed imports are shared
+Materials, Progression balance, own `content/forge.gd` and core Saved. Own Forge
+content imports nothing; `contracts/ore_stock.gd` imports only StockPayment. The
+owner exposes copied stocks/batch, numeric timer/configuration queries, add/check/
+take-stock, room/start, alloys, advance, effect configuration, encode/restore and
+unlock/retention queries. It imports no Mining, Session or sibling implementation.
+
+World binds the ore snapshot and atomic whole-cost-set debit to current legacy
+Mining. Missing/refusing providers cannot consume ore or start a batch. Existing
+bar payments use the Forge stock contract. Session keeps bonus composition and
+statistics at their original points; Forge owns conversion, timing and validation.
+Modern and legacy single-material save decoding delegate without changing keys,
+versions or restore order. Reforge changes only a stock projection and its factory
+call; pay/reset/floor rules are not extracted.
+
+Order deviation: full Mining also owns floor/deepest/ceiling and can_descend, which
+are part of the explicitly reserved final floor-limit checkpoint. Independent
+boundary review recommends leaving Mining pending and doing Forge and other
+unblocked owners first. No Mining rules or floor-limit state moved. Stage 2 remains
+incomplete. Twenty owners/support imports, recognized private/legacy/reflection/
+alias bypasses and production cycles are enforced.
+[Compatibility evidence](development/COMPONENT-FORGE-2026-12-02.md).

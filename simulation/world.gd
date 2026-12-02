@@ -1,6 +1,9 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const Forge=preload("res://components/forge/component.gd")
+const ForgeContent=preload("res://content/forge.gd")
+const OreStock=preload("res://contracts/ore_stock.gd")
 const Automata=preload("res://components/automata/component.gd")
 const Navigation=preload("res://components/navigation/component.gd")
 const Guide=preload("res://components/guide/component.gd")
@@ -208,7 +211,7 @@ static func farm_fact(session, key: String, id: String) -> int:
 		"tier": return Materials.tier_of(session.mining.deepest) if session.mining!=null else 0
 		"seed": return session.heirloom_seed
 		"floor": return session.mining.floor_number if session.mining!=null else 0
-		"forge_remaining": return session.refinery.remaining if session.refinery!=null else 0
+		"forge_remaining": return session.refinery.remaining() if session.refinery!=null else 0
 		"kegs_open": return int(session.kegs_open()) if session.kegs!=null and session.mining!=null and session.stats!=null else 0
 		"keg_room": return job_fact(session,"keg_room","")
 	return 0
@@ -227,9 +230,9 @@ static func farm_refund(session, kind: String, amount: int, tier: int) -> void:
 static func farm_operation(session, kind: String, amount: int, apply: bool) -> bool:
 	match kind:
 		"forge":
-			if session.refinery==null or session.stats==null or session.refinery.remaining==0: return false
+			if session.refinery==null or session.stats==null or session.refinery.remaining()==0: return false
 			if apply:
-				if amount>=session.refinery.remaining: session.stats.add("bars",session.refinery.batch_size())
+				if amount>=session.refinery.remaining(): session.stats.add("bars",session.refinery.batch_size())
 				session.refinery.advance(amount)
 			return true
 		"kegs":
@@ -316,7 +319,7 @@ static func create_guide():
 	adapter.attach(create_guide_owner())
 	return adapter
 static func guide_frame(s)->Dictionary:
-	return GuideFrame.make(s.chests.count("rocks") if s.chests!=null else 0,s.chests.count("caches") if s.chests!=null else 0,s.refinery.stock[0] if s.refinery!=null else 0,s.damage,s.automata.count() if s.automata!=null else 0,s.bastion.best[0] if s.bastion!=null else 0,s.bastion.marks if s.bastion!=null else 0,s.automation_unlocked,s.auto_enabled)
+	return GuideFrame.make(s.chests.count("rocks") if s.chests!=null else 0,s.chests.count("caches") if s.chests!=null else 0,s.refinery.stock()[0] if s.refinery!=null else 0,s.damage,s.automata.count() if s.automata!=null else 0,s.bastion.best[0] if s.bastion!=null else 0,s.bastion.marks if s.bastion!=null else 0,s.automation_unlocked,s.auto_enabled)
 
 static func create_guide_owner():
 	return Guide.new()
@@ -326,3 +329,26 @@ static func create_navigation():
 
 static func create_automata():
 	return Automata.new()
+
+static func create_forge():
+	return Forge.new()
+static func forge_ore_costs(session,costs:Array)->Dictionary:
+	if session==null or session.mining==null:return {"valid":false}
+	var total:Dictionary={}
+	for row in costs:
+		if not row is Array or row.size()!=2 or not row[0] is int or not row[1] is int:return {"valid":false}
+		var tier:int=row[0]
+		var amount:int=row[1]
+		if tier<0 or tier>=session.mining.ores.size() or amount<0 or amount>ForgeContent.LIMIT-total.get(tier,0):return {"valid":false}
+		total[tier]=total.get(tier,0)+amount
+	for tier in total:
+		if session.mining.ores[tier]<total[tier]:return {"valid":false}
+	return {"valid":true,"costs":total}
+static func forge_take_ores(session,costs:Array)->bool:
+	var checked:=forge_ore_costs(session,costs)
+	if not checked.valid:return false
+	for tier in checked.costs:session.mining.ores[tier]-=checked.costs[tier]
+	return true
+static func forge_ore_stock(session):
+	if session==null:return OreStock.new()
+	return OreStock.new(func():return session.mining.ores.duplicate() if session.mining!=null else [],StockPayment.new(func(costs):return forge_ore_costs(session,costs).valid,func(costs):return forge_take_ores(session,costs)))

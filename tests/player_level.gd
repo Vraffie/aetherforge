@@ -86,7 +86,7 @@ func _gates() -> void:
 	var s = Session.new()
 	s.automation_unlocked = true
 	s.mining.deepest = 30
-	s.refinery.stock.fill(100000)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	for id in ["prospect", "study", "grease", "salvage"]:
 		var needed: int = Upgrades.unlock_level(id)
 		s.xp.restore(PlayerLevel.total_for(needed) - 1)
@@ -96,14 +96,14 @@ func _gates() -> void:
 	# Workshop upgrades and the first two Upgrades never wait.
 	var fresh = Session.new()
 	fresh.automation_unlocked = true
-	fresh.refinery.stock.fill(100000)
+	preload("res://tests/component_fixture.gd").forge_fill(fresh.refinery,100000)
 	for id in ["pickaxe", "drill", "edge", "seams", "bellows"]:
 		check(fresh.cap(id) > 0, id + " is open at level 1")
 	# An earlier save can own levels the player level does not yet allow.
 	var owner = Session.new()
 	owner.levels.prospect = 4
 	owner.apply_bonuses()
-	owner.refinery.stock.fill(100000)
+	preload("res://tests/component_fixture.gd").forge_fill(owner.refinery,100000)
 	check(owner.mining.ore_percent == 140 and owner.buy("prospect") == 0 and owner.levels.prospect == 4, "owned levels keep working")
 
 func _effects() -> void:
@@ -128,7 +128,7 @@ func _reforge() -> void:
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	s.bastion.best[0] = 1
 	s.xp.restore(PlayerLevel.total_for(16))
-	s.refinery.stock.fill(100000)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	for id in ["prospect", "study", "grease", "salvage", "edge"]:
 		s.buy(id, 2)
 	check(s.best_level() == 16, "current level counts as the best")

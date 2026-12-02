@@ -138,7 +138,7 @@ func _largest() -> void:
 	var s = Session.new()
 	var most := 9223372036854775807
 	s.mining.ores.fill(most)
-	s.refinery.stock.fill(most)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,most)
 	s.bastion.marks = most
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":most})
 	for total in s.stats.TOTALS:

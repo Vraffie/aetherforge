@@ -27,7 +27,7 @@ func fixture(progressed: bool):
 		s.mining.deepest = 30
 		s.automation_unlocked = true
 		s.xp.restore(preload("res://domains/player_level.gd").total_for(30))
-		s.refinery.stock.fill(9223372036854775807)
+		preload("res://tests/component_fixture.gd").forge_fill(s.refinery,9223372036854775807)
 		s.mining.ores.fill(9223372036854775807)
 		s.navigation.restore_pins(["settings", "market", "reforge"])
 	return s
@@ -260,7 +260,7 @@ func _actions() -> void:
 	main._refresh()
 	check(main.workshop.upgrade_cards.pickaxe.buy.disabled,"unaffordable purchase is disabled")
 	main.session.automation_unlocked = true
-	main.session.refinery.stock[0] = 1
+	preload("res://tests/component_fixture.gd").forge_stock(main.session.refinery,0,1)
 	main._refresh()
 	check(is_equal_approx(main.workshop.upgrade_cards.drill.buy.funding, 1.0 / 3.0), "partial row shows real held/cost ratio")
 	check(main.workshop.upgrade_cards.drill.buy.disabled, "partly funded row cannot purchase")
@@ -268,7 +268,7 @@ func _actions() -> void:
 	check(main.workshop.upgrade_cards.pickaxe.level.text == "1", "current level is displayed separately in monospace")
 	var expected: int = main.session.strike_damage_at(2)
 	main.workshop.upgrade_cards.pickaxe.buy.pressed.emit()
-	check(main.session.damage == 2 and main.session.refinery.stock[0] == 0,"real purchase signal spends exact cost")
+	check(main.session.damage == 2 and main.session.refinery.stock()[0] == 0,"real purchase signal spends exact cost")
 	check(main.session.strike_damage() == expected,"displayed preview matches purchased damage")
 	var hp: int = main.session.mining.nodes[0]
 	main.mine_floor.strike_requested.emit(0)
@@ -276,7 +276,7 @@ func _actions() -> void:
 	main.session.mining.ores[0] = 5
 	main._refresh()
 	main.refine_button.pressed.emit()
-	check(main.session.refinery.remaining > 0 and main.session.mining.ores[0] == 0,"refine action still starts a paid batch")
+	check(main.session.refinery.remaining() > 0 and main.session.mining.ores[0] == 0,"refine action still starts a paid batch")
 	main.workshop.repeat_button.button_pressed = true
 	check(main.session.mining.repeating,"repeat toggle retains action wiring")
 	main.session.automation_unlocked = true

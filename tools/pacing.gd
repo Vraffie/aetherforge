@@ -129,7 +129,7 @@ func _decide(target: int, stall: bool) -> void:
 		if not _act("buy_upgrade", {"id": id, "limit": 1}) and UpgradeBalance.tracks[id].menu == "Workshop":
 			_alloy_for(id)
 	# Spare bars of the first tier become Bastion power.
-	if s.refinery.stock[0] >= 12 or (s.damage > 5 and s.refinery.stock[0] >= 2):
+	if s.refinery.stock()[0] >= 12 or (s.damage > 5 and s.refinery.stock()[0] >= 2):
 		_act("raise_power")
 	for id in AutomataBalance.tracks.keys():
 		_act("upgrade_automata", {"id": id})
@@ -195,7 +195,7 @@ func _alloy_for(id: String) -> void:
 	if level >= s.cap(id):
 		return
 	var price: Dictionary = Upgrades.cost(id, level)
-	if price.item >= Materials.BARS and s.refinery.stock[price.item] < price.amount:
+	if price.item >= Materials.BARS and s.refinery.stock()[price.item] < price.amount:
 		_act("make_alloy", {"alloy": price.item - Materials.BARS, "limit": 1})
 
 # Sells a quarter of an ore that is piling up, then buys what the Gold allows.
@@ -247,8 +247,8 @@ func _navigate() -> void:
 	if s.damage < UpgradeBalance.tracks.pickaxe.max:
 		var price: Dictionary = Upgrades.cost("pickaxe", s.damage)
 		var floor_needed: int = Materials.first_floor(price.item)
-		if s.refinery.stock[price.item] < price.amount and floor_needed <= s.mining.deepest:
-			if s.mining.ores[price.item] < price.amount * s.refinery.cost:
+		if s.refinery.stock()[price.item] < price.amount and floor_needed <= s.mining.deepest:
+			if s.mining.ores[price.item] < price.amount * s.refinery.cost():
 				target = floor_needed
 				farm = true
 	while s.mining.floor_number > target:
@@ -285,7 +285,7 @@ func _bottleneck() -> String:
 	if s.damage >= UpgradeBalance.tracks.pickaxe.max:
 		return "rocks"
 	var price: Dictionary = Upgrades.cost("pickaxe", s.damage)
-	if s.refinery.stock[price.item] >= price.amount:
+	if s.refinery.stock()[price.item] >= price.amount:
 		return "rocks"
 	if Materials.first_floor(price.item) > s.mining.deepest:
 		return "rocks"
@@ -540,6 +540,6 @@ func _holdings(state) -> Dictionary:
 	for amount in state.mining.ores:
 		ore += amount
 	var bars := 0
-	for amount in state.refinery.stock:
+	for amount in state.refinery.stock():
 		bars += amount
 	return {"ore": ore, "bars": bars, "cogs": state.automata.cogs(), "xp": state.xp.total(), "deepest": state.mining.deepest, "marks": state.bastion.marks, "wave": state.bastion.wave}

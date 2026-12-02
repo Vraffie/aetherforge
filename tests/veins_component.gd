@@ -18,11 +18,11 @@ func _initialize() -> void:
 	var allowed:=func(_costs):return true
 	var refused:=func(_costs):return false
 	check(owner.can_survey(0,Payment.new(allowed,refused),30) and not owner.survey(0,Payment.new(allowed,refused),30) and owner.encode()==initial,"refusing pay callback leaves owner unchanged")
-	var stock=Refinery.new()
+	var stock=preload("res://simulation/world.gd").create_forge()
 	var price: Dictionary=Content.survey_cost(0)
 	stock.add(0,price.bars[0][1])
 	var port=Payment.new(stock.can_take_stock,stock.take_stock)
-	check(owner.survey(0,port,30) and stock.stock[0]==0 and owner.value("surveyed",0),"same existing Forge bars pay first survey")
+	check(owner.survey(0,port,30) and stock.stock()[0]==0 and owner.value("surveyed",0),"same existing Forge bars pay first survey")
 	var saved:=owner.encode()
 	saved.held[0]="1000"
 	saved.dry[0]=Content.certain_within(0)-1
@@ -49,9 +49,9 @@ func _initialize() -> void:
 	restored.restore({"held":["bad"],"rolls":-1,"found":-1})
 	check(restored.encode()==before,"partial malformed fields retain existing ownership")
 	stock.add(0,3)
-	check(not stock.take_stock([[0,2],[0,2]]) and stock.stock[0]==3,"public stock payment checks duplicate costs atomically")
-	check(not stock.take_stock([[0,-1]]) and stock.stock[0]==3,"invalid stock cost cannot create value")
-	check(not stock.take_stock([[0,9223372036854775807],[0,1]]) and stock.stock[0]==3,"large cost overflow cannot debit stock")
+	check(not stock.take_stock([[0,2],[0,2]]) and stock.stock()[0]==3,"public stock payment checks duplicate costs atomically")
+	check(not stock.take_stock([[0,-1]]) and stock.stock()[0]==3,"invalid stock cost cannot create value")
+	check(not stock.take_stock([[0,9223372036854775807],[0,1]]) and stock.stock()[0]==3,"large cost overflow cannot debit stock")
 	var membership: Array=Content._on_tier(0)
 	var original: Array=membership.duplicate()
 	membership.clear()

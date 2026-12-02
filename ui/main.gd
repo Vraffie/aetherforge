@@ -663,7 +663,7 @@ func _effect_text(id: String) -> String:
 		"study": return "+%d%% XP" % (10 * session.level(id))
 		"grease": return "+%d%% automaton damage" % (10 * session.level(id))
 		"salvage": return "+%d%% Cogs" % (10 * session.level(id))
-		"bellows": return "%.1f s per batch" % (session.refinery.duration / 20.0)
+		"bellows": return "%.1f s per batch" % (session.refinery.duration() / 20.0)
 	return "Refines alone"
 
 func _refresh_shop() -> void:
@@ -710,7 +710,7 @@ func _cost_hint(id: String, level: int, deal: Dictionary) -> String:
 		costs = {price.item: price.amount}
 	var lines: Array[String] = []
 	for item in costs:
-		var line := "%d %s (you have %d)" % [costs[item], Materials.item_name(item, costs[item]), session.refinery.stock[item]]
+		var line := "%d %s (you have %d)" % [costs[item], Materials.item_name(item, costs[item]), session.refinery.stock()[item]]
 		if item >= Materials.BARS:
 			var parts: Array = Materials.ALLOYS[item - Materials.BARS].parts
 			line += ": made on the Forge tab from %s and %s bars" % [Materials.ORES[parts[0]], Materials.ORES[parts[1]]]
@@ -1147,8 +1147,8 @@ func _refresh() -> void:
 		chip_icons[key].set_accent(Palette.ORES[tier])
 	values.ore.text = Design.amount(session.mining.ores[tier])
 	values.ore.tooltip_text = str(session.mining.ores[tier])
-	values.bar.text = Design.amount(session.refinery.stock[tier])
-	values.bar.tooltip_text = str(session.refinery.stock[tier])
+	values.bar.text = Design.amount(session.refinery.stock()[tier])
+	values.bar.tooltip_text = str(session.refinery.stock()[tier])
 	forge_page.show_state(session)
 	geode_meter.show_state(session.geodes.count("dry") / float(DropBalance.geode_find_limit), session.geodes.waiting())
 	# One thing waiting is a tap on its own button, so this needs two.

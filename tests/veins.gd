@@ -142,23 +142,23 @@ func _forms() -> void:
 func _surveys() -> void:
 	var s := Session.new()
 	check(not s.survey_vein(0) and not s.survey_vein(99) and not s.survey_vein(-1), "no bars, no survey")
-	s.refinery.stock[0] = 5
-	check(s.survey_vein(0) and s.refinery.stock[0] == 0 and s.veins.value("surveyed",0), "the first survey takes bars only")
-	s.refinery.stock[0] = 5
-	check(not s.survey_vein(0) and s.refinery.stock[0] == 5, "a kind is surveyed once")
-	s.refinery.stock[1] = 10
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,5)
+	check(s.survey_vein(0) and s.refinery.stock()[0] == 0 and s.veins.value("surveyed",0), "the first survey takes bars only")
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,5)
+	check(not s.survey_vein(0) and s.refinery.stock()[0] == 5, "a kind is surveyed once")
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,1,10)
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,15)
-	check(not s.survey_vein(1) and s.refinery.stock[1] == 10, "its floors must have been reached")
+	check(not s.survey_vein(1) and s.refinery.stock()[1] == 10, "its floors must have been reached")
 	s.mining.deepest = 4
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,14)
 	check(not s.survey_vein(1), "veins of the ore before are needed")
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,20)
-	check(s.survey_vein(1) and s.veins.value("held",0) == 5 and s.refinery.stock[1] == 0, "the next survey takes both")
-	s.refinery.stock[10] = 2
+	check(s.survey_vein(1) and s.veins.value("held",0) == 5 and s.refinery.stock()[1] == 0, "the next survey takes both")
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,10,2)
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,10)
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",1,10)
-	check(s.survey_vein(10) and s.veins.value("held",0) == 0 and s.veins.value("held",1) == 0 and s.refinery.stock[10] == 0, "an alloy survey takes both parts")
-	s.refinery.stock[11] = 2
+	check(s.survey_vein(10) and s.veins.value("held",0) == 0 and s.veins.value("held",1) == 0 and s.refinery.stock()[10] == 0, "an alloy survey takes both parts")
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,11,2)
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",3,10)
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",4,10)
 	check(not s.survey_vein(11), "an alloy needs both parts surveyed")

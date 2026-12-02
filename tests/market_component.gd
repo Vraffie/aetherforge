@@ -72,9 +72,9 @@ func _initialize() -> void:
 	check(contract.reforge_policy()=={"kept":[],"reset":["market"]} and contract.unlocked(true) and not contract.unlocked(),"original reset/access policy")
 	var world=preload("res://simulation/world.gd")
 	var partial=preload("res://domains/excavation_session.gd").new()
-	partial.refinery.stock.fill(50)
+	preload("res://tests/component_fixture.gd").forge_fill(partial.refinery,50)
 	partial.mining=null
-	check(not partial.market.fill(partial) and partial.refinery.stock[0]==50,"actual composition blocks contract without next-tier provider")
+	check(not partial.market.fill(partial) and partial.refinery.stock()[0]==50,"actual composition blocks contract without next-tier provider")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"market_component","passed":failures.is_empty(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

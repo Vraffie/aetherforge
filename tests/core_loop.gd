@@ -112,7 +112,7 @@ func _milestones() -> void:
 	check(b.running and b.marks == waves_paid + 20, "wave 10 milestone paid")
 	while b.running and b.wave <= 25:
 		s.advance_bastion(20)
-	check(s.refinery.stock[0] == 5 and b.pending_bars == 0, "wave 25 milestone pays bars")
+	check(s.refinery.stock()[0] == 5 and b.pending_bars == 0, "wave 25 milestone pays bars")
 	check(b.unlocked_tier() == 2, "wave 25 unlocks tier 2")
 	b.retire()
 	var best: int = b.best[0]

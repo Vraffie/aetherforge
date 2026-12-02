@@ -52,16 +52,16 @@ func _floors() -> void:
 func _alloys() -> void:
 	var s = Session.new()
 	check(s.make_alloy(0) == 0 and s.make_alloy(-1) == 0 and s.make_alloy(4) == 0, "nothing to make")
-	s.refinery.stock[0] = 5
-	s.refinery.stock[1] = 3
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,5)
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,1,3)
 	check(s.alloy_room(0) == 3 and s.make_alloy(0) == 1, "one alloy")
-	check(s.refinery.stock[0] == 4 and s.refinery.stock[1] == 2 and s.refinery.stock[10] == 1, "one of each bar")
-	check(s.make_alloy(0, 100) == 2 and s.refinery.stock[0] == 2 and s.refinery.stock[1] == 0 and s.refinery.stock[10] == 3, "make all")
+	check(s.refinery.stock()[0] == 4 and s.refinery.stock()[1] == 2 and s.refinery.stock()[10] == 1, "one of each bar")
+	check(s.make_alloy(0, 100) == 2 and s.refinery.stock()[0] == 2 and s.refinery.stock()[1] == 0 and s.refinery.stock()[10] == 3, "make all")
 	check(s.make_alloy(0, -5) == 0, "negative limit")
 	# A busy forge does not block alloys.
 	s.mining.ores[0] = 500
 	s.refine_all()
-	s.refinery.stock[1] = 1
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,1,1)
 	check(s.make_alloy(0) == 1, "alloys while refining")
 
 # Along a track the materials only move forward, and every material has a use.

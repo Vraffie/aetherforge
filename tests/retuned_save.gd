@@ -156,8 +156,8 @@ func _forge_and_chests() -> void:
 	d.batch[0] = "1"
 	d.remaining = HIGH
 	var early = _read(d)
-	check(early != null and early.refinery.remaining == ProgressionBalance.refine_ticks, "forge timer cut")
-	_keeps(d, "forge still pays the batch", func(s): return s.refinery.stock[0] + s.refinery.batch[0], 1)
+	check(early != null and early.refinery.remaining() == ProgressionBalance.refine_ticks, "forge timer cut")
+	_keeps(d, "forge still pays the batch", func(s): return s.refinery.stock()[0] + s.refinery.batch()[0], 1)
 	d = _state()
 	for id in UpgradeBalance.tracks:
 		if d.levels.has(id) and id != "feeder":

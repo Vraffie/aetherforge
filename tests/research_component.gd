@@ -61,15 +61,15 @@ func _initialize() -> void:
 	var world=preload("res://simulation/world.gd")
 	var partial=preload("res://domains/excavation_session.gd").new()
 	partial.guardians.beaten=10
-	partial.refinery.stock.fill(1000)
+	preload("res://tests/component_fixture.gd").forge_fill(partial.refinery,1000)
 	var bastion=partial.bastion
 	partial.bastion=null
 	var tied=world.create_research()
 	tied.restore({"done":["survey"]},0)
 	var kept: Dictionary=tied.encode()
-	check(not tied.start(partial,"shift") and partial.refinery.stock[1]==1000 and tied.encode()==kept,"missing Marks provider prevents all bar debits")
+	check(not tied.start(partial,"shift") and partial.refinery.stock()[1]==1000 and tied.encode()==kept,"missing Marks provider prevents all bar debits")
 	var free_marks=world.create_research()
-	check(free_marks.start(partial,"survey") and partial.refinery.stock[0]==980,"zero-Marks project needs only its actual price providers")
+	check(free_marks.start(partial,"survey") and partial.refinery.stock()[0]==980,"zero-Marks project needs only its actual price providers")
 	var forge=partial.refinery
 	partial.refinery=null
 	kept=free_marks.encode()
@@ -79,9 +79,9 @@ func _initialize() -> void:
 	partial.bastion=bastion
 	partial.refinery=forge
 	partial.bastion.marks=Content.LIMIT-2
-	partial.refinery.stock[1]=Content.LIMIT-1
+	preload("res://tests/component_fixture.gd").forge_stock(partial.refinery,1,Content.LIMIT-1)
 	world.research_refund(partial,{1:30},10)
-	check(partial.refinery.stock[1]==Content.LIMIT and partial.bastion.marks==Content.LIMIT,"legacy large refund saturation preserved")
+	check(partial.refinery.stock()[1]==Content.LIMIT and partial.bastion.marks==Content.LIMIT,"legacy large refund saturation preserved")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"research_component","passed":failures.is_empty(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

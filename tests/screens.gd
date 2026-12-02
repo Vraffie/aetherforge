@@ -87,7 +87,7 @@ func _ladder() -> void:
 	s.temper = 1000
 	preload("res://tests/component_fixture.gd").research_done(s.research,["survey"],true)
 	s.bastion.marks = 100000
-	s.refinery.stock.fill(100000)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	check(not s.buy_bench("clockwork") and not s.research.can_start(s, "lodes"), "the bench and research wait for their guardian")
 	s.guardians.beaten = 6
 	s._reward_guardian(5)
@@ -96,7 +96,7 @@ func _ladder() -> void:
 	s._reward_guardian(6)
 	check(s.navigation.fresh() == ["research", "reforge"] and s.buy_bench("clockwork"), "the bench item opens and marks Reforge")
 	s.temper = 0
-	s.refinery.stock.fill(0)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,0)
 	s.bastion.marks = 0
 	s.reforges = 1
 	var loaded = codec.decode(codec.encode(s, 1)).session

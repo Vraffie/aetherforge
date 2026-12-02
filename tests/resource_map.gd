@@ -54,18 +54,18 @@ func _initialize() -> void:
 	s.mining.deepest=4
 	s.mining.ores[0]=7
 	s.mining.ores[1]=4
-	s.refinery.stock[0]=2
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,2)
 	s.ventures.give("fuel",3)
 	var costs := {"ore":4,"bar0":2,"fuel":3}
 	check(JobRules.can_pay(s,costs),"deepest ore, specific bar and wallet costs accepted by actual engine")
 	JobRules.pay(s,costs)
-	check(s.mining.ores[0]==7 and s.mining.ores[1]==0 and s.refinery.stock[0]==0 and s.ventures.held("fuel")==0,"actual payment debits declared owners and deepest alias")
+	check(s.mining.ores[0]==7 and s.mining.ores[1]==0 and s.refinery.stock()[0]==0 and s.ventures.held("fuel")==0,"actual payment debits declared owners and deepest alias")
 	check(not JobRules.can_pay(s,{"cogs":1}),"Cogs are not currently supported as job inputs")
 	s.mining.ores[0]=0
 	s.mining.ores[1]=Progression.refine_cost*2
-	check(s.refinery.start(s.mining.ores)==2 and s.refinery.remaining==Progression.refine_ticks,"Forge rule contract matches base cost/time")
+	check(s.refine_all()==2 and s.refinery.remaining()==Progression.refine_ticks,"Forge rule contract matches base cost/time")
 	s.refinery.advance(Progression.refine_ticks)
-	check(s.refinery.stock[1]==2,"only the Forge batch converts this tested ore")
+	check(s.refinery.stock()[1]==2,"only the Forge batch converts this tested ore")
 	check(Reforge.RESET.session.has("mining") and Reforge.RESET.session.has("refinery") and Reforge.RESET.session.has("market"),"reset owners match the map")
 	check(Reforge.KEPT.session.has("ventures") and Reforge.KEPT.session.has("automata") and Reforge.KEPT.session.has("bastion"),"retained owners match the map")
 	check(not JobRules.new().has_method("cancel"),"current Jobs has no cancellation API; audit must change if added")

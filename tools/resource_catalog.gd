@@ -86,11 +86,11 @@ func build(include_dependencies: bool = true) -> Dictionary:
 	# Rule-only sources: tested against the real rules in tests/resource_map.gd.
 	for tier in range(Materials.BARS):
 		_op("mine.%d" % tier,[],[_one(ore(tier))],0,true,"domains/mining/grid.gd:strike","One ore before bonuses per rock on floors %d–%d; time depends on health/damage/swing/travel." % [Materials.first_floor(tier),Materials.first_floor(tier)+2])
-		_op("forge.%d" % tier,[_one(ore(tier),Progression.refine_cost)],[_one(stock(tier))],Progression.refine_ticks,true,"domains/industry/refinery.gd:start,advance","Manual Forge batch; ALL chosen bars finish together. Cost/time can be reduced by owned effects.")
+		_op("forge.%d" % tier,[_one(ore(tier),Progression.refine_cost)],[_one(stock(tier))],Progression.refine_ticks,true,"components/forge/component.gd:start,advance","Manual Forge batch; ALL chosen bars finish together. Cost/time can be reduced by owned effects.")
 		_op("sell.%d" % tier,[_one(ore(tier))],[_one("gold",Progression.market_prices[tier])],0,true,"components/market/component.gd:sell","Action, resets each Reforge.")
 	for index in range(Materials.ALLOYS.size()):
 		var alloy: Dictionary = Materials.ALLOYS[index]
-		_op("alloy."+alloy.name,[_one(stock(alloy.parts[0])),_one(stock(alloy.parts[1]))],[_one(stock(Materials.BARS+index))],0,true,"domains/excavation_session.gd:make_alloy","Manual Forge action; one of each bar.")
+		_op("alloy."+alloy.name,[_one(stock(alloy.parts[0])),_one(stock(alloy.parts[1]))],[_one(stock(Materials.BARS+index))],0,true,"components/forge/component.gd:make_alloy","Manual Forge action; one of each bar.")
 	for job in Jobs.JOBS:
 		var inputs := _costs(job.get("cost",{}))
 		var outputs := _costs(job.reward,true)

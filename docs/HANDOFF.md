@@ -693,3 +693,16 @@ Fresh/progressed phone/desktop captures inspected outside the repository.
 See [Automatons report](development/COMPONENT-AUTOMATA-2026-12-02.md).
 Next: Mining, Forge and Guardians. Stage 2 remains incomplete; prestige/floor-limit
 ownership stays last. Local commits only; no new features or supply chains.
+
+## 2026-12-02 — Stage 2 Forge owner; floor-limit-dependent moves deferred
+
+Twenty owners extracted. Forge owns stocks, batches/timer and alloys; an atomic
+ore port wraps current legacy Mining. Saved keys/types and manual production
+remain unchanged. All 80 required checks passed on Godot 4.4.1; 101 historical
+whole-save traces and same-seed pacing match. Fresh/progressed phone/desktop Forge
+captures inspected outside the repository.
+See [Forge report](development/COMPONENT-FORGE-2026-12-02.md).
+Mining is pending because its state/policy overlaps the explicitly reserved final
+floor-limit checkpoint. Independent review recommends completing other owners
+first. Audit Guardians next for the same overlap, then Bastion/Tactics and aggregate
+persistence. Stage 2 remains incomplete; no new features, pushes, PRs or merges.

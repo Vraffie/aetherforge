@@ -40,9 +40,9 @@ func _run() -> void:
 	s.auto_enabled = true
 	s.reforges = 1
 	s.mining.ores[4] = 12450
-	s.refinery.stock.fill(382)
-	s.refinery.stock[0] = 1
-	s.refinery.start(s.mining.ores)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,382)
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,1)
+	s.refine_all()
 	s.refinery.advance(24)
 	s.mining.ores[4] = 12450
 	preload("res://tests/component_fixture.gd").market(s.market,{"gold":5120})
