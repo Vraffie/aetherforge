@@ -71,6 +71,9 @@ const Wallet = preload("res://components/wallet/component.gd")
 const LegacyVentures = preload("res://domains/ventures/ventures.gd")
 const Veins = preload("res://components/veins/component.gd")
 const StockPayment = preload("res://contracts/stock_payment.gd")
+const ResourceLedger = preload("res://contracts/resource_ledger.gd")
+const ResourceLane = preload("res://contracts/resource_lane.gd")
+const WalletContent = preload("res://content/wallet.gd")
 const Kegs = preload("res://components/kegs/component.gd")
 const KegEffects = preload("res://contracts/keg_effects.gd")
 const Lodes = preload("res://components/lodes/component.gd")
@@ -143,11 +146,86 @@ static func rank_frame(session) -> Dictionary:
 static func job_costs(session):
 	if session==null: return JobCosts.new()
 	return JobCosts.new(
-		func(costs):return job_can_pay(session,costs),
-		func(costs):
-			legacy_job_pay(session,costs)
-			return true,
+		func(costs):return job_can_pay_any(session,costs),
+		func(costs):return job_pay_any(session,costs),
 		func(costs):return legacy_job_items_text(session,costs))
+# A list of `{id, amount}` inputs, or a dictionary that names an input the legacy path never
+# knew (a tier of ore, Cogs, a crop or a stocked item), is paid through the shared ledger as
+# one all-or-nothing transaction. Every dictionary of the legacy kinds keeps its exact old path.
+static func costs_use_ledger(costs) -> bool:
+	if costs is Array: return true
+	if costs is Dictionary:
+		for kind in costs:
+			if typeof(kind)==TYPE_STRING and (kind=="cogs" or kind.begins_with("ore:") or kind.begins_with("crop:") or kind.begins_with("item:")): return true
+	return false
+static func job_tier(session) -> int:
+	return CoordMaterials.tier_of(session.mining.deepest()) if session.mining!=null else -1
+static func job_can_pay_any(session, costs) -> bool:
+	if costs_use_ledger(costs): return resource_ledger(session).can_pay(costs,job_tier(session))
+	return job_can_pay(session,costs)
+static func job_pay_any(session, costs) -> bool:
+	if costs_use_ledger(costs): return not resource_ledger(session).pay(costs,job_tier(session)).is_empty()
+	legacy_job_pay(session,costs)
+	return true
+# The stocks every recipe can pay from, as narrow lanes over each owner's public port. A lane
+# is left out when its owner is missing, so a recipe that needs it is refused before anything
+# moves. Ore and bars are reset by a Reforge; the wallet, Cogs, crops and items are kept.
+static func resource_ledger(session):
+	var lanes: Dictionary={}
+	if session==null: return ResourceLedger.new(lanes)
+	if session.mining!=null:
+		var mining=session.mining
+		lanes["ore"]=ResourceLane.new(
+			func(key):return lane_slot(mining.ores(),key),
+			func(key):return mining.ore_room(key.to_int()),
+			func(key,amount):return mining.take_ores([[key.to_int(),amount]]),
+			func(key,amount):return amount<=mining.ore_room(key.to_int()) and mining.credit_ore(key.to_int(),amount)==amount)
+	if session.refinery!=null:
+		var forge=session.refinery
+		lanes["bar"]=ResourceLane.new(
+			func(key):return lane_slot(forge.stock(),key),
+			func(key):return forge.pending_room(key.to_int()) if key.to_int()<forge.stock().size() else 0,
+			func(key,amount):return forge.take_stock([[key.to_int(),amount]]),
+			func(key,amount):
+				if key.to_int()>=forge.stock().size() or amount>forge.pending_room(key.to_int()): return false
+				forge.add(key.to_int(),amount)
+				return true)
+	if session.ventures!=null and session.ventures.currency_port()!=null:
+		var ventures=session.ventures
+		lanes["wallet"]=ResourceLane.new(
+			func(key):return ventures.held(key),
+			func(key):return WalletContent.LIMIT-ventures.held(key) if WalletContent.CURRENCIES.has(key) else 0,
+			func(key,amount):return ventures.spend(key,amount),
+			func(key,amount):
+				if not WalletContent.CURRENCIES.has(key) or amount>WalletContent.LIMIT-ventures.held(key): return false
+				var before: int=ventures.held(key)
+				ventures.give(key,amount)
+				return ventures.held(key)==before+amount, # A missing wallet credits nothing, so it must not settle.
+			true)
+	if session.automata!=null:
+		var automata=session.automata
+		lanes["cogs"]=ResourceLane.new(
+			func(_key):return automata.cogs(),
+			func(_key):return automata.cogs_room(),
+			func(_key,amount):return automata.spend_cogs(amount),
+			func(_key,amount):
+				if amount>automata.cogs_room(): return false
+				automata.credit_cogs(amount)
+				return true,
+			true)
+	if session.ventures!=null and session.ventures.farm!=null and session.ventures.farm.provider()!=null:
+		var farm=session.ventures.farm
+		for kind in ["crop","item"]:
+			lanes[kind]=ResourceLane.new(
+				func(key):return farm.crop_held(key) if kind=="crop" else farm.item_held(key),
+				func(key):return farm.stock_room(kind,key),
+				func(key,amount):return farm.stock_take(kind,key,amount),
+				func(key,amount):return farm.stock_give(kind,key,amount),
+				true)
+	return ResourceLedger.new(lanes)
+static func lane_slot(list: Array, key: String) -> int:
+	var index: int=key.to_int()
+	return list[index] if key.is_valid_int() and index>=0 and index<list.size() else 0
 
 static func create_goals(currency = null, note: Callable = Callable()):
 	return Goals.new(currency,note)
@@ -166,8 +244,8 @@ static func goals_progress_frame(session) -> Dictionary:
 		"rocks":session.chests.count("rocks"),"floor":session.best_floor(),"level":session.best_level(),"guardians":session.guardians.beaten(),"bars":session.stats.total("bars"),"cogs":session.stats.total("cogs"),"automatons":session.automata.count(),"waves":session.bastion.cleared_waves(),"geodes":session.ventures.count("geode"),"reforges":session.prestige.reforges(),"finds":session.ventures.finds_view().owned.size()}})
 	return facts
 
-static func create_jobs():
-	return Jobs.new()
+static func create_jobs(recipes: Dictionary = {}):
+	return Jobs.new(recipes)
 static func bind_jobs(ventures, jobs) -> void:
 	if ventures.jobs==null: ventures.attach_jobs(LegacyJobs.new(jobs))
 	else: ventures.jobs.attach_provider(jobs)
@@ -218,8 +296,8 @@ static func job_context(session):
 		func(kind,amount):job_grant(session,kind,amount),
 		func(event):session.ventures.event(session,event)))
 
-static func create_farm():
-	return Farm.new()
+static func create_farm(recipes: Dictionary = {}):
+	return Farm.new(recipes)
 static func bind_farm_provider(adapter, farm) -> void:
 	adapter.attach_provider(farm)
 	farm.effects_changed.connect(adapter.effects_changed.emit)
@@ -275,7 +353,8 @@ static func farm_context(session):
 	return FarmContext.new(func(key,id):return farm_fact(session,key,id),job_costs(session),
 		func(costs,tier):return farm_can_refund(session,costs,tier),
 		func(kind,amount,tier):farm_refund(session,kind,amount,tier),
-		func(kind,amount,apply):return farm_operation(session,kind,amount,apply))
+		func(kind,amount,apply):return farm_operation(session,kind,amount,apply),
+		resource_ledger(session))
 
 static func job_can_pay(session, costs: Dictionary) -> bool:
 	for kind in costs:
@@ -1341,11 +1420,18 @@ static func venture_unlocked(source,ventures,screen:String)->bool:
 	var finds=ventures.source("finds")
 	return finds!=null and source!=null and source.stats!=null and source.mining!=null and finds.unlocked(source.best_floor(),screen)
 
-static func legacy_job_items_text(s, values: Dictionary) -> String:
+static func legacy_job_items_text(s, values) -> String:
 	var tier: int = CoordMaterials.tier_of(s.mining.deepest())
 	var parts: Array = []
-	for kind in values:
-		var amount: int = values[kind]
+	var pairs: Array = []
+	if values is Dictionary:
+		for kind in values: pairs.append([kind,values[kind]])
+	elif values is Array:
+		for row in values:
+			if row is Dictionary and row.has("id") and row.has("amount"): pairs.append([row.id,row.amount])
+	for pair in pairs:
+		var kind: String = str(pair[0])
+		var amount: int = int(pair[1])
 		match kind:
 			"ore": parts.append("%d %s ore" % [amount, CoordMaterials.ORES[tier]])
 			"bars": parts.append("%d %s" % [amount, CoordMaterials.item_name(tier, amount)])
@@ -1355,6 +1441,12 @@ static func legacy_job_items_text(s, values: Dictionary) -> String:
 			_:
 				if kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
 					parts.append("%d %s" % [amount, CoordMaterials.item_name(kind.trim_prefix("bar").to_int(), amount)])
+				elif kind.begins_with("ore:") and kind.trim_prefix("ore:").is_valid_int() and kind.trim_prefix("ore:").to_int()>=0 and kind.trim_prefix("ore:").to_int()<CoordMaterials.ORES.size():
+					parts.append("%d %s ore" % [amount, CoordMaterials.ORES[kind.trim_prefix("ore:").to_int()]])
+				elif kind.begins_with("crop:") and not LegacyFarm.crop(kind.trim_prefix("crop:")).is_empty():
+					parts.append("%d %s" % [amount, LegacyFarm.crop(kind.trim_prefix("crop:")).title])
+				elif kind.begins_with("item:") and not LegacyFarm.item(kind.trim_prefix("item:")).is_empty():
+					parts.append("%d %s" % [amount, LegacyFarm.item(kind.trim_prefix("item:")).get("title",kind)])
 				else:
 					parts.append("%d %s" % [amount, kind])
 	return ", ".join(parts)
