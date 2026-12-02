@@ -46,6 +46,15 @@ func crop_held(id: String) -> int:
 func item_held(id: String) -> int:
 	return _provider.item_held(id)
 
+func stock_room(kind: String, id: String) -> int:
+	return _provider.stock_room(kind,id)
+
+func stock_take(kind: String, id: String, amount: int) -> bool:
+	return _provider.stock_take(kind,id,amount)
+
+func stock_give(kind: String, id: String, amount: int) -> bool:
+	return _provider.stock_give(kind,id,amount)
+
 func open(s) -> bool:
 	return _provider.open(s.farm_context())
 

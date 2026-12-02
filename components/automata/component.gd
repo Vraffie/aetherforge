@@ -220,6 +220,9 @@ func routes()->Array[Dictionary]:return _routes.duplicate(true)
 
 func credit_cogs(amount:int)->void:
 	_cogs+=mini(amount,LIMIT-_cogs)
+# Whole-amount payment and refund room for shared recipe inputs; same stock as the shells' prices.
+func spend_cogs(amount:int)->bool:return _pay(amount)
+func cogs_room()->int:return LIMIT-_cogs
 func advance_clock(effort:int,interval:int)->void:
 	_ticks=(_ticks+effort)%interval
 func record_hits(unit:int,hit:Array)->void:

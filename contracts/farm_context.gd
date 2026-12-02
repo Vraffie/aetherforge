@@ -2,14 +2,17 @@ extends RefCounted
 ## Live primitive Farm facts plus legacy payment, refund and provision actions.
 ## Accepted refund preflight guarantees synchronous grants; false actions mutate nothing.
 const Costs=preload("res://contracts/job_costs.gd")
+const Ledger=preload("res://contracts/resource_ledger.gd")
 var costs: Costs
+var ledger: Ledger # Shared stock lanes for recipes with `inputs`; empty when no composition gave any.
 var _query: Callable
 var _refund_ready: Callable
 var _refund: Callable
 var _operation: Callable
-func _init(query: Callable = Callable(), payment: Costs = null, refundable: Callable = Callable(), refund: Callable = Callable(), operation: Callable = Callable()) -> void:
+func _init(query: Callable = Callable(), payment: Costs = null, refundable: Callable = Callable(), refund: Callable = Callable(), operation: Callable = Callable(), stocks: Ledger = null) -> void:
 	_query=query
 	costs=payment if payment!=null else Costs.new()
+	ledger=stocks if stocks!=null else Ledger.new()
 	_refund_ready=refundable
 	_refund=refund
 	_operation=operation
