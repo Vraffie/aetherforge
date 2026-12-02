@@ -13,9 +13,16 @@ each stage and the bridge task need an explicit owner go-ahead.
 | 1 | Component and supply-chain proposal | Done, proposal only | `c840b2d` | [design](COMPONENT-CHAIN-DESIGN-2026-12-01.md) |
 | 2 | 30 components, one composition point, no gameplay change | Done | verified gameplay `6c3d63a`; approved baseline `9640c55` | [final report](COMPONENT-STAGE2-2026-12-02.md), [per-component](COMPONENTS-2026-12-02.md) |
 | 3 | Atomic multi-input recipe infrastructure, no new content | Done, reviewed | `ee6c2d2` + follow-up `2d5e462`, PR #48 (open, not merged) | [Stage 3](COMPONENT-STAGE3-2026-12-02.md) |
-| 4 | Banked fuel chain and first new content | Queued, not started, not authorized | none | [design, Stage 4](COMPONENT-CHAIN-DESIGN-2026-12-01.md) |
+| 4 | Banked fuel chain and first new content | Approved narrow as drafted (2026-12-02), not started; branch `feat/stage4-banked-fuel` cut from Stage 3 | none | [design, Stage 4](COMPONENT-CHAIN-DESIGN-2026-12-01.md) |
 | 5, 6 | Long or repeatable sinks; bottleneck planning and longer queues | Proposed only | none | same design |
 
+Owner decision, 2026-12-02: Stage 4 is approved narrow as drafted: the three stocks
+(Mossbinder, Vent jackets, Banked fuel), the optional +24% Combustion tuning track,
+8h first / 4h later installation clocks, no batching yet, and forward-compatible
+saves only (old builds drop the new fields). Planned order, one verified commit each:
+4a Mossbinder on the Farm bench, 4b Vent jackets in Jobs, 4c Banked fuel and the
+Automatons tank, 4d Combustion tuning. Every row is gated on `reforges > 0`,
+`heirlooms.great` and an owned crew. Values go to `content/balance/chains.gd`.
 Stage 4 proposes existing basic fuel + Mossbinder + Vent jackets -> Banked fuel,
 with an optional long automaton track and cross-system tank upgrades. Names and
 numbers in the design are proposals, not implemented balance. Required progression
@@ -35,7 +42,7 @@ From the independent review (details in the Stage 3 report):
 5. A recipe that lists its own output as an input understates item room by one.
 6. An older build loading a new save drops `paid`.
 
-## Queued bridge task C0/C1 (not started)
+## Queued bridge task C0/C1 (on hold by owner, 2026-12-02)
 
 Separate from Stages 3 and 4. Use Godot 4.7.2 and a fresh worktree cut from the
 then-latest main; confirm first whether PR #48 and the component work have merged.
