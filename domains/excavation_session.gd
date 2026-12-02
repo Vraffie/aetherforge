@@ -37,6 +37,7 @@ var kegs = World.create_kegs()
 var veins = World.create_veins()
 var bench = World.create_bench()
 var prestige = World.create_prestige()
+var clock=World.create_clock()
 var bastion = World.create_bastion()
 var navigation = World.create_navigation()
 var skills = World.create_skills() # Owned skills, in the order bought.
@@ -57,7 +58,7 @@ func _init() -> void:
 # Primitive facts for the extracted Statistics owner; this legacy composition
 # adapter is replaced owner-by-owner as the remaining systems migrate.
 func statistics_frame() -> Dictionary:
-	return World.statistics_frame(sim_ticks,offline_ticks,chests.count("rocks"))
+	return World.statistics_frame(clock.total() if clock!=null else 0,clock.away() if clock!=null else 0,chests.count("rocks"))
 func statistics_view() -> Dictionary:
 	return stats.view(statistics_frame())
 
@@ -84,7 +85,8 @@ func buy_bench(id:String)->bool:
 	return bench.buy(id,World.bench_gate(self,id),World.bench_currency(self))
 
 func set_auto_reforge(on: bool, player_level: int, minutes: int) -> bool:
-	return bench.set_auto(on, player_level, minutes, sim_ticks)
+	if clock==null:return false
+	return bench.set_auto(on, player_level, minutes, clock.total())
 
 # 100 plus what the Heirloom's levels add.
 func _heirloom_percent(id: String) -> int:
@@ -141,8 +143,6 @@ func best_level() -> int:
 func buy(id: String, limit: int = 1) -> int:
 	return mining.buy(World.mining_context(self),id,limit)
 # Monotonic simulation clocks; moved with final time-away composition.
-var sim_ticks: int = 0
-var offline_ticks: int = 0
 
 func unlock_automation() -> bool:
 	return mining.unlock_automation(World.mining_context(self))
@@ -454,16 +454,18 @@ func open_all() -> Dictionary:
 
 # The run takes a copy of the loadout as it is now.
 func start_run() -> bool:
+	if clock==null:return false
 	if not bastion.has_active_run():
 		bastion.configure_loadout(tactics.kit(self))
-	return bastion.start(prestige.heirloom_seed(), sim_ticks)
+	return bastion.start(prestige.heirloom_seed(), clock.total())
 
 # A raid takes the loadout along as a run does.
 func start_raid(tier_number: int) -> bool:
+	if clock==null:return false
 	if bastion.has_active_run():
 		return false
 	bastion.configure_loadout(tactics.kit(self))
-	return bastion.start_raid(prestige.heirloom_seed(), sim_ticks, tier_number)
+	return bastion.start_raid(prestige.heirloom_seed(), clock.total(), tier_number)
 
 func act_tactics(op: String, id: String) -> bool:
 	return tactics.act(self, op, id)
@@ -523,13 +525,13 @@ func apply_bonuses() -> void:
 	kegs.configure_extra(ventures.bonus("keg_store"))
 
 func advance(ticks: int) -> bool:
-	if ticks < 0 or ticks > 1200:
+	if clock==null or ticks < 0 or ticks > 1200:
 		return false
 	var farm = ventures.farm
 	for i in range(ticks):
 		# Counted tick by tick, so what reads the clock sees the same time
 		# however the ticks are batched.
-		sim_ticks += 1
+		clock.advance(1)
 		# Haste runs the world twice; guardians, jobs, goals and the farm once.
 		var runs: int = 2 if farm.effect("haste") > 0 else 1
 		var fought: bool = guardians.fight() > 0

@@ -149,8 +149,7 @@ func decode_file(raw: String) -> Dictionary:
 	var loaded := decode(opened.state)
 	if loaded.is_empty():
 		return {}
-	loaded.session.sim_ticks = opened.sim_ticks
-	loaded.session.offline_ticks = opened.offline_ticks
+	loaded.session.clock.restore_counts(opened.sim_ticks,opened.offline_ticks)
 	loaded["revision"] = opened.revision
 	return loaded
 
@@ -211,6 +210,7 @@ func catch_up(s, saved_at: int, now: int) -> int:
 # In steps: start once, then step until it returns true. The session is only half
 # caught up in between, so it must not be saved or played until then.
 func start_catch_up(s, saved_at: int, now: int) -> Dictionary:
+	if s.clock==null:return {"seconds":0,"left":0,"done":true}
 	var start := maxi(accounted_until, saved_at)
 	accounted_until = maxi(start, now)
 	var seconds := clampi(accounted_until - start, 0, offline_limit(s))
@@ -222,6 +222,7 @@ func start_catch_up(s, saved_at: int, now: int) -> Dictionary:
 func step_catch_up(s, job: Dictionary, ticks: int) -> bool:
 	if job.done:
 		return true
+	if s.clock==null:return false
 	var wanted := mini(ticks, job.left)
 	while wanted > 0:
 		var batch := mini(wanted,1200)
@@ -230,7 +231,7 @@ func step_catch_up(s, job: Dictionary, ticks: int) -> bool:
 		job.left -= batch
 	if job.left == 0:
 		s.ventures.farm.set_away(s, false)
-		s.offline_ticks += job.seconds*10
+		s.clock.credit_away(job.seconds*10)
 		job.done = true
 	return job.done
 
@@ -361,7 +362,7 @@ func keep_history(slot: String) -> void:
 	if newest.is_empty():
 		return
 	var kept := read_valid(files[2])
-	if not kept.is_empty() and absi(newest.session.sim_ticks - kept.session.sim_ticks) < SNAPSHOT_TICKS:
+	if not kept.is_empty() and absi(newest.session.clock.total() - kept.session.clock.total()) < SNAPSHOT_TICKS:
 		return
 	# Copy first, so that a failed copy does not cost the oldest backup.
 	var staged := files[2]+".tmp"
@@ -404,11 +405,12 @@ func _whole_save(data: Dictionary) -> bool:
 	return not data.is_empty() and not data.has("run_problem")
 
 func save_slot(path: String, s, timestamp: int) -> bool:
+	if s.clock==null:return false
 	accounted_until = maxi(accounted_until, timestamp)
 	var raw := encode(s,accounted_until)
 	if not _whole_save(decode(raw)):
 		return false
-	var sealed := Envelope.pack(raw, revision+1, s.sim_ticks, s.offline_ticks)
+	var sealed := Envelope.pack(raw, revision+1, s.clock.total(), s.clock.away())
 	if sealed.to_utf8_buffer().size() > MAX_BYTES:
 		return false
 	var temp := path+".tmp"

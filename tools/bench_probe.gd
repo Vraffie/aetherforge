@@ -5,7 +5,7 @@ const Game=preload("res://simulation/game.gd")
 const Reforge=preload("res://domains/prestige/reforge.gd")
 static func record(label:String,s,codec)->Dictionary:
 	var raw:String=codec.encode(s,100)
-	return {"label":label,"sha256":raw.sha256_text(),"bench":s.bench.encode(),"due":Reforge.due(s),"waiting":s.bench.waiting(s.sim_ticks)}
+	return {"label":label,"sha256":raw.sha256_text(),"bench":s.bench.encode(),"due":Reforge.due(s),"waiting":s.bench.waiting(s.clock.total())}
 static func trace(initial:String)->Array:
 	var codec=Save.new();var loaded:Dictionary=codec.decode(initial)
 	if loaded.is_empty():return [{"refused":true}]

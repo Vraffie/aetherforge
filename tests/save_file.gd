@@ -38,18 +38,18 @@ func _initialize() -> void:
 func _clock() -> void:
 	var codec = Save.new()
 	var s = Session.new()
-	check(s.sim_ticks == 0 and s.offline_ticks == 0, "a new game starts at zero")
-	check(s.advance(300) and s.sim_ticks == 300 and s.offline_ticks == 0, "ticks are counted")
-	check(not s.advance(-1) and not s.advance(1201) and s.sim_ticks == 300, "refused ticks are not counted")
+	check(s.clock.total() == 0 and s.clock.away() == 0, "a new game starts at zero")
+	check(s.advance(300) and s.clock.total() == 300 and s.clock.away() == 0, "ticks are counted")
+	check(not s.advance(-1) and not s.advance(1201) and s.clock.total() == 300, "refused ticks are not counted")
 	# Time away runs at ten ticks a second, half the rate while playing.
-	check(codec.catch_up(s, 1000, 1600) == 600 and s.sim_ticks == 6300 and s.offline_ticks == 6000, "time away is counted apart")
-	check(codec.catch_up(s, 1600, 1000) == 0 and s.sim_ticks == 6300, "a clock set back adds nothing")
-	check(codec.catch_up(s, 0, 100000) == ProgressionBalance.offline_seconds and s.offline_ticks == 6000 + ProgressionBalance.offline_seconds * 10, "time away is capped")
-	var before: int = s.sim_ticks
+	check(codec.catch_up(s, 1000, 1600) == 600 and s.clock.total() == 6300 and s.clock.away() == 6000, "time away is counted apart")
+	check(codec.catch_up(s, 1600, 1000) == 0 and s.clock.total() == 6300, "a clock set back adds nothing")
+	check(codec.catch_up(s, 0, 100000) == ProgressionBalance.offline_seconds and s.clock.away() == 6000 + ProgressionBalance.offline_seconds * 10, "time away is capped")
+	var before: int = s.clock.total()
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
-	check(Reforge.apply(s, Reforge.preview(s).revision) and s.sim_ticks == before, "Reforge keeps the clock")
+	check(Reforge.apply(s, Reforge.preview(s).revision) and s.clock.total() == before, "Reforge keeps the clock")
 
 func _clear() -> void:
 	DirAccess.make_dir_recursive_absolute(FOLDER)
@@ -78,9 +78,9 @@ func _stepped() -> void:
 	var steps := 0
 	while not codec.step_catch_up(cut, job, 137):
 		steps += 1
-		check(cut.offline_ticks == 0, "not counted until finished")
+		check(cut.clock.away() == 0, "not counted until finished")
 	check(steps > 100 and job.left == 0, "it took many steps")
-	check(codec.step_catch_up(cut, job, 137) and cut.offline_ticks == 20000, "a finished job adds nothing more")
+	check(codec.step_catch_up(cut, job, 137) and cut.clock.away() == 20000, "a finished job adds nothing more")
 	check(codec.encode(cut, 0) == codec.encode(whole, 0), "stepped and whole give the same state")
 
 func _envelope() -> void:
@@ -92,7 +92,7 @@ func _envelope() -> void:
 	s.advance(1200)
 	check(codec.save_slot(SLOT, s, 200) and codec.revision == 1, "the first save is number one")
 	var loaded: Dictionary = codec.read_valid(SLOT)
-	check(loaded.revision == 1 and loaded.session.sim_ticks == 1800 and loaded.session.offline_ticks == 600 and loaded.session.bastion.marks() == 41, "the envelope reads back")
+	check(loaded.revision == 1 and loaded.session.clock.total() == 1800 and loaded.session.clock.away() == 600 and loaded.session.bastion.marks() == 41, "the envelope reads back")
 	check(codec.encode(loaded.session, 200) == codec.encode(s, 200), "the state is unchanged")
 	var good := _fields(SLOT)
 	var changes := {
@@ -127,7 +127,7 @@ func _older_files() -> void:
 	var bare: String = codec.encode(s, 100)
 	_put(OLDER[0], bare)
 	var opened: Dictionary = codec.open_slots(SLOT, OLDER, 200)
-	check(opened.notice == "" and opened.loaded.session.bastion.marks() == 9 and codec.revision == 0 and opened.loaded.session.sim_ticks == 0, "a bare save loads with a new clock")
+	check(opened.notice == "" and opened.loaded.session.bastion.marks() == 9 and codec.revision == 0 and opened.loaded.session.clock.total() == 0, "a bare save loads with a new clock")
 	check(codec.save_slot(SLOT, opened.loaded.session, 200) and _fields(SLOT).has(Envelope.KEY), "it is saved in an envelope")
 	check(FileAccess.get_file_as_string(OLDER[0]) == bare, "the older file is not rewritten")
 
@@ -163,14 +163,14 @@ func _backups() -> void:
 	# Saves close together: only the previous one and one older snapshot move.
 	for n in range(1, 7):
 		preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":n})
-		s.sim_ticks = n * 100
+		preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":n * 100})
 		check(codec.save_slot(SLOT, s, n), "quick save %d" % n)
 	check(_held(codec) == [6, 5, 1, -1, -1, -1], "quick saves keep an older snapshot: %s" % str(_held(codec)))
 	_clear()
 	codec = Save.new()
 	for n in range(1, 11):
 		preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":n})
-		s.sim_ticks = n * Save.SNAPSHOT_TICKS
+		preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":n * Save.SNAPSHOT_TICKS})
 		check(codec.save_slot(SLOT, s, n), "spaced save %d" % n)
 	check(_held(codec) == [10, 9, 8, 7, 6, 5], "five backups, oldest dropped: %s" % str(_held(codec)))
 	check(DirAccess.get_files_at(FOLDER).size() == Save.BACKUPS + 1, "no other files are left")
@@ -201,7 +201,7 @@ func _failed_copy() -> void:
 	var s = Session.new()
 	for n in range(11, 15):
 		preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":n})
-		s.sim_ticks = n * Save.SNAPSHOT_TICKS
+		preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":n * Save.SNAPSHOT_TICKS})
 		check(codec.save_slot(SLOT, s, n), "saving carries on without snapshots %d" % n)
 	check(_held(codec) == [14, 13, 8, 7, 6, 5], "a failed copy keeps the older backups: %s" % str(_held(codec)))
 

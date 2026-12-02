@@ -33,21 +33,21 @@ func restrict(damage: float) -> float:
 func banner() -> String:
 	return _provider.banner() if _provider!=null else ""
 func start_trial(s, id: String) -> bool:
-	return _provider!=null and _provider.start_trial(s.goals_progress_frame(),id)
+	return s.clock!=null and _provider!=null and _provider.start_trial(s.goals_progress_frame(),id)
 func stop_trial(_s) -> bool:
 	return _provider!=null and _provider.stop_trial()
 func advance_tick(s) -> void:
-	if _provider!=null: _provider.advance_tick(s.goals_clock_frame())
+	if s.clock!=null and _provider!=null: _provider.advance_tick(s.goals_clock_frame())
 func record_reforge(s, temper: int) -> void:
-	if _provider!=null: _provider.record_reforge(s.goals_progress_frame(),temper)
+	if s.clock!=null and _provider!=null: _provider.record_reforge(s.goals_progress_frame(),temper)
 func event(s, name: String) -> void:
-	if _provider!=null: _provider.event(s.goals_clock_frame(),name)
+	if s.clock!=null and _provider!=null: _provider.event(s.goals_clock_frame(),name)
 func measure(s, metric: String) -> int:
 	return _provider.measure(s.goals_progress_frame(),metric) if _provider!=null else 0
 func task_progress(s, task: Dictionary) -> int:
 	return _provider.task_progress(s.goals_progress_frame(),task) if _provider!=null else 0
 func claim(s, key: String) -> bool:
-	return _provider!=null and _provider.claim(s.goals_progress_frame(),key)
+	return s.clock!=null and _provider!=null and _provider.claim(s.goals_progress_frame(),key)
 func encode() -> Dictionary:
 	return _provider.encode() if _provider!=null else {}
 func restore(saved: Variant) -> void:
@@ -72,7 +72,7 @@ static func _reward(entry: Dictionary) -> String:
 	return Content._reward(entry)
 
 static func turn(s) -> int:
-	return Content.turn(s.sim_ticks)
+	return Content.turn(s.clock.total() if s.clock!=null else 0)
 
 func view(s, screen: String) -> Dictionary:
 	match screen:
@@ -142,7 +142,7 @@ func _events(s) -> Dictionary:
 		elif not active:
 			text += "\nAway. Progress is kept."
 		rows.append(_row(entry.title + (" · on now" if active else ""), text, [_claim_button(held >= entry.target, "event:" + entry.id)]))
-	var left: int = Content.EVENT_TICKS - s.sim_ticks % Content.EVENT_TICKS
+	var left: int = Content.EVENT_TICKS - (s.clock.total() if s.clock!=null else 0) % Content.EVENT_TICKS
 	return _section("Events", "The next event starts after %s of play." % _clock(left), rows)
 
 func _seasons(s) -> Dictionary:

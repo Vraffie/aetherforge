@@ -149,20 +149,20 @@ func _events() -> void:
 	var rush: Dictionary = Content.EVENTS[0]
 	for i in range(rush.target - 1):
 		s.ventures.event(s, "rock")
-	s.sim_ticks = Content.EVENT_TICKS
+	preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":Content.EVENT_TICKS})
 	s.ventures.event(s, "rock")
 	check(g.state_view().progress[rush.id] == rush.target - 1, "an event only counts while on")
-	s.sim_ticks = Content.EVENT_TICKS * Content.EVENTS.size()
+	preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":Content.EVENT_TICKS * Content.EVENTS.size()})
 	check(g.state_view().progress[rush.id] == rush.target - 1, "progress waits for its return")
 	s.ventures.event(s, "rock")
 	s.ventures.event(s, "rock")
 	check(g.state_view().progress[rush.id] == rush.target, "and fills")
-	s.sim_ticks += Content.EVENT_TICKS * 13 # Long after, in another season.
+	preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":s.clock.total() + (Content.EVENT_TICKS * 13)}) # Long after, in another season.
 	var season: Dictionary = Goals.season_at(Content.EVENTS.size())
 	check(g.claim(s, "event:" + rush.id) and s.ventures.held("shards") == rush.shards, "a full event is claimable later")
 	check(g.state_view().seasons == {season.id: 1}, "it counts for the season it filled in")
 	check(not g.claim(s, "event:" + rush.id) and not g.claim(s, "season:" + season.id), "once each")
-	s.sim_ticks = 0
+	preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":0})
 	for i in range(rush.target):
 		s.ventures.event(s, "rock")
 	check(g.claim(s, "event:" + rush.id), "a later turn fills again")

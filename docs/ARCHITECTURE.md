@@ -764,3 +764,19 @@ types and version stay identical. Pure RNG uses the same engine generator and
 seed formula. Production cannot import the package test harness; recognized
 private/raw/alias bypasses fail architecture checks across 26 owners.
 [Evidence](development/COMPONENT-PRESTIGE-2026-12-02.md).
+
+## 2026-12-02: Clock and missing time-provider boundaries
+
+World constructs Clock, whose owner has no imports. Private total/away counters
+expose scalar queries, nonnegative advancement, away credit, detached view and
+canonical string serialization/tolerant restore. There is no new counter cap.
+World binds time facts into existing contexts; components never access Clock via
+Session. Persistence still owns UTC cursors and restores envelope counters after
+aggregate restoration, with no additional Statistics settlement.
+
+Missing Clock disables tick actions, timed Goals/Tactics, automatic-Reforge due
+queries and saving/catch-up before consuming budgets or advancing UTC cursors.
+Read-only projections use safe empty time facts. Reforge keeps Clock. Package-only
+fixtures remain forbidden in production; architecture checks cover 27 owners.
+Completion projection, preferences, persistence and final shared coordination are
+still pending. [Evidence](development/COMPONENT-CLOCK-2026-12-02.md).

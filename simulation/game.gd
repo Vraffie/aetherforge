@@ -120,7 +120,7 @@ func act(action: String, args: Dictionary = {}) -> Dictionary:
 # automatic Reforge, so splitting the same time differently changes nothing.
 # Returns the automatic Reforge's action result, or {}.
 func step(ticks: int, run_speed: int = 1) -> Dictionary:
-	if ticks < 0 or ticks > 1200 or not Bastion.SPEEDS.has(run_speed):
+	if session.clock==null or ticks < 0 or ticks > 1200 or not Bastion.SPEEDS.has(run_speed):
 		return {}
 	var reforged := {}
 	var progress: Array[Dictionary] = []

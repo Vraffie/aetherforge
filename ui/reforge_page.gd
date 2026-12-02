@@ -441,7 +441,7 @@ func _show_bench(session) -> void:
 	wait_button.disabled = not owned
 	level_label.text = "Once player level %d is reached" % auto_level
 	wait_button.text = "At least %d minutes apart  (tap to change)" % auto_wait
-	var left: int = bench.waiting(session.sim_ticks)
+	var left: int = bench.waiting(session.clock.total())
 	if not owned:
 		var gate := Ladder.goal(session, "bench.clockwork")
 		auto_status.text = "Locked: buy the %s." % PrestigeBalance.bench.clockwork.title if gate == "" else "Locked. %s, then buy the %s." % [gate, PrestigeBalance.bench.clockwork.title]

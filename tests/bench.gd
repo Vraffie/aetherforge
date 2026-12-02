@@ -80,13 +80,13 @@ func _automatic() -> void:
 	check(s.buy_bench("clockwork") and not s.bench.auto_on(), "bought, and still off")
 	check(not s.set_auto_reforge(true, 14, 5) and not s.set_auto_reforge(true, 101, 5) and not s.set_auto_reforge(true, 20, 1), "only offered settings")
 	deepen(s, 20)
-	s.sim_ticks = 1000000
+	preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":1000000})
 	check(game.step(1).is_empty() and s.mining.deepest() == 20, "nothing while off")
 	check(s.set_auto_reforge(true, 20, 5) and not s.set_auto_reforge(true, 20, 5), "switched on once")
 	check(game.step(1).is_empty(), "switching on never reforges at once")
 	var wait := 5 * Bench.MINUTE_TICKS
-	s.sim_ticks = s.bench.since() + wait - 2
-	check(game.step(1).is_empty() and s.bench.waiting(s.sim_ticks) == 1, "one tick short")
+	preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":s.bench.since() + wait - 2})
+	check(game.step(1).is_empty() and s.bench.waiting(s.clock.total()) == 1, "one tick short")
 	deepen(s, 19)
 	check(game.step(1).is_empty(), "one player level short")
 	deepen(s, 20)
@@ -98,12 +98,12 @@ func _automatic() -> void:
 	check(result.get("ok", false) and result.save, "it reforges and asks to be saved")
 	check(heard.size() == 1 and heard[0].action == "reforge", "through the same action as the button")
 	check(s.prestige.reforges() == 11 and s.prestige.temper() == temper + expected and s.mining.deepest() == 1, "and pays the same")
-	check(s.bench.auto_on() and s.bench.since() == s.sim_ticks, "it stays on and the wait restarts")
+	check(s.bench.auto_on() and s.bench.since() == s.clock.total(), "it stays on and the wait restarts")
 	deepen(s, 25)
 	check(game.step(1200 - 1).is_empty(), "not again before the wait")
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],0)
 	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":0})
-	s.sim_ticks += wait
+	preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":s.clock.total() + (wait)})
 	check(game.step(1).is_empty(), "the first Reforge rules still hold")
 	# Time away is credited straight to the session.
 	var away := reforged(10, 20)
@@ -119,7 +119,7 @@ func _saving() -> void:
 	var s := reforged(40, 100)
 	s.buy_bench("clockwork")
 	s.buy_bench("edge")
-	s.sim_ticks = 5000
+	preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":5000})
 	s.set_auto_reforge(true, 25, 60)
 	var loaded: Dictionary = codec.decode(codec.encode(s, 0))
 	check(not loaded.is_empty() and loaded.session.bench.encode() == s.bench.encode(), "the Bench is saved")

@@ -1335,3 +1335,10 @@ Prestige. Level-based pay, first-wave requirement, prices, unlock selection and
 reset/retention behavior remain unchanged. Bench spends Temper through the same
 public currency port. Legacy Heat and existing ownership still load. No currency,
 price, floor/level limit, payout, gate or progression feature changes are added.
+
+## 2026-12-02: Clock ownership, unchanged time accounting
+
+Stage 2 moves total simulation ticks and credited away ticks into Clock. Fixed
+phases, catch-up limits, saved counter strings and Reforge retention stay identical.
+Partial catch-up advances total ticks; credited away ticks change once, on completion.
+No offline limit, production rate or automatic-Reforge behavior changes are added.

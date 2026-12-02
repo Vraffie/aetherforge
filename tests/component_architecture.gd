@@ -2,6 +2,7 @@ extends SceneTree
 ## Strict for extracted owners; legacy systems are not claimed migrated.
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
+	"components/clock/component.gd":[],
 	"components/prestige/component.gd":["content/reforge.gd","content/heirlooms.gd","content/bench.gd","content/balance/prestige.gd","content/balance/automata.gd","content/balance/unlocks.gd","core/saved.gd","contracts/prestige_context.gd"],
 	"components/bench/component.gd":["content/bench.gd","contracts/currency_port.gd","core/saved.gd","content/balance/prestige.gd"],
 	"components/mining/component.gd":["content/materials.gd","content/mine.gd","content/mining_upgrades.gd","content/mining_swing.gd","content/balance/upgrades.gd","core/large.gd","core/saved.gd","contracts/mining_context.gd","content/balance/mine.gd"],
@@ -30,6 +31,7 @@ const OWNERS: Dictionary={
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const SUPPORT: Dictionary={
+	"components/clock/testing.gd":[],
 	"components/prestige/testing.gd":[],"contracts/prestige_context.gd":[],"content/heirlooms.gd":["core/saved.gd","content/balance/prestige.gd"],"content/reforge.gd":["content/level.gd","content/heirlooms.gd","content/bench.gd","content/balance/automata.gd","content/balance/prestige.gd"],
 	"components/bench/testing.gd":[],"content/bench.gd":["content/balance/prestige.gd","content/level.gd"],
 	"components/mining/testing.gd":[],"content/mining_upgrades.gd":["content/materials.gd","content/balance/upgrades.gd"],"content/mining_swing.gd":["core/chance.gd","content/balance/mine.gd"],"contracts/mining_context.gd":[],
@@ -221,6 +223,11 @@ static func violations(file: String, code: String) -> Array[String]:
 		if RegEx.create_from_string('\\bprestige\\.(?:temper|reforges|heirlooms|great_heirlooms|heirloom_seed)\\b(?!\\s*\\()').search(access):out.append(file+": legacy Prestige state access")
 		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.prestige\\b(?=\\s*$)').search_all(access):
 			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(access):out.append(file+": aliased Prestige bypass")
+	if not file.begins_with("components/clock/"):
+		if RegEx.create_from_string('(?:preload|load)\\(\\s*["\']res://components/clock/testing\\.gd["\']').search(code):out.append(file+": production Clock harness import")
+		if RegEx.create_from_string('\\bclock\\.(?:_ticks|_offline|get|set)\\b').search(access):out.append(file+": Clock state bypass")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.clock\\b(?=\\s*$)').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:_ticks|_offline|get|set)\\b').search(access):out.append(file+": aliased Clock bypass")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -270,6 +277,8 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'var workshop=s.bench\nworkshop._levels.clear()').is_empty():failures.append("Bench alias bypass missed")
 	if violations("ui/example.gd",'var relics=s.prestige\nrelics._heirlooms.clear()').is_empty():failures.append("Prestige alias bypass missed")
 	if violations("ui/example.gd",'const Test=preload("res://components/prestige/testing.gd")').is_empty():failures.append("Prestige harness bypass missed")
+	if violations("ui/example.gd",'var time=s.clock\ntime._ticks=99').is_empty():failures.append("Clock alias bypass missed")
+	if violations("ui/example.gd",'const Test=preload("res://components/clock/testing.gd")').is_empty():failures.append("Clock harness bypass missed")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

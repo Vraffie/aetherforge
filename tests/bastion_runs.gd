@@ -51,8 +51,8 @@ func text(s: Session) -> String:
 # The envelope keeps the clock, so a bare round trip carries it over.
 func reload(s: Session) -> Session:
 	var out: Session = Save.new().decode(text(s)).session
-	out.sim_ticks = s.sim_ticks
-	out.offline_ticks = s.offline_ticks
+	preload("res://tests/component_fixture.gd").clock(out.clock,{"sim_ticks":s.clock.total()})
+	preload("res://tests/component_fixture.gd").clock(out.clock,{"offline_ticks":s.clock.away()})
 	return out
 
 func play(s: Session, ticks: int) -> void:
@@ -75,9 +75,9 @@ func _states() -> void:
 	game.step(300)
 	check(game.act("pause_run").ok and b.status() == Bastion.PAUSED and b.has_active_run() and not b.running(), "pause")
 	var before: String = JSON.stringify(RunCodec.encode(b))
-	var world: int = s.sim_ticks
+	var world: int = s.clock.total()
 	game.step(500)
-	check(JSON.stringify(RunCodec.encode(b)) == before and s.sim_ticks == world + 500, "a paused run waits while the world goes on")
+	check(JSON.stringify(RunCodec.encode(b)) == before and s.clock.total() == world + 500, "a paused run waits while the world goes on")
 	check(not b.pause() and not b.select_tier(2) and not b.start(), "still locked while paused")
 	preload("res://tests/component_fixture.gd").bastion(b,{"charge":100000})
 	var marks: int = b.marks()
@@ -212,7 +212,7 @@ func _unusable_runs() -> void:
 func spoil(path: String, s: Session, revision: int) -> String:
 	var state := state_of(s)
 	state.bastion_runtime.run.rules = "f9"
-	var sealed := Envelope.pack(JSON.stringify(state), revision, s.sim_ticks, s.offline_ticks)
+	var sealed := Envelope.pack(JSON.stringify(state), revision, s.clock.total(), s.clock.away())
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	f.store_string(sealed)
 	f.close()
@@ -474,7 +474,7 @@ func due_soon() -> Session:
 	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":100})
 	s.navigation.restore_access(["bench.clockwork"])
 	s.buy_bench("clockwork")
-	s.sim_ticks = 5000
+	preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":5000})
 	s.set_auto_reforge(true, 15, 5)
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(20)})
 	s.apply_bonuses()
@@ -482,7 +482,7 @@ func due_soon() -> Session:
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":20})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
 	s.mining.reset_trial_nodes()
-	s.sim_ticks = s.bench.since() + 5 * s.bench.MINUTE_TICKS - 500
+	preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":s.bench.since() + 5 * s.bench.MINUTE_TICKS - 500})
 	s.start_run()
 	return s
 

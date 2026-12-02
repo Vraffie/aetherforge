@@ -159,7 +159,7 @@ func show_state(s) -> void:
 	var shown := _cycle(s)
 	shown.merge({
 		# The clock runs at twenty ticks a second. Time away is credited at ten.
-		"played": span((s.sim_ticks - s.offline_ticks) / TICKS_PER_SECOND), "away": span(s.offline_ticks / 10),
+		"played": span((s.clock.total() - s.clock.away()) / TICKS_PER_SECOND), "away": span(s.clock.away() / 10),
 		"floor": of(s.best_floor(), Grid.MAX_FLOOR), "level": str(s.best_level()), "guardians": of(s.guardians.beaten(), Guardians.COUNT),
 		"rocks": str(s.chests.count("rocks")), "ore": str(statistics.ore), "bars": str(statistics.bars), "veins": str(s.veins.count("found")), "kegs": str(s.kegs.count("thrown")),
 		"caches": str(s.chests.count("caches")), "coffers": str(s.chests.count("coffers")), "geodes": "%d, %d opened" % [s.geodes.count("found"), s.geodes.count("opened")],

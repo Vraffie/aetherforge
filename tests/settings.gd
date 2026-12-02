@@ -108,7 +108,7 @@ func _recovery() -> void:
 		codec.save_slot(slot, s, now)
 		var state: Dictionary = JSON.parse_string(codec.encode(s, now))
 		state.bastion_runtime.run.rules = "f9"
-		var spoilt: String = Envelope.pack(JSON.stringify(state), 3, s.sim_ticks, s.offline_ticks)
+		var spoilt: String = Envelope.pack(JSON.stringify(state), 3, s.clock.total(), s.clock.away())
 		_put_at(slot, spoilt)
 		var main = await _open()
 		check(main.recovery_panel != null and main.game == null, "the player is asked before the game opens")

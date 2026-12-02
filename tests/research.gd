@@ -208,7 +208,7 @@ func _offline() -> void:
 	check(Save.offline_limit(s) == 4 * 3600, "four hours to begin with")
 	_finish(s, ["survey", "shift"])
 	check(Save.offline_limit(s) == 5 * 3600, "an hour more")
-	check(save.catch_up(s, 0, 100000) == 5 * 3600 and s.offline_ticks == 5 * 36000, "and it is used, at ten ticks a second")
+	check(save.catch_up(s, 0, 100000) == 5 * 3600 and s.clock.away() == 5 * 36000, "and it is used, at ten ticks a second")
 	var all = Session.new()
 	_finish(all, ["survey", "flues", "shift", "tips", "tallies", "lamps", "strata", "draught", "gears", "bits", "watch"])
 	check(Save.offline_limit(all) == 7 * 3600, "seven hours from research")

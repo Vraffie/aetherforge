@@ -5,7 +5,7 @@ const Game = preload("res://simulation/game.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 static func _record(label: String, s, codec) -> Dictionary:
 	var state: String=codec.encode(s,100)
-	return {"label":label,"sha256":state.sha256_text(),"stats":JSON.parse_string(state).stats,"ticks":s.sim_ticks,"away":s.offline_ticks}
+	return {"label":label,"sha256":state.sha256_text(),"stats":JSON.parse_string(state).stats,"ticks":s.clock.total(),"away":s.clock.away()}
 static func trace(initial: String) -> Array:
 	var codec=Save.new()
 	var decoded: Dictionary=codec.decode_file(initial)

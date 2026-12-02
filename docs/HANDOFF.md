@@ -780,3 +780,15 @@ desktop Reforge/Heirloom captures inspected externally.
 See [Prestige report](development/COMPONENT-PRESTIGE-2026-12-02.md).
 Next: monotonic clock, aggregate persistence/away composition and final ownership
 and dependency audit. Stage 2 is incomplete. No features, pushes, PRs or merges.
+
+## 2026-12-02 — Stage 2 Clock owner
+
+Twenty-seven owners extracted. Clock owns monotonic total/away ticks; UTC cursors
+remain persistence. Saved bytes, completion credit and Reforge retention match.
+All 87 checks passed on official Godot 4.4.1; 157 historical traces and seed-77
+pacing match. Independent review approved; fresh/progressed Statistics/Bench
+phone/desktop captures inspected externally.
+See [Clock report](development/COMPONENT-CLOCK-2026-12-02.md).
+Next: preferences, persistence, Completion projection, shared composition and final
+audit. Continue autonomously within Stage 2; stop before new features. No pushes,
+PRs or merges.

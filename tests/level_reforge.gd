@@ -92,7 +92,7 @@ func _initialize() -> void:
 	preload("res://tests/component_fixture.gd").mining(automatic.mining,{"deepest":30})
 	var game=Game.new(automatic)
 	check(game.act("set_auto_reforge",{"on":true,"level":20,"minutes":5}).ok,"level target is set through Game.act")
-	automatic.sim_ticks=automatic.bench.since()+5*Bench.MINUTE_TICKS
+	preload("res://tests/component_fixture.gd").clock(automatic.clock,{"sim_ticks":automatic.bench.since()+5*Bench.MINUTE_TICKS})
 	at_level(automatic,19)
 	check(game.step(1).is_empty(),"deep floor and elapsed wait cannot bypass target level")
 	at_level(automatic,20)

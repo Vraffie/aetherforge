@@ -285,3 +285,5 @@ static func bench_level(owner,id:String,value:int)->void:preload("res://componen
 static func prestige(owner,updates:Dictionary)->void:preload("res://components/prestige/testing.gd").patch(owner,updates)
 static func prestige_path(owner,field:String,id:String,value:Variant)->void:preload("res://components/prestige/testing.gd").path(owner,field,id,value)
 static func prestige_edit(owner,field:String,op:String,args:Array)->void:preload("res://components/prestige/testing.gd").edit(owner,field,op,args)
+
+static func clock(owner,updates:Dictionary)->void:preload("res://components/clock/testing.gd").patch(owner,updates)
