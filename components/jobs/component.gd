@@ -36,6 +36,8 @@ func running_bonus(effect: String) -> int:
 func available(context: Context, entry: Dictionary) -> bool:
 	if entry.has("rank") and context.value("rank",entry.rank[0]) < entry.rank[1]:
 		return false
+	if entry.get("chain", false) and context.value("chain") == 0:
+		return false
 	var companions: int = entry.get("companions", 0)
 	return bool(context.value("screen",Content.screen_of(entry))) and (companions == 0 or context.value("companions") >= companions)
 
@@ -75,7 +77,9 @@ func _begin(context: Context, entry: Dictionary) -> void:
 
 # Spells last longer with a trained arcanist.
 
-static func duration(context: Context, entry: Dictionary) -> int:
+func duration(context: Context, entry: Dictionary) -> int:
+	if entry.has("later") and _runs.get(entry.id, 0) > 0:
+		return entry.later # Every install after the first.
 	if entry.get("pool", "") != "spell":
 		return entry.ticks
 	return entry.ticks * (100 + context.value("bonus","arcane")) / 100
@@ -233,7 +237,7 @@ static func _whole(value: Variant, low: int, high: int) -> bool:
 func restore(saved: Variant) -> void:
 	if not saved is Dictionary:
 		return
-	for entry in Content.JOBS:
+	for entry in Content.all_jobs():
 		var work: bool = entry.kind == "work"
 		# The most a rank can add; the ranks themselves may not be what filled it.
 		var longest: int = entry.ticks * (100 + Content._most("arcane")) / 100 if entry.get("pool", "") == "spell" else entry.ticks

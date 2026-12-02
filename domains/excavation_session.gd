@@ -408,7 +408,7 @@ func completion_areas()->Array[Dictionary]:
 	return World.session_completion_areas(self)
 
 
-func legacy_job_items_text( values: Dictionary) -> String:
+func legacy_job_items_text( values: Variant) -> String:
 	return World.legacy_job_items_text(self,values)
 
 func legacy_job_pay( cost: Dictionary) -> void:
