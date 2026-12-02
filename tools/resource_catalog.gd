@@ -78,6 +78,7 @@ func build(include_dependencies: bool = true) -> Dictionary:
 	for id in Chests.SIGILS: _resource("sigil."+id,id+" sigil","chests","kept","chests coffers (derived ranks)")
 	for crop in Farm.CROPS: _resource("crop."+crop.id,crop.title,"farm","kept","ventures.farm.crops."+crop.id)
 	for item in Farm.ITEMS: _resource("provision."+item.id,item.title,"farm","kept","ventures.farm.held."+item.id)
+	for item in Farm.materials(): _resource("provision."+item.id,item.title,"farm","kept","ventures.farm.held."+item.id)
 	for tier in range(Materials.ITEMS): _resource("vein.%d" % tier,Materials.short_name(tier)+" veins","veins","kept","veins.held[%d]" % tier)
 	for group in Ventures.GROUPS:
 		for item in group.items: _resource("find."+item.id,item.title,"finds","kept","ventures.owned."+item.id)
@@ -112,6 +113,12 @@ func build(include_dependencies: bool = true) -> Dictionary:
 		for crop in item.crops: cost.append(_one("crop."+crop,int(item.crops[crop])))
 		_op("craft."+item.id,cost,[_one("provision."+item.id)],item.craft,true,"content/farm.gd:"+item.id,"Floor %d; one serial bench queue. Refund crops; ore/bars only in original Reforge epoch." % item.floor)
 		_op("use."+item.id,[_one("provision."+item.id)],[],0,true,"components/farm/component.gd:use", "Clock=%s; duration=%d ticks; effects=%s" % [item.get("clock","instant"),item.get("ticks",0),str(item.get("effects",item.get("instant","")))])
+	for item in Farm.materials():
+		var cost: Array = []
+		for line in item.inputs:
+			if line.id.begins_with("crop:"): cost.append(_one("crop."+line.id.substr(5),int(line.amount)))
+			elif line.id.begins_with("ore:"): cost.append(_one(ore(int(line.id.substr(4))),int(line.amount)))
+		_op("craft."+item.id,cost,[_one("provision."+item.id,int(item.yields))],item.craft,true,"content/farm.gd:"+item.id,"Floor %d; needs a Reforge, Great Heirlooms and a crew; one serial bench queue. Refund crops; ore only in the original Reforge epoch." % item.floor)
 	for rank in Ranks.RANKS:
 		_op("rank."+rank.id,_costs(rank.cost),[],0,false,"content/ranks.gd:"+rank.id,"Max %d; base costs multiply by next level; requires %s." % [rank.max,str(rank.get("need",{}))])
 	for group in Ventures.GROUPS:
@@ -187,6 +194,9 @@ func _rule_edges() -> void:
 	for row in Goals.ACHIEVEMENTS: _op("achievement."+row.id,[],[_one("wallet.shards",row.shards)],0,false,"content/goals.gd:ACHIEVEMENTS")
 	for row in Goals.EVENTS: _op("event."+row.id,[],[_one("wallet.shards",row.shards)],Goals.EVENT_TICKS,true,"content/goals.gd:EVENTS","Must satisfy quota; one claim per turn.")
 
+# Stocks whose first use arrives in a later Stage 4 step. Empty once Vent jackets and Banked fuel use them.
+const AWAITING_USE: Array[String] = ["provision.mossbinder"]
+
 func validate() -> Array[String]:
 	var out: Array[String] = errors.duplicate()
 	var seen := {}
@@ -195,7 +205,7 @@ func validate() -> Array[String]:
 		seen[op.id]=true
 	for id in resources:
 		if resources[id].sources.is_empty(): out.append("No source: "+id)
-		if resources[id].uses.is_empty(): out.append("No use: "+id)
+		if resources[id].uses.is_empty() and not AWAITING_USE.has(id): out.append("No use: "+id)
 	return out
 
 func findings() -> Dictionary:

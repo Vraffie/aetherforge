@@ -188,6 +188,8 @@ func view(s, screen: String) -> Array:
 	var sections: Array = [_working_section(s), _bench_section(s)]
 	for slot in Content.SLOTS:
 		sections.append(_item_section(s, slot))
+	if _provider.chain_open(s.farm_context()):
+		sections.append(_material_section(s))
 	return sections
 
 func intro(screen: String) -> String:
@@ -268,6 +270,28 @@ func _bench_section(s) -> Dictionary:
 	if rows.is_empty():
 		rows.append({"title": "The bench is free", "text": "Craft something below.", "buttons": []})
 	return {"title": "Bench · %d of %d places used" % [state.queue.size(), bench_room(s)], "note": "", "rows": rows}
+
+func _material_section(s) -> Dictionary:
+	var rows: Array = []
+	for entry in Content.materials():
+		var make := "%d %s" % [entry.yields, entry.title]
+		var cost: Array = []
+		for line in entry.inputs:
+			cost.append("%s %s" % [line.amount, _input_name(line.id)])
+		var text := "%s.\nMakes %s in %s from %s." % [effect_text(entry), make, Jobs.time_text(entry.craft), ", ".join(cost)]
+		var held := "%s · %d held" % [entry.title, item_held(entry.id)]
+		if not _known(s, entry) and item_held(entry.id) == 0:
+			rows.append({"title": entry.title, "text": "%s.\nOpens when floor %d is reached." % [effect_text(entry), entry.floor], "buttons": []})
+			continue
+		rows.append({"title": held, "text": text, "buttons": [_button("Craft", can_craft(s, entry.id), "provision_craft", {"id": entry.id})]})
+	return {"title": "Materials", "note": "Stocked for later chains. Kept through a Reforge.", "rows": rows}
+
+func _input_name(id: String) -> String:
+	if id.begins_with("crop:"):
+		return crop(id.substr(5)).title
+	if id.begins_with("ore:"):
+		return "%s ore" % Jobs.Materials.ORES[int(id.substr(4))]
+	return id
 
 func _item_section(s, slot: Dictionary) -> Dictionary:
 	var state: Dictionary=state_view()

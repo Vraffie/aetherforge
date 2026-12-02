@@ -54,7 +54,7 @@ const SUPPORT: Dictionary={
 	"content/level.gd":["content/balance/progression.gd"],
 	"content/research.gd":[],"contracts/research_context.gd":[],
 	"content/market.gd":[],"contracts/market_context.gd":["contracts/stock_payment.gd"],
-	"content/farm.gd":["content/jobs.gd"],"contracts/farm_context.gd":["contracts/job_costs.gd","contracts/resource_ledger.gd"],
+	"content/farm.gd":["content/jobs.gd","content/balance/chains.gd"],"contracts/farm_context.gd":["contracts/job_costs.gd","contracts/resource_ledger.gd"],
 	"content/jobs.gd":["content/ranks.gd"],"contracts/job_context.gd":["contracts/job_costs.gd","contracts/job_rewards.gd"],"contracts/job_rewards.gd":[],
 	"content/goals.gd":["content/ventures.gd"],"contracts/goals_frame.gd":[],
 	"content/statistics.gd":[],"content/chests.gd":[],"content/kegs.gd":[],"content/wallet.gd":[],

@@ -314,6 +314,7 @@ static func farm_fact(session, key: String, id: String) -> int:
 		"rank": return job_fact(session,"rank",id)
 		"best_floor": return session.best_floor() if session.mining!=null and session.stats!=null else 0
 		"epoch": return session.prestige.reforges()
+		"chain": return int(chain_open(session))
 		"tier": return Materials.tier_of(session.mining.deepest()) if session.mining!=null else 0
 		"seed": return session.prestige.heirloom_seed()
 		"floor": return session.mining.floor_number() if session.mining!=null else 0
@@ -1538,6 +1539,10 @@ static func ladder_goal(s, id: String) -> String:
 		return ""
 	var index := Ladder.rung_of(id) - 1
 	return "Beat the %s on floor %d" % [Ladder.title(index), LegacyGuardians.floor_of(index)]
+
+# The common gate of the supply chains: reforged, Great Heirlooms reached and a crew owned.
+static func chain_open(s) -> bool:
+	return s.prestige!=null and s.guardians!=null and s.navigation!=null and s.automata!=null and s.prestige.reforges()>0 and ladder_has(s,"heirlooms.great") and s.automata.count()>0
 
 static func ladder_has(s, id: String) -> bool:
 	return s.guardians.beaten() >= Ladder.rung_of(id) or s.navigation.has_access(id) or s.navigation.is_opened(id)
