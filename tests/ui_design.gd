@@ -39,7 +39,7 @@ func _run() -> void:
 			s.mining.deepest = 30
 			s.mining.floor_number = 24
 			s.guardians.beaten = 10
-			s.chests.rocks_broken = 100
+			preload("res://tests/component_fixture.gd").chests(s, "rocks", 100)
 			s.research.done.assign(["survey", "lodes"])
 			s.automata.cogs = 100000
 			for i in range(4):

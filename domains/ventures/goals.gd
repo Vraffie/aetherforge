@@ -168,7 +168,7 @@ func _pass(s, trial: Dictionary) -> void:
 
 func measure(s, metric: String) -> int:
 	match metric:
-		"rocks": return s.chests.rocks_broken
+		"rocks": return s.chests.count("rocks")
 		"floor": return s.best_floor()
 		"level": return s.best_level()
 		"guardians": return s.guardians.beaten

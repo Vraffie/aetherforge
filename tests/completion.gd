@@ -144,7 +144,7 @@ func _cycle() -> void:
 	var s = Session.new()
 	check(s.stats.view({}).cycle_known and s.stats.this_cycle(s.statistics_frame()).rocks == 0, "a new game is its first cycle")
 	_play(s, 2400)
-	s.chests.rocks_broken = 50
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 50)
 	preload("res://tests/component_fixture.gd").statistics(s, "ore", 70)
 	check(s.stats.this_cycle(s.statistics_frame()).rocks == 50 and s.stats.this_cycle(s.statistics_frame()).ore == 70 and s.stats.cycle_played(s.statistics_frame()) == 2400, "the cycle counts from the start")
 	s.mining.deepest = PrestigeBalance.gate_level
@@ -168,12 +168,12 @@ func _cycle() -> void:
 func _saving() -> void:
 	var s = Session.new()
 	s.advance(600)
-	s.chests.rocks_broken = 9
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 9)
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
 	s.bastion.best[0] = 1
 	Reforge.apply(s, Reforge.preview(s).revision)
-	s.chests.rocks_broken = 20
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 20)
 	var loaded = codec.decode(codec.encode(s, 1)).session
 	check(loaded.stats.total("temper") == s.stats.total("temper") and loaded.stats.view({}).best_temper == s.stats.view({}).best_temper and loaded.stats.view({}).fastest == s.stats.view({}).fastest, "the new totals are saved")
 	check(loaded.stats.view({}).cycle_known and loaded.stats.this_cycle(loaded.statistics_frame()).rocks == 11, "the cycle start is saved")
@@ -188,7 +188,7 @@ func _saving() -> void:
 	check(not old.is_empty(), "an earlier save loads")
 	var o = old.session
 	check(not o.stats.view({}).cycle_known and o.stats.this_cycle(o.statistics_frame()).rocks == 0 and o.stats.total("temper") == 0 and o.stats.view({}).fastest == 0, "and its cycle starts at the load")
-	o.chests.rocks_broken += 4
+	preload("res://tests/component_fixture.gd").chests(o, "rocks", o.chests.count("rocks") + 4)
 	var again = codec.decode(codec.encode(o, 1)).session
 	check(not again.stats.view({}).cycle_known and again.stats.this_cycle(again.statistics_frame()).rocks == 4, "the partial cycle survives a reload")
 	o.mining.deepest = PrestigeBalance.gate_level

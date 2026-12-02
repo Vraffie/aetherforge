@@ -271,3 +271,15 @@ may call the public interface; none may access Statistics fields. Other legacy
 owners remain unchanged and are not claimed isolated. `tests/component_architecture.gd`
 enforces the extracted-owner manifest, constructor boundary, recognized forbidden
 state access and acyclic production imports. See [scope and limits](development/COMPONENT-STATISTICS-2026-12-02.md).
+
+## 2026-12-02: enforced Chests boundary
+
+`components/chests/component.gd` may import only `core/saved.gd`, `content/chests.gd`
+and `content/balance/drops.gd`. Only World imports its constructor in production.
+It receives rock notifications, returns reward values and detached counts, and owns
+encode/restore plus retention. No sibling owner or Session enters the component.
+Legacy Session grants returned rewards in the original order; Guide/Skills/Goals/
+Unlocks/Save/UI use public queries or serialization pending their own moves.
+The architecture manifest now covers both extracted owners, forbids recognized
+raw/reflective/aliased chest access and still checks all production import cycles.
+[Compatibility details](development/COMPONENT-CHESTS-2026-12-02.md).

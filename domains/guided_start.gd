@@ -17,12 +17,12 @@ func destination(s) -> String:
 
 func instruction(s) -> String:
 	match step:
-		ORE: return "Hold a rock until it breaks, then move to the next. Rocks broken: %d/5." % mini(5, s.chests.rocks_broken)
+		ORE: return "Hold a rock until it breaks, then move to the next. Rocks broken: %d/5." % mini(5, s.chests.count("rocks"))
 		BAR: return "In Excavation, open Tools and tap Refine all, or use the Forge. Five Cinderite ore make one bar in three seconds."
 		PICK: return "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage."
 		HELPER: return "Claim your free automaton. It keeps mining while you defend the forge."
 		WAVE: return "Start a tier 1 run and survive wave 1. Cleared waves pay Marks. The run continues when you change tabs."
-		CACHE: return "Break %d rocks in total, then open Excavation → Finds → Salvage Cache to collect the supplies. Rocks: %d/%d." % [DropBalance.cache_rocks, mini(DropBalance.cache_rocks, s.chests.rocks_broken), DropBalance.cache_rocks]
+		CACHE: return "Break %d rocks in total, then open Excavation → Finds → Salvage Cache to collect the supplies. Rocks: %d/%d." % [DropBalance.cache_rocks, mini(DropBalance.cache_rocks, s.chests.count("rocks")), DropBalance.cache_rocks]
 		DRILL:
 			if s.automation_unlocked:
 				return "Switch on Auto mine in the Excavation Tools drawer to start the automatic pickaxe."
@@ -34,12 +34,12 @@ func instruction(s) -> String:
 
 func _met(s) -> bool:
 	match step:
-		ORE: return s.chests.rocks_broken >= 5
+		ORE: return s.chests.count("rocks") >= 5
 		BAR: return s.refinery.stock[0] > 0 or s.damage > 1
 		PICK: return s.damage > 1
 		HELPER: return s.automata.count > 0
 		WAVE: return s.bastion.best[0] >= 1
-		CACHE: return s.chests.caches_opened > 0
+		CACHE: return s.chests.count("caches") > 0
 		DRILL: return s.automation_unlocked and s.auto_enabled
 	return false
 

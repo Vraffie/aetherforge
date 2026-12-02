@@ -109,7 +109,7 @@ func _earning() -> void:
 		online.advance(1)
 	for i in range(10):
 		away.advance(1200)
-	check(online.geodes.rolls == online.chests.rocks_broken and online.geodes.found > 0, "automatons find geodes")
+	check(online.geodes.rolls == online.chests.count("rocks") and online.geodes.found > 0, "automatons find geodes")
 	check(online.geodes.encode() == away.geodes.encode(), "time away finds the same geodes")
 
 func _opening() -> void:

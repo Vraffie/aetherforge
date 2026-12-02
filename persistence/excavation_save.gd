@@ -37,7 +37,7 @@ var revision: int = 0 # Counts the saves of the open game.
 var accounted_until: int = 0
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":VERSION,"crit":{"rolls":str(s.crit.rolls),"dry":s.crit.dry},"guided_start":{"step":s.guide.step,"paused":s.guide.paused},"pins":s.pins,"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.access,"fresh":s.fresh,"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels.merged({"feeder":0}),"xp":s.xp,"auto_refine":false,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes.map(Large.to_text),"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":{"rocks":str(s.chests.rocks_broken),"caches":str(s.chests.caches_opened),"coffers":s.chests.coffers_opened},"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best},"bastion_runtime":RunCodec.encode(s.bastion)})
+	return JSON.stringify({"version":VERSION,"crit":{"rolls":str(s.crit.rolls),"dry":s.crit.dry},"guided_start":{"step":s.guide.step,"paused":s.guide.paused},"pins":s.pins,"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.access,"fresh":s.fresh,"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills,"automata":encode_automata(s.automata),"levels":s.levels.merged({"feeder":0}),"xp":s.xp,"auto_refine":false,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes.map(Large.to_text),"ores":counters(s.mining.ores),"stock":counters(s.refinery.stock),"batch":counters(s.refinery.batch),"remaining":s.refinery.remaining,"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":s.chests.encode(),"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best},"bastion_runtime":RunCodec.encode(s.bastion)})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -113,17 +113,8 @@ func decode(raw: String) -> Dictionary:
 		s.bastion.marks = d.marks.to_int()
 		s.bastion.power = int(d.power)
 		s.automation_unlocked = d.automation_unlocked
-	if d.has("chests"):
-		var c = d.chests
-		if not c is Dictionary or not counter(c.get("rocks")) or not counter(c.get("caches")):
-			return {}
-		var rocks: int = c.rocks.to_int()
-		s.chests.rocks_broken = rocks
-		# More may be open than these rocks now earn, if chests came to cost more.
-		if c.caches.to_int() > rocks or not bounded(c.get("coffers"),0,mini(Saved.LEVEL_MAX, rocks)):
-			return {}
-		s.chests.caches_opened = c.caches.to_int()
-		s.chests.coffers_opened = int(c.coffers)
+	if d.has("chests") and not s.chests.restore(d.chests):
+		return {}
 	if current and not decode_forge(d, s):
 		return {}
 	# Before the skills, which skill study helps to pay for.

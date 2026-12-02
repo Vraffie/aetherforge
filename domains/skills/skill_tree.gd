@@ -50,7 +50,7 @@ static func available(s) -> int:
 	return earned(s) - spent(s.skills)
 
 static func earned(s) -> int:
-	return s.chests.coffers_opened + s.ventures.bonus("skill_points")
+	return s.chests.count("coffers") + s.ventures.bonus("skill_points")
 
 # "owned", "locked" (parent missing), "short" (not enough points) or "ready".
 static func state(s, id: String) -> String:

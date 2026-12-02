@@ -497,3 +497,13 @@ checks pass, synthetic before/after save traces and seed-77 two-cycle pacing mat
 Next: Chests, then remaining approved owners, one checked commit each. Reforge/
 floor-limit migration remains last and requires permission. No Stage 3 features,
 push, PR or merge.
+
+## 2026-12-02: Stage 2 in progress — Chests
+
+Statistics is local commit `d42da16`. Chests is extracted next with its original
+saved section and reward behavior. Official Godot 4.4.1 import, 60 suites and
+startup pass (62/62); pre-change save traces and same-seed pacing match.
+[Review and evidence](development/COMPONENT-CHESTS-2026-12-02.md). Phone-size Finds/
+Statistics captures inspected outside repo. Next: Geodes, including moving its
+shared stateless draw out of the owner so other systems need not import it.
+Stage 2 remains incomplete; no new chain features or push/PR/merge.

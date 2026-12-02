@@ -11,7 +11,7 @@ const Grid = preload("res://domains/mining/grid.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
-const Chests = preload("res://domains/vault/chests.gd")
+const Chests = preload("res://components/chests/component.gd")
 const Geodes = preload("res://domains/vault/geodes.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
@@ -169,7 +169,7 @@ func _forge_and_chests() -> void:
 	# More caches and coffers opened than today's rock counts would give.
 	d = _state()
 	d.chests = {"rocks": "40", "caches": "10", "coffers": 9}
-	_keeps(d, "opened chests", func(s): return [s.chests.caches_opened, s.chests.coffers_opened], [10, 9], false)
+	_keeps(d, "opened chests", func(s): return [s.chests.count("caches"), s.chests.count("coffers")], [10, 9], false)
 	_cuts(d, "no negative chests", func(s): return [s.chests.caches_ready(), s.chests.coffers_ready()], [0, 0])
 
 func _skills_and_automata() -> void:

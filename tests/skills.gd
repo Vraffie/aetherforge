@@ -15,7 +15,7 @@ func check(ok: bool, what: String) -> void:
 # A session with this many Coffers opened.
 func with_points(points: int):
 	var s = Session.new()
-	s.chests.rocks_broken = s.chests.coffer_total(points)
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", s.chests.coffer_total(points))
 	for i in range(points):
 		s.open_coffer()
 	forget_finds(s) # These checks are about skills alone.
@@ -92,7 +92,7 @@ func _effects() -> void:
 	s.advance(1)
 	check(not s.mining.cleared(), "floor refills in half the time")
 	check(s.mining.ore_percent == ore and s.buy_skill("pockets") and s.mining.ore_percent == ore * 110 / 100, "pockets ore")
-	s.chests.caches_opened = 0
+	preload("res://tests/component_fixture.gd").chests(s, "caches", 0)
 	var tier: int = Materials.tier_of(s.mining.deepest)
 	var held: int = s.mining.ores[tier]
 	check(s.open_cache() == ["ore", 10] and s.mining.ores[tier] == held + 10, "pockets doubles the cache and says so")
@@ -118,7 +118,7 @@ func _reforge() -> void:
 	s.guardians.beaten = s.guardians.passed_by(15)
 	s.bastion.best[0] = 1
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")
-	check(s.skills == (["spark", "quiet", "crucible"] as Array[String]) and SkillTree.available(s) == 7 and s.chests.coffers_opened == 12, "skills and points kept")
+	check(s.skills == (["spark", "quiet", "crucible"] as Array[String]) and SkillTree.available(s) == 7 and s.chests.count("coffers") == 12, "skills and points kept")
 	# Pickaxe 1, three Keen ranks, Spark Core and Quiet Strata. Temper adds nothing.
 	check(s.strike_damage() == 6 and s.respawn_delay() == 10, "skills still work after a reforge")
 	check(s.temper == Reforge.temper_for(15, {}), "Temper is not spent on skills")

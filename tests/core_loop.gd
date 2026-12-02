@@ -50,9 +50,9 @@ func _floors() -> void:
 	s.advance(20)
 	check(s.mining.floor_number == 30 and not s.mining.cleared(), "last floor repeats")
 	var before: int = s.mining.ores[9]
-	var rocks: int = s.chests.rocks_broken
+	var rocks: int = s.chests.count("rocks")
 	clear_floor(s)
-	check(s.mining.ores[9] - before == 20 and s.chests.rocks_broken - rocks == 20, "deep rocks give the last ore")
+	check(s.mining.ores[9] - before == 20 and s.chests.count("rocks") - rocks == 20, "deep rocks give the last ore")
 
 func _battle() -> void:
 	var a = Bastion.new()

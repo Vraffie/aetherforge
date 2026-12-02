@@ -41,8 +41,8 @@ func _mining() -> void:
 		s.strike(0)
 	check(s.stats.total("ore") == s.mining.ores[0] and s.stats.total("ore") > 0, "ore from a broken rock is counted")
 	var mined: int = s.stats.total("ore")
-	s.chests.caches_opened = 0
-	s.chests.rocks_broken = 1000
+	preload("res://tests/component_fixture.gd").chests(s, "caches", 0)
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 1000)
 	while s.chests.caches_ready() > 0:
 		s.open_cache()
 	check(s.stats.total("ore") == mined and s.stats.total("bars") == 0 and s.stats.total("marks") == 0, "Salvage Cache supplies are not counted")

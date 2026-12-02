@@ -54,9 +54,9 @@ func played(deepest: int = 20):
 	s.auto_enabled = true
 	s.auto_ticks = 1
 	s.respawn_ticks = 3
-	s.chests.rocks_broken = 130
-	s.chests.caches_opened = 2
-	s.chests.coffers_opened = 2
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 130)
+	preload("res://tests/component_fixture.gd").chests(s, "caches", 2)
+	preload("res://tests/component_fixture.gd").chests(s, "coffers", 2)
 	s.bastion.marks = 77
 	s.bastion.power = 4
 	s.bastion.best[0] = 26
@@ -166,7 +166,7 @@ func _preview_and_apply() -> void:
 	for id in Reforge.KEPT.levels:
 		check(s.levels[id] == kept.levels[id] and s.levels[id] > 0, "keeps " + id)
 	check(s.auto_enabled and s.automation_unlocked, "keeps automation")
-	check(s.chests == chests and chests.rocks_broken == 130 and chests.caches_opened == 2 and chests.coffers_opened == 2, "keeps chests and sigils")
+	check(s.chests == chests and chests.count("rocks") == 130 and chests.count("caches") == 2 and chests.count("coffers") == 2, "keeps chests and sigils")
 	check(s.bastion == bastion and bastion.marks == kept.marks and bastion.power == kept.power and bastion.best == kept.best and bastion.workshop == kept.workshop and bastion.tier == 2, "keeps the Bastion")
 	check(s.temper == 14 and s.reforges == 1, "pays Temper on top of what is held")
 	check(s.heirlooms == {"maul": 2, "compass": 1} and s.heirloom_seed == 9 and s.mining.ore_percent == 110 * (100 + 10 * s.levels.seams) / 100, "keeps Heirlooms and what they do")

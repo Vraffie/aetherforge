@@ -3,7 +3,6 @@ const Grid = preload("res://domains/mining/grid.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
-const Chests = preload("res://domains/vault/chests.gd")
 const Geodes = preload("res://domains/vault/geodes.gd")
 const Research = preload("res://domains/research/research.gd")
 const Market = preload("res://domains/market/market.gd")
@@ -37,7 +36,7 @@ const LIMIT: int = 9223372036854775807
 const OPEN_ALL: int = 1000 # Of each kind in one go.
 var respawn_ticks: int = 0
 var guide = preload("res://domains/guided_start.gd").new()
-var chests = Chests.new()
+var chests = World.create_chests()
 var geodes = Geodes.new()
 var research = Research.new()
 var market = Market.new()
@@ -70,7 +69,7 @@ func _init() -> void:
 # Primitive facts for the extracted Statistics owner; this legacy composition
 # adapter is replaced owner-by-owner as the remaining systems migrate.
 func statistics_frame() -> Dictionary:
-	return World.statistics_frame(sim_ticks,offline_ticks,chests.rocks_broken)
+	return World.statistics_frame(sim_ticks,offline_ticks,chests.count("rocks"))
 func statistics_view() -> Dictionary:
 	return stats.view(statistics_frame())
 

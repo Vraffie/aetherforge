@@ -97,7 +97,7 @@ func _mining() -> void:
 	for i in range(6000):
 		pieces.advance(1)
 	check(Save.new().encode(whole, 1) == Save.new().encode(pieces, 1), "same result in any batch size")
-	check(whole.chests.rocks_broken > 0 and whole.automata.cogs == whole.chests.rocks_broken, "floor 1 pays 1 Cog a rock, counted by chests")
+	check(whole.chests.count("rocks") > 0 and whole.automata.cogs == whole.chests.count("rocks"), "floor 1 pays 1 Cog a rock, counted by chests")
 	var done = with_automata(1)
 	done.mining.nodes.fill(0)
 	done.advance(10)
@@ -138,14 +138,14 @@ func _cogs_and_shells() -> void:
 	hauling.automata.cogs = 0
 	advance(plain, 12000)
 	advance(hauling, 12000)
-	check(plain.chests.rocks_broken > 1 and hauling.chests.rocks_broken == plain.chests.rocks_broken, "same rocks")
+	check(plain.chests.count("rocks") > 1 and hauling.chests.count("rocks") == plain.chests.count("rocks"), "same rocks")
 	check(hauling.mining.ores[0] == plain.mining.ores[0] * 150 / 100, "Hauler brings half as much again")
 
 func _skills() -> void:
 	var s = with_automata(1)
 	s.damage = 100
 	s.apply_bonuses()
-	s.chests.rocks_broken = s.chests.coffer_total(33)
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", s.chests.coffer_total(33))
 	while s.open_coffer() != "":
 		pass
 	var before: int = s.automaton_damage(0)
@@ -155,9 +155,9 @@ func _skills() -> void:
 	check(s.automaton_damage(0) > before and s.automaton_damage(0) == ((pickaxe + 1) * 20 * 125 + 9999) / 10000, "claws")
 	check(s.automaton_interval() == 30 and s.buy_skill("springs") and s.automaton_interval() == 24, "springs")
 	check(s.buy_skill("harvest"), "harvest")
-	var rocks: int = s.chests.rocks_broken
+	var rocks: int = s.chests.count("rocks")
 	advance(s, 1200)
-	var broken: int = s.chests.rocks_broken - rocks
+	var broken: int = s.chests.count("rocks") - rocks
 	check(broken > 1 and s.automata.cogs * 100 + s.automata.cog_fraction == broken * 150, "harvest pays half as much again")
 
 func _kept_and_saved() -> void:

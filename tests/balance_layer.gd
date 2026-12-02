@@ -234,9 +234,9 @@ func _played(resting: bool) -> Session:
 		if UpgradeBalance.tracks[id].menu == "Workshop":
 			s.levels[id] = Session.Upgrades.cap(id, 14)
 	s.guardians.dealt = floor(Guardians.health(4) * 0.9)
-	s.chests.rocks_broken = 500
-	s.chests.caches_opened = 20
-	s.chests.coffers_opened = 7
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 500)
+	preload("res://tests/component_fixture.gd").chests(s, "caches", 20)
+	preload("res://tests/component_fixture.gd").chests(s, "coffers", 7)
 	s.geodes.rolls = 500
 	s.geodes.found = 45
 	s.geodes.opened = 40
@@ -264,7 +264,7 @@ func _played(resting: bool) -> Session:
 
 func _owned(s: Session) -> Array:
 	return [s.guardians.beaten, s.mining.floor_number, s.mining.deepest, s.mining.ores.duplicate(), s.refinery.stock.duplicate(), s.bastion.power, s.damage, s.levels.duplicate(), s.automata.cogs,
-		s.chests.rocks_broken, s.chests.caches_opened, s.chests.coffers_opened, s.geodes.rolls, s.geodes.found, s.geodes.opened,
+		s.chests.count("rocks"), s.chests.count("caches"), s.chests.count("coffers"), s.geodes.rolls, s.geodes.found, s.geodes.opened,
 		s.lodes.held, s.lodes.levels.duplicate(), s.kegs.stored, s.kegs.thrown,
 		s.veins.rolls, s.veins.found, s.veins.surveyed.duplicate(), s.veins.held.duplicate(), s.veins.carved.duplicate(), s.veins.seen.duplicate()]
 

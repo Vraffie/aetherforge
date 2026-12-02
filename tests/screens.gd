@@ -143,9 +143,9 @@ func _unlocking() -> void:
 	check(_locked(s) == ["market", "research", "automatons", "skills", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "a new game has locked screens: %s" % str(_locked(s)))
 	for id in Screens.IDS:
 		check((Unlocks.goal(s, id) == "") == Unlocks.open(s, id), "%s has a goal only while locked" % id)
-	s.chests.rocks_broken = 59
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 59)
 	check(Unlocks.goal(s, "skills") == "Break 60 rocks (59/60)", "the goal shows progress: " + Unlocks.goal(s, "skills"))
-	s.chests.rocks_broken = 60
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 60)
 	check(_locked(s) == ["market", "research", "automatons", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "the first Sigil Coffer opens Skills")
 	s.damage = 2
 	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "the first pickaxe upgrade opens Automatons")

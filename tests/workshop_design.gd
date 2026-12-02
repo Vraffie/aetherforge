@@ -285,10 +285,10 @@ func _actions() -> void:
 	check(main.session.auto_enabled,"auto toggle retains action wiring")
 	main.workshop.claim_crew.pressed.emit()
 	check(main.session.automata.count == 1,"free automaton remains claimable")
-	main.session.chests.rocks_broken = 20
+	preload("res://tests/component_fixture.gd").chests(main.session, "rocks", 20)
 	main._refresh()
 	main.workshop.find_buttons.cache.pressed.emit()
-	check(main.session.chests.caches_opened == 1,"Finds opens the real cache")
+	check(main.session.chests.count("caches") == 1,"Finds opens the real cache")
 	main._workshop_screen("forge")
 	check(main.refine_button.get_parent() == main.forge_page,"refine moves to Forge")
 	main._workshop_screen("excavation")

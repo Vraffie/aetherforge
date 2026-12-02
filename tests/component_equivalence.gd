@@ -3,6 +3,10 @@ const Probe=preload("res://tools/component_probe.gd")
 func _initialize() -> void:
 	var fixture: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/component-statistics-before.json"))
 	var failures: Array[String]=[]
+	var chests_fixture: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/component-chests-before.json"))
+	for entry in chests_fixture.cases:
+		var actual: Array=JSON.parse_string(JSON.stringify(preload("res://tools/chests_probe.gd").trace(entry.initial)))
+		if actual!=entry.trace: failures.append(entry.name+": pre-Chests save/action/Reforge/away trace differs")
 	for entry in fixture.cases:
 		var actual: Array=JSON.parse_string(JSON.stringify(Probe.trace(entry.initial)))
 		if actual!=entry.trace:

@@ -21,7 +21,7 @@ func _countdown() -> void:
 		check(codec.encode(loaded.session,100) == codec.encode(s,100) and not s.mining.cleared(), "reload refills on the same tick")
 	# Quiet Strata can shorten the wait below what has already passed.
 	s = Session.new()
-	s.chests.rocks_broken = s.chests.coffer_total(3)
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", s.chests.coffer_total(3))
 	for i in range(3):
 		s.open_coffer()
 	s.mining.nodes.fill(0)
@@ -109,7 +109,7 @@ func _rollback() -> void:
 	loaded = codec.open_slots(SLOT, OLDER, 7200).loaded
 	s = loaded.session
 	check(loaded.saved_at == 7200 and codec.catch_up(s, loaded.saved_at, 7200) == 0, "rolled-back hour stays consumed across restart")
-	check(s.chests.rocks_broken == 0 and codec.catch_up(s, loaded.saved_at, 7260) == 60 and s.chests.rocks_broken > 0, "only new time produces ore")
+	check(s.chests.count("rocks") == 0 and codec.catch_up(s, loaded.saved_at, 7260) == 60 and s.chests.count("rocks") > 0, "only new time produces ore")
 	check(codec.catch_up(s, loaded.saved_at, 7260) == 0, "duplicate resume earns nothing")
 	_clear()
 

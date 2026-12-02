@@ -9,12 +9,12 @@ func check(ok: bool, what: String) -> void:
 		failures.append(what)
 
 func mine(s, rocks: int) -> void:
-	var target: int = s.chests.rocks_broken + rocks
-	while s.chests.rocks_broken < target:
+	var target: int = s.chests.count("rocks") + rocks
+	while s.chests.count("rocks") < target:
 		if s.mining.cleared():
 			s.mining.repeat_floor()
 		for i in range(20):
-			while s.chests.rocks_broken < target and s.mining.nodes[i] > 0:
+			while s.chests.count("rocks") < target and s.mining.nodes[i] > 0:
 				s.strike(i)
 
 func forget_finds(s) -> void:
@@ -51,9 +51,9 @@ func _initialize() -> void:
 	var point: String = s.open_coffer()
 	forget_finds(s)
 	check(waiting == 1 and point == "point" and s.chests.rank("keen") == 3 and s.chests.rank("ward") == 3 and s.refinery.duration == 30, "point coffer raises no sigil")
-	s.chests.rocks_broken = s.chests.coffer_total(33) + 100000
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", s.chests.coffer_total(33) + 100000)
 	check(s.chests.coffers_earned() == 33 and s.chests.coffers_ready() == 23 and s.chests.coffer_progress() == 1.0, "coffers stop at the last point")
-	s.chests.rocks_broken = 660
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 660)
 	s.mining.ores.fill(0)
 	s.mining.ores[0] = 5
 	check(s.refine_all() == 1 and s.refinery.remaining == 30, "faster refining")
@@ -65,7 +65,7 @@ func _initialize() -> void:
 	var data: Dictionary = JSON.parse_string(raw)
 	data.erase("chests")
 	var old: Dictionary = codec.decode(JSON.stringify(data))
-	check(not old.is_empty() and old.session.chests.rocks_broken == 0, "save without chests")
+	check(not old.is_empty() and old.session.chests.count("rocks") == 0, "save without chests")
 	for bad in [{"rocks": "19", "caches": "20", "coffers": 0}, {"rocks": "59", "caches": "0", "coffers": 60}, {"rocks": "659", "caches": "0", "coffers": -1}, {"rocks": "999999", "caches": "0", "coffers": 1.5}, {"rocks": "-1", "caches": "0", "coffers": 0}, "x"]:
 		data.chests = bad
 		check(codec.decode(JSON.stringify(data)).is_empty(), "accepted %s" % str(bad))
@@ -82,7 +82,7 @@ func _open_all() -> void:
 	var s = Session.new()
 	s.heirloom_seed = 17
 	s.mining.deepest = 12
-	s.chests.rocks_broken = 700 # 35 caches and 10 coffers.
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 700) # 35 caches and 10 coffers.
 	s.geodes.rolls = 40
 	s.geodes.found = 40
 	var raw: String = codec.encode(s, 100)
@@ -113,7 +113,7 @@ func _open_all() -> void:
 	check(words.begins_with("Opened 35 caches, 10 coffers and 40 geodes.") and words.contains("10 skill points") and words.contains("Keen rank 3") and not words.contains("still waiting"), "the totals in words: " + words)
 	var many = Session.new()
 	many.heirloom_seed = 17
-	many.chests.rocks_broken = 20 * (many.OPEN_ALL + 5)
+	preload("res://tests/component_fixture.gd").chests(many, "rocks", 20 * (many.OPEN_ALL + 5))
 	var first: Dictionary = many.open_all()
 	check(first.caches == many.OPEN_ALL and many.chests.caches_ready() == 5, "one go has a limit")
 	check(Openings.summary(first, many.openable()).contains("still waiting"), "and says what is left")

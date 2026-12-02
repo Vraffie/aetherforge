@@ -1142,3 +1142,9 @@ Statistics is the first extracted component. Counters, bests and cycle snapshots
 now have a private owner, detached views and primitive clock/rock facts. Gameplay,
 serialized keys, retention, reward timing and partial-cycle loading stay identical.
 No chain or new player action is added. [Migration and verification](development/COMPONENT-STATISTICS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Chests and sigils owner
+
+Chests now owns cache/coffer progress, sigil ranks and its original saved section.
+Rewards, costs, rock thresholds, current and grandfathered counts, Reforge retention
+and visible screens remain unchanged. [Migration and evidence](development/COMPONENT-CHESTS-2026-12-02.md).

@@ -481,7 +481,7 @@ func _refresh_guide() -> void:
 	guide_go.text = "Finish" if on_target and guide.step == guide.PREVIEW else ("Equipment" if on_target and guide.step == guide.PICK else "Go")
 	guide_title.text = "NEXT  ·  " + guide.TITLES[guide.step]
 	if guide.step == guide.ORE:
-		guide_title.text = "Hold a rock to mine  ·  %d/5" % mini(5, session.chests.rocks_broken)
+		guide_title.text = "Hold a rock to mine  ·  %d/5" % mini(5, session.chests.count("rocks"))
 	guide_hint.text = guide.instruction(session)
 
 # Screens drawn by the venture engine. Add them in the order of Screens.IDS.

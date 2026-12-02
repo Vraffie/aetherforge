@@ -77,7 +77,7 @@ func _events() -> void:
 	check(batch > 0 and heard[1].lost == {"ore:0": batch * game.session.refinery.cost}, "refining reports the ore taken")
 	game.session.refinery.stock[0] = 3
 	check(game.act("raise_power").event.lost == {"bar:0": 2}, "power reports the bars used")
-	game.session.chests.rocks_broken = 100000
+	preload("res://tests/component_fixture.gd").chests(game.session, "rocks", 100000)
 	var cache: Dictionary = game.act("open_cache")
 	check(cache.ok and cache.value.size() == 2 and not cache.event.gained.is_empty() and cache.event.lost.is_empty(), "a cache reports what it gave")
 	check(heard.size() == 4 and heard[3].sequence == 4 and heard[0].sequence == 1 and heard[0].action == "research_auto_mine", "events are numbered in order")
@@ -113,13 +113,13 @@ func _play_everything() -> String:
 	run.call("make_alloy", {"alloy": 0, "limit": 2})
 	run.call("buy_upgrade", {"id": "pickaxe", "limit": 100})
 	run.call("raise_power")
-	s.chests.rocks_broken = 100000
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 100000)
 	run.call("open_cache")
 	run.call("open_coffer")
 	s.geodes.rolls = 1
 	s.geodes.found = 1
 	run.call("open_geode")
-	s.chests.rocks_broken += 100
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", s.chests.count("rocks") + 100)
 	run.call("open_all")
 	s.mining.ores[0] = 1000
 	run.call("sell_ore", {"tier": 0, "percent": 50})

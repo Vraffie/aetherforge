@@ -55,7 +55,7 @@ func _source(chests) -> String:
 	var earned: int = chests.coffers_earned()
 	if earned >= chests.MAX_COFFERS:
 		return "Every Coffer has been earned."
-	var rocks: int = chests.coffer_total(earned + 1) - chests.rocks_broken
+	var rocks: int = chests.coffer_total(earned + 1) - chests.count("rocks")
 	return "Each Coffer gives 1 point. Next Coffer in %d %s." % [rocks, "rock" if rocks == 1 else "rocks"]
 
 func show_state(session) -> void:

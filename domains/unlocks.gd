@@ -52,6 +52,6 @@ static func goal(s, id: String) -> String:
 		"mastery": return _beat(UnlocksBalance.mastery_guardians - 1)
 		"tactics": return "Clear %d Bastion waves (%d/%d)" % [UnlocksBalance.tactics_waves, s.bastion.cleared_waves, UnlocksBalance.tactics_waves]
 		"automatons": return "Upgrade your pickaxe"
-		"skills": return "Break %d rocks (%d/%d)" % [s.chests.coffer_total(1), s.chests.rocks_broken, s.chests.coffer_total(1)]
+		"skills": return "Break %d rocks (%d/%d)" % [s.chests.coffer_total(1), s.chests.count("rocks"), s.chests.coffer_total(1)]
 		"reforge": return "Research automatic mining, or reach player level %d" % PrestigeBalance.gate_level
 	return ""

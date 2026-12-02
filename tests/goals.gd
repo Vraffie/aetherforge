@@ -134,10 +134,10 @@ func _tasks() -> void:
 	var s = Session.new()
 	var g = s.ventures.goals
 	check(not g.claim(s, "task:task_quarry"), "nothing to claim yet")
-	s.chests.rocks_broken = 600
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 600)
 	check(g.claim(s, "task:task_quarry") and s.ventures.held("shards") == 1, "a finished task pays")
 	check(not g.claim(s, "task:task_quarry"), "then counts from the claim")
-	s.chests.rocks_broken = 850
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 850)
 	check(g.claim(s, "task:task_quarry") and g.measure(s, "tasks") == 2, "and returns")
 	for key in ["task:nothing", "nothing", "nothing:task_quarry", "feat:", ""]:
 		check(not g.claim(s, key), "refuses '%s'" % key)
@@ -226,7 +226,7 @@ func _saving() -> void:
 	g.passed.append("trial_blunt")
 	g.start_trial(s, "trial_dull")
 	g.run.rocks = 7
-	s.chests.rocks_broken = 1200
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 1200)
 	g.claim(s, "task:task_quarry")
 	g.claim(s, "mastery:mastery_quarry")
 	g.claim(s, "feat:feat_gate")

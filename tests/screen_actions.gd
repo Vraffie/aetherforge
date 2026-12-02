@@ -156,13 +156,13 @@ func _forge_and_chests() -> void:
 	check(saved() == 0, "forge actions do not save at once")
 
 	main.cache_meter.pressed.emit()
-	check(s.chests.caches_opened == 0, "no cache before one is earned")
-	s.chests.rocks_broken = 100000
+	check(s.chests.count("caches") == 0, "no cache before one is earned")
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 100000)
 	main.cache_meter.pressed.emit()
-	check(s.chests.caches_opened == 1 and main.mine_floor != null, "opens one cache")
+	check(s.chests.count("caches") == 1 and main.mine_floor != null, "opens one cache")
 	check(saved() == 0, "a cache does not save at once")
 	main.coffer_meter.pressed.emit()
-	check(s.chests.coffers_opened == 1 and s.chests.rank("keen") == 1, "opens one coffer")
+	check(s.chests.count("coffers") == 1 and s.chests.rank("keen") == 1, "opens one coffer")
 	check(saved() == 1, "a coffer saves at once")
 
 func _bastion() -> void:
@@ -301,9 +301,9 @@ func _navigation() -> void:
 	main._refresh()
 	main.geode_page.open_button.pressed.emit()
 	check(s.geodes.opened == opened + 1 and saved() == 1 and main.geode_page.result_label.text.contains("geode: +"), "opening a geode saves and says what was inside")
-	s.chests.rocks_broken = 700 # 35 caches and 10 coffers earned.
-	s.chests.caches_opened = 30
-	s.chests.coffers_opened = 8
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 700) # 35 caches and 10 coffers earned.
+	preload("res://tests/component_fixture.gd").chests(s, "caches", 30)
+	preload("res://tests/component_fixture.gd").chests(s, "coffers", 8)
 	s.geodes.rolls += 2
 	s.geodes.found += 2
 	main._open_screen("excavation")
@@ -417,7 +417,7 @@ func _locks() -> void:
 	main.menu_page.edit_button.pressed.emit()
 
 	# Time passing alone can open a screen, so the refresh has to notice.
-	fresh.chests.rocks_broken = fresh.chests.coffer_total(1)
+	preload("res://tests/component_fixture.gd").chests(fresh, "rocks", fresh.chests.coffer_total(1))
 	main._refresh()
 	check(not tiles.skills.locked and not tiles.skills.padlock.visible, "a met goal opens the screen")
 	tiles.skills.pressed.emit()

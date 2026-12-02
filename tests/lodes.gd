@@ -128,8 +128,8 @@ func _kegs() -> void:
 	check(s.mining.nodes.all(func(hp: int) -> bool: return hp == maxi(0, health - amount)), "it hits every rock")
 	check(s.guardians.dealt == gate_damage and s.guardians.fight == 0, "guardians are untouched")
 	s.damage = 1000
-	var rocks: int = s.chests.rocks_broken
-	check(s.throw_keg() and s.mining.cleared() and s.chests.rocks_broken == rocks + Grid.NODE_COUNT, "broken rocks count")
+	var rocks: int = s.chests.count("rocks")
+	check(s.throw_keg() and s.mining.cleared() and s.chests.count("rocks") == rocks + Grid.NODE_COUNT, "broken rocks count")
 	check(not s.throw_keg() and s.kegs.stored == 1, "nothing to hit, nothing used")
 	s.advance(1200)
 	s.advance(1200)
