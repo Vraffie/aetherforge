@@ -24,8 +24,10 @@ func _initialize() -> void:
 	_recovery()
 	_payouts()
 	_enemy_limit()
+	_stable_targets()
 	_largest_save()
 	_order_of_time()
+	_reforge_leaves_bastion()
 	_tier_rules()
 	_every_tier_in_reach()
 	_notices()
@@ -416,6 +418,24 @@ func _enemy_limit() -> void:
 	preload("res://tests/component_fixture.gd").bastion_phase(b,"_spawn",[])
 	check(b.spawned() == 1 and b.enemies().size() == Bastion.MAX_ENEMIES, "a held spawn arrives when there is room")
 
+# Equal enemies are shot in id order whatever order the list holds, in every mode.
+func _stable_targets() -> void:
+	var fixture = preload("res://tests/component_fixture.gd")
+	for mode in ["closest", "farthest", "weakest", "toughest"]:
+		var b = Session.new().bastion
+		b.start()
+		b.set_targeting(mode)
+		fixture.bastion_edit(b, "enemies", "clear", [])
+		for id in [7, 3, 5]:
+			fixture.bastion_edit(b, "enemies", "append", [{"id": id, "kind": "normal", "hp": 1000000, "max_hp": 1000000, "damage": 1, "distance": 300, "step": 0, "angle": 0.0, "cooldown": 0, "wave": 1, "index": 0}])
+		fixture.bastion(b, {"next_id": 8, "reload": Bastion.CHARGE_UNIT})
+		fixture.bastion_phase(b, "_fire", [])
+		var hit := []
+		for enemy in b.enemies():
+			if enemy.hp < enemy.max_hp:
+				hit.append(enemy.id)
+		check(hit == [3], "a tie in %s goes to the lowest id, hit %s" % [mode, hit])
+
 # The largest run the rules allow still fits the file limit.
 func _largest_save() -> void:
 	_wipe()
@@ -485,6 +505,28 @@ func due_soon() -> Session:
 	preload("res://tests/component_fixture.gd").clock(s.clock,{"sim_ticks":s.bench.since() + 5 * s.bench.MINUTE_TICKS - 500})
 	s.start_run()
 	return s
+
+# A Reforge keeps what the Bastion has earned: workshop levels, open tiers, best
+# waves, its loadout and the running run itself.
+func _reforge_leaves_bastion() -> void:
+	var s := due_soon()
+	var b = s.bastion
+	var kept := {}
+	for stat in Bastion.STATS:
+		kept[stat] = b.level(stat)
+	var tiers: int = b.unlocked_tier()
+	var game = Game.new(s)
+	game.step(499, 2)
+	var best_before: Array = RunCodec.encode(b).get("best", [])
+	var loadout_before: Variant = RunCodec.encode(b).get("loadout", {})
+	game.step(701, 2)
+	check(s.prestige.reforges() == 41, "the Reforge happened")
+	var levels_after := {}
+	for stat in Bastion.STATS:
+		levels_after[stat] = b.level(stat)
+	check(levels_after == kept and b.unlocked_tier() >= tiers, "a Reforge keeps workshop levels and open tiers")
+	check(RunCodec.encode(b).get("loadout", {}) == loadout_before, "a Reforge keeps the loadout")
+	check(best_before.size() <= RunCodec.encode(b).get("best", []).size() and b.running(), "a Reforge keeps best waves and the run")
 
 func _order_of_time() -> void:
 	var results: Array[String] = []

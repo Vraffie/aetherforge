@@ -537,12 +537,19 @@ func _pick(skip: int) -> int:
 			out = i
 	return out
 
+# Strict order of preference. Equal keys fall back to distance, then to the lower
+# enemy id, so a tie never depends on where an enemy sits in the list.
 func _prefers(a: Dictionary, b: Dictionary) -> bool:
+	var key := 0
 	match kit.targeting:
-		"farthest": return a.distance > b.distance
-		"weakest": return a.hp < b.hp or (a.hp == b.hp and a.distance < b.distance)
-		"toughest": return a.hp > b.hp or (a.hp == b.hp and a.distance < b.distance)
-	return a.distance < b.distance
+		"farthest": key = signi(a.distance - b.distance) * -1
+		"weakest": key = signi(a.hp - b.hp)
+		"toughest": key = signi(a.hp - b.hp) * -1
+	if key == 0 and kit.targeting != "farthest":
+		key = signi(a.distance - b.distance)
+	if key == 0:
+		key = signi(a.id - b.id)
+	return key < 0
 
 # Whether a Veiler is on the field.
 func _veiled() -> bool:
