@@ -37,22 +37,22 @@ func _draw() -> void:
 	draw_arc(center, ring_radius(Bastion.RANGE, core, reach), 0, TAU, 72, Color(Palette.TEAL_DIM, 0.7), 1.5, true)
 	Shapes.draw(self, "bastion.platform", center, core)
 	if bastion.has_active_run():
-		for enemy in bastion.enemies:
+		for enemy in bastion.enemies():
 			_draw_enemy(center + Vector2.from_angle(enemy.angle) * ring_radius(enemy.distance, core, reach), enemy)
 		_draw_shot(center, core, reach)
 		if not reduced_motion:
-			for dead in bastion.fallen:
-				var age: float = float(bastion.clock - dead.tick) / Bastion.EFFECT_TICKS
+			for dead in bastion.fallen():
+				var age: float = float(bastion.clock() - dead.tick) / Bastion.EFFECT_TICKS
 				if age < 1.0:
 					_draw_burst(center + Vector2.from_angle(dead.angle) * ring_radius(dead.distance, core, reach), age, ENEMY_SIZE[dead.kind] / 13.0)
-	Shapes.draw(self, "bastion.turret", center, core * 0.6, 0, bastion.aim if bastion.has_active_run() else -PI / 2)
+	Shapes.draw(self, "bastion.turret", center, core * 0.6, 0, bastion.aim() if bastion.has_active_run() else -PI / 2)
 	# Core integrity and shield: arc length carries the value, colour is secondary.
-	var fraction := clampf(float(bastion.health) / bastion.max_health(), 0.0, 1.0)
+	var fraction := clampf(float(bastion.health()) / bastion.max_health(), 0.0, 1.0)
 	draw_arc(center, core + 6, 0, TAU, 72, Palette.SLATE, 5.0, true)
 	if fraction > 0.0:
 		draw_arc(center, core + 6, -PI / 2, -PI / 2 + TAU * fraction, 72, Palette.TEAL if fraction > 0.35 else Palette.DANGER, 5.0, true)
-	if bastion.has_active_run() and bastion.shield > 0:
-		draw_arc(center, core + 12, -PI / 2, -PI / 2 + TAU * bastion.shield / maxf(1.0, bastion.max_shield()), 72, Palette.VIOLET, 2.0, true)
+	if bastion.has_active_run() and bastion.shield() > 0:
+		draw_arc(center, core + 12, -PI / 2, -PI / 2 + TAU * bastion.shield() / maxf(1.0, bastion.max_shield()), 72, Palette.VIOLET, 2.0, true)
 
 # Elites and bosses differ by size and by one or two rings, not only colour.
 func _draw_enemy(at: Vector2, enemy: Dictionary) -> void:
@@ -75,10 +75,10 @@ func _draw_enemy(at: Vector2, enemy: Dictionary) -> void:
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * enemy.hp / enemy.max_hp, bar.size.y)), Palette.TEXT)
 
 func _draw_shot(center: Vector2, core: float, reach: float) -> void:
-	var shot: Dictionary = bastion.last_shot
-	if shot.is_empty() or bastion.clock - shot.tick >= BEAM_TICKS:
+	var shot: Dictionary = bastion.last_shot()
+	if shot.is_empty() or bastion.clock() - shot.tick >= BEAM_TICKS:
 		return
-	var fade := 1.0 if reduced_motion else 1.0 - float(bastion.clock - shot.tick) / BEAM_TICKS
+	var fade := 1.0 if reduced_motion else 1.0 - float(bastion.clock() - shot.tick) / BEAM_TICKS
 	var ray := Vector2.from_angle(shot.angle)
 	draw_line(center + ray * core * 0.55, center + ray * ring_radius(shot.distance, core, reach), Color(Palette.TEAL, fade), 2.5, true)
 

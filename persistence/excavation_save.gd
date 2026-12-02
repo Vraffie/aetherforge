@@ -28,7 +28,7 @@ const HEAT_MAX: int = 10000 # Most Heat a version 5 save could hold.
 const BACKUPS: int = 5
 const VERSION: int = 7 # The save version written here. 7 stores rock health as text.
 const FEEDER_REFUND: int = 8 # Bars of the first material.
-const BEST_TIERS_MAX: int = 100 # Most Bastion tier records a save may hold.
+const BEST_TIERS_MAX: int = preload("res://content/bastion.gd").BEST_TIERS_MAX # Most Bastion tier records a save may hold.
 const SNAPSHOT_TICKS: int = 12000 # Play kept between the older backups: ten minutes.
 
 var revision: int = 0 # Counts the saves of the open game.
@@ -37,7 +37,7 @@ var revision: int = 0 # Counts the saves of the open game.
 var accounted_until: int = 0
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":VERSION,"crit":{"rolls":str(s.crit.rolls),"dry":s.crit.dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills.encode(),"automata":encode_automata(s.automata),"levels":s.levels.merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks),"power":s.bastion.power,"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes.map(Large.to_text),"ores":counters(s.mining.ores),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":s.chests.encode(),"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":{"tier":s.bastion.tier,"workshop":s.bastion.workshop,"best":s.bastion.best},"bastion_runtime":RunCodec.encode(s.bastion)})
+	return JSON.stringify({"version":VERSION,"crit":{"rolls":str(s.crit.rolls),"dry":s.crit.dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills.encode(),"automata":encode_automata(s.automata),"levels":s.levels.merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks()),"power":s.bastion.power(),"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes.map(Large.to_text),"ores":counters(s.mining.ores),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":s.chests.encode(),"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":s.bastion.encode_defense(),"bastion_runtime":RunCodec.encode(s.bastion)})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -101,10 +101,8 @@ func decode(raw: String) -> Dictionary:
 		return {}
 	s.damage = int(d.damage)
 	if int(d.version) >= 2:
-		if not counter(d.get("marks")) or not Saved.level(d.get("power"),1) or typeof(d.get("automation_unlocked")) != TYPE_BOOL:
+		if typeof(d.get("automation_unlocked"))!=TYPE_BOOL or not s.bastion.restore_wallet({"marks":d.get("marks"),"power":d.get("power")}):
 			return {}
-		s.bastion.marks = d.marks.to_int()
-		s.bastion.power = int(d.power)
 		s.automation_unlocked = d.automation_unlocked
 	if d.has("chests") and not s.chests.restore(d.chests):
 		return {}
@@ -274,27 +272,8 @@ func decode_reforge(d: Dictionary, s) -> bool:
 	s.great_heirlooms = great
 	return true
 
-func decode_defense(saved: Variant, bastion) -> bool:
-	if not saved is Dictionary or not saved.get("workshop") is Dictionary or not saved.get("best") is Array:
-		return false
-	# A record per tier. A shorter list is from a game with fewer tiers, and records
-	# of tiers no longer offered are kept.
-	if saved.best.is_empty() or saved.best.size() > BEST_TIERS_MAX:
-		return false
-	if saved.best.size() > bastion.best.size():
-		bastion.best.resize(saved.best.size())
-	for i in range(saved.best.size()):
-		if not bounded(saved.best[i],0,bastion.MAX_BEST):
-			return false
-		bastion.best[i] = int(saved.best[i])
-	for stat in bastion.STATS:
-		if not Saved.level(saved.workshop.get(stat)):
-			return false
-		bastion.workshop[stat] = int(saved.workshop[stat])
-	if not bounded(saved.get("tier"),1,bastion.best.size()):
-		return false
-	bastion.tier = int(saved.tier)
-	return true
+func decode_defense(saved:Variant,bastion)->bool:
+	return bastion.restore_defense(saved)
 
 # Research raises it by whole hours and the Night Lantern by minutes, up to the
 # cap. What finishes while away counts from the next time away.

@@ -126,7 +126,7 @@ func _reforge() -> void:
 	s.automation_unlocked = true
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	s.xp.restore(PlayerLevel.total_for(16))
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	for id in ["prospect", "study", "grease", "salvage", "edge"]:

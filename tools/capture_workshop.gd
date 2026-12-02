@@ -46,7 +46,7 @@ func _run() -> void:
 	s.refinery.advance(24)
 	s.mining.ores[4] = 12450
 	preload("res://tests/component_fixture.gd").market(s.market,{"gold":5120})
-	s.bastion.marks = 94
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":94})
 	s.temper = 85
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":5000})
 	s.automata.buy_automaton()

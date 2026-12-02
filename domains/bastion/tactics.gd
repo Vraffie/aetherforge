@@ -51,7 +51,7 @@ static func ring_of(socket: String) -> Dictionary:
 	return {}
 
 func hound_earned(s) -> bool:
-	return s.bastion.best.max() >= 25
+	return s.bastion.best().max() >= 25
 
 func hound_level() -> int:
 	return mini(Content.HOUND_MAX, 1 + hound_waves / Content.HOUND_WAVES)
@@ -65,9 +65,9 @@ func power_open(s, id: String) -> bool:
 	if entry.is_empty():
 		return false
 	match entry.unlock[0]:
-		"best": return s.bastion.best.max() >= entry.unlock[1]
+		"best": return s.bastion.best().max() >= entry.unlock[1]
 		"tier": return s.bastion.unlocked_tier() >= entry.unlock[1]
-	return s.bastion.cleared_waves >= entry.unlock[1]
+	return s.bastion.cleared_waves() >= entry.unlock[1]
 
 static func power_goal(entry: Dictionary) -> String:
 	match entry.unlock[0]:
@@ -115,18 +115,15 @@ func wave_cleared(s, wave_number: int) -> void:
 			seal_waves = 0
 			seals += 1
 			_note("A raid seal is ready")
-	if s.bastion.mode == "raid" and wave_number == s.bastion.RAID_LAST:
+	if s.bastion.mode() == "raid" and wave_number == s.bastion.RAID_LAST:
 		_roll(s, "cards", Content.CARDS, true)
 		_roll(s, "modules", Content.MODULES, true)
-		var paid: int = mini(Content.RAID_MARKS * s.bastion.tier, LIMIT - s.bastion.marks)
-		s.bastion.marks += paid
-		s.bastion.run_marks += paid
-		if not s.bastion.summary.is_empty():
-			s.bastion.summary.marks = s.bastion.run_marks
+		var paid: int = mini(Content.RAID_MARKS * s.bastion.tier(), LIMIT - s.bastion.marks())
+		s.bastion.credit_raid_marks(paid)
 		s.stats.add("marks", paid)
-		_note("Raid on tier %d won: %d Marks" % [s.bastion.tier, paid])
+		_note("Raid on tier %d won: %d Marks" % [s.bastion.tier(), paid])
 		return
-	if s.bastion.kit.effects.get("hound", 0) > 0 and hound_waves < LIMIT:
+	if s.bastion.kit().effects.get("hound", 0) > 0 and hound_waves < LIMIT:
 		hound_waves += 1
 	_roll(s, "cards", Content.CARDS)
 	if wave_number % 10 == 0:
@@ -154,8 +151,8 @@ func _roll(s, group: String, table: Array, certain: bool = false) -> void:
 		modules.append(entry.id)
 		_note("Found the %s module" % entry.title)
 	else:
-		var paid: int = mini(drop.marks, LIMIT - s.bastion.marks)
-		s.bastion.marks += paid
+		var paid: int = mini(drop.marks, LIMIT - s.bastion.marks())
+		s.bastion.give_marks(paid)
 		s.stats.add("marks", paid)
 		_note("A spare %s paid %d Marks" % [entry.title, paid])
 
@@ -248,12 +245,12 @@ func _preset(id: String) -> int:
 
 func can_buy(s, id: String) -> bool:
 	var entry := Content.research(id)
-	return not entry.is_empty() and not research.has(id) and s.bastion.unlocked_tier() >= entry.tier and s.bastion.marks >= entry.marks
+	return not entry.is_empty() and not research.has(id) and s.bastion.unlocked_tier() >= entry.tier and s.bastion.marks() >= entry.marks
 
 func buy(s, id: String) -> bool:
 	if not can_buy(s, id):
 		return false
-	s.bastion.marks -= Content.research(id).marks
+	s.bastion.take_marks(Content.research(id).marks)
 	research.append(id)
 	return true
 
@@ -274,24 +271,24 @@ func view(s) -> Dictionary:
 	var top: Array = []
 	var aim: Array = []
 	for target in Content.TARGETS:
-		var choice := _button(target.capitalize(), now.targeting != target or (b.has_active_run() and b.kit.targeting != target), "target", target)
+		var choice := _button(target.capitalize(), now.targeting != target or (b.has_active_run() and b.kit().targeting != target), "target", target)
 		choice.selected = now.targeting == target
 		aim.append(choice)
 	top.append({"title": "Targeting: %s" % now.targeting.capitalize(), "text": Content.TARGET_TEXT[now.targeting], "buttons": aim})
 	top.append({"title": "Next run", "text": Content.effects_text(next.effects), "buttons": []})
 	if b.has_active_run():
-		top.append({"title": "This run", "text": "%s · %s" % [b.kit.targeting.capitalize(), Content.effects_text(b.kit.effects)], "buttons": []})
+		top.append({"title": "This run", "text": "%s · %s" % [b.kit().targeting.capitalize(), Content.effects_text(b.kit().effects)], "buttons": []})
 	sections.append({"title": "Loadout", "note": "", "rows": top})
 	if b.has_active_run():
 		var picks: Array = []
-		for id in b.offer:
+		for id in b.offer():
 			var perk := Content.perk(id)
 			picks.append({"title": perk.title, "text": Content.effects_text(perk.effects), "buttons": [_button("Take", true, "perk", id)]})
-		var taken: Array = b.perks.map(func(id: String) -> String: return Content.perk(id).title)
+		var taken: Array = b.perks().map(func(id: String) -> String: return Content.perk(id).title)
 		var note := "Taken: %s." % ", ".join(taken) if not taken.is_empty() else "None taken yet."
-		note += " Choose one now; it lasts until the run ends." if not b.offer.is_empty() else " The next choice comes after wave %d." % ((b.wave - 1) / b.PERK_EVERY * b.PERK_EVERY + b.PERK_EVERY)
+		note += " Choose one now; it lasts until the run ends." if not b.offer().is_empty() else " The next choice comes after wave %d." % ((b.wave() - 1) / b.PERK_EVERY * b.PERK_EVERY + b.PERK_EVERY)
 		# A waiting choice goes first, so it is on the first screenful.
-		sections.insert(0 if not b.offer.is_empty() else sections.size(), {"title": "Run perks", "note": note, "rows": picks})
+		sections.insert(0 if not b.offer().is_empty() else sections.size(), {"title": "Run perks", "note": note, "rows": picks})
 
 	var rows: Array = []
 	for i in range(Content.PRESETS):
@@ -357,7 +354,7 @@ func view(s) -> Dictionary:
 
 	rows = []
 	for tier_number in range(1, b.MAX_TIER + 1):
-		if b.best[tier_number - 1] >= b.RAID_LAST:
+		if b.best()[tier_number - 1] >= b.RAID_LAST:
 			rows.append({"title": "Raid tier %d" % tier_number, "text": "Waves %d to %d, an elite in every %d. Wins a card, a module and %d Marks." % [b.RAID_FIRST, b.RAID_LAST, b.RAID_ELITE, Content.RAID_MARKS * tier_number],
 				"buttons": [_button("Raid", seals > 0 and not b.has_active_run(), "raid", str(tier_number))]})
 	if rows.is_empty():
@@ -370,7 +367,7 @@ func view(s) -> Dictionary:
 		var owned := research.has(entry.id)
 		var text := "Done" if owned else ("%d Marks" % entry.marks if b.unlocked_tier() >= entry.tier else "Open tier %d first" % entry.tier)
 		rows.append({"title": entry.title, "text": text, "buttons": [] if owned else [_button("Research", can_buy(s, entry.id), "research", entry.id)]})
-	sections.append({"title": "Research", "note": "%d Marks. Paid once, kept through a Reforge." % b.marks, "rows": rows})
+	sections.append({"title": "Research", "note": "%d Marks. Paid once, kept through a Reforge." % b.marks(), "rows": rows})
 
 	rows = []
 	for threat in b.THREATS:

@@ -74,11 +74,11 @@ func _automata() -> void:
 
 func _bastion() -> void:
 	var s = Session.new()
-	s.bastion.marks = 50
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":50})
 	check(s.bastion.start(), "a run starts")
 	for n in range(200):
 		s.advance_bastion(100)
-	check(s.stats.total("marks") > 0 and s.stats.total("marks") == s.bastion.marks - 50, "Marks paid by a run are counted: %d" % s.stats.total("marks"))
+	check(s.stats.total("marks") > 0 and s.stats.total("marks") == s.bastion.marks() - 50, "Marks paid by a run are counted: %d" % s.stats.total("marks"))
 
 func _saving() -> void:
 	var s = Session.new()
@@ -107,7 +107,7 @@ func _reforging() -> void:
 	var s = Session.new()
 	s.mining.deepest = PrestigeBalance.gate_level + 3
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level + 3))
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	preload("res://tests/component_fixture.gd").statistics(s, "ore", 44)
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforges")
 	check(s.mining.deepest == 1 and s.best_floor() == PrestigeBalance.gate_level + 3 and s.stats.total("ore") == 44, "Reforge keeps the totals and the deepest floor ever")
@@ -124,8 +124,8 @@ func _screen() -> void:
 		check(page.values[id].text != "", id + " is filled in")
 	s.advance(1200)
 	codec.catch_up(s, 100, 700)
-	s.bastion.best[0] = 30
-	s.bastion.best[1] = 4
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],30)
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[1],4)
 	preload("res://tests/component_fixture.gd").statistics(s, "ore", 123)
 	page.show_state(s)
 	check(page.values.played.text == "1 min 0 s" and page.values.away.text == "10 min 0 s", "played and away are apart: %s, %s" % [page.values.played.text, page.values.away.text])

@@ -96,7 +96,7 @@ func _reforge() -> void:
 	preload("res://tests/component_fixture.gd").market(s.market,{"wanted":1})
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	s.guardians.beaten = 4
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")
 	check(s.market.balance() == 0 and s.market.state_view().gear.whetstone == 0 and s.market.state_view().contracts == 0 and s.market.state_view().wanted == 0 and s.market.bonus("damage") == 0, "Reforge resets the market")

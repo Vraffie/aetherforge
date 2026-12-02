@@ -1286,3 +1286,11 @@ resource port. No ore-to-bar route, recipe, output or automation is added. Exist
 bar-paying jobs stay unchanged: crate 8, foundry 60 and survey 12, with their
 existing team scaling. Prices, effects, production times, unlocks and time away
 remain identical. Reforge still clears Forge; all saved keys/types are unchanged.
+
+## 2026-12-02: Bastion ownership, unchanged combat and records
+
+Stage 2 places Bastion behind a public component interface. Combat, curves, tiers,
+prices, Marks/Charge, milestones, loadouts, run recovery and Reforge retention stay
+unchanged. The existing bar milestone remains; replacing it with a bridge is a
+separate queued task. All saved keys, rule identifiers and run schema are retained.
+No new feature, currency, screen or bonus is introduced.

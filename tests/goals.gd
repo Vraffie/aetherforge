@@ -97,7 +97,7 @@ func _trials() -> void:
 	_break(s)
 	check(s.guardians.armour() == maxi(0, armour - 2), "its reward cuts guardian armour")
 	game.act("trial_start", {"id": "trial_hands"})
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
 	check(Reforge.apply(s, Reforge.preview(s).revision), "a Reforge runs")
 	check(s.ventures.goals.state_view().run.is_empty() and s.ventures.goals.state_view().passed.size() == 2 and s.ventures.bonus("armour") == 2, "it ends the running trial and keeps rewards")

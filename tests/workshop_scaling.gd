@@ -50,7 +50,7 @@ func _run() -> void:
 	main.session.automation_unlocked=true
 	main.session.guide.restore(main.session.guide.encode().merged({"step":main.session.guide.DONE},true))
 	main.session.guardians.beaten=10
-	main.session.bastion.best[0]=1
+	preload("res://tests/component_fixture.gd").bastion_path(main.session.bastion,"best",[0],1)
 	for level in [14,30]:
 		main.session.xp.restore(preload("res://domains/player_level.gd").total_for(level))
 		main._workshop_screen("reforge")

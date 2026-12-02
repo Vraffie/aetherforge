@@ -60,7 +60,7 @@ func _refusals() -> void:
 	for action in requests:
 		var result: Dictionary = game.act(action, requests[action])
 		check(result.error == "refused" and not result.ok and not result.save and result.event.is_empty(), "%s is refused" % action)
-	check(codec.encode(game.session, 0) == before and not game.session.bastion.running, "refusals change nothing")
+	check(codec.encode(game.session, 0) == before and not game.session.bastion.running(), "refusals change nothing")
 	check(heard.is_empty() and game.sequence == 0, "refusals send no events")
 	check(not game.act("seed_heirlooms", {"seed": Heirlooms.SEED_MAX + 1}).ok, "seed too large")
 	check(game.act("seed_heirlooms", {"seed": 7}).ok and not game.act("seed_heirlooms", {"seed": 8}).ok and game.session.heirloom_seed == 7, "the seed is set once")
@@ -69,7 +69,7 @@ func _events() -> void:
 	var game = Game.new(Session.new())
 	var heard: Array = []
 	game.acted.connect(func(event: Dictionary): heard.append(event))
-	game.session.bastion.marks = 12
+	preload("res://tests/component_fixture.gd").bastion(game.session.bastion,{"marks":12})
 	var result: Dictionary = game.act("research_auto_mine")
 	check(result.ok and result.event.lost == {"marks": 10} and result.event.gained == {}, "research reports its price")
 	game.session.mining.ores[0] = 100
@@ -104,7 +104,7 @@ func _play_everything() -> String:
 	run.call("previous_floor")
 	run.call("next_floor")
 	run.call("set_repeat", {"on": true})
-	s.bastion.marks = 10
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":10})
 	run.call("research_auto_mine")
 	run.call("set_auto_mine", {"on": true})
 	s.mining.ores[0] = 100
@@ -137,9 +137,9 @@ func _play_everything() -> String:
 	run.call("carve_vein", {"kind": 0})
 	run.call("start_research", {"id": "survey"})
 	run.call("cancel_research", {"id": "survey"})
-	s.bastion.best[0] = 100
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],100)
 	run.call("select_tier", {"tier": 2})
-	s.bastion.marks = 10000
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":10000})
 	var stat: String = s.bastion.STATS[0]
 	run.call("upgrade_defense", {"stat": stat})
 	run.call("start_run")
@@ -222,5 +222,5 @@ func _time() -> void:
 	for i in range(400):
 		plain.advance(1)
 		plain.advance_bastion_tick(4)
-	check(codec.encode(game.session, 0) == codec.encode(plain, 0) and game.session.bastion.kills == plain.bastion.kills and game.session.bastion.wave == plain.bastion.wave, "step matches the session clock")
+	check(codec.encode(game.session, 0) == codec.encode(plain, 0) and game.session.bastion.kills() == plain.bastion.kills() and game.session.bastion.wave() == plain.bastion.wave(), "step matches the session clock")
 	check(game.sequence == 0, "time sends no events")

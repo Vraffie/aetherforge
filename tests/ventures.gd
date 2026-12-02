@@ -160,7 +160,7 @@ func _saving() -> void:
 	v = odd.session.ventures
 	check(v.finds_view().owned == {"relic_seal": 2} and v.finds_view().equipped.is_empty() and v.held("shards") == 0 and v.finds_view().dry.is_empty() and v.finds_view().history.is_empty(), "bad values are dropped")
 	s.reforges = 0
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	var owned: Dictionary = s.ventures.finds_view().owned.duplicate()
@@ -336,7 +336,7 @@ func _job_saving() -> void:
 		many.advance(1)
 	check(one.ventures.encode() == many.ventures.encode(), "batches and single ticks agree")
 	s.reforges = 0
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	var running: Dictionary = jobs.state_view().left.duplicate()
@@ -395,7 +395,7 @@ func _ranks() -> void:
 	check(not odd.is_empty() and odd.session.ventures.ranks.levels_view().is_empty(), "bad ranks are dropped")
 	var levels: Dictionary = v.ranks.levels_view().duplicate()
 	s.reforges = 0
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	check(Reforge.apply(s, Reforge.preview(s).revision) and v.ranks.levels_view() == levels, "a Reforge keeps ranks")

@@ -227,3 +227,13 @@ static func forge_stock(owner,item:int,value:int)->void:
 	else:assert(owner.take_stock([[item,held-value]]),"invalid Forge fixture debit")
 static func forge_fill(owner,value:int)->void:
 	for item in range(owner.stock().size()):forge_stock(owner,item,value)
+
+# White-box Bastion scenarios stay inside that component's test-only harness.
+static func bastion(owner,updates:Dictionary)->void:
+	preload("res://components/bastion/testing.gd").patch(owner,updates)
+static func bastion_path(owner,field:String,path:Array,value:Variant)->void:
+	preload("res://components/bastion/testing.gd").path(owner,field,path,value)
+static func bastion_edit(owner,field:String,op:String,args:Array)->void:
+	preload("res://components/bastion/testing.gd").edit(owner,field,op,args)
+static func bastion_phase(owner,name:String,args:Array=[])->Variant:
+	return preload("res://components/bastion/testing.gd").phase(owner,name,args)

@@ -39,7 +39,7 @@ var lodes = World.create_lodes()
 var kegs = World.create_kegs()
 var veins = World.create_veins()
 var bench = Bench.new()
-var bastion = Bastion.new()
+var bastion = World.create_bastion()
 var navigation = World.create_navigation()
 var automation_unlocked: bool = false
 var temper: int = 0 # Unspent; Reforge pays it.
@@ -185,22 +185,18 @@ var auto_enabled: bool = false
 var auto_ticks: int = 0
 
 func unlock_automation() -> bool:
-	if automation_unlocked or bastion.marks < 10:
+	if automation_unlocked or bastion.marks() < 10:
 		return false
-	bastion.marks -= 10
+	bastion.take_marks(10)
 	automation_unlocked = true
 	return true
 
 func can_raise_power() -> bool:
-	return bastion.power < MineBalance.power_max and refinery.stock()[0] >= MineBalance.power_bars
+	return bastion.can_raise_power(refinery.stock()[0])
 
 # Forges bars into one more level of Bastion power.
 func raise_power() -> bool:
-	if not can_raise_power():
-		return false
-	if not refinery.take_stock([[0,MineBalance.power_bars]]):return false
-	bastion.power += 1
-	return true
+	return bastion.raise_power(World.stock_payment(refinery))
 
 func strike_damage() -> float:
 	return strike_damage_at(damage)
@@ -497,7 +493,7 @@ func open_cache() -> Array:
 	match supply[0]:
 		"ore": mining.ores[tier] += mini(amount, LIMIT - mining.ores[tier])
 		"bars": refinery.add(tier, amount)
-		"marks": bastion.marks += mini(amount, LIMIT - bastion.marks)
+		"marks": bastion.give_marks(amount)
 	return supply
 
 # Opens one geode and pays what is inside, sized by the deepest floor like cache
@@ -571,14 +567,14 @@ func open_all() -> Dictionary:
 # The run takes a copy of the loadout as it is now.
 func start_run() -> bool:
 	if not bastion.has_active_run():
-		bastion.loadout = tactics.kit(self)
+		bastion.configure_loadout(tactics.kit(self))
 	return bastion.start(heirloom_seed, sim_ticks)
 
 # A raid takes the loadout along as a run does.
 func start_raid(tier_number: int) -> bool:
 	if bastion.has_active_run():
 		return false
-	bastion.loadout = tactics.kit(self)
+	bastion.configure_loadout(tactics.kit(self))
 	return bastion.start_raid(heirloom_seed, sim_ticks, tier_number)
 
 func act_tactics(op: String, id: String) -> bool:
@@ -591,33 +587,33 @@ func advance_bastion_tick(run_speed: int) -> void:
 
 # Bastion milestones pay the first bar into the refinery stock.
 func advance_bastion(ticks: int) -> void:
-	var marks_before: int = bastion.marks
-	var waves_before: int = bastion.paid_wave
+	var marks_before: int = bastion.marks()
+	var waves_before: int = bastion.paid_wave()
 	var farm = ventures.farm
 	if farm.effect("ward") > 0:
 		# One combat tick at a time, so the draught is used up only by ticks
 		# actually fought and ends on the right one.
 		var left: int = ticks
-		while left > 0 and farm.effect("ward") > 0 and bastion.status == bastion.RUNNING:
-			bastion.draught = farm.effect("ward")
+		while left > 0 and farm.effect("ward") > 0 and bastion.status() == bastion.RUNNING:
+			bastion.configure_draught(farm.effect("ward"))
 			bastion.advance(1)
 			farm.spend(self, "combat")
 			left -= 1
-		bastion.draught = 0
+		bastion.configure_draught(0)
 		bastion.advance(left)
 	else:
 		bastion.advance(ticks)
-	stats.add("marks", bastion.marks - marks_before)
-	for i in range(maxi(0, bastion.paid_wave - waves_before)):
+	stats.add("marks", bastion.marks() - marks_before)
+	for i in range(maxi(0, bastion.paid_wave() - waves_before)):
 		ventures.event(self, "wave")
 		tactics.wave_cleared(self, waves_before + 1 + i)
-	if bastion.pending_bars > 0:
+	if bastion.pending_bars() > 0:
 		# The stock and a running batch must still fit one number together.
-		var paid: int = clampi(bastion.pending_bars, 0, LIMIT - refinery.stock()[0] - refinery.batch()[0])
+		var paid: int = clampi(bastion.pending_bars(), 0, LIMIT - refinery.stock()[0] - refinery.batch()[0])
 		refinery.add(0, paid)
-		if paid < bastion.pending_bars:
-			bastion.return_bars(bastion.pending_bars - paid)
-		bastion.pending_bars = 0
+		if paid < bastion.pending_bars():
+			bastion.return_bars(bastion.pending_bars() - paid)
+		bastion.clear_pending_bars()
 
 # Effects are derived from sigils, levels, skills and Heirlooms, never stored twice.
 func apply_bonuses() -> void:
@@ -632,7 +628,7 @@ func apply_bonuses() -> void:
 	# Spells and meals: their own multiplier, capped together.
 	mining.ore_percent = mining.ore_percent * (100 + ventures.temporary_ore()) / 100
 	refinery.configure_cost(SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, ProgressionBalance.refine_cost))
-	bastion.ward = chests.rank("ward")
+	bastion.configure_ward(chests.rank("ward"))
 	mining.ceiling = guardians.ceiling()
 	guardians.cut = ventures.bonus("armour") + Heirlooms.great_bonus(great_heirlooms, "wedge")
 	veins.configure_charm(Heirlooms.great_bonus(great_heirlooms, "dowser") + ventures.farm.effect("vein"))

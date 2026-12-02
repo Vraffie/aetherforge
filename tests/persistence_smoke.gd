@@ -51,7 +51,7 @@ func _clear() -> void:
 
 func _marked(marks: int) -> String:
 	var s = Session.new()
-	s.bastion.marks = marks
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":marks})
 	return Save.new().encode(s,100)
 
 # An unreadable file in the slot is kept, reported and never written over.
@@ -65,12 +65,12 @@ func _slots() -> void:
 	check(opened.loaded.is_empty() and opened.can_save and opened.notice == "", "nothing saved yet")
 	_put(OLDER[0],_marked(3))
 	opened = codec.open_slots(SLOT,OLDER,500)
-	check(opened.loaded.session.bastion.marks == 3 and opened.notice == "", "older save carries on quietly")
+	check(opened.loaded.session.bastion.marks() == 3 and opened.notice == "", "older save carries on quietly")
 
 	_put(SLOT,newer)
 	opened = codec.open_slots(SLOT,OLDER,500)
 	check(opened.can_save and opened.notice.contains("older save"), "says an older save was loaded")
-	check(opened.loaded.session.bastion.marks == 3, "older save loaded")
+	check(opened.loaded.session.bastion.marks() == 3, "older save loaded")
 	check(not FileAccess.file_exists(SLOT) and FileAccess.get_file_as_string(SLOT + ".rejected.500") == newer, "rejected file set aside")
 	check(codec.save_slot(SLOT,opened.loaded.session,600) and codec.save_slot(SLOT,opened.loaded.session,700), "slot can be written again")
 	check(FileAccess.get_file_as_string(SLOT + ".rejected.500") == newer and FileAccess.get_file_as_string(OLDER[0]) == _marked(3), "saving touches neither")
@@ -78,7 +78,7 @@ func _slots() -> void:
 	_put(SLOT,"broken")
 	_put(SLOT + ".bak",_marked(8))
 	opened = codec.open_slots(SLOT,OLDER,500)
-	check(opened.loaded.session.bastion.marks == 8 and opened.notice.contains("backup"), "backup loaded and reported")
+	check(opened.loaded.session.bastion.marks() == 8 and opened.notice.contains("backup"), "backup loaded and reported")
 	check(FileAccess.get_file_as_string(SLOT + ".rejected.500") == newer and FileAccess.get_file_as_string(SLOT + ".rejected.500.1") == "broken", "an earlier set-aside file is not replaced")
 
 	_clear()
@@ -92,7 +92,7 @@ func _slots() -> void:
 	_put(SLOT,_marked(5))
 	_put(SLOT + ".bak","broken")
 	opened = codec.open_slots(SLOT,OLDER,900)
-	check(opened.loaded.session.bastion.marks == 5 and opened.notice != "" and FileAccess.file_exists(SLOT + ".bak.rejected.900"), "a bad backup is also kept")
+	check(opened.loaded.session.bastion.marks() == 5 and opened.notice != "" and FileAccess.file_exists(SLOT + ".bak.rejected.900"), "a bad backup is also kept")
 	_clear()
 
 func _rollback() -> void:
@@ -119,8 +119,8 @@ func _initialize() -> void:
 	s.mining.ores[0] = 10
 	s.automation_unlocked = true
 	s.auto_enabled = true
-	s.bastion.marks = 17
-	s.bastion.power = 3
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":17})
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"power":3})
 	s.refine_all()
 	var raw: String = codec.encode(s,100)
 	var decoded: Dictionary = codec.decode(raw)

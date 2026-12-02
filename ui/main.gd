@@ -848,14 +848,14 @@ func _build_bastion(page: VBoxContainer) -> void:
 	retire_button.custom_minimum_size.y = Design.TOUCH
 	defense_start.custom_minimum_size.y = Design.TOUCH
 	var tiers := _row(page)
-	tier_down = _small_button(tiers, "◀", "Lower tier", func(): _do("select_tier", {"tier": session.bastion.tier - 1}))
+	tier_down = _small_button(tiers, "◀", "Lower tier", func(): _do("select_tier", {"tier": session.bastion.tier() - 1}))
 	tier_label = Label.new()
 	tier_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tier_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tier_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tier_label.add_theme_font_size_override("font_size", 14)
 	tiers.add_child(tier_label)
-	tier_up = _small_button(tiers, "▶", "Higher tier", func(): _do("select_tier", {"tier": session.bastion.tier + 1}))
+	tier_up = _small_button(tiers, "▶", "Higher tier", func(): _do("select_tier", {"tier": session.bastion.tier() + 1}))
 	speed_button = _small_button(tiers, "×1", "Run speed", _cycle_speed)
 	var upgrades := _column(_panel(page))
 	defense_status = _heading(upgrades)
@@ -907,13 +907,13 @@ func _small_button(parent: Control, text_value: String, hint: String, action: Ca
 
 func _cycle_speed() -> void:
 	var bastion = session.bastion
-	_do("set_bastion_speed", {"speed": bastion.SPEEDS[(bastion.SPEEDS.find(bastion.speed) + 1) % bastion.SPEEDS.size()]})
+	_do("set_bastion_speed", {"speed": bastion.SPEEDS[(bastion.SPEEDS.find(bastion.speed()) + 1) % bastion.SPEEDS.size()]})
 
 func _toggle_run() -> void:
 	var bastion = session.bastion
-	if bastion.status == bastion.RUNNING:
+	if bastion.status() == bastion.RUNNING:
 		_do("pause_run")
-	elif bastion.status == bastion.PAUSED:
+	elif bastion.status() == bastion.PAUSED:
 		_do("resume_run")
 	else:
 		_do("start_run")
@@ -1110,7 +1110,7 @@ func _process(delta: float) -> void:
 # Runs the clock. An automatic Reforge is saved at once and called out.
 func _advance(ticks: int) -> void:
 	var temper: int = session.temper
-	var reforged: Dictionary = game.step(ticks, session.bastion.speed)
+	var reforged: Dictionary = game.step(ticks, session.bastion.speed())
 	var wanted: bool = game.take_save_request()
 	if reforged.get("save", false):
 		_save()
@@ -1128,11 +1128,11 @@ func _refresh() -> void:
 	var chests = session.chests
 	cache_meter.show_state(chests.cache_progress(), chests.caches_ready())
 	coffer_meter.show_state(chests.coffer_progress(), chests.coffers_ready())
-	sigil_label.text = "Sigils   Keen %d/3: +%d damage   Ember %d/3: %.1f s faster refining   Ward %d/3: +%d power" % [chests.rank("keen"), chests.rank("keen"), chests.rank("ember"), chests.rank("ember") * session.EMBER_TICKS / 20.0, chests.rank("ward"), session.bastion.ward]
+	sigil_label.text = "Sigils   Keen %d/3: +%d damage   Ember %d/3: %.1f s faster refining   Ward %d/3: +%d power" % [chests.rank("keen"), chests.rank("keen"), chests.rank("ember"), chests.rank("ember") * session.EMBER_TICKS / 20.0, chests.rank("ward"), session.bastion.ward()]
 	sigil_label.visible = chests.coffers_earned() > 0
-	research_button.visible = not session.automation_unlocked and (session.bastion.marks >= 10 or session.guide.step() >= session.guide.DRILL)
+	research_button.visible = not session.automation_unlocked and (session.bastion.marks() >= 10 or session.guide.step() >= session.guide.DRILL)
 	research_button.text = "Research automatic mining (10 Marks from the Bastion)"
-	research_button.disabled = session.bastion.marks < 10
+	research_button.disabled = session.bastion.marks() < 10
 	repeat_button.set_pressed_no_signal(session.mining.repeating)
 	previous_button.disabled = session.mining.floor_number <= 1
 	_refresh_bastion()
@@ -1163,8 +1163,8 @@ func _refresh() -> void:
 	guardians_page.show_state(session)
 	research_page.show_state(session)
 	market_page.show_state(session)
-	values.mark.text = Design.amount(session.bastion.marks)
-	values.mark.tooltip_text = str(session.bastion.marks)
+	values.mark.text = Design.amount(session.bastion.marks())
+	values.mark.tooltip_text = str(session.bastion.marks())
 	values.damage.text = Design.amount(session.strike_damage())
 	values.damage.tooltip_text = Design.full(session.strike_damage())
 	mine_floor.width = session.level("sweep")
@@ -1187,20 +1187,20 @@ func _unlock_heirloom() -> void:
 func _refresh_bastion() -> void:
 	var bastion = session.bastion
 	var active: bool = bastion.has_active_run()
-	var paused: bool = bastion.status == bastion.PAUSED
+	var paused: bool = bastion.status() == bastion.PAUSED
 	var note := ""
 	if active:
-		core_label.text = "Core %d / %d  ·  Shield %d" % [bastion.health, bastion.max_health(), bastion.shield]
-		wave_label.text = "%s %d  ·  %d destroyed" % ["Paused at wave" if paused else "Wave", bastion.wave, bastion.kills]
+		core_label.text = "Core %d / %d  ·  Shield %d" % [bastion.health(), bastion.max_health(), bastion.shield()]
+		wave_label.text = "%s %d  ·  %d destroyed" % ["Paused at wave" if paused else "Wave", bastion.wave(), bastion.kills()]
 		if paused:
 			note = "The run waits for you. The Bastion does not fight while the game is closed."
 		elif bastion.spawns_waiting():
 			note = "The field is full. More enemies are waiting."
-		if not bastion.offer.is_empty():
+		if not bastion.offer().is_empty():
 			note = "A run perk is ready: choose it on the Tactics screen." + ("\n" + note if note != "" else "")
 	else:
 		core_label.text = "Core %d" % bastion.max_health()
-		var result: Dictionary = bastion.summary
+		var result: Dictionary = bastion.summary()
 		if result.is_empty():
 			wave_label.text = "Bastion idle"
 		else:
@@ -1210,22 +1210,22 @@ func _refresh_bastion() -> void:
 	run_note.text = note
 	run_note.visible = note != ""
 	core_bar.max_value = bastion.max_health()
-	core_bar.value = bastion.health if active else bastion.max_health()
+	core_bar.value = bastion.health() if active else bastion.max_health()
 	wave_bar.max_value = bastion.SPAWN_TICKS + bastion.CLEANUP_TICKS
-	wave_bar.value = bastion.elapsed if active else 0
+	wave_bar.value = bastion.elapsed() if active else 0
 	var goal: Array = bastion.next_milestone()
-	var reward := "wave %d: %d %s" % [goal[0], goal[2] * bastion.tier, Materials.item_name(0, goal[2] * bastion.tier) if goal[1] == "bars" else "Marks"]
-	if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier == bastion.unlocked_tier() and bastion.tier < bastion.MAX_TIER:
-		reward += " + tier %d" % (bastion.tier + 1)
-	tier_label.text = "Tier %d  ·  best wave %d\nNext %s" % [bastion.tier, bastion.best[bastion.tier - 1], reward]
-	tier_down.disabled = active or bastion.tier <= 1
-	tier_up.disabled = active or bastion.tier >= bastion.unlocked_tier()
-	speed_button.text = "×%d" % bastion.speed
-	defense_status.text = "Run upgrades  ·  %d Charge" % (bastion.charge / 100) if active else "Workshop  ·  permanent, costs Marks"
+	var reward := "wave %d: %d %s" % [goal[0], goal[2] * bastion.tier(), Materials.item_name(0, goal[2] * bastion.tier()) if goal[1] == "bars" else "Marks"]
+	if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier() == bastion.unlocked_tier() and bastion.tier() < bastion.MAX_TIER:
+		reward += " + tier %d" % (bastion.tier() + 1)
+	tier_label.text = "Tier %d  ·  best wave %d\nNext %s" % [bastion.tier(), bastion.best()[bastion.tier() - 1], reward]
+	tier_down.disabled = active or bastion.tier() <= 1
+	tier_up.disabled = active or bastion.tier() >= bastion.unlocked_tier()
+	speed_button.text = "×%d" % bastion.speed()
+	defense_status.text = "Run upgrades  ·  %d Charge" % (bastion.charge() / 100) if active else "Workshop  ·  permanent, costs Marks"
 	for stat in bastion.STATS:
 		var card: Dictionary = cards[stat]
 		card.title.text = "%s %d\n%s" % [stat.capitalize(), bastion.level(stat), bastion.stat_text(stat)]
-		var maxed: bool = bastion.run_levels[stat] >= bastion.RUN_MAX if active else bastion.workshop[stat] >= bastion.workshop_max()
+		var maxed: bool = bastion.run_levels()[stat] >= bastion.RUN_MAX if active else bastion.workshop()[stat] >= bastion.workshop_max()
 		if maxed:
 			# A higher tier raises the Workshop cap.
 			var more: bool = not active and bastion.workshop_max() < bastion.WORKSHOP_TOP
@@ -1233,17 +1233,17 @@ func _refresh_bastion() -> void:
 		else:
 			card.buy.text = "%d %s" % [bastion.run_cost(stat) if active else bastion.workshop_cost(stat), "Charge" if active else "Marks"]
 		card.buy.disabled = not bastion.can_upgrade(stat)
-	power_value.text = "Power %d / %d\n+%d%% damage" % [bastion.power, MineBalance.power_max, 10 * (bastion.power + bastion.ward - 1)]
-	if bastion.ward > 0:
-		power_value.text += " (%d sigil)" % bastion.ward
-	defense_upgrade.text = "Maxed" if bastion.power >= MineBalance.power_max else "%d %s" % [MineBalance.power_bars, Materials.item_name(0, MineBalance.power_bars)]
+	power_value.text = "Power %d / %d\n+%d%% damage" % [bastion.power(), MineBalance.power_max, 10 * (bastion.power() + bastion.ward() - 1)]
+	if bastion.ward() > 0:
+		power_value.text += " (%d sigil)" % bastion.ward()
+	defense_upgrade.text = "Maxed" if bastion.power() >= MineBalance.power_max else "%d %s" % [MineBalance.power_bars, Materials.item_name(0, MineBalance.power_bars)]
 	defense_upgrade.disabled = not session.can_raise_power()
 	if paused:
 		defense_start.text = "Resume run"
 	elif active:
 		defense_start.text = "Pause run"
 	else:
-		defense_start.text = "Start tier %d run" % bastion.tier
+		defense_start.text = "Start tier %d run" % bastion.tier()
 	retire_button.visible = active
 	bastion_view.show_state(bastion)
 

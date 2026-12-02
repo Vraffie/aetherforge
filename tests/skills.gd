@@ -116,7 +116,7 @@ func _reforge() -> void:
 	s.mining.deepest = 15
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(15))
 	s.guardians.beaten = s.guardians.passed_by(15)
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")
 	check(s.skills.owned() == (["spark", "quiet", "crucible"] as Array[String]) and SkillTree.available(s) == 7 and s.chests.count("coffers") == 12, "skills and points kept")
 	# Pickaxe 1, three Keen ranks, Spark Core and Quiet Strata. Temper adds nothing.

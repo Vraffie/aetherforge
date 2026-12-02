@@ -11,6 +11,7 @@ extends SceneTree
 #
 # The same file runs against older builds: actions and fields they do not have are
 # skipped, so before and after use one policy.
+const World=preload("res://simulation/world.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Game = preload("res://simulation/game.gd")
@@ -158,19 +159,19 @@ func _decide(target: int, stall: bool) -> void:
 		_act("refine_all")
 
 func _defend() -> void:
-	var active: bool = s.bastion.has_active_run() if s.bastion.has_method("has_active_run") else s.bastion.running
+	var active: bool = s.bastion.has_active_run() if s.bastion.has_method("has_active_run") else s.bastion.running()
 	if not active:
 		# Marks are saved for automatic mining first.
 		if s.automation_unlocked:
 			_spend_defense()
 		# The highest open tier, falling back after a run that got nowhere there.
 		var wanted: int = s.bastion.unlocked_tier()
-		var last: Dictionary = s.bastion.summary if "summary" in s.bastion else {}
+		var last: Dictionary = s.bastion.summary()
 		if wanted > 1 and last.get("tier", 0) == wanted and last.get("cleared", 0) < 10:
 			wanted -= 1
 		_act("select_tier", {"tier": wanted})
 		_act("start_run")
-	elif s.bastion.get("status") == "paused":
+	elif s.bastion.status() == "paused":
 		_act("resume_run")
 	_spend_defense()
 
@@ -181,7 +182,7 @@ func _spend_defense() -> void:
 		var price := 0
 		for stat in s.bastion.STATS:
 			if s.bastion.can_upgrade(stat):
-				var now: bool = s.bastion.running
+				var now: bool = s.bastion.running()
 				var cost: int = s.bastion.run_cost(stat) if now else s.bastion.workshop_cost(stat)
 				if best == "" or cost < price:
 					best = stat
@@ -348,7 +349,7 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 		if playing:
 			var before_deepest: int = s.mining.deepest
 			var before_temper: int = Reforge.preview(s).temper_gain
-			var before_best: int = s.bastion.best.max()
+			var before_best: int = s.bastion.best().max()
 			var before_level: int = s.player_level()
 			if clock % int(policy.think) == 0:
 				_decide(target, clock - deepest_at >= stall_after)
@@ -399,7 +400,7 @@ func _mark(milestones: Dictionary, id: String, reached: bool) -> void:
 
 func _snapshot() -> Dictionary:
 	var great: Variant = s.get("great_heirlooms")
-	var out := {"deepest": s.mining.deepest, "best_floor": s.best_floor(), "pickaxe": s.damage, "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count(), "guardians": s.guardians.beaten, "reforges": s.reforges, "temper": s.temper, "heirlooms": s.heirlooms.duplicate(), "marks": s.bastion.marks, "bastion_best": s.bastion.best.duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power, "workshop": s.bastion.workshop.duplicate(), "research": s.research.state_view().done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power(), "speed": s.automata.speed(), "reach": s.automata.reach()}, "mining_levels": s.levels.duplicate(), "cogs": s.automata.cogs(), "skills": s.skills.owned(), "bench": s.bench.levels.duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
+	var out := {"deepest": s.mining.deepest, "best_floor": s.best_floor(), "pickaxe": s.damage, "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count(), "guardians": s.guardians.beaten, "reforges": s.reforges, "temper": s.temper, "heirlooms": s.heirlooms.duplicate(), "marks": s.bastion.marks(), "bastion_best": s.bastion.best().duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power(), "workshop": s.bastion.workshop().duplicate(), "research": s.research.state_view().done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power(), "speed": s.automata.speed(), "reach": s.automata.reach()}, "mining_levels": s.levels.duplicate(), "cogs": s.automata.cogs(), "skills": s.skills.owned(), "bench": s.bench.levels.duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
 	return out
 
 # --- Bastion tiers ------------------------------------------------------------
@@ -407,17 +408,17 @@ func _snapshot() -> Dictionary:
 # A fresh Bastion with every permanent stat at `workshop` levels and this power.
 # In-run levels are bought with the Charge the run earns, cheapest first.
 func _bastion_run(tier: int, workshop: int, power: int, ward: int, until_wave: int, build: String) -> Dictionary:
-	var b = Bastion.new()
-	b.tier = tier
-	b.power = power
-	b.ward = ward
-	for stat in b.STATS:
-		b.workshop[stat] = workshop
+	var b = World.create_bastion()
+	b.restore_wallet({"marks":str(b.marks()),"power":power})
+	b.configure_ward(ward)
+	var levels:Dictionary=b.workshop()
+	for stat in b.STATS:levels[stat]=workshop
+	b.restore_defense({"tier":tier,"workshop":levels,"best":b.best()})
 	if build != "" and b.has_method("equip_build"):
 		b.equip_build(build)
 	b.start(77, 0)
 	var seconds := 0
-	while b.running and seconds < 7200 and b.best[tier - 1] < until_wave:
+	while b.running() and seconds < 7200 and b.best()[tier - 1] < until_wave:
 		for round_number in range(100):
 			var best := ""
 			var price := 0
@@ -430,11 +431,11 @@ func _bastion_run(tier: int, workshop: int, power: int, ward: int, until_wave: i
 			b.upgrade(best)
 		b.advance(20)
 		seconds += 1
-	return {"cleared": b.best[tier - 1], "seconds": seconds, "marks": b.run_marks, "kills": b.kills}
+	return {"cleared": b.best()[tier - 1], "seconds": seconds, "marks": b.run_marks(), "kills": b.kills()}
 
 # For each tier and milestone wave: the least permanent level that gets there.
 func _tiers(options: Dictionary) -> void:
-	var probe = Bastion.new()
+	var probe = World.create_bastion()
 	var most: int = probe.workshop_max() if probe.has_method("workshop_max") else probe.WORKSHOP_MAX
 	var power: int = int(options.get("power", MineBalance.power_max))
 	var ward := int(options.get("ward", "3"))
@@ -470,8 +471,8 @@ func _tiers(options: Dictionary) -> void:
 # From a new Bastion, paid for by nothing but the Marks its own runs earn: run the
 # highest open tier until the wall, then spend on the cheapest workshop level.
 func _ladder(options: Dictionary) -> void:
-	var b = Bastion.new()
-	b.power = int(options.get("power", "1"))
+	var b = World.create_bastion()
+	b.restore_wallet({"marks":str(b.marks()),"power":int(options.get("power","1"))})
 	var runs := 0
 	var seconds := 0
 	var opened := 1
@@ -480,19 +481,19 @@ func _ladder(options: Dictionary) -> void:
 		b.select_tier(b.unlocked_tier())
 		b.start(77, 0)
 		var ticks := 0
-		while b.running and ticks < 7200 and b.best[b.tier - 1] < 50:
+		while b.running() and ticks < 7200 and b.best()[b.tier() - 1] < 50:
 			_cheapest(b)
 			b.advance(20)
 			ticks += 1
 		seconds += ticks
 		b.retire()
 		_cheapest(b)
-		if b.unlocked_tier() > opened or b.best[Bastion.MAX_TIER - 1] >= 25:
+		if b.unlocked_tier() > opened or b.best()[Bastion.MAX_TIER - 1] >= 25:
 			opened = b.unlocked_tier()
-			print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best, "workshop": b.workshop["force"], "marks": b.marks}))
-			if b.best[Bastion.MAX_TIER - 1] >= 25:
+			print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best(), "workshop": b.workshop()["force"], "marks": b.marks()}))
+			if b.best()[Bastion.MAX_TIER - 1] >= 25:
 				return
-	print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best, "stopped": true}))
+	print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best(), "stopped": true}))
 
 # Buys the cheapest affordable level until nothing more can be paid for.
 func _cheapest(b) -> void:
@@ -542,4 +543,4 @@ func _holdings(state) -> Dictionary:
 	var bars := 0
 	for amount in state.refinery.stock():
 		bars += amount
-	return {"ore": ore, "bars": bars, "cogs": state.automata.cogs(), "xp": state.xp.total(), "deepest": state.mining.deepest, "marks": state.bastion.marks, "wave": state.bastion.wave}
+	return {"ore": ore, "bars": bars, "cogs": state.automata.cogs(), "xp": state.xp.total(), "deepest": state.mining.deepest, "marks": state.bastion.marks(), "wave": state.bastion.wave()}

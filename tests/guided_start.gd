@@ -42,7 +42,7 @@ func _run() -> void:
 	main.guide_go.pressed.emit()
 	main.defense_start.pressed.emit()
 	main._process(30.0)
-	check(g.step() == g.CACHE and s.bastion.best[0] == 1, "first wave credited")
+	check(g.step() == g.CACHE and s.bastion.best()[0] == 1, "first wave credited")
 	main.guide_go.pressed.emit()
 	for index in range(s.mining.nodes.size()):
 		while s.mining.nodes[index] > 0:
@@ -50,12 +50,12 @@ func _run() -> void:
 	main.cache_meter.pressed.emit()
 	check(g.step() == g.DRILL, "opened cache credited")
 	for minute in range(12):
-		if s.bastion.marks >= 10:
+		if s.bastion.marks() >= 10:
 			break
-		if not s.bastion.running:
+		if not s.bastion.running():
 			main.defense_start.pressed.emit()
 		main._process(60.0)
-	check(s.bastion.marks >= 10 and g.destination(s) == "Excavation", "earned research cost during guided session")
+	check(s.bastion.marks() >= 10 and g.destination(s) == "Excavation", "earned research cost during guided session")
 	main.research_button.pressed.emit()
 	main.auto.button_pressed = true
 	main._refresh()

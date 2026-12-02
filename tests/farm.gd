@@ -404,9 +404,9 @@ func _guardian_tonic() -> void:
 
 func _bastion_draught() -> void:
 	var s = _deep(10)
-	s.bastion.draught = 25
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"draught":25})
 	check(s.bastion.damage_taken(100) == 100 * 100 / (100 + s.bastion.armor()) * 75 / 100 and s.bastion.damage_taken(1) == 1, "the draught softens hits, at least 1")
-	s.bastion.draught = 0
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"draught":0})
 	_give(s, "bulwark")
 	check(s.provision_use("bulwark", false), "drunk")
 	check(s.start_run(), "a run")
@@ -414,15 +414,15 @@ func _bastion_draught() -> void:
 	s.advance(300)
 	check(farm.state_view().slots.tonic.left == 3600, "session time does not use it")
 	s.advance_bastion(4)
-	check(farm.state_view().slots.tonic.left == 3596 and s.bastion.draught == 0, "four combat ticks, and the value is cleared after")
+	check(farm.state_view().slots.tonic.left == 3596 and s.bastion.draught() == 0, "four combat ticks, and the value is cleared after")
 	s.bastion.pause()
 	s.advance_bastion(4)
 	check(farm.state_view().slots.tonic.left == 3596, "paused: nothing used")
 	s.bastion.resume()
 	preload("res://tests/component_fixture.gd").farm_nested(farm,"slots","tonic","left",3)
-	var clock: int = s.bastion.clock
+	var clock: int = s.bastion.clock()
 	s.advance_bastion(8)
-	check(not farm.state_view().slots.has("tonic") and s.bastion.clock - clock == 8, "ends inside a step, the rest still fought")
+	check(not farm.state_view().slots.has("tonic") and s.bastion.clock() - clock == 8, "ends inside a step, the rest still fought")
 	check(farm.banner("bastion") == "", "gone from the Bastion banner")
 
 func _flasks() -> void:
@@ -478,7 +478,7 @@ func _away() -> void:
 func _reforge() -> void:
 	var s = _deep(20)
 	var farm = s.ventures.farm
-	s.bastion.best[0] = 100
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],100)
 	s.raise_rank("farm_burner")
 	s.farm_plant(0, "embercap")
 	s.advance(100)

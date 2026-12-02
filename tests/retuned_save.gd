@@ -218,7 +218,7 @@ func _prestige() -> void:
 	_cuts(d, "automatic Reforge settings past both ends", func(s): return [s.bench.auto_floor, s.bench.auto_wait], [Bench.floor_low(), Bench.WAITS[-1]])
 
 func _bastion() -> void:
-	var base := Bastion.new()
+	var base := preload("res://simulation/world.gd").create_bastion()
 	var tiers: int = base.MAX_TIER
 	var best: Array = []
 	for i in range(tiers + 2):
@@ -228,17 +228,17 @@ func _bastion() -> void:
 	var workshop: int = base.workshop_max() + 4
 	for stat in d.defense.workshop:
 		d.defense.workshop[stat] = workshop
-	_keeps(d, "tiers and workshop above the top", func(s): return [s.bastion.best.size(), s.bastion.best[-1], s.bastion.workshop.bulwark], [tiers + 2, tiers + 4, workshop])
+	_keeps(d, "tiers and workshop above the top", func(s): return [s.bastion.best().size(), s.bastion.best()[-1], s.bastion.workshop().bulwark], [tiers + 2, tiers + 4, workshop])
 	d = _state()
 	d.defense.best = [4, 2]
-	_keeps(d, "fewer tiers than today", func(s): return [s.bastion.best.size(), s.bastion.best[0], s.bastion.best[1], s.bastion.best[-1]], [tiers, 4, 2, 0])
+	_keeps(d, "fewer tiers than today", func(s): return [s.bastion.best().size(), s.bastion.best()[0], s.bastion.best()[1], s.bastion.best()[-1]], [tiers, 4, 2, 0])
 	d = _state()
 	d.defense.tier = 3
-	_keeps(d, "a chosen tier that is locked now", func(s): return s.bastion.tier, 3)
+	_keeps(d, "a chosen tier that is locked now", func(s): return s.bastion.tier(), 3)
 	# Marks and Bastion power are only read from a save that has them all.
 	d = _state()
 	d.power = MineBalance.power_max + 5
-	_keeps(d, "defense power above the top", func(s): return s.bastion.power, MineBalance.power_max + 5)
+	_keeps(d, "defense power above the top", func(s): return s.bastion.power(), MineBalance.power_max + 5)
 
 func _gathering() -> void:
 	var d := _state()

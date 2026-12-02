@@ -139,10 +139,10 @@ func show_state(s) -> void:
 	_show_completion(s)
 	var tier := 0
 	var wave := 0
-	for i in range(s.bastion.best.size()):
-		if s.bastion.best[i] > 0:
+	for i in range(s.bastion.best().size()):
+		if s.bastion.best()[i] > 0:
 			tier = i + 1
-			wave = s.bastion.best[i]
+			wave = s.bastion.best()[i]
 	var goals = s.ventures.goals
 	var finds := 0
 	var items := 0
@@ -166,7 +166,7 @@ func show_state(s) -> void:
 		"skills": of(s.skills.size(), SkillTree.SKILLS.size()), "research": of(s.research.state_view().done.size(), Research.PROJECTS.size()),
 		"automata": of(s.automata.count(), Swarm.MAX_COUNT), "cogs": str(statistics.cogs),
 		"wave": "None yet" if tier == 0 else "Tier %d, wave %d" % [tier, wave], "tiers": of(s.bastion.unlocked_tier(), s.bastion.MAX_TIER),
-		"waves": str(s.bastion.cleared_waves), "runs": str(s.bastion.run_serial), "marks": str(statistics.marks),
+		"waves": str(s.bastion.cleared_waves()), "runs": str(s.bastion.run_serial()), "marks": str(statistics.marks),
 		"feats": of(goals.state_view().feats.size(), Goals.ACHIEVEMENTS.size()), "trials": of(goals.state_view().passed.size(), Goals.TRIALS.size()), "mastery": of(mastered, steps),
 		"tasks": str(goals.measure(s, "tasks")), "contracts": str(goals.state_view().contracts), "finds": of(finds, items),
 		"reforges": str(s.reforges), "heirlooms": str(s.heirlooms.size() + s.great_heirlooms.size()),

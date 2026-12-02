@@ -14,16 +14,16 @@ func _initialize() -> void:
 		if not BastionView.ENEMY_SIZE.has(kind):
 			failures.append("no size for %s" % kind)
 	# Drawing reads the run but must never change it.
-	var run = Bastion.new()
+	var run = preload("res://simulation/world.gd").create_bastion()
 	run.start()
 	run.advance(200)
-	var before: Array = [run.health, run.kills, run.charge, run.clock, run.enemies.duplicate(true)]
+	var before: Array = [run.health(), run.kills(), run.charge(), run.clock(), run.enemies().duplicate(true)]
 	var view := BastionView.new()
 	view.size = Vector2(500, 400)
 	root.add_child(view)
 	view.show_state(run)
 	view.notification(CanvasItem.NOTIFICATION_DRAW)
-	if before != [run.health, run.kills, run.charge, run.clock, run.enemies]:
+	if before != [run.health(), run.kills(), run.charge(), run.clock(), run.enemies()]:
 		failures.append("view changed the run")
 	for failure in failures.slice(0, 10):
 		push_error(failure)

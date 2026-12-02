@@ -17,7 +17,7 @@ func _initialize() -> void:
 	var s=Session.new()
 	s.mining.deepest=30
 	s.guardians.beaten=10
-	s.bastion.best[0]=1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	at_level(s,14)
 	var codec=Save.new()
 	var before: String=codec.encode(s,100)
@@ -25,9 +25,9 @@ func _initialize() -> void:
 	check(codec.encode(s,100)==before,"refused Reforge is unchanged")
 	s.mining.deepest=1
 	at_level(s,15)
-	s.bastion.best[0]=0
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],0)
 	check(not Reforge.preview(s).available,"first Bastion wave still required")
-	s.bastion.best[0]=1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	var offer: Dictionary=Reforge.preview(s)
 	check(offer.available and offer.temper_gain==8,"level 15 can Reforge on floor 1")
 	s.mining.deepest=30
@@ -77,7 +77,7 @@ func _initialize() -> void:
 	var high=Session.new()
 	high.mining.deepest=30
 	high.guardians.beaten=10
-	high.bastion.best[0]=1
+	preload("res://tests/component_fixture.gd").bastion_path(high.bastion,"best",[0],1)
 	at_level(high,100)
 	check(Reforge.apply(high,Reforge.revision(high)) and high.temper==53,"a retained level-100 run earns the new payout")
 	var high_raw: String=codec.encode(high,100)

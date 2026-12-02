@@ -1,0 +1,2734 @@
+{
+	"baseline": "2128645",
+	"cases": [
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"run\":{\"bars\":\"0\",\"base_ticks\":\"0\",\"charge\":\"0\",\"elapsed\":\"0\",\"enemies\":[],\"health\":\"200\",\"id\":\"1\",\"kills\":\"0\",\"kit\":{\"effects\":{},\"targeting\":\"closest\"},\"levels\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0},\"marks\":\"0\",\"mend\":0.0,\"mode\":\"tier\",\"next_id\":\"0\",\"offer\":[],\"paid\":0.0,\"perks\":[],\"reload\":0.0,\"rules\":\"f3\",\"seed\":\"342366451409620087\",\"shield\":20.0,\"spawned\":0.0,\"start\":\"0\",\"ticks\":\"0\",\"tier\":1.0,\"timers\":{},\"wave\":1.0},\"schema\":1.0,\"serial\":\"1\",\"speed\":1.0,\"status\":\"running\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":14.0,\"defense\":{\"best\":[30.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":5.0,\"force\":5.0,\"mend\":5.0,\"plating\":5.0,\"salvage\":5.0,\"tempo\":5.0}},\"floor\":14.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"1000\",\"nodes\":[\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{\"crate\":143979.0,\"parcel\":17979.0,\"star\":8979.0,\"visitor\":11979.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "active",
+			"trace": [
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "loaded",
+					"marks": "1000",
+					"runtime": {
+						"cleared": "0",
+						"run": {
+							"bars": "0",
+							"base_ticks": "0",
+							"charge": "0",
+							"elapsed": "0",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "0",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "0",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "0",
+							"offer": [],
+							"paid": 0.0,
+							"perks": [],
+							"reload": 0.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 0.0,
+							"start": "0",
+							"ticks": "0",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 1.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 1.0,
+						"status": "paused"
+					},
+					"sha256": "4c5891263f9f7941837b218850fd918d22a9e7c70872e2f8721704beaa2a8579"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "combat",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2400",
+							"charge": "8100",
+							"elapsed": "0",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "18",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "18",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 1600.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 0.0,
+							"start": "0",
+							"ticks": "2400",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "b22fd1ac8b6dc5762a71bd26488a3b6200187bfe63d9e57a1419a531e798261b"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reloaded",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "00fc56a4886b850939f456457cf3669eee4ff8ca3eb725f30fbbbef1b49c1038"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reforged",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "eac8c9400b0792389d5cb5be5dd68eefb1c0f48ccd73bce84c1290715ec7d8e2"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "away",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "9ed40cd51bf63a76a2ce5ad5ee68e4d62dc2b61d30e194424f12ec7bff64a407"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"run\":{\"bars\":\"0\",\"base_ticks\":\"0\",\"charge\":\"0\",\"elapsed\":\"0\",\"enemies\":[],\"health\":\"200\",\"id\":\"1\",\"kills\":\"0\",\"kit\":{\"effects\":{},\"targeting\":\"closest\"},\"levels\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0},\"marks\":\"0\",\"mend\":0.0,\"mode\":\"tier\",\"next_id\":\"0\",\"offer\":[],\"paid\":0.0,\"perks\":[],\"reload\":0.0,\"rules\":\"f3\",\"seed\":\"342366451409620087\",\"shield\":20.0,\"spawned\":0.0,\"start\":\"0\",\"ticks\":\"0\",\"tier\":1.0,\"timers\":{},\"wave\":1.0},\"schema\":1.0,\"serial\":\"1\",\"speed\":1.0,\"status\":\"paused\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":14.0,\"defense\":{\"best\":[30.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":5.0,\"force\":5.0,\"mend\":5.0,\"plating\":5.0,\"salvage\":5.0,\"tempo\":5.0}},\"floor\":14.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"1000\",\"nodes\":[\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{\"crate\":143979.0,\"parcel\":17979.0,\"star\":8979.0,\"visitor\":11979.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "paused",
+			"trace": [
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "loaded",
+					"marks": "1000",
+					"runtime": {
+						"cleared": "0",
+						"run": {
+							"bars": "0",
+							"base_ticks": "0",
+							"charge": "0",
+							"elapsed": "0",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "0",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "0",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "0",
+							"offer": [],
+							"paid": 0.0,
+							"perks": [],
+							"reload": 0.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 0.0,
+							"start": "0",
+							"ticks": "0",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 1.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 1.0,
+						"status": "paused"
+					},
+					"sha256": "4c5891263f9f7941837b218850fd918d22a9e7c70872e2f8721704beaa2a8579"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "combat",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2400",
+							"charge": "8100",
+							"elapsed": "0",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "18",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "18",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 1600.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 0.0,
+							"start": "0",
+							"ticks": "2400",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "b22fd1ac8b6dc5762a71bd26488a3b6200187bfe63d9e57a1419a531e798261b"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reloaded",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "00fc56a4886b850939f456457cf3669eee4ff8ca3eb725f30fbbbef1b49c1038"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reforged",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "eac8c9400b0792389d5cb5be5dd68eefb1c0f48ccd73bce84c1290715ec7d8e2"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "away",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "9ed40cd51bf63a76a2ce5ad5ee68e4d62dc2b61d30e194424f12ec7bff64a407"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"1\",\"speed\":1.0,\"status\":\"finished\",\"summary\":{\"bars\":\"0\",\"base_ticks\":\"0\",\"cleared\":0.0,\"combat_ticks\":\"0\",\"health\":\"200\",\"kills\":\"0\",\"marks\":\"0\",\"max_health\":\"200\",\"reason\":\"retired\",\"run\":\"1\",\"source\":\"\",\"stats\":{\"bulwark\":5.0,\"force\":5.0,\"mend\":5.0,\"plating\":5.0,\"salvage\":5.0,\"tempo\":5.0},\"tier\":1.0,\"unspent\":\"0\",\"wave\":1.0}},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":14.0,\"defense\":{\"best\":[30.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":5.0,\"force\":5.0,\"mend\":5.0,\"plating\":5.0,\"salvage\":5.0,\"tempo\":5.0}},\"floor\":14.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"1000\",\"nodes\":[\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{\"crate\":143979.0,\"parcel\":17979.0,\"star\":8979.0,\"visitor\":11979.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "finished",
+			"trace": [
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "loaded",
+					"marks": "1000",
+					"runtime": {
+						"cleared": "0",
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 1.0,
+						"status": "finished",
+						"summary": {
+							"bars": "0",
+							"base_ticks": "0",
+							"cleared": 0.0,
+							"combat_ticks": "0",
+							"health": "200",
+							"kills": "0",
+							"marks": "0",
+							"max_health": "200",
+							"reason": "retired",
+							"run": "1",
+							"source": "",
+							"stats": {
+								"bulwark": 5.0,
+								"force": 5.0,
+								"mend": 5.0,
+								"plating": 5.0,
+								"salvage": 5.0,
+								"tempo": 5.0
+							},
+							"tier": 1.0,
+							"unspent": "0",
+							"wave": 1.0
+						}
+					},
+					"sha256": "70705ff766084ca18498bde86af45690fc65a7e3845414780ab7a854e59b901f"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "combat",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2400",
+							"charge": "8100",
+							"elapsed": "0",
+							"enemies": [],
+							"health": "200",
+							"id": "2",
+							"kills": "18",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "18",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 1600.0,
+							"rules": "f3",
+							"seed": "265642731545593223",
+							"shield": 20.0,
+							"spawned": 0.0,
+							"start": "0",
+							"ticks": "2400",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "2",
+						"speed": 2.0,
+						"status": "running",
+						"summary": {
+							"bars": "0",
+							"base_ticks": "0",
+							"cleared": 0.0,
+							"combat_ticks": "0",
+							"health": "200",
+							"kills": "0",
+							"marks": "0",
+							"max_health": "200",
+							"reason": "retired",
+							"run": "1",
+							"source": "",
+							"stats": {
+								"bulwark": 5.0,
+								"force": 5.0,
+								"mend": 5.0,
+								"plating": 5.0,
+								"salvage": 5.0,
+								"tempo": 5.0
+							},
+							"tier": 1.0,
+							"unspent": "0",
+							"wave": 1.0
+						}
+					},
+					"sha256": "d3b2f993dea468856309b208f265c6e747a635ec784015a68e6aba475d1bbef5"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reloaded",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "2",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "265642731545593223",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "2",
+						"speed": 2.0,
+						"status": "running",
+						"summary": {
+							"bars": "0",
+							"base_ticks": "0",
+							"cleared": 0.0,
+							"combat_ticks": "0",
+							"health": "200",
+							"kills": "0",
+							"marks": "0",
+							"max_health": "200",
+							"reason": "retired",
+							"run": "1",
+							"source": "",
+							"stats": {
+								"bulwark": 5.0,
+								"force": 5.0,
+								"mend": 5.0,
+								"plating": 5.0,
+								"salvage": 5.0,
+								"tempo": 5.0
+							},
+							"tier": 1.0,
+							"unspent": "0",
+							"wave": 1.0
+						}
+					},
+					"sha256": "0f7a0d5235431f4b87833fb3771d575fcd062e127dc3a374c5694ea8134775a6"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reforged",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "2",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "265642731545593223",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "2",
+						"speed": 2.0,
+						"status": "running",
+						"summary": {
+							"bars": "0",
+							"base_ticks": "0",
+							"cleared": 0.0,
+							"combat_ticks": "0",
+							"health": "200",
+							"kills": "0",
+							"marks": "0",
+							"max_health": "200",
+							"reason": "retired",
+							"run": "1",
+							"source": "",
+							"stats": {
+								"bulwark": 5.0,
+								"force": 5.0,
+								"mend": 5.0,
+								"plating": 5.0,
+								"salvage": 5.0,
+								"tempo": 5.0
+							},
+							"tier": 1.0,
+							"unspent": "0",
+							"wave": 1.0
+						}
+					},
+					"sha256": "d2fdfa05d91bb6f3e98e60d03916b802953085a2db8b7ed83cdd96d42e431e34"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "away",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "2",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "265642731545593223",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "2",
+						"speed": 2.0,
+						"status": "running",
+						"summary": {
+							"bars": "0",
+							"base_ticks": "0",
+							"cleared": 0.0,
+							"combat_ticks": "0",
+							"health": "200",
+							"kills": "0",
+							"marks": "0",
+							"max_health": "200",
+							"reason": "retired",
+							"run": "1",
+							"source": "",
+							"stats": {
+								"bulwark": 5.0,
+								"force": 5.0,
+								"mend": 5.0,
+								"plating": 5.0,
+								"salvage": 5.0,
+								"tempo": 5.0
+							},
+							"tier": 1.0,
+							"unspent": "0",
+							"wave": 1.0
+						}
+					},
+					"sha256": "76185153d9b75122055c5e8ec0ec426ccd9eda6b1d73e21a16568b8b47a615ef"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":14.0,\"defense\":{\"best\":[30.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":5.0,\"force\":5.0,\"mend\":5.0,\"plating\":5.0,\"salvage\":5.0,\"tempo\":5.0}},\"floor\":14.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"1000\",\"nodes\":[\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{\"crate\":143979.0,\"parcel\":17979.0,\"star\":8979.0,\"visitor\":11979.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "missing-runtime",
+			"trace": [
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "loaded",
+					"marks": "1000",
+					"runtime": {
+						"cleared": "30",
+						"schema": 1.0,
+						"serial": "0",
+						"speed": 1.0,
+						"status": "idle"
+					},
+					"sha256": "a92773b731ecadad1e8c96a04e757357c212b5cf59d6670e94efa32fa086d027"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "combat",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "34",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2400",
+							"charge": "8100",
+							"elapsed": "0",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "18",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "18",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 1600.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 0.0,
+							"start": "0",
+							"ticks": "2400",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "b7d6a0f57de1b7ae2453ffed877f87cdec7a19167fa52f996a9aa3e92f5d5716"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reloaded",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "34",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "2f85da229145d166c9f3cb2320dc6efe67f830d90d48ebd27fffa3f4758992b5"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reforged",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "34",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "a29447f53fcae257797721a75e9e38a5c1acf476c365e68d9dcbe457b9c369ec"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "away",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "34",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "c27d570c8a11ac1d05415fa5fca8031fb0931b2dfcc24215b06e066a8e48abf1"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"run\":{\"bars\":\"0\",\"base_ticks\":\"0\",\"charge\":\"0\",\"elapsed\":\"0\",\"enemies\":[],\"health\":\"200\",\"id\":\"1\",\"kills\":\"0\",\"kit\":{\"effects\":{},\"targeting\":\"closest\"},\"levels\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0},\"marks\":\"0\",\"mend\":0.0,\"mode\":\"tier\",\"next_id\":\"0\",\"offer\":[],\"paid\":0.0,\"perks\":[],\"reload\":0.0,\"rules\":\"unknown\",\"seed\":\"342366451409620087\",\"shield\":20.0,\"spawned\":0.0,\"start\":\"0\",\"ticks\":\"0\",\"tier\":1.0,\"timers\":{},\"wave\":1.0},\"schema\":1.0,\"serial\":\"1\",\"speed\":1.0,\"status\":\"running\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":14.0,\"defense\":{\"best\":[30.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":5.0,\"force\":5.0,\"mend\":5.0,\"plating\":5.0,\"salvage\":5.0,\"tempo\":5.0}},\"floor\":14.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"1000\",\"nodes\":[\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{\"crate\":143979.0,\"parcel\":17979.0,\"star\":8979.0,\"visitor\":11979.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "unsupported",
+			"trace": [
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "loaded",
+					"marks": "1000",
+					"runtime": {
+						"cleared": "0",
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 1.0,
+						"status": "idle"
+					},
+					"sha256": "bd50eb6200b613eb9762431df400f4edc31b9900743c96d297e1d9ca3f99d5dd"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "combat",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2400",
+							"charge": "8100",
+							"elapsed": "0",
+							"enemies": [],
+							"health": "200",
+							"id": "2",
+							"kills": "18",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "18",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 1600.0,
+							"rules": "f3",
+							"seed": "265642731545593223",
+							"shield": 20.0,
+							"spawned": 0.0,
+							"start": "0",
+							"ticks": "2400",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "2",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "544fa5bf513f945e03c34dcb68f0be490dc777e772970d481530f56ef441a845"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reloaded",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "2",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "265642731545593223",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "2",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "7d0cbb241caaa8839c1c651bc10b887b74115a0f7a76049da657da8b2f358492"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reforged",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "2",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "265642731545593223",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "2",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "c4460f6c0a78ff0e791b2d479af18a7a2fb7a20db6e746fcd1d0c09d19d4c80f"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "away",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "2",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "265642731545593223",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "2",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "e6657e284edde45fdb064e30659d716c9c17cdc0c06a4cf51223fbdefab32c9b"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"run\":{\"bars\":\"0\",\"base_ticks\":\"0\",\"charge\":\"0\",\"elapsed\":\"0\",\"enemies\":[[\"bad\"]],\"health\":\"200\",\"id\":\"1\",\"kills\":\"0\",\"kit\":{\"effects\":{},\"targeting\":\"closest\"},\"levels\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0},\"marks\":\"0\",\"mend\":0.0,\"mode\":\"tier\",\"next_id\":\"0\",\"offer\":[],\"paid\":0.0,\"perks\":[],\"reload\":0.0,\"rules\":\"f3\",\"seed\":\"342366451409620087\",\"shield\":20.0,\"spawned\":0.0,\"start\":\"0\",\"ticks\":\"0\",\"tier\":1.0,\"timers\":{},\"wave\":1.0},\"schema\":1.0,\"serial\":\"1\",\"speed\":1.0,\"status\":\"running\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":14.0,\"defense\":{\"best\":[30.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":5.0,\"force\":5.0,\"mend\":5.0,\"plating\":5.0,\"salvage\":5.0,\"tempo\":5.0}},\"floor\":14.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"1000\",\"nodes\":[\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{\"crate\":143979.0,\"parcel\":17979.0,\"star\":8979.0,\"visitor\":11979.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "damaged",
+			"trace": [
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "loaded",
+					"marks": "1000",
+					"runtime": {
+						"cleared": "0",
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 1.0,
+						"status": "idle"
+					},
+					"sha256": "bd50eb6200b613eb9762431df400f4edc31b9900743c96d297e1d9ca3f99d5dd"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "combat",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2400",
+							"charge": "8100",
+							"elapsed": "0",
+							"enemies": [],
+							"health": "200",
+							"id": "2",
+							"kills": "18",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "18",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 1600.0,
+							"rules": "f3",
+							"seed": "265642731545593223",
+							"shield": 20.0,
+							"spawned": 0.0,
+							"start": "0",
+							"ticks": "2400",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "2",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "544fa5bf513f945e03c34dcb68f0be490dc777e772970d481530f56ef441a845"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reloaded",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "2",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "265642731545593223",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "2",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "7d0cbb241caaa8839c1c651bc10b887b74115a0f7a76049da657da8b2f358492"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reforged",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "2",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "265642731545593223",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "2",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "c4460f6c0a78ff0e791b2d479af18a7a2fb7a20db6e746fcd1d0c09d19d4c80f"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 5.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "away",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "2",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "265642731545593223",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "2",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "e6657e284edde45fdb064e30659d716c9c17cdc0c06a4cf51223fbdefab32c9b"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"run\":{\"bars\":\"0\",\"base_ticks\":\"0\",\"charge\":\"0\",\"elapsed\":\"0\",\"enemies\":[],\"health\":\"200\",\"id\":\"1\",\"kills\":\"0\",\"kit\":{\"effects\":{},\"targeting\":\"closest\"},\"levels\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0},\"marks\":\"0\",\"mend\":0.0,\"mode\":\"tier\",\"next_id\":\"0\",\"offer\":[],\"paid\":0.0,\"perks\":[],\"reload\":0.0,\"rules\":\"f3\",\"seed\":\"342366451409620087\",\"shield\":20.0,\"spawned\":0.0,\"start\":\"0\",\"ticks\":\"0\",\"tier\":1.0,\"timers\":{},\"wave\":1.0},\"schema\":1.0,\"serial\":\"1\",\"speed\":1.0,\"status\":\"running\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":14.0,\"defense\":{\"best\":[30.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":5.0,\"force\":100,\"mend\":5.0,\"plating\":5.0,\"salvage\":5.0,\"tempo\":5.0}},\"floor\":14.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"1000\",\"nodes\":[\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":100,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{\"crate\":143979.0,\"parcel\":17979.0,\"star\":8979.0,\"visitor\":11979.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "grandfathered",
+			"trace": [
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 100.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "loaded",
+					"marks": "1000",
+					"runtime": {
+						"cleared": "0",
+						"run": {
+							"bars": "0",
+							"base_ticks": "0",
+							"charge": "0",
+							"elapsed": "0",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "0",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "0",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "0",
+							"offer": [],
+							"paid": 0.0,
+							"perks": [],
+							"reload": 0.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 0.0,
+							"start": "0",
+							"ticks": "0",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 1.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 1.0,
+						"status": "paused"
+					},
+					"sha256": "5bf2408cb90c2e681d1d52fefba51e5f000439c01d5ed4472afed95861621e3b"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 100.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "combat",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2400",
+							"charge": "8100",
+							"elapsed": "0",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "18",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "18",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 1600.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 0.0,
+							"start": "0",
+							"ticks": "2400",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "ad2987a17f76843ee763574408e9af21acab42ff9cb14da9fe90b92dfa3e6bdc"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 100.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reloaded",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "1888dbd17becca52b4bd2dea45bc7e4faab4207860516fb3fb2d6b94613a2bdf"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 100.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "reforged",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "9550a79544a107279c3d4c6cbb7c97272b5c4b20059f8f025037d43969fda8cb"
+				},
+				{
+					"defense": {
+						"best": [
+							30.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0,
+							0.0
+						],
+						"tier": 1.0,
+						"workshop": {
+							"bulwark": 5.0,
+							"force": 100.0,
+							"mend": 5.0,
+							"plating": 5.0,
+							"salvage": 5.0,
+							"tempo": 5.0
+						}
+					},
+					"label": "away",
+					"marks": "1004",
+					"runtime": {
+						"cleared": "4",
+						"run": {
+							"bars": "0",
+							"base_ticks": "2461",
+							"charge": "8550",
+							"elapsed": "61",
+							"enemies": [],
+							"health": "200",
+							"id": "1",
+							"kills": "19",
+							"kit": {
+								"effects": {
+
+								},
+								"targeting": "closest"
+							},
+							"levels": {
+								"bulwark": 0.0,
+								"force": 0.0,
+								"mend": 0.0,
+								"plating": 0.0,
+								"salvage": 0.0,
+								"tempo": 0.0
+							},
+							"marks": "4",
+							"mend": 0.0,
+							"mode": "tier",
+							"next_id": "19",
+							"offer": [],
+							"paid": 4.0,
+							"perks": [],
+							"reload": 250.0,
+							"rules": "f3",
+							"seed": "342366451409620087",
+							"shield": 20.0,
+							"spawned": 1.0,
+							"start": "0",
+							"ticks": "2461",
+							"tier": 1.0,
+							"timers": {
+
+							},
+							"wave": 5.0
+						},
+						"schema": 1.0,
+						"serial": "1",
+						"speed": 2.0,
+						"status": "running"
+					},
+					"sha256": "883312a8fd7294a06d6545138408f37ba51c9c7443568cecdf36c812c822036a"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"run\":{\"bars\":\"0\",\"base_ticks\":\"0\",\"charge\":\"0\",\"elapsed\":\"0\",\"enemies\":[],\"health\":\"200\",\"id\":\"1\",\"kills\":\"0\",\"kit\":{\"effects\":{},\"targeting\":\"closest\"},\"levels\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0},\"marks\":\"0\",\"mend\":0.0,\"mode\":\"tier\",\"next_id\":\"0\",\"offer\":[],\"paid\":0.0,\"perks\":[],\"reload\":0.0,\"rules\":\"f3\",\"seed\":\"342366451409620087\",\"shield\":20.0,\"spawned\":0.0,\"start\":\"0\",\"ticks\":\"0\",\"tier\":1.0,\"timers\":{},\"wave\":1.0},\"schema\":1.0,\"serial\":\"1\",\"speed\":1.0,\"status\":\"running\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":14.0,\"defense\":{\"best\":[],\"tier\":1.0,\"workshop\":{\"bulwark\":5.0,\"force\":5.0,\"mend\":5.0,\"plating\":5.0,\"salvage\":5.0,\"tempo\":5.0}},\"floor\":14.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"1000\",\"nodes\":[\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\",\"124\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{\"crate\":143979.0,\"parcel\":17979.0,\"star\":8979.0,\"visitor\":11979.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "invalid-defense",
+			"trace": [
+				{
+					"refused": true
+				}
+			]
+		}
+	]
+}

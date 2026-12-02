@@ -57,11 +57,11 @@ func played(deepest: int = 20):
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 130)
 	preload("res://tests/component_fixture.gd").chests(s, "caches", 2)
 	preload("res://tests/component_fixture.gd").chests(s, "coffers", 2)
-	s.bastion.marks = 77
-	s.bastion.power = 4
-	s.bastion.best[0] = 26
-	s.bastion.tier = 2
-	s.bastion.workshop.force = 3
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":77})
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"power":4})
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],26)
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"tier":2})
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"workshop",["force"],3)
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(deepest))
 	s.apply_bonuses()
 	return s
@@ -117,7 +117,7 @@ func first_cycle(batch: int) -> String:
 	s.bastion.start()
 	for tick in range(0, 600, batch):
 		s.advance_bastion(mini(batch, 600 - tick))
-	check(s.bastion.best[0] == 1 and s.bastion.marks == 1, "first defense wave clears and pays")
+	check(s.bastion.best()[0] == 1 and s.bastion.marks() == 1, "first defense wave clears and pays")
 	s.bastion.retire()
 	check(not Reforge.apply(s, locked.revision), "old locked preview cannot confirm an unlocked offer")
 	check(Reforge.apply(s, Reforge.revision(s)), "first defense and excavation unlock Reforge")
@@ -153,7 +153,7 @@ func _preview_and_apply() -> void:
 	s.apply_bonuses()
 	offer = Reforge.preview(s)
 	s.mining.ores[0] += 9
-	var kept: Dictionary = {"levels": s.levels.duplicate(), "marks": s.bastion.marks, "power": s.bastion.power, "best": s.bastion.best.duplicate(), "workshop": s.bastion.workshop.duplicate()}
+	var kept: Dictionary = {"levels": s.levels.duplicate(), "marks": s.bastion.marks(), "power": s.bastion.power(), "best": s.bastion.best().duplicate(), "workshop": s.bastion.workshop().duplicate()}
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"targets":[[3]]})
 	var chests = s.chests
 	var bastion = s.bastion
@@ -167,7 +167,7 @@ func _preview_and_apply() -> void:
 		check(s.levels[id] == kept.levels[id] and s.levels[id] > 0, "keeps " + id)
 	check(s.auto_enabled and s.automation_unlocked, "keeps automation")
 	check(s.chests == chests and chests.count("rocks") == 130 and chests.count("caches") == 2 and chests.count("coffers") == 2, "keeps chests and sigils")
-	check(s.bastion == bastion and bastion.marks == kept.marks and bastion.power == kept.power and bastion.best == kept.best and bastion.workshop == kept.workshop and bastion.tier == 2, "keeps the Bastion")
+	check(s.bastion == bastion and bastion.marks() == kept.marks and bastion.power() == kept.power and bastion.best() == kept.best and bastion.workshop() == kept.workshop and bastion.tier() == 2, "keeps the Bastion")
 	check(s.temper == 14 and s.reforges == 1, "pays Temper on top of what is held")
 	check(s.heirlooms == {"maul": 2, "compass": 1} and s.heirloom_seed == 9 and s.mining.ore_percent == 110 * (100 + 10 * s.levels.seams) / 100, "keeps Heirlooms and what they do")
 	check(s.automata.targets().is_empty(), "automatons forget the old floor")
@@ -356,7 +356,7 @@ func _great() -> void:
 	check(not s.buy_great_heirloom("wedge") and s.great_heirlooms.wedge == 1, "cannot go below zero")
 	s.mining.deepest = 24
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(24))
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	var held: Dictionary = s.great_heirlooms.duplicate()
 	check(Reforge.apply(s, Reforge.revision(s)) and s.great_heirlooms == held and s.guardians.armour() == Guardians.armour_of(8) - 2 and s.veins.count("charm") == 10, "a Reforge keeps them")
 

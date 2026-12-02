@@ -1,6 +1,7 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const BastionOwner=preload("res://components/bastion/component.gd")
 const Forge=preload("res://components/forge/component.gd")
 const ForgeContent=preload("res://content/forge.gd")
 const OreStock=preload("res://contracts/ore_stock.gd")
@@ -131,11 +132,11 @@ static func bind_goals(ventures, goals) -> void:
 static func bind_goal_reset(ventures, reset: Callable) -> void:
 	ventures.goals.provider().bind_trial_reset(reset)
 static func goals_clock_frame(session) -> Dictionary:
-	return GoalsFrame.clock(session.sim_ticks,session.mining.floor_number,session.bastion.summary)
+	return GoalsFrame.clock(session.sim_ticks,session.mining.floor_number,session.bastion.summary())
 static func goals_progress_frame(session) -> Dictionary:
 	var facts:=goals_clock_frame(session)
 	facts.merge({"best_floor":session.best_floor(),"deepest":session.mining.deepest,"current_level":session.player_level(),"reforges":session.reforges,"bench_since":session.bench.since,"metrics":{
-		"rocks":session.chests.count("rocks"),"floor":session.best_floor(),"level":session.best_level(),"guardians":session.guardians.beaten,"bars":session.stats.total("bars"),"cogs":session.stats.total("cogs"),"automatons":session.automata.count(),"waves":session.bastion.cleared_waves,"geodes":session.ventures.count("geode"),"reforges":session.reforges,"finds":session.ventures.finds_view().owned.size()}})
+		"rocks":session.chests.count("rocks"),"floor":session.best_floor(),"level":session.best_level(),"guardians":session.guardians.beaten,"bars":session.stats.total("bars"),"cogs":session.stats.total("cogs"),"automatons":session.automata.count(),"waves":session.bastion.cleared_waves(),"geodes":session.ventures.count("geode"),"reforges":session.reforges,"finds":session.ventures.finds_view().owned.size()}})
 	return facts
 
 static func create_jobs():
@@ -286,7 +287,7 @@ static func bind_research_provider(adapter, owner) -> void:
 static func research_gate(session, id: String) -> bool:
 	return Ladder.has(session,"research."+id) if session.guardians!=null else session.navigation.has_access("research."+id)
 static func research_can_pay(session, bars: Dictionary, marks: int) -> bool:
-	if session.refinery==null or (marks>0 and (session.bastion==null or session.bastion.marks<marks)): return false
+	if session.refinery==null or (marks>0 and (session.bastion==null or session.bastion.marks()<marks)): return false
 	var costs: Array=[]
 	for item in bars: costs.append([item,bars[item]])
 	return session.refinery.can_take_stock(costs)
@@ -295,13 +296,13 @@ static func research_pay(session, bars: Dictionary, marks: int) -> bool:
 	var costs: Array=[]
 	for item in bars: costs.append([item,bars[item]])
 	if not session.refinery.take_stock(costs): return false
-	if marks>0: session.bastion.marks-=marks
+	if marks>0: session.bastion.take_marks(marks)
 	return true
 static func research_can_refund(session, bars: Dictionary, marks: int) -> bool:
 	return (bars.is_empty() or session.refinery!=null) and (marks==0 or session.bastion!=null)
 static func research_refund(session, bars: Dictionary, marks: int) -> void:
 	for item in bars: session.refinery.add(item,bars[item])
-	if marks>0: session.bastion.marks+=mini(marks,ResearchContent.LIMIT-session.bastion.marks)
+	if marks>0: session.bastion.give_marks(marks)
 static func research_context(session):
 	if session==null: return ResearchContext.new()
 	return ResearchContext.new(func(id):return research_gate(session,id),func():return session.reforges,
@@ -319,7 +320,7 @@ static func create_guide():
 	adapter.attach(create_guide_owner())
 	return adapter
 static func guide_frame(s)->Dictionary:
-	return GuideFrame.make(s.chests.count("rocks") if s.chests!=null else 0,s.chests.count("caches") if s.chests!=null else 0,s.refinery.stock()[0] if s.refinery!=null else 0,s.damage,s.automata.count() if s.automata!=null else 0,s.bastion.best[0] if s.bastion!=null else 0,s.bastion.marks if s.bastion!=null else 0,s.automation_unlocked,s.auto_enabled)
+	return GuideFrame.make(s.chests.count("rocks") if s.chests!=null else 0,s.chests.count("caches") if s.chests!=null else 0,s.refinery.stock()[0] if s.refinery!=null else 0,s.damage,s.automata.count() if s.automata!=null else 0,s.bastion.best()[0] if s.bastion!=null else 0,s.bastion.marks() if s.bastion!=null else 0,s.automation_unlocked,s.auto_enabled)
 
 static func create_guide_owner():
 	return Guide.new()
@@ -352,3 +353,6 @@ static func forge_take_ores(session,costs:Array)->bool:
 static func forge_ore_stock(session):
 	if session==null:return OreStock.new()
 	return OreStock.new(func():return session.mining.ores.duplicate() if session.mining!=null else [],StockPayment.new(func(costs):return forge_ore_costs(session,costs).valid,func(costs):return forge_take_ores(session,costs)))
+
+static func create_bastion()->BastionOwner:
+	return BastionOwner.new()

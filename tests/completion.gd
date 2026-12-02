@@ -82,8 +82,8 @@ func _finish(s) -> void:
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"shells":Swarm.SHELLS.keys()})
 	for id in DropBalance.lode_upgrades:
 		preload("res://tests/component_fixture.gd").lode_level(s.lodes, id, DropBalance.lode_upgrades[id].max)
-	for i in range(s.bastion.best.size()):
-		s.bastion.best[i] = s.bastion.TIER_UNLOCK_WAVE
+	for i in range(s.bastion.best().size()):
+		preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[i],s.bastion.TIER_UNLOCK_WAVE)
 	for id in PrestigeBalance.heirlooms:
 		s.heirlooms[id] = PrestigeBalance.heirlooms[id].max
 	for id in PrestigeBalance.great_heirlooms:
@@ -127,7 +127,7 @@ func _reforge_keeps() -> void:
 	var s = Session.new()
 	s.mining.deepest = PrestigeBalance.gate_level + 5
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level + 5))
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	s.guardians.beaten = preload("res://domains/mining/guardians.gd").passed_by(s.mining.deepest) # As play would have it.
 	s.levels["edge"] = 3
 	s.levels["drill"] = 2
@@ -151,7 +151,7 @@ func _cycle() -> void:
 	check(s.stats.this_cycle(s.statistics_frame()).rocks == 50 and s.stats.this_cycle(s.statistics_frame()).ore == 70 and s.stats.cycle_played(s.statistics_frame()) == 2400, "the cycle counts from the start")
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	var gain: int = Reforge.preview(s).temper_gain
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforges")
 	check(s.stats.total("temper") == gain and s.stats.view({}).best_temper == gain and s.stats.view({}).fastest == 2400, "a Reforge records its Temper and time")
@@ -173,7 +173,7 @@ func _saving() -> void:
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 9)
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	Reforge.apply(s, Reforge.preview(s).revision)
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 20)
 	var loaded = codec.decode(codec.encode(s, 1)).session

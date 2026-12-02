@@ -706,3 +706,16 @@ Mining is pending because its state/policy overlaps the explicitly reserved fina
 floor-limit checkpoint. Independent review recommends completing other owners
 first. Audit Guardians next for the same overlap, then Bastion/Tactics and aggregate
 persistence. Stage 2 remains incomplete; no new features, pushes, PRs or merges.
+
+## 2026-12-02 — Stage 2 Bastion private package
+
+Twenty-one owners extracted. Bastion has a sole public interface with private
+combat/codec helpers. Original math, schema, events and payouts remain unchanged.
+Production cannot import its test harness or private helpers; existing white-box
+scenarios use the package-owned test API. All 81 final checks passed on Godot 4.4.1;
+109 whole-save traces and seed-77 pacing match. Phone/desktop fresh/progressed
+Bastion captures inspected outside the repository.
+See [Bastion report](development/COMPONENT-BASTION-2026-12-02.md).
+Next: Tactics and unblocked persistence work. Mining/Guardians and prestige/floor-
+limit ownership remain reserved for the explicit final checkpoint. Stage 2 is
+incomplete; no new features, pushes, PRs or merges.

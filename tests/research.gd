@@ -32,7 +32,7 @@ func _rich():
 	var s = Session.new()
 	for item in range(s.refinery.stock().size()):
 		preload("res://tests/component_fixture.gd").forge_stock(s.refinery,item,1000)
-	s.bastion.marks = 1000
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":1000})
 	s.guardians.beaten = 10 # Every project open.
 	return s
 
@@ -67,13 +67,13 @@ func _queueing() -> void:
 	check(s.start_research("survey") and s.start_research("tips"), "a project can wait for one queued ahead of it")
 	check(not s.start_research("strata"), "but needs every one of them")
 	check(s.start_research("flues") and not s.start_research("tallies"), "the queue holds %d" % Research.QUEUE_MAX)
-	check(s.bastion.marks == 1000 and s.start_research("shift") == false, "a full queue takes nothing")
+	check(s.bastion.marks() == 1000 and s.start_research("shift") == false, "a full queue takes nothing")
 	s = _rich()
 	s.start_research("survey")
-	s.bastion.marks = 9
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":9})
 	check(not s.start_research("shift"), "Marks are part of the price")
-	s.bastion.marks = 10
-	check(s.start_research("shift") and s.bastion.marks == 0, "and are taken with it")
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":10})
+	check(s.start_research("shift") and s.bastion.marks() == 0, "and are taken with it")
 
 func _progress() -> void:
 	var s = _rich()
@@ -113,7 +113,7 @@ func _cancelling() -> void:
 	s.start_research("survey")
 	s.start_research("shift")
 	s.start_research("lamps")
-	check(s.cancel_research("survey") == 3 and s.research.state_view().queue.is_empty() and s.bastion.marks == 1000, "the whole chain goes, Marks returned")
+	check(s.cancel_research("survey") == 3 and s.research.state_view().queue.is_empty() and s.bastion.marks() == 1000, "the whole chain goes, Marks returned")
 
 func _effects() -> void:
 	var s = Session.new()
@@ -172,7 +172,7 @@ func _reforge() -> void:
 func _gate(s) -> void:
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 
 func _saves() -> void:
 	var save = Save.new()

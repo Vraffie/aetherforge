@@ -599,3 +599,37 @@ unblocked owners first. No Mining rules or floor-limit state moved. Stage 2 rema
 incomplete. Twenty owners/support imports, recognized private/legacy/reflection/
 alias bypasses and production cycles are enforced.
 [Compatibility evidence](development/COMPONENT-FORGE-2026-12-02.md).
+
+## 2026-12-02: Bastion private combat package
+
+World alone constructs `components/bastion/component.gd`. Its private Model owns
+mutable combat/permanent state and its private RunCodec owns run validation.
+The public owner imports only these package helpers, own Bastion content, core
+Saved and existing Mine balance for the unchanged bar-funded power action. Model
+imports only own content. RunCodec imports own schema, private Model metadata and
+shared Tactics content. Own combat content imports only Tactics content; schema
+content imports nothing. Domain Prototype/RunCodec paths are stateless metadata/
+dispatch compatibility. No component imports another component implementation.
+
+Public numeric/copied queries, original actions, Marks credit/debit, raid credit,
+effect/loadout configuration, bar-funded power payment and saved-section methods
+replace every production state access. Session keeps phase/event/statistics order;
+legacy Tactics uses only these public operations. Save wallet/defense/run restore
+points remain identical. Reforge only reads the existing first-wave gate through
+a public projection; no prestige or mine floor-limit rules move.
+
+White-box combat fixtures belong to `components/bastion/testing.gd`. Only root
+suites through tests/component_fixture use its patch/phase API; it exposes no model
+or live collection. Production imports of this harness fail architecture tests.
+All imports of private Model/RunCodec outside the owning package also fail, and
+negative fixtures prove both restrictions. A public standalone suite, historical
+whole-save traces and pacing provide external evidence independently of this
+harness. The manifest recognizes private support modules separately from the
+21 owners; unknown component modules still fail. Dynamic import checks distinguish
+real load/preload from the public reload query. Copied query results are not
+mistaken for aliases to an owner.
+
+Guardians is deferred with Mining: its beaten/ceiling and legacy floor-migration
+authority belong to the reserved final checkpoint. Next: Tactics and aggregate
+persistence, then the explicit floor-limit/prestige checkpoint. Stage 2 remains
+incomplete. [Evidence](development/COMPONENT-BASTION-2026-12-02.md).

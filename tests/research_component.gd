@@ -78,10 +78,10 @@ func _initialize() -> void:
 	check(free_marks.cancel(partial,"survey")==1,"actual old-epoch cancellation succeeds without Forge")
 	partial.bastion=bastion
 	partial.refinery=forge
-	partial.bastion.marks=Content.LIMIT-2
+	preload("res://tests/component_fixture.gd").bastion(partial.bastion,{"marks":Content.LIMIT-2})
 	preload("res://tests/component_fixture.gd").forge_stock(partial.refinery,1,Content.LIMIT-1)
 	world.research_refund(partial,{1:30},10)
-	check(partial.refinery.stock()[1]==Content.LIMIT and partial.bastion.marks==Content.LIMIT,"legacy large refund saturation preserved")
+	check(partial.refinery.stock()[1]==Content.LIMIT and partial.bastion.marks()==Content.LIMIT,"legacy large refund saturation preserved")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"research_component","passed":failures.is_empty(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

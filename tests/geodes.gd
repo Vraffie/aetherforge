@@ -151,7 +151,7 @@ func _reforge() -> void:
 	s.automation_unlocked = true
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	for i in range(10):
 		s.advance(1200)
 	var before: Dictionary = s.geodes.encode()

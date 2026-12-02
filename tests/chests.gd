@@ -33,7 +33,7 @@ func _initialize() -> void:
 	check(s.open_cache().is_empty(), "cache opened twice")
 	mine(s, 40)
 	check(s.open_cache() == ["bars", 1] and s.refinery.stock()[0] == 1, "bar supply")
-	check(s.open_cache() == ["marks", 5] and s.bastion.marks == 5, "marks supply")
+	check(s.open_cache() == ["marks", 5] and s.bastion.marks() == 5, "marks supply")
 	check(s.open_coffer() == "keen" and s.strike_damage() == 2 and s.damage == 1, "keen sigil")
 	mine(s, 480)
 	check(s.chests.coffers_ready() == 8 and s.chests.coffer_progress() == 0.0, "nine sigil coffers")
@@ -41,7 +41,7 @@ func _initialize() -> void:
 		pass
 	forget_finds(s) # These checks are about sigils alone.
 	check(s.chests.rank("keen") == 3 and s.chests.rank("ember") == 3 and s.chests.rank("ward") == 3, "final ranks")
-	check(s.refinery.duration() == 30 and s.bastion.ward == 3, "sigil effects")
+	check(s.refinery.duration() == 30 and s.bastion.ward() == 3, "sigil effects")
 	# Past the last sigil a Coffer gives only a point and costs more rocks each time.
 	check(s.chests.coffer_total(9) == 540 and s.chests.coffer_total(10) == 660 and s.chests.coffer_total(11) == 840, "later coffers cost more")
 	mine(s, 119)
@@ -61,7 +61,7 @@ func _initialize() -> void:
 	var raw: String = codec.encode(s, 100)
 	var loaded: Dictionary = codec.decode(raw)
 	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "round trip")
-	check(not loaded.is_empty() and loaded.session.refinery.duration() == 30 and loaded.session.bastion.ward == 3, "sigils reload")
+	check(not loaded.is_empty() and loaded.session.refinery.duration() == 30 and loaded.session.bastion.ward() == 3, "sigils reload")
 	var data: Dictionary = JSON.parse_string(raw)
 	data.erase("chests")
 	var old: Dictionary = codec.decode(JSON.stringify(data))
@@ -106,7 +106,7 @@ func _open_all() -> void:
 		check(total[kind] == supplies[kind], "%s adds up: %d" % [kind, total[kind]])
 	check(total.caches == 35 and total.coffers == 10 and total.geodes == 40 and total.points == 10, "counts")
 	check(total.grades[0] + total.grades[1] + total.grades[2] == 40, "every geode has a grade")
-	check(total.sigils == {"keen": 3, "ember": 3, "ward": 3} and s.bastion.ward == 3, "sigils are named once at their new rank")
+	check(total.sigils == {"keen": 3, "ember": 3, "ward": 3} and s.bastion.ward() == 3, "sigils are named once at their new rank")
 	check(s.openable() == 0 and s.open_all().is_empty(), "nothing is left")
 	var words: String = Openings.summary(total, 0)
 	check(words.begins_with("Opened 35 caches, 10 coffers and 40 geodes.") and words.contains("10 skill points") and words.contains("Keen rank 3") and not words.contains("still waiting"), "the totals in words: " + words)

@@ -146,19 +146,19 @@ func take_save_request() -> bool:
 
 func _advance_run(run_speed: int, progress: Array[Dictionary]) -> void:
 	var b = session.bastion
-	if not b.running:
+	if not b.running():
 		return
-	var paid: int = b.paid_wave
-	var tier: int = b.tier
-	var record: int = b.best[tier - 1]
+	var paid: int = b.paid_wave()
+	var tier: int = b.tier()
+	var record: int = b.best()[tier - 1]
 	session.advance_bastion_tick(run_speed)
-	if b.paid_wave > paid:
-		progress.append({"kind": "wave", "run": b.run_serial, "tier": tier, "wave": b.paid_wave})
-	if b.best[tier - 1] > record:
-		for milestone in b.milestones_between(record, b.best[tier - 1]):
-			progress.append({"kind": "milestone", "run": b.run_serial, "tier": tier, "wave": milestone[0]})
-	if b.status == b.FINISHED:
-		progress.append({"kind": "finished", "run": b.run_serial, "reason": b.summary.reason})
+	if b.paid_wave() > paid:
+		progress.append({"kind": "wave", "run": b.run_serial(), "tier": tier, "wave": b.paid_wave()})
+	if b.best()[tier - 1] > record:
+		for milestone in b.milestones_between(record, b.best()[tier - 1]):
+			progress.append({"kind": "milestone", "run": b.run_serial(), "tier": tier, "wave": milestone[0]})
+	if b.status() == b.FINISHED:
+		progress.append({"kind": "finished", "run": b.run_serial(), "reason": b.summary().reason})
 
 func _failure(error: String, value: Variant = null) -> Dictionary:
 	return {"ok": false, "error": error, "value": value, "save": false, "event": {}}

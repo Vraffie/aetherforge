@@ -167,7 +167,7 @@ func _keeping() -> void:
 	keg.restore({"stored": -1, "progress": -4, "thrown": "x"}, {})
 	check(keg.encode() == Kegs.new().encode(), "bad keg values are left out")
 	s.reforges = 0
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	s.mining.deepest = 20
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
 	var held: int = s.lodes.count("held")

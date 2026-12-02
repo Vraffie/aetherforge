@@ -29,7 +29,7 @@ static func open(s, id: String) -> bool:
 		"collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum": return s.ventures.screen_open(s, id)
 		"challenges", "records": return s.guardians.beaten >= UnlocksBalance.challenge_guardians
 		"mastery": return s.guardians.beaten >= UnlocksBalance.mastery_guardians
-		"tactics": return s.bastion.cleared_waves >= UnlocksBalance.tactics_waves or not s.tactics.cards.is_empty() or not s.tactics.modules.is_empty()
+		"tactics": return s.bastion.cleared_waves() >= UnlocksBalance.tactics_waves or not s.tactics.cards.is_empty() or not s.tactics.modules.is_empty()
 		"automatons": return s.automata.unlocked(s.damage,s.reforges)
 		"skills": return s.skills.unlocked(s.chests.coffers_earned())
 		"veins": return s.veins.unlocked(Ladder.has(s,id))
@@ -51,7 +51,7 @@ static func goal(s, id: String) -> String:
 		"companions": return "Find a companion by breaking rocks"
 		"challenges", "records": return _beat(UnlocksBalance.challenge_guardians - 1)
 		"mastery": return _beat(UnlocksBalance.mastery_guardians - 1)
-		"tactics": return "Clear %d Bastion waves (%d/%d)" % [UnlocksBalance.tactics_waves, s.bastion.cleared_waves, UnlocksBalance.tactics_waves]
+		"tactics": return "Clear %d Bastion waves (%d/%d)" % [UnlocksBalance.tactics_waves, s.bastion.cleared_waves(), UnlocksBalance.tactics_waves]
 		"automatons": return "Upgrade your pickaxe"
 		"skills": return "Break %d rocks (%d/%d)" % [s.chests.coffer_total(1), s.chests.count("rocks"), s.chests.coffer_total(1)]
 		"reforge": return "Research automatic mining, or reach player level %d" % PrestigeBalance.gate_level

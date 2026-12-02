@@ -70,7 +70,7 @@ static func most_per_reforge() -> int:
 	return _with_bonus(most_base_pay(), bonus_percent({"quench": PrestigeBalance.heirlooms.quench.max}, {"anvil": PrestigeBalance.great_heirlooms.anvil.max}))
 
 static func defense_ready(s) -> bool:
-	return s.reforges > 0 or s.bastion.best[0] >= 1
+	return s.reforges > 0 or s.bastion.best()[0] >= 1
 
 # Changes whenever what a Reforge would pay changes. Held amounts are left out:
 # mining keeps adding to them while the player reads the preview.

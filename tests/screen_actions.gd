@@ -96,10 +96,10 @@ func _excavation() -> void:
 	main.repeat_button.button_pressed = false
 	check(not s.mining.repeating, "repeat off")
 	main.research_button.pressed.emit()
-	check(not s.automation_unlocked and s.bastion.marks == 0, "research needs Marks")
-	s.bastion.marks = 25
+	check(not s.automation_unlocked and s.bastion.marks() == 0, "research needs Marks")
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":25})
 	main.research_button.pressed.emit()
-	check(s.automation_unlocked and s.bastion.marks == 15, "research costs 10 Marks")
+	check(s.automation_unlocked and s.bastion.marks() == 15, "research costs 10 Marks")
 	main.auto.button_pressed = true
 	check(s.auto_enabled, "auto mining on")
 	main.auto.button_pressed = false
@@ -141,18 +141,18 @@ func _forge_and_chests() -> void:
 	check(offered > 1 and s.damage == damage + 1 + offered, "bulk buying takes every level it can")
 	main.buy_mode.button_pressed = false
 
-	var power: int = s.bastion.power
+	var power: int = s.bastion.power()
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,5)
 	main.defense_upgrade.pressed.emit()
-	check(s.bastion.power == power + 1 and s.refinery.stock()[0] == 3, "defense power costs two bars")
+	check(s.bastion.power() == power + 1 and s.refinery.stock()[0] == 3, "defense power costs two bars")
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,1)
 	main.defense_upgrade.pressed.emit()
-	check(s.bastion.power == power + 1 and s.refinery.stock()[0] == 1, "defense power needs two bars")
-	s.bastion.power = 20
+	check(s.bastion.power() == power + 1 and s.refinery.stock()[0] == 1, "defense power needs two bars")
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"power":20})
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,5)
 	main.defense_upgrade.pressed.emit()
-	check(s.bastion.power == 20 and s.refinery.stock()[0] == 5, "defense power stops at 20")
-	s.bastion.power = power
+	check(s.bastion.power() == 20 and s.refinery.stock()[0] == 5, "defense power stops at 20")
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"power":power})
 	check(saved() == 0, "forge actions do not save at once")
 
 	main.cache_meter.pressed.emit()
@@ -168,52 +168,52 @@ func _forge_and_chests() -> void:
 func _bastion() -> void:
 	var s = main.session
 	var bastion = s.bastion
-	bastion.best[0] = 100 # Enough to open the next tier.
+	preload("res://tests/component_fixture.gd").bastion_path(bastion,"best",[0],100) # Enough to open the next tier.
 	main._refresh()
 	main.tier_up.pressed.emit()
-	check(bastion.tier == 2, "tier up")
+	check(bastion.tier() == 2, "tier up")
 	main.tier_down.pressed.emit()
-	check(bastion.tier == 1, "tier down")
+	check(bastion.tier() == 1, "tier down")
 	var stat: String = main.cards.keys()[0]
-	bastion.marks = 10000
-	var marks: int = bastion.marks
+	preload("res://tests/component_fixture.gd").bastion(bastion,{"marks":10000})
+	var marks: int = bastion.marks()
 	var price: int = bastion.workshop_cost(stat)
 	main.cards[stat].buy.pressed.emit()
-	check(bastion.workshop[stat] == 1 and bastion.marks == marks - price, "workshop level costs Marks")
+	check(bastion.workshop()[stat] == 1 and bastion.marks() == marks - price, "workshop level costs Marks")
 	check(not main.retire_button.visible and main.wave_label.text == "Bastion idle", "idle offers only a start")
 	main.defense_start.pressed.emit()
-	check(bastion.running and main.retire_button.visible and main.defense_start.text == "Pause run", "starts a run")
-	bastion.charge = 1000000
+	check(bastion.running() and main.retire_button.visible and main.defense_start.text == "Pause run", "starts a run")
+	preload("res://tests/component_fixture.gd").bastion(bastion,{"charge":1000000})
 	main.cards[stat].buy.pressed.emit()
-	check(bastion.run_levels[stat] == 1 and bastion.workshop[stat] == 1, "during a run the card buys a run level")
+	check(bastion.run_levels()[stat] == 1 and bastion.workshop()[stat] == 1, "during a run the card buys a run level")
 	main.defense_start.pressed.emit()
-	check(bastion.status == bastion.PAUSED and main.defense_start.text == "Resume run", "pauses the run")
+	check(bastion.status() == bastion.PAUSED and main.defense_start.text == "Resume run", "pauses the run")
 	check(main.wave_label.text.begins_with("Paused at wave") and main.run_note.visible and main.retire_button.visible, "a paused run says so: " + main.wave_label.text)
 	check(main.tier_up.disabled and main.defense_status.text.begins_with("Run upgrades"), "a paused run is still the active run")
 	main._advance(40)
-	check(bastion.clock == 0 and bastion.status == bastion.PAUSED, "a paused run does not fight")
+	check(bastion.clock() == 0 and bastion.status() == bastion.PAUSED, "a paused run does not fight")
 	main.defense_start.pressed.emit()
-	check(bastion.running and main.defense_start.text == "Pause run", "resumes the run")
+	check(bastion.running() and main.defense_start.text == "Pause run", "resumes the run")
 	main.retire_button.pressed.emit()
 	check(not bastion.has_active_run() and not main.retire_button.visible, "retires the run")
 	check(main.wave_label.text.begins_with("Retired at wave") and main.run_note.text.begins_with("Last run, tier 1"), "the result is shown: " + main.run_note.text)
 	main.speed_button.pressed.emit()
-	check(bastion.speed == 2 and main.speed_button.text == "×2", "run speed cycles")
+	check(bastion.speed() == 2 and main.speed_button.text == "×2", "run speed cycles")
 	check(saved() == 7, "each run change, defense purchase and speed saves at once")
 	main.defense_start.pressed.emit()
 	saved()
 	main._notification(Node.NOTIFICATION_APPLICATION_PAUSED)
-	check(bastion.status == bastion.PAUSED and saved() == 1, "leaving the app pauses the run and saves")
+	check(bastion.status() == bastion.PAUSED and saved() == 1, "leaving the app pauses the run and saves")
 	main._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
-	check(bastion.status == bastion.PAUSED, "and it waits for the player")
+	check(bastion.status() == bastion.PAUSED, "and it waits for the player")
 	saved()
 	main.retire_button.pressed.emit()
-	for key in bastion.workshop:
-		bastion.workshop[key] = bastion.workshop_max()
+	for key in bastion.workshop():
+		preload("res://tests/component_fixture.gd").bastion_path(bastion,"workshop",[key],bastion.workshop_max())
 	main._refresh()
 	check(main.cards[stat].buy.text == "Maxed until tier %d" % (bastion.unlocked_tier() + 1), "a full Workshop names the next cap: " + main.cards[stat].buy.text)
-	for key in bastion.workshop:
-		bastion.workshop[key] = 1 if key == stat else 0
+	for key in bastion.workshop():
+		preload("res://tests/component_fixture.gd").bastion_path(bastion,"workshop",[key],1 if key == stat else 0)
 	saved()
 
 func _automata() -> void:

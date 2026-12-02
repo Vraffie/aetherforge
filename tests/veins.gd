@@ -244,7 +244,7 @@ func _keeping() -> void:
 		wrong[key] = list
 	bad.restore(wrong)
 	check(bad.encode() == empty, "bad values are left out")
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	s.mining.deepest = 20
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
 	var kept: Dictionary = s.veins.encode()

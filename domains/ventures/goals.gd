@@ -213,7 +213,7 @@ func _milestones(s) -> Dictionary:
 	var tier: int = s.bastion.unlocked_tier()
 	var text := "Tier %d of %d open" % [tier, s.bastion.MAX_TIER]
 	if tier < s.bastion.MAX_TIER:
-		text += " · the next opens at wave %d on tier %d (best %d)" % [s.bastion.TIER_UNLOCK_WAVE, tier, s.bastion.best[tier - 1]]
+		text += " · the next opens at wave %d on tier %d (best %d)" % [s.bastion.TIER_UNLOCK_WAVE, tier, s.bastion.best()[tier - 1]]
 	rows.append(_row("Bastion tiers", text))
 	return _section("Milestones", "", rows)
 

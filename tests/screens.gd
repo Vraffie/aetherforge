@@ -67,7 +67,7 @@ func _saving() -> void:
 	s.set_pins(["reforge"])
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.navigation.pins() == ["reforge"], "Reforge keeps the pins")
 
 func _locked(s) -> Array:
@@ -86,7 +86,7 @@ func _ladder() -> void:
 	check(Ladder.has(s, "research.survey"), "what no guardian holds is open")
 	s.temper = 1000
 	preload("res://tests/component_fixture.gd").research_done(s.research,["survey"],true)
-	s.bastion.marks = 100000
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":100000})
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	check(not s.buy_bench("clockwork") and not s.research.can_start(s, "lodes"), "the bench and research wait for their guardian")
 	s.guardians.beaten = 6
@@ -97,7 +97,7 @@ func _ladder() -> void:
 	check(s.navigation.fresh() == ["research", "reforge"] and s.buy_bench("clockwork"), "the bench item opens and marks Reforge")
 	s.temper = 0
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,0)
-	s.bastion.marks = 0
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":0})
 	s.reforges = 1
 	var loaded = codec.decode(codec.encode(s, 1)).session
 	check(loaded.navigation.fresh() == s.navigation.fresh() and loaded.navigation.access().is_empty(), "the marks survive a reload")
@@ -178,7 +178,7 @@ func _unlocking() -> void:
 	# What was open stays open after a Reforge resets the pickaxe and the floor.
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	check(Reforge.apply(s, Reforge.preview(s).revision) and _locked(s) == ["collections", "companions", "tactics"], "Reforge locks nothing")
 	check(_locked(codec.decode(codec.encode(s, 1)).session) == ["collections", "companions", "tactics"], "nor does a reload")
 	# Games from before the Reforge count.

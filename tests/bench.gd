@@ -69,7 +69,7 @@ func _effects() -> void:
 	check(s.sell_ore(0, 100) and s.market.balance() == gold, "the sale pays what it showed")
 	check(s.guardians.blow(s) == s.guardians.blow(plain) * 2, "double damage to guardians at the top level")
 	deepen(s, 20)
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.damage == 9, "the pickaxe starts higher")
 	check(s.bench.level("edge") == 8, "the Bench is kept")
 
@@ -101,7 +101,7 @@ func _automatic() -> void:
 	check(s.bench.auto_on and s.bench.since == s.sim_ticks, "it stays on and the wait restarts")
 	deepen(s, 25)
 	check(game.step(1200 - 1).is_empty(), "not again before the wait")
-	s.bastion.best[0] = 0
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],0)
 	s.reforges = 0
 	s.sim_ticks += wait
 	check(game.step(1).is_empty(), "the first Reforge rules still hold")

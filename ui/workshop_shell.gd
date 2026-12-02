@@ -626,7 +626,7 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	preparations.text = working
 	preparations_box.visible = working != ""
 	var tier: int = model.mining.tier()
-	var amounts := {"ore":model.mining.ores[tier],"bar":model.refinery.stock()[tier],"gold":model.market.balance(),"marks":model.bastion.marks,"temper":model.temper,"floor":model.mining.floor_number}
+	var amounts := {"ore":model.mining.ores[tier],"bar":model.refinery.stock()[tier],"gold":model.market.balance(),"marks":model.bastion.marks(),"temper":model.temper,"floor":model.mining.floor_number}
 	for key in amounts:
 		hud_values[key].text = D.amount(amounts[key])
 		hud_values[key].tooltip_text = str(amounts[key])
@@ -733,8 +733,8 @@ func _refresh_cards(model) -> void:
 	auto_button.set_pressed_no_signal(model.auto_enabled)
 	auto_button.visible = model.automation_unlocked
 	research_auto.visible = not model.automation_unlocked
-	research_auto.disabled = model.bastion.marks < 10
-	research_auto.text = "Automatic mining · 10 Marks" if model.bastion.marks >= 10 else "Automatic mining · %d / 10 Marks" % model.bastion.marks
+	research_auto.disabled = model.bastion.marks() < 10
+	research_auto.text = "Automatic mining · 10 Marks" if model.bastion.marks() >= 10 else "Automatic mining · %d / 10 Marks" % model.bastion.marks()
 	open_waiting.disabled = model.openable() == 0
 	var counts := {"cache":model.chests.caches_ready(),"coffer":model.chests.coffers_ready(),"geode":model.geodes.waiting()}
 	for key in counts:
