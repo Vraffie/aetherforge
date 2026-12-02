@@ -92,7 +92,7 @@ static func _restore_run(run: Variant, b) -> String:
 	for key in ["id", "seed", "start", "base_ticks", "ticks", "elapsed", "next_id", "health", "charge", "kills", "marks", "bars"]:
 		if not _counter(run.get(key)):
 			return DAMAGED
-	if run.id.to_int() != b.run_serial or b.run_serial < 1 or not (run.get("mode") == MODE or (run.get("mode") == RAID and run.rules == "f3")):
+	if run.id.to_int() != b.run_serial or b.run_serial < 1 or not (run.get("mode") == MODE or (run.get("mode") == RAID and run.rules != "f1" and run.rules != "f2")):
 		return DAMAGED
 	if not _whole(run.get("tier"), b.tier, b.tier) or not _whole(run.get("wave"), 1, Bastion.MAX_BEST):
 		return DAMAGED

@@ -317,7 +317,7 @@ func _builds() -> void:
 	var high := {}
 	for build in ["", "economy", "damage", "survival"]:
 		low[build] = probe(build, 1, 16, 1)
-		high[build] = probe(build, 5, 4, 20)
+		high[build] = probe(build, 5, 8, 20)
 	var text := "%s / %s" % [low, high]
 	check(low.economy.marks > low[""].marks and low.economy.marks > low.damage.marks and low.economy.marks > low.survival.marks, "economy earns the most Marks: " + text)
 	check(low.survival.wave > low.damage.wave and low.survival.wave > low[""].wave and low.survival.wave > low.economy.wave, "survival lasts longest in a long run: " + text)

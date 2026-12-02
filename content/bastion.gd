@@ -70,7 +70,7 @@ const RAID_ELITE: int = 3
 const SPEEDS: Array[int] = [1, 2, 4]
 const MAX_ENEMIES: int = 256 # Further spawns wait until there is room.
 # Spawn and stat rules a run was started with. A saved run keeps them.
-const RULES: String = "f3"
+const RULES: String = "f4"
 # Enemy growth by rules: per wave up to LATE_WAVE, per wave after it, and per
 # tier. "f1" is kept for runs saved under it: its upper tiers could not be cleared.
 const LATE_WAVE: int = 25
@@ -79,6 +79,10 @@ const CURVES: Dictionary = {
 	"f2": {"health": [1.12, 1.06, 1.31], "damage": [1.09, 1.04, 1.21]},
 	# The "f2" curves with the threats above and a loadout carried by each run.
 	"f3": {"health": [1.12, 1.06, 1.31], "damage": [1.09, 1.04, 1.21]},
+	# The "f3" threats and loadouts with a harder start: enemies toughen faster
+	# from the first wave and each tier is a bigger step up. Upgrades, cards and
+	# modules then ease it over time.
+	"f4": {"health": [1.135, 1.05, 1.30], "damage": [1.10, 1.035, 1.20]},
 }
 const NO_KIT: Dictionary = {"targeting": "closest", "effects": {}}
 # Run counters of automatic powers and helpers, with the most each may hold.
@@ -126,13 +130,18 @@ static func _growth(curve: Array, wave_number: int, tier_number: int) -> float:
 	return pow(curve[0], wave_number - 1 - late) * pow(curve[1], late) * pow(curve[2], tier_number - 1)
 
 
+# Rules from "f3" on bring the threats, bosses and perks.
+static func _threats(ruleset: String) -> bool:
+	return ruleset != "f1" and ruleset != "f2"
+
+
 static func enemy_kind(wave_number: int, index: int, tier_number: int = 1, ruleset: String = RULES) -> String:
 	if index == enemy_count(wave_number) - 1:
 		if wave_number % 25 == 0:
-			return BOSSES[(wave_number / 25) % 3] if ruleset == "f3" else "boss"
+			return BOSSES[(wave_number / 25) % 3] if _threats(ruleset) else "boss"
 		if wave_number % 10 == 0:
 			return "elite"
-	if ruleset == "f3":
+	if _threats(ruleset):
 		var roll := spawn_step(tier_number, wave_number, index + 7919) % 100
 		for threat in THREATS:
 			if wave_number >= threat[1] and roll < threat[2]:
