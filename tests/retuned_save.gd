@@ -325,12 +325,12 @@ func _ventures() -> void:
 			queued = entry
 	d = _state()
 	d.ventures.jobs = {"left": {work.id: HIGH}, "ready": {queued.id: 500}, "queued": {queued.id: 50}, "runs": {}, "repeating": [], "cooling": {spell.id: HIGH}}
-	_keeps(d, "finished and queued work above the top", func(s): return [s.ventures.jobs.ready.get(queued.id), s.ventures.jobs.queued.get(queued.id)], [500, 50], false)
+	_keeps(d, "finished and queued work above the top", func(s): return [s.ventures.jobs.state_view().ready.get(queued.id), s.ventures.jobs.state_view().queued.get(queued.id)], [500, 50], false)
 	var loaded = _read(d)
 	if loaded != null:
-		var left: int = loaded.ventures.jobs.left.get(work.id, 0)
+		var left: int = loaded.ventures.jobs.state_view().left.get(work.id, 0)
 		check(left > 0 and left <= work.ticks * 3, "work timer cut: %d" % left)
-		check(loaded.ventures.jobs.cooling.get(spell.id) == spell.cool, "cooldown cut")
+		check(loaded.ventures.jobs.state_view().cooling.get(spell.id) == spell.cool, "cooldown cut")
 
 func _goals() -> void:
 	var trial: Dictionary = GoalContent.TRIALS[0]

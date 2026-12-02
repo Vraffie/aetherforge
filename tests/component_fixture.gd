@@ -107,3 +107,17 @@ static func goal_append(session, field: String, id: String) -> void:
 	var saved: Dictionary=session.ventures.goals.encode()
 	saved[field].append(id)
 	goals(session,{field:saved[field]})
+
+static func jobs(session, updates: Dictionary) -> void:
+	var saved: Dictionary=session.ventures.jobs.encode()
+	for key in updates: saved[key]=updates[key]
+	var world=preload("res://simulation/world.gd")
+	var replacement=world.create_jobs()
+	replacement.restore(saved)
+	assert(replacement.encode()==saved,"invalid Jobs fixture")
+	world.bind_jobs(session.ventures,replacement)
+	world.bind_job_effects(session.ventures,session.venture_jobs_changed)
+static func job_value(session, field: String, id: String, value: int) -> void:
+	var saved: Dictionary=session.ventures.jobs.encode()
+	saved[field][id]=value
+	jobs(session,{field:saved[field]})

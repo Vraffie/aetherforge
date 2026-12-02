@@ -194,23 +194,23 @@ func _stocks() -> void:
 	var s = Session.new()
 	var jobs = s.ventures.jobs
 	_run(s, 20000)
-	check(jobs.ready.is_empty() and jobs.left.is_empty(), "nothing fills before its screen opens")
+	check(jobs.state_view().ready.is_empty() and jobs.state_view().left.is_empty(), "nothing fills before its screen opens")
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 4)
 	_run(s, 17999)
-	check(jobs.ready.get("parcel", 0) == 0, "a parcel takes its time")
+	check(jobs.state_view().ready.get("parcel", 0) == 0, "a parcel takes its time")
 	_run(s, 1)
-	check(jobs.ready.get("parcel", 0) == 1, "then it waits")
+	check(jobs.state_view().ready.get("parcel", 0) == 1, "then it waits")
 	_run(s, 18000 * 20)
-	check(jobs.ready.parcel == 16 and not jobs.left.has("parcel"), "parcels stop at the store")
+	check(jobs.state_view().ready.parcel == 16 and not jobs.state_view().left.has("parcel"), "parcels stop at the store")
 	var ore: int = s.mining.ores[0]
 	check(jobs.collect(s, "parcel") and s.mining.ores[0] == ore + 960 and s.ventures.held("scrip") == 16, "all are collected at once")
 	check(not jobs.collect(s, "parcel"), "nothing left to collect")
 	_run(s, 1)
-	check(jobs.left.has("parcel"), "it fills again")
+	check(jobs.state_view().left.has("parcel"), "it fills again")
 	var away = Session.new()
 	preload("res://tests/component_fixture.gd").statistics(away, "best_floor", 4)
 	Codec.new().catch_up(away, 100, 100 + 3600)
-	check(away.ventures.jobs.ready.get("parcel", 0) == 2, "parcels fill while away")
+	check(away.ventures.jobs.state_view().ready.get("parcel", 0) == 2, "parcels fill while away")
 
 func _machines() -> void:
 	var s = Session.new()
@@ -220,18 +220,18 @@ func _machines() -> void:
 	s.mining.ores[0] = 1000
 	check(jobs.start(s, "kiln") and s.mining.ores[0] == 920, "a start is paid")
 	check(jobs.start(s, "kiln") and jobs.start(s, "kiln") and jobs.start(s, "kiln") and not jobs.start(s, "kiln"), "three may queue")
-	check(s.mining.ores[0] == 680 and jobs.queued.kiln == 3, "queued starts are paid at once")
+	check(s.mining.ores[0] == 680 and jobs.state_view().queued.kiln == 3, "queued starts are paid at once")
 	check(not jobs.toggle_repeat(s, "kiln"), "repeat is earned")
 	_run(s, 3000 * 4)
-	check(jobs.ready.kiln == 4 and jobs.runs.kiln == 4 and not jobs.left.has("kiln"), "the queue runs through")
+	check(jobs.state_view().ready.kiln == 4 and jobs.state_view().runs.kiln == 4 and not jobs.state_view().left.has("kiln"), "the queue runs through")
 	check(jobs.collect(s, "kiln") and s.ventures.held("fuel") == 4, "the kiln gives fuel")
-	check(jobs.toggle_repeat(s, "kiln") and jobs.left.has("kiln") and s.mining.ores[0] == 600, "repeat starts an idle machine")
+	check(jobs.toggle_repeat(s, "kiln") and jobs.state_view().left.has("kiln") and s.mining.ores[0] == 600, "repeat starts an idle machine")
 	_run(s, 3000 * 30)
-	check(jobs.ready.kiln == 8 and s.mining.ores[0] < 80, "it repeats while it can be paid")
+	check(jobs.state_view().ready.kiln == 8 and s.mining.ores[0] < 80, "it repeats while it can be paid")
 	s.mining.ores[0] = 80
 	_run(s, 1)
-	check(jobs.left.has("kiln"), "and picks up when ore returns")
-	check(jobs.toggle_repeat(s, "kiln") and not jobs.repeating.has("kiln"), "repeat turns off")
+	check(jobs.state_view().left.has("kiln"), "and picks up when ore returns")
+	check(jobs.toggle_repeat(s, "kiln") and not jobs.state_view().repeating.has("kiln"), "repeat turns off")
 	check(not jobs.start(s, "forage") and not jobs.start(s, "parcel") and not jobs.start(s, "nothing"), "only open work starts")
 	var damage: int = 0
 	s.damage = 100
@@ -241,7 +241,7 @@ func _machines() -> void:
 	s.ventures.give("fuel", 3)
 	check(jobs.start(s, "stoke") and s.automaton_damage(0) == (damage * 150 + 99) / 100, "fuel boosts automatons")
 	_run(s, 6000)
-	check(s.automaton_damage(0) == damage and jobs.ready.get("stoke", 0) == 0, "until it runs out")
+	check(s.automaton_damage(0) == damage and jobs.state_view().ready.get("stoke", 0) == 0, "until it runs out")
 
 func _teams_and_trades() -> void:
 	var s = Session.new()
@@ -261,14 +261,14 @@ func _teams_and_trades() -> void:
 	check(s.ventures.held("scrip") >= scrip + 1, "scrip arrives")
 	check(jobs.start(s, "survey"), "the team is free")
 	_run(s, 12000)
-	check(jobs.ready.get("visitor", 0) >= 1, "a visitor passes")
+	check(jobs.state_view().ready.get("visitor", 0) >= 1, "a visitor passes")
 	s.mining.ores[0] = 199
 	check(not jobs.can_trade(s, "visitor"), "a trade costs ore")
 	s.mining.ores[0] = 200
 	scrip = s.ventures.held("scrip")
 	check(jobs.trade(s, "visitor") and s.mining.ores[0] == 0 and s.ventures.held("scrip") == scrip + 4 and s.ventures.count("visit") == 1, "ore buys scrip")
 	for i in range(8):
-		jobs.ready["visitor"] = 1
+		preload("res://tests/component_fixture.gd").job_value(s,"ready","visitor",1)
 		jobs.collect(s, "visitor")
 	check(s.ventures.owned_in("creatures") > 0, "visitors bring creatures")
 
@@ -276,9 +276,9 @@ func _kegs_and_growth() -> void:
 	var s = Session.new()
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 7)
 	var jobs = s.ventures.jobs
-	jobs.ready["assembler"] = 5
+	preload("res://tests/component_fixture.gd").job_value(s,"ready","assembler",5)
 	preload("res://tests/component_fixture.gd").kegs(s, {"stored":2})
-	check(jobs.collect(s, "assembler") and s.kegs.count("stored") == 3 and jobs.ready.assembler == 4, "kegs come only as far as they fit")
+	check(jobs.collect(s, "assembler") and s.kegs.count("stored") == 3 and jobs.state_view().ready.assembler == 4, "kegs come only as far as they fit")
 	check(not jobs.collect(s, "assembler"), "a full rack takes none")
 	preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned","filling_rack",2)
 	check(s.ventures.equip(s, "filling_rack") and s.kegs.capacity(s.keg_effects()) == 5, "a rack holds more")
@@ -308,7 +308,7 @@ func _job_saving() -> void:
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 7)
 	var jobs = s.ventures.jobs
 	s.mining.ores[0] = 5000
-	jobs.runs["kiln"] = 3
+	preload("res://tests/component_fixture.gd").job_value(s,"runs","kiln",3)
 	check(jobs.start(s, "kiln") and jobs.start(s, "kiln") and jobs.toggle_repeat(s, "kiln"), "set work going")
 	s.ventures.give("fuel", 3)
 	jobs.start(s, "stoke")
@@ -322,13 +322,13 @@ func _job_saving() -> void:
 	data.ventures.jobs = {"left": {"kiln": -1, "nothing": 4}, "ready": {"parcel": -1}, "queued": {"parcel": -1}, "runs": {"kiln": 1}, "repeating": ["kiln", "parcel", 7]}
 	var odd: Dictionary = Codec.new().decode(JSON.stringify(data))
 	var other = odd.session.ventures.jobs
-	check(not odd.is_empty() and other.left.is_empty() and other.ready.is_empty() and other.queued.is_empty() and other.repeating.is_empty(), "bad work is dropped")
+	check(not odd.is_empty() and other.state_view().left.is_empty() and other.state_view().ready.is_empty() and other.state_view().queued.is_empty() and other.state_view().repeating.is_empty(), "bad work is dropped")
 	var one = Session.new()
 	var many = Session.new()
 	for each in [one, many]:
 		preload("res://tests/component_fixture.gd").statistics(each, "best_floor", 7)
 		each.mining.ores[0] = 5000
-		each.ventures.jobs.runs["cast"] = 3
+		preload("res://tests/component_fixture.gd").job_value(each,"runs","cast",3)
 		each.ventures.jobs.toggle_repeat(each, "cast")
 	for i in range(30):
 		one.advance(1200)
@@ -339,8 +339,8 @@ func _job_saving() -> void:
 	s.bastion.best[0] = 1
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
-	var running: Dictionary = jobs.left.duplicate()
-	check(Reforge.apply(s, Reforge.preview(s).revision) and jobs.left == running, "a Reforge keeps the work")
+	var running: Dictionary = jobs.state_view().left.duplicate()
+	check(Reforge.apply(s, Reforge.preview(s).revision) and jobs.state_view().left == running, "a Reforge keeps the work")
 
 func _rank_tables() -> void:
 	var sections: Dictionary = {}
@@ -409,26 +409,26 @@ func _spells_and_stars() -> void:
 	v.give("reagent", 100)
 	check(not jobs.start(s, "spell_edge"), "a spell needs the arcanist")
 	check(s.raise_rank("arcanist") and jobs.start(s, "spell_edge") and v.bonus("damage") == 30, "casting")
-	check(jobs.left["spell_edge"] == 6600, "training makes it last longer")
+	check(jobs.state_view().left["spell_edge"] == 6600, "training makes it last longer")
 	check(s.raise_rank("arcanist") and not jobs.start(s, "spell_seam"), "one spell at a time")
 	_run(s, 6600)
-	check(v.bonus("damage") == 0 and jobs.cooling.has("spell_edge") and not jobs.start(s, "spell_edge"), "then it rests")
+	check(v.bonus("damage") == 0 and jobs.state_view().cooling.has("spell_edge") and not jobs.start(s, "spell_edge"), "then it rests")
 	check(jobs.start(s, "spell_seam") and v.temporary_ore() == 50, "another can be cast")
 	var back: Dictionary = Codec.new().decode(Codec.new().encode(s, 0))
 	check(not back.is_empty() and back.session.ventures.jobs.encode() == jobs.encode(), "a spell survives a save")
 	_run(s, 18000)
-	check(not jobs.cooling.has("spell_edge") and jobs.start(s, "spell_edge"), "rested")
+	check(not jobs.state_view().cooling.has("spell_edge") and jobs.start(s, "spell_edge"), "rested")
 	_run(s, 4 * 9000 + 10)
-	check(jobs.ready["star"] == 4, "four stars wait")
+	check(jobs.state_view().ready["star"] == 4, "four stars wait")
 	check(s.raise_rank("scope_mirror") and s.raise_rank("scope_mirror"), "a wider mirror")
 	_run(s, 2 * 9000 + 10)
-	check(jobs.ready["star"] == 6, "room for more")
+	check(jobs.state_view().ready["star"] == 6, "room for more")
 	back = Codec.new().decode(Codec.new().encode(s, 0))
-	check(not back.is_empty() and back.session.ventures.jobs.ready.get("star", 0) == 6, "the extra stars load")
+	check(not back.is_empty() and back.session.ventures.jobs.state_view().ready.get("star", 0) == 6, "the extra stars load")
 	var caught: int = v.count("star")
 	check(s.raise_rank("scope_clock"), "the clock")
 	_run(s, 1)
-	check(not jobs.ready.has("star") and v.count("star") == caught + 6, "stars collect themselves")
+	check(not jobs.state_view().ready.has("star") and v.count("star") == caught + 6, "stars collect themselves")
 
 func _shells_and_study() -> void:
 	var s = Session.new()

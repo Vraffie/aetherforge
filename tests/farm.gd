@@ -206,7 +206,7 @@ func _stacking() -> void:
 	_give(s, "ironsap")
 	check(farm.replaces("ironsap") == "" and s.provision_use("ironsap", false) and farm.effect("reach") == 1 and farm.effect("damage") == 30, "a meal and a tonic work together")
 	# Spells and meals share one capped multiplier.
-	s.ventures.jobs.left["spell_seam"] = 9000
+	preload("res://tests/component_fixture.gd").job_value(s,"left","spell_seam",9000)
 	_give(s, "hearth_pie")
 	s.provision_use("hearth_pie", true)
 	check(s.ventures.jobs.running_bonus("ore") == 50 and s.ventures.temporary_ore() == Content.TEMPORARY_ORE_CAP, "spell and meal are capped together")
@@ -440,8 +440,8 @@ func _flasks() -> void:
 	_give(s, "keg_charge")
 	check(not s.provision_use("keg_charge", false), "not when full")
 	_give(s, "arcane_curd")
-	s.ventures.jobs.cooling["spell_seam"] = 1000
-	check(s.provision_use("arcane_curd", false) and not s.ventures.jobs.cooling.has("spell_seam"), "arcane curd rests spells")
+	preload("res://tests/component_fixture.gd").job_value(s,"cooling","spell_seam",1000)
+	check(s.provision_use("arcane_curd", false) and not s.ventures.jobs.state_view().cooling.has("spell_seam"), "arcane curd rests spells")
 	check(farm.slots.is_empty(), "flasks take no slot")
 
 # Away: by default nothing works and nothing is used; opt in for meals only.

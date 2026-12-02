@@ -407,3 +407,24 @@ bonus timing; restore emits none. Trial timers and Reforge history keep their
 original scheduling. The manifest now enforces ten owners, their allowed support
 dependencies and recognized Goals state bypasses, plus production import cycles.
 [Save and ordering details](development/COMPONENT-GOALS-2026-12-02.md).
+
+## 2026-12-02: live Job facts and ordered delivery capabilities
+
+`components/jobs/component.gd` imports only core Saved, own Jobs content and
+`contracts/job_context.gd`. Jobs content additionally imports shared Rank data
+for its unchanged historical restore ceiling. JobContext imports JobCosts and
+JobRewards only. JobRewards imports no implementation and preflights reward IDs
+and event IDs before the caller mutates stock/payment, then guarantees ordered
+synchronous grant/notification calls. General resource transactions stay Stage 3.
+
+World alone imports/constructs Jobs. It supplies live primitive fact queries,
+existing payments and reward routing to current providers. Missing sources return
+closed/zero facts or reject delivery before mutation. Effects retain the original
+venture-refresh → Session-bonus point. No owner holds Session or sibling state.
+The legacy Jobs file is a stateless projection/action and old-payment adapter;
+Farm calls public work-shortening/spell-rest operations instead of raw timers.
+Its remaining shared payment helpers await the Farm/resource-contract migration.
+UI reads detached projections. All six saved keys and merge restore are preserved.
+The architecture manifest covers eleven owners and support modules, rejects
+recognized raw/reflective/aliased Jobs state access and production import cycles.
+[Ordering and compatibility evidence](development/COMPONENT-JOBS-2026-12-02.md).

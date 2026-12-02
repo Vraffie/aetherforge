@@ -63,6 +63,7 @@ func _init() -> void:
 	mining.ceiling = guardians.ceiling()
 	World.bind_venture_effects(ventures,apply_bonuses)
 	World.bind_goal_reset(ventures,reset_trial_rocks)
+	World.bind_job_effects(ventures,venture_jobs_changed)
 
 # Primitive facts for the extracted Statistics owner; this legacy composition
 # adapter is replaced owner-by-owner as the remaining systems migrate.
@@ -725,3 +726,8 @@ func goals_clock_frame() -> Dictionary:
 	return World.goals_clock_frame(self)
 func goals_progress_frame() -> Dictionary:
 	return World.goals_progress_frame(self)
+
+func jobs_context():
+	return World.job_context(self)
+func venture_jobs_changed() -> void:
+	ventures.changed(self)

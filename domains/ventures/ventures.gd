@@ -3,7 +3,6 @@ extends RefCounted
 # what they hold, applies their rules and describes their screens. Everything is
 # earned by playing and stays through a Reforge.
 const Content = preload("res://content/ventures.gd")
-const Jobs = preload("res://domains/ventures/jobs.gd")
 const GoalContent = preload("res://content/goals.gd")
 const Farm = preload("res://domains/ventures/farm.gd")
 const FarmContent = preload("res://content/farm.gd")
@@ -20,7 +19,7 @@ signal effects_changed
 var _finds
 var _currency
 var _wallet # Public wallet port, injected only by composition; no live balance map.
-var jobs = Jobs.new()
+var jobs # Public legacy Jobs adapter, constructed by World.
 var ranks
 var farm = Farm.new()
 var _totals: Dictionary = {} # Effect to total, worked out from the above.
@@ -31,6 +30,8 @@ func _init(wallet = null, currency = null) -> void:
 	_currency=currency
 func attach_finds(provider) -> void:
 	_finds=provider
+func attach_jobs(provider) -> void:
+	jobs=provider
 func attach_goals(provider) -> void:
 	goals=provider
 func attach_ranks(provider) -> void:

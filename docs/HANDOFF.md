@@ -591,3 +591,18 @@ fresh views are fixture-rendered below their unchanged normal navigation gates.
 Next: Jobs, then Farm, preserving wake/resume/pool and callback order. Stage 2 is
 incomplete. No new chains or push/PR/merge. Final prestige/floor-limit migration
 remains last and requires permission.
+
+## 2026-12-02: Stage 2 in progress — Jobs
+
+Goals is local commit `6496a28` (70/70 official Godot 4.4.1 checks). Jobs now owns
+its six private fields, queues/repeats/pools, clocks, claims and spell effects.
+World binds live primitive facts, the old cost adapter and preflighted ordered
+reward/event delivery. Farm provisions call public timer/rest operations.
+Import, 69 suites and startup pass (71/71); the resource-audit payout anchor was
+updated and its failed check rerun. Forty historical whole-save/UI traces match;
+seed-77 two-cycle handoff pacing remains byte-identical (15.2 and 7.0 minutes).
+[Migration and evidence](development/COMPONENT-JOBS-2026-12-02.md). Supplies and
+Arcanum phone/desktop projections inspected outside repo, fresh and progressed.
+Existing crate/foundry/survey bar payouts remain unchanged; no new chains.
+Next: Farm. Stage 2 remains incomplete. No push, PR or merge; final prestige/
+floor-limit migration remains last and still needs permission.

@@ -223,21 +223,9 @@ func _flask(s, entry: Dictionary, apply: bool) -> bool:
 				s.kegs.fill(s.keg_effects())
 			return true
 		"work":
-			var shortened := false
-			for id in jobs.left:
-				var work: Dictionary = Jobs.job(id)
-				if work.kind != "work" or work.has("while") or jobs.left[id] <= 1:
-					continue
-				shortened = true
-				if apply:
-					jobs.left[id] = maxi(1, jobs.left[id] - entry.amount)
-			return shortened
+			return jobs.shorten_work(entry.amount,apply)
 		"arcane":
-			var resting: Array = jobs.cooling.keys().filter(func(id: String) -> bool: return Jobs.job(id).get("pool", "") == "spell")
-			if apply:
-				for id in resting:
-					jobs.cooling.erase(id)
-			return not resting.is_empty()
+			return jobs.clear_spell_rest(apply)
 	return false
 
 # What is working.

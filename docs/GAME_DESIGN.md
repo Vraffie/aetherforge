@@ -1205,3 +1205,12 @@ private Goals owner. Existing rewards, timing, event ordering, thirteen saved
 fields and Reforge retention remain unchanged. Challenges/Mastery/Records keep
 their screen IDs and use public projections. No new gameplay or supply chain.
 [Migration and verification](development/COMPONENT-GOALS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Jobs owner
+
+Timed work, stocks, paid queues, repeats, shared pools, spell cooldowns and reward
+collection now have a private Jobs owner. Existing six-field saved data, rewards,
+Reforge retention, time-away behavior and UI remain unchanged. Farm provisions
+use public timer operations. The three existing bar-paying jobs remain unchanged;
+no new recipes or bar routes are added.
+[Migration and verification](development/COMPONENT-JOBS-2026-12-02.md).

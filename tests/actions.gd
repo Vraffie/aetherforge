@@ -173,12 +173,12 @@ func _play_everything() -> String:
 	run.call("venture_upgrade", {"id": "card_pickman"})
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 20)
 	run.call("venture_start", {"id": "cast"})
-	s.ventures.jobs.ready["cast"] = 1
+	preload("res://tests/component_fixture.gd").job_value(s,"ready","cast",1)
 	run.call("venture_collect", {"id": "cast"})
-	s.ventures.jobs.ready["visitor"] = 1
+	preload("res://tests/component_fixture.gd").job_value(s,"ready","visitor",1)
 	s.mining.ores.fill(1000)
 	run.call("venture_trade", {"id": "visitor"})
-	s.ventures.jobs.runs["cast"] = 3
+	preload("res://tests/component_fixture.gd").job_value(s,"runs","cast",3)
 	run.call("venture_repeat", {"id": "cast"})
 	run.call("venture_raise", {"id": "statue_miner"})
 	run.call("goal_claim", {"id": "feat:feat_gate"}) # Guardians are beaten above.

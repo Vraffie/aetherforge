@@ -98,7 +98,7 @@ func build(include_dependencies: bool = true) -> Dictionary:
 		if not job.reward.is_empty():
 			_resource("ready."+job.id,job.title+" ready","jobs","kept","ventures.jobs.ready."+job.id)
 			_op("produce."+job.id,inputs,[_one("ready."+job.id)],job.ticks,true,"content/jobs.gd:"+job.id,"Pool=%s; queue=%d; store=%d; repeat=%s. Requires collect. Team output scales with companion levels. Gate: section=%s, rank=%s, companions=%d." % [job.get("pool","independent"),job.get("queue",0),job.get("store",Jobs.WORK_STORE),str(job.get("repeat",false)),job.section,str(job.get("rank",[])),job.get("companions",0)])
-			_op("collect."+job.id,[_one("ready."+job.id)],outputs,0,true,"domains/ventures/jobs.gd:_pay_out","Ore/bars resolve deepest at COLLECTION; Cogs scale by floor; XP scales by rock XP. Rewards may also emit find events.")
+			_op("collect."+job.id,[_one("ready."+job.id)],outputs,0,true,"components/jobs/component.gd:_pay_out","Ore/bars resolve deepest at COLLECTION; Cogs scale by floor; XP scales by rock XP. Rewards may also emit find events.")
 		else:
 			_op("run."+job.id,inputs,[],job.ticks,true,"content/jobs.gd:"+job.id,"Timed effect %s; cooldown %d ticks; no job cancellation exists." % [str(job.get("while",{})),job.get("cool",0)])
 		if job.has("trade"):
