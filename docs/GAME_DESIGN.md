@@ -1141,62 +1141,62 @@ change; the proposed component extraction is not implemented by this commit.
 Statistics is the first extracted component. Counters, bests and cycle snapshots
 now have a private owner, detached views and primitive clock/rock facts. Gameplay,
 serialized keys, retention, reward timing and partial-cycle loading stay identical.
-No chain or new player action is added. [Migration and verification](development/COMPONENT-STATISTICS-2026-12-02.md).
+No chain or new player action is added. [Migration and verification](development/COMPONENTS-2026-12-02.md#statistics-extraction).
 
 ## 2026-12-02: Stage 2 — Chests and sigils owner
 
 Chests now owns cache/coffer progress, sigil ranks and its original saved section.
 Rewards, costs, rock thresholds, current and grandfathered counts, Reforge retention
-and visible screens remain unchanged. [Migration and evidence](development/COMPONENT-CHESTS-2026-12-02.md).
+and visible screens remain unchanged. [Migration and evidence](development/COMPONENTS-2026-12-02.md#chests-and-sigils-extraction).
 
 ## 2026-12-02: Stage 2 — Geodes owner
 
 Geodes now owns its counters, deterministic openings and both bad-luck limits.
 Shared chance math moved unchanged into core; displayed odds use own content.
 Rewards, saved data, Reforge retention and mining/event timing stay identical.
-[Migration and evidence](development/COMPONENT-GEODES-2026-12-02.md).
+[Migration and evidence](development/COMPONENTS-2026-12-02.md#geodes-extraction).
 
 ## 2026-12-02: Stage 2 — Lode owner
 
 Lode now owns stock, upgrade and per-rock counters, pity, save restore and its
 existing visibility predicate. Research, effects, costs, grandfathered ownership
 and Reforge retention stay identical. No floor-limit code or gameplay numbers
-change. [Migration and verification](development/COMPONENT-LODES-2026-12-02.md).
+change. [Migration and verification](development/COMPONENTS-2026-12-02.md#lode-extraction).
 
 ## 2026-12-02: Stage 2 — Kegs owner
 
 Kegs now owns charges, refill timing, wick count and its existing eligibility
 checks. Lode effects arrive as primitive facts. Job rewards, provision fills,
 damage, haste/away behavior, saved data and Reforge retention stay identical.
-[Migration and verification](development/COMPONENT-KEGS-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#kegs-extraction).
 
 ## 2026-12-02: Stage 2 — Veins owner
 
 Veins now owns surveys, carvings, stocks, pity, fractions, seen versions and find
 announcements. Surveys consume the same existing bars through a public payment
 port, then the same held veins. Rewards, costs, gates, saves and Reforge retention
-remain identical. [Migration and verification](development/COMPONENT-VEINS-2026-12-02.md).
+remain identical. [Migration and verification](development/COMPONENTS-2026-12-02.md#veins-extraction).
 
 ## 2026-12-02: Stage 2 — venture Wallet owner
 
 The five existing venture currencies now have a private Wallet owner and public
 grants/spends. Saved nesting, income, prices, caps, zero-entry load behavior and
 Reforge retention remain unchanged. No new currency or screen.
-[Migration and verification](development/COMPONENT-WALLET-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#venture-wallet-extraction).
 
 ## 2026-12-02: Stage 2 — Finds owner
 
 Collections, equipment, growth, drop counters and acquisition history now have a
 private Finds owner. Goals-before-Finds ordering, immediate bonus updates, shard
 duplicates, prices, saved fields and Reforge retention stay identical.
-[Migration and verification](development/COMPONENT-FINDS-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#finds-extraction).
 
 ## 2026-12-02: Stage 2 — permanent venture ranks owner
 
 Permanent rank levels, costs, prerequisites and effects now have a private owner.
 Current facts and an adapter to existing payments replace Session dependencies.
 Gameplay, numeric saved map, text, gates and Reforge retention remain unchanged.
-[Migration and verification](development/COMPONENT-RANKS-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#permanent-venture-ranks-extraction).
 
 ## 2026-12-02: Stage 2 — Goals owner
 
@@ -1204,7 +1204,7 @@ Trials, task/event/season claims, mastery, achievements and run history now have
 private Goals owner. Existing rewards, timing, event ordering, thirteen saved
 fields and Reforge retention remain unchanged. Challenges/Mastery/Records keep
 their screen IDs and use public projections. No new gameplay or supply chain.
-[Migration and verification](development/COMPONENT-GOALS-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#goals-extraction).
 
 ## 2026-12-02: Stage 2 — Jobs owner
 
@@ -1213,7 +1213,7 @@ collection now have a private Jobs owner. Existing six-field saved data, rewards
 Reforge retention, time-away behavior and UI remain unchanged. Farm provisions
 use public timer operations. The three existing bar-paying jobs remain unchanged;
 no new recipes or bar routes are added.
-[Migration and verification](development/COMPONENT-JOBS-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#jobs-extraction).
 
 ## 2026-12-02: Stage 2 — Farm owner
 
@@ -1222,7 +1222,7 @@ ore and seeded effects now have a private Farm owner. Existing ten-field saved
 data, prices, caps, timing, time-away behavior and Reforge/refund rules remain
 unchanged. Current-epoch cancellation uses the original paid ore tier; after
 Reforge only crops return. No new recipes, bar routes or UI are introduced.
-[Migration and verification](development/COMPONENT-FARM-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#farm-extraction).
 
 ## 2026-12-02: Stage 2 — Market owner
 
@@ -1230,7 +1230,7 @@ Gold, gear and contract rotation now have a private Market owner. Existing sale
 caps, rounding, prices, effects, four-field saved data and Reforge reset remain
 unchanged. UI and Ledger use public queries. The existing Reforge reset delegates
 Market construction to World without moving prestige rules. No new gameplay.
-[Migration and verification](development/COMPONENT-MARKET-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#market-extraction).
 
 ## 2026-12-02: Stage 2 — Research owner
 
@@ -1238,7 +1238,7 @@ Permanent projects, their paid prerequisite queue, progress and effects now have
 a private Research owner. Existing three-field saved data, gates, prices, clocks,
 Marks/bar routing, Reforge retention and epoch-based cancellation remain unchanged.
 UI and telemetry use public projections. No new project, queue capacity or offline
-limit is introduced. [Migration and verification](development/COMPONENT-RESEARCH-2026-12-02.md).
+limit is introduced. [Migration and verification](development/COMPONENTS-2026-12-02.md#research-extraction).
 
 ## 2026-12-02: Level ownership, unchanged XP progression
 
