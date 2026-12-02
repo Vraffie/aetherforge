@@ -38,30 +38,30 @@ func _floors() -> void:
 	for pair in [[1, 0], [3, 0], [4, 1], [15, 4], [28, 9], [30, 9]]:
 		check(Materials.tier_of(pair[0]) == pair[1], "tier of floor %d" % pair[0])
 	var s = Session.new()
-	s.mining.deepest = 30
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
 	for floor_number in [1, 4, 15, 30]:
-		s.mining.floor_number = floor_number
-		s.mining._reset_nodes()
+		preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":floor_number})
+		s.mining.reset_trial_nodes()
 		var tier := Materials.tier_of(floor_number)
-		var before: Array = s.mining.ores.duplicate()
-		while s.mining.nodes[0] > 0:
+		var before: Array = s.mining.ores().duplicate()
+		while s.mining.nodes()[0] > 0:
 			s.mining.strike(0, 100000)
 		before[tier] += 1
-		check(s.mining.ores == before, "floor %d pays only its own ore" % floor_number)
+		check(s.mining.ores() == before, "floor %d pays only its own ore" % floor_number)
 
 func _alloys() -> void:
 	var s = Session.new()
 	check(s.make_alloy(0) == 0 and s.make_alloy(-1) == 0 and s.make_alloy(4) == 0, "nothing to make")
-	s.refinery.stock[0] = 5
-	s.refinery.stock[1] = 3
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,5)
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,1,3)
 	check(s.alloy_room(0) == 3 and s.make_alloy(0) == 1, "one alloy")
-	check(s.refinery.stock[0] == 4 and s.refinery.stock[1] == 2 and s.refinery.stock[10] == 1, "one of each bar")
-	check(s.make_alloy(0, 100) == 2 and s.refinery.stock[0] == 2 and s.refinery.stock[1] == 0 and s.refinery.stock[10] == 3, "make all")
+	check(s.refinery.stock()[0] == 4 and s.refinery.stock()[1] == 2 and s.refinery.stock()[10] == 1, "one of each bar")
+	check(s.make_alloy(0, 100) == 2 and s.refinery.stock()[0] == 2 and s.refinery.stock()[1] == 0 and s.refinery.stock()[10] == 3, "make all")
 	check(s.make_alloy(0, -5) == 0, "negative limit")
 	# A busy forge does not block alloys.
-	s.mining.ores[0] = 500
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],500)
 	s.refine_all()
-	s.refinery.stock[1] = 1
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,1,1)
 	check(s.make_alloy(0) == 1, "alloys while refining")
 
 # Along a track the materials only move forward, and every material has a use.

@@ -11,6 +11,7 @@ extends SceneTree
 #
 # The same file runs against older builds: actions and fields they do not have are
 # skipped, so before and after use one policy.
+const World=preload("res://simulation/world.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Game = preload("res://simulation/game.gd")
@@ -46,6 +47,7 @@ var noticed: Array[int] = []
 var run_buys: int = 0
 var defeated: int = 0
 var last_reset: Dictionary = {}
+var reforge_basis: String = "level"
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -118,9 +120,9 @@ func _decide(target: int, stall: bool) -> void:
 	_prestige(target, stall)
 	for id in _ids("res://domains/skills/skill_tree.gd", "SKILLS"):
 		_act("buy_skill", {"id": id})
-	if s.damage > 1 and s.automata.count == 0:
+	if s.mining.damage() > 1 and s.automata.count() == 0:
 		_act("buy_automaton")
-	if not s.automation_unlocked:
+	if not s.mining.automation_unlocked():
 		if _act("research_auto_mine"):
 			_act("set_auto_mine", {"on": true})
 	_defend()
@@ -128,11 +130,11 @@ func _decide(target: int, stall: bool) -> void:
 		if not _act("buy_upgrade", {"id": id, "limit": 1}) and UpgradeBalance.tracks[id].menu == "Workshop":
 			_alloy_for(id)
 	# Spare bars of the first tier become Bastion power.
-	if s.refinery.stock[0] >= 12 or (s.damage > 5 and s.refinery.stock[0] >= 2):
+	if s.refinery.stock()[0] >= 12 or (s.mining.damage() > 5 and s.refinery.stock()[0] >= 2):
 		_act("raise_power")
 	for id in AutomataBalance.tracks.keys():
 		_act("upgrade_automata", {"id": id})
-	if s.automata.count > 0:
+	if s.automata.count() > 0:
 		_act("buy_automaton")
 	for id in _ids("res://domains/research/research.gd", "PROJECTS"):
 		if Unlocks.open(s, "research"):
@@ -147,29 +149,29 @@ func _decide(target: int, stall: bool) -> void:
 		_act("buy_lode_upgrade", {"id": id})
 	# Heirlooms first: the Bench takes what they leave.
 	_spend_temper()
-	if s.heirlooms.size() >= 2:
+	if s.prestige.heirlooms().size() >= 2:
 		for id in PrestigeBalance.bench.keys():
 			_act("buy_bench", {"id": id})
 	_act("challenge_guardian")
 	_act("throw_keg")
 	_navigate()
-	if s.refinery.room(s.mining.ores) > 0:
+	if s.refinery.room(s.mining.ores()) > 0:
 		_act("refine_all")
 
 func _defend() -> void:
-	var active: bool = s.bastion.has_active_run() if s.bastion.has_method("has_active_run") else s.bastion.running
+	var active: bool = s.bastion.has_active_run() if s.bastion.has_method("has_active_run") else s.bastion.running()
 	if not active:
 		# Marks are saved for automatic mining first.
-		if s.automation_unlocked:
+		if s.mining.automation_unlocked():
 			_spend_defense()
 		# The highest open tier, falling back after a run that got nowhere there.
 		var wanted: int = s.bastion.unlocked_tier()
-		var last: Dictionary = s.bastion.summary if "summary" in s.bastion else {}
+		var last: Dictionary = s.bastion.summary()
 		if wanted > 1 and last.get("tier", 0) == wanted and last.get("cleared", 0) < 10:
 			wanted -= 1
 		_act("select_tier", {"tier": wanted})
 		_act("start_run")
-	elif s.bastion.get("status") == "paused":
+	elif s.bastion.status() == "paused":
 		_act("resume_run")
 	_spend_defense()
 
@@ -180,7 +182,7 @@ func _spend_defense() -> void:
 		var price := 0
 		for stat in s.bastion.STATS:
 			if s.bastion.can_upgrade(stat):
-				var now: bool = s.bastion.running
+				var now: bool = s.bastion.running()
 				var cost: int = s.bastion.run_cost(stat) if now else s.bastion.workshop_cost(stat)
 				if best == "" or cost < price:
 					best = stat
@@ -194,13 +196,13 @@ func _alloy_for(id: String) -> void:
 	if level >= s.cap(id):
 		return
 	var price: Dictionary = Upgrades.cost(id, level)
-	if price.item >= Materials.BARS and s.refinery.stock[price.item] < price.amount:
+	if price.item >= Materials.BARS and s.refinery.stock()[price.item] < price.amount:
 		_act("make_alloy", {"alloy": price.item - Materials.BARS, "limit": 1})
 
 # Sells a quarter of an ore that is piling up, then buys what the Gold allows.
 func _trade() -> void:
 	for tier in range(Materials.ORES.size()):
-		if s.mining.ores[tier] > 600:
+		if s.mining.ores()[tier] > 600:
 			_act("sell_ore", {"tier": tier, "percent": 25})
 	_act("fill_contract")
 	for id in ProgressionBalance.market_gear.keys():
@@ -211,8 +213,8 @@ func _spend_temper() -> void:
 		return
 	var cheapest := ""
 	var price := 0
-	for id in s.heirlooms:
-		var cost: int = load("res://domains/prestige/heirlooms.gd").upgrade_price(s.heirlooms, id)
+	for id in s.prestige.heirlooms():
+		var cost: int = load("res://domains/prestige/heirlooms.gd").upgrade_price(s.prestige.heirlooms(), id)
 		if cost >= 0 and (cheapest == "" or cost < price):
 			cheapest = id
 			price = cost
@@ -221,40 +223,42 @@ func _spend_temper() -> void:
 	if Game.ACTIONS.has("buy_great_heirloom"):
 		var pick := ""
 		for id in great:
-			var cost: int = load("res://domains/prestige/heirlooms.gd").great_price(s.great_heirlooms, id)
-			if cost >= 0 and (pick == "" or cost < load("res://domains/prestige/heirlooms.gd").great_price(s.great_heirlooms, pick)):
+			var cost: int = load("res://domains/prestige/heirlooms.gd").great_price(s.prestige.great_heirlooms(), id)
+			if cost >= 0 and (pick == "" or cost < load("res://domains/prestige/heirlooms.gd").great_price(s.prestige.great_heirlooms(), pick)):
 				pick = id
-		if pick != "" and (cheapest == "" or load("res://domains/prestige/heirlooms.gd").great_price(s.great_heirlooms, pick) <= price) and _act("buy_great_heirloom", {"id": pick}):
+		if pick != "" and (cheapest == "" or load("res://domains/prestige/heirlooms.gd").great_price(s.prestige.great_heirlooms(), pick) <= price) and _act("buy_great_heirloom", {"id": pick}):
 			return
 	if cheapest != "":
 		_act("upgrade_heirloom", {"id": cheapest})
 
-# Reforges at the target floor, or past the gate once the dig has stalled.
+# Reforges at the requested level (default) or explicit historical floor target.
+# The stall fallback still requires the real level-based Reforge offer.
 func _prestige(target: int, stall: bool) -> void:
 	var offer: Dictionary = Reforge.preview(s)
-	if offer.available and (s.mining.deepest >= target or stall):
+	var progress: int = s.player_level() if reforge_basis=="level" else s.mining.deepest()
+	if offer.available and (progress >= target or stall):
 		var before := _snapshot()
 		if _act("reforge", {"revision": offer.revision}):
-			last_reset = {"before": before, "after": _snapshot()}
+			last_reset = {"before": before, "after": _snapshot(), "gain": offer.temper_gain}
 
 # Farms the first floor of what the next pickaxe level needs, otherwise pushes.
 func _navigate() -> void:
-	var target: int = s.mining.deepest
+	var target: int = s.mining.deepest()
 	var farm := false
-	if s.damage < UpgradeBalance.tracks.pickaxe.max:
-		var price: Dictionary = Upgrades.cost("pickaxe", s.damage)
+	if s.mining.damage() < UpgradeBalance.tracks.pickaxe.max:
+		var price: Dictionary = Upgrades.cost("pickaxe", s.mining.damage())
 		var floor_needed: int = Materials.first_floor(price.item)
-		if s.refinery.stock[price.item] < price.amount and floor_needed <= s.mining.deepest:
-			if s.mining.ores[price.item] < price.amount * s.refinery.cost:
+		if s.refinery.stock()[price.item] < price.amount and floor_needed <= s.mining.deepest():
+			if s.mining.ores()[price.item] < price.amount * s.refinery.cost():
 				target = floor_needed
 				farm = true
-	while s.mining.floor_number > target:
+	while s.mining.floor_number() > target:
 		if not _act("previous_floor"):
 			break
-	while s.mining.floor_number < target:
+	while s.mining.floor_number() < target:
 		if not _act("next_floor"):
 			break
-	if s.mining.repeating != farm:
+	if s.mining.repeating() != farm:
 		_act("set_repeat", {"on": farm})
 
 # `count` is swings a second while held, at the starting swing speed. The rocks
@@ -264,12 +268,12 @@ func _tap(count: int) -> void:
 	var swings: int = held / MineBalance.swing_base_rate
 	held %= MineBalance.swing_base_rate
 	for hit in range(swings):
-		for i in range(s.mining.nodes.size()):
-			if s.mining.nodes[i] > 0:
+		for i in range(s.mining.nodes().size()):
+			if s.mining.nodes()[i] > 0:
 				var places: Array[Vector2] = []
-				for other in range(s.mining.nodes.size()):
+				for other in range(s.mining.nodes().size()):
 					places.append(Vector2(other % 5, other / 5))
-				_act("wide_strike", {"index": i, "near": Swing.around(places, s.mining.nodes, i, s.level("sweep"))})
+				_act("wide_strike", {"index": i, "near": Swing.around(places, s.mining.nodes(), i, s.level("sweep"))})
 				break
 
 # What holds the dig back this second.
@@ -279,12 +283,12 @@ func _bottleneck() -> String:
 		if guards.pierce(s.strike_damage()) == 0:
 			return "guardian armour"
 		return "guardian fight"
-	if s.damage >= UpgradeBalance.tracks.pickaxe.max:
+	if s.mining.damage() >= UpgradeBalance.tracks.pickaxe.max:
 		return "rocks"
-	var price: Dictionary = Upgrades.cost("pickaxe", s.damage)
-	if s.refinery.stock[price.item] >= price.amount:
+	var price: Dictionary = Upgrades.cost("pickaxe", s.mining.damage())
+	if s.refinery.stock()[price.item] >= price.amount:
 		return "rocks"
-	if Materials.first_floor(price.item) > s.mining.deepest:
+	if Materials.first_floor(price.item) > s.mining.deepest():
 		return "rocks"
 	return "pickaxe materials"
 
@@ -325,6 +329,7 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 	var limit: int = int(float(options.get("hours", "4")) * 3600)
 	var wanted_cycles: int = int(options.get("cycles", "4"))
 	var target: int = int(options.get("target", "15"))
+	reforge_basis = str(options.get("basis", "level"))
 	var stall_after: int = int(options.get("stall", "600"))
 	_begin(seed_value)
 	var milestones := {}
@@ -342,60 +347,60 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 		clock += 1
 		var playing: bool = not policy.has("every") or clock % int(policy.every) < int(policy.burst)
 		if playing:
-			var before_deepest: int = s.mining.deepest
+			var before_deepest: int = s.mining.deepest()
 			var before_temper: int = Reforge.preview(s).temper_gain
-			var before_best: int = s.bastion.best.max()
+			var before_best: int = s.bastion.best().max()
 			var before_level: int = s.player_level()
 			if clock % int(policy.think) == 0:
 				_decide(target, clock - deepest_at >= stall_after)
-			if s.reforges > reforges:
-				reforges = s.reforges
+			if s.prestige.reforges() > reforges:
+				reforges = s.prestige.reforges()
 				var length := clock - start
-				var gain: int = before_temper
-				cycles.append({"cycle": cycles.size() + 1, "level": before_level, "ended_at": clock, "seconds": length, "deepest": before_deepest, "gate_floor_after": gate_at, "temper": gain, "temper_per_minute": snappedf(gain * 60.0 / maxi(1, length), 0.01), "guardians": s.guardians.beaten, "best_wave": before_best, "blocked_seconds": held, "reset": last_reset.duplicate(true)})
+				var gain: int = last_reset.get("gain",before_temper)
+				cycles.append({"cycle": cycles.size() + 1, "level": last_reset.get("before",{}).get("level",before_level), "ended_at": clock, "seconds": length, "deepest": before_deepest, "gate_level_after": gate_at, "temper": gain, "temper_per_minute": snappedf(gain * 60.0 / maxi(1, length), 0.01), "guardians": s.guardians.beaten(), "best_wave": before_best, "blocked_seconds": held, "reset": last_reset.duplicate(true)})
 				held = {}
 				start = clock
 				deepest = 1
 				deepest_at = clock
 				gate_at = -1
-			_tap(int(policy.auto_taps if s.automation_unlocked else policy.taps))
+			_tap(int(policy.auto_taps if s.mining.automation_unlocked() else policy.taps))
 		game.step(20, 1)
-		if s.mining.deepest > deepest:
-			deepest = s.mining.deepest
+		if s.mining.deepest() > deepest:
+			deepest = s.mining.deepest()
 			deepest_at = clock
-		if gate_at < 0 and s.mining.deepest >= PrestigeBalance.gate_floor:
+		if gate_at < 0 and s.player_level() >= PrestigeBalance.gate_level:
 			gate_at = clock - start
 		var cause := _bottleneck()
 		held[cause] = held.get(cause, 0) + 1
-		_mark(milestones, "first pickaxe upgrade", s.damage > 1)
-		_mark(milestones, "first automaton", s.automata.count > 0)
-		_mark(milestones, "automatic mining", s.automation_unlocked)
-		_mark(milestones, "first reforge", s.reforges > 0)
-		_mark(milestones, "first heirloom", not s.heirlooms.is_empty())
+		_mark(milestones, "first pickaxe upgrade", s.mining.damage() > 1)
+		_mark(milestones, "first automaton", s.automata.count() > 0)
+		_mark(milestones, "automatic mining", s.mining.automation_unlocked())
+		_mark(milestones, "first reforge", s.prestige.reforges() > 0)
+		_mark(milestones, "first heirloom", not s.prestige.heirlooms().is_empty())
 		_mark(milestones, "reforge available", Reforge.preview(s).available)
 		for id in ["automatons", "skills", "veins", "research", "market", "lodes", "reforge"]:
 			_mark(milestones, "opens " + id, Unlocks.open(s, id))
 		for floor_number in [3, 6, 9, 12, 15, 21, 30]:
-			_mark(milestones, "floor %d" % floor_number, s.mining.deepest >= floor_number)
-		while s.guardians.beaten > defeated:
+			_mark(milestones, "floor %d" % floor_number, s.mining.deepest() >= floor_number)
+		while s.guardians.beaten() > defeated:
 			defeated += 1
 			guardian_times.append(clock)
-			guardian_facts.append({"guardian": defeated, "at": clock, "level": s.player_level(), "strike": s.strike_damage(), "reforges": s.reforges})
+			guardian_facts.append({"guardian": defeated, "at": clock, "level": s.player_level(), "strike": s.strike_damage(), "reforges": s.prestige.reforges()})
 			_mark(milestones, "guardian %d" % defeated, true)
 		for tier in range(1, s.bastion.unlocked_tier() + 1):
 			_mark(milestones, "bastion tier %d" % tier, true)
 		for minute in [15, 30, 60, 120, 180]:
 			if clock == minute * 60:
 				snapshots["%d min" % minute] = _snapshot()
-	return {"mode": "campaign", "automated": true, "policy": name, "seed": seed_value, "reforge_target": target, "seconds_played": clock, "milestones": milestones, "cycles": cycles, "guardian_times": guardian_times, "guardian_facts": guardian_facts, "first_15_min": _gaps(noticed, 0, mini(900, clock)), "first_60_min": _gaps(noticed, 0, mini(3600, clock)), "run_upgrades": run_buys, "snapshots": snapshots, "end": _snapshot(), "open_blocked_seconds": held}
+	return {"mode": "campaign", "automated": true, "policy": name, "seed": seed_value, "reforge_target": target, "reforge_basis": reforge_basis, "seconds_played": clock, "milestones": milestones, "cycles": cycles, "guardian_times": guardian_times, "guardian_facts": guardian_facts, "first_15_min": _gaps(noticed, 0, mini(900, clock)), "first_60_min": _gaps(noticed, 0, mini(3600, clock)), "run_upgrades": run_buys, "snapshots": snapshots, "end": _snapshot(), "open_blocked_seconds": held}
 
 func _mark(milestones: Dictionary, id: String, reached: bool) -> void:
 	if reached and not milestones.has(id):
 		milestones[id] = clock
 
 func _snapshot() -> Dictionary:
-	var great: Variant = s.get("great_heirlooms")
-	var out := {"deepest": s.mining.deepest, "best_floor": s.best_floor(), "pickaxe": s.damage, "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count, "guardians": s.guardians.beaten, "reforges": s.reforges, "temper": s.temper, "heirlooms": s.heirlooms.duplicate(), "marks": s.bastion.marks, "bastion_best": s.bastion.best.duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power, "workshop": s.bastion.workshop.duplicate(), "research": s.research.done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power, "speed": s.automata.speed, "reach": s.automata.reach}, "mining_levels": s.levels.duplicate(), "cogs": s.automata.cogs, "skills": s.skills.duplicate(true), "bench": s.bench.levels.duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
+	var great: Variant = s.prestige.great_heirlooms()
+	var out := {"deepest": s.mining.deepest(), "best_floor": s.best_floor(), "pickaxe": s.mining.damage(), "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count(), "guardians": s.guardians.beaten(), "reforges": s.prestige.reforges(), "temper": s.prestige.temper(), "heirlooms": s.prestige.heirlooms().duplicate(), "marks": s.bastion.marks(), "bastion_best": s.bastion.best().duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power(), "workshop": s.bastion.workshop().duplicate(), "research": s.research.state_view().done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power(), "speed": s.automata.speed(), "reach": s.automata.reach()}, "mining_levels": s.mining.levels().duplicate(), "cogs": s.automata.cogs(), "skills": s.skills.owned(), "bench": s.bench.levels().duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
 	return out
 
 # --- Bastion tiers ------------------------------------------------------------
@@ -403,17 +408,17 @@ func _snapshot() -> Dictionary:
 # A fresh Bastion with every permanent stat at `workshop` levels and this power.
 # In-run levels are bought with the Charge the run earns, cheapest first.
 func _bastion_run(tier: int, workshop: int, power: int, ward: int, until_wave: int, build: String) -> Dictionary:
-	var b = Bastion.new()
-	b.tier = tier
-	b.power = power
-	b.ward = ward
-	for stat in b.STATS:
-		b.workshop[stat] = workshop
+	var b = World.create_bastion()
+	b.restore_wallet({"marks":str(b.marks()),"power":power})
+	b.configure_ward(ward)
+	var levels:Dictionary=b.workshop()
+	for stat in b.STATS:levels[stat]=workshop
+	b.restore_defense({"tier":tier,"workshop":levels,"best":b.best()})
 	if build != "" and b.has_method("equip_build"):
 		b.equip_build(build)
 	b.start(77, 0)
 	var seconds := 0
-	while b.running and seconds < 7200 and b.best[tier - 1] < until_wave:
+	while b.running() and seconds < 7200 and b.best()[tier - 1] < until_wave:
 		for round_number in range(100):
 			var best := ""
 			var price := 0
@@ -426,11 +431,11 @@ func _bastion_run(tier: int, workshop: int, power: int, ward: int, until_wave: i
 			b.upgrade(best)
 		b.advance(20)
 		seconds += 1
-	return {"cleared": b.best[tier - 1], "seconds": seconds, "marks": b.run_marks, "kills": b.kills}
+	return {"cleared": b.best()[tier - 1], "seconds": seconds, "marks": b.run_marks(), "kills": b.kills()}
 
 # For each tier and milestone wave: the least permanent level that gets there.
 func _tiers(options: Dictionary) -> void:
-	var probe = Bastion.new()
+	var probe = World.create_bastion()
 	var most: int = probe.workshop_max() if probe.has_method("workshop_max") else probe.WORKSHOP_MAX
 	var power: int = int(options.get("power", MineBalance.power_max))
 	var ward := int(options.get("ward", "3"))
@@ -466,8 +471,8 @@ func _tiers(options: Dictionary) -> void:
 # From a new Bastion, paid for by nothing but the Marks its own runs earn: run the
 # highest open tier until the wall, then spend on the cheapest workshop level.
 func _ladder(options: Dictionary) -> void:
-	var b = Bastion.new()
-	b.power = int(options.get("power", "1"))
+	var b = World.create_bastion()
+	b.restore_wallet({"marks":str(b.marks()),"power":int(options.get("power","1"))})
 	var runs := 0
 	var seconds := 0
 	var opened := 1
@@ -476,19 +481,19 @@ func _ladder(options: Dictionary) -> void:
 		b.select_tier(b.unlocked_tier())
 		b.start(77, 0)
 		var ticks := 0
-		while b.running and ticks < 7200 and b.best[b.tier - 1] < 50:
+		while b.running() and ticks < 7200 and b.best()[b.tier() - 1] < 50:
 			_cheapest(b)
 			b.advance(20)
 			ticks += 1
 		seconds += ticks
 		b.retire()
 		_cheapest(b)
-		if b.unlocked_tier() > opened or b.best[Bastion.MAX_TIER - 1] >= 25:
+		if b.unlocked_tier() > opened or b.best()[Bastion.MAX_TIER - 1] >= 25:
 			opened = b.unlocked_tier()
-			print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best, "workshop": b.workshop["force"], "marks": b.marks}))
-			if b.best[Bastion.MAX_TIER - 1] >= 25:
+			print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best(), "workshop": b.workshop()["force"], "marks": b.marks()}))
+			if b.best()[Bastion.MAX_TIER - 1] >= 25:
 				return
-	print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best, "stopped": true}))
+	print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best(), "stopped": true}))
 
 # Buys the cheapest affordable level until nothing more can be paid for.
 func _cheapest(b) -> void:
@@ -533,9 +538,9 @@ func _offline(options: Dictionary) -> void:
 
 func _holdings(state) -> Dictionary:
 	var ore := 0
-	for amount in state.mining.ores:
+	for amount in state.mining.ores():
 		ore += amount
 	var bars := 0
-	for amount in state.refinery.stock:
+	for amount in state.refinery.stock():
 		bars += amount
-	return {"ore": ore, "bars": bars, "cogs": state.automata.cogs, "xp": state.xp, "deepest": state.mining.deepest, "marks": state.bastion.marks, "wave": state.bastion.wave}
+	return {"ore": ore, "bars": bars, "cogs": state.automata.cogs(), "xp": state.xp.total(), "deepest": state.mining.deepest(), "marks": state.bastion.marks(), "wave": state.bastion.wave()}

@@ -1,6 +1,6 @@
 extends RefCounted
 # The numbers in the conditions that open screens; domains/unlocks.gd holds the
-# conditions. The Reforge screen uses gate_floor in prestige.gd, and which
+# conditions. The Reforge screen uses gate_level in prestige.gd, and which
 # guardian opens what is in domains/mining/ladder.gd. The game only reads these.
 # Tools may change single numbers for one run: set=unlocks.name:value. Change a
 # table by editing it here.
@@ -20,3 +20,6 @@ static var challenge_guardians: int = 1
 static var mastery_guardians: int = 3
 # Bastion waves to clear for Tactics. Raise: it opens later.
 static var tactics_waves: int = 10
+
+# Preserve visibility already earned by floor-era saves; unrelated to the new level gate.
+const LEGACY_REFORGE_SCREEN_FLOOR: int = 15

@@ -1,0 +1,565 @@
+{
+  "source_commit": "6c3d63a",
+  "scope": "Handoff documentation only; no gameplay source changed.",
+  "engine": "4.4.1.stable.official.49a5bc7b6",
+  "checks": [
+    {
+      "suite": "import",
+      "passed": true,
+      "exit": 0,
+      "seconds": 8.2
+    },
+    {
+      "suite": "component_composition",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "persistence_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "completion_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "preferences_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.17
+    },
+    {
+      "suite": "smoke",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "core_smoke",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "replay_smoke",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "registry_scheduler_smoke",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "amount_extended",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "streams_powers",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "mining_content",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "excavation_slice",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "persistence_smoke",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.22
+    },
+    {
+      "suite": "bastion_slice",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "art_geometry",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "mine_floor_input",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "bastion_view",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "chests",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.17
+    },
+    {
+      "suite": "core_loop",
+      "passed": true,
+      "exit": 0,
+      "seconds": 22.2
+    },
+    {
+      "suite": "excavation_upgrades",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.2
+    },
+    {
+      "suite": "materials",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "reforge",
+      "passed": true,
+      "exit": 0,
+      "seconds": 3.22
+    },
+    {
+      "suite": "skills",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.2
+    },
+    {
+      "suite": "automata",
+      "passed": true,
+      "exit": 0,
+      "seconds": 8.18
+    },
+    {
+      "suite": "dev_speed",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.21
+    },
+    {
+      "suite": "guided_start",
+      "passed": true,
+      "exit": 0,
+      "seconds": 6.18
+    },
+    {
+      "suite": "screen_actions",
+      "passed": true,
+      "exit": 0,
+      "seconds": 12.18
+    },
+    {
+      "suite": "actions",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.22
+    },
+    {
+      "suite": "save_file",
+      "passed": true,
+      "exit": 0,
+      "seconds": 21.21
+    },
+    {
+      "suite": "screens",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.24
+    },
+    {
+      "suite": "statistics",
+      "passed": true,
+      "exit": 0,
+      "seconds": 3.23
+    },
+    {
+      "suite": "player_level",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.24
+    },
+    {
+      "suite": "geodes",
+      "passed": true,
+      "exit": 0,
+      "seconds": 9.27
+    },
+    {
+      "suite": "research",
+      "passed": true,
+      "exit": 0,
+      "seconds": 28.21
+    },
+    {
+      "suite": "market",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.21
+    },
+    {
+      "suite": "guardians",
+      "passed": true,
+      "exit": 0,
+      "seconds": 3.21
+    },
+    {
+      "suite": "lodes",
+      "passed": true,
+      "exit": 0,
+      "seconds": 7.17
+    },
+    {
+      "suite": "veins",
+      "passed": true,
+      "exit": 0,
+      "seconds": 3.23
+    },
+    {
+      "suite": "bench",
+      "passed": true,
+      "exit": 0,
+      "seconds": 7.19
+    },
+    {
+      "suite": "ui_design",
+      "passed": true,
+      "exit": 0,
+      "seconds": 11.24
+    },
+    {
+      "suite": "workshop_design",
+      "passed": true,
+      "exit": 0,
+      "seconds": 32.18
+    },
+    {
+      "suite": "bastion_runs",
+      "passed": true,
+      "exit": 0,
+      "seconds": 24.17
+    },
+    {
+      "suite": "settings",
+      "passed": true,
+      "exit": 0,
+      "seconds": 3.17
+    },
+    {
+      "suite": "ventures",
+      "passed": true,
+      "exit": 0,
+      "seconds": 26.23
+    },
+    {
+      "suite": "tactics",
+      "passed": true,
+      "exit": 0,
+      "seconds": 5.21
+    },
+    {
+      "suite": "goals",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.21
+    },
+    {
+      "suite": "farm",
+      "passed": true,
+      "exit": 0,
+      "seconds": 29.16
+    },
+    {
+      "suite": "completion",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.21
+    },
+    {
+      "suite": "guardian_encounter",
+      "passed": true,
+      "exit": 0,
+      "seconds": 4.21
+    },
+    {
+      "suite": "workshop_scaling",
+      "passed": true,
+      "exit": 0,
+      "seconds": 3.23
+    },
+    {
+      "suite": "floor_baseline",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "large_numbers",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.22
+    },
+    {
+      "suite": "swing",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.21
+    },
+    {
+      "suite": "balance_report",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "retuned_save",
+      "passed": true,
+      "exit": 0,
+      "seconds": 6.2
+    },
+    {
+      "suite": "balance_layer",
+      "passed": true,
+      "exit": 0,
+      "seconds": 14.21
+    },
+    {
+      "suite": "ore_art",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "automata_walk",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.2
+    },
+    {
+      "suite": "resource_map",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.23
+    },
+    {
+      "suite": "level_reforge",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.2
+    },
+    {
+      "suite": "statistics_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "chests_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "geodes_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "lodes_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "kegs_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "veins_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "wallet_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "finds_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.13
+    },
+    {
+      "suite": "ranks_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "goals_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "jobs_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "farm_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "market_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "research_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "level_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.19
+    },
+    {
+      "suite": "skills_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "suite": "guide_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "navigation_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "automata_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "forge_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "bastion_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "tactics_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "guardians_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "mining_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "bench_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "prestige_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "clock_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "component_architecture",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "component_equivalence",
+      "passed": true,
+      "exit": 0,
+      "seconds": 26.19
+    },
+    {
+      "suite": "startup",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.18
+    }
+  ],
+  "temporary_home_and_xdg": true,
+  "real_player_saves_accessed": false,
+  "handoff_links_checked": true,
+  "interactive_preview": {
+    "driver": "wayland",
+    "isolated_profile": true,
+    "opengl_initialized": true,
+    "gameplay_script_errors_observed": false,
+    "audio": "driver fallback to Dummy; sound not verified",
+    "initial_x11_attempt": "display authentication unavailable"
+  },
+  "pacing_rerun": false
+}

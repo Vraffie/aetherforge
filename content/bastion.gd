@@ -1,0 +1,222 @@
+extends RefCounted
+# Bastion tier runs: seeded waves of individual enemies, run upgrades bought with
+# Charge, and a permanent workshop bought with Marks. Integer state at 20 ticks/s.
+# Enemy curves follow the candidates in docs/GAME_DESIGN.md; the rest is provisional.
+const LIMIT: int = 9223372036854775807
+const STATS: Array[String] = ["force", "tempo", "bulwark", "plating", "mend", "salvage"]
+const CATEGORIES: Dictionary = {"Attack": ["force", "tempo"], "Defense": ["bulwark", "plating", "mend"], "Utility": ["salvage"]}
+# Permanent workshop levels: a base cap, raised by every tier that opens.
+const WORKSHOP_BASE_MAX: int = 20
+const WORKSHOP_PER_TIER: int = 3
+const WORKSHOP_TOP: int = WORKSHOP_BASE_MAX + WORKSHOP_PER_TIER * (MAX_TIER - 1)
+const RUN_MAX: int = 40
+const MAX_TIER: int = 10
+const MAX_BEST: int = 1000000000 # Bounds what a save may hold; waves have no end.
+# [wave cleared, resource, amount per tier]. Each is paid once per tier. After
+# the last one, REPEAT is paid every MILESTONE_STEP waves, without end.
+const MILESTONES: Array = [[10, "marks", 20], [25, "bars", 5], [50, "marks", 100]]
+const MILESTONE_STEP: int = 25
+const REPEAT: Array = ["marks", 100]
+const TIER_UNLOCK_WAVE: int = 25
+const SPAWN_TICKS: int = 600
+const CLEANUP_TICKS: int = 300
+const SPAWN_DISTANCE: int = 1000
+const ANGLE_STEPS: int = 3600
+const RANGE: int = 700
+const CORE_DISTANCE: int = 150
+const STRIKE_INTERVAL: int = 20
+const CHARGE_UNIT: int = 1600
+const SHIELD: int = 20
+const KINDS: Dictionary = {
+	"normal": {"hp": 1.0, "damage": 1.0, "speed": 5, "charge": 3},
+	"elite": {"hp": 5.0, "damage": 2.0, "speed": 4, "charge": 15},
+	"boss": {"hp": 20.0, "damage": 4.0, "speed": 3, "charge": 60},
+	# Threats of the "f3" rules, each with a counter. `guard` is the percent of
+	# every hit a carapace stops; `hold` is where a Veiler waits out its own wave.
+	"skitter": {"hp": 0.4, "damage": 0.5, "speed": 9, "charge": 3},
+	"carapace": {"hp": 0.6, "damage": 0.8, "speed": 3, "charge": 6, "guard": 50},
+	"veiler": {"hp": 0.8, "damage": 1.0, "speed": 4, "charge": 8, "hold": 600},
+	# Breaks into `brood` skitters when it falls.
+	"brood": {"hp": 0.6, "damage": 0.6, "speed": 4, "charge": 4, "brood": 2},
+	# Bosses of the "f3" rules take turns with the first: a Titan wears a carapace,
+	# a Siege engine's strikes go past the shield.
+	"titan": {"hp": 10.0, "damage": 4.0, "speed": 3, "charge": 60, "guard": 50, "boss": true},
+	"siege": {"hp": 16.0, "damage": 3.0, "speed": 3, "charge": 60, "breach": true, "boss": true},
+}
+const BOSSES: Array[String] = ["siege", "boss", "titan"] # By (wave / 25) % 3.
+# While a Veiler lives, every other enemy takes this percent less damage.
+const VEIL: int = 15
+# Waves from which each threat joins, and its share of a wave in percent.
+const THREATS: Array = [["skitter", 11, 15], ["carapace", 16, 10], ["veiler", 21, 5], ["brood", 26, 5]]
+const Tactics = preload("res://content/tactics.gd")
+# Example loadouts the pacing probe can try; see equip_build.
+const BUILDS: Dictionary = Tactics.BUILDS
+const EFFECT_TICKS: int = 8
+const MAX_FALLEN: int = 24
+# One status is authoritative. A run is active while it runs and while paused.
+const IDLE: String = "idle"
+const RUNNING: String = "running"
+const PAUSED: String = "paused"
+const FINISHED: String = "finished"
+const DEFEATED: String = "defeated"
+const RETIRED: String = "retired"
+const RAIDED: String = "raided" # A raid's last wave was cleared.
+const REASONS: Array[String] = [DEFEATED, RETIRED, RAIDED]
+# A local raid: waves RAID_FIRST to RAID_LAST of a tier already past them, with an
+# elite in every RAID_ELITE enemies. Clearing the last ends it.
+const RAID_FIRST: int = 21
+const RAID_LAST: int = 25
+const RAID_ELITE: int = 3
+const SPEEDS: Array[int] = [1, 2, 4]
+const MAX_ENEMIES: int = 256 # Further spawns wait until there is room.
+# Spawn and stat rules a run was started with. A saved run keeps them.
+const RULES: String = "f3"
+# Enemy growth by rules: per wave up to LATE_WAVE, per wave after it, and per
+# tier. "f1" is kept for runs saved under it: its upper tiers could not be cleared.
+const LATE_WAVE: int = 25
+const CURVES: Dictionary = {
+	"f1": {"health": [1.12, 1.12, 2.2], "damage": [1.09, 1.09, 1.8]},
+	"f2": {"health": [1.12, 1.06, 1.31], "damage": [1.09, 1.04, 1.21]},
+	# The "f2" curves with the threats above and a loadout carried by each run.
+	"f3": {"health": [1.12, 1.06, 1.31], "damage": [1.09, 1.04, 1.21]},
+}
+const NO_KIT: Dictionary = {"targeting": "closest", "effects": {}}
+# Run counters of automatic powers and helpers, with the most each may hold.
+const TIMERS: Dictionary = {"power": 600, "burst": 60, "stand": 1, "drone": 40, "hound": 240}
+const DRONE_SHOT_TICKS: int = 30
+const DRONE_MEND_TICKS: int = 40
+const SHOCK_CROWD: int = 5 # Enemies within SHOCK_NEAR that set off a Shockwave.
+const SHOCK_NEAR: int = 300
+const SHOCK_REACH: int = 400
+const SHOCK_BACK: int = 600 # Where it throws them.
+const PERK_EVERY: int = 10 # A perk is offered after every tenth wave.
+const PERK_CHOICES: int = 3
+
+
+const BEST_TIERS_MAX:int=100
+
+static func _levels() -> Dictionary:
+	var out := {}
+	for stat in STATS:
+		out[stat] = 0
+	return out
+
+
+static func _no_best() -> Array[int]:
+	var out: Array[int] = []
+	out.resize(MAX_TIER)
+	out.fill(0)
+	return out
+
+
+static func enemy_count(wave_number: int) -> int:
+	return mini(120, 4 + wave_number / 3)
+
+
+static func enemy_health(wave_number: int, tier_number: int, kind: String = "normal", ruleset: String = RULES) -> int:
+	return int(ceil(minf(8.0 * _growth(CURVES[ruleset].health, wave_number, tier_number) * KINDS[kind].hp, 1e15)))
+
+
+static func enemy_damage(wave_number: int, tier_number: int, kind: String = "normal", ruleset: String = RULES) -> int:
+	return int(ceil(minf(2.0 * _growth(CURVES[ruleset].damage, wave_number, tier_number) * KINDS[kind].damage, 1e15)))
+
+
+static func _growth(curve: Array, wave_number: int, tier_number: int) -> float:
+	var late := maxi(0, wave_number - LATE_WAVE)
+	return pow(curve[0], wave_number - 1 - late) * pow(curve[1], late) * pow(curve[2], tier_number - 1)
+
+
+static func enemy_kind(wave_number: int, index: int, tier_number: int = 1, ruleset: String = RULES) -> String:
+	if index == enemy_count(wave_number) - 1:
+		if wave_number % 25 == 0:
+			return BOSSES[(wave_number / 25) % 3] if ruleset == "f3" else "boss"
+		if wave_number % 10 == 0:
+			return "elite"
+	if ruleset == "f3":
+		var roll := spawn_step(tier_number, wave_number, index + 7919) % 100
+		for threat in THREATS:
+			if wave_number >= threat[1] and roll < threat[2]:
+				return threat[0]
+			roll -= threat[2]
+	return "normal"
+
+# Approach direction depends only on tier, wave and index, so waves replay exactly.
+
+static func spawn_step(tier_number: int, wave_number: int, index: int) -> int:
+	var n := (tier_number * 73856093 + wave_number * 19349663 + index * 83492791) & 0x7fffffff
+	n = ((n ^ (n >> 13)) * 1274126177) & 0x7fffffff
+	return (n ^ (n >> 16)) % ANGLE_STEPS
+
+
+static func angle_of(step: int) -> float:
+	return TAU * float(step) / ANGLE_STEPS
+
+
+static func spawn_angle(tier_number: int, wave_number: int, index: int) -> float:
+	return angle_of(spawn_step(tier_number, wave_number, index))
+
+
+static func max_health_for(bulwark: int) -> int:
+	return 100 + 20 * bulwark
+
+# With a loadout's health effect.
+
+static func health_cap(bulwark: int, percent: int) -> int:
+	return maxi(1, max_health_for(bulwark) * (100 + percent) / 100)
+
+
+static func shield_cap(bonus: int) -> int:
+	return maxi(0, SHIELD + bonus)
+
+
+static func milestones_between(record: int, reached: int) -> Array:
+	var out: Array = MILESTONES.filter(func(m: Array) -> bool: return record < m[0] and reached >= m[0])
+	for at in range(_repeat_after(record), reached + 1, MILESTONE_STEP):
+		out.append([at, REPEAT[0], REPEAT[1]])
+	return out
+
+# The first repeating milestone above a record.
+
+static func _repeat_after(record: int) -> int:
+	var last: int = MILESTONES[-1][0]
+	return last + MILESTONE_STEP * (maxi(0, record - last) / MILESTONE_STEP + 1)
+
+# The cap with the tiers opened so far.
+
+static func workshop_max_for(tier_number: int) -> int:
+	return WORKSHOP_BASE_MAX + WORKSHOP_PER_TIER * (clampi(tier_number, 1, MAX_TIER) - 1)
+
+# Past the base cap the price climbs more gently, so raised caps stay reachable.
+
+static func checked_kit(wanted: Variant) -> Dictionary:
+	if not wanted is Dictionary or not Tactics.is_target(wanted.get("targeting")) or not wanted.get("effects") is Dictionary:
+		return NO_KIT.duplicate(true)
+	var effects := {}
+	for effect in wanted.effects:
+		var value: Variant = wanted.effects[effect]
+		if Tactics.EFFECTS.has(effect) and (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT):
+			effects[effect] = clampi(int(value), Tactics.EFFECTS[effect].low, Tactics.EFFECTS[effect].high)
+	return {"targeting": wanted.targeting, "effects": effects}
+
+# Automatic powers of the loadout. Shockwave throws a crowd at the core back;
+# Overdrive doubles the fire rate for 3 seconds in every 30.
+
+static func seed_for(player_seed: int, serial: int) -> int:
+	return ("bastion.run.1:%d:%d" % [player_seed, serial]).sha256_text().left(15).hex_to_int()
+
+# Pausing stops the Bastion only.
+
+static func due_spawns(wave_number: int, ticks: int) -> int:
+	var total := enemy_count(wave_number)
+	var out := 0
+	while out < total and ticks > out * SPAWN_TICKS / total:
+		out += 1
+	return out
+
+# Whether a full field is holding enemies back.
+
+static func wave_reward(wave_number: int, tier_number: int) -> int:
+	return tier_number * (1 + wave_number / 5)
+
+# Enemies still alive stay on the field when the cleanup time runs out.
+# Pays the wave once. The best record marks which milestones are already paid.

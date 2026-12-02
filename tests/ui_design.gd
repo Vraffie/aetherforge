@@ -32,22 +32,22 @@ func _run() -> void:
 	_discovery()
 	for progressed in [false, true]:
 		var s = Session.new()
-		s.guide.step = s.guide.DONE
+		s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 		if progressed:
-			s.reforges = 2
-			s.automation_unlocked = true
-			s.mining.deepest = 30
-			s.mining.floor_number = 24
-			s.guardians.beaten = 10
-			s.chests.rocks_broken = 100
-			s.research.done.assign(["survey", "lodes"])
-			s.automata.cogs = 100000
+			preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":2})
+			preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
+			preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
+			preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":24})
+			preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
+			preload("res://tests/component_fixture.gd").chests(s, "rocks", 100)
+			preload("res://tests/component_fixture.gd").research_done(s.research,["survey", "lodes"],true)
+			preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000})
 			for i in range(4):
 				s.automata.buy_automaton()
 			for id in s.automata.SHELLS:
 				s.automata.buy_shell(id)
-			s.mining.ores.fill(123456789)
-			s.refinery.stock.fill(123456789)
+			preload("res://tests/component_fixture.gd").mining_edit(s.mining,"ores","fill",[123456789])
+			preload("res://tests/component_fixture.gd").forge_fill(s.refinery,123456789)
 			_busy_farm(s)
 		main.session = s
 		main._refresh()
@@ -109,16 +109,16 @@ func _run() -> void:
 # Planted and ripe plots, a full bench and a working meal and tonic.
 func _busy_farm(s) -> void:
 	var farm = s.ventures.farm
-	s.ventures.ranks.levels = {"farm_plots": 3, "farm_burner": 2}
-	farm.plots = [{"crop": "embercap", "left": 0}, {"crop": "ironroot", "left": 500000}, {"crop": "sunthread", "left": 2000000}, {}]
-	farm.crops = {"embercap": 999, "ironroot": 999, "lampmoss": 999, "rimecap": 999, "sunthread": 999}
+	preload("res://tests/component_fixture.gd").rank_levels(s.ventures,{"farm_plots": 3, "farm_burner": 2})
+	preload("res://tests/component_fixture.gd").farm(farm,{"plots":[{"crop": "embercap", "left": 0}, {"crop": "ironroot", "left": 500000}, {"crop": "sunthread", "left": 2000000}, {}]})
+	preload("res://tests/component_fixture.gd").farm(farm,{"crops":{"embercap": 999, "ironroot": 999, "lampmoss": 999, "rimecap": 999, "sunthread": 999}})
 	for entry in FarmContent.ITEMS:
-		farm.held[entry.id] = 20
-	farm.held.erase("hearth_pie")
+		preload("res://tests/component_fixture.gd").farm_value(farm,"held",entry.id,20)
+	preload("res://tests/component_fixture.gd").farm_erase(farm,"held","hearth_pie")
 	for id in ["deepsteel", "quickening", "moss_pottage"]:
-		farm.queue.append({"id": id, "left": 1200, "cycle": 0, "tier": 9})
-	farm.slots = {"meal": {"id": "hearth_pie", "left": 12000}, "tonic": {"id": "deepsteel", "left": 7200}}
-	farm.eaten = 20
+		preload("res://tests/component_fixture.gd").farm_append(farm,"queue",{"id": id, "left": 1200, "cycle": 0, "tier": 9})
+	preload("res://tests/component_fixture.gd").farm(farm,{"slots":{"meal": {"id": "hearth_pie", "left": 12000}, "tonic": {"id": "deepsteel", "left": 7200}}})
+	preload("res://tests/component_fixture.gd").farm(farm,{"eaten":20})
 
 # The farm screens with a confirmation waiting, and the screens naming what works.
 func _farm_states(extent: Vector2i) -> void:
@@ -136,15 +136,15 @@ func _farm_states(extent: Vector2i) -> void:
 		_check_layout("%s / %s asking %s" % [extent, pair[0], pair[1]])
 		page.disarm()
 	var farm = main.session.ventures.farm
-	var working: Dictionary = farm.slots.tonic.duplicate()
+	var working: Dictionary = farm.state_view().slots.tonic.duplicate()
 	for pair in [["excavation", "deepsteel"], ["guardians", "gatebreaker"], ["bastion", "bulwark"]]:
-		farm.slots.tonic.id = pair[1]
+		preload("res://tests/component_fixture.gd").farm_nested(farm,"slots","tonic","id",pair[1])
 		main.tabs.current_tab = Screens.IDS.find(pair[0])
 		main._refresh()
 		await settle()
 		check(main.working_note.visible, "%s / %s names what is working" % [extent, pair[0]])
 		_check_layout("%s / %s with a working note" % [extent, pair[0]])
-	farm.slots.tonic = working
+	preload("res://tests/component_fixture.gd").farm_slot(farm,"tonic",working)
 
 func _discovery() -> void:
 	var s = main.session
@@ -153,7 +153,7 @@ func _discovery() -> void:
 	var market = main.menu_page.tiles.market
 	check(market.visible and market.locked and market.tooltip_text.contains("Locked: "), "a fresh menu shows locked goals")
 	check(main.forge_page.material_rows[0].visible and not main.forge_page.material_rows[1].visible, "fresh inventory shows discovered materials")
-	s.refinery.stock[9] = 7
+	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,9,7)
 	main.forge_page.show_state(s)
 	check(main.forge_page.material_rows[9].visible, "owned late material stays visible on an early floor")
 

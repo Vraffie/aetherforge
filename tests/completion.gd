@@ -1,13 +1,13 @@
 extends SceneTree
 # World 1 completion and the statistics added with it: the percentage, what it
 # counts, that a Reforge never lowers it, the cycle totals, saving and the screens.
+const Fixture=preload("res://tests/component_fixture.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Completion = preload("res://domains/completion.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
-const Lodes = preload("res://domains/mining/lodes.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Research = preload("res://domains/research/research.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
@@ -68,39 +68,39 @@ func _rounding() -> void:
 # Sets every counted thing to its top.
 func _finish(s) -> void:
 	var g = s.ventures.goals
-	s.stats.best_floor = 30
-	s.guardians.beaten = 10
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 	for project in Research.PROJECTS:
-		s.research.done.append(project.id)
-	s.skills.assign(SkillTree.SKILLS.keys())
+		preload("res://tests/component_fixture.gd").research_done(s.research,[project.id])
+	s.skills.restore(SkillTree.SKILLS.keys(), SkillTree.total_cost())
 	for id in Completion.WORKSHOP:
-		s.levels[id] = UpgradeBalance.tracks[id].max
-	s.automata.count = Swarm.MAX_COUNT
-	s.automata.power = AutomataBalance.tracks.power.max
-	s.automata.speed = AutomataBalance.tracks.speed.max
-	s.automata.reach = AutomataBalance.tracks.reach.max
-	s.automata.shells.assign(Swarm.SHELLS.keys())
+		preload("res://tests/component_fixture.gd").mining_path(s.mining,"levels",[id],UpgradeBalance.tracks[id].max)
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"count":Swarm.MAX_COUNT})
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"power":AutomataBalance.tracks.power.max})
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"speed":AutomataBalance.tracks.speed.max})
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"reach":AutomataBalance.tracks.reach.max})
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"shells":Swarm.SHELLS.keys()})
 	for id in DropBalance.lode_upgrades:
-		s.lodes.levels[id] = DropBalance.lode_upgrades[id].max
-	for i in range(s.bastion.best.size()):
-		s.bastion.best[i] = s.bastion.TIER_UNLOCK_WAVE
+		preload("res://tests/component_fixture.gd").lode_level(s.lodes, id, DropBalance.lode_upgrades[id].max)
+	for i in range(s.bastion.best().size()):
+		preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[i],s.bastion.TIER_UNLOCK_WAVE)
 	for id in PrestigeBalance.heirlooms:
-		s.heirlooms[id] = PrestigeBalance.heirlooms[id].max
+		preload("res://tests/component_fixture.gd").prestige_path(s.prestige,"heirlooms",id,PrestigeBalance.heirlooms[id].max)
 	for id in PrestigeBalance.great_heirlooms:
-		s.great_heirlooms[id] = PrestigeBalance.great_heirlooms[id].max
+		preload("res://tests/component_fixture.gd").prestige_path(s.prestige,"great_heirlooms",id,PrestigeBalance.great_heirlooms[id].max)
 	for id in PrestigeBalance.bench:
-		s.bench.levels[id] = PrestigeBalance.bench[id].max
+		preload("res://tests/component_fixture.gd").bench_level(s.bench,id,PrestigeBalance.bench[id].max)
 	for group in Venture.GROUPS:
 		for entry in group.items:
-			s.ventures.owned[entry.id] = maxi(1, entry.max)
+			preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned",entry.id,maxi(1, entry.max))
 	for trial in Goals.TRIALS:
-		g.passed.append(trial.id)
+		Fixture.goal_append(s,"passed",trial.id)
 	for track in Goals.MASTERY:
-		g.steps[track.id] = track.steps.size()
+		Fixture.goal_value(s,"steps",track.id,track.steps.size())
 	for feat in Goals.ACHIEVEMENTS:
-		g.feats.append(feat.id)
+		Fixture.goal_append(s,"feats",feat.id)
 	for season in Goals.SEASONS:
-		g.honours.append(season.id)
+		Fixture.goal_append(s,"honours",season.id)
 
 func _everything() -> void:
 	var s = Session.new()
@@ -108,26 +108,29 @@ func _everything() -> void:
 	check(Completion.percent(s) == 1000, "everything done is 100%")
 	check(Completion.areas(s).all(func(a): return a.done == a.of), "and every area is full")
 	# Taking away any single thing drops it below 100%.
-	s.research.done.remove_at(0)
+	preload("res://tests/component_fixture.gd").research_remove_leaf(s.research,Research.PROJECTS[-1].id)
 	check(Completion.percent(s) < 1000, "one research short is below 100%")
-	s.research.done.append(Research.PROJECTS[0].id)
-	s.ventures.goals.feats.remove_at(0)
+	preload("res://tests/component_fixture.gd").research_done(s.research,[Research.PROJECTS[-1].id])
+	var feats: Array=s.ventures.goals.state_view().feats
+	feats.remove_at(0)
+	Fixture.goals(s,{"feats":feats})
 	check(Completion.percent(s) < 1000, "one achievement short is below 100%")
-	s.ventures.goals.feats.append(Goals.ACHIEVEMENTS[0].id)
-	s.levels["edge"] = 0
+	Fixture.goal_append(s,"feats",Goals.ACHIEVEMENTS[0].id)
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"levels",["edge"],0)
 	check(Completion.percent(s) < 1000, "workshop levels count")
 	# The workshop counts to the limit the deepest floor of World 1 allows.
 	var top := Upgrades.cap("edge", 30, SkillTree.PATTERNS_LEVELS)
-	s.levels["edge"] = top
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"levels",["edge"],top)
 	check(Completion.percent(s) == 1000 and top <= UpgradeBalance.tracks.edge.max, "the reachable workshop top is enough")
 
 func _reforge_keeps() -> void:
 	var s = Session.new()
-	s.mining.deepest = PrestigeBalance.gate_floor + 5
-	s.bastion.best[0] = 1
-	s.guardians.beaten = preload("res://domains/mining/guardians.gd").passed_by(s.mining.deepest) # As play would have it.
-	s.levels["edge"] = 3
-	s.levels["drill"] = 2
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level + 5})
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level + 5))
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":preload("res://domains/mining/guardians.gd").passed_by(s.mining.deepest())})
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"levels",["edge"],3)
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"levels",["drill"],2)
 	var before := Completion.percent(s)
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforges")
 	check(Completion.percent(s) >= before, "a Reforge never lowers completion: %d to %d" % [before, Completion.percent(s)])
@@ -141,37 +144,41 @@ func _play(s, ticks: int) -> void:
 
 func _cycle() -> void:
 	var s = Session.new()
-	check(s.stats.cycle_known and s.stats.this_cycle(s).rocks == 0, "a new game is its first cycle")
+	check(s.stats.view({}).cycle_known and s.stats.this_cycle(s.statistics_frame()).rocks == 0, "a new game is its first cycle")
 	_play(s, 2400)
-	s.chests.rocks_broken = 50
-	s.stats.ore = 70
-	check(s.stats.this_cycle(s).rocks == 50 and s.stats.this_cycle(s).ore == 70 and s.stats.cycle_played(s) == 2400, "the cycle counts from the start")
-	s.mining.deepest = PrestigeBalance.gate_floor
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 50)
+	preload("res://tests/component_fixture.gd").statistics(s, "ore", 70)
+	check(s.stats.this_cycle(s.statistics_frame()).rocks == 50 and s.stats.this_cycle(s.statistics_frame()).ore == 70 and s.stats.cycle_played(s.statistics_frame()) == 2400, "the cycle counts from the start")
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	var gain: int = Reforge.preview(s).temper_gain
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforges")
-	check(s.stats.temper == gain and s.stats.best_temper == gain and s.stats.fastest == 2400, "a Reforge records its Temper and time")
-	check(s.stats.this_cycle(s).rocks == 0 and s.stats.cycle_played(s) == 0, "and starts a new cycle")
+	check(s.stats.total("temper") == gain and s.stats.view({}).best_temper == gain and s.stats.view({}).fastest == 2400, "a Reforge records its Temper and time")
+	check(s.stats.this_cycle(s.statistics_frame()).rocks == 0 and s.stats.cycle_played(s.statistics_frame()) == 0, "and starts a new cycle")
 	s.advance(1200)
-	s.mining.deepest = 30
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(30))
 	var second: int = Reforge.preview(s).temper_gain
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforges again")
-	check(s.stats.temper == gain + second and s.stats.best_temper == maxi(gain, second) and s.stats.fastest == 1200, "totals add up, best and fastest are kept")
+	check(s.stats.total("temper") == gain + second and s.stats.view({}).best_temper == maxi(gain, second) and s.stats.view({}).fastest == 1200, "totals add up, best and fastest are kept")
 	_play(s, 4000)
-	s.mining.deepest = PrestigeBalance.gate_floor
-	check(Reforge.apply(s, Reforge.preview(s).revision) and s.stats.fastest == 1200, "a slower cycle is not the fastest")
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
+	check(Reforge.apply(s, Reforge.preview(s).revision) and s.stats.view({}).fastest == 1200, "a slower cycle is not the fastest")
 
 func _saving() -> void:
 	var s = Session.new()
 	s.advance(600)
-	s.chests.rocks_broken = 9
-	s.mining.deepest = PrestigeBalance.gate_floor
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 9)
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	Reforge.apply(s, Reforge.preview(s).revision)
-	s.chests.rocks_broken = 20
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 20)
 	var loaded = codec.decode(codec.encode(s, 1)).session
-	check(loaded.stats.temper == s.stats.temper and loaded.stats.best_temper == s.stats.best_temper and loaded.stats.fastest == s.stats.fastest, "the new totals are saved")
-	check(loaded.stats.cycle_known and loaded.stats.this_cycle(loaded).rocks == 11, "the cycle start is saved")
+	check(loaded.stats.total("temper") == s.stats.total("temper") and loaded.stats.view({}).best_temper == s.stats.view({}).best_temper and loaded.stats.view({}).fastest == s.stats.view({}).fastest, "the new totals are saved")
+	check(loaded.stats.view({}).cycle_known and loaded.stats.this_cycle(loaded.statistics_frame()).rocks == 11, "the cycle start is saved")
 	# An earlier save, with Reforges and no cycle start: counted from the load on.
 	var state: Dictionary = JSON.parse_string(codec.encode(s, 1))
 	state.stats.erase("cycle")
@@ -182,14 +189,15 @@ func _saving() -> void:
 	var old = codec.decode(JSON.stringify(state))
 	check(not old.is_empty(), "an earlier save loads")
 	var o = old.session
-	check(not o.stats.cycle_known and o.stats.this_cycle(o).rocks == 0 and o.stats.temper == 0 and o.stats.fastest == 0, "and its cycle starts at the load")
-	o.chests.rocks_broken += 4
+	check(not o.stats.view({}).cycle_known and o.stats.this_cycle(o.statistics_frame()).rocks == 0 and o.stats.total("temper") == 0 and o.stats.view({}).fastest == 0, "and its cycle starts at the load")
+	preload("res://tests/component_fixture.gd").chests(o, "rocks", o.chests.count("rocks") + 4)
 	var again = codec.decode(codec.encode(o, 1)).session
-	check(not again.stats.cycle_known and again.stats.this_cycle(again).rocks == 4, "the partial cycle survives a reload")
-	o.mining.deepest = PrestigeBalance.gate_floor
+	check(not again.stats.view({}).cycle_known and again.stats.this_cycle(again.statistics_frame()).rocks == 4, "the partial cycle survives a reload")
+	preload("res://tests/component_fixture.gd").mining(o.mining,{"deepest":PrestigeBalance.gate_level})
+	o.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	o.advance(100)
 	Reforge.apply(o, Reforge.preview(o).revision)
-	check(o.stats.cycle_known and o.stats.fastest == 0, "a partial cycle is never the fastest, and the next is full")
+	check(o.stats.view({}).cycle_known and o.stats.view({}).fastest == 0, "a partial cycle is never the fastest, and the next is full")
 	# Bad values never refuse a save.
 	for odd in [{"cycle": "x"}, {"cycle": {"ticks": "-4"}}, {"cycle": [1]}, {"temper": -5, "best_temper": "1.5", "fastest": {}}, {"cycle_known": "yes"}, {"cycle": {"ticks": "1", "away": "0", "rocks": "99999999999999999999", "ore": "0", "bars": "0"}}]:
 		var bad: Dictionary = JSON.parse_string(codec.encode(s, 1))
@@ -198,12 +206,12 @@ func _saving() -> void:
 		check(not result.is_empty(), "loads with stats %s" % str(odd))
 		if not result.is_empty():
 			var r = result.session
-			check(r.stats.temper >= 0 and r.stats.fastest >= 0 and r.stats.this_cycle(r).rocks >= 0, "and reads sensibly with %s" % str(odd))
+			check(r.stats.total("temper") >= 0 and r.stats.view({}).fastest >= 0 and r.stats.this_cycle(r.statistics_frame()).rocks >= 0, "and reads sensibly with %s" % str(odd))
 
 func _records_agree() -> void:
 	var s = Session.new()
-	s.guardians.beaten = 3
-	s.stats.best_floor = 12
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":3})
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 12)
 	var g = s.ventures.goals
 	var records: Dictionary = g.view(s, "records")
 	var heading: String = records.sections[0].title
@@ -213,8 +221,8 @@ func _records_agree() -> void:
 
 func _screen() -> void:
 	var s = Session.new()
-	s.guardians.beaten = 2
-	s.stats.best_floor = 9
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":2})
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 9)
 	var page = StatisticsPage.new()
 	root.add_child(page)
 	page.show_state(s)

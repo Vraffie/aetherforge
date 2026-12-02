@@ -1,0 +1,418 @@
+{
+	"baseline": "4b61b17",
+	"cases": [
+		{
+			"initial": "{\"access\":[],\"auto\":true,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"1000\",\"count\":1.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[\"\"]},\"automation_unlocked\":true,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"1\",\"coffers\":0.0,\"rocks\":\"60\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":30.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"5\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "start",
+			"trace": [
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 0.0
+					},
+					"instruction": "Hold a rock until it breaks, then move to the next. Rocks broken: 5/5.",
+					"label": "loaded",
+					"sha256": "af74125b43ab5cd4fb838fc2ec4e6a24e6881cc85c94c5e8c642f8a38eb5a67f"
+				},
+				{
+					"updated": true
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 2.0
+					},
+					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
+					"label": "update",
+					"sha256": "ccb262bad7812adbefd8aa6f583ed46164280762cc593aea0b9f42c1d4c8d6d6"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 2.0
+					},
+					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
+					"label": "resume-finish",
+					"sha256": "ccb262bad7812adbefd8aa6f583ed46164280762cc593aea0b9f42c1d4c8d6d6"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 2.0
+					},
+					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
+					"label": "reforged",
+					"sha256": "b243a3de05f1c910885b69a629d77010b6b726764f918f12aa1a1461e0655b8b"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 2.0
+					},
+					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
+					"label": "away",
+					"sha256": "52048482536fb4428f8289ce1272f540e6ce8b889cb9e7b680c9ea06d63675bd"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":true,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"1000\",\"count\":1.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[\"\"]},\"automation_unlocked\":true,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"1\",\"coffers\":0.0,\"rocks\":\"60\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":30.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":true,\"step\":3},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"5\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "paused",
+			"trace": [
+				{
+					"destination": "Automatons",
+					"guide": {
+						"paused": true,
+						"step": 3.0
+					},
+					"instruction": "Claim your free automaton. It keeps mining while you defend the forge.",
+					"label": "loaded",
+					"sha256": "d3b81b35fa6dab3025e204e15dff8b424fe792da30fafec8b8a6db3bb41e6c30"
+				},
+				{
+					"updated": false
+				},
+				{
+					"destination": "Automatons",
+					"guide": {
+						"paused": true,
+						"step": 3.0
+					},
+					"instruction": "Claim your free automaton. It keeps mining while you defend the forge.",
+					"label": "update",
+					"sha256": "d3b81b35fa6dab3025e204e15dff8b424fe792da30fafec8b8a6db3bb41e6c30"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "resume-finish",
+					"sha256": "fa3fd4926e1d1f2f700372198503d09052f1660f95875ba0b305a37f1cbd4ce2"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "reforged",
+					"sha256": "d689bf737d4133e23b0e834622c283651ae57cbaf9d798bf18beb49b77e15530"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "away",
+					"sha256": "58371ce94fe85205d9d5686159c29975f2074343914b991fab29f5be5d1696cb"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":true,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"1000\",\"count\":1.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[\"\"]},\"automation_unlocked\":true,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"1\",\"coffers\":0.0,\"rocks\":\"60\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":30.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":7},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"5\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "preview",
+			"trace": [
+				{
+					"destination": "Reforge",
+					"guide": {
+						"paused": false,
+						"step": 7.0
+					},
+					"instruction": "Read what Reforge resets and keeps. At player level 15 your first Temper can buy the Founder’s Maul. Finish the guide whenever you’re ready.",
+					"label": "loaded",
+					"sha256": "2751b25f94d50505ed9002ee9e16929fd4c6e6e6454d958b997c1ded8eb010b5"
+				},
+				{
+					"updated": false
+				},
+				{
+					"destination": "Reforge",
+					"guide": {
+						"paused": false,
+						"step": 7.0
+					},
+					"instruction": "Read what Reforge resets and keeps. At player level 15 your first Temper can buy the Founder’s Maul. Finish the guide whenever you’re ready.",
+					"label": "update",
+					"sha256": "2751b25f94d50505ed9002ee9e16929fd4c6e6e6454d958b997c1ded8eb010b5"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "resume-finish",
+					"sha256": "fa3fd4926e1d1f2f700372198503d09052f1660f95875ba0b305a37f1cbd4ce2"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "reforged",
+					"sha256": "d689bf737d4133e23b0e834622c283651ae57cbaf9d798bf18beb49b77e15530"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "away",
+					"sha256": "58371ce94fe85205d9d5686159c29975f2074343914b991fab29f5be5d1696cb"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":true,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"1000\",\"count\":1.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[\"\"]},\"automation_unlocked\":true,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"1\",\"coffers\":0.0,\"rocks\":\"60\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":30.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":8},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"5\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "done",
+			"trace": [
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "loaded",
+					"sha256": "fa3fd4926e1d1f2f700372198503d09052f1660f95875ba0b305a37f1cbd4ce2"
+				},
+				{
+					"updated": false
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "update",
+					"sha256": "fa3fd4926e1d1f2f700372198503d09052f1660f95875ba0b305a37f1cbd4ce2"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "resume-finish",
+					"sha256": "fa3fd4926e1d1f2f700372198503d09052f1660f95875ba0b305a37f1cbd4ce2"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "reforged",
+					"sha256": "d689bf737d4133e23b0e834622c283651ae57cbaf9d798bf18beb49b77e15530"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "away",
+					"sha256": "58371ce94fe85205d9d5686159c29975f2074343914b991fab29f5be5d1696cb"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":true,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"1000\",\"count\":1.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[\"\"]},\"automation_unlocked\":true,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"1\",\"coffers\":0.0,\"rocks\":\"60\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":30.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"5\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "missing",
+			"trace": [
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": true,
+						"step": 0.0
+					},
+					"instruction": "Hold a rock until it breaks, then move to the next. Rocks broken: 5/5.",
+					"label": "loaded",
+					"sha256": "a19edc71d8c6ac900936035b31b08f45d660decc6c076fccfc51a359e93858c2"
+				},
+				{
+					"updated": false
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": true,
+						"step": 0.0
+					},
+					"instruction": "Hold a rock until it breaks, then move to the next. Rocks broken: 5/5.",
+					"label": "update",
+					"sha256": "a19edc71d8c6ac900936035b31b08f45d660decc6c076fccfc51a359e93858c2"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 2.0
+					},
+					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
+					"label": "resume-finish",
+					"sha256": "ccb262bad7812adbefd8aa6f583ed46164280762cc593aea0b9f42c1d4c8d6d6"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 2.0
+					},
+					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
+					"label": "reforged",
+					"sha256": "b243a3de05f1c910885b69a629d77010b6b726764f918f12aa1a1461e0655b8b"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 2.0
+					},
+					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
+					"label": "away",
+					"sha256": "52048482536fb4428f8289ce1272f540e6ce8b889cb9e7b680c9ea06d63675bd"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":true,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"1000\",\"count\":1.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[\"\"]},\"automation_unlocked\":true,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"1\",\"coffers\":0.0,\"rocks\":\"60\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":30.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":999},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"5\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "invalid",
+			"trace": [
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": true,
+						"step": 0.0
+					},
+					"instruction": "Hold a rock until it breaks, then move to the next. Rocks broken: 5/5.",
+					"label": "loaded",
+					"sha256": "a19edc71d8c6ac900936035b31b08f45d660decc6c076fccfc51a359e93858c2"
+				},
+				{
+					"updated": false
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": true,
+						"step": 0.0
+					},
+					"instruction": "Hold a rock until it breaks, then move to the next. Rocks broken: 5/5.",
+					"label": "update",
+					"sha256": "a19edc71d8c6ac900936035b31b08f45d660decc6c076fccfc51a359e93858c2"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 2.0
+					},
+					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
+					"label": "resume-finish",
+					"sha256": "ccb262bad7812adbefd8aa6f583ed46164280762cc593aea0b9f42c1d4c8d6d6"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 2.0
+					},
+					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
+					"label": "reforged",
+					"sha256": "b243a3de05f1c910885b69a629d77010b6b726764f918f12aa1a1461e0655b8b"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 2.0
+					},
+					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
+					"label": "away",
+					"sha256": "52048482536fb4428f8289ce1272f540e6ce8b889cb9e7b680c9ea06d63675bd"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":true,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"1000\",\"count\":1.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[\"\"]},\"automation_unlocked\":true,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"1\",\"coffers\":0.0,\"rocks\":\"60\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":30.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":6.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"5\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "whole-float",
+			"trace": [
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 6.0
+					},
+					"instruction": "Switch on Auto mine in the Excavation Tools drawer to start the automatic pickaxe.",
+					"label": "loaded",
+					"sha256": "67f67d9f13fb98c2d232c24e4cce4b88da8be02c0a8325307e76386ee6accbd4"
+				},
+				{
+					"updated": true
+				},
+				{
+					"destination": "Reforge",
+					"guide": {
+						"paused": false,
+						"step": 7.0
+					},
+					"instruction": "Read what Reforge resets and keeps. At player level 15 your first Temper can buy the Founder’s Maul. Finish the guide whenever you’re ready.",
+					"label": "update",
+					"sha256": "2751b25f94d50505ed9002ee9e16929fd4c6e6e6454d958b997c1ded8eb010b5"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "resume-finish",
+					"sha256": "fa3fd4926e1d1f2f700372198503d09052f1660f95875ba0b305a37f1cbd4ce2"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "reforged",
+					"sha256": "d689bf737d4133e23b0e834622c283651ae57cbaf9d798bf18beb49b77e15530"
+				},
+				{
+					"destination": "Excavation",
+					"guide": {
+						"paused": false,
+						"step": 8.0
+					},
+					"instruction": "",
+					"label": "away",
+					"sha256": "58371ce94fe85205d9d5686159c29975f2074343914b991fab29f5be5d1696cb"
+				}
+			]
+		}
+	]
+}

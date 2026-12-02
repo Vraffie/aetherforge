@@ -67,11 +67,11 @@ func _run() -> void:
 	main.set_process(false)
 	await settle()
 	var s := Session.new()
-	s.guide.step = s.guide.DONE
-	s.mining.deepest = 3
-	s.mining.floor_number = 3
-	s.mining._reset_nodes()
-	s.damage = 10
+	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":3})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":3})
+	s.mining.reset_trial_nodes()
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":10})
 	s.apply_bonuses()
 	main.session = s
 	main._refresh()
@@ -138,7 +138,7 @@ func _run() -> void:
 	check(view.shown == 44 and view.title_label.text == Roster.NAMES[44],"the list picks the named guardian past the divider")
 	view._look(0)
 	view.challenge_button.pressed.emit()
-	check(s.guardians.fight > 0,"challenge uses real combat action")
+	check(s.guardians.fight() > 0,"challenge uses real combat action")
 	check(view.challenge_button.disabled and view.state_label.text.begins_with("Fighting"),"live fighting status")
 	view.close()
 	main._refresh()
@@ -149,17 +149,17 @@ func _run() -> void:
 	view.close()
 	check(not main.guardian_panel.open_button.is_visible_in_tree() or root.gui_get_focus_owner() == main.guardian_panel.open_button,"closing gives focus back")
 	main.guardian_panel.open_button.pressed.emit()
-	s.guardians.dealt = Guardians.health(0)-1
-	s.guardians.swing = s.strike_interval()-1
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"dealt":Guardians.health(0)-1})
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"swing":s.strike_interval()-1})
 	main.game.step(1,1)
 	main._refresh()
-	check(s.guardians.beaten == 1 and view.state_label.text.begins_with("Beaten"),"win stays on defeated guardian and shows result")
+	check(s.guardians.beaten() == 1 and view.state_label.text.begins_with("Beaten"),"win stays on defeated guardian and shows result")
 	check(not view.challenge_button.visible,"defeated guardian cannot pay rewards twice")
 	view._look(1)
 	check(view.challenge_button.visible and view.challenge_button.disabled and view.state_label.text.begins_with("Dig to floor 6"),"unreached guardian cannot fight: "+view.state_label.text)
 	view._look(89)
 	view.challenge_button.pressed.emit()
-	check(s.guardians.fight == 0,"even a synthetic future challenge cannot target the current boss")
+	check(s.guardians.fight() == 0,"even a synthetic future challenge cannot target the current boss")
 	main.free()
 	for failure in failures.slice(0,40):
 		push_error(failure)

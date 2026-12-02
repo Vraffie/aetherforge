@@ -45,6 +45,23 @@ func _run() -> void:
 					failures.append("%s / page touches the screen edge: %s %s" % [extent, left, right])
 				if page == "excavation" and (left > 1 or right > 1):
 					failures.append("%s / mine no longer reaches the edges: %s %s" % [extent, left, right])
+	# Level-based preview and auto controls in the real scaled portrait canvas.
+	root.size=Vector2i(1206,2622)
+	preload("res://tests/component_fixture.gd").mining(main.session.mining,{"automation_unlocked":true})
+	main.session.guide.restore(main.session.guide.encode().merged({"step":main.session.guide.DONE},true))
+	preload("res://tests/component_fixture.gd").guardians(main.session.guardians,{"beaten":10})
+	preload("res://tests/component_fixture.gd").bastion_path(main.session.bastion,"best",[0],1)
+	for level in [14,30]:
+		main.session.xp.restore(preload("res://domains/player_level.gd").total_for(level))
+		main._workshop_screen("reforge")
+		main._refresh()
+		for i in range(8): await process_frame
+		var page=main.reforge_page
+		if page.get_combined_minimum_size().x>main.workshop.pages_host.size.x+1:
+			failures.append("level-based Reforge overflows the phone page")
+		for button in [page.start_button,page.lower_button,page.higher_button,page.wait_button]:
+			if button.custom_minimum_size.y<48:
+				failures.append("level-based Reforge target is below 48 logical px")
 	main.free()
 	for failure in failures:
 		push_error(failure)

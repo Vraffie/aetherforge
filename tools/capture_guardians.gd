@@ -25,11 +25,11 @@ func _run() -> void:
 	root.add_child(main)
 	main.set_process(false)
 	var s := Session.new()
-	s.guide.step = s.guide.DONE
-	s.mining.deepest = 3
-	s.mining.floor_number = 3
-	s.damage = 5
-	s.mining._reset_nodes()
+	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":3})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":3})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":5})
+	s.mining.reset_trial_nodes()
 	main.session = s
 	main._refresh()
 	main.guardian_screen.open(s)

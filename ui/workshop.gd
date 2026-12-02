@@ -89,17 +89,17 @@ func _workshop_screen(id: String) -> void:
 	_refresh_workshop()
 
 func _workshop_guide() -> void:
-	if session.guide.step in [session.guide.BAR,session.guide.PICK,session.guide.CACHE,session.guide.DRILL] and session.guide.destination(session) == "Excavation":
+	if session.guide.step() in [session.guide.BAR,session.guide.PICK,session.guide.CACHE,session.guide.DRILL] and session.guide.destination(session) == "Excavation":
 		_workshop_screen("excavation")
-		workshop.open_panel("Finds" if session.guide.step == session.guide.CACHE else "Tools")
+		workshop.open_panel("Finds" if session.guide.step() == session.guide.CACHE else "Tools")
 		workshop._show_equipment("Upgrades")
 		var target: Control = workshop.upgrade_cards.pickaxe.buy
-		if session.guide.step == session.guide.BAR:
+		if session.guide.step() == session.guide.BAR:
 			target = refine_button
-		elif session.guide.step == session.guide.CACHE:
+		elif session.guide.step() == session.guide.CACHE:
 			target = workshop.find_buttons.cache
-		elif session.guide.step == session.guide.DRILL:
-			target = workshop.auto_button if session.automation_unlocked else workshop.research_auto
+		elif session.guide.step() == session.guide.DRILL:
+			target = workshop.auto_button if session.mining.automation_unlocked() else workshop.research_auto
 		target.grab_focus.call_deferred()
 	else:
 		_guide_action()
@@ -124,7 +124,7 @@ func _refresh_workshop() -> void:
 	# The pages host owns visibility; leave TabContainer itself visible.
 	workshop.refresh(session,current,status.text,page_context.text,save_notice if not can_save else ("Save failed · open Settings to retry" if save_failed else ""),_working_text(current))
 	mine_guardian_button.visible = current == "excavation" and not workshop.panel_shown()
-	mine_guardian_button.tooltip_text = "View guardian roster" if session.guardians.all_beaten() else ("Open the active guardian fight" if session.guardians.fight>0 else "Inspect the guardian on floor %d" % Guardians.floor_of(session.guardians.beaten))
+	mine_guardian_button.tooltip_text = "View guardian roster" if session.guardians.all_beaten() else ("Open the active guardian fight" if session.guardians.fight()>0 else "Inspect the guardian on floor %d" % Guardians.floor_of(session.guardians.beaten()))
 	menu_page.show_panels(workshop.stacked, session.guardians.reached(session), not (workshop.find_buttons.cache.disabled and workshop.find_buttons.coffer.disabled))
 	# The panel's own notice line is out of sight while it is closed.
 	mine_floor.draws_notice = workshop.stacked and not workshop.panel_open

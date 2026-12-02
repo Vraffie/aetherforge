@@ -1,0 +1,158 @@
+{
+  "baseline": "d42da16",
+  "cases": [
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"30\",\"coffers\":8.0,\"rocks\":\"700\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":1.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":0.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":17.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+      "name": "ready",
+      "trace": [
+        {
+          "chests": {
+            "caches": "30",
+            "coffers": 8.0,
+            "rocks": "700"
+          },
+          "label": "loaded",
+          "sha256": "1169ad2f7246e474b83f03bdd9b63d6c0aa9cf6cb117326304b0b4ffec172f9e"
+        },
+        {
+          "chests": {
+            "caches": "31",
+            "coffers": 9.0,
+            "rocks": "700"
+          },
+          "label": "opened",
+          "sha256": "4bd54594a7024567ddcec470d5245189247be6e3f3c9b5c5eea4c0ec7d1900a3"
+        },
+        {
+          "chests": {
+            "caches": "35",
+            "coffers": 10.0,
+            "rocks": "700"
+          },
+          "label": "all",
+          "sha256": "1b9ed154baece55d32d1a330a35793cdff893a61a27614b3d9532d878afe4f2c"
+        },
+        {
+          "chests": {
+            "caches": "35",
+            "coffers": 10.0,
+            "rocks": "700"
+          },
+          "label": "reforged",
+          "sha256": "c40b4c1034a164604636ba972b5bed189b21786e8d8738f572c7909be0b6080c"
+        },
+        {
+          "chests": {
+            "caches": "35",
+            "coffers": 10.0,
+            "rocks": "700"
+          },
+          "label": "away",
+          "sha256": "c40b4c1034a164604636ba972b5bed189b21786e8d8738f572c7909be0b6080c"
+        }
+      ]
+    },
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"11000\",\"coffers\":10000,\"rocks\":\"12000\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":1.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":0.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":17.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+      "name": "grandfathered",
+      "trace": [
+        {
+          "chests": {
+            "caches": "11000",
+            "coffers": 10000.0,
+            "rocks": "12000"
+          },
+          "label": "loaded",
+          "sha256": "b70c486f8fe29e90eb95e219bf2ba1538b7509de6f8462de82474b07f13f6017"
+        },
+        {
+          "chests": {
+            "caches": "11000",
+            "coffers": 10000.0,
+            "rocks": "12000"
+          },
+          "label": "opened",
+          "sha256": "b70c486f8fe29e90eb95e219bf2ba1538b7509de6f8462de82474b07f13f6017"
+        },
+        {
+          "chests": {
+            "caches": "11000",
+            "coffers": 10000.0,
+            "rocks": "12000"
+          },
+          "label": "all",
+          "sha256": "b70c486f8fe29e90eb95e219bf2ba1538b7509de6f8462de82474b07f13f6017"
+        },
+        {
+          "chests": {
+            "caches": "11000",
+            "coffers": 10000.0,
+            "rocks": "12000"
+          },
+          "label": "reforged",
+          "sha256": "a76a2cb67eb23586545153b307df4ad0a83d41114550fed732af6c3fecc23531"
+        },
+        {
+          "chests": {
+            "caches": "11000",
+            "coffers": 10000.0,
+            "rocks": "12000"
+          },
+          "label": "away",
+          "sha256": "a76a2cb67eb23586545153b307df4ad0a83d41114550fed732af6c3fecc23531"
+        }
+      ]
+    },
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":1.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":0.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":17.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+      "name": "missing",
+      "trace": [
+        {
+          "chests": {
+            "caches": "0",
+            "coffers": 0.0,
+            "rocks": "0"
+          },
+          "label": "loaded",
+          "sha256": "e99a7cf3fb9500f251f1558da586ec3da88879dd489f94fefdfc6e576f396759"
+        },
+        {
+          "chests": {
+            "caches": "0",
+            "coffers": 0.0,
+            "rocks": "0"
+          },
+          "label": "opened",
+          "sha256": "e99a7cf3fb9500f251f1558da586ec3da88879dd489f94fefdfc6e576f396759"
+        },
+        {
+          "chests": {
+            "caches": "0",
+            "coffers": 0.0,
+            "rocks": "0"
+          },
+          "label": "all",
+          "sha256": "e99a7cf3fb9500f251f1558da586ec3da88879dd489f94fefdfc6e576f396759"
+        },
+        {
+          "chests": {
+            "caches": "0",
+            "coffers": 0.0,
+            "rocks": "0"
+          },
+          "label": "reforged",
+          "sha256": "fa0084a528c054454dcb8cfb13d466b21c6a79de4bfeb5a4337212f13fee914a"
+        },
+        {
+          "chests": {
+            "caches": "0",
+            "coffers": 0.0,
+            "rocks": "0"
+          },
+          "label": "away",
+          "sha256": "fa0084a528c054454dcb8cfb13d466b21c6a79de4bfeb5a4337212f13fee914a"
+        }
+      ]
+    }
+  ]
+}

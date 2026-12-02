@@ -3,8 +3,7 @@ extends VBoxContainer
 # behind it. The odds are always on show. Reads the session and changes nothing.
 signal upgrade_requested(id: String)
 const Design = preload("res://ui/design.gd")
-const Lodes = preload("res://domains/mining/lodes.gd")
-const Geodes = preload("res://domains/vault/geodes.gd")
+const Chance = preload("res://core/chance.gd")
 const GuardianPanel = preload("res://ui/guardian_panel.gd")
 const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Palette = preload("res://art/palette.gd")
@@ -55,7 +54,7 @@ func _line(parent: Control, font_size: int, color: Color, words: String = "") ->
 	return label
 
 func show_state(s) -> void:
-	held_label.text = "%d Lode" % s.lodes.held
+	held_label.text = "%d Lode" % s.lodes.count("held")
 	for id in rows:
 		var info: Dictionary = DropBalance.lode_upgrades[id]
 		var level: int = s.lodes.level(id)
@@ -66,11 +65,11 @@ func show_state(s) -> void:
 		rows[id].button.text = "Complete" if full else "%d Lode" % s.lodes.cost(id)
 		rows[id].button.disabled = not s.lodes.can_buy(id)
 	if s.kegs_open():
-		var full_kegs: int = s.kegs.capacity(s.lodes)
-		var refill := "full" if s.kegs.stored >= full_kegs else "next in %s" % GuardianPanel.clock(s.kegs.refill_ticks(s.lodes) - s.kegs.progress)
-		kegs_label.text = "%d of %d stored, %s. Each does %s damage to every rock. Guardians are unharmed." % [s.kegs.stored, full_kegs, refill, Design.full(s.keg_damage())]
+		var full_kegs: int = s.kegs.capacity(s.keg_effects())
+		var refill := "full" if s.kegs.count("stored") >= full_kegs else "next in %s" % GuardianPanel.clock(s.kegs.refill_ticks(s.keg_effects()) - s.kegs.count("progress"))
+		kegs_label.text = "%d of %d stored, %s. Each does %s damage to every rock. Guardians are unharmed." % [s.kegs.count("stored"), full_kegs, refill, Design.full(s.keg_damage())]
 	else:
 		kegs_label.text = "Reach floor %d to throw blast kegs." % DropBalance.keg_unlock_floor
-	chance_label.text = "%d%% of rocks show Lode, about %.1f%% counting the limit." % [s.lode_percent(), 100.0 / Geodes.average_wait(s.lode_percent(), DropBalance.lode_find_limit)] if s.lode_percent() > 0 else "Research Lode reading to find Lode."
-	var left: int = DropBalance.lode_find_limit - s.lodes.dry
+	chance_label.text = "%d%% of rocks show Lode, about %.1f%% counting the limit." % [s.lode_percent(), 100.0 / Chance.average_wait(s.lode_percent(), DropBalance.lode_find_limit)] if s.lode_percent() > 0 else "Research Lode reading to find Lode."
+	var left: int = DropBalance.lode_find_limit - s.lodes.count("dry")
 	certain_label.text = "Lode is certain within %d more rock%s." % [left, "" if left == 1 else "s"]

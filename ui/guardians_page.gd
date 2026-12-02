@@ -49,7 +49,7 @@ func _rows(rows: Array[Label]) -> void:
 
 func show_state(s) -> void:
 	var guardians = s.guardians
-	var beaten: int = guardians.beaten
+	var beaten: int = guardians.beaten()
 	summary_label.text = "A beaten guardian stays beaten through a Reforge."
 	next_panel.visible = not guardians.all_beaten()
 	if next_panel.visible:
@@ -57,7 +57,7 @@ func show_state(s) -> void:
 		var reward: Dictionary = Guardians.reward(beaten)
 		next_title.text = "Next: %s · floor %d" % [Ladder.title(beaten), floor_number]
 		next_opens.text = "Opens: %s\nRaises the level limit from %d to %d." % [Ladder.RUNGS[beaten].gives, PlayerLevel.limit(beaten), PlayerLevel.limit(beaten + 1)]
-		var depth := "Dig to floor %d (deepest now %d)." % [floor_number, s.mining.deepest]
+		var depth := "Dig to floor %d (deepest now %d)." % [floor_number, s.mining.deepest()]
 		if guardians.reached(s):
 			depth = "Reached. Open its screen to challenge it."
 		var hit := "Your hit does %s damage." % Design.full(s.strike_damage())

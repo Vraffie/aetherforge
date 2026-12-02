@@ -34,7 +34,7 @@ const ACTIONS: Dictionary = {
 	"survey_vein": {"kind": TYPE_INT},
 	"carve_vein": {"kind": TYPE_INT},
 	"buy_bench": {"id": TYPE_STRING},
-	"set_auto_reforge": {"on": TYPE_BOOL, "floor": TYPE_INT, "minutes": TYPE_INT},
+	"set_auto_reforge": {"on": TYPE_BOOL, "level": TYPE_INT, "minutes": TYPE_INT},
 	"start_research": {"id": TYPE_STRING},
 	"cancel_research": {"id": TYPE_STRING},
 	"refine_all": {},
@@ -120,7 +120,7 @@ func act(action: String, args: Dictionary = {}) -> Dictionary:
 # automatic Reforge, so splitting the same time differently changes nothing.
 # Returns the automatic Reforge's action result, or {}.
 func step(ticks: int, run_speed: int = 1) -> Dictionary:
-	if ticks < 0 or ticks > 1200 or not Bastion.SPEEDS.has(run_speed):
+	if session.clock==null or ticks < 0 or ticks > 1200 or not Bastion.SPEEDS.has(run_speed):
 		return {}
 	var reforged := {}
 	var progress: Array[Dictionary] = []
@@ -146,19 +146,19 @@ func take_save_request() -> bool:
 
 func _advance_run(run_speed: int, progress: Array[Dictionary]) -> void:
 	var b = session.bastion
-	if not b.running:
+	if not b.running():
 		return
-	var paid: int = b.paid_wave
-	var tier: int = b.tier
-	var record: int = b.best[tier - 1]
+	var paid: int = b.paid_wave()
+	var tier: int = b.tier()
+	var record: int = b.best()[tier - 1]
 	session.advance_bastion_tick(run_speed)
-	if b.paid_wave > paid:
-		progress.append({"kind": "wave", "run": b.run_serial, "tier": tier, "wave": b.paid_wave})
-	if b.best[tier - 1] > record:
-		for milestone in b.milestones_between(record, b.best[tier - 1]):
-			progress.append({"kind": "milestone", "run": b.run_serial, "tier": tier, "wave": milestone[0]})
-	if b.status == b.FINISHED:
-		progress.append({"kind": "finished", "run": b.run_serial, "reason": b.summary.reason})
+	if b.paid_wave() > paid:
+		progress.append({"kind": "wave", "run": b.run_serial(), "tier": tier, "wave": b.paid_wave()})
+	if b.best()[tier - 1] > record:
+		for milestone in b.milestones_between(record, b.best()[tier - 1]):
+			progress.append({"kind": "milestone", "run": b.run_serial(), "tier": tier, "wave": milestone[0]})
+	if b.status() == b.FINISHED:
+		progress.append({"kind": "finished", "run": b.run_serial(), "reason": b.summary().reason})
 
 func _failure(error: String, value: Variant = null) -> Dictionary:
 	return {"ok": false, "error": error, "value": value, "save": false, "event": {}}
@@ -188,10 +188,10 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"previous_floor": return s.mining.previous_floor()
 		"next_floor": return s.mining.next_floor()
 		"set_repeat":
-			s.mining.repeating = args.on
+			s.mining.set_repeat(args.on)
 			return true
 		"set_auto_mine":
-			s.auto_enabled = args.on
+			s.mining.set_auto(args.on)
 			return true
 		"research_auto_mine": return s.unlock_automation()
 		"sell_ore": return s.sell_ore(args.tier, args.percent)
@@ -203,7 +203,7 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"survey_vein": return s.survey_vein(args.kind)
 		"carve_vein": return s.carve_vein(args.kind)
 		"buy_bench": return s.buy_bench(args.id)
-		"set_auto_reforge": return s.set_auto_reforge(args.on, args.floor, args.minutes)
+		"set_auto_reforge": return s.set_auto_reforge(args.on, args.level, args.minutes)
 		"start_research": return s.start_research(args.id)
 		"cancel_research": return s.cancel_research(args.id)
 		"refine_all": return s.refine_all()
@@ -238,23 +238,12 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"wear_shell": return s.automata.wear(args.unit, args.id)
 		"buy_skill": return s.buy_skill(args.id)
 		"reforge": return Reforge.apply(s, args.revision)
-		"seed_heirlooms":
-			# The caller picks the number, so the rules stay free of randomness.
-			if s.heirloom_seed != 0 or args.seed < 1 or args.seed > Heirlooms.SEED_MAX:
-				return false
-			s.heirloom_seed = args.seed
-			return true
+		"seed_heirlooms":return s.prestige.set_seed(args.seed)
 		"unlock_heirloom": return s.unlock_heirloom()
 		"upgrade_heirloom": return s.upgrade_heirloom(args.id)
 		"buy_great_heirloom": return s.buy_great_heirloom(args.id)
-		"set_guide_paused":
-			s.guide.paused = args.on
-			return true
-		"finish_guide":
-			if s.guide.step != s.guide.PREVIEW:
-				return false
-			s.guide.step = s.guide.DONE
-			return true
+		"set_guide_paused":return s.guide.set_paused(args.on)
+		"finish_guide":return s.guide.finish()
 		"set_pins": return s.set_pins(args.ids)
 		"see_screen": return s.see_screen(args.id)
 		"farm_plant": return s.farm_plant(args.plot, args.crop)

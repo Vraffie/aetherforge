@@ -45,7 +45,7 @@ func _refusals() -> void:
 	var requests := {
 		"strike": {"index": -1}, "previous_floor": {}, "next_floor": {}, "research_auto_mine": {}, "refine_all": {},
 		"make_alloy": {"alloy": 99, "limit": 1}, "buy_upgrade": {"id": "nothing", "limit": 1}, "raise_power": {},
-		"open_cache": {}, "open_coffer": {}, "open_geode": {}, "open_all": {}, "start_research": {"id": "nothing"}, "sell_ore": {"tier": 0, "percent": 100}, "buy_gear": {"id": "nothing"}, "fill_contract": {}, "throw_keg": {}, "buy_lode_upgrade": {"id": "nothing"}, "survey_vein": {"kind": 99}, "carve_vein": {"kind": 0}, "buy_bench": {"id": "nothing"}, "set_auto_reforge": {"on": true, "floor": 20, "minutes": 15}, "challenge_guardian": {}, "cancel_research": {"id": "survey"}, "select_tier": {"tier": 9}, "pause_run": {}, "resume_run": {}, "retire_run": {}, "set_bastion_speed": {"speed": 3}, "upgrade_defense": {"stat": "nothing"},
+		"open_cache": {}, "open_coffer": {}, "open_geode": {}, "open_all": {}, "start_research": {"id": "nothing"}, "sell_ore": {"tier": 0, "percent": 100}, "buy_gear": {"id": "nothing"}, "fill_contract": {}, "throw_keg": {}, "buy_lode_upgrade": {"id": "nothing"}, "survey_vein": {"kind": 99}, "carve_vein": {"kind": 0}, "buy_bench": {"id": "nothing"}, "set_auto_reforge": {"on": true, "level": 20, "minutes": 15}, "challenge_guardian": {}, "cancel_research": {"id": "survey"}, "select_tier": {"tier": 9}, "pause_run": {}, "resume_run": {}, "retire_run": {}, "set_bastion_speed": {"speed": 3}, "upgrade_defense": {"stat": "nothing"},
 		"upgrade_automata": {"id": "nothing"}, "buy_shell": {"id": "nothing"}, "wear_shell": {"unit": 5, "id": ""},
 		"buy_skill": {"id": "nothing"}, "reforge": {"revision": "stale"}, "seed_heirlooms": {"seed": 0},
 		"unlock_heirloom": {}, "upgrade_heirloom": {"id": "nothing"}, "buy_great_heirloom": {"id": "anvil"}, "finish_guide": {},
@@ -60,24 +60,24 @@ func _refusals() -> void:
 	for action in requests:
 		var result: Dictionary = game.act(action, requests[action])
 		check(result.error == "refused" and not result.ok and not result.save and result.event.is_empty(), "%s is refused" % action)
-	check(codec.encode(game.session, 0) == before and not game.session.bastion.running, "refusals change nothing")
+	check(codec.encode(game.session, 0) == before and not game.session.bastion.running(), "refusals change nothing")
 	check(heard.is_empty() and game.sequence == 0, "refusals send no events")
 	check(not game.act("seed_heirlooms", {"seed": Heirlooms.SEED_MAX + 1}).ok, "seed too large")
-	check(game.act("seed_heirlooms", {"seed": 7}).ok and not game.act("seed_heirlooms", {"seed": 8}).ok and game.session.heirloom_seed == 7, "the seed is set once")
+	check(game.act("seed_heirlooms", {"seed": 7}).ok and not game.act("seed_heirlooms", {"seed": 8}).ok and game.session.prestige.heirloom_seed() == 7, "the seed is set once")
 
 func _events() -> void:
 	var game = Game.new(Session.new())
 	var heard: Array = []
 	game.acted.connect(func(event: Dictionary): heard.append(event))
-	game.session.bastion.marks = 12
+	preload("res://tests/component_fixture.gd").bastion(game.session.bastion,{"marks":12})
 	var result: Dictionary = game.act("research_auto_mine")
 	check(result.ok and result.event.lost == {"marks": 10} and result.event.gained == {}, "research reports its price")
-	game.session.mining.ores[0] = 100
+	preload("res://tests/component_fixture.gd").mining_path(game.session.mining,"ores",[0],100)
 	var batch: int = game.act("refine_all").value
-	check(batch > 0 and heard[1].lost == {"ore:0": batch * game.session.refinery.cost}, "refining reports the ore taken")
-	game.session.refinery.stock[0] = 3
+	check(batch > 0 and heard[1].lost == {"ore:0": batch * game.session.refinery.cost()}, "refining reports the ore taken")
+	preload("res://tests/component_fixture.gd").forge_stock(game.session.refinery,0,3)
 	check(game.act("raise_power").event.lost == {"bar:0": 2}, "power reports the bars used")
-	game.session.chests.rocks_broken = 100000
+	preload("res://tests/component_fixture.gd").chests(game.session, "rocks", 100000)
 	var cache: Dictionary = game.act("open_cache")
 	check(cache.ok and cache.value.size() == 2 and not cache.event.gained.is_empty() and cache.event.lost.is_empty(), "a cache reports what it gave")
 	check(heard.size() == 4 and heard[3].sequence == 4 and heard[0].sequence == 1 and heard[0].action == "research_auto_mine", "events are numbered in order")
@@ -99,48 +99,47 @@ func _play_everything() -> String:
 	run.call("seed_heirlooms", {"seed": 1234})
 	run.call("strike", {"index": 0})
 	run.call("wide_strike", {"index": 1, "near": [2]})
-	s.mining.deepest = 20
-	s.mining.floor_number = 5
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":20})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":5})
 	run.call("previous_floor")
 	run.call("next_floor")
 	run.call("set_repeat", {"on": true})
-	s.bastion.marks = 10
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":10})
 	run.call("research_auto_mine")
 	run.call("set_auto_mine", {"on": true})
-	s.mining.ores[0] = 100
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],100)
 	run.call("refine_all")
-	s.refinery.stock.fill(100000)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	run.call("make_alloy", {"alloy": 0, "limit": 2})
 	run.call("buy_upgrade", {"id": "pickaxe", "limit": 100})
 	run.call("raise_power")
-	s.chests.rocks_broken = 100000
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 100000)
 	run.call("open_cache")
 	run.call("open_coffer")
-	s.geodes.rolls = 1
-	s.geodes.found = 1
+	preload("res://tests/component_fixture.gd").geodes(s.geodes, {"rolls":1, "found":1})
 	run.call("open_geode")
-	s.chests.rocks_broken += 100
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", s.chests.count("rocks") + 100)
 	run.call("open_all")
-	s.mining.ores[0] = 1000
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],1000)
 	run.call("sell_ore", {"tier": 0, "percent": 50})
-	s.market.gold = 1000
+	preload("res://tests/component_fixture.gd").market(s.market,{"gold":1000})
 	run.call("buy_gear", {"id": "whetstone"})
 	run.call("fill_contract")
 	run.call("challenge_guardian") # The first one, with floor 20 reached.
 	run.call("throw_keg") # Open, with floor 20 reached.
-	s.fresh.assign(["research"])
+	s.navigation.restore_fresh(["research"])
 	run.call("see_screen", {"id": "research"})
-	s.lodes.held = 100
+	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"held":100})
 	run.call("buy_lode_upgrade", {"id": "edge"})
-	s.refinery.stock[0] += 5
+	s.refinery.add(0,5)
 	run.call("survey_vein", {"kind": 0})
-	s.veins.held[0] = 10
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,10)
 	run.call("carve_vein", {"kind": 0})
 	run.call("start_research", {"id": "survey"})
 	run.call("cancel_research", {"id": "survey"})
-	s.bastion.best[0] = 100
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],100)
 	run.call("select_tier", {"tier": 2})
-	s.bastion.marks = 10000
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":10000})
 	var stat: String = s.bastion.STATS[0]
 	run.call("upgrade_defense", {"stat": stat})
 	run.call("start_run")
@@ -148,58 +147,59 @@ func _play_everything() -> String:
 	run.call("resume_run")
 	run.call("set_bastion_speed", {"speed": 4})
 	run.call("retire_run")
-	s.automata.cogs = 1000000
+	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":1000000})
 	run.call("buy_automaton")
 	run.call("upgrade_automata", {"id": "power"})
 	run.call("buy_shell", {"id": "breaker"})
 	run.call("wear_shell", {"unit": 0, "id": "breaker"})
 	run.call("buy_skill", {"id": "spark"})
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
 	run.call("reforge", {"revision": Reforge.preview(s).revision})
-	s.temper = 100
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":100})
 	run.call("unlock_heirloom")
 	run.call("upgrade_heirloom", {"id": Heirlooms.FIRST})
-	s.guardians.beaten = 7
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":7})
 	run.call("buy_bench", {"id": "clockwork"})
-	run.call("set_auto_reforge", {"on": true, "floor": 20, "minutes": 15})
-	s.guardians.beaten = 8
+	run.call("set_auto_reforge", {"on": true, "level": 20, "minutes": 15})
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":8})
 	run.call("buy_great_heirloom", {"id": "wedge"})
 	run.call("set_guide_paused", {"on": true})
-	s.guide.step = s.guide.PREVIEW
+	s.guide.restore(s.guide.encode().merged({"step":s.guide.PREVIEW},true))
 	run.call("finish_guide")
 	run.call("set_pins", {"ids": ["skills", "forge"]})
-	s.ventures.owned["card_pickman"] = 1
+	preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned","card_pickman",1)
 	run.call("venture_equip", {"id": "card_pickman"})
-	s.ventures.wallet["shards"] = 10
+	s.ventures.give("shards",10-s.ventures.held("shards"))
 	run.call("venture_upgrade", {"id": "card_pickman"})
-	s.stats.best_floor = 20
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 20)
 	run.call("venture_start", {"id": "cast"})
-	s.ventures.jobs.ready["cast"] = 1
+	preload("res://tests/component_fixture.gd").job_value(s,"ready","cast",1)
 	run.call("venture_collect", {"id": "cast"})
-	s.ventures.jobs.ready["visitor"] = 1
-	s.mining.ores.fill(1000)
+	preload("res://tests/component_fixture.gd").job_value(s,"ready","visitor",1)
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"ores","fill",[1000])
 	run.call("venture_trade", {"id": "visitor"})
-	s.ventures.jobs.runs["cast"] = 3
+	preload("res://tests/component_fixture.gd").job_value(s,"runs","cast",3)
 	run.call("venture_repeat", {"id": "cast"})
 	run.call("venture_raise", {"id": "statue_miner"})
 	run.call("goal_claim", {"id": "feat:feat_gate"}) # Guardians are beaten above.
 	run.call("trial_start", {"id": "trial_blunt"})
 	run.call("trial_stop")
-	s.tactics.cards["pierce"] = 1
+	preload("res://tests/component_fixture.gd").tactics_path(s.tactics,"cards",["pierce"],1)
 	run.call("tactics", {"op": "card", "id": "pierce"})
 	var farm = s.ventures.farm # Cultivation opens at floor 7, reached above.
-	s.mining.ores.fill(1000)
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"ores","fill",[1000])
 	run.call("farm_plant", {"plot": 0, "crop": "embercap"})
 	run.call("farm_uproot", {"plot": 0})
 	run.call("farm_plant", {"plot": 0, "crop": "embercap"})
-	farm.plots[0].left = 0
+	preload("res://tests/component_fixture.gd").farm_nested(farm,"plots",0,"left",0)
 	run.call("farm_harvest", {"plot": 0})
 	run.call("farm_plant", {"plot": 0, "crop": "embercap"})
-	farm.plots[0].left = 0
+	preload("res://tests/component_fixture.gd").farm_nested(farm,"plots",0,"left",0)
 	run.call("farm_replant", {"plot": 0})
-	farm.crops["embercap"] = 20
+	preload("res://tests/component_fixture.gd").farm_value(farm,"crops","embercap",20)
 	run.call("provision_craft", {"id": "embercap_ration"})
 	run.call("provision_cancel", {"index": 0})
-	farm.held["embercap_ration"] = 1
+	preload("res://tests/component_fixture.gd").farm_value(farm,"held","embercap_ration",1)
 	run.call("provision_use", {"id": "embercap_ration", "replace": false})
 	run.call("provision_away", {"on": true})
 	for action in Game.ACTIONS:
@@ -214,13 +214,13 @@ func _time() -> void:
 	var plain = Session.new()
 	game.session.bastion.start()
 	plain.bastion.start()
-	game.session.mining.ores[0] = 100
-	plain.mining.ores[0] = 100
+	preload("res://tests/component_fixture.gd").mining_path(game.session.mining,"ores",[0],100)
+	preload("res://tests/component_fixture.gd").mining_path(plain.mining,"ores",[0],100)
 	game.session.refine_all()
 	plain.refine_all()
 	game.step(400, 4)
 	for i in range(400):
 		plain.advance(1)
 		plain.advance_bastion_tick(4)
-	check(codec.encode(game.session, 0) == codec.encode(plain, 0) and game.session.bastion.kills == plain.bastion.kills and game.session.bastion.wave == plain.bastion.wave, "step matches the session clock")
+	check(codec.encode(game.session, 0) == codec.encode(plain, 0) and game.session.bastion.kills() == plain.bastion.kills() and game.session.bastion.wave() == plain.bastion.wave(), "step matches the session clock")
 	check(game.sequence == 0, "time sends no events")

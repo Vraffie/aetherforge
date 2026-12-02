@@ -112,7 +112,7 @@ func _pill(parent: Node, id: String, ink: Color) -> void:
 
 func show_state(model) -> void:
 	var tier: int = model.mining.tier()
-	var amounts := {"ore": model.mining.ores[tier], "bar": model.refinery.stock[tier], "gold": model.market.gold}
+	var amounts := {"ore": model.mining.ores()[tier], "bar": model.refinery.stock()[tier], "gold": model.market.balance()}
 	for id in amounts:
 		values[id].text = Design.amount(amounts[id])
 		pills[id].tooltip_text = str(amounts[id])
@@ -121,9 +121,9 @@ func show_state(model) -> void:
 	# Held Temper, and in brackets what a Reforge would pay now.
 	var gain: int = 0
 	if Reforge.defense_ready(model):
-		gain = Reforge.temper_for(model.mining.deepest, model.heirlooms, model.great_heirlooms, model.reforges == 0)
-	pills.temper.visible = model.temper > 0 or model.reforges > 0 or gain > 0
-	values.temper.text = Design.amount(model.temper) + (" (+%s)" % Design.amount(gain) if gain > 0 else "")
+		gain = Reforge.temper_for(model.player_level(), model.prestige.heirlooms(), model.prestige.great_heirlooms(), model.prestige.reforges() == 0)
+	pills.temper.visible = model.prestige.temper() > 0 or model.prestige.reforges() > 0 or gain > 0
+	values.temper.text = Design.amount(model.prestige.temper()) + (" (+%s)" % Design.amount(gain) if gain > 0 else "")
 	pills.temper.tooltip_text = "Temper held · %d more from a Reforge now" % gain if gain > 0 else "Temper held"
 	var level: int = model.player_level()
 	level_badge.text = str(level)
@@ -131,7 +131,7 @@ func show_state(model) -> void:
 		xp_text.text = "Level capped"
 		xp_bar.value = xp_bar.max_value
 		return
-	var into: int = model.xp - PlayerLevel.total_for(level)
+	var into: int = model.xp.total() - PlayerLevel.total_for(level)
 	var need: int = PlayerLevel.cost(level)
 	xp_text.text = "%d/%d XP" % [into / PlayerLevel.POINT, need]
 	xp_bar.value = 100.0 * into / (need * PlayerLevel.POINT)

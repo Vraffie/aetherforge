@@ -33,26 +33,27 @@ func _initialize() -> void:
 func _pinning() -> void:
 	var game = Game.new(Session.new())
 	var s = game.session
-	check(s.pins == Screens.DEFAULT_PINS and Screens.valid(Screens.DEFAULT_PINS), "a new game starts with the default pins")
+	check(s.navigation.pins() == Screens.DEFAULT_PINS and Screens.valid(Screens.DEFAULT_PINS), "a new game starts with the default pins")
 	for ids in [["excavation", "bastion", "forge", "skills"], ["skills", "skills"], ["nothing"], [1], [null], Screens.DEFAULT_PINS.duplicate()]:
 		check(game.act("set_pins", {"ids": ids}).error == "refused", "refuses %s" % str(ids))
-	check(s.pins == Screens.DEFAULT_PINS, "refusals leave the pins")
+	check(s.navigation.pins() == Screens.DEFAULT_PINS, "refusals leave the pins")
 	var wanted := ["reforge", "skills", "automatons"]
-	check(game.act("set_pins", {"ids": wanted}).ok and Array(s.pins) == wanted, "pins are kept in the order given")
+	check(game.act("set_pins", {"ids": wanted}).ok and Array(s.navigation.pins()) == wanted, "pins are kept in the order given")
 	wanted.append("forge")
-	check(s.pins.size() == 3, "the game keeps its own copy")
-	check(game.act("set_pins", {"ids": []}).ok and s.pins.is_empty(), "the bar can be left empty")
-	s.pins.append("forge")
-	check(Screens.DEFAULT_PINS == ["excavation", "bastion", "forge"] and Session.new().pins == Screens.DEFAULT_PINS, "the defaults are not shared")
+	check(s.navigation.pins().size() == 3, "the game keeps its own copy")
+	check(game.act("set_pins", {"ids": []}).ok and s.navigation.pins().is_empty(), "the bar can be left empty")
+	var detached_pins:Array=s.navigation.pins()
+	detached_pins.append("forge")
+	check(Screens.DEFAULT_PINS == ["excavation", "bastion", "forge"] and Session.new().navigation.pins() == Screens.DEFAULT_PINS, "the defaults are not shared")
 
 func _saving() -> void:
 	var s = Session.new()
 	for pins in [["skills", "reforge"], []]:
 		s.set_pins(pins)
-		check(Array(codec.decode(codec.encode(s, 1)).session.pins) == pins, "%s survives a reload" % str(pins))
+		check(Array(codec.decode(codec.encode(s, 1)).session.navigation.pins()) == pins, "%s survives a reload" % str(pins))
 	var state: Dictionary = JSON.parse_string(codec.encode(s, 1))
 	state.erase("pins")
-	check(codec.decode(JSON.stringify(state)).session.pins == Screens.DEFAULT_PINS, "an earlier save gets the default pins")
+	check(codec.decode(JSON.stringify(state)).session.navigation.pins() == Screens.DEFAULT_PINS, "an earlier save gets the default pins")
 	# Odd lists never cost the player the save.
 	var cases := [
 		["forge", Screens.DEFAULT_PINS], [null, Screens.DEFAULT_PINS], [7, Screens.DEFAULT_PINS],
@@ -62,11 +63,12 @@ func _saving() -> void:
 	for case in cases:
 		state.pins = case[0]
 		var loaded: Dictionary = codec.decode(JSON.stringify(state))
-		check(not loaded.is_empty() and Array(loaded.session.pins) == Array(case[1]), "restores %s" % str(case[0]))
+		check(not loaded.is_empty() and Array(loaded.session.navigation.pins()) == Array(case[1]), "restores %s" % str(case[0]))
 	s.set_pins(["reforge"])
-	s.mining.deepest = PrestigeBalance.gate_floor
-	s.bastion.best[0] = 1
-	check(Reforge.apply(s, Reforge.preview(s).revision) and s.pins == ["reforge"], "Reforge keeps the pins")
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
+	check(Reforge.apply(s, Reforge.preview(s).revision) and s.navigation.pins() == ["reforge"], "Reforge keeps the pins")
 
 func _locked(s) -> Array:
 	return Screens.IDS.filter(func(id): return not Unlocks.open(s, id))
@@ -82,43 +84,43 @@ func _ladder() -> void:
 	var s = Session.new()
 	check(not Ladder.has(s, "bench.clockwork") and Ladder.goal(s, "research.atlas") == "Beat the Heart of the Hollow on floor 30", "closed ids say who holds them")
 	check(Ladder.has(s, "research.survey"), "what no guardian holds is open")
-	s.temper = 1000
-	s.research.done.assign(["survey"])
-	s.bastion.marks = 100000
-	s.refinery.stock.fill(100000)
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":1000})
+	preload("res://tests/component_fixture.gd").research_done(s.research,["survey"],true)
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":100000})
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	check(not s.buy_bench("clockwork") and not s.research.can_start(s, "lodes"), "the bench and research wait for their guardian")
-	s.guardians.beaten = 6
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":6})
 	s._reward_guardian(5)
-	check(s.fresh == ["research"], "two projects on one screen mark it once")
-	s.guardians.beaten = 7
+	check(s.navigation.fresh() == ["research"], "two projects on one screen mark it once")
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":7})
 	s._reward_guardian(6)
-	check(s.fresh == ["research", "reforge"] and s.buy_bench("clockwork"), "the bench item opens and marks Reforge")
-	s.temper = 0
-	s.refinery.stock.fill(0)
-	s.bastion.marks = 0
-	s.reforges = 1
+	check(s.navigation.fresh() == ["research", "reforge"] and s.buy_bench("clockwork"), "the bench item opens and marks Reforge")
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":0})
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,0)
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":0})
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":1})
 	var loaded = codec.decode(codec.encode(s, 1)).session
-	check(loaded.fresh == s.fresh and loaded.access.is_empty(), "the marks survive a reload")
-	check(s.see_screen("research") and not s.see_screen("research") and s.fresh == ["reforge"], "a mark goes once")
+	check(loaded.navigation.fresh() == s.navigation.fresh() and loaded.navigation.access().is_empty(), "the marks survive a reload")
+	check(s.see_screen("research") and not s.see_screen("research") and s.navigation.fresh() == ["reforge"], "a mark goes once")
 	# A save from before the ladder keeps what it could already use.
 	var old = Session.new()
-	old.mining.deepest = 4
+	preload("res://tests/component_fixture.gd").mining(old.mining,{"deepest":4})
 	var state: Dictionary = JSON.parse_string(codec.encode(old, 1))
 	state.erase("access")
 	state.erase("fresh")
 	var kept = codec.decode(JSON.stringify(state)).session
 	check(Unlocks.open(kept, "research") and Unlocks.open(kept, "veins") and not Unlocks.open(kept, "market"), "floor 4 had Research and Veins")
 	check(Ladder.has(kept, "research.atlas") and not Ladder.has(kept, "bench.clockwork"), "every project, no bench yet")
-	kept.guardians.beaten = 2
+	preload("res://tests/component_fixture.gd").guardians(kept.guardians,{"beaten":2})
 	kept._reward_guardian(1)
-	check(kept.fresh == ["market"], "a new opening is marked")
+	check(kept.navigation.fresh() == ["market"], "a new opening is marked")
 	kept._reward_guardian(2)
-	check(kept.fresh == ["market"], "what the save already had is not")
-	check(Array(codec.decode(codec.encode(kept, 1)).session.access) == Array(kept.access), "kept access survives a reload")
+	check(kept.navigation.fresh() == ["market"], "what the save already had is not")
+	check(Array(codec.decode(codec.encode(kept, 1)).session.navigation.access()) == Array(kept.navigation.access()), "kept access survives a reload")
 	state.access = ["market", "nothing", 4, "market"]
 	state.fresh = ["skills", "nothing", 4, "skills"]
 	var odd = codec.decode(JSON.stringify(state)).session
-	check(Array(odd.access) == ["market"] and Array(odd.fresh) == ["skills"], "odd lists never cost the save")
+	check(Array(odd.navigation.access()) == ["market"] and Array(odd.navigation.fresh()) == ["skills"], "odd lists never cost the save")
 
 # Planned features are listed greyed, and nothing about them can be pressed.
 func _upcoming() -> void:
@@ -142,45 +144,48 @@ func _unlocking() -> void:
 	check(_locked(s) == ["market", "research", "automatons", "skills", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "a new game has locked screens: %s" % str(_locked(s)))
 	for id in Screens.IDS:
 		check((Unlocks.goal(s, id) == "") == Unlocks.open(s, id), "%s has a goal only while locked" % id)
-	s.chests.rocks_broken = 59
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 59)
 	check(Unlocks.goal(s, "skills") == "Break 60 rocks (59/60)", "the goal shows progress: " + Unlocks.goal(s, "skills"))
-	s.chests.rocks_broken = 60
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", 60)
 	check(_locked(s) == ["market", "research", "automatons", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "the first Sigil Coffer opens Skills")
-	s.damage = 2
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":2})
 	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "the first pickaxe upgrade opens Automatons")
 	check(Unlocks.goal(s, "records") == "Beat the Rubble Warden on floor 3" and Unlocks.goal(s, "mastery") == "Beat the Seam Stalker on floor 9", "the goal screens name their guardian")
 	for id in ["cultivation", "provisions"]:
 		check(Unlocks.goal(s, id) == "Beat the guardian on floor 6", "%s names its goal" % id)
 		var deep = Session.new()
-		deep.stats.best_floor = 6
+		preload("res://tests/component_fixture.gd").statistics(deep, "best_floor", 6)
 		check(not Unlocks.open(deep, id), "%s waits at floor 6" % id)
-		deep.stats.best_floor = 7
+		preload("res://tests/component_fixture.gd").statistics(deep, "best_floor", 7)
 		check(Unlocks.open(deep, id), "floor 7 opens %s" % id)
-	s.guardians.beaten = 1
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":1})
 	check(Unlocks.open(s, "challenges") and Unlocks.open(s, "records") and not Unlocks.open(s, "mastery"), "the first guardian opens Challenges and Records")
-	s.mining.deepest = PrestigeBalance.gate_floor - 1
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level - 1})
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level - 1))
 	check(Unlocks.goal(s, "lodes") == "Beat the Lodestone Brute on floor 12", Unlocks.goal(s, "lodes"))
-	s.guardians.beaten = 4
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":4})
 	check(_locked(s) == ["lodes", "reforge", "collections", "companions", "tactics"], "four guardians, one floor short")
-	s.mining.deepest = PrestigeBalance.gate_floor
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	check(_locked(s) == ["lodes", "collections", "companions", "tactics"], "the Reforge floor opens Reforge")
-	s.stats.best_floor = PrestigeBalance.gate_floor # As play records it.
-	s.mining.deepest = 1
-	s.automation_unlocked = true
+	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", PrestigeBalance.gate_level)
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":1})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
 	check(_locked(s) == ["lodes", "collections", "companions", "tactics"], "so does automatic mining, and guardians stay beaten")
 	check(Unlocks.goal(s, "lodes") == "Research Lode reading", Unlocks.goal(s, "lodes"))
-	s.research.done.assign(["survey", "lodes"])
+	preload("res://tests/component_fixture.gd").research_done(s.research,["survey", "lodes"],true)
 	check(_locked(s) == ["collections", "companions", "tactics"], "the research opens Lode")
 	# What was open stays open after a Reforge resets the pickaxe and the floor.
-	s.mining.deepest = PrestigeBalance.gate_floor
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	check(Reforge.apply(s, Reforge.preview(s).revision) and _locked(s) == ["collections", "companions", "tactics"], "Reforge locks nothing")
 	check(_locked(codec.decode(codec.encode(s, 1)).session) == ["collections", "companions", "tactics"], "nor does a reload")
 	# Games from before the Reforge count.
 	for field in ["temper", "heirlooms"]:
 		var old = Session.new()
 		if field == "temper":
-			old.temper = 1
+			preload("res://tests/component_fixture.gd").prestige(old.prestige,{"temper":1})
 		else:
-			old.heirlooms["any"] = 1
+			preload("res://tests/component_fixture.gd").prestige_path(old.prestige,"heirlooms","any",1)
 		check(Unlocks.open(old, "reforge"), "%s alone opens Reforge" % field)

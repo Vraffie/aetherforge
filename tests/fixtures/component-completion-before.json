@@ -1,0 +1,3199 @@
+{
+  "baseline": "d4d9fd0",
+  "cases": [
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":1.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{\"anvil\":1.0},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{\"maul\":2.0},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"25\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":200.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+      "name": "ready",
+      "trace": [
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 2,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 1,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "loaded",
+          "percent": 71,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              2,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              1,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "c1c2b7a3be92a38c7ace2eeb53394754d8751f9d93c3a1b05048b6ccee79d30d"
+        },
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 2,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 1,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "advanced",
+          "percent": 71,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              2,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              1,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "c1c2b7a3be92a38c7ace2eeb53394754d8751f9d93c3a1b05048b6ccee79d30d"
+        },
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 2,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 1,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "reforged",
+          "percent": 71,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              2,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              1,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "a560f11a54b469c1240a7c64d59e0ee4be94f7da0057e71fc10f242522911498"
+        },
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 2,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 1,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "reloaded",
+          "percent": 71,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              2,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              1,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "a560f11a54b469c1240a7c64d59e0ee4be94f7da0057e71fc10f242522911498"
+        }
+      ]
+    },
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":1.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+      "name": "first",
+      "trace": [
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 0,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "loaded",
+          "percent": 66,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              0,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              0,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "7cd6b1e60d996cfc9667fd9cf0d86e53cf33c75d5512c08353b38ff63498df62"
+        },
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 0,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "advanced",
+          "percent": 66,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              0,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              0,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "7cd6b1e60d996cfc9667fd9cf0d86e53cf33c75d5512c08353b38ff63498df62"
+        },
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 0,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "reforged",
+          "percent": 66,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              0,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              0,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "f4ef2db19fdaee2c2a742b91e60b958f9bb0c36ce623437d16a013f9ec3d37b9"
+        },
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 0,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "reloaded",
+          "percent": 66,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              0,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              0,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "f4ef2db19fdaee2c2a742b91e60b958f9bb0c36ce623437d16a013f9ec3d37b9"
+        }
+      ]
+    },
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":1.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{\"anvil\":1.0},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heat\":30,\"heirloom_seed\":77.0,\"heirlooms\":{\"maul\":2.0},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18,18],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"3\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":200.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":5,\"xp\":1017900.0}",
+      "name": "legacy-heat",
+      "trace": [
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 0,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "loaded",
+          "percent": 66,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              0,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              0,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "0d4e956fe8aad5c89b45bf5d7eceed6253a145959a1ab33a0f895ce2ecf901bf"
+        },
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 0,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "advanced",
+          "percent": 66,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              0,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              0,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "0d4e956fe8aad5c89b45bf5d7eceed6253a145959a1ab33a0f895ce2ecf901bf"
+        },
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 0,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "reforged",
+          "percent": 66,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              0,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              0,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "1cbe7a3bb64be7bbff809dee9ad31fc040642bfb950bf1bb804425ce7467833a"
+        },
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 0,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "reloaded",
+          "percent": 66,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              0,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              0,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "1cbe7a3bb64be7bbff809dee9ad31fc040642bfb950bf1bb804425ce7467833a"
+        }
+      ]
+    },
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":1.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{\"anvil\":1.0},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{\"unknown\":1},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"25\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":200.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+      "name": "bad-owned",
+      "trace": [
+        {
+          "refused": true
+        }
+      ]
+    },
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":1.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{\"anvil\":20},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"1\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":8,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+      "name": "overbudget-great",
+      "trace": [
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 0,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "loaded",
+          "percent": 66,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              0,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              0,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "42d0307927c858d9b71e946cf661808e836dce22cbb4611cf4ce725e5a10bc02"
+        },
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 0,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "advanced",
+          "percent": 66,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              0,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              0,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "42d0307927c858d9b71e946cf661808e836dce22cbb4611cf4ce725e5a10bc02"
+        },
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 0,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "reforged",
+          "percent": 66,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              0,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              0,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "efcacde6914a901984b89e4a276fc49957754d437baa0306f7770f83eef1579c"
+        },
+        {
+          "areas": [
+            {
+              "done": 1,
+              "id": "floors",
+              "of": 30,
+              "title": "Deepest floor"
+            },
+            {
+              "done": 10,
+              "id": "guardians",
+              "of": 10,
+              "title": "Guardians beaten"
+            },
+            {
+              "done": 0,
+              "id": "research",
+              "of": 13,
+              "title": "Research finished"
+            },
+            {
+              "done": 0,
+              "id": "skills",
+              "of": 10,
+              "title": "Skills learned"
+            },
+            {
+              "done": 0,
+              "id": "workshop",
+              "of": 48,
+              "title": "Workshop levels"
+            },
+            {
+              "done": 0,
+              "id": "automatons",
+              "of": 31,
+              "title": "Automatons, upgrades and shells"
+            },
+            {
+              "done": 0,
+              "id": "lode",
+              "of": 45,
+              "title": "Lode upgrades"
+            },
+            {
+              "done": 1,
+              "id": "bastion",
+              "of": 10,
+              "title": "Bastion tiers open"
+            },
+            {
+              "done": 0,
+              "id": "heirlooms",
+              "of": 105,
+              "title": "Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "great",
+              "of": 17,
+              "title": "Great Heirloom levels"
+            },
+            {
+              "done": 0,
+              "id": "bench",
+              "of": 39,
+              "title": "Bench levels"
+            },
+            {
+              "done": 0,
+              "id": "finds",
+              "of": 41,
+              "title": "Collectibles found"
+            },
+            {
+              "done": 0,
+              "id": "finds_top",
+              "of": 40,
+              "title": "Collectibles at top level"
+            },
+            {
+              "done": 0,
+              "id": "trials",
+              "of": 5,
+              "title": "Trials passed"
+            },
+            {
+              "done": 0,
+              "id": "mastery",
+              "of": 24,
+              "title": "Mastery steps"
+            },
+            {
+              "done": 0,
+              "id": "achievements",
+              "of": 16,
+              "title": "Achievements"
+            },
+            {
+              "done": 0,
+              "id": "seasons",
+              "of": 3,
+              "title": "Season rewards"
+            }
+          ],
+          "label": "reloaded",
+          "percent": 66,
+          "read_only": true,
+          "records": [
+            [
+              "Deepest floor",
+              1,
+              30
+            ],
+            [
+              "Guardians beaten",
+              10,
+              10
+            ],
+            [
+              "Research finished",
+              0,
+              13
+            ],
+            [
+              "Skills learned",
+              0,
+              10
+            ],
+            [
+              "Workshop levels",
+              0,
+              48
+            ],
+            [
+              "Automatons, upgrades and shells",
+              0,
+              31
+            ],
+            [
+              "Lode upgrades",
+              0,
+              45
+            ],
+            [
+              "Bastion tiers open",
+              1,
+              10
+            ],
+            [
+              "Heirloom levels",
+              0,
+              105
+            ],
+            [
+              "Great Heirloom levels",
+              0,
+              17
+            ],
+            [
+              "Bench levels",
+              0,
+              39
+            ],
+            [
+              "Collectibles found",
+              0,
+              41
+            ],
+            [
+              "Collectibles at top level",
+              0,
+              40
+            ],
+            [
+              "Trials passed",
+              0,
+              5
+            ],
+            [
+              "Mastery steps",
+              0,
+              24
+            ],
+            [
+              "Achievements",
+              0,
+              16
+            ],
+            [
+              "Season rewards",
+              0,
+              3
+            ]
+          ],
+          "save": "efcacde6914a901984b89e4a276fc49957754d437baa0306f7770f83eef1579c"
+        }
+      ]
+    },
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":1.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{\"anvil\":1.0},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{\"maul\":12,\"quench\":10},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"1000000\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":200.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+      "name": "grandfathered",
+      "trace": [
+        {
+          "refused": true
+        }
+      ]
+    }
+  ]
+}

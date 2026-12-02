@@ -1,0 +1,48 @@
+extends SceneTree
+const World=preload("res://simulation/world.gd")
+const Context=preload("res://contracts/tactics_context.gd")
+const Content=preload("res://content/tactics.gd")
+var failures:Array[String]=[]
+func check(ok:bool,label:String)->void:
+	if not ok:failures.append(label)
+func _initialize()->void:
+	var owner=World.create_tactics_owner()
+	var missing=Context.new()
+	var before:Dictionary=owner.encode()
+	owner.wave_cleared(missing,25)
+	check(owner.encode()==before and not owner.buy(missing,"slot2"),"missing rewards and wallet disable ties before mutation")
+	check(not owner.unlocked(missing) and not owner.view(missing).sections.is_empty(),"standalone locked projection")
+	var facts:Dictionary={"open_tier":3,"marks":1000,"seed":77,"wave_ready":true,"waves":10,"best_wave":30,"mode":"raid","tier":1}
+	var events:Array=[]
+	var context=Context.new(func(key):return facts.get(key),func(_amount):return false,func(amount,raid):events.append([amount,raid]);facts.marks+=amount,func(op,id):events.append([op,id,owner.loadout().targeting,owner.seals()]);return true)
+	check(owner.unlocked(context) and not owner.buy(context,"slot2") and owner.research().is_empty(),"refused debit leaves research absent")
+	var paid:Array=[]
+	var buying=Context.new(func(key):return facts.get(key),func(amount):paid.append(amount);return true)
+	check(owner.buy(buying,"slot2") and paid==[Content.research("slot2").marks] and not owner.buy(buying,"slot2"),"one successful debit per research")
+	check(owner.act(context,"target","weakest") and events.back()[2]=="weakest","target changes future kit before callback")
+	check(owner.act(context,"target","weakest") and events.size()==2,"unchanged future target still updates live run")
+	check(owner.act(context,"save","1") and owner.act(context,"target","closest") and owner.act(context,"load","1") and events.back()[2]=="weakest","preset assigned before live targeting callback")
+	owner.restore({"seals":1})
+	check(owner.act(context,"raid","1") and events.back()[3]==1 and owner.seals()==0,"raid callback observes unspent seal")
+	owner.restore({"seals":1})
+	var refusal=Context.new(func(key):return facts.get(key),Callable(),Callable(),func(_op,_id):return false)
+	check(not owner.act(refusal,"raid","1") and owner.seals()==1,"refused raid keeps seal")
+	owner.wave_cleared(context,25)
+	check(owner.rolls()=={"cards":1,"modules":1} and owner.cards().size()==1 and owner.modules().size()==1,"guaranteed raid finds still advance seeded counters")
+	check(events.back()==[Content.RAID_MARKS,true],"raid credit follows both finds")
+	var copied:Dictionary=owner.loadout();copied.cards.append("sentinel")
+	var cards:Dictionary=owner.cards();cards.clear()
+	check(not owner.loadout().cards.has("sentinel") and not owner.cards().is_empty(),"public projections detached")
+	var saved:Dictionary=owner.encode()
+	var restored=World.create_tactics_owner();restored.restore(saved)
+	check(restored.encode()==saved and restored.reforge_policy()=="kept" and not restored.advance(100),"own save round trip and permanent retention")
+	var presets:Array=[]
+	for i in range(Content.PRESETS_KEPT):presets.append(Content.blank())
+	restored.restore({"cards":{"pierce":Content.CARD_MAX+4},"presets":presets,"history":["first"],"rolls":{"cards":str(Content.LIMIT),"modules":str(Content.LIMIT)}})
+	restored.restore({"history":["second"]})
+	check(restored.cards().pierce==Content.CARD_MAX+4 and restored.presets().size()==Content.PRESETS_KEPT and restored.history().slice(-2)==["first","second"],"grandfathered cards presets and append restore preserved")
+	var full:Dictionary=restored.rolls();restored.wave_cleared(context,25)
+	check(restored.rolls()==full,"saturated drop counters never wrap")
+	for failure in failures:printerr(failure)
+	print(JSON.stringify({"suite":"tactics_component","passed":failures.is_empty(),"failures":failures}))
+	quit(0 if failures.is_empty() else 1)

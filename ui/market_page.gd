@@ -118,13 +118,13 @@ static func gear_text(id: String, level: int) -> String:
 func show_state(s) -> void:
 	_shown = s
 	var market = s.market
-	gold_label.text = "%d Gold" % market.gold
+	gold_label.text = "%d Gold" % market.balance()
 	var size_now: int = market.order_size()
-	if market.contracts >= ProgressionBalance.contract_max:
+	if market.state_view().contracts >= ProgressionBalance.contract_max:
 		contract_label.text = "Every contract is filled."
 	else:
-		contract_label.text = "Contract %d: deliver %d %s (you have %d)." % [market.contracts + 1, size_now, Materials.item_name(market.wanted, size_now), s.refinery.stock[market.wanted]]
-	contract_note.text = "Each filled contract adds %d%% pickaxe damage. Filled since the last Reforge: %d, for +%d%%." % [ProgressionBalance.contract_damage, market.contracts, ProgressionBalance.contract_damage * market.contracts]
+		contract_label.text = "Contract %d: deliver %d %s (you have %d)." % [market.state_view().contracts + 1, size_now, Materials.item_name(market.state_view().wanted, size_now), s.refinery.stock()[market.state_view().wanted]]
+	contract_note.text = "Each filled contract adds %d%% pickaxe damage. Filled since the last Reforge: %d, for +%d%%." % [ProgressionBalance.contract_damage, market.state_view().contracts, ProgressionBalance.contract_damage * market.state_view().contracts]
 	contract_button.text = "Deliver"
 	contract_button.disabled = not market.can_fill(s)
 	for percent in portion_buttons:
@@ -132,7 +132,7 @@ func show_state(s) -> void:
 	var total := 0
 	var any := false
 	for tier in range(Materials.BARS):
-		var held: int = s.mining.ores[tier]
+		var held: int = s.mining.ores()[tier]
 		sale_rows[tier].visible = held > 0
 		if held == 0:
 			continue
@@ -149,8 +149,8 @@ func show_state(s) -> void:
 	all_button.disabled = total == 0
 	all_button.text = "Tap again to sell every ore" if armed else "Sell from every ore for %d Gold" % total
 	for id in ProgressionBalance.market_gear:
-		var level: int = market.gear[id]
+		var level: int = market.state_view().gear[id]
 		gear_labels[id].text = gear_text(id, level)
 		var cost: int = market.price(id)
 		gear_buttons[id].text = "Full" if cost == 0 else "Buy for %d Gold" % cost
-		gear_buttons[id].disabled = cost == 0 or market.gold < cost
+		gear_buttons[id].disabled = cost == 0 or market.balance() < cost

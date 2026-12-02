@@ -173,7 +173,7 @@ func open(s) -> void:
 	move_to_front()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	session = s
-	_look(mini(s.guardians.beaten, Guardians.COUNT - 1))
+	_look(mini(s.guardians.beaten(), Guardians.COUNT - 1))
 	_arrange()
 	(close_button if challenge_button.disabled or not challenge_button.visible else challenge_button).grab_focus()
 
@@ -197,8 +197,8 @@ func show_state(s) -> void:
 	var guardians = s.guardians
 	var entry: Dictionary = Roster.entry(shown)
 	var built := playable(shown)
-	var won: bool = built and shown < guardians.beaten
-	var next: bool = built and shown == guardians.beaten
+	var won: bool = built and shown < guardians.beaten()
+	var next: bool = built and shown == guardians.beaten()
 	var row := chooser.get_item_index(shown)
 	if chooser.selected != row:
 		chooser.select(row)
@@ -207,7 +207,7 @@ func show_state(s) -> void:
 	number_label.text = "Guardian %d of %d · floor %d" % [shown + 1, Roster.COUNT, entry.floor]
 	title_label.text = entry.name
 	kind_label.text = entry.kind
-	art.show_guardian(shown, won, float(guardians.dealt) / Guardians.health(shown) if next else 0.0)
+	art.show_guardian(shown, won, float(guardians.dealt()) / Guardians.health(shown) if next else 0.0)
 	for control in [health_label, health_bar, reward_label]:
 		control.visible = built
 	var had_focus := challenge_button.has_focus()
@@ -230,7 +230,7 @@ func _show_combat(s, won: bool, next: bool) -> void:
 	health_label.text = "%s / %s health" % [Design.full(left), Design.full(full)]
 	health_bar.max_value = full
 	health_bar.value = left
-	var armour: float = guardians.armour() if next else maxf(0.0, Guardians.armour_of(shown) - guardians.cut)
+	var armour: float = guardians.armour() if next else maxf(0.0, Guardians.armour_of(shown) - guardians.cut())
 	fight_label.visible = not won
 	fight_label.text = "A fight lasts %s. Your pickaxe swings by itself and mining goes on.\nDamage stays between fights; a fight that ends with it standing means a %s wait.\nArmour %s is taken off every hit. Yours does %s." % [Panel_.clock(GuardianBalance.fight_ticks), Panel_.clock(GuardianBalance.cooldown_ticks), Design.full(armour), Design.full(s.strike_damage())]
 	if next:
@@ -250,11 +250,11 @@ func _show_combat(s, won: bool, next: bool) -> void:
 	if won:
 		state_label.text = "Beaten. It stays beaten through a Reforge."
 	elif not next:
-		state_label.text = "Beat the %s first." % Ladder.title(guardians.beaten)
+		state_label.text = "Beat the %s first." % Ladder.title(guardians.beaten())
 	else:
 		match refusal:
-			"depth": state_label.text = "Dig to floor %d to reach it. Deepest so far: %d." % [floor_number, s.mining.deepest]
-			"fighting": state_label.text = "Fighting: %s left. You can close this screen." % Panel_.clock(guardians.fight)
-			"cooldown": state_label.text = "Ready again in %s. Damage stays." % Panel_.clock(guardians.cooldown)
+			"depth": state_label.text = "Dig to floor %d to reach it. Deepest so far: %d." % [floor_number, s.mining.deepest()]
+			"fighting": state_label.text = "Fighting: %s left. You can close this screen." % Panel_.clock(guardians.fight())
+			"cooldown": state_label.text = "Ready again in %s. Damage stays." % Panel_.clock(guardians.cooldown())
 			"armour": state_label.text = "Armour %s is too strong for %s damage." % [Design.full(armour), Design.full(s.strike_damage())]
 			_: state_label.text = "Ready."

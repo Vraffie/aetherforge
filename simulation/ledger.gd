@@ -4,11 +4,11 @@ extends RefCounted
 
 static func balances(s) -> Dictionary:
 	# Charge is the Bastion's run currency, counted in hundredths.
-	var out := {"marks": s.bastion.marks, "charge": s.bastion.charge, "cogs": s.automata.cogs, "gold": s.market.gold, "temper": s.temper}
-	for tier in range(s.mining.ores.size()):
-		out["ore:%d" % tier] = s.mining.ores[tier]
-	for item in range(s.refinery.stock.size()):
-		out["bar:%d" % item] = s.refinery.stock[item]
+	var out := {"marks": s.bastion.marks(), "charge": s.bastion.charge(), "cogs": s.automata.cogs(), "gold": s.market.balance(), "temper": s.prestige.temper()}
+	for tier in range(s.mining.ores().size()):
+		out["ore:%d" % tier] = s.mining.ores()[tier]
+	for item in range(s.refinery.stock().size()):
+		out["bar:%d" % item] = s.refinery.stock()[item]
 	for currency in s.ventures.CURRENCIES:
 		out[currency] = s.ventures.held(currency)
 	return out

@@ -1,5 +1,6 @@
 extends RefCounted
-# Timed work for domains/ventures/jobs.gd. Times are in ticks, twenty a second
+# Timed work for the Jobs component and its legacy presentation adapter.
+# Times are in ticks, twenty a second
 # while playing and ten a second of time away.
 # These are first working versions: every name and number is a placeholder.
 #
@@ -47,3 +48,39 @@ const JOBS: Array = [
 	{"id": "star", "section": "stars", "title": "Shooting star", "kind": "stock", "ticks": 9000, "store": 4, "reward": {"xp": 20}, "events": {"star": 1}, "store_effect": "star_store", "auto": "auto_star"},
 	{"id": "cast", "section": "water", "title": "Cast a line", "kind": "work", "ticks": 1800, "reward": {"ore": 20}, "events": {"catch": 1}, "queue": 3, "repeat": true},
 ]
+
+const ID: String="jobs"
+const SAVE_KEY: String="ventures.jobs"
+const LIMIT: int=9223372036854775807
+const RUNS_MAX: int=1000000
+const RankTable=preload("res://content/ranks.gd")
+static var _by_id: Dictionary={}
+static var _screens: Dictionary={}
+
+static func job(id: String) -> Dictionary:
+	if _by_id.is_empty():
+		for entry in JOBS:
+			_by_id[entry.id] = entry
+	return _by_id.get(id, {})
+
+static func screen_of(entry: Dictionary) -> String:
+	if _screens.is_empty():
+		for section in SECTIONS:
+			_screens[section.id] = section.screen
+	return _screens.get(entry.section, "")
+
+# Maximum historical rank contribution for tolerant timer restore.
+static func _most(effect: String) -> int:
+	var total := 0
+	for entry in RankTable.RANKS:
+		if entry.effect == effect:
+			total += entry.step * entry.max
+	return total
+
+static func time_text(ticks: int) -> String:
+	var seconds: int = (ticks + 19) / 20 # Playing; time away counts half.
+	if seconds >= 3600:
+		return "%dh %02dm" % [seconds / 3600, seconds % 3600 / 60]
+	if seconds >= 60:
+		return "%dm %02ds" % [seconds / 60, seconds % 60]
+	return "%ds" % seconds

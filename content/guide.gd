@@ -1,0 +1,22 @@
+extends RefCounted
+# Approximate active-play windows. Steps advance on progress, never on a timer.
+const DropBalance = preload("res://content/balance/drops.gd")
+enum { ORE, BAR, PICK, HELPER, WAVE, CACHE, DRILL, PREVIEW, DONE }
+const TITLES := ["Mine five ore", "Refine a bar", "Upgrade your pickaxe", "Claim a mining helper", "Defend the forge", "Open a Salvage Cache", "Research automatic mining", "Plan your first Reforge"]
+const MINUTES := ["0–1", "1–2", "2–3", "3–4", "4–6", "6–8", "8–13", "13–15"]
+static func instruction(step:int,facts:Dictionary) -> String:
+	match step:
+		ORE: return "Hold a rock until it breaks, then move to the next. Rocks broken: %d/5." % mini(5, facts.get("rocks",0))
+		BAR: return "In Excavation, open Tools and tap Refine all, or use the Forge. Five Cinderite ore make one bar in three seconds."
+		PICK: return "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage."
+		HELPER: return "Claim your free automaton. It keeps mining while you defend the forge."
+		WAVE: return "Start a tier 1 run and survive wave 1. Cleared waves pay Marks. The run continues when you change tabs."
+		CACHE: return "Break %d rocks in total, then open Excavation → Finds → Salvage Cache to collect the supplies. Rocks: %d/%d." % [DropBalance.cache_rocks, mini(DropBalance.cache_rocks, facts.get("rocks",0)), DropBalance.cache_rocks]
+		DRILL:
+			if facts.get("automation",false):
+				return "Switch on Auto mine in the Excavation Tools drawer to start the automatic pickaxe."
+			if facts.get("marks",0) >= 10:
+				return "In Excavation → Tools, spend 10 Marks on Automatic mining, then switch on Auto mine."
+			return "Earn 10 Marks from cleared waves. Start another run if the core falls. Save your Marks for mining research (%d/10)." % facts.get("marks",0)
+		PREVIEW: return "Read what Reforge resets and keeps. At player level %d your first Temper can buy the Founder’s Maul. Finish the guide whenever you’re ready." % preload("res://content/balance/prestige.gd").gate_level
+	return ""

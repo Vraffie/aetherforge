@@ -1,50 +1,29 @@
 extends RefCounted
-# Approximate active-play windows. Steps advance on progress, never on a timer.
-const DropBalance = preload("res://content/balance/drops.gd")
-enum { ORE, BAR, PICK, HELPER, WAVE, CACHE, DRILL, PREVIEW, DONE }
-const TITLES := ["Mine five ore", "Refine a bar", "Upgrade your pickaxe", "Claim a mining helper", "Defend the forge", "Open a Salvage Cache", "Research automatic mining", "Plan your first Reforge"]
-const MINUTES := ["0–1", "1–2", "2–3", "3–4", "4–6", "6–8", "8–13", "13–15"]
-var step: int = ORE
-var paused: bool = false
-
-func destination(s) -> String:
-	match step:
-		HELPER: return "Automatons"
-		WAVE: return "Bastion"
-		DRILL: return "Excavation" if s.bastion.marks >= 10 or s.automation_unlocked else "Bastion"
-		PREVIEW: return "Reforge"
-	return "Excavation"
-
-func instruction(s) -> String:
-	match step:
-		ORE: return "Hold a rock until it breaks, then move to the next. Rocks broken: %d/5." % mini(5, s.chests.rocks_broken)
-		BAR: return "In Excavation, open Tools and tap Refine all, or use the Forge. Five Cinderite ore make one bar in three seconds."
-		PICK: return "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage."
-		HELPER: return "Claim your free automaton. It keeps mining while you defend the forge."
-		WAVE: return "Start a tier 1 run and survive wave 1. Cleared waves pay Marks. The run continues when you change tabs."
-		CACHE: return "Break %d rocks in total, then open Excavation → Finds → Salvage Cache to collect the supplies. Rocks: %d/%d." % [DropBalance.cache_rocks, mini(DropBalance.cache_rocks, s.chests.rocks_broken), DropBalance.cache_rocks]
-		DRILL:
-			if s.automation_unlocked:
-				return "Switch on Auto mine in the Excavation Tools drawer to start the automatic pickaxe."
-			if s.bastion.marks >= 10:
-				return "In Excavation → Tools, spend 10 Marks on Automatic mining, then switch on Auto mine."
-			return "Earn 10 Marks from cleared waves. Start another run if the core falls. Save your Marks for mining research (%d/10)." % s.bastion.marks
-		PREVIEW: return "Read what Reforge resets and keeps. At floor 15 your first Temper can buy the Founder’s Maul. Finish the guide whenever you’re ready."
-	return ""
-
-func _met(s) -> bool:
-	match step:
-		ORE: return s.chests.rocks_broken >= 5
-		BAR: return s.refinery.stock[0] > 0 or s.damage > 1
-		PICK: return s.damage > 1
-		HELPER: return s.automata.count > 0
-		WAVE: return s.bastion.best[0] >= 1
-		CACHE: return s.chests.caches_opened > 0
-		DRILL: return s.automation_unlocked and s.auto_enabled
-	return false
-
-func update(s) -> bool:
-	var before := step
-	while not paused and _met(s):
-		step += 1
-	return before != step
+## Legacy Session adapter; the Guide owner receives primitive facts.
+const Content=preload("res://content/guide.gd")
+const DropBalance=Content.DropBalance
+const TITLES=Content.TITLES
+const MINUTES=Content.MINUTES
+const ORE=Content.ORE
+const BAR=Content.BAR
+const PICK=Content.PICK
+const HELPER=Content.HELPER
+const WAVE=Content.WAVE
+const CACHE=Content.CACHE
+const DRILL=Content.DRILL
+const PREVIEW=Content.PREVIEW
+const DONE=Content.DONE
+var _provider
+func attach(provider)->void:_provider=provider
+func step()->int:return _provider.step()
+func paused()->bool:return _provider.paused()
+func set_paused(on:bool)->bool:return _provider.set_paused(on)
+func finish()->bool:return _provider.finish()
+func encode()->Dictionary:return _provider.encode()
+func restore(saved:Variant)->void:_provider.restore(saved)
+func destination(s)->String:return _provider.destination(s.guide_frame())
+func instruction(s)->String:return _provider.instruction(s.guide_frame())
+func update(s)->bool:return _provider.update(s.guide_frame())
+func advance(ticks:int)->bool:return _provider.advance(ticks)
+func unlocked()->bool:return _provider.unlocked()
+func reforge_policy()->String:return _provider.reforge_policy()

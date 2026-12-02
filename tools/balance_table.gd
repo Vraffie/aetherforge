@@ -10,12 +10,9 @@ const Grid = preload("res://domains/mining/grid.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Swing = preload("res://domains/mining/swing.gd")
-const Lodes = preload("res://domains/mining/lodes.gd")
-const Kegs = preload("res://domains/mining/kegs.gd")
-const Veins = preload("res://domains/mining/veins.gd")
+const Veins = preload("res://content/veins.gd")
 const Materials = preload("res://content/materials.gd")
-const Geodes = preload("res://domains/vault/geodes.gd")
-const Chests = preload("res://domains/vault/chests.gd")
+const Chests = preload("res://components/chests/component.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
@@ -182,9 +179,10 @@ func _automata() -> void:
 		_row("automata", name, (AutomataBalance as Script).get(name))
 
 func _prestige() -> void:
-	_row("prestige", "gate_floor", PrestigeBalance.gate_floor)
-	for floor_number in range(1, Grid.MAX_FLOOR + 1):
-		_row("prestige", "temper_base", Reforge.base_gain(floor_number), floor_number)
+	_row("prestige", "gate_level", PrestigeBalance.gate_level)
+	for player_level in range(1, preload("res://domains/player_level.gd").MAX_LEVEL + 1):
+		_row("prestige", "temper_base_by_level", Reforge.base_gain(player_level), player_level)
+	_row("prestige", "pay_anchor_level", PrestigeBalance.pay_anchor_level)
 	_row("prestige", "temper_most", Reforge.most_per_reforge())
 	_row("prestige", "gate_pay", PrestigeBalance.gate_pay)
 	_row("prestige", "full_pay", PrestigeBalance.full_pay)
@@ -203,13 +201,14 @@ func _prestige() -> void:
 			held[id] = 1
 		_row("prestige", "heirloom_unlock_price", Heirlooms.unlock_price(held), owned)
 	_numbers("prestige", "bench", PrestigeBalance.bench)
-	var bench := Bench.new()
+	var bench := preload("res://simulation/world.gd").create_bench()
 	for id in PrestigeBalance.bench:
 		for level in range(PrestigeBalance.bench[id].max):
-			bench.levels = {id: level}
+			bench=preload("res://simulation/world.gd").create_bench()
+			bench.restore({"levels":{id:level}})
 			_row("prestige", "bench_price." + id, bench.price(id), level)
-	_row("prestige", "bench_auto_floor_low", Bench.floor_low())
-	_row("prestige", "bench_auto_floor_high", Bench.FLOOR_HIGH)
+	_row("prestige", "bench_auto_level_low", Bench.level_low())
+	_row("prestige", "bench_auto_level_high", Bench.LEVEL_HIGH)
 	_numbers("prestige", "bench_auto_waits", Bench.WAITS)
 
 func _unlocks() -> void:

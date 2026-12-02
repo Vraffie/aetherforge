@@ -1,0 +1,619 @@
+{
+  "engine": "4.4.1.stable.official.49a5bc7b6",
+  "checks": [
+    {
+      "suite": "import",
+      "passed": true,
+      "exit": 0,
+      "seconds": 12.27
+    },
+    {
+      "suite": "smoke",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.29
+    },
+    {
+      "suite": "core_smoke",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.24
+    },
+    {
+      "suite": "replay_smoke",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.25
+    },
+    {
+      "suite": "registry_scheduler_smoke",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.24
+    },
+    {
+      "suite": "amount_extended",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.3
+    },
+    {
+      "suite": "streams_powers",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "mining_content",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "excavation_slice",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.23
+    },
+    {
+      "suite": "persistence_smoke",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.22
+    },
+    {
+      "suite": "bastion_slice",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "art_geometry",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "mine_floor_input",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "bastion_view",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "chests",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.24
+    },
+    {
+      "suite": "core_loop",
+      "passed": true,
+      "exit": 0,
+      "seconds": 23.23
+    },
+    {
+      "suite": "excavation_upgrades",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.3
+    },
+    {
+      "suite": "materials",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.24
+    },
+    {
+      "suite": "reforge",
+      "passed": true,
+      "exit": 0,
+      "seconds": 4.22
+    },
+    {
+      "suite": "skills",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.24
+    },
+    {
+      "suite": "automata",
+      "passed": true,
+      "exit": 0,
+      "seconds": 9.29
+    },
+    {
+      "suite": "dev_speed",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.24
+    },
+    {
+      "suite": "guided_start",
+      "passed": true,
+      "exit": 0,
+      "seconds": 7.23
+    },
+    {
+      "suite": "screen_actions",
+      "passed": true,
+      "exit": 0,
+      "seconds": 12.2
+    },
+    {
+      "suite": "actions",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.22
+    },
+    {
+      "suite": "save_file",
+      "passed": true,
+      "exit": 0,
+      "seconds": 18.23
+    },
+    {
+      "suite": "screens",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.31
+    },
+    {
+      "suite": "statistics",
+      "passed": true,
+      "exit": 0,
+      "seconds": 3.24
+    },
+    {
+      "suite": "player_level",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.22
+    },
+    {
+      "suite": "geodes",
+      "passed": true,
+      "exit": 0,
+      "seconds": 7.24
+    },
+    {
+      "suite": "research",
+      "passed": true,
+      "exit": 0,
+      "seconds": 23.21
+    },
+    {
+      "suite": "market",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "guardians",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.22
+    },
+    {
+      "suite": "lodes",
+      "passed": true,
+      "exit": 0,
+      "seconds": 7.23
+    },
+    {
+      "suite": "veins",
+      "passed": true,
+      "exit": 0,
+      "seconds": 3.22
+    },
+    {
+      "suite": "bench",
+      "passed": true,
+      "exit": 0,
+      "seconds": 7.22
+    },
+    {
+      "suite": "ui_design",
+      "passed": true,
+      "exit": 0,
+      "seconds": 12.24
+    },
+    {
+      "suite": "workshop_design",
+      "passed": true,
+      "exit": 0,
+      "seconds": 41.25
+    },
+    {
+      "suite": "bastion_runs",
+      "passed": true,
+      "exit": 0,
+      "seconds": 22.22
+    },
+    {
+      "suite": "settings",
+      "passed": true,
+      "exit": 0,
+      "seconds": 3.26
+    },
+    {
+      "suite": "ventures",
+      "passed": true,
+      "exit": 0,
+      "seconds": 24.21
+    },
+    {
+      "suite": "tactics",
+      "passed": true,
+      "exit": 0,
+      "seconds": 5.23
+    },
+    {
+      "suite": "goals",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.21
+    },
+    {
+      "suite": "farm",
+      "passed": true,
+      "exit": 0,
+      "seconds": 28.23
+    },
+    {
+      "suite": "completion",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.23
+    },
+    {
+      "suite": "guardian_encounter",
+      "passed": true,
+      "exit": 0,
+      "seconds": 4.26
+    },
+    {
+      "suite": "workshop_scaling",
+      "passed": true,
+      "exit": 0,
+      "seconds": 3.22
+    },
+    {
+      "suite": "floor_baseline",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "large_numbers",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.22
+    },
+    {
+      "suite": "swing",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.26
+    },
+    {
+      "suite": "balance_report",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.24
+    },
+    {
+      "suite": "retuned_save",
+      "passed": true,
+      "exit": 0,
+      "seconds": 7.24
+    },
+    {
+      "suite": "balance_layer",
+      "passed": true,
+      "exit": 0,
+      "seconds": 15.26
+    },
+    {
+      "suite": "ore_art",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "automata_walk",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.22
+    },
+    {
+      "suite": "resource_map",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.23
+    },
+    {
+      "suite": "level_reforge",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.26
+    },
+    {
+      "suite": "statistics_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.32
+    },
+    {
+      "suite": "chests_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.35
+    },
+    {
+      "suite": "geodes_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.28
+    },
+    {
+      "suite": "lodes_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.35
+    },
+    {
+      "suite": "kegs_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.31
+    },
+    {
+      "suite": "veins_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.24
+    },
+    {
+      "suite": "wallet_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.24
+    },
+    {
+      "suite": "finds_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.25
+    },
+    {
+      "suite": "ranks_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.27
+    },
+    {
+      "suite": "goals_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.24
+    },
+    {
+      "suite": "jobs_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.25
+    },
+    {
+      "suite": "farm_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.24
+    },
+    {
+      "suite": "market_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.3
+    },
+    {
+      "suite": "research_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 2.23
+    },
+    {
+      "suite": "level_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.23
+    },
+    {
+      "suite": "skills_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "guide_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.23
+    },
+    {
+      "suite": "navigation_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.23
+    },
+    {
+      "suite": "automata_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "forge_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.25
+    },
+    {
+      "suite": "bastion_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.3
+    },
+    {
+      "suite": "tactics_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "guardians_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.24
+    },
+    {
+      "suite": "mining_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.23
+    },
+    {
+      "suite": "bench_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.25
+    },
+    {
+      "suite": "prestige_component",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.22
+    },
+    {
+      "suite": "component_architecture",
+      "passed": true,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "suite": "component_equivalence",
+      "passed": true,
+      "exit": 0,
+      "seconds": 22.21
+    },
+    {
+      "suite": "startup",
+      "passed": true,
+      "exit": 0,
+      "seconds": 3.24
+    }
+  ],
+  "execution_note": "Required checks completed in isolated groups; every suite finished below the CI 60-second limit.",
+  "pre_change_baseline": "bca1fbe",
+  "whole_save_traces": 149,
+  "new_trace_cases": 10,
+  "pacing": {
+    "seed": 77,
+    "policy": "handoff",
+    "target": "level 30",
+    "cycles": 2,
+    "before_sha256": "842143bc56bd380ba5d13bec3626d7dc641aac63c208e067af79547be4366630",
+    "after_sha256": "842143bc56bd380ba5d13bec3626d7dc641aac63c208e067af79547be4366630",
+    "byte_identical": true,
+    "cycle_minutes": [
+      15.2,
+      7.0
+    ]
+  },
+  "review": "Independent actual-code review approved; reviewer ran no suites.",
+  "visuals": {
+    "screenshots_outside_repository": [
+      {
+        "file": "prestige-1206.png",
+        "pixels": [
+          1206,
+          2622
+        ],
+        "sha256": "32c98fd37e6c25a99382f85820b75032db9f5b9ceabb5a315507f04b8cc17ea6"
+      },
+      {
+        "file": "prestige-desktop.png",
+        "pixels": [
+          1440,
+          810
+        ],
+        "sha256": "150ed25996481315716bab1e734ed90a5b914c151230554c103773e09cb06f0b"
+      },
+      {
+        "file": "prestige-fresh-1206.png",
+        "pixels": [
+          1206,
+          2622
+        ],
+        "sha256": "b8c81f3f7d3a8d471f6d70637a4b6d9aff1036e2a30a3b34bc005ba81881f52d"
+      },
+      {
+        "file": "prestige-fresh-desktop.png",
+        "pixels": [
+          1440,
+          810
+        ],
+        "sha256": "001def7b229fc2b68b062c0f1afc4294e1afe439410667365638a7d4d5b5a97b"
+      },
+      {
+        "file": "heirlooms-1206.png",
+        "pixels": [
+          1206,
+          2622
+        ],
+        "sha256": "7e62ec7285ea7e876490fa9c0a71a622a3bb8718ad0bb06da762ec7e2dfee2f1"
+      },
+      {
+        "file": "heirlooms-desktop.png",
+        "pixels": [
+          1440,
+          810
+        ],
+        "sha256": "19b88a91c482e355f896cf0a0bda2608a49002f41a46a0d325e384eff00c1eff"
+      },
+      {
+        "file": "heirlooms-fresh-1206.png",
+        "pixels": [
+          1206,
+          2622
+        ],
+        "sha256": "32a39843df6d5461389e8b3899d27067f6ecb864c1b316beefe8cbd573d9428e"
+      },
+      {
+        "file": "heirlooms-fresh-desktop.png",
+        "pixels": [
+          1440,
+          810
+        ],
+        "sha256": "ac09da4e0fa6c002d20f2531884d09b45362793960e061cdffbbb0e256507d06"
+      }
+    ],
+    "phone_logical_width": 390,
+    "fresh_fixture_note": "Fresh projections rendered below normal screen gates for review; normal navigation unchanged.",
+    "visually_inspected": true,
+    "script_errors": false,
+    "warning": "Software OpenGL V-Sync mode unsupported by driver"
+  },
+  "isolated_home_and_xdg": true,
+  "real_saves_accessed": false,
+  "not_verified": [
+    "physical device",
+    "human pacing",
+    "multi-day simulation"
+  ]
+}

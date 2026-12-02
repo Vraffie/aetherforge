@@ -78,16 +78,16 @@ func _run() -> void:
 	main.codec = MemorySave.new()
 	root.add_child(main)
 	main.set_process(false)
-	main.session.guide.step = main.session.guide.DONE
-	main.session.guardians.beaten = 10
+	main.session.guide.restore(main.session.guide.encode().merged({"step":main.session.guide.DONE},true))
+	preload("res://tests/component_fixture.gd").guardians(main.session.guardians,{"beaten":10})
 	main.guardians_seen = 10
 	main.session.apply_bonuses()
 	for extent in [Vector2i(390,844),Vector2i(1440,810)]:
 		root.size = extent
 		for tier in range(Materials.ORES.size()):
-			main.session.mining.floor_number = Materials.first_floor(tier)
-			main.session.mining.deepest = 30
-			main.session.mining._reset_nodes()
+			preload("res://tests/component_fixture.gd").mining(main.session.mining,{"floor_number":Materials.first_floor(tier)})
+			preload("res://tests/component_fixture.gd").mining(main.session.mining,{"deepest":30})
+			main.session.mining.reset_trial_nodes()
 			main._refresh()
 			await _shot("mine-%s-%d" % [Materials.ORES[tier].to_lower(),extent.x])
 	root.size = Vector2i(390,844)

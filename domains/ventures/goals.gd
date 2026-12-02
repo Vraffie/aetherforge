@@ -1,251 +1,79 @@
 extends RefCounted
-# Goals: trials, the task board, local events and seasons, World 1 mastery,
-# achievements and the records screen. Held by the venture engine as `goals`.
-# Rewards are claimed once earned, and a Reforge keeps everything here except the
-# running trial. Time is only the session clock, never the device's.
-const Content = preload("res://content/goals.gd")
-const Saved = preload("res://core/saved.gd")
-const Venture = preload("res://content/ventures.gd")
-const Guardians = preload("res://domains/mining/guardians.gd")
-const Ladder = preload("res://domains/mining/ladder.gd")
-const Kegs = preload("res://domains/mining/kegs.gd")
-const Reforge = preload("res://domains/prestige/reforge.gd")
-const Completion = preload("res://domains/completion.gd")
-const Large = preload("res://core/large.gd")
-const DropBalance = preload("res://content/balance/drops.gd")
-const PrestigeBalance = preload("res://content/balance/prestige.gd")
-
-const LIMIT: int = 9223372036854775807
-const TICKS_PER_SECOND: int = 20 # The session clock while playing.
-const LOG_SIZE: int = 30
-const LINE_LIMIT: int = 80
-const SHOWN_LINES: int = 12 # Of each log on the records screen.
-
-var passed: Array[String] = [] # Trials passed.
-var run: Dictionary = {} # The running trial: {id, rocks, left}.
-var bases: Dictionary = {} # Task id to its metric at the last claim.
-var turns: Dictionary = {} # Task id to claims.
-var steps: Dictionary = {} # Mastery id to steps claimed.
-var feats: Array[String] = [] # Achievements claimed.
-var progress: Dictionary = {} # Event id to progress.
-var filled: Dictionary = {} # Event id to the turn in which it last filled.
-var seasons: Dictionary = {} # Season id to events claimed for it.
-var honours: Array[String] = [] # Season rewards claimed.
-var contracts: int = 0 # Filled ones; the Market forgets them at a Reforge.
-var logged_run: int = 0 # The last Bastion run written to the history.
-var runs: Array[String] = [] # Run history, oldest first.
-var _totals: Dictionary = {} # Effect to total, worked out from the above.
+## Legacy presentation/action adapter. Goals rules/state live in their component.
+const Content=preload("res://content/goals.gd")
+const Guardians=preload("res://domains/mining/guardians.gd")
+const Ladder=preload("res://domains/mining/ladder.gd")
+const Completion=preload("res://domains/completion.gd")
+const DropBalance=preload("res://content/balance/drops.gd")
+const PrestigeBalance=preload("res://content/balance/prestige.gd")
+const LIMIT: int=Content.LIMIT
+const TICKS_PER_SECOND: int=Content.TICKS_PER_SECOND
+const LOG_SIZE: int=Content.LOG_SIZE
+const LINE_LIMIT: int=Content.LINE_LIMIT
+const SHOWN_LINES: int=Content.SHOWN_LINES
+var _provider
+func _init(provider = null) -> void:
+	_provider=provider
+func attach_provider(provider) -> void:
+	_provider=provider
+func provider():
+	return _provider
+func state_view() -> Dictionary:
+	return _provider.state_view() if _provider!=null else {}
+func refresh() -> void:
+	if _provider!=null: _provider.refresh()
+func record_run(words: String) -> void:
+	if _provider!=null: _provider.record_run(words)
+func bonus(effect: String) -> int:
+	return _provider.bonus(effect) if _provider!=null else 0
+func forbids(rule: String) -> bool:
+	return _provider!=null and _provider.forbids(rule)
+func restrict(damage: float) -> float:
+	return _provider.restrict(damage) if _provider!=null else damage
+func banner() -> String:
+	return _provider.banner() if _provider!=null else ""
+func start_trial(s, id: String) -> bool:
+	return s.clock!=null and _provider!=null and _provider.start_trial(s.goals_progress_frame(),id)
+func stop_trial(_s) -> bool:
+	return _provider!=null and _provider.stop_trial()
+func advance_tick(s) -> void:
+	if s.clock!=null and _provider!=null: _provider.advance_tick(s.goals_clock_frame())
+func record_reforge(s, temper: int) -> void:
+	if s.clock!=null and _provider!=null: _provider.record_reforge(s.goals_progress_frame(),temper)
+func event(s, name: String) -> void:
+	if s.clock!=null and _provider!=null: _provider.event(s.goals_clock_frame(),name)
+func measure(s, metric: String) -> int:
+	return _provider.measure(s.goals_progress_frame(),metric) if _provider!=null else 0
+func task_progress(s, task: Dictionary) -> int:
+	return _provider.task_progress(s.goals_progress_frame(),task) if _provider!=null else 0
+func claim(s, key: String) -> bool:
+	return s.clock!=null and _provider!=null and _provider.claim(s.goals_progress_frame(),key)
+func encode() -> Dictionary:
+	return _provider.encode() if _provider!=null else {}
+func restore(saved: Variant) -> void:
+	if _provider!=null: _provider.restore(saved)
 
 static func find(table: Array, id: String) -> Dictionary:
-	for entry in table:
-		if entry.id == id:
-			return entry
-	return {}
-
-# What the claimed rewards add to this effect.
-func bonus(effect: String) -> int:
-	return _totals.get(effect, 0)
-
-func _refresh_totals() -> void:
-	_totals.clear()
-	for entry in Content.TRIALS:
-		if passed.has(entry.id):
-			_add(entry, 1)
-	for entry in Content.MASTERY:
-		_add(entry, steps.get(entry.id, 0))
-	for entry in Content.SEASONS:
-		if honours.has(entry.id):
-			_add(entry, 1)
-
-func _add(entry: Dictionary, times: int) -> void:
-	if times > 0:
-		_totals[entry.effect] = _totals.get(entry.effect, 0) + entry.amount * times
-
-func _changed(s) -> void:
-	_refresh_totals()
-	s.apply_bonuses()
-
-func _log(words: String) -> void:
-	runs.append(words.left(LINE_LIMIT))
-	if runs.size() > LOG_SIZE:
-		runs.remove_at(0)
+	return Content.find(table,id)
 
 static func _clock(ticks: int) -> String:
-	var seconds := (ticks + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND
-	return "%d:%02d" % [seconds / 60, seconds % 60]
+	return Content._clock(ticks)
 
 static func _trial_ticks(trial: Dictionary) -> int:
-	return trial.minutes * 60 * TICKS_PER_SECOND
-
-# Whether the running trial takes this away.
-func forbids(rule: String) -> bool:
-	return not run.is_empty() and find(Content.TRIALS, run.id).rules.has(rule)
-
-# Pickaxe damage under the running trial, never below one.
-func restrict(damage: float) -> float:
-	if not forbids("damage"):
-		return damage
-	var percent: int = find(Content.TRIALS, run.id).rules.damage
-	return maxf(1.0, Large.up(damage, percent))
-
-# One line about the running trial, or "".
-func banner() -> String:
-	if run.is_empty():
-		return ""
-	var trial := find(Content.TRIALS, run.id)
-	return "Trial %s · %d/%d on floor %d+ · %s" % [trial.title, run.rocks, trial.rocks, trial.floor, _clock(run.left)]
-
-func start_trial(s, id: String) -> bool:
-	var trial := find(Content.TRIALS, id)
-	if trial.is_empty() or not run.is_empty() or passed.has(id) or s.best_floor() < trial.floor:
-		return false
-	run = {"id": id, "rocks": 0, "left": _trial_ticks(trial)}
-	s.mining.nodes.fill(s.mining.node_health()) # No rock starts half broken.
-	return true
-
-# Gives up the running trial. It can be started again at once.
-func stop_trial(_s) -> bool:
-	if run.is_empty():
-		return false
-	_end_trial("given up")
-	return true
-
-func _end_trial(how: String) -> void:
-	var trial := find(Content.TRIALS, run.id)
-	_log("Trial %s: %s at %d/%d" % [trial.title, how, run.rocks, trial.rocks])
-	run = {}
-
-func advance_tick(s) -> void:
-	if not run.is_empty():
-		run.left -= 1
-		if run.left <= 0:
-			_end_trial("out of time")
-	var last: Dictionary = s.bastion.summary
-	if not last.is_empty() and last.run > logged_run:
-		logged_run = last.run
-		_log("Bastion run %d: tier %d, %d waves, %d Marks, %s" % [last.run, last.tier, last.cleared, last.marks, last.reason])
-
-# Called by a Reforge before it clears the dig.
-func record_reforge(s, temper: int) -> void:
-	if not run.is_empty():
-		_end_trial("ended by Reforge")
-	_log("Reforge %d: floor %d, +%d Temper, after %s" % [s.reforges, s.mining.deepest, temper, _clock(s.sim_ticks - s.bench.since)])
-
-# Which turn of the events the session clock is in.
-static func turn(s) -> int:
-	return s.sim_ticks / Content.EVENT_TICKS
+	return Content._trial_ticks(trial)
 
 static func event_at(number: int) -> Dictionary:
-	return Content.EVENTS[number % Content.EVENTS.size()]
+	return Content.event_at(number)
 
 static func season_at(number: int) -> Dictionary:
-	return Content.SEASONS[number / Content.SEASON_EVENTS % Content.SEASONS.size()]
-
-# One thing that happened in the game.
-func event(s, name: String) -> void:
-	if name == "contract":
-		contracts += mini(1, LIMIT - contracts)
-	var on := event_at(turn(s))
-	var held: int = progress.get(on.id, 0)
-	# Once claimed, an event waits for its next turn.
-	if on.source == name and held < on.target and filled.get(on.id, -1) != turn(s):
-		progress[on.id] = held + 1
-		if held + 1 == on.target:
-			filled[on.id] = turn(s)
-	if name == "rock" and not run.is_empty():
-		var trial := find(Content.TRIALS, run.id)
-		if s.mining.floor_number >= trial.floor:
-			run.rocks += 1
-			if run.rocks >= trial.rocks:
-				_pass(s, trial)
-
-func _pass(s, trial: Dictionary) -> void:
-	_log("Trial %s: passed with %s left" % [trial.title, _clock(run.left)])
-	run = {}
-	passed.append(trial.id)
-	s.ventures._note("Trial reward: %s" % _reward(trial))
-	_changed(s)
-
-func measure(s, metric: String) -> int:
-	match metric:
-		"rocks": return s.chests.rocks_broken
-		"floor": return s.best_floor()
-		"level": return s.best_level()
-		"guardians": return s.guardians.beaten
-		"bars": return s.stats.bars
-		"cogs": return s.stats.cogs
-		"automatons": return s.automata.count
-		"waves": return s.bastion.cleared_waves
-		"geodes": return s.ventures.count("geode")
-		"contracts": return contracts
-		"reforges": return s.reforges
-		"finds": return s.ventures.owned.size()
-		"trials": return passed.size()
-		"tasks": return turns.values().reduce(func(sum: int, value: int): return sum + value, 0)
-	return 0
-
-# How far a task is since its last claim.
-func task_progress(s, task: Dictionary) -> int:
-	var now := measure(s, task.metric)
-	var base: int = bases.get(task.id, 0)
-	return mini(task.target, now - base if base <= now else now)
-
-# Takes one earned reward: "task:<id>", "event:<id>", "season:<id>",
-# "mastery:<id>" or "feat:<id>".
-func claim(s, key: String) -> bool:
-	var kind := key.get_slice(":", 0)
-	var id := key.trim_prefix(kind + ":")
-	match kind:
-		"task":
-			var task := find(Content.TASKS, id)
-			if task.is_empty() or task_progress(s, task) < task.target:
-				return false
-			bases[id] = measure(s, task.metric)
-			turns[id] = turns.get(id, 0) + 1
-			_pay(s, task)
-		"event":
-			var on := find(Content.EVENTS, id)
-			if on.is_empty() or progress.get(id, 0) < on.target:
-				return false
-			progress.erase(id)
-			var season := season_at(filled.get(id, turn(s)))
-			seasons[season.id] = seasons.get(season.id, 0) + 1
-			_pay(s, on)
-		"season":
-			var season := find(Content.SEASONS, id)
-			if season.is_empty() or honours.has(id) or seasons.get(id, 0) < season.claims:
-				return false
-			honours.append(id)
-			s.ventures._note("%s: %s" % [season.title, _reward(season)])
-			_changed(s)
-		"mastery":
-			var track := find(Content.MASTERY, id)
-			if track.is_empty():
-				return false
-			var step: int = steps.get(id, 0)
-			if step >= track.steps.size() or measure(s, track.metric) < track.steps[step]:
-				return false
-			steps[id] = step + 1
-			s.ventures._note("%s mastery %d: %s" % [track.title, step + 1, _reward(track)])
-			_changed(s)
-		"feat":
-			var feat := find(Content.ACHIEVEMENTS, id)
-			if feat.is_empty() or feats.has(id) or measure(s, feat.metric) < feat.target:
-				return false
-			feats.append(id)
-			_pay(s, feat)
-		_:
-			return false
-	return true
-
-func _pay(s, entry: Dictionary) -> void:
-	s.ventures.give("shards", entry.shards)
-	s.ventures._note("%s: shards +%d" % [entry.title, entry.shards])
+	return Content.season_at(number)
 
 static func _reward(entry: Dictionary) -> String:
-	return Venture.EFFECTS[entry.effect] % entry.amount
+	return Content._reward(entry)
 
-# Screens, described the way the venture engine's page draws them.
+static func turn(s) -> int:
+	return Content.turn(s.clock.total() if s.clock!=null else 0)
+
 func view(s, screen: String) -> Dictionary:
 	match screen:
 		"challenges": return {"intro": "Optional goals. Rewards last through a Reforge, and nothing is lost by being away.", "sections": [_trials(s), _tasks(s), _events(s), _seasons(s)]}
@@ -269,6 +97,7 @@ static func _claim_button(enabled: bool, key: String) -> Dictionary:
 	return _button("Claim", enabled, "goal_claim", {"id": key})
 
 func _trials(s) -> Dictionary:
+	var _goal_state: Dictionary=state_view()
 	var rows: Array = []
 	for trial in Content.TRIALS:
 		var rules: Array = []
@@ -278,17 +107,17 @@ func _trials(s) -> Dictionary:
 		var text := "%s.\nBreak %d rocks on floor %d or deeper within %d min.\nReward: %s." % [". ".join(rules), trial.rocks, trial.floor, trial.minutes, _reward(trial)]
 		var buttons: Array = []
 		var title: String = trial.title
-		if passed.has(trial.id):
+		if _goal_state.passed.has(trial.id):
 			title += " · passed"
-		elif run.get("id") == trial.id:
+		elif _goal_state.run.get("id") == trial.id:
 			title += " · running"
-			text += "\n%d of %d rocks, %s left." % [run.rocks, trial.rocks, _clock(run.left)]
+			text += "\n%d of %d rocks, %s left." % [_goal_state.run.rocks, trial.rocks, _clock(_goal_state.run.left)]
 			buttons.append(_button("Give up", true, "trial_stop"))
 		else:
 			var reached: bool = s.best_floor() >= trial.floor
 			if not reached:
 				text += "\nLocked: reach floor %d." % trial.floor
-			buttons.append(_button("Start", reached and run.is_empty(), "trial_start", {"id": trial.id}))
+			buttons.append(_button("Start", reached and _goal_state.run.is_empty(), "trial_start", {"id": trial.id}))
 		rows.append(_row(title, text, buttons))
 	return _section("Trials", "One at a time, free to retry. A Reforge ends the running one.", rows)
 
@@ -300,29 +129,31 @@ func _tasks(s) -> Dictionary:
 	return _section("Task board", "No time limit. Each task returns after its reward.", rows)
 
 func _events(s) -> Dictionary:
+	var _goal_state: Dictionary=state_view()
 	var rows: Array = []
 	var now := turn(s)
 	var on := event_at(now)
 	for entry in Content.EVENTS:
-		var held: int = progress.get(entry.id, 0)
+		var held: int = _goal_state.progress.get(entry.id, 0)
 		var active: bool = entry.id == on.id
 		var text := "%s: %d of %d · %s" % [entry.what, held, entry.target, _shards(entry.shards)]
-		if active and held == 0 and filled.get(entry.id, -1) == now:
+		if active and held == 0 and _goal_state.filled.get(entry.id, -1) == now:
 			text += "\nDone for this turn."
 		elif not active:
 			text += "\nAway. Progress is kept."
 		rows.append(_row(entry.title + (" · on now" if active else ""), text, [_claim_button(held >= entry.target, "event:" + entry.id)]))
-	var left: int = Content.EVENT_TICKS - s.sim_ticks % Content.EVENT_TICKS
+	var left: int = Content.EVENT_TICKS - (s.clock.total() if s.clock!=null else 0) % Content.EVENT_TICKS
 	return _section("Events", "The next event starts after %s of play." % _clock(left), rows)
 
 func _seasons(s) -> Dictionary:
+	var _goal_state: Dictionary=state_view()
 	var rows: Array = []
 	var on := season_at(turn(s))
 	for season in Content.SEASONS:
-		var held: int = seasons.get(season.id, 0)
+		var held: int = _goal_state.seasons.get(season.id, 0)
 		var text := "Events claimed: %d of %d\nReward: %s." % [mini(held, season.claims), season.claims, _reward(season)]
 		var buttons: Array = []
-		if honours.has(season.id):
+		if _goal_state.honours.has(season.id):
 			text += " Claimed."
 		else:
 			buttons.append(_claim_button(held >= season.claims, "season:" + season.id))
@@ -330,9 +161,10 @@ func _seasons(s) -> Dictionary:
 	return _section("Seasons", "Seasons take turns and keep their counts.", rows)
 
 func _mastery(s) -> Dictionary:
+	var _goal_state: Dictionary=state_view()
 	var rows: Array = []
 	for track in Content.MASTERY:
-		var step: int = steps.get(track.id, 0)
+		var step: int = _goal_state.steps.get(track.id, 0)
 		var title := "%s · %d of %d" % [track.title, step, track.steps.size()]
 		var text := "Each step: %s." % _reward(track)
 		var buttons: Array = []
@@ -345,8 +177,6 @@ func _mastery(s) -> Dictionary:
 		rows.append(_row(title, text, buttons))
 	return _section("World 1 mastery", "", rows)
 
-# The finite list for the Hollow: [what, done, of]. It is the completion list,
-# so Records and Statistics never disagree.
 func checklist(s) -> Array:
 	var out: Array = []
 	for area in Completion.areas(s):
@@ -360,30 +190,30 @@ func _checklist(s) -> Dictionary:
 		rows.append(_row(area.title, Completion.area_text(area) + (" · done" if area.done >= area.of else "")))
 	return _section("World 1 completion · %s" % Completion.text(Completion.tenths(areas)), Completion.explanation(areas.size()), rows)
 
-# Unclaimed ones first, so a reward waiting is seen.
 func _achievements(s) -> Dictionary:
+	var _goal_state: Dictionary=state_view()
 	var open: Array = []
 	var claimed: Array = []
 	for feat in Content.ACHIEVEMENTS:
 		var now := mini(measure(s, feat.metric), feat.target)
 		var text := "%s: %d of %d · %s" % [Content.METRICS[feat.metric], now, feat.target, _shards(feat.shards)]
-		if feats.has(feat.id):
+		if _goal_state.feats.has(feat.id):
 			claimed.append(_row(feat.title + " · claimed", text))
 		else:
 			open.append(_row(feat.title, text, [_claim_button(now >= feat.target, "feat:" + feat.id)]))
-	return _section("Achievements", "%d of %d claimed." % [feats.size(), Content.ACHIEVEMENTS.size()], open + claimed)
+	return _section("Achievements", "%d of %d claimed." % [_goal_state.feats.size(), Content.ACHIEVEMENTS.size()], open + claimed)
 
 func _milestones(s) -> Dictionary:
 	var rows: Array = []
 	for index in range(Guardians.COUNT):
-		var state := "Beaten" if index < s.guardians.beaten else ("Next" if index == s.guardians.beaten else "Ahead")
+		var state := "Beaten" if index < s.guardians.beaten() else ("Next" if index == s.guardians.beaten() else "Ahead")
 		rows.append(_row("Floor %d · %s" % [Guardians.floor_of(index), Ladder.title(index)], "%s · %s" % [state, Ladder.RUNGS[index].gives]))
 	rows.append(_row("Floor %d · Blast kegs" % DropBalance.keg_unlock_floor, "Reached" if s.best_floor() >= DropBalance.keg_unlock_floor else "Ahead"))
-	rows.append(_row("Floor %d · Reforge" % PrestigeBalance.gate_floor, "Done %d times" % s.reforges if s.reforges > 0 else ("Reached" if s.best_floor() >= PrestigeBalance.gate_floor else "Ahead")))
+	rows.append(_row("Level %d · Reforge" % PrestigeBalance.gate_level, "Done %d times" % s.prestige.reforges() if s.prestige.reforges() > 0 else ("Reached" if s.best_level() >= PrestigeBalance.gate_level else "Ahead")))
 	var tier: int = s.bastion.unlocked_tier()
 	var text := "Tier %d of %d open" % [tier, s.bastion.MAX_TIER]
 	if tier < s.bastion.MAX_TIER:
-		text += " · the next opens at wave %d on tier %d (best %d)" % [s.bastion.TIER_UNLOCK_WAVE, tier, s.bastion.best[tier - 1]]
+		text += " · the next opens at wave %d on tier %d (best %d)" % [s.bastion.TIER_UNLOCK_WAVE, tier, s.bastion.best()[tier - 1]]
 	rows.append(_row("Bastion tiers", text))
 	return _section("Milestones", "", rows)
 
@@ -395,81 +225,8 @@ static func _latest(lines: Array, empty: String) -> String:
 	return "\n".join(shown)
 
 func _logs(s) -> Dictionary:
+	var _goal_state: Dictionary=state_view()
 	return _section("Logs", "Newest first.", [
-		_row("Run history", _latest(runs, "Finished Bastion runs, trials and Reforges are listed here.")),
-		_row("Acquisition log", _latest(s.ventures.history, "Finds and claimed rewards are listed here.")),
+		_row("Run history", _latest(_goal_state.runs, "Finished Bastion runs, trials and Reforges are listed here.")),
+		_row("Acquisition log", _latest(s.ventures.finds_view().history, "Finds and claimed rewards are listed here.")),
 	])
-
-func encode() -> Dictionary:
-	return {"passed": passed, "run": run, "bases": _strings(bases), "turns": _strings(turns), "steps": steps, "feats": feats, "progress": progress, "filled": filled, "seasons": _strings(seasons), "honours": honours, "contracts": str(contracts), "logged_run": str(logged_run), "runs": runs}
-
-static func _strings(values: Dictionary) -> Dictionary:
-	var out := {}
-	for key in values:
-		out[key] = str(values[key])
-	return out
-
-static func _whole(value: Variant, low: int, high: int) -> bool:
-	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= low and value <= high and value == floor(value)
-
-# A saved count, or 0 for anything else.
-static func _count(value: Variant) -> int:
-	if value is String and value.is_valid_int() and value.to_int() > 0 and str(value.to_int()) == value:
-		return value.to_int()
-	return 0
-
-static func _counters(saved: Variant, table: Array) -> Dictionary:
-	var out := {}
-	if saved is Dictionary:
-		for entry in table:
-			var value := _count(saved.get(entry.id))
-			if value > 0:
-				out[entry.id] = value
-	return out
-
-# The saved ids found in the table, each once.
-static func _known(saved: Variant, table: Array, into: Array[String]) -> void:
-	if saved is Array:
-		for id in saved:
-			if typeof(id) == TYPE_STRING and not into.has(id) and not find(table, id).is_empty():
-				into.append(id)
-
-# Missing in earlier saves. Whatever cannot be right starts from nothing: none
-# of this is a reason to refuse a save.
-func restore(saved: Variant) -> void:
-	if not saved is Dictionary:
-		return
-	_known(saved.get("passed"), Content.TRIALS, passed)
-	_known(saved.get("feats"), Content.ACHIEVEMENTS, feats)
-	_known(saved.get("honours"), Content.SEASONS, honours)
-	var going: Variant = saved.get("run")
-	if going is Dictionary and typeof(going.get("id")) == TYPE_STRING:
-		var trial := find(Content.TRIALS, going.id)
-		if not trial.is_empty() and not passed.has(trial.id):
-			var rocks := Saved.cut(going.get("rocks"), 0, trial.rocks - 1)
-			var ticks := Saved.cut(going.get("left"), 1, _trial_ticks(trial))
-			if rocks >= 0 and ticks >= 1:
-				run = {"id": trial.id, "rocks": rocks, "left": ticks}
-	bases = _counters(saved.get("bases"), Content.TASKS)
-	turns = _counters(saved.get("turns"), Content.TASKS)
-	seasons = _counters(saved.get("seasons"), Content.SEASONS)
-	var claimed: Variant = saved.get("steps")
-	if claimed is Dictionary:
-		for track in Content.MASTERY:
-			if Saved.level(claimed.get(track.id), 1):
-				steps[track.id] = int(claimed[track.id])
-	var counted: Variant = saved.get("progress")
-	var turned: Variant = saved.get("filled")
-	for entry in Content.EVENTS:
-		if counted is Dictionary and Saved.cut(counted.get(entry.id), 1, entry.target) >= 1:
-			progress[entry.id] = Saved.cut(counted[entry.id], 1, entry.target)
-		if turned is Dictionary and _whole(turned.get(entry.id), 0, 1000000000000):
-			filled[entry.id] = int(turned[entry.id])
-	contracts = _count(saved.get("contracts"))
-	logged_run = _count(saved.get("logged_run"))
-	var lines: Variant = saved.get("runs")
-	if lines is Array:
-		for line in lines.slice(-LOG_SIZE):
-			if typeof(line) == TYPE_STRING and line.length() <= LINE_LIMIT:
-				runs.append(line)
-	_refresh_totals()

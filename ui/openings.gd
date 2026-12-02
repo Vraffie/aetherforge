@@ -2,7 +2,6 @@ extends RefCounted
 # The words for what "Open all" gave. Takes the totals from the session's
 # open_all and changes nothing.
 const Materials = preload("res://content/materials.gd")
-const Geodes = preload("res://domains/vault/geodes.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 
 static func many(count: int, word: String) -> String:

@@ -4,8 +4,8 @@ const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Research = preload("res://domains/research/research.gd")
-const Lodes = preload("res://domains/mining/lodes.gd")
-const Kegs = preload("res://domains/mining/kegs.gd")
+const Lodes = preload("res://components/lodes/component.gd")
+const Kegs = preload("res://components/kegs/component.gd")
 const Grid = preload("res://domains/mining/grid.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 
@@ -19,19 +19,19 @@ func check(ok: bool, what: String) -> void:
 # A session at floor 6, with Lode researched when asked.
 func at_six(researched: bool = true) -> Session:
 	var s := Session.new()
-	s.heirloom_seed = 77
-	s.guardians.beaten = 1
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":77})
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":1})
 	if researched:
-		s.research.done.assign(["survey", "lodes"])
+		preload("res://tests/component_fixture.gd").research_done(s.research,["survey", "lodes"],true)
 	s.apply_bonuses()
-	s.mining.floor_number = 6
-	s.mining.deepest = 6
-	s.mining._reset_nodes()
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":6})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":6})
+	s.mining.reset_trial_nodes()
 	return s
 
 # Breaks the rock in `slot` once and puts it back.
 func break_rock(s: Session, slot: int) -> void:
-	s.mining.nodes[slot] = 1
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"nodes",[slot],1)
 	s.strike(slot)
 
 func round_trip(s: Session) -> Session:
@@ -56,7 +56,7 @@ func _finding() -> void:
 	var plain := at_six(false)
 	for i in range(200):
 		break_rock(plain, i % Grid.NODE_COUNT)
-	check(plain.lodes.held == 0 and plain.lodes.dry == 0 and plain.lode_grades().max() == -1, "no Lode before the research")
+	check(plain.lodes.count("held") == 0 and plain.lodes.count("dry") == 0 and plain.lode_grades().max() == -1, "no Lode before the research")
 	var s := at_six()
 	check(s.lode_percent() == project.amount, "the research sets the chance")
 	var before := s.lode_grades()
@@ -71,10 +71,10 @@ func _finding() -> void:
 	var rich := 0
 	for i in range(20000):
 		var slot := i % Grid.NODE_COUNT
-		var shown: int = s.lodes.grade(s.heirloom_seed, slot, s.lode_percent())
-		var held: int = s.lodes.held
+		var shown: int = s.lodes.grade(s.prestige.heirloom_seed(), slot, s.lode_percent())
+		var held: int = s.lodes.count("held")
 		break_rock(s, slot)
-		var paid: int = s.lodes.held - held
+		var paid: int = s.lodes.count("held") - held
 		if shown >= 0:
 			# A marked rock pays at least what it showed; the limit can raise it.
 			matched = matched and paid >= DropBalance.lode_grades[shown].yield
@@ -93,68 +93,68 @@ func _finding() -> void:
 	check(richest > 0 and richest <= DropBalance.lode_best_limit, "pure Lode is certain within the limit: %d" % richest)
 	check(rich > 0, "richer rocks appear")
 	var boosted := at_six()
-	boosted.levels.seams = 10
+	preload("res://tests/component_fixture.gd").mining_path(boosted.mining,"levels",["seams"],10)
 	boosted.apply_bonuses()
 	var normal := at_six()
 	for i in range(500):
 		break_rock(boosted, i % Grid.NODE_COUNT)
 		break_rock(normal, i % Grid.NODE_COUNT)
-	check(boosted.mining.ores[1] > normal.mining.ores[1] and boosted.lodes.held == normal.lodes.held, "ore bonuses leave Lode alone")
+	check(boosted.mining.ores()[1] > normal.mining.ores()[1] and boosted.lodes.count("held") == normal.lodes.count("held"), "ore bonuses leave Lode alone")
 
 func _upgrades() -> void:
 	var s := at_six()
-	s.damage = 20
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":20})
 	check(not s.buy_lode_upgrade("edge") and not s.buy_lode_upgrade("nothing"), "nothing is bought without Lode")
-	s.lodes.held = 1000000
+	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"held":1000000})
 	var strike: int = s.strike_damage()
-	check(s.buy_lode_upgrade("edge") and s.lodes.held == 1000000 - 3, "the first level costs the base")
+	check(s.buy_lode_upgrade("edge") and s.lodes.count("held") == 1000000 - 3, "the first level costs the base")
 	check(s.lodes.cost("edge") == 6 and s.strike_damage() > strike, "it adds damage and costs more next")
 	for id in DropBalance.lode_upgrades:
 		while s.buy_lode_upgrade(id):
 			pass
 		check(s.lodes.level(id) == DropBalance.lode_upgrades[id].max, "%s stops at its limit" % id)
-	check(s.kegs.capacity(s.lodes) == 8 and Kegs.refill_ticks(s.lodes) == 1800, "kegs hold more and refill sooner")
+	check(s.kegs.capacity(s.keg_effects()) == 8 and s.kegs.refill_ticks(s.keg_effects()) == 1800, "kegs hold more and refill sooner")
 
 func _kegs() -> void:
 	var early := Session.new()
 	check(not early.kegs_open() and not early.throw_keg(), "no kegs before floor %d" % DropBalance.keg_unlock_floor)
 	var s := at_six()
-	s.damage = 1
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":1})
 	var health: int = s.mining.node_health()
 	var amount: int = s.keg_damage()
 	check(amount == s.strike_damage() * DropBalance.keg_hits, "a keg is worth several hits")
-	var gate_damage: int = s.guardians.dealt
-	check(s.throw_keg() and s.kegs.stored == DropBalance.keg_capacity - 1, "a throw uses a keg")
-	check(s.mining.nodes.all(func(hp: int) -> bool: return hp == maxi(0, health - amount)), "it hits every rock")
-	check(s.guardians.dealt == gate_damage and s.guardians.fight == 0, "guardians are untouched")
-	s.damage = 1000
-	var rocks: int = s.chests.rocks_broken
-	check(s.throw_keg() and s.mining.cleared() and s.chests.rocks_broken == rocks + Grid.NODE_COUNT, "broken rocks count")
-	check(not s.throw_keg() and s.kegs.stored == 1, "nothing to hit, nothing used")
+	var gate_damage: int = s.guardians.dealt()
+	check(s.throw_keg() and s.kegs.count("stored") == DropBalance.keg_capacity - 1, "a throw uses a keg")
+	check(s.mining.nodes().all(func(hp: int) -> bool: return hp == maxi(0, health - amount)), "it hits every rock")
+	check(s.guardians.dealt() == gate_damage and s.guardians.fight() == 0, "guardians are untouched")
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":1000})
+	var rocks: int = s.chests.count("rocks")
+	check(s.throw_keg() and s.mining.cleared() and s.chests.count("rocks") == rocks + Grid.NODE_COUNT, "broken rocks count")
+	check(not s.throw_keg() and s.kegs.count("stored") == 1, "nothing to hit, nothing used")
 	s.advance(1200)
 	s.advance(1200)
 	s.advance(1200)
-	check(s.kegs.stored == 2 and s.kegs.progress == 0, "a keg refills in three minutes")
+	check(s.kegs.count("stored") == 2 and s.kegs.count("progress") == 0, "a keg refills in three minutes")
 	for i in range(10):
 		s.advance(1200)
-	check(s.kegs.stored == DropBalance.keg_capacity and s.kegs.progress == 0, "refilling stops when full")
-	s.kegs.stored = 0
+	check(s.kegs.count("stored") == DropBalance.keg_capacity and s.kegs.count("progress") == 0, "refilling stops when full")
+	preload("res://tests/component_fixture.gd").kegs(s, {"stored":0})
 	check(not s.can_throw_keg(), "none left")
 	var lucky := at_six()
-	lucky.lodes.levels["spare"] = 5
-	lucky.kegs.stored = 100000
+	preload("res://tests/component_fixture.gd").lode_level(lucky.lodes, "spare", 5)
+	preload("res://tests/component_fixture.gd").kegs(lucky, {"stored":100000})
 	var kept := 0
 	for i in range(1000):
-		kept += int(lucky.kegs.spend(lucky.heirloom_seed, lucky.lodes))
+		kept += int(lucky.kegs.spend(lucky.prestige.heirloom_seed(), lucky.keg_effects()))
 	check(kept > 120 and kept < 280, "about a fifth of throws keep the keg: %d" % kept)
 
 func _keeping() -> void:
 	var s := at_six()
-	s.lodes.levels["satchel"] = 2
-	s.lodes.held = 12
-	s.kegs.stored = 5
-	s.kegs.progress = 40
-	s.kegs.thrown = 9
+	preload("res://tests/component_fixture.gd").lode_level(s.lodes, "satchel", 2)
+	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"held":12})
+	preload("res://tests/component_fixture.gd").kegs(s, {"stored":5})
+	preload("res://tests/component_fixture.gd").kegs(s, {"progress":40})
+	preload("res://tests/component_fixture.gd").kegs(s, {"thrown":9})
 	for i in range(30):
 		break_rock(s, 3)
 	var loaded := round_trip(s)
@@ -164,12 +164,13 @@ func _keeping() -> void:
 	bad.restore({"held": "999999999999999999999999", "broken": [1], "dry": -1, "since_best": 1.5, "levels": {"edge": -1, "nothing": 1}})
 	check(bad.encode() == Lodes.new().encode(), "bad Lode values are left out")
 	var keg := Kegs.new()
-	keg.restore({"stored": -1, "progress": -4, "thrown": "x"}, Lodes.new())
+	keg.restore({"stored": -1, "progress": -4, "thrown": "x"}, {})
 	check(keg.encode() == Kegs.new().encode(), "bad keg values are left out")
-	s.reforges = 0
-	s.bastion.best[0] = 1
-	s.mining.deepest = 20
-	var held: int = s.lodes.held
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":0})
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":20})
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
+	var held: int = s.lodes.count("held")
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforge")
-	check(s.lodes.held == held and s.lodes.level("satchel") == 2 and s.kegs.stored == 5, "Lode and kegs are kept")
+	check(s.lodes.count("held") == held and s.lodes.level("satchel") == 2 and s.kegs.count("stored") == 5, "Lode and kegs are kept")
 	check(s.kegs_open(), "kegs stay open after a Reforge")

@@ -1064,3 +1064,313 @@ Speed and Reach back to level 0. It is off, so a Reforge keeps them as before.
 Automatons, Cogs and shells are kept either way, and the Reforge screen's lists
 follow the switch. Single numbers and this switch can be tried for one tool run
 with `set=automata.name:value`.
+
+## 2026-12-01: Stage 0 component and resource audit
+
+Read [the audit](development/COMPONENT-AUDIT-2026-12-01.md), the generated
+[resource index](development/RESOURCE-MAP-2026-12-01.md) and its machine-readable
+[evidence](development/evidence/resource-map-2026-12-01.json). This is measurement
+and tooling only, not a gameplay change. Tables are imported live; rule-only
+sources/uses are explicit and tested. Unknown recipe resources and orphan stocks
+fail the new `resource_map` suite.
+
+Main findings: fragments have only 60 lifetime spending; Cogs, Lode, vein stocks
+and several other retained currencies outlive their capped shops. Generic ore
+costs follow the deepest material, while early bars already feed repeatable farm
+consumables. Alloy demand is largely finite. Existing bar-paying jobs and Slag
+filling are exceptions to a literal Forge-only rule and are unchanged. No new
+ore-to-bar bypass is authorized. Twelve hours away currently credits only 2–4
+effective production hours. The crew achievement asks for five workers although
+new ownership caps at four; this audit records rather than fixes it.
+
+Live code remains thirty floors, ten ores, state version 7/content 15. The
+floor-250 proposal and historical numbers do not override it. Reforge payout is
+still anchored to the floor limit: the separate anchor change required before
+Stage 2 has not landed on this baseline. No prestige, guardian, XP, floor,
+unlock, save or UI behavior changes here.
+
+## 2026-12-01: Stage 1 proposed component supply chains (not implemented)
+
+The [full proposal](development/COMPONENT-CHAIN-DESIGN-2026-12-01.md) joins
+existing basic fuel with Mossbinder (farm) and Vent jackets (forged bars through
+existing timed jobs) into Banked fuel. It proposes an optional 24-level crew
+track, cross-system storage/batching purchases and repeatable services consuming
+early materials, alloys, fragments, Cogs, Lode, vein stocks, shards and Marks.
+Only three new stocks; existing screens, Forge-only new bar conversion, current
+progression gates and required progression remain intact. Every proposed new
+stock/upgrade/paid queue is kept through Reforge; new refund receipts classify
+kept and reset ingredients separately. These are proposals, not changed rules.
+
+The illustrative 24-level track costs 1,697 refined units. With stocked inputs,
+prioritized batching and the stated two-check-in policy, production plus install
+clocks total 179 simulated hours (~35.8 policy days); first upgrade ~2.5 days after
+its late-game source gate. These are analytical draft calculations, not pacing
+runs, device tests or proven long-term balance. Missing raw/crop supplies and
+capacity prices can lengthen them; shared shard/input acquisition rates remain unverified.
+The model respects the existing offline cap, not twelve full production hours.
+
+Stage 2 is not started. It requires owner approval, the separate Reforge pay-
+anchor change on main, identical legacy behavior/saved keys, strict component
+boundaries and an independent equivalence check per extraction commit. Reforge/
+floor-limit migration is last and still requires separate permission. The
+proposal ends with decisions for the owner; stop after this document stage.
+## 2026-12-01: owner correction — Reforge uses current player level
+
+This supersedes earlier floor-based eligibility/pay. Reforge requires current
+player level 15 and, for the first one, tier-1 Bastion wave 1. Floor depth is not
+an eligibility or payout input. Base Temper is 8 at level 15, 16 at level 30,
+and continues on the same integer slope: 21 at 40, 29 at 55. Lifetime best level
+does not pay. Existing Heirloom bonuses/prices, level costs, guardians, floors
+and reset/retention rules remain as before.
+
+Automatic Reforge uses a level target plus its existing wait. Legacy floor
+settings initialize the new target numerically, with the original saved field
+preserved. Preview/guide/HUD/statistics explain current level and the next payout.
+Save format/content/version are unchanged, with tolerant optional `bench.level`.
+Existing earned Temper/purchases are retained. Older executables are not guaranteed
+to accept newly earned level-based saves.
+
+See [rules, compatibility and measured probes](development/LEVEL-REFORGE-2026-12-01.md).
+Three-seed, three-cycle automated first-run means: level-15 target 5.93 minutes
+active / 10.41 handoff; level-30 target 8.49 / 17.00. These are scripts, not human
+playtimes or a finished balance claim. This is the separately authorized prestige
+change; the proposed component extraction is not implemented by this commit.
+
+## 2026-12-02: Stage 2 — Statistics owner
+
+Statistics is the first extracted component. Counters, bests and cycle snapshots
+now have a private owner, detached views and primitive clock/rock facts. Gameplay,
+serialized keys, retention, reward timing and partial-cycle loading stay identical.
+No chain or new player action is added. [Migration and verification](development/COMPONENT-STATISTICS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Chests and sigils owner
+
+Chests now owns cache/coffer progress, sigil ranks and its original saved section.
+Rewards, costs, rock thresholds, current and grandfathered counts, Reforge retention
+and visible screens remain unchanged. [Migration and evidence](development/COMPONENT-CHESTS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Geodes owner
+
+Geodes now owns its counters, deterministic openings and both bad-luck limits.
+Shared chance math moved unchanged into core; displayed odds use own content.
+Rewards, saved data, Reforge retention and mining/event timing stay identical.
+[Migration and evidence](development/COMPONENT-GEODES-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Lode owner
+
+Lode now owns stock, upgrade and per-rock counters, pity, save restore and its
+existing visibility predicate. Research, effects, costs, grandfathered ownership
+and Reforge retention stay identical. No floor-limit code or gameplay numbers
+change. [Migration and verification](development/COMPONENT-LODES-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Kegs owner
+
+Kegs now owns charges, refill timing, wick count and its existing eligibility
+checks. Lode effects arrive as primitive facts. Job rewards, provision fills,
+damage, haste/away behavior, saved data and Reforge retention stay identical.
+[Migration and verification](development/COMPONENT-KEGS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Veins owner
+
+Veins now owns surveys, carvings, stocks, pity, fractions, seen versions and find
+announcements. Surveys consume the same existing bars through a public payment
+port, then the same held veins. Rewards, costs, gates, saves and Reforge retention
+remain identical. [Migration and verification](development/COMPONENT-VEINS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — venture Wallet owner
+
+The five existing venture currencies now have a private Wallet owner and public
+grants/spends. Saved nesting, income, prices, caps, zero-entry load behavior and
+Reforge retention remain unchanged. No new currency or screen.
+[Migration and verification](development/COMPONENT-WALLET-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Finds owner
+
+Collections, equipment, growth, drop counters and acquisition history now have a
+private Finds owner. Goals-before-Finds ordering, immediate bonus updates, shard
+duplicates, prices, saved fields and Reforge retention stay identical.
+[Migration and verification](development/COMPONENT-FINDS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — permanent venture ranks owner
+
+Permanent rank levels, costs, prerequisites and effects now have a private owner.
+Current facts and an adapter to existing payments replace Session dependencies.
+Gameplay, numeric saved map, text, gates and Reforge retention remain unchanged.
+[Migration and verification](development/COMPONENT-RANKS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Goals owner
+
+Trials, task/event/season claims, mastery, achievements and run history now have a
+private Goals owner. Existing rewards, timing, event ordering, thirteen saved
+fields and Reforge retention remain unchanged. Challenges/Mastery/Records keep
+their screen IDs and use public projections. No new gameplay or supply chain.
+[Migration and verification](development/COMPONENT-GOALS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Jobs owner
+
+Timed work, stocks, paid queues, repeats, shared pools, spell cooldowns and reward
+collection now have a private Jobs owner. Existing six-field saved data, rewards,
+Reforge retention, time-away behavior and UI remain unchanged. Farm provisions
+use public timer operations. The three existing bar-paying jobs remain unchanged;
+no new recipes or bar routes are added.
+[Migration and verification](development/COMPONENT-JOBS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Farm owner
+
+Cultivation, the serial provision bench, meal/tonic clocks, flasks, permanent pie
+ore and seeded effects now have a private Farm owner. Existing ten-field saved
+data, prices, caps, timing, time-away behavior and Reforge/refund rules remain
+unchanged. Current-epoch cancellation uses the original paid ore tier; after
+Reforge only crops return. No new recipes, bar routes or UI are introduced.
+[Migration and verification](development/COMPONENT-FARM-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Market owner
+
+Gold, gear and contract rotation now have a private Market owner. Existing sale
+caps, rounding, prices, effects, four-field saved data and Reforge reset remain
+unchanged. UI and Ledger use public queries. The existing Reforge reset delegates
+Market construction to World without moving prestige rules. No new gameplay.
+[Migration and verification](development/COMPONENT-MARKET-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Research owner
+
+Permanent projects, their paid prerequisite queue, progress and effects now have
+a private Research owner. Existing three-field saved data, gates, prices, clocks,
+Marks/bar routing, Reforge retention and epoch-based cancellation remain unchanged.
+UI and telemetry use public projections. No new project, queue capacity or offline
+limit is introduced. [Migration and verification](development/COMPONENT-RESEARCH-2026-12-02.md).
+
+## 2026-12-02: Level ownership, unchanged XP progression
+
+Stage 2 moves XP hundredths to a private Level component. Rock/reward earning,
+guardian earning limits, level costs, upgrade gates and Reforge pay stay unchanged.
+Existing above-cap XP remains owned; the optional top-level numeric `xp` key keeps
+its old validation and corruption bound. Reforge invokes the owner's reset at the
+same point, without moving prestige or floor-limit rules. No new content or clock.
+
+## 2026-12-02: Skills ownership, unchanged derived points
+
+Stage 2 moves the ordered purchased skill tree to its private component. The same
+Coffers and skill-study bonuses determine points; there is no new wallet. Prices,
+parents, effects, UI, unlocks and permanent Reforge retention stay unchanged.
+The saved `tree` array keeps its validation/order and overbudget refund behavior.
+
+## 2026-12-02: Guide ownership, unchanged getting-started flow
+
+Stage 2 moves the guide's step/pause state into its own component. Objectives,
+text, destination, pause/resume and explicit finish behavior remain unchanged.
+Progress still updates at the existing UI refresh site, not on a new timer. Old
+or damaged guide sections still leave the save playable with guidance paused.
+
+## 2026-12-02: Navigation state ownership
+
+Stage 2 moves pins, retained legacy access and unseen-screen markers into one
+private Navigation component. The three top-level saved lists, screen IDs, pin
+capacity, guardian unlock rules and legacy access migration remain unchanged.
+Empty pins remain a choice; notification lists are not limited by pin capacity.
+Reforge keeps the same selections and entitlements. No screens or features added.
+
+## 2026-12-02: Automatons ownership, unchanged movement and Cogs
+
+Stage 2 moves automaton ownership, Cog stock/fraction, shared upgrades, shells,
+clock and route/RNG state into their component. Prices, unlocks, random target
+choices, travel speed, wind-up, reach, rewards and offline progression stay
+unchanged. The same saved `automata` section retains existing and grandfathered
+ownership. Reforge keeps the crew and follows the existing upgrade-reset setting.
+
+## 2026-12-02: Forge ownership, unchanged manual production
+
+Stage 2 moves Forge stocks, paid batch, timer and alloy rules into their owner.
+The same manual Forge action pays every ore tier atomically through a narrow
+resource port. No ore-to-bar route, recipe, output or automation is added. Existing
+bar-paying jobs stay unchanged: crate 8, foundry 60 and survey 12, with their
+existing team scaling. Prices, effects, production times, unlocks and time away
+remain identical. Reforge still clears Forge; all saved keys/types are unchanged.
+
+## 2026-12-02: Bastion ownership, unchanged combat and records
+
+Stage 2 places Bastion behind a public component interface. Combat, curves, tiers,
+prices, Marks/Charge, milestones, loadouts, run recovery and Reforge retention stay
+unchanged. The existing bar milestone remains; replacing it with a bridge is a
+separate queued task. All saved keys, rule identifiers and run schema are retained.
+No new feature, currency, screen or bonus is introduced.
+
+## 2026-12-02: Tactics ownership, unchanged finds and loadouts
+
+Stage 2 moves cards, modules, research, presets, drop counters and raid seals
+into the Tactics owner. Existing loadout, targeting, companion, research, raid
+and drop rules remain unchanged. Marks are paid and credited through live public
+ports, preserving capped reward and statistics order. Reforge keeps Tactics;
+saved keys, types, tolerant restoration and grandfathered ownership stay identical.
+
+## 2026-12-02: Guardians ownership, unchanged gates and combat
+
+Stage 2 moves beaten guardians, persistent damage and fight/cooldown/swing state
+into the Guardians owner. Health, armour, timing, first-defeat bars/Cogs, floor
+ceilings and unlocks stay identical. Existing saved damage and legacy floor-based
+migration retain their validation behavior. Reforge keeps defeated guardians and
+damage and stops the active fight as before. No floors or guardian content added.
+
+## 2026-12-02: Mining ownership, unchanged production and progression
+
+Stage 2 moves rocks, ore/fraction, floor/repeat state, pickaxe/tool levels,
+critical-hit stream, automatic-mining entitlement/settings and refill clocks
+into Mining. Swing, splash, crit, ore/XP ordering, upgrade prices/gates, guardian
+ceilings and time-away simulation stay unchanged. Forge remains the manual bar
+production action. Reforge still resets the dig and ordinary tool levels while
+keeping Workshop levels, critical counts and automatic mining. Reforge pay remains
+based on player level; no floor/level limit, pay or unlock changes are introduced.
+
+## 2026-12-02: Bench ownership, unchanged Temper upgrades
+
+Bench becomes its own Stage 2 component for upgrades and automatic-Reforge
+settings. Prices, effects, gates, wait choices and kept ownership remain unchanged.
+Saved legacy floor settings remain payload only; the trigger still uses player
+level. Reforge restarts the same wait. No offline Reforge or new upgrade added.
+
+## 2026-12-02: Prestige ownership, unchanged level-based Reforge
+
+Stage 2 moves Temper, Reforge count, Heirlooms/Great Heirlooms and their seed into
+Prestige. Level-based pay, first-wave requirement, prices, unlock selection and
+reset/retention behavior remain unchanged. Bench spends Temper through the same
+public currency port. Legacy Heat and existing ownership still load. No currency,
+price, floor/level limit, payout, gate or progression feature changes are added.
+
+## 2026-12-02: Clock ownership, unchanged time accounting
+
+Stage 2 moves total simulation ticks and credited away ticks into Clock. Fixed
+phases, catch-up limits, saved counter strings and Reforge retention stay identical.
+Partial catch-up advances total ticks; credited away ticks change once, on completion.
+No offline limit, production rate or automatic-Reforge behavior changes are added.
+
+## 2026-12-02: Device preferences ownership
+
+Stage 2 isolates the existing device preferences. Reduced motion and notation keep
+their defaults, path and JSON representation. They survive Reforge and unreadable
+game saves. No new setting, screen, game-save field or gameplay behavior is added.
+
+## 2026-12-02: Completion projection boundary
+
+Stage 2 separates the shared Statistics/Records completion calculation. The same
+17 finite areas, reachable tops, equal weighting, integer rounding and explanatory
+text remain. It derives from kept progress, owns no stock and adds no save fields,
+features, screens or progression gates.
+
+## 2026-12-02: Persistence ownership, unchanged recovery and away rules
+
+Stage 2 isolates save files, backups, recovery, revision and UTC catch-up budgets.
+Flat state keys, save/envelope versions, checksums, backup cadence and recovery
+choices remain unchanged. Time away retains its original cap, fixed initial
+budget and completion-only away credit. Reforge does not alter save metadata.
+No feature, production clock, screen or progression rule changes.
+
+## 2026-12-02: Stage 2 composition completed without new gameplay
+
+The component separation now includes shared phase/reward/effect dispatch and the
+completion, clock, preferences and persistence boundaries. Existing production,
+prices, gates, floor/level limits, level-based Reforge pay, retained progress,
+Bastion combat and save formats remain unchanged. Foreground actions still pass
+through Game.act; away retains its old cap and production rules. No chain, sink,
+new currency, bridge bonus, screen or queue behavior has been added. The old
+Bastion bar payout and jobs that already pay bars remain unchanged for the later
+separately scoped work. Stage 3 recipes remain a later approval boundary.

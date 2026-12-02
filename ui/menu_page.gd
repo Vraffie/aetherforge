@@ -114,8 +114,8 @@ func set_editing(on: bool) -> void:
 	_redraw()
 
 func show_state(session) -> void:
-	pins = session.pins.duplicate()
-	fresh = session.fresh.duplicate()
+	pins = session.navigation.pins()
+	fresh = session.navigation.fresh()
 	goals = {}
 	for id in Screens.IDS:
 		if not Unlocks.open(session, id):

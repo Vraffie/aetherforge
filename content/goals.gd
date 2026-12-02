@@ -1,5 +1,5 @@
 extends RefCounted
-# Tables for the goals, which run on domains/ventures/goals.gd. These are first
+# Tables for the goals, which run on components/goals/component.gd. These are first
 # working versions: every name and number is a placeholder. A reward "effect" is
 # one of the effects in content/ventures.gd.
 
@@ -100,3 +100,39 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 	{"id": "feat_trials", "title": "Every trial", "metric": "trials", "target": 5, "shards": 5},
 	{"id": "feat_tasks", "title": "Reliable", "metric": "tasks", "target": 10, "shards": 3},
 ]
+
+const ID: String="goals"
+const SAVE_KEY: String="ventures.goals"
+const TRIAL_PATH: String="ventures.goals.run"
+const SHARD_ID: String="shards"
+const EffectText=preload("res://content/ventures.gd")
+const LIMIT: int = 9223372036854775807
+const TICKS_PER_SECOND: int = 20 # The session clock while playing.
+const LOG_SIZE: int = 30
+const LINE_LIMIT: int = 80
+const SHOWN_LINES: int = 12 # Of each log on the records screen.
+
+static func find(table: Array, id: String) -> Dictionary:
+	for entry in table:
+		if entry.id == id:
+			return entry
+	return {}
+
+static func _clock(ticks: int) -> String:
+	var seconds := (ticks + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND
+	return "%d:%02d" % [seconds / 60, seconds % 60]
+
+static func _trial_ticks(trial: Dictionary) -> int:
+	return trial.minutes * 60 * TICKS_PER_SECOND
+
+static func event_at(number: int) -> Dictionary:
+	return EVENTS[number % EVENTS.size()]
+
+static func season_at(number: int) -> Dictionary:
+	return SEASONS[number / SEASON_EVENTS % SEASONS.size()]
+
+static func _reward(entry: Dictionary) -> String:
+	return EffectText.EFFECTS[entry.effect] % entry.amount
+
+static func turn(ticks: int) -> int:
+	return ticks / EVENT_TICKS

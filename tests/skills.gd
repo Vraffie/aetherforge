@@ -15,14 +15,14 @@ func check(ok: bool, what: String) -> void:
 # A session with this many Coffers opened.
 func with_points(points: int):
 	var s = Session.new()
-	s.chests.rocks_broken = s.chests.coffer_total(points)
+	preload("res://tests/component_fixture.gd").chests(s, "rocks", s.chests.coffer_total(points))
 	for i in range(points):
 		s.open_coffer()
 	forget_finds(s) # These checks are about skills alone.
 	return s
 
 func forget_finds(s) -> void:
-	s.ventures.owned.clear()
+	preload("res://tests/component_fixture.gd").finds_field(s.ventures,"owned",{})
 	s.ventures.changed(s)
 
 func buy_all(s) -> int:
@@ -76,65 +76,66 @@ func _buying() -> void:
 func _effects() -> void:
 	var s = with_points(33)
 	var plain = with_points(33)
-	s.mining.deepest = 9
-	s.guardians.beaten = s.guardians.passed_by(9)
-	plain.mining.deepest = 9
-	plain.guardians.beaten = plain.guardians.passed_by(9)
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":9})
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(9)})
+	preload("res://tests/component_fixture.gd").mining(plain.mining,{"deepest":9})
+	preload("res://tests/component_fixture.gd").guardians(plain.guardians,{"beaten":plain.guardians.passed_by(9)})
 	var damage: int = plain.strike_damage()
-	var ore: int = plain.mining.ore_percent
-	var duration: int = plain.refinery.duration
+	var ore: int = plain.mining.ore_percent()
+	var duration: int = plain.refinery.duration()
 	var edge: int = plain.cap("edge")
 	check(s.buy_skill("spark") and s.strike_damage() == damage + 1, "spark")
 	check(s.respawn_delay() == 20 and s.buy_skill("quiet") and s.respawn_delay() == 10 and s.strike_damage() == damage + 2, "quiet")
-	s.mining.nodes.fill(0)
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"nodes","fill",[0])
 	s.advance(9)
 	check(s.mining.cleared(), "refill is not instant")
 	s.advance(1)
 	check(not s.mining.cleared(), "floor refills in half the time")
-	check(s.mining.ore_percent == ore and s.buy_skill("pockets") and s.mining.ore_percent == ore * 110 / 100, "pockets ore")
-	s.chests.caches_opened = 0
-	var tier: int = Materials.tier_of(s.mining.deepest)
-	var held: int = s.mining.ores[tier]
-	check(s.open_cache() == ["ore", 10] and s.mining.ores[tier] == held + 10, "pockets doubles the cache and says so")
-	check(s.buy_skill("motherlode") and s.mining.ore_percent == ore * 132 / 100 and s.strike_damage() == ((damage + 2) * 110 + 99) / 100, "motherlode")
-	check(s.refinery.duration == duration and s.buy_skill("crucible") and s.refinery.duration == duration * 75 / 100, "crucible")
+	check(s.mining.ore_percent() == ore and s.buy_skill("pockets") and s.mining.ore_percent() == ore * 110 / 100, "pockets ore")
+	preload("res://tests/component_fixture.gd").chests(s, "caches", 0)
+	var tier: int = Materials.tier_of(s.mining.deepest())
+	var held: int = s.mining.ores()[tier]
+	check(s.open_cache() == ["ore", 10] and s.mining.ores()[tier] == held + 10, "pockets doubles the cache and says so")
+	check(s.buy_skill("motherlode") and s.mining.ore_percent() == ore * 132 / 100 and s.strike_damage() == ((damage + 2) * 110 + 99) / 100, "motherlode")
+	check(s.refinery.duration() == duration and s.buy_skill("crucible") and s.refinery.duration() == duration * 75 / 100, "crucible")
 	check(s.cap("edge") == edge and s.buy_skill("patterns") and s.cap("edge") == edge + 2 and s.cap("drill") == plain.cap("drill"), "patterns raises workshop limits only")
-	s.refinery.stock.fill(100000)
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	check(s.buy("edge", 100) == edge + 2, "extra levels can be bought")
-	s.mining.deepest = 30
-	s.guardians.beaten = s.guardians.passed_by(30)
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(30)})
 	check(s.cap("edge") == 19 and s.cap("bellows") == 10 and s.cap("seams") == 19, "patterns stops at the top level")
-	check(s.refinery.cost == 5 and s.buy_skill("mould") and s.refinery.cost == 4, "mould")
-	s.mining.ores.fill(0)
-	s.mining.ores[0] = 11
-	check(s.refine_all() == 2 and s.mining.ores[0] == 3, "four ore per bar")
+	check(s.refinery.cost() == 5 and s.buy_skill("mould") and s.refinery.cost() == 4, "mould")
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"ores","fill",[0])
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],11)
+	check(s.refine_all() == 2 and s.mining.ores()[0] == 3, "four ore per bar")
 
 func _reforge() -> void:
 	var s = with_points(12)
 	for id in ["spark", "quiet", "crucible"]:
 		s.buy_skill(id)
-	s.mining.deepest = 15
-	s.guardians.beaten = s.guardians.passed_by(15)
-	s.bastion.best[0] = 1
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":15})
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(15))
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(15)})
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")
-	check(s.skills == (["spark", "quiet", "crucible"] as Array[String]) and SkillTree.available(s) == 7 and s.chests.coffers_opened == 12, "skills and points kept")
+	check(s.skills.owned() == (["spark", "quiet", "crucible"] as Array[String]) and SkillTree.available(s) == 7 and s.chests.count("coffers") == 12, "skills and points kept")
 	# Pickaxe 1, three Keen ranks, Spark Core and Quiet Strata. Temper adds nothing.
 	check(s.strike_damage() == 6 and s.respawn_delay() == 10, "skills still work after a reforge")
-	check(s.temper == Reforge.temper_for(15, {}), "Temper is not spent on skills")
+	check(s.prestige.temper() == Reforge.temper_for(15, {}), "Temper is not spent on skills")
 
 func _saves() -> void:
 	var codec = Save.new()
 	var s = with_points(12)
 	for id in ["spark", "crucible", "patterns"]:
 		s.buy_skill(id)
-	s.mining.deepest = 9
-	s.guardians.beaten = s.guardians.passed_by(9)
-	s.refinery.stock.fill(100000)
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":9})
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(9)})
+	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	s.buy("edge", 100)
 	var raw: String = codec.encode(s, 100)
 	var loaded: Dictionary = codec.decode(raw)
 	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "round trip")
-	check(not loaded.is_empty() and loaded.session.skills == s.skills and loaded.session.refinery.duration == s.refinery.duration and loaded.session.cap("edge") == s.cap("edge"), "effects reload")
+	check(not loaded.is_empty() and loaded.session.skills.owned() == s.skills.owned() and loaded.session.refinery.duration() == s.refinery.duration() and loaded.session.cap("edge") == s.cap("edge"), "effects reload")
 	var data: Dictionary = JSON.parse_string(raw)
 	data.erase("tree")
 	loaded = codec.decode(JSON.stringify(data))

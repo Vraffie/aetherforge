@@ -280,7 +280,7 @@ func _bar_button(id: String, art_id: String, title: String, action: Callable) ->
 	mobile_buttons[id] = button
 
 func _refresh_bar(model, current: String) -> void:
-	var pins: Array = model.pins
+	var pins: Array = model.navigation.pins()
 	var order: Array = []
 	var away: bool = current != "excavation" or panel_shown()
 	for place in [pins[0] if pins.size() > 0 else null, pins[1] if pins.size() > 1 else null, "", "close" if away else null, pins[2] if pins.size() > 2 else null]:
@@ -308,12 +308,12 @@ func _refresh_bar(model, current: String) -> void:
 		button.tooltip_text = Unlocks.goal(model, id) if not available else button.caption.text
 		var words := ""
 		var colour := P.AMBER
-		if screen and available and model.fresh.has(id):
+		if screen and available and model.navigation.fresh().has(id):
 			words = "New"
 		elif screen and _status(model, id).a > 0:
 			words = {"excavation":"Guardian", "forge":"Busy", "research":"Ready", "reforge":"Ready"}.get(id, "")
 			colour = _status(model, id)
-		elif id == "" and model.fresh.any(func(other): return not pins.has(other) and Unlocks.open(model, other)):
+		elif id == "" and model.navigation.fresh().any(func(other): return not pins.has(other) and Unlocks.open(model, other)):
 			words = "New"
 		button.set_note(words, colour)
 
@@ -610,7 +610,7 @@ func _place_sheet() -> void:
 func refresh(model, current: String, caption: String, context: String, notice: String = "", working: String = "") -> void:
 	if not _built:
 		return
-	_automation_open = model.automation_unlocked
+	_automation_open = model.mining.automation_unlocked()
 	_mine_screen = current == "excavation"
 	if not _mine_screen:
 		close_panel()
@@ -626,32 +626,32 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	preparations.text = working
 	preparations_box.visible = working != ""
 	var tier: int = model.mining.tier()
-	var amounts := {"ore":model.mining.ores[tier],"bar":model.refinery.stock[tier],"gold":model.market.gold,"marks":model.bastion.marks,"temper":model.temper,"floor":model.mining.floor_number}
+	var amounts := {"ore":model.mining.ores()[tier],"bar":model.refinery.stock()[tier],"gold":model.market.balance(),"marks":model.bastion.marks(),"temper":model.prestige.temper(),"floor":model.mining.floor_number()}
 	for key in amounts:
 		hud_values[key].text = D.amount(amounts[key])
 		hud_values[key].tooltip_text = str(amounts[key])
 		if key in ["ore","bar"]:
 			hud_items[key].tooltip_text = "%s %s · %d" % [Materials.ORES[tier], "ore" if key == "ore" else "bars", amounts[key]]
-	mine_title.text = "The Hollow  /  Floor %d" % model.mining.floor_number
-	detail.text = "%s · %d / 30 floors reached" % [Materials.ORES[tier],model.mining.deepest]
-	var broken: int = model.mining.nodes.filter(func(value):return value == 0).size()
+	mine_title.text = "The Hollow  /  Floor %d" % model.mining.floor_number()
+	detail.text = "%s · %d / 30 floors reached" % [Materials.ORES[tier],model.mining.deepest()]
+	var broken: int = model.mining.nodes().filter(func(value):return value == 0).size()
 	milestone.text = "%02d / 20 cleared" % broken
 	clearance.value = broken * 5
-	var guiding: bool = model.guide.step < model.guide.DONE and not model.guide.paused
+	var guiding: bool = model.guide.step() < model.guide.DONE and not model.guide.paused()
 	secondary_guide.visible = guiding
-	secondary_guide.text = "Finish getting started" if guiding and model.guide.step == model.guide.PREVIEW and current == "reforge" else ("Next · " + model.guide.TITLES[model.guide.step] + " →" if guiding else "")
+	secondary_guide.text = "Finish getting started" if guiding and model.guide.step() == model.guide.PREVIEW and current == "reforge" else ("Next · " + model.guide.TITLES[model.guide.step()] + " →" if guiding else "")
 	secondary_guide.tooltip_text = model.guide.instruction(model) if guiding else ""
-	instruction.text = model.guide.TITLES[model.guide.step] if guiding else Materials.ORES[tier] + " ore"
-	if guiding and model.guide.step == model.guide.ORE:
-		instruction.text = "Hold a rock · %d/5" % mini(5,model.chests.rocks_broken)
-	guide_button.visible = guiding and (model.guide.destination(model) != "Excavation" or model.guide.step in [model.guide.BAR,model.guide.PICK,model.guide.CACHE,model.guide.DRILL,model.guide.PREVIEW])
+	instruction.text = model.guide.TITLES[model.guide.step()] if guiding else Materials.ORES[tier] + " ore"
+	if guiding and model.guide.step() == model.guide.ORE:
+		instruction.text = "Hold a rock · %d/5" % mini(5,model.chests.count("rocks"))
+	guide_button.visible = guiding and (model.guide.destination(model) != "Excavation" or model.guide.step() in [model.guide.BAR,model.guide.PICK,model.guide.CACHE,model.guide.DRILL,model.guide.PREVIEW])
 	instruction.tooltip_text = model.guide.instruction(model) if guiding else "Hold a rock to mine · arrow keys to select · Space to strike"
 	guide_button.tooltip_text = instruction.tooltip_text
 	if model.guardians.reached(model):
 		instruction.text = "Guardian blocks descent · " + ("Menu → Tools" if stacked else "see Tools")
-	previous_button.disabled = model.mining.floor_number <= 1
+	previous_button.disabled = model.mining.floor_number() <= 1
 	next_button.disabled = not model.mining.can_descend()
-	var working_now: int = model.ventures.farm.slots.size()
+	var working_now: int = model.ventures.farm.state_view().slots.size()
 	buff.text = "" if working_now == 0 else "%d active preparation%s" % [working_now, "" if working_now == 1 else "s"]
 	buff.tooltip_text = "Meals and tonics are made and used in Provisions"
 	cap.text = "Away cap  %d h · 50%%" % (Save.offline_limit(model)/3600)
@@ -683,7 +683,7 @@ func _refresh_cards(model) -> void:
 		var after: int = level if full else level+1
 		card.title.text = UpgradeBalance.tracks[id].title
 		card.level.text = str(level)
-		card.card.visible = UpgradeBalance.tracks[id].menu == equipment_category and (id != "drill" or model.automation_unlocked)
+		card.card.visible = UpgradeBalance.tracks[id].menu == equipment_category and (id != "drill" or model.mining.automation_unlocked())
 		if id == "pickaxe":
 			var now: float = model.strike_damage()
 			var next: float = model.strike_damage_at(after)
@@ -707,7 +707,7 @@ func _refresh_cards(model) -> void:
 			var effect: String = {"prospect":"ore modifier", "study":"XP modifier", "grease":"crew power", "salvage":"Cog modifier", "edge":"mine modifier", "seams":"ore modifier"}.get(id,"modifier")
 			card.delta.text = "+10 pp %s" % effect
 		var price: Dictionary = Upgrades.cost(id,mini(level,UpgradeBalance.tracks[id].max-1))
-		var held: int = model.refinery.stock[price.item]
+		var held: int = model.refinery.stock()[price.item]
 		card.cost.text = "%d %s" % [price.amount,Materials.item_name(price.item,price.amount)]
 		card.reason.text = "%s / %s held" % [D.amount(held),D.amount(price.amount)]
 		card.buy.funding = minf(1, float(held)/price.amount)
@@ -725,16 +725,16 @@ func _refresh_cards(model) -> void:
 			card.delta.text = "Maximum level"
 			card.cost.text = "Complete"
 			card.reason.text = "All ranks acquired"
-	var left: int = model.refinery.remaining
+	var left: int = model.refinery.remaining()
 	forge_note.text = "%d bars · %04.1f s remaining" % [model.refinery.batch_size(),left/20.0] if left > 0 else "No batch in progress"
-	forge_bar.value = 100.0*(model.refinery.duration-left)/maxi(1,model.refinery.duration) if left > 0 else 0
-	health_note.text = "Mine power  %s    Ore / rock  %.2f\nPlayer level  %d" % [D.full(model.strike_damage()),model.mining.ore_percent/100.0,model.player_level()]
-	repeat_button.set_pressed_no_signal(model.mining.repeating)
-	auto_button.set_pressed_no_signal(model.auto_enabled)
-	auto_button.visible = model.automation_unlocked
-	research_auto.visible = not model.automation_unlocked
-	research_auto.disabled = model.bastion.marks < 10
-	research_auto.text = "Automatic mining · 10 Marks" if model.bastion.marks >= 10 else "Automatic mining · %d / 10 Marks" % model.bastion.marks
+	forge_bar.value = 100.0*(model.refinery.duration()-left)/maxi(1,model.refinery.duration()) if left > 0 else 0
+	health_note.text = "Mine power  %s    Ore / rock  %.2f\nPlayer level  %d" % [D.full(model.strike_damage()),model.mining.ore_percent()/100.0,model.player_level()]
+	repeat_button.set_pressed_no_signal(model.mining.repeating())
+	auto_button.set_pressed_no_signal(model.mining.auto_enabled())
+	auto_button.visible = model.mining.automation_unlocked()
+	research_auto.visible = not model.mining.automation_unlocked()
+	research_auto.disabled = model.bastion.marks() < 10
+	research_auto.text = "Automatic mining · 10 Marks" if model.bastion.marks() >= 10 else "Automatic mining · %d / 10 Marks" % model.bastion.marks()
 	open_waiting.disabled = model.openable() == 0
 	var counts := {"cache":model.chests.caches_ready(),"coffer":model.chests.coffers_ready(),"geode":model.geodes.waiting()}
 	for key in counts:
@@ -744,17 +744,17 @@ func _refresh_cards(model) -> void:
 	find_tracks.coffer.value = model.chests.coffer_progress()*100
 	for kind in meter_bars:
 		meter_bars[kind].value = find_tracks[kind].value
-	find_tracks.geode.value = model.geodes.dry*100.0/DropBalance.geode_find_limit
-	crew_note.text = "%d / %d automatons\n%d Cogs\n%s damage per automaton" % [model.automata.count,model.automata.MAX_COUNT,model.automata.cogs,D.full(model.automaton_damage(0))]
+	find_tracks.geode.value = model.geodes.count("dry")*100.0/DropBalance.geode_find_limit
+	crew_note.text = "%d / %d automatons\n%d Cogs\n%s damage per automaton" % [model.automata.count(),model.automata.MAX_COUNT,model.automata.cogs(),D.full(model.automaton_damage(0))]
 	var price: int = model.automata.automaton_price()
-	claim_crew.text = "Claim free automaton" if model.automata.count == 0 else "Recruit · %d Cogs" % price
+	claim_crew.text = "Claim free automaton" if model.automata.count() == 0 else "Recruit · %d Cogs" % price
 	claim_crew.visible = price >= 0
-	claim_crew.disabled = not Unlocks.open(model,"automatons") or model.automata.cogs < price
+	claim_crew.disabled = not Unlocks.open(model,"automatons") or model.automata.cogs() < price
 
 func _status(model, id: String) -> Color:
 	if id == "excavation" and model.guardians.reached(model) and model.guardians.refusal(model) == "":
 		return P.EMBER
-	if id == "forge" and model.refinery.remaining > 0:
+	if id == "forge" and model.refinery.remaining() > 0:
 		return P.EMBER
 	if id == "research" and Unlocks.open(model,id):
 		for project in model.research.PROJECTS:

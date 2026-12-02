@@ -216,3 +216,72 @@ static func effects_text(effects: Dictionary) -> String:
 			var shown := clampi(effects[effect], EFFECTS[effect].low, EFFECTS[effect].high)
 			parts.append(EFFECTS[effect].text % shown if EFFECTS[effect].text.contains("%") else EFFECTS[effect].text)
 	return ", ".join(parts) if not parts.is_empty() else "No effect"
+
+# Existing ownership, presentation and save helpers.
+const LIMIT: int = 9223372036854775807
+const LOG_SIZE: int = 12
+const PRESETS_KEPT: int = 100 # Saved loadouts a save may hold, shown or not.
+const THREAT_TEXT: Dictionary = {
+	"skitter": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting.",
+	"carapace": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots.",
+	"brood": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting.",
+	"veiler": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range.",
+}
+
+static func blank() -> Dictionary:
+	return {"targeting": TARGETS[0], "cards": [], "modules": {}, "power": "", "drone": "", "hound": 0}
+
+
+static func ring_of(socket: String) -> Dictionary:
+	for ring in RINGS:
+		if ring.sockets.has(socket):
+			return ring
+	return {}
+
+
+static func power_goal(entry: Dictionary) -> String:
+	match entry.unlock[0]:
+		"best": return "Reach wave %d on any tier" % entry.unlock[1]
+		"tier": return "Open tier %d" % entry.unlock[1]
+	return "Clear %d waves in all" % entry.unlock[1]
+
+# The part of a wanted loadout that can be used now: found items, open sockets,
+# no more cards than the slots.
+
+static func _button(text: String, enabled: bool, op: String, id: String) -> Dictionary:
+	return {"text": text, "enabled": enabled, "selected": false, "action": "tactics", "args": {"op": op, "id": id}}
+
+
+static func _whole(value: Variant, low: int, high: int) -> bool:
+	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
+
+
+static func _counter(value: Variant) -> bool:
+	return value is String and value.length() <= 19 and value.is_valid_int() and value.to_int() >= 0 and str(value.to_int()) == value
+
+# Keeps whatever reads soundly; anything else is left at its start.
+
+static func _loadout(saved: Variant) -> Dictionary:
+	var out := blank()
+	if not saved is Dictionary:
+		return out
+	if is_target(saved.get("targeting")):
+		out.targeting = saved.targeting
+	var list: Variant = saved.get("cards")
+	if list is Array:
+		for id in list:
+			if id is String and not card(id).is_empty() and not out.cards.has(id) and out.cards.size() < BASE_SLOTS + 2:
+				out.cards.append(id)
+	var sockets: Variant = saved.get("modules")
+	if sockets is Dictionary:
+		for socket in sockets:
+			var id: Variant = sockets[socket]
+			if id is String and module(id).get("socket") == socket:
+				out.modules[socket] = id
+	if saved.get("power") is String and not power(saved.power).is_empty():
+		out.power = saved.power
+	if saved.get("drone") is String and not drone(saved.drone).is_empty():
+		out.drone = saved.drone
+	if saved.get("hound") is int or saved.get("hound") is float:
+		out.hound = 1 if saved.hound > 0 else 0
+	return out

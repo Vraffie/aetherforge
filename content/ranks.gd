@@ -1,5 +1,5 @@
 extends RefCounted
-# Levels bought once and kept, for domains/ventures/ranks.gd. These are first
+# Levels bought once and kept, for components/ranks/component.gd. These are first
 # working versions: every name and number is a placeholder.
 #
 # The next level costs `cost` times its number. `need` holds a rank back:
@@ -52,3 +52,21 @@ const RANKS: Array = [
 	{"id": "farm_lamps", "section": "beds", "title": "Grow lamps", "effect": "grow", "step": 10, "max": 5, "cost": {"bar1": 8}},
 	{"id": "farm_burner", "section": "burners", "title": "Second burner", "effect": "burner", "step": 1, "max": 2, "cost": {"bar1": 15}},
 ]
+
+const ID: String="ranks"
+const SAVE_KEY: String="ventures.ranks"
+const EffectText=preload("res://content/ventures.gd")
+static func effect_text(effect: String, amount: int) -> String:
+	return EffectText.effect_text(effect,amount)
+
+static func rank(id: String) -> Dictionary:
+	for entry in RANKS:
+		if entry.id == id:
+			return entry.duplicate(true)
+	return {}
+
+static func screen_of(entry: Dictionary) -> String:
+	for section in SECTIONS:
+		if section.id == entry.section:
+			return section.screen
+	return ""

@@ -99,16 +99,16 @@ func _recovery() -> void:
 		_clear_slot(slot)
 		var codec := Save.new()
 		var s := Session.new()
-		s.heirloom_seed = 5
-		s.bastion.marks = 7
+		preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":5})
+		preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":7})
 		s.start_run()
 		var now := int(Time.get_unix_time_from_system())
 		codec.save_slot(slot, s, now)
-		s.bastion.marks = 32
+		preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":32})
 		codec.save_slot(slot, s, now)
 		var state: Dictionary = JSON.parse_string(codec.encode(s, now))
 		state.bastion_runtime.run.rules = "f9"
-		var spoilt: String = Envelope.pack(JSON.stringify(state), 3, s.sim_ticks, s.offline_ticks)
+		var spoilt: String = Envelope.pack(JSON.stringify(state), 3, s.clock.total(), s.clock.away())
 		_put_at(slot, spoilt)
 		var main = await _open()
 		check(main.recovery_panel != null and main.game == null, "the player is asked before the game opens")
@@ -122,9 +122,9 @@ func _recovery() -> void:
 		check(main.game != null and main.recovery_panel == null and main.can_save, "the choice opens the game")
 		var bastion = main.session.bastion
 		if use_backup:
-			check(bastion.marks == 7 and bastion.status == bastion.PAUSED and main.defense_start.text == "Resume run", "the earlier save comes back with its run paused")
+			check(bastion.marks() == 7 and bastion.status() == bastion.PAUSED and main.defense_start.text == "Resume run", "the earlier save comes back with its run paused")
 		else:
-			check(bastion.marks == 32 and bastion.status == bastion.IDLE, "the latest save goes on without the run")
+			check(bastion.marks() == 32 and bastion.status() == bastion.IDLE, "the latest save goes on without the run")
 		main.free()
 		_remove_rejected()
 	_clear_slot(slot)

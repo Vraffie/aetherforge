@@ -63,14 +63,14 @@ func show_state(s) -> void:
 	visible = guardians.reached(s)
 	if not visible:
 		return
-	var full := Guardians.health(guardians.beaten)
-	title_label.text = "%s · floor %d  ·  %s / %s health" % [Ladder.title(guardians.beaten), Guardians.floor_of(guardians.beaten), Design.full(guardians.remaining()), Design.full(full)]
-	opens_label.text = "Opens: %s" % Ladder.RUNGS[guardians.beaten].gives
+	var full := Guardians.health(guardians.beaten())
+	title_label.text = "%s · floor %d  ·  %s / %s health" % [Ladder.title(guardians.beaten()), Guardians.floor_of(guardians.beaten()), Design.full(guardians.remaining()), Design.full(full)]
+	opens_label.text = "Opens: %s" % Ladder.RUNGS[guardians.beaten()].gives
 	health_bar.max_value = full
 	health_bar.value = guardians.remaining()
 	match guardians.refusal(s):
-		"fighting": state_label.text = "Fighting: %s left" % clock(guardians.fight)
-		"cooldown": state_label.text = "Ready again in %s  ·  damage stays" % clock(guardians.cooldown)
+		"fighting": state_label.text = "Fighting: %s left" % clock(guardians.fight())
+		"cooldown": state_label.text = "Ready again in %s  ·  damage stays" % clock(guardians.cooldown())
 		"armour": state_label.text = "Armour %s is too strong for %s damage" % [Design.full(guardians.armour()), Design.full(s.strike_damage())]
 		_:
 			var armoured := "" if guardians.armour() == 0 else "  ·  armour %s" % Design.full(guardians.armour())

@@ -1,0 +1,1731 @@
+{
+	"baseline": "3fb310c",
+	"cases": [
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":25.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":25.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":60.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":30.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{\"crew\":44.0,\"speed\":99.0},\"crops\":{\"embercap\":100.0,\"ironroot\":100.0,\"lampmoss\":100.0,\"rimecap\":100.0,\"sunthread\":100.0},\"eaten\":2.0,\"gleam_floor\":25.0,\"held\":{\"arcane_curd\":1.0,\"bellows_flask\":1.0,\"gatebreaker\":1.0,\"hearth_pie\":2.0,\"keg_charge\":1.0,\"waylight\":1.0},\"plots\":[{\"crop\":\"embercap\",\"left\":0.0},{\"crop\":\"lampmoss\",\"left\":100.0},{\"crop\":\"rimecap\",\"left\":1.0},{}],\"queue\":[{\"cycle\":0.0,\"id\":\"gatebreaker\",\"left\":1.0,\"tier\":8.0},{\"cycle\":0.0,\"id\":\"keen_drops\",\"left\":1800.0,\"tier\":8.0}],\"rolls\":{\"crit\":\"3\",\"rich\":\"2\"},\"slots\":{\"meal\":{\"id\":\"deepbrew\",\"left\":2.0},\"tonic\":{\"id\":\"bulwark\",\"left\":3.0}},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{\"spell_seam\":1000.0},\"left\":{\"kiln\":2000.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{\"farm_burner\":2.0,\"farm_lamps\":2.0,\"farm_plots\":3.0},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "active",
+			"trace": [
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 100.0,
+							"ironroot": 100.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 100.0
+						},
+						"eaten": 2.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"arcane_curd": 1.0,
+							"bellows_flask": 1.0,
+							"gatebreaker": 1.0,
+							"hearth_pie": 2.0,
+							"keg_charge": 1.0,
+							"waylight": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 100.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 1.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "gatebreaker",
+								"left": 1.0,
+								"tier": 8.0
+							},
+							{
+								"cycle": 0.0,
+								"id": "keen_drops",
+								"left": 1800.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "deepbrew",
+								"left": 2.0
+							},
+							"tonic": {
+								"id": "bulwark",
+								"left": 3.0
+							}
+						},
+						"use_away": false
+					},
+					"label": "loaded",
+					"sha256": "0c8d0561de342b718b3c493afc5c30c3d860cb38df025720b4129f47411004b8",
+					"view_sha256": "113a1bcbedc0044e5b31516366cab7f1eff8f336b69e16b38e90ac7665c4f6ce"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 97.0,
+							"ironroot": 100.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 98.0
+						},
+						"eaten": 2.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 1.0,
+							"hearth_pie": 2.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 100.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 1.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "gatebreaker",
+								"left": 1.0,
+								"tier": 8.0
+							},
+							{
+								"cycle": 0.0,
+								"id": "hearth_pie",
+								"left": 4800.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "deepbrew",
+								"left": 2.0
+							},
+							"tonic": {
+								"id": "bulwark",
+								"left": 3.0
+							}
+						},
+						"use_away": false
+					},
+					"label": "actions-flasks",
+					"sha256": "e18fa7b116fd75351d33d77324e89ec98572c58243f3035ef29a40cd56802fdb",
+					"view_sha256": "3cd7602cf53baf824e98accc0a95e29999f871e85ba4467c9a5c96d21b94d90c"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 97.0,
+							"ironroot": 100.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 98.0
+						},
+						"eaten": 3.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 2.0,
+							"hearth_pie": 1.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 0.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 0.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "hearth_pie",
+								"left": 3481.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "hearth_pie",
+								"left": 4800.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "effects-production",
+					"sha256": "2af914622211ade097efce7ef14d2be7ccf8330e48091b17aa4630c6da9d498b",
+					"view_sha256": "a79533f07563ff0b1f2193b2f5bccba07f98f3df052c63de2c6ac8c9e471e025"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 102.0,
+							"ironroot": 98.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 100.0
+						},
+						"eaten": 3.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 2.0,
+							"hearth_pie": 1.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 0.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 0.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "gatebreaker",
+								"left": 2400.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "hearth_pie",
+								"left": 4800.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "reforged-cancel",
+					"sha256": "5f1395546eb43520a75a14e2e6539cf0e24e7491c64c2166f98253fa2a927d97",
+					"view_sha256": "b77f999cc6c58affb214a082f565ef5469dea4e71fa2af90f07b857189d7f4e2"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 102.0,
+							"ironroot": 98.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 100.0
+						},
+						"eaten": 3.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 3.0,
+							"hearth_pie": 1.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 0.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 0.0
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "hearth_pie",
+								"left": 1800.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "away",
+					"sha256": "a20b87c93f0b5794795bc170a018fadabf3f8965e174fd75b0a1a626ea8dcbc3",
+					"view_sha256": "aec8c9cd3e44aab547dcfb71001e7062afb84ffcc1959c8d0f165b1c0dbbcba8"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":25.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":25.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":60.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":30.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{\"spell_seam\":1000.0},\"left\":{\"kiln\":2000.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{\"farm_burner\":2.0,\"farm_lamps\":2.0,\"farm_plots\":3.0},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "missing",
+			"trace": [
+				{
+					"farm": {
+						"carry": {
+
+						},
+						"crops": {
+
+						},
+						"eaten": 0.0,
+						"gleam_floor": 0.0,
+						"held": {
+
+						},
+						"plots": [
+							{
+
+							},
+							{
+
+							},
+							{
+
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+
+						},
+						"slots": {
+
+						},
+						"use_away": false
+					},
+					"label": "loaded",
+					"sha256": "0095c5172b5442e65b8164e1e160c81dc78b16dbd99622701ff2a5adc11c4544",
+					"view_sha256": "d4d21a70b9ffd54cf599629f03e5deaeb06f6ecc3a6acfce3b1f312a725d95b5"
+				},
+				{
+					"farm": {
+						"carry": {
+
+						},
+						"crops": {
+
+						},
+						"eaten": 0.0,
+						"gleam_floor": 0.0,
+						"held": {
+
+						},
+						"plots": [
+							{
+
+							},
+							{
+
+							},
+							{
+
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+
+						},
+						"slots": {
+
+						},
+						"use_away": false
+					},
+					"label": "actions-flasks",
+					"sha256": "0095c5172b5442e65b8164e1e160c81dc78b16dbd99622701ff2a5adc11c4544",
+					"view_sha256": "d4d21a70b9ffd54cf599629f03e5deaeb06f6ecc3a6acfce3b1f312a725d95b5"
+				},
+				{
+					"farm": {
+						"carry": {
+
+						},
+						"crops": {
+
+						},
+						"eaten": 0.0,
+						"gleam_floor": 0.0,
+						"held": {
+
+						},
+						"plots": [
+							{
+
+							},
+							{
+
+							},
+							{
+
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+
+						},
+						"slots": {
+
+						},
+						"use_away": true
+					},
+					"label": "effects-production",
+					"sha256": "44259bee078079e537e0ce9b3651d0dbf4cb4b507c20c7b17e7eee71034d7b67",
+					"view_sha256": "3b2a1c9cc81023ca74e6235f3f364f26e160a128e7414af45105c86b26c89b6f"
+				},
+				{
+					"farm": {
+						"carry": {
+
+						},
+						"crops": {
+
+						},
+						"eaten": 0.0,
+						"gleam_floor": 0.0,
+						"held": {
+
+						},
+						"plots": [
+							{
+
+							},
+							{
+
+							},
+							{
+
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+
+						},
+						"slots": {
+
+						},
+						"use_away": true
+					},
+					"label": "reforged-cancel",
+					"sha256": "241675236dd3e6d1ca2752edf9508eb4c88c2250b874ac502ef100ac27066a63",
+					"view_sha256": "4e4170bc2743b7277d59df0bd5735ced0fcec1afbd6bcf84ac982f6bc16e1ba3"
+				},
+				{
+					"farm": {
+						"carry": {
+
+						},
+						"crops": {
+
+						},
+						"eaten": 0.0,
+						"gleam_floor": 0.0,
+						"held": {
+
+						},
+						"plots": [
+							{
+
+							},
+							{
+
+							},
+							{
+
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+
+						},
+						"slots": {
+
+						},
+						"use_away": true
+					},
+					"label": "away",
+					"sha256": "1bdcbe56030c91eb30f1a5ed1cb5db1b189e85af156c467d4ce5a178405b0932",
+					"view_sha256": "4e4170bc2743b7277d59df0bd5735ced0fcec1afbd6bcf84ac982f6bc16e1ba3"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":25.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":25.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":60.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":30.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"crops\":{\"embercap\":-1},\"plots\":[{\"crop\":\"unknown\",\"left\":-1}],\"queue\":[{\"id\":\"unknown\"}],\"rolls\":{\"crit\":\"wrong\"},\"slots\":{\"tonic\":{\"id\":\"hearth_pie\",\"left\":1}}},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{\"spell_seam\":1000.0},\"left\":{\"kiln\":2000.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{\"farm_burner\":2.0,\"farm_lamps\":2.0,\"farm_plots\":3.0},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "malformed",
+			"trace": [
+				{
+					"farm": {
+						"carry": {
+
+						},
+						"crops": {
+
+						},
+						"eaten": 0.0,
+						"gleam_floor": 0.0,
+						"held": {
+
+						},
+						"plots": [
+							{
+
+							},
+							{
+
+							},
+							{
+
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+
+						},
+						"slots": {
+
+						},
+						"use_away": false
+					},
+					"label": "loaded",
+					"sha256": "0095c5172b5442e65b8164e1e160c81dc78b16dbd99622701ff2a5adc11c4544",
+					"view_sha256": "d4d21a70b9ffd54cf599629f03e5deaeb06f6ecc3a6acfce3b1f312a725d95b5"
+				},
+				{
+					"farm": {
+						"carry": {
+
+						},
+						"crops": {
+
+						},
+						"eaten": 0.0,
+						"gleam_floor": 0.0,
+						"held": {
+
+						},
+						"plots": [
+							{
+
+							},
+							{
+
+							},
+							{
+
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+
+						},
+						"slots": {
+
+						},
+						"use_away": false
+					},
+					"label": "actions-flasks",
+					"sha256": "0095c5172b5442e65b8164e1e160c81dc78b16dbd99622701ff2a5adc11c4544",
+					"view_sha256": "d4d21a70b9ffd54cf599629f03e5deaeb06f6ecc3a6acfce3b1f312a725d95b5"
+				},
+				{
+					"farm": {
+						"carry": {
+
+						},
+						"crops": {
+
+						},
+						"eaten": 0.0,
+						"gleam_floor": 0.0,
+						"held": {
+
+						},
+						"plots": [
+							{
+
+							},
+							{
+
+							},
+							{
+
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+
+						},
+						"slots": {
+
+						},
+						"use_away": true
+					},
+					"label": "effects-production",
+					"sha256": "44259bee078079e537e0ce9b3651d0dbf4cb4b507c20c7b17e7eee71034d7b67",
+					"view_sha256": "3b2a1c9cc81023ca74e6235f3f364f26e160a128e7414af45105c86b26c89b6f"
+				},
+				{
+					"farm": {
+						"carry": {
+
+						},
+						"crops": {
+
+						},
+						"eaten": 0.0,
+						"gleam_floor": 0.0,
+						"held": {
+
+						},
+						"plots": [
+							{
+
+							},
+							{
+
+							},
+							{
+
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+
+						},
+						"slots": {
+
+						},
+						"use_away": true
+					},
+					"label": "reforged-cancel",
+					"sha256": "241675236dd3e6d1ca2752edf9508eb4c88c2250b874ac502ef100ac27066a63",
+					"view_sha256": "4e4170bc2743b7277d59df0bd5735ced0fcec1afbd6bcf84ac982f6bc16e1ba3"
+				},
+				{
+					"farm": {
+						"carry": {
+
+						},
+						"crops": {
+
+						},
+						"eaten": 0.0,
+						"gleam_floor": 0.0,
+						"held": {
+
+						},
+						"plots": [
+							{
+
+							},
+							{
+
+							},
+							{
+
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+
+						},
+						"slots": {
+
+						},
+						"use_away": true
+					},
+					"label": "away",
+					"sha256": "1bdcbe56030c91eb30f1a5ed1cb5db1b189e85af156c467d4ce5a178405b0932",
+					"view_sha256": "4e4170bc2743b7277d59df0bd5735ced0fcec1afbd6bcf84ac982f6bc16e1ba3"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":25.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":25.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":60.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":30.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{\"crew\":44.0,\"speed\":99.0},\"crops\":{\"embercap\":1000,\"ironroot\":100.0,\"lampmoss\":100.0,\"rimecap\":100.0,\"sunthread\":100.0},\"eaten\":30,\"gleam_floor\":25.0,\"held\":{\"arcane_curd\":1.0,\"bellows_flask\":1.0,\"gatebreaker\":1.0,\"hearth_pie\":30,\"keg_charge\":1.0,\"waylight\":1.0},\"plots\":[{\"crop\":\"embercap\",\"left\":0.0},{\"crop\":\"lampmoss\",\"left\":100.0},{\"crop\":\"rimecap\",\"left\":1.0},{}],\"queue\":[{\"cycle\":0.0,\"id\":\"gatebreaker\",\"left\":1.0,\"tier\":8.0},{\"cycle\":0.0,\"id\":\"keen_drops\",\"left\":1800.0,\"tier\":8.0},{\"cycle\":0,\"id\":\"hearth_pie\",\"left\":999999,\"tier\":8}],\"rolls\":{\"crit\":\"3\",\"rich\":\"2\"},\"slots\":{\"meal\":{\"id\":\"deepbrew\",\"left\":2.0},\"tonic\":{\"id\":\"bulwark\",\"left\":3.0}},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{\"spell_seam\":1000.0},\"left\":{\"kiln\":2000.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{\"farm_burner\":2.0,\"farm_lamps\":2.0,\"farm_plots\":3.0},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "grandfathered",
+			"trace": [
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 1000.0,
+							"ironroot": 100.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 100.0
+						},
+						"eaten": 30.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"arcane_curd": 1.0,
+							"bellows_flask": 1.0,
+							"gatebreaker": 1.0,
+							"hearth_pie": 30.0,
+							"keg_charge": 1.0,
+							"waylight": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 100.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 1.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "gatebreaker",
+								"left": 1.0,
+								"tier": 8.0
+							},
+							{
+								"cycle": 0.0,
+								"id": "keen_drops",
+								"left": 1800.0,
+								"tier": 8.0
+							},
+							{
+								"cycle": 0.0,
+								"id": "hearth_pie",
+								"left": 4800.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "deepbrew",
+								"left": 2.0
+							},
+							"tonic": {
+								"id": "bulwark",
+								"left": 3.0
+							}
+						},
+						"use_away": false
+					},
+					"label": "loaded",
+					"sha256": "d6cb30844da6ceb32acf26da55d64cada50a607c6bfb40556bd75ed86e80fae9",
+					"view_sha256": "02f1dacd41c258eeb99a1b19a88de9cefc0aebfc23982c89dc579275c9bbdb17"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 1000.0,
+							"ironroot": 100.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 100.0
+						},
+						"eaten": 30.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 1.0,
+							"hearth_pie": 30.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 100.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 1.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "gatebreaker",
+								"left": 1.0,
+								"tier": 8.0
+							},
+							{
+								"cycle": 0.0,
+								"id": "hearth_pie",
+								"left": 4800.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "deepbrew",
+								"left": 2.0
+							},
+							"tonic": {
+								"id": "bulwark",
+								"left": 3.0
+							}
+						},
+						"use_away": false
+					},
+					"label": "actions-flasks",
+					"sha256": "2c837f1f72c4ab412fd1bc1e30c46f86d6e01314267fdda35461c4ce89fec64e",
+					"view_sha256": "36f2e8479c80d43a9c76350c8a4d797943c286b7f823e97a73e1286e90387cc2"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 1000.0,
+							"ironroot": 100.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 100.0
+						},
+						"eaten": 30.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 2.0,
+							"hearth_pie": 29.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 0.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 0.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "hearth_pie",
+								"left": 3481.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "hearth_pie",
+								"left": 4800.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "effects-production",
+					"sha256": "6301c416ee07cb627b1c56b902b1433b26299056f7f3342d97ec88eb5624f834",
+					"view_sha256": "17570c7fbb2fe7822f149475d850845fc9204af53c5fbcdbf6303e8ad85b0968"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 999.0,
+							"ironroot": 98.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 102.0
+						},
+						"eaten": 30.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 2.0,
+							"hearth_pie": 29.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 0.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 0.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "gatebreaker",
+								"left": 2400.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "hearth_pie",
+								"left": 4800.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "reforged-cancel",
+					"sha256": "a33f07f4c6c4ff2e18c9c9f479040a3838a42e8ea12063fff71ce5ba9dff2762",
+					"view_sha256": "a8ecf82a43570516f82853b49beca7e6cf845c1d147440d3eb65587728d090a1"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 999.0,
+							"ironroot": 98.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 102.0
+						},
+						"eaten": 30.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 3.0,
+							"hearth_pie": 29.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 0.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 0.0
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "hearth_pie",
+								"left": 1800.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "away",
+					"sha256": "43d539b7d2d5d6418129ac0a501f00826cddf8520679aa4181eaec38d9a0c264",
+					"view_sha256": "f4e245229b49d189a0bb43318e79741a76dcaf3051c61d2607801ea9318dc7e0"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":25.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":25.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":60.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":30.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{\"crew\":44.0,\"speed\":99.0},\"crops\":{\"embercap\":100.0,\"ironroot\":100.0,\"lampmoss\":100.0,\"rimecap\":100.0,\"sunthread\":100.0},\"eaten\":2.0,\"gleam_floor\":25.0,\"held\":{\"arcane_curd\":1.0,\"bellows_flask\":1.0,\"gatebreaker\":1.0,\"hearth_pie\":2.0,\"keg_charge\":1.0,\"waylight\":1.0},\"plots\":[{\"crop\":\"embercap\",\"left\":0.0},{\"crop\":\"lampmoss\",\"left\":100.0},{\"crop\":\"rimecap\",\"left\":1.0},{}],\"queue\":[{\"cycle\":0.0,\"id\":\"gatebreaker\",\"left\":1.0,\"tier\":8.0},{\"cycle\":0.0,\"id\":\"keen_drops\",\"left\":1800.0,\"tier\":8.0}],\"rolls\":{\"crit\":\"3\",\"rich\":\"2\"},\"slots\":{\"meal\":{\"id\":\"deepbrew\",\"left\":2.0},\"tonic\":{\"id\":\"bulwark\",\"left\":3.0}},\"use_away\":true},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{\"spell_seam\":1000.0},\"left\":{\"kiln\":2000.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{\"farm_burner\":2.0,\"farm_lamps\":2.0,\"farm_plots\":3.0},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "away-opt-in",
+			"trace": [
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 100.0,
+							"ironroot": 100.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 100.0
+						},
+						"eaten": 2.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"arcane_curd": 1.0,
+							"bellows_flask": 1.0,
+							"gatebreaker": 1.0,
+							"hearth_pie": 2.0,
+							"keg_charge": 1.0,
+							"waylight": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 100.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 1.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "gatebreaker",
+								"left": 1.0,
+								"tier": 8.0
+							},
+							{
+								"cycle": 0.0,
+								"id": "keen_drops",
+								"left": 1800.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "deepbrew",
+								"left": 2.0
+							},
+							"tonic": {
+								"id": "bulwark",
+								"left": 3.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "loaded",
+					"sha256": "e9538b4f21d64ade186cbf2abaa7f3a8ef513832777db4c14176b8d0ab823dcd",
+					"view_sha256": "b744a01fc166cf337cb2589e7322ed9dc82dce6b635c494e0976746fe6261529"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 97.0,
+							"ironroot": 100.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 98.0
+						},
+						"eaten": 2.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 1.0,
+							"hearth_pie": 2.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 100.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 1.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "gatebreaker",
+								"left": 1.0,
+								"tier": 8.0
+							},
+							{
+								"cycle": 0.0,
+								"id": "hearth_pie",
+								"left": 4800.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "deepbrew",
+								"left": 2.0
+							},
+							"tonic": {
+								"id": "bulwark",
+								"left": 3.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "actions-flasks",
+					"sha256": "d76f9a36d22186305043b89d7021bf6597db8d7bbacc4dc5963a65b46c68efe2",
+					"view_sha256": "12403be1eb796796c25fcd3a8602bf92a659014d44e0e4026b41046b0454c0cd"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 97.0,
+							"ironroot": 100.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 98.0
+						},
+						"eaten": 3.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 2.0,
+							"hearth_pie": 1.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 0.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 0.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "hearth_pie",
+								"left": 3481.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "hearth_pie",
+								"left": 4800.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "effects-production",
+					"sha256": "2af914622211ade097efce7ef14d2be7ccf8330e48091b17aa4630c6da9d498b",
+					"view_sha256": "a79533f07563ff0b1f2193b2f5bccba07f98f3df052c63de2c6ac8c9e471e025"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 102.0,
+							"ironroot": 98.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 100.0
+						},
+						"eaten": 3.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 2.0,
+							"hearth_pie": 1.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 0.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 0.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "gatebreaker",
+								"left": 2400.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "hearth_pie",
+								"left": 4800.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "reforged-cancel",
+					"sha256": "5f1395546eb43520a75a14e2e6539cf0e24e7491c64c2166f98253fa2a927d97",
+					"view_sha256": "b77f999cc6c58affb214a082f565ef5469dea4e71fa2af90f07b857189d7f4e2"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 102.0,
+							"ironroot": 98.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 100.0
+						},
+						"eaten": 3.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 3.0,
+							"hearth_pie": 1.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 0.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 0.0
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "hearth_pie",
+								"left": 1800.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "away",
+					"sha256": "a20b87c93f0b5794795bc170a018fadabf3f8965e174fd75b0a1a626ea8dcbc3",
+					"view_sha256": "aec8c9cd3e44aab547dcfb71001e7062afb84ffcc1959c8d0f165b1c0dbbcba8"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\",\"20000\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":25.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":25.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":60.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":30.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{\"crew\":44.0,\"speed\":99.0},\"crops\":{\"embercap\":100.0,\"ironroot\":100.0,\"lampmoss\":100.0,\"rimecap\":100.0,\"sunthread\":100.0},\"eaten\":2.0,\"gleam_floor\":25.0,\"held\":{\"arcane_curd\":1.0,\"bellows_flask\":1.0,\"gatebreaker\":1.0,\"hearth_pie\":2.0,\"keg_charge\":1.0,\"waylight\":1.0},\"plots\":[{\"crop\":\"embercap\",\"left\":0.0},{\"crop\":\"lampmoss\",\"left\":100.0},{\"crop\":\"rimecap\",\"left\":1.0},{}],\"queue\":[{\"cycle\":1,\"id\":\"gatebreaker\",\"left\":1.0,\"tier\":8.0},{\"cycle\":1,\"id\":\"keen_drops\",\"left\":1800.0,\"tier\":8.0}],\"rolls\":{\"crit\":\"3\",\"rich\":\"2\"},\"slots\":{\"meal\":{\"id\":\"deepbrew\",\"left\":2.0},\"tonic\":{\"id\":\"bulwark\",\"left\":3.0}},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{\"spell_seam\":1000.0},\"left\":{\"kiln\":2000.0},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{\"farm_burner\":2.0,\"farm_lamps\":2.0,\"farm_plots\":3.0},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "prior-epoch",
+			"trace": [
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 100.0,
+							"ironroot": 100.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 100.0
+						},
+						"eaten": 2.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"arcane_curd": 1.0,
+							"bellows_flask": 1.0,
+							"gatebreaker": 1.0,
+							"hearth_pie": 2.0,
+							"keg_charge": 1.0,
+							"waylight": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 100.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 1.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 1.0,
+								"id": "gatebreaker",
+								"left": 1.0,
+								"tier": 8.0
+							},
+							{
+								"cycle": 1.0,
+								"id": "keen_drops",
+								"left": 1800.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "deepbrew",
+								"left": 2.0
+							},
+							"tonic": {
+								"id": "bulwark",
+								"left": 3.0
+							}
+						},
+						"use_away": false
+					},
+					"label": "loaded",
+					"sha256": "02fc15f503aa7e4b4302b05ca0719cc47a4163154b5251eaddfd0200271e6de6",
+					"view_sha256": "c3dab81d343905b102789ced5acf4fe15960206ca991434117b9b7c92b007161"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 97.0,
+							"ironroot": 100.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 98.0
+						},
+						"eaten": 2.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 1.0,
+							"hearth_pie": 2.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 100.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 1.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 1.0,
+								"id": "gatebreaker",
+								"left": 1.0,
+								"tier": 8.0
+							},
+							{
+								"cycle": 0.0,
+								"id": "hearth_pie",
+								"left": 4800.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "deepbrew",
+								"left": 2.0
+							},
+							"tonic": {
+								"id": "bulwark",
+								"left": 3.0
+							}
+						},
+						"use_away": false
+					},
+					"label": "actions-flasks",
+					"sha256": "bd19a2908849e6d9fa8b92eacddf1aa0e1884526105e66bddeb0880a1320425d",
+					"view_sha256": "49dbbc29a64e4373aea1e31d23628d5290c6a0fb055a992baefd2c985f69ac0d"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 97.0,
+							"ironroot": 100.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 98.0
+						},
+						"eaten": 3.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 2.0,
+							"hearth_pie": 1.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 0.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 0.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "hearth_pie",
+								"left": 3481.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "hearth_pie",
+								"left": 4800.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "effects-production",
+					"sha256": "9953fbf7e7001b63147cfd25b102f5050aa0b7aa9080567695e2f210609b0d0c",
+					"view_sha256": "a79533f07563ff0b1f2193b2f5bccba07f98f3df052c63de2c6ac8c9e471e025"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 102.0,
+							"ironroot": 98.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 100.0
+						},
+						"eaten": 3.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 2.0,
+							"hearth_pie": 1.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 0.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 0.0
+							},
+							{
+
+							}
+						],
+						"queue": [
+							{
+								"cycle": 0.0,
+								"id": "gatebreaker",
+								"left": 2400.0,
+								"tier": 8.0
+							}
+						],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "hearth_pie",
+								"left": 4800.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "reforged-cancel",
+					"sha256": "5f1395546eb43520a75a14e2e6539cf0e24e7491c64c2166f98253fa2a927d97",
+					"view_sha256": "b77f999cc6c58affb214a082f565ef5469dea4e71fa2af90f07b857189d7f4e2"
+				},
+				{
+					"farm": {
+						"carry": {
+							"crew": 44.0,
+							"speed": 99.0
+						},
+						"crops": {
+							"embercap": 102.0,
+							"ironroot": 98.0,
+							"lampmoss": 100.0,
+							"rimecap": 100.0,
+							"sunthread": 100.0
+						},
+						"eaten": 3.0,
+						"gleam_floor": 25.0,
+						"held": {
+							"gatebreaker": 3.0,
+							"hearth_pie": 1.0,
+							"keg_charge": 1.0
+						},
+						"plots": [
+							{
+								"crop": "embercap",
+								"left": 0.0
+							},
+							{
+								"crop": "lampmoss",
+								"left": 0.0
+							},
+							{
+								"crop": "rimecap",
+								"left": 0.0
+							},
+							{
+
+							}
+						],
+						"queue": [],
+						"rolls": {
+							"crit": "3",
+							"rich": "2"
+						},
+						"slots": {
+							"meal": {
+								"id": "hearth_pie",
+								"left": 1800.0
+							}
+						},
+						"use_away": true
+					},
+					"label": "away",
+					"sha256": "a20b87c93f0b5794795bc170a018fadabf3f8965e174fd75b0a1a626ea8dcbc3",
+					"view_sha256": "aec8c9cd3e44aab547dcfb71001e7062afb84ffcc1959c8d0f165b1c0dbbcba8"
+				}
+			]
+		}
+	]
+}

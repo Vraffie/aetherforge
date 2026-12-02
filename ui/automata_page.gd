@@ -101,18 +101,18 @@ func _upgrade_effect(s, id: String) -> String:
 	match id:
 		"power": return "%d%% of pickaxe" % swarm.power_percent()
 		"speed": return "swing every %.1f s" % (s.automaton_interval() / 20.0)
-		"reach": return "Up to %d %s" % [swarm.rocks_per_swing(), "rock" if swarm.reach == 0 else "rocks"]
+		"reach": return "Up to %d %s" % [swarm.rocks_per_swing(), "rock" if swarm.reach() == 0 else "rocks"]
 	return ""
 
 func show_state(s) -> void:
 	var swarm = s.automata
-	cogs_label.text = "Cogs: %d" % swarm.cogs
-	info_label.text = "Automatons mine by themselves. Each rock they break brings Cogs; deeper floors give more." if swarm.count > 0 else "Automatons mine by themselves and bring back Cogs. Your first one is free."
+	cogs_label.text = "Cogs: %d" % swarm.cogs()
+	info_label.text = "Automatons mine by themselves. Each rock they break brings Cogs; deeper floors give more." if swarm.count() > 0 else "Automatons mine by themselves and bring back Cogs. Your first one is free."
 	for unit in range(Swarm.MAX_COUNT):
-		rows[unit].visible = unit < swarm.count
-		if unit >= swarm.count:
+		rows[unit].visible = unit < swarm.count()
+		if unit >= swarm.count():
 			continue
-		var worn: String = swarm.worn[unit]
+		var worn: String = swarm.worn()[unit]
 		var art := "automaton." + (worn if worn != "" else "plain")
 		if icons[unit].id != art:
 			icons[unit].id = art
@@ -120,13 +120,13 @@ func show_state(s) -> void:
 		names[unit].text = "Automaton %d  ·  %s damage" % [unit + 1, Design.full(s.automaton_damage(unit))]
 		for id in Swarm.SHELLS:
 			var button: Button = wear_buttons[unit][id]
-			button.visible = swarm.shells.has(id)
+			button.visible = swarm.shells().has(id)
 			button.set_pressed_no_signal(worn == id)
 			button.text = ("Wearing %s" if worn == id else "Wear %s") % Swarm.SHELLS[id].title
 	var price: int = swarm.automaton_price()
 	buy_button.visible = price >= 0
-	buy_button.text = "Claim your first automaton (free)" if swarm.count == 0 else "Buy automaton %d  ·  %s" % [swarm.count + 1, _cog_text(price)]
-	buy_button.disabled = swarm.cogs < price
+	buy_button.text = "Claim your first automaton (free)" if swarm.count() == 0 else "Buy automaton %d  ·  %s" % [swarm.count() + 1, _cog_text(price)]
+	buy_button.disabled = swarm.cogs() < price
 	for id in AutomataBalance.tracks:
 		var cost: int = swarm.upgrade_price(id)
 		var track: Dictionary = AutomataBalance.tracks[id]
@@ -136,10 +136,10 @@ func show_state(s) -> void:
 			upgrade_details[id].tooltip_text = "Hits the chosen rock and nearby live rocks. Distant rocks require a new walk."
 			button.tooltip_text = upgrade_details[id].tooltip_text
 		button.text = "Maxed" if cost < 0 else "Upgrade · " + _cog_text(cost)
-		button.disabled = swarm.count == 0 or cost < 0 or swarm.cogs < cost
+		button.disabled = swarm.count() == 0 or cost < 0 or swarm.cogs() < cost
 	for id in Swarm.SHELLS:
 		var shell: Dictionary = Swarm.SHELLS[id]
 		var button: Button = shell_buttons[id]
-		var owned: bool = swarm.shells.has(id)
+		var owned: bool = swarm.shells().has(id)
 		button.text = "Owned" if owned else "Buy · " + _cog_text(AutomataBalance.shell_price)
-		button.disabled = owned or swarm.count == 0 or swarm.cogs < AutomataBalance.shell_price
+		button.disabled = owned or swarm.count() == 0 or swarm.cogs() < AutomataBalance.shell_price

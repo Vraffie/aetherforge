@@ -11,7 +11,7 @@ func check(ok: bool, words: String) -> void:
 
 func fixture(seed_value: int = 77):
 	var s = Session.new()
-	s.heirloom_seed = seed_value
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":seed_value})
 	s.automata.buy_automaton()
 	return s
 
@@ -20,30 +20,30 @@ func _initialize() -> void:
 	for seed_value in range(1,81):
 		var sample = fixture(seed_value)
 		sample.advance(1)
-		destinations[sample.automata.routes[0].target] = true
+		destinations[sample.automata.routes()[0].target] = true
 	check(destinations.size() == 20,"random targeting can reach every rock, not a nearest/far-end subset")
 	# Reach must not become a remote attack when only separated rocks remain.
 	var isolated = fixture()
-	isolated.automata.reach = 3
-	isolated.mining.nodes.fill(0)
-	isolated.mining.nodes[0] = 1000000
-	isolated.mining.nodes[19] = 1000000
+	preload("res://tests/component_fixture.gd").automata(isolated.automata,{"reach":3})
+	preload("res://tests/component_fixture.gd").mining_edit(isolated.mining,"nodes","fill",[0])
+	preload("res://tests/component_fixture.gd").mining_path(isolated.mining,"nodes",[0],1000000)
+	preload("res://tests/component_fixture.gd").mining_path(isolated.mining,"nodes",[19],1000000)
 	isolated.advance(1)
-	var destination: int = isolated.automata.routes[0].target
+	var destination: int = isolated.automata.routes()[0].target
 	var remote: int = 19 if destination == 0 else 0
 	for tick in range(200):
-		if isolated.automata.swings > 0:
+		if isolated.automata.swings() > 0:
 			break
 		isolated.advance(1)
-	check(isolated.mining.nodes[destination] < 1000000,"the chosen rock is mined after arrival")
-	check(isolated.mining.nodes[remote] == 1000000,"Reach cannot mine across the floor")
-	isolated.mining.nodes[destination] = 0
+	check(isolated.mining.nodes()[destination] < 1000000,"the chosen rock is mined after arrival")
+	check(isolated.mining.nodes()[remote] == 1000000,"Reach cannot mine across the floor")
+	preload("res://tests/component_fixture.gd").mining_path(isolated.mining,"nodes",[destination],0)
 	isolated.advance(1)
-	check(isolated.automata.routes[0].target == remote and isolated.automata.routes[0].left > 0,"the remaining distant rock needs a new walk")
-	check(isolated.mining.nodes[remote] == 1000000,"retargeting itself deals no damage")
+	check(isolated.automata.routes()[0].target == remote and isolated.automata.routes()[0].left > 0,"the remaining distant rock needs a new walk")
+	check(isolated.mining.nodes()[remote] == 1000000,"retargeting itself deals no damage")
 	var s = fixture()
 	s.advance(7)
-	check(s.automata.routes[0].left > 0,"fixture is in transit")
+	check(s.automata.routes()[0].left > 0,"fixture is in transit")
 	var codec := Save.new()
 	var raw: String = codec.encode(s,100)
 	var loaded: Dictionary = codec.decode(raw)
@@ -56,17 +56,17 @@ func _initialize() -> void:
 		check(codec.encode(loaded.session,100)==codec.encode(s,100),"reload continues exactly, including later random choices")
 	var walking = fixture()
 	walking.advance(5)
-	var route: Dictionary = walking.automata.routes[0]
+	var route: Dictionary = walking.automata.routes()[0]
 	var from := Swarm.route_point(route)
-	walking.mining.nodes[route.target] = 0
+	preload("res://tests/component_fixture.gd").mining_path(walking.mining,"nodes",[route.target],0)
 	walking.advance(1)
-	var changed: Dictionary = walking.automata.routes[0]
-	check(changed.target != route.target and walking.mining.nodes[changed.target]>0,"destroyed destination is replaced with a live rock")
+	var changed: Dictionary = walking.automata.routes()[0]
+	check(changed.target != route.target and walking.mining.nodes()[changed.target]>0,"destroyed destination is replaced with a live rock")
 	check(Vector2(changed.origin[0],changed.origin[1]).is_equal_approx(from),"retarget continues from mid-walk position")
 	var view := Mine.new()
 	view.size = Vector2(390,700)
-	view.show_state(walking.mining.nodes,walking.mining.node_health(),1)
-	view.show_automata(walking.automata.worn,walking.automata.targets,walking.automata.swings,walking.automata.routes)
+	view.show_state(walking.mining.nodes(),walking.mining.node_health(),1)
+	view.show_automata(walking.automata.worn(),walking.automata.targets(),walking.automata.swings(),walking.automata.routes())
 	var start := view.automaton_position(0)
 	view.route_elapsed = 0.05
 	var next := view.automaton_position(0)
@@ -79,7 +79,7 @@ func _initialize() -> void:
 	var old: Dictionary = JSON.parse_string(raw)
 	old.automata.erase("work")
 	var legacy: Dictionary = codec.decode(JSON.stringify(old))
-	check(not legacy.is_empty() and legacy.session.automata.count==1,"older saves keep owned automatons")
+	check(not legacy.is_empty() and legacy.session.automata.count()==1,"older saves keep owned automatons")
 	for bad in [null,{}, {"floor":1,"rng":1,"routes":[{"target":999}]}, {"floor":1,"rng":1,"routes":"bad"}]:
 		old.automata.work = bad
 		check(not codec.decode(JSON.stringify(old)).is_empty(),"malformed optional movement data does not reject ownership")
