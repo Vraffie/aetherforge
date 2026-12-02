@@ -81,9 +81,20 @@ const FLASKS: Dictionary = {
 	"arcane": "Rests every spell at once",
 }
 
+# Stocked intermediates: made on the bench, never used up on their own. Every one needs
+# the chain gate (a Reforge, Great Heirlooms and an owned crew) as well as its floor.
+# `yields` is how many one run makes. They take `inputs` for the shared resource ledger.
+static func materials() -> Array:
+	return [
+		{"id": "mossbinder", "title": "Mossbinder", "slot": "material", "floor": 10, "chain": true, "craft": Chains.binder_ticks, "yields": Chains.binder_yield,
+			"inputs": [{"id": "crop:lampmoss", "amount": Chains.binder_lampmoss}, {"id": "ore:0", "amount": Chains.binder_cinderite}],
+			"note": "A binder for refined fuel and later services."},
+	]
+
 const ID: String="farm"
 const SAVE_KEY: String="ventures.farm"
 const TimeText=preload("res://content/jobs.gd")
+const Chains=preload("res://content/balance/chains.gd")
 const LIMIT: int = 9223372036854775807
 const PLOT_MAX: int = 4
 const BURNER_MAX: int = 2
@@ -101,11 +112,13 @@ static func crop(id: String) -> Dictionary:
 
 static func item(id: String) -> Dictionary:
 	if _items.is_empty():
-		for entry in ITEMS:
+		for entry in ITEMS + materials():
 			_items[entry.id] = entry
 	return _items.get(id, {})
 
 static func effect_text(entry: Dictionary) -> String:
+	if entry.slot == "material":
+		return entry.note
 	if entry.slot == "flask":
 		return FLASKS[entry.instant]
 	var parts: Array = []
