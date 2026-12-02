@@ -1,6 +1,9 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const Guide=preload("res://components/guide/component.gd")
+const LegacyGuide=preload("res://domains/guided_start.gd")
+const GuideFrame=preload("res://contracts/guide_frame.gd")
 const Skills=preload("res://components/skills/component.gd")
 const Level=preload("res://components/level/component.gd")
 const Research=preload("res://components/research/component.gd")
@@ -305,3 +308,13 @@ static func create_level():
 
 static func create_skills():
 	return Skills.new()
+
+static func create_guide():
+	var adapter=LegacyGuide.new()
+	adapter.attach(create_guide_owner())
+	return adapter
+static func guide_frame(s)->Dictionary:
+	return GuideFrame.make(s.chests.count("rocks") if s.chests!=null else 0,s.chests.count("caches") if s.chests!=null else 0,s.refinery.stock[0] if s.refinery!=null else 0,s.damage,s.automata.count if s.automata!=null else 0,s.bastion.best[0] if s.bastion!=null else 0,s.bastion.marks if s.bastion!=null else 0,s.automation_unlocked,s.auto_enabled)
+
+static func create_guide_owner():
+	return Guide.new()

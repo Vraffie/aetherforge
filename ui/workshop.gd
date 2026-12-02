@@ -89,16 +89,16 @@ func _workshop_screen(id: String) -> void:
 	_refresh_workshop()
 
 func _workshop_guide() -> void:
-	if session.guide.step in [session.guide.BAR,session.guide.PICK,session.guide.CACHE,session.guide.DRILL] and session.guide.destination(session) == "Excavation":
+	if session.guide.step() in [session.guide.BAR,session.guide.PICK,session.guide.CACHE,session.guide.DRILL] and session.guide.destination(session) == "Excavation":
 		_workshop_screen("excavation")
-		workshop.open_panel("Finds" if session.guide.step == session.guide.CACHE else "Tools")
+		workshop.open_panel("Finds" if session.guide.step() == session.guide.CACHE else "Tools")
 		workshop._show_equipment("Upgrades")
 		var target: Control = workshop.upgrade_cards.pickaxe.buy
-		if session.guide.step == session.guide.BAR:
+		if session.guide.step() == session.guide.BAR:
 			target = refine_button
-		elif session.guide.step == session.guide.CACHE:
+		elif session.guide.step() == session.guide.CACHE:
 			target = workshop.find_buttons.cache
-		elif session.guide.step == session.guide.DRILL:
+		elif session.guide.step() == session.guide.DRILL:
 			target = workshop.auto_button if session.automation_unlocked else workshop.research_auto
 		target.grab_focus.call_deferred()
 	else:

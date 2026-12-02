@@ -48,7 +48,7 @@ func _run() -> void:
 	# Level-based preview and auto controls in the real scaled portrait canvas.
 	root.size=Vector2i(1206,2622)
 	main.session.automation_unlocked=true
-	main.session.guide.step=main.session.guide.DONE
+	main.session.guide.restore(main.session.guide.encode().merged({"step":main.session.guide.DONE},true))
 	main.session.guardians.beaten=10
 	main.session.bastion.best[0]=1
 	for level in [14,30]:

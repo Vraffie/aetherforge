@@ -49,7 +49,7 @@ func _run() -> void:
 	main.codec = recorder
 	root.add_child(main)
 	main.set_process(false)
-	main.session.guide.step = main.session.guide.DONE # The guide saves as it advances; tests/guided_start.gd covers it.
+	main.session.guide.restore(main.session.guide.encode().merged({"step":main.session.guide.DONE},true)) # The guide saves as it advances; tests/guided_start.gd covers it.
 	await process_frame
 	check(main.session.heirloom_seed > 0, "a new game gets an unlock order")
 	check(saved() == 0, "opening saves nothing")
@@ -433,7 +433,7 @@ func _layout() -> void:
 	for paused in [false, true]:
 		var fresh = Session.new()
 		fresh.set_pins(["excavation", "automatons", "reforge"])
-		fresh.guide.paused = paused
+		fresh.guide.restore(fresh.guide.encode().merged({"paused":paused},true))
 		main.session = fresh
 		for i in range(main.tabs.get_tab_count()):
 			main.tabs.current_tab = i
@@ -469,8 +469,8 @@ func _guardian_panel() -> void:
 	fresh.mining._reset_nodes()
 	fresh.mining.nodes.fill(0)
 	for paused in [false, true]:
-		fresh.guide.paused = paused
-		fresh.guide.step = fresh.guide.DONE if paused else 0
+		fresh.guide.restore(fresh.guide.encode().merged({"paused":paused},true))
+		fresh.guide.restore(fresh.guide.encode().merged({"step":fresh.guide.DONE if paused else 0},true))
 		main._refresh()
 		await process_frame
 		await process_frame
@@ -573,7 +573,7 @@ func _lodes() -> void:
 	var shown = main.session
 	var fresh = Session.new()
 	fresh.heirloom_seed = 77
-	fresh.guide.paused = true
+	fresh.guide.restore(fresh.guide.encode().merged({"paused":true},true))
 	main.session = fresh
 	main.game.session = fresh
 	main.lodes_seen = 0
@@ -625,7 +625,7 @@ func _veins() -> void:
 	var shown = main.session
 	var fresh = Session.new()
 	fresh.heirloom_seed = 77
-	fresh.guide.paused = true
+	fresh.guide.restore(fresh.guide.encode().merged({"paused":true},true))
 	fresh.mining.deepest = 4
 	fresh.guardians.beaten = 3
 	main.guardians_seen = 3
@@ -672,7 +672,7 @@ func _bench() -> void:
 	var shown = main.session
 	var fresh = Session.new()
 	fresh.heirloom_seed = 77
-	fresh.guide.paused = true
+	fresh.guide.restore(fresh.guide.encode().merged({"paused":true},true))
 	fresh.reforges = 10
 	fresh.temper = 20
 	fresh.guardians.beaten = 7
@@ -729,7 +729,7 @@ func _settle() -> void:
 func _farm_session(floor_number: int) -> Variant:
 	var s = Session.new()
 	s.heirloom_seed = 77
-	s.guide.step = s.guide.DONE
+	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", floor_number)
 	s.mining.deepest = floor_number
 	s.mining.ores.fill(1000000)

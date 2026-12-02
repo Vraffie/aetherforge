@@ -20,7 +20,7 @@ func settle() -> void:
 		await process_frame
 func fixture(progressed: bool):
 	var s := Session.new()
-	s.guide.step = s.guide.DONE
+	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 	if progressed:
 		s.reforges = 1
 		s.guardians.beaten = 10
@@ -295,14 +295,14 @@ func _actions() -> void:
 	await settle()
 	check(main._current_screen() == "excavation" and main.workshop.world_frame.is_visible_in_tree(),"Forge → Mine navigation is stable")
 	check(main.refine_button.get_parent() == main.workshop.forge_actions,"refine returns to Tools")
-	main.session.guide.step = main.session.guide.CACHE
+	main.session.guide.restore(main.session.guide.encode().merged({"step":main.session.guide.CACHE},true))
 	main._workshop_guide()
 	check(main.workshop._tab == "Finds" and main.workshop.panel_open,"onboarding opens contextual drawer")
-	main.session.guide.step = main.session.guide.PREVIEW
+	main.session.guide.restore(main.session.guide.encode().merged({"step":main.session.guide.PREVIEW},true))
 	main._workshop_screen("reforge")
 	check(main.workshop.secondary_guide.visible,"guide completion is available outside Excavation")
 	main.workshop.secondary_guide.pressed.emit()
-	check(main.session.guide.step == main.session.guide.DONE,"guide can finish from Reforge")
+	check(main.session.guide.step() == main.session.guide.DONE,"guide can finish from Reforge")
 	main.mine_floor.reduced_motion = true
 	var position: Vector2 = main.mine_floor.rock_position(0)
 	main.mine_floor.lunge = main.mine_floor.LUNGE

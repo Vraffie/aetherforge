@@ -29,7 +29,7 @@ func _run() -> void:
 	main.set_process(false)
 	var s = Session.new()
 	s.heirloom_seed = 77
-	s.guide.step = s.guide.DONE
+	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 	s.guardians.beaten = 4
 	s.mining.deepest = 14
 	s.mining.floor_number = 14

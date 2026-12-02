@@ -247,14 +247,8 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"unlock_heirloom": return s.unlock_heirloom()
 		"upgrade_heirloom": return s.upgrade_heirloom(args.id)
 		"buy_great_heirloom": return s.buy_great_heirloom(args.id)
-		"set_guide_paused":
-			s.guide.paused = args.on
-			return true
-		"finish_guide":
-			if s.guide.step != s.guide.PREVIEW:
-				return false
-			s.guide.step = s.guide.DONE
-			return true
+		"set_guide_paused":return s.guide.set_paused(args.on)
+		"finish_guide":return s.guide.finish()
 		"set_pins": return s.set_pins(args.ids)
 		"see_screen": return s.see_screen(args.id)
 		"farm_plant": return s.farm_plant(args.plot, args.crop)

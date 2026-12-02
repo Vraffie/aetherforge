@@ -637,14 +637,14 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	var broken: int = model.mining.nodes.filter(func(value):return value == 0).size()
 	milestone.text = "%02d / 20 cleared" % broken
 	clearance.value = broken * 5
-	var guiding: bool = model.guide.step < model.guide.DONE and not model.guide.paused
+	var guiding: bool = model.guide.step() < model.guide.DONE and not model.guide.paused()
 	secondary_guide.visible = guiding
-	secondary_guide.text = "Finish getting started" if guiding and model.guide.step == model.guide.PREVIEW and current == "reforge" else ("Next · " + model.guide.TITLES[model.guide.step] + " →" if guiding else "")
+	secondary_guide.text = "Finish getting started" if guiding and model.guide.step() == model.guide.PREVIEW and current == "reforge" else ("Next · " + model.guide.TITLES[model.guide.step()] + " →" if guiding else "")
 	secondary_guide.tooltip_text = model.guide.instruction(model) if guiding else ""
-	instruction.text = model.guide.TITLES[model.guide.step] if guiding else Materials.ORES[tier] + " ore"
-	if guiding and model.guide.step == model.guide.ORE:
+	instruction.text = model.guide.TITLES[model.guide.step()] if guiding else Materials.ORES[tier] + " ore"
+	if guiding and model.guide.step() == model.guide.ORE:
 		instruction.text = "Hold a rock · %d/5" % mini(5,model.chests.count("rocks"))
-	guide_button.visible = guiding and (model.guide.destination(model) != "Excavation" or model.guide.step in [model.guide.BAR,model.guide.PICK,model.guide.CACHE,model.guide.DRILL,model.guide.PREVIEW])
+	guide_button.visible = guiding and (model.guide.destination(model) != "Excavation" or model.guide.step() in [model.guide.BAR,model.guide.PICK,model.guide.CACHE,model.guide.DRILL,model.guide.PREVIEW])
 	instruction.tooltip_text = model.guide.instruction(model) if guiding else "Hold a rock to mine · arrow keys to select · Space to strike"
 	guide_button.tooltip_text = instruction.tooltip_text
 	if model.guardians.reached(model):

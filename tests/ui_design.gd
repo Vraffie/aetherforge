@@ -32,7 +32,7 @@ func _run() -> void:
 	_discovery()
 	for progressed in [false, true]:
 		var s = Session.new()
-		s.guide.step = s.guide.DONE
+		s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 		if progressed:
 			s.reforges = 2
 			s.automation_unlocked = true

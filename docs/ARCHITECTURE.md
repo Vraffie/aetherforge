@@ -516,3 +516,19 @@ point; aggregate persistence delegates the unchanged `tree` key. Reforge does
 not change. UI and pacing consume public projections. The manifest covers sixteen
 owners, recognized Skills state/alias/reflection bypasses and production cycles.
 [Compatibility evidence](development/COMPONENT-SKILLS-2026-12-02.md).
+
+## 2026-12-02: Guide primitive observations
+
+World creates Guide and its stateless legacy adapter. The owner imports only
+`content/guide.gd` and core Saved. Guide content imports only Drops and Prestige
+balance for existing dynamic text; `contracts/guide_frame.gd` imports nothing.
+World supplies rocks/caches, first bar, damage, crew, best first wave, Marks and
+existing automation flags as primitive facts; absent producers default to unmet.
+The owner exposes step/pause queries, update/destination/instruction, pause/finish
+actions, encode/restore and unlock/retention/no-op clock queries. It has no Session
+or sibling dependency. The old UI refresh/update point stays in place, and Game
+routes the same actions through public methods. The saved `guided_start` map and
+Reforge behavior are unchanged. Seventeen owners are enforced by
+the manifest, with allowed support imports, recognized raw/alias/reflection state
+bypasses and production cycles. Navigation is a separate next extraction.
+[Evidence](development/COMPONENT-GUIDE-2026-12-02.md).

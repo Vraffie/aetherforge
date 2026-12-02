@@ -1254,3 +1254,10 @@ Stage 2 moves the ordered purchased skill tree to its private component. The sam
 Coffers and skill-study bonuses determine points; there is no new wallet. Prices,
 parents, effects, UI, unlocks and permanent Reforge retention stay unchanged.
 The saved `tree` array keeps its validation/order and overbudget refund behavior.
+
+## 2026-12-02: Guide ownership, unchanged getting-started flow
+
+Stage 2 moves the guide's step/pause state into its own component. Objectives,
+text, destination, pause/resume and explicit finish behavior remain unchanged.
+Progress still updates at the existing UI refresh site, not on a new timer. Old
+or damaged guide sections still leave the save playable with guidance paused.

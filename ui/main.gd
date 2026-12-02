@@ -448,14 +448,14 @@ func _adapt_layout() -> void:
 	mine_floor.queue_redraw()
 
 func _toggle_guide() -> void:
-	_do("set_guide_paused", {"on": not session.guide.paused})
+	_do("set_guide_paused", {"on": not session.guide.paused()})
 
 func _guide_action() -> void:
 	var guide = session.guide
 	var target: String = guide.destination(session)
-	if guide.step == guide.PREVIEW and tabs.get_tab_title(tabs.current_tab) == target:
+	if guide.step() == guide.PREVIEW and tabs.get_tab_title(tabs.current_tab) == target:
 		_do("finish_guide")
-	elif guide.step == guide.PICK and tabs.get_tab_title(tabs.current_tab) == "Excavation":
+	elif guide.step() == guide.PICK and tabs.get_tab_title(tabs.current_tab) == "Excavation":
 		shop_panel.show()
 		equipment_toggle.set_pressed_no_signal(true)
 	else:
@@ -469,17 +469,17 @@ func _refresh_guide() -> void:
 	var guide = session.guide
 	if guide.update(session):
 		_save()
-	guide_panel.visible = guide.step < guide.DONE and not guide.paused
-	guide_toggle.text = "Resume getting started" if guide.paused else "Pause getting started"
-	guide_toggle.visible = guide.step < guide.DONE
+	guide_panel.visible = guide.step() < guide.DONE and not guide.paused()
+	guide_toggle.text = "Resume getting started" if guide.paused() else "Pause getting started"
+	guide_toggle.visible = guide.step() < guide.DONE
 	if not guide_panel.visible:
 		return
 	var target: String = guide.destination(session)
 	var on_target: bool = tabs.get_tab_title(tabs.current_tab) == target
-	guide_go.visible = not on_target or guide.step == guide.PREVIEW or guide.step == guide.PICK
-	guide_go.text = "Finish" if on_target and guide.step == guide.PREVIEW else ("Equipment" if on_target and guide.step == guide.PICK else "Go")
-	guide_title.text = "NEXT  ·  " + guide.TITLES[guide.step]
-	if guide.step == guide.ORE:
+	guide_go.visible = not on_target or guide.step() == guide.PREVIEW or guide.step() == guide.PICK
+	guide_go.text = "Finish" if on_target and guide.step() == guide.PREVIEW else ("Equipment" if on_target and guide.step() == guide.PICK else "Go")
+	guide_title.text = "NEXT  ·  " + guide.TITLES[guide.step()]
+	if guide.step() == guide.ORE:
 		guide_title.text = "Hold a rock to mine  ·  %d/5" % mini(5, session.chests.count("rocks"))
 	guide_hint.text = guide.instruction(session)
 
@@ -1130,7 +1130,7 @@ func _refresh() -> void:
 	coffer_meter.show_state(chests.coffer_progress(), chests.coffers_ready())
 	sigil_label.text = "Sigils   Keen %d/3: +%d damage   Ember %d/3: %.1f s faster refining   Ward %d/3: +%d power" % [chests.rank("keen"), chests.rank("keen"), chests.rank("ember"), chests.rank("ember") * session.EMBER_TICKS / 20.0, chests.rank("ward"), session.bastion.ward]
 	sigil_label.visible = chests.coffers_earned() > 0
-	research_button.visible = not session.automation_unlocked and (session.bastion.marks >= 10 or session.guide.step >= session.guide.DRILL)
+	research_button.visible = not session.automation_unlocked and (session.bastion.marks >= 10 or session.guide.step() >= session.guide.DRILL)
 	research_button.text = "Research automatic mining (10 Marks from the Bastion)"
 	research_button.disabled = session.bastion.marks < 10
 	repeat_button.set_pressed_no_signal(session.mining.repeating)

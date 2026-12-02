@@ -29,7 +29,7 @@ const EMBER_TICKS: int = 10
 const LIMIT: int = 9223372036854775807
 const OPEN_ALL: int = 1000 # Of each kind in one go.
 var respawn_ticks: int = 0
-var guide = preload("res://domains/guided_start.gd").new()
+var guide = World.create_guide()
 var chests = World.create_chests()
 var geodes = World.create_geodes()
 var research = World.create_research()
@@ -741,3 +741,6 @@ func reset_market_provider() -> void:
 
 func research_context():
 	return World.research_context(self)
+
+func guide_frame()->Dictionary:
+	return World.guide_frame(self)

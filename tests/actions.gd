@@ -164,7 +164,7 @@ func _play_everything() -> String:
 	s.guardians.beaten = 8
 	run.call("buy_great_heirloom", {"id": "wedge"})
 	run.call("set_guide_paused", {"on": true})
-	s.guide.step = s.guide.PREVIEW
+	s.guide.restore(s.guide.encode().merged({"step":s.guide.PREVIEW},true))
 	run.call("finish_guide")
 	run.call("set_pins", {"ids": ["skills", "forge"]})
 	preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned","card_pickman",1)

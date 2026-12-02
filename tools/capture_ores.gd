@@ -78,7 +78,7 @@ func _run() -> void:
 	main.codec = MemorySave.new()
 	root.add_child(main)
 	main.set_process(false)
-	main.session.guide.step = main.session.guide.DONE
+	main.session.guide.restore(main.session.guide.encode().merged({"step":main.session.guide.DONE},true))
 	main.session.guardians.beaten = 10
 	main.guardians_seen = 10
 	main.session.apply_bonuses()

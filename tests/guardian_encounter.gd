@@ -67,7 +67,7 @@ func _run() -> void:
 	main.set_process(false)
 	await settle()
 	var s := Session.new()
-	s.guide.step = s.guide.DONE
+	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 	s.mining.deepest = 3
 	s.mining.floor_number = 3
 	s.mining._reset_nodes()

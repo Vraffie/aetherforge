@@ -663,3 +663,12 @@ Godot 4.4.1; 73 historical whole-save traces and same-seed pacing match.
 Fresh/progressed phone and desktop Skills captures inspected outside the repo.
 See [Skills report](development/COMPONENT-SKILLS-2026-12-02.md).
 Next: Guide, then navigation. Stage 2 remains incomplete; local commits only.
+
+## 2026-12-02 — Stage 2 Guide owner
+
+Seventeen owners extracted. Guide owns step/pause and observes primitive facts;
+its UI-triggered advancement and saved map remain unchanged. All 77 required
+checks passed on Godot 4.4.1; 80 whole-save traces and same-seed pacing match.
+Fresh/progressed phone/desktop guide captures inspected outside the repository.
+See [Guide report](development/COMPONENT-GUIDE-2026-12-02.md).
+Next: navigation, then Automatons. Stage 2 remains incomplete; local commits only.
