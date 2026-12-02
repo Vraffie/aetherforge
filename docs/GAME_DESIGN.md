@@ -1169,3 +1169,10 @@ Kegs now owns charges, refill timing, wick count and its existing eligibility
 checks. Lode effects arrive as primitive facts. Job rewards, provision fills,
 damage, haste/away behavior, saved data and Reforge retention stay identical.
 [Migration and verification](development/COMPONENT-KEGS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Veins owner
+
+Veins now owns surveys, carvings, stocks, pity, fractions, seen versions and find
+announcements. Surveys consume the same existing bars through a public payment
+port, then the same held veins. Rewards, costs, gates, saves and Reforge retention
+remain identical. [Migration and verification](development/COMPONENT-VEINS-2026-12-02.md).

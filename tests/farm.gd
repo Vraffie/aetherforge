@@ -222,7 +222,7 @@ func _ore_effects() -> void:
 	var s = _deep(19)
 	_give(s, "glimmer_cake")
 	s.provision_use("glimmer_cake", false)
-	check(s.veins.charm == plain.veins.charm + 50, "the cake adds vein chance")
+	check(s.veins.count("charm") == plain.veins.count("charm") + 50, "the cake adds vein chance")
 	var farm = s.ventures.farm
 	farm.gleam_floor = s.mining.floor_number
 	s.mining.ore_percent = 100
@@ -526,7 +526,7 @@ func _saving() -> void:
 	check(not back.is_empty(), "the save loads")
 	var t = back.session
 	check(JSON.stringify(t.ventures.farm.encode()) == JSON.stringify(farm.encode()), "the farm round trips")
-	check(t.mining.ore_percent == s.mining.ore_percent and t.veins.charm == s.veins.charm and t.strike_damage() == s.strike_damage(), "effects apply after loading")
+	check(t.mining.ore_percent == s.mining.ore_percent and t.veins.count("charm") == s.veins.count("charm") and t.strike_damage() == s.strike_damage(), "effects apply after loading")
 	check(t.ventures.bonus("ore") == s.ventures.bonus("ore"), "eaten pies apply after loading")
 	t.advance(1000)
 	s.advance(1000)

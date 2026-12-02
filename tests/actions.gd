@@ -133,7 +133,7 @@ func _play_everything() -> String:
 	run.call("buy_lode_upgrade", {"id": "edge"})
 	s.refinery.stock[0] += 5
 	run.call("survey_vein", {"kind": 0})
-	s.veins.held[0] = 10
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,10)
 	run.call("carve_vein", {"kind": 0})
 	run.call("start_research", {"id": "survey"})
 	run.call("cancel_research", {"id": "survey"})

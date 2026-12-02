@@ -537,3 +537,13 @@ Phone mine capture inspected outside repo. Next: Veins, including replacing its
 live Forge-stock mutation with a narrow public stock-payment port. This is
 existing survey behavior, not new recipes. No new chains or push/PR/merge.
 Final prestige/floor-limit migration remains last and needs permission.
+
+## 2026-12-02: Stage 2 in progress — Veins
+
+Kegs is local commit `d143eb2` (65/65 official Godot 4.4.1 checks). Veins now owns
+all its state and uses a narrow existing-stock payment port for original surveys.
+Twenty historical whole-save traces/news match and pacing stays byte-identical.
+[Migration and evidence](development/COMPONENT-VEINS-2026-12-02.md). Phone Veins
+capture inspected outside repo. Next: venture Wallet, then Finds, Ranks, Goals.
+No new chain content or push/PR/merge. Stage 2 is not complete; final prestige/
+floor-limit migration remains last and requires permission.

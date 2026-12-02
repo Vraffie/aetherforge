@@ -4,7 +4,7 @@ extends VBoxContainer
 # session and changes nothing.
 signal survey_requested(kind: int)
 signal carve_requested(kind: int)
-const Veins = preload("res://domains/mining/veins.gd")
+const Veins = preload("res://content/veins.gd")
 const Materials = preload("res://content/materials.gd")
 const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Palette = preload("res://art/palette.gd")
@@ -80,44 +80,44 @@ static func _goal(s, kind: int) -> String:
 		return "Reach floor %d." % Materials.first_floor(kind)
 	var names: Array[String] = []
 	for part in Veins.tiers(kind):
-		if not s.veins.surveyed[part]:
+		if not s.veins.value("surveyed",part):
 			names.append(Materials.short_name(part))
 	return "First survey %s." % " and ".join(names)
 
 func _found_forms(s, kind: int) -> String:
 	var names: Array[String] = []
 	for form in range(DropBalance.vein_forms.size()):
-		if (s.veins.seen[kind] >> form) & 1:
+		if (s.veins.value("seen",kind) >> form) & 1:
 			names.append(DropBalance.vein_forms[form].title)
 	return "Found %d/%d%s" % [names.size(), DropBalance.vein_forms.size(), ": " + ", ".join(names) if not names.is_empty() else ""]
 
 func show_state(s) -> void:
 	var veins = s.veins
 	held_label.text = "%d of %d versions found" % [veins.found_versions(), Veins.versions()]
-	bonus_label.text = "%d vein%s found. Veins pay +%d%%." % [veins.found, "" if veins.found == 1 else "s", veins.yield_percent() - 100]
+	bonus_label.text = "%d vein%s found. Veins pay +%d%%." % [veins.count("found"), "" if veins.count("found") == 1 else "s", veins.yield_percent() - 100]
 	for kind in range(rows.size()):
 		var info: Dictionary = DropBalance.vein_kinds[kind]
 		var words: Label = rows[kind].words
 		var button: Button = rows[kind].button
-		rows[kind].surveyed = veins.surveyed[kind]
-		var open: bool = veins.surveyed[kind] or veins.reached(kind, s.best_floor())
+		rows[kind].surveyed = veins.value("surveyed",kind)
+		var open: bool = veins.value("surveyed",kind) or veins.reached(kind, s.best_floor())
 		words.add_theme_color_override("font_color", Palette.TEXT if open else Palette.TEXT_DIM)
 		button.visible = open
 		if not open:
 			words.text = "%s · %s" % [Veins.title(kind), _goal(s, kind)]
-		elif not veins.surveyed[kind]:
+		elif not veins.value("surveyed",kind):
 			words.text = "%s · %s\nSurvey: %s\nEach carving: +%d%% %s" % [Veins.title(kind), floors(kind), survey_price(kind), info.per, Veins.EFFECTS[info.effect]]
 			button.text = "Survey"
-			button.disabled = not veins.can_survey(kind, s.refinery.stock, s.best_floor())
+			button.disabled = not veins.can_survey(kind, s.vein_payment(), s.best_floor())
 		else:
-			var level: int = veins.carved[kind]
+			var level: int = veins.value("carved",kind)
 			var full: bool = level >= DropBalance.vein_carve_max
 			var effect := "%s+%d%% %s" % ["" if full else "next ", (level if full else level + 1) * info.per, Veins.EFFECTS[info.effect]]
-			var left: int = Veins.certain_within(kind) - veins.dry[kind]
-			words.text = "%s · %d held · carving %d/%d, %s\n%.2f%% per rock on %s, certain within %d\n%s" % [Veins.title(kind), veins.held[kind], level, DropBalance.vein_carve_max, effect, veins.threshold(kind) * 100.0 / Veins.CHANCE_BASE, floors(kind), left, _found_forms(s, kind)]
+			var left: int = Veins.certain_within(kind) - veins.value("dry",kind)
+			words.text = "%s · %d held · carving %d/%d, %s\n%.2f%% per rock on %s, certain within %d\n%s" % [Veins.title(kind), veins.value("held",kind), level, DropBalance.vein_carve_max, effect, veins.threshold(kind) * 100.0 / Veins.CHANCE_BASE, floors(kind), left, _found_forms(s, kind)]
 			button.text = "Complete" if full else "Carve · %d" % veins.carve_cost(kind)
 			button.disabled = not veins.can_carve(kind)
 	var waits: Array[String] = []
 	for form in range(1, DropBalance.vein_forms.size()):
-		waits.append("%s %d" % [DropBalance.vein_forms[form].title, DropBalance.vein_forms[form].limit - veins.since[form]])
+		waits.append("%s %d" % [DropBalance.vein_forms[form].title, DropBalance.vein_forms[form].limit - veins.value("since",form)])
 	limits_label.text = "Certain within this many more veins: %s." % ", ".join(waits)

@@ -3,7 +3,8 @@ extends SceneTree
 const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
-const Veins = preload("res://domains/mining/veins.gd")
+const Veins = preload("res://components/veins/component.gd")
+const VeinContent=preload("res://content/veins.gd")
 const Materials = preload("res://content/materials.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 
@@ -18,7 +19,7 @@ func surveying(kinds: Array) -> Session:
 	var s := Session.new()
 	s.heirloom_seed = 77
 	for kind in kinds:
-		s.veins.surveyed[kind] = true
+		preload("res://tests/component_fixture.gd").vein_value(s.veins,"surveyed",kind,true)
 	return s
 
 # Breaks the rock in `slot` once and puts it back.
@@ -41,7 +42,7 @@ func _initialize() -> void:
 	quit(0 if failures == 0 else 1)
 
 func _rules() -> void:
-	check(DropBalance.vein_kinds.size() == Materials.ITEMS and Veins.versions() == 84, "one kind per ore and alloy, 84 versions")
+	check(DropBalance.vein_kinds.size() == Materials.ITEMS and VeinContent.versions() == 84, "one kind per ore and alloy, 84 versions")
 	var total := 0
 	for form in range(DropBalance.vein_forms.size()):
 		total += DropBalance.vein_forms[form].permille
@@ -49,37 +50,37 @@ func _rules() -> void:
 			check(DropBalance.vein_forms[form].pays > DropBalance.vein_forms[form - 1].pays and DropBalance.vein_forms[form].limit > DropBalance.vein_forms[form - 1].limit, "richer forms pay more and wait longer")
 	check(total == 1000, "the form chances add up")
 	for kind in range(DropBalance.vein_kinds.size()):
-		check(Veins.EFFECTS.has(DropBalance.vein_kinds[kind].effect) and Veins.title(kind).ends_with(" vein"), "kind %d is described" % kind)
-		check(Veins.tiers(kind).size() == (1 if kind < Materials.BARS else 2), "kind %d has its floors" % kind)
+		check(VeinContent.EFFECTS.has(DropBalance.vein_kinds[kind].effect) and VeinContent.title(kind).ends_with(" vein"), "kind %d is described" % kind)
+		check(VeinContent.tiers(kind).size() == (1 if kind < Materials.BARS else 2), "kind %d has its floors" % kind)
 
 func _finding() -> void:
 	var s := surveying([])
 	for i in range(100):
 		break_rock(s, 0)
-	check(s.veins.rolls == 0 and s.veins.found == 0, "nothing is found before a survey")
+	check(s.veins.count("rolls") == 0 and s.veins.count("found") == 0, "nothing is found before a survey")
 	s = surveying([0])
 	var longest := 0
 	for i in range(3000):
-		longest = maxi(longest, s.veins.dry[0] + 1)
+		longest = maxi(longest, s.veins.value("dry",0) + 1)
 		s.veins.collect(77, 0)
-	check(s.veins.found > 150 and s.veins.found < 300, "about one rock in fifteen: %d" % s.veins.found)
-	check(longest <= Veins.certain_within(0), "never longer than the limit: %d" % longest)
-	var rolls: int = s.veins.rolls
+	check(s.veins.count("found") > 150 and s.veins.count("found") < 300, "about one rock in fifteen: %d" % s.veins.count("found"))
+	check(longest <= VeinContent.certain_within(0), "never longer than the limit: %d" % longest)
+	var rolls: int = s.veins.count("rolls")
 	s.veins.collect(77, 1)
-	check(s.veins.rolls == rolls and s.veins.held[1] == 0, "floors without a surveyed kind roll nothing")
+	check(s.veins.count("rolls") == rolls and s.veins.value("held",1) == 0, "floors without a surveyed kind roll nothing")
 	# The certain find, whatever the roll says.
 	s = surveying([9])
-	s.veins.dry[9] = Veins.certain_within(9) - 1
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"dry",9,VeinContent.certain_within(9) - 1)
 	s.veins.collect(77, 9)
-	check(s.veins.found == 1 and s.veins.dry[9] == 0, "the last rock of the wait always pays")
+	check(s.veins.count("found") == 1 and s.veins.value("dry",9) == 0, "the last rock of the wait always pays")
 	s = surveying([10])
 	for i in range(1000):
 		s.veins.collect(77, i % 3)
-	check(s.veins.held[10] > 0 and s.veins.held[0] == 0 and s.veins.rolls == 667, "an alloy vein turns up on both parts' floors only")
+	check(s.veins.value("held",10) > 0 and s.veins.value("held",0) == 0 and s.veins.count("rolls") == 667, "an alloy vein turns up on both parts' floors only")
 	s = surveying([0])
 	for i in range(200):
 		break_rock(s, i % 20)
-	check(s.veins.found > 0 and s.veins.held[0] >= s.veins.found, "breaking rocks finds veins")
+	check(s.veins.count("found") > 0 and s.veins.value("held",0) >= s.veins.count("found"), "breaking rocks finds veins")
 	var loaded := round_trip(s)
 	check(loaded.veins.encode() == s.veins.encode(), "veins are saved")
 	for i in range(300):
@@ -96,17 +97,17 @@ func _finding() -> void:
 	two.advance(600)
 	two = round_trip(two)
 	two.advance(600)
-	check(one.veins.found > 0 and one.veins.encode() == two.veins.encode(), "time away finds the same veins")
+	check(one.veins.count("found") > 0 and one.veins.encode() == two.veins.encode(), "time away finds the same veins")
 
 func _forms() -> void:
 	var s := surveying([0])
 	var waits: Array[int] = [0, 0, 0, 0, 0, 0]
 	var worst: Array[int] = [0, 0, 0, 0, 0, 0]
 	var counts: Array[int] = [0, 0, 0, 0, 0, 0]
-	while s.veins.found < 4500:
-		var before: int = s.veins.found
+	while s.veins.count("found") < 4500:
+		var before: int = s.veins.count("found")
 		s.veins.collect(77, 0)
-		if s.veins.found == before:
+		if s.veins.count("found") == before:
 			continue
 		var news: Array = s.veins.take_news()
 		var form: int = news[1]
@@ -124,74 +125,74 @@ func _forms() -> void:
 	check(s.veins.yield_percent() == 106, "each version adds 1% to yield")
 	# A form that is due is given.
 	s = surveying([0])
-	s.veins.since[5] = DropBalance.vein_forms[5].limit - 1
-	s.veins.dry[0] = Veins.certain_within(0) - 1
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"since",5,DropBalance.vein_forms[5].limit - 1)
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"dry",0,VeinContent.certain_within(0) - 1)
 	s.veins.collect(77, 0)
 	var due: Array = s.veins.take_news()
 	check(due == [0, 5, 505, true], "the richest form when it is due: %s" % str(due))
-	check(s.veins.held[0] == 505 and s.veins.since == [0, 0, 0, 0, 0, 0], "it pays and every wait starts over")
+	check(s.veins.value("held",0) == 505 and s.veins.view().since == [0, 0, 0, 0, 0, 0], "it pays and every wait starts over")
 	check(s.veins.take_news().is_empty(), "a find is told once")
 	# Hundredths are carried.
 	s = surveying([0])
-	while s.veins.found < 1:
+	while s.veins.count("found") < 1:
 		s.veins.collect(77, 0)
 	var form: int = s.veins.take_news()[1]
-	check(s.veins.held[0] * 100 + s.veins.fraction[0] == DropBalance.vein_forms[form].pays * 101, "part of a vein is carried over")
+	check(s.veins.value("held",0) * 100 + s.veins.value("fraction",0) == DropBalance.vein_forms[form].pays * 101, "part of a vein is carried over")
 
 func _surveys() -> void:
 	var s := Session.new()
 	check(not s.survey_vein(0) and not s.survey_vein(99) and not s.survey_vein(-1), "no bars, no survey")
 	s.refinery.stock[0] = 5
-	check(s.survey_vein(0) and s.refinery.stock[0] == 0 and s.veins.surveyed[0], "the first survey takes bars only")
+	check(s.survey_vein(0) and s.refinery.stock[0] == 0 and s.veins.value("surveyed",0), "the first survey takes bars only")
 	s.refinery.stock[0] = 5
 	check(not s.survey_vein(0) and s.refinery.stock[0] == 5, "a kind is surveyed once")
 	s.refinery.stock[1] = 10
-	s.veins.held[0] = 15
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,15)
 	check(not s.survey_vein(1) and s.refinery.stock[1] == 10, "its floors must have been reached")
 	s.mining.deepest = 4
-	s.veins.held[0] = 14
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,14)
 	check(not s.survey_vein(1), "veins of the ore before are needed")
-	s.veins.held[0] = 20
-	check(s.survey_vein(1) and s.veins.held[0] == 5 and s.refinery.stock[1] == 0, "the next survey takes both")
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,20)
+	check(s.survey_vein(1) and s.veins.value("held",0) == 5 and s.refinery.stock[1] == 0, "the next survey takes both")
 	s.refinery.stock[10] = 2
-	s.veins.held[0] = 10
-	s.veins.held[1] = 10
-	check(s.survey_vein(10) and s.veins.held[0] == 0 and s.veins.held[1] == 0 and s.refinery.stock[10] == 0, "an alloy survey takes both parts")
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,10)
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",1,10)
+	check(s.survey_vein(10) and s.veins.value("held",0) == 0 and s.veins.value("held",1) == 0 and s.refinery.stock[10] == 0, "an alloy survey takes both parts")
 	s.refinery.stock[11] = 2
-	s.veins.held[3] = 10
-	s.veins.held[4] = 10
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",3,10)
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",4,10)
 	check(not s.survey_vein(11), "an alloy needs both parts surveyed")
 
 func _carving() -> void:
 	var s := surveying([])
-	s.veins.held[0] = 1000
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,1000)
 	check(not s.carve_vein(0), "carving needs a survey")
-	s.veins.surveyed[0] = true
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"surveyed",0,true)
 	s.damage = 100
 	var before: int = s.strike_damage()
-	check(s.carve_vein(0) and s.veins.held[0] == 990 and s.veins.carved[0] == 1, "the first carving costs ten")
-	check(s.carve_vein(0) and s.veins.held[0] == 970, "the next costs twenty")
+	check(s.carve_vein(0) and s.veins.value("held",0) == 990 and s.veins.value("carved",0) == 1, "the first carving costs ten")
+	check(s.carve_vein(0) and s.veins.value("held",0) == 970, "the next costs twenty")
 	check(s.strike_damage() == (before * 106 + 99) / 100, "pickaxe damage")
 	while s.carve_vein(0):
 		pass
-	check(s.veins.carved[0] == DropBalance.vein_carve_max and s.veins.held[0] == 450, "carving stops at its limit")
+	check(s.veins.value("carved",0) == DropBalance.vein_carve_max and s.veins.value("held",0) == 450, "carving stops at its limit")
 
 	s = surveying([])
 	var ore: int = s.mining.ore_percent
-	s.veins.carved[1] = 10
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",1,10)
 	s.apply_bonuses()
 	check(s.mining.ore_percent == ore * 130 / 100, "ore")
 
 	var plain := surveying([])
 	s = surveying([])
-	s.veins.carved[2] = 10
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",2,10)
 	break_rock(plain, 0)
 	break_rock(s, 0)
 	check(s.xp == plain.xp * 130 / 100 and s.xp > plain.xp, "XP: %d and %d" % [s.xp, plain.xp])
 
 	plain = surveying([])
 	s = surveying([])
-	s.veins.carved[3] = 10
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",3,10)
 	for each in [plain, s]:
 		each.automata.count = 1
 		each.automata.worn.assign([""])
@@ -204,28 +205,28 @@ func _carving() -> void:
 	s.automata.worn.assign([""])
 	s.damage = 100
 	var crew: int = s.automaton_damage(0)
-	s.veins.carved[4] = 10
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",4,10)
 	check(s.automaton_damage(0) == (crew * 130 + 99) / 100, "automaton damage")
 
 	s = surveying([])
 	s.mining.ores[0] = 1000
 	var gold: int = s.market.quote(s, 0, 100)[1]
-	s.veins.carved[5] = 10
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",5,10)
 	check(s.market.quote(s, 0, 100)[1] == gold * 130 / 100, "Gold from sales")
 
 	s = surveying([])
 	check(s.veins.threshold(0) == 666, "one in fifteen")
-	s.veins.carved[6] = 10
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",6,10)
 	check(s.veins.threshold(0) == 933, "vein chance")
-	s.veins.carved[7] = 10
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",7,10)
 	check(s.veins.yield_percent() == 150, "vein yield")
 
 func _keeping() -> void:
 	var s := surveying([0, 1, 10])
 	for i in range(400):
 		break_rock(s, i % 20)
-	s.veins.carved[0] = 3
-	s.veins.held[1] = 9223372036854775807
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",0,3)
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",1,9223372036854775807)
 	var loaded := round_trip(s)
 	check(loaded.veins.encode() == s.veins.encode(), "large amounts survive saving")
 	check(loaded.strike_damage() == s.strike_damage(), "carvings apply after loading")

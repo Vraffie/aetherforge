@@ -1,6 +1,8 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const Veins = preload("res://components/veins/component.gd")
+const StockPayment = preload("res://contracts/stock_payment.gd")
 const Kegs = preload("res://components/kegs/component.gd")
 const KegEffects = preload("res://contracts/keg_effects.gd")
 const Lodes = preload("res://components/lodes/component.gd")
@@ -27,3 +29,9 @@ static func create_kegs():
 static func keg_effects(lodes = null) -> Dictionary:
 	if lodes==null: return KegEffects.make()
 	return KegEffects.make(lodes.bonus("satchel"),lodes.bonus("fuse"),lodes.bonus("powder"),lodes.bonus("spare"))
+
+static func create_veins():
+	return Veins.new()
+static func stock_payment(provider = null):
+	if provider==null: return StockPayment.new()
+	return StockPayment.new(provider.can_take_stock,provider.take_stock)

@@ -32,7 +32,8 @@ static func open(s, id: String) -> bool:
 		"tactics": return s.bastion.cleared_waves >= UnlocksBalance.tactics_waves or not s.tactics.cards.is_empty() or not s.tactics.modules.is_empty()
 		"automatons": return s.damage > 1 or s.reforges > 0 or s.automata.count > 0
 		"skills": return s.chests.coffers_earned() > 0 or not s.skills.is_empty()
-		"market", "research", "veins": return Ladder.has(s, id)
+		"veins": return s.veins.unlocked(Ladder.has(s,id))
+		"market", "research": return Ladder.has(s, id)
 		"lodes": return s.lodes.unlocked(s.lode_percent())
 		# Temper and Heirlooms also come from saves that predate the Reforge count.
 		"reforge": return s.automation_unlocked or s.player_level() >= PrestigeBalance.gate_level or s.best_level() >= PrestigeBalance.gate_level or s.best_floor() >= UnlocksBalance.LEGACY_REFORGE_SCREEN_FLOOR or s.reforges > 0 or s.temper > 0 or not s.heirlooms.is_empty()

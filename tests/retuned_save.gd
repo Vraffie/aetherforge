@@ -22,7 +22,8 @@ const Bastion = preload("res://domains/bastion/prototype.gd")
 const Tactics = preload("res://domains/bastion/tactics.gd")
 const TacticsContent = preload("res://content/tactics.gd")
 const Lodes = preload("res://components/lodes/component.gd")
-const Veins = preload("res://domains/mining/veins.gd")
+const Veins = preload("res://components/veins/component.gd")
+const VeinContent=preload("res://content/veins.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Market = preload("res://domains/market/market.gd")
 const Research = preload("res://domains/research/research.gd")
@@ -267,8 +268,8 @@ func _gathering() -> void:
 	d.veins.since[1] = HIGH
 	d.veins.dry[0] = HIGH
 	d.veins.carved[0] = DropBalance.vein_carve_max + 4
-	_keeps(d, "carvings above the top", func(s): return s.veins.carved[0], DropBalance.vein_carve_max + 4)
-	_cuts(d, "vein bad-luck counts", func(s): return [s.veins.since[1], s.veins.dry[0]], [DropBalance.vein_forms[1].limit - 1, Veins.certain_within(0) - 1])
+	_keeps(d, "carvings above the top", func(s): return s.veins.value("carved",0), DropBalance.vein_carve_max + 4)
+	_cuts(d, "vein bad-luck counts", func(s): return [s.veins.value("since",1), s.veins.value("dry",0)], [DropBalance.vein_forms[1].limit - 1, VeinContent.certain_within(0) - 1])
 
 func _market_and_research() -> void:
 	var gear: String = ProgressionBalance.market_gear.keys()[0]

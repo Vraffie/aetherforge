@@ -321,3 +321,22 @@ checks. UI only queries public values. These callers remain legacy pending their
 separate moves. The architecture test covers all five owners, constructor/import
 restrictions, recognized private access and production cycles.
 [Compatibility details](development/COMPONENT-KEGS-2026-12-02.md).
+
+## 2026-12-02: Veins and the existing-stock payment port
+
+`components/veins/component.gd` imports only `core/saved.gd`, shared Materials, own
+Veins/drops content and `contracts/stock_payment.gd`. World alone imports its
+constructor. Pure content depends only on Materials/drops and exposes detached
+lookup arrays. No component implementation imports another owner.
+
+StockPayment imports no owner and exposes can_pay/pay over copied existing-stock
+cost rows. World binds legacy Forge public methods; Forge validates a full set
+before debiting, and Veins mutates its own stock only after success. Missing or
+refusing providers disable the tie. Ports are transient and unsaved; fresh binding
+uses the current Forge after Reforge. This is the existing survey tie only; generic
+resource IDs, multi-input recipes and receipts remain Stage 3.
+
+Legacy Session still schedules collection and effects; UI queries detached
+projections and affordability. The architecture manifest now covers six owners
+and recognized private access plus all production import cycles.
+[Save and behavior evidence](development/COMPONENT-VEINS-2026-12-02.md).

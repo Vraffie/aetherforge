@@ -7,7 +7,7 @@ const Research = preload("res://domains/research/research.gd")
 const Market = preload("res://domains/market/market.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
-const Veins = preload("res://domains/mining/veins.gd")
+const Veins = preload("res://content/veins.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
@@ -40,7 +40,7 @@ var market = Market.new()
 var guardians = Guardians.new()
 var lodes = World.create_lodes()
 var kegs = World.create_kegs()
-var veins = Veins.new()
+var veins = World.create_veins()
 var bench = Bench.new()
 var bastion = Bastion.new()
 var access: Array[String] = [] # Ladder ids a save from before the ladder keeps.
@@ -394,7 +394,7 @@ func _hit(index: int, amount: float, ore_bonus: int = 100, xp_bonus: int = 100) 
 
 # Surveying a kind of vein costs bars, and veins of what it grows from.
 func survey_vein(kind: int) -> bool:
-	return veins.survey(kind, refinery.stock, best_floor())
+	return veins.survey(kind, vein_payment(), best_floor())
 
 func carve_vein(kind: int) -> bool:
 	if not veins.carve(kind):
@@ -652,7 +652,7 @@ func apply_bonuses() -> void:
 	bastion.ward = chests.rank("ward")
 	mining.ceiling = guardians.ceiling()
 	guardians.cut = ventures.bonus("armour") + Heirlooms.great_bonus(great_heirlooms, "wedge")
-	veins.charm = Heirlooms.great_bonus(great_heirlooms, "dowser") + ventures.farm.effect("vein")
+	veins.configure_charm(Heirlooms.great_bonus(great_heirlooms, "dowser") + ventures.farm.effect("vein"))
 	kegs.configure_extra(ventures.bonus("keg_store"))
 
 func advance(ticks: int) -> bool:
@@ -709,3 +709,6 @@ func _world_late() -> void:
 				if mining.nodes[index] > 0:
 					strike(index)
 					break
+
+func vein_payment():
+	return World.stock_payment(refinery)

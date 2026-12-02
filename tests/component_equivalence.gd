@@ -19,10 +19,14 @@ func _initialize() -> void:
 	for entry in kegs_fixture.cases:
 		var actual: Array=JSON.parse_string(JSON.stringify(preload("res://tools/kegs_probe.gd").trace(entry.initial)))
 		if actual!=entry.trace: failures.append(entry.name+": pre-Keg save/action/Reforge/away trace differs")
+	var veins_fixture: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/component-veins-before.json"))
+	for entry in veins_fixture.cases:
+		var actual: Array=JSON.parse_string(JSON.stringify(preload("res://tools/veins_probe.gd").trace(entry.initial)))
+		if actual!=entry.trace: failures.append(entry.name+": pre-Vein save/action/Reforge/away trace differs")
 	for entry in fixture.cases:
 		var actual: Array=JSON.parse_string(JSON.stringify(Probe.trace(entry.initial)))
 		if actual!=entry.trace:
 			failures.append(entry.name+": pre-extraction save/action/tick trace differs")
 	for message in failures: printerr(message)
-	print(JSON.stringify({"suite":"component_equivalence","passed":failures.is_empty(),"baseline":fixture.baseline,"cases":fixture.cases.size()+chests_fixture.cases.size()+geodes_fixture.cases.size()+lodes_fixture.cases.size()+kegs_fixture.cases.size(),"failures":failures}))
+	print(JSON.stringify({"suite":"component_equivalence","passed":failures.is_empty(),"baseline":fixture.baseline,"cases":fixture.cases.size()+chests_fixture.cases.size()+geodes_fixture.cases.size()+lodes_fixture.cases.size()+kegs_fixture.cases.size()+veins_fixture.cases.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

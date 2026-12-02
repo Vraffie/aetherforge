@@ -13,7 +13,7 @@ const Research = preload("res://domains/research/research.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 const Progression = preload("res://content/balance/progression.gd")
-const Veins = preload("res://domains/mining/veins.gd")
+const Veins = preload("res://content/veins.gd")
 const Chests = preload("res://components/chests/component.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
 const Drops = preload("res://content/balance/drops.gd")
@@ -122,13 +122,13 @@ func build(include_dependencies: bool = true) -> Dictionary:
 			if group.has("grows"):
 				_op("grow.find."+item.id,[],[_one("find."+item.id)],0,true,"domains/ventures/ventures.gd:_grow","Equipped companion grows after per × current level rock events, up to item cap.")
 	for tier in range(Materials.ITEMS):
-		_op("discover.vein.%d" % tier,[],[_one("vein.%d" % tier)],0,true,"domains/mining/veins.gd:collect","Needs survey and eligible material; base chance/rarity/bad-luck limits derive from content/balance/drops.gd.")
-		_op("carve.vein.%d" % tier,[_one("vein.%d" % tier)],[],0,false,"domains/mining/veins.gd:carve","%d carvings per kind; formula-priced; survey next kind also consumes previous vein stock." % Drops.vein_carve_max)
+		_op("discover.vein.%d" % tier,[],[_one("vein.%d" % tier)],0,true,"components/veins/component.gd:collect","Needs survey and eligible material; base chance/rarity/bad-luck limits derive from content/balance/drops.gd.")
+		_op("carve.vein.%d" % tier,[_one("vein.%d" % tier)],[],0,false,"components/veins/component.gd:carve","%d carvings per kind; formula-priced; survey next kind also consumes previous vein stock." % Drops.vein_carve_max)
 		var price := Veins.survey_cost(tier)
 		var costs: Array = []
 		for row in price.bars: costs.append(_one(stock(row[0]),row[1]))
 		for row in price.veins: costs.append(_one("vein.%d" % row[0],row[1]))
-		_op("survey.vein.%d" % tier,costs,[],0,false,"domains/mining/veins.gd:survey_cost","Survey once; eligible floor and prerequisite surveys required.")
+		_op("survey.vein.%d" % tier,costs,[],0,false,"components/veins/component.gd:survey_cost","Survey once; eligible floor and prerequisite surveys required.")
 	for project in Research.PROJECTS:
 		var cost: Array = []
 		for tier in project.bars: cost.append(_one(stock(tier),int(project.bars[tier])))

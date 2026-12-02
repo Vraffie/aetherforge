@@ -3,6 +3,7 @@ extends SceneTree
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
 	"components/statistics/component.gd":["core/saved.gd","content/statistics.gd","contracts/statistics_frame.gd"],
+	"components/veins/component.gd":["core/saved.gd","content/materials.gd","content/veins.gd","content/balance/drops.gd","contracts/stock_payment.gd"],
 	"components/kegs/component.gd":["core/saved.gd","core/chance.gd","core/large.gd","contracts/keg_effects.gd","content/kegs.gd","content/balance/drops.gd"],
 	"components/lodes/component.gd":["core/saved.gd","core/chance.gd","content/lodes.gd","content/balance/drops.gd"],
 	"components/geodes/component.gd":["core/saved.gd","core/chance.gd","content/geodes.gd","content/balance/drops.gd"],
@@ -47,6 +48,12 @@ static func violations(file: String, code: String) -> Array[String]:
 		if RegEx.create_from_string('\\bkegs\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Keg state access")
 		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.kegs\\b').search_all(code):
 			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(code): out.append(file+": aliased Keg state access")
+	if not file=="components/veins/component.gd":
+		var raw: String="rolls|found|since|dry|surveyed|held|carved|seen|fraction|charm|_rolls|_found|_since|_dry|_surveyed|_held|_carved|_seen|_fraction|_charm|_news"
+		if RegEx.create_from_string('\\bveins\\.(?:'+raw+')\\b').search(code): out.append(file+": Vein state access")
+		if RegEx.create_from_string('\\bveins\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Vein state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.veins\\b').search_all(code):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(code): out.append(file+": aliased Vein state access")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -67,6 +74,7 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'var vault=s.geodes\nvault.found=1').is_empty(): failures.append("Geodes alias negative fixture missed")
 	if violations("ui/example.gd",'var ore=s.lodes\nore.levels.clear()').is_empty(): failures.append("Lode alias negative fixture missed")
 	if violations("ui/example.gd",'var rack=s.kegs\nrack.stored=3').is_empty(): failures.append("Keg alias negative fixture missed")
+	if violations("ui/example.gd",'var seam=s.veins\nseam.held[0]=1').is_empty(): failures.append("Vein alias negative fixture missed")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

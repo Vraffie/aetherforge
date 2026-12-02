@@ -41,3 +41,15 @@ static func kegs(session, updates: Dictionary) -> void:
 	session.kegs.restore(base,session.keg_effects())
 	if wanted>preload("res://core/saved.gd").LEVEL_MAX: session.kegs.receive(wanted)
 	assert(session.kegs.encode()==saved,"invalid Keg fixture")
+
+static func veins(owner, updates: Dictionary) -> void:
+	var saved: Dictionary=owner.encode()
+	for key in updates:
+		saved[key]=updates[key].map(func(value):return str(value)) if key=="held" else updates[key]
+	owner.restore(saved)
+	assert(owner.encode()==saved,"invalid Vein fixture")
+static func vein_value(owner, key: String, index: int, value: Variant) -> void:
+	var saved: Dictionary=owner.encode()
+	saved[key][index]=str(value) if key=="held" else value
+	owner.restore(saved)
+	assert(owner.encode()==saved,"invalid Vein value fixture")

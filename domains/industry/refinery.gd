@@ -56,3 +56,25 @@ func advance(ticks: int) -> bool:
 				add(tier, batch[tier])
 				batch[tier] = 0
 	return true
+
+# Public payment boundary for the existing Vein survey costs. No bar production.
+func _stock_costs(costs: Array) -> Dictionary:
+	var total: Dictionary={}
+	for row in costs:
+		if not row is Array or row.size()!=2 or not row[0] is int or not row[1] is int: return {"valid":false}
+		var item: int=row[0]
+		var amount: int=row[1]
+		if item<0 or item>=stock.size() or amount<0 or amount>LIMIT-total.get(item,0): return {"valid":false}
+		total[item]=total.get(item,0)+amount
+	return {"valid":true,"costs":total}
+func can_take_stock(costs: Array) -> bool:
+	var checked:=_stock_costs(costs)
+	if not checked.valid: return false
+	for item in checked.costs:
+		if stock[item]<checked.costs[item]: return false
+	return true
+func take_stock(costs: Array) -> bool:
+	if not can_take_stock(costs): return false
+	var checked:=_stock_costs(costs)
+	for item in checked.costs: stock[item]-=checked.costs[item]
+	return true

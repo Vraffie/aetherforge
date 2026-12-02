@@ -358,7 +358,7 @@ func _great() -> void:
 	s.xp = preload("res://domains/player_level.gd").total_for(24)
 	s.bastion.best[0] = 1
 	var held: Dictionary = s.great_heirlooms.duplicate()
-	check(Reforge.apply(s, Reforge.revision(s)) and s.great_heirlooms == held and s.guardians.armour() == Guardians.armour_of(8) - 2 and s.veins.charm == 10, "a Reforge keeps them")
+	check(Reforge.apply(s, Reforge.revision(s)) and s.great_heirlooms == held and s.guardians.armour() == Guardians.armour_of(8) - 2 and s.veins.count("charm") == 10, "a Reforge keeps them")
 
 func _great_saves() -> void:
 	var codec = Save.new()
@@ -372,7 +372,7 @@ func _great_saves() -> void:
 	var loaded: Dictionary = codec.decode(raw)
 	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "Great Heirlooms reload")
 	if not loaded.is_empty():
-		check(loaded.session.great_heirlooms == s.great_heirlooms and typeof(loaded.session.great_heirlooms.anvil) == TYPE_INT and loaded.session.veins.charm == 10, "and work")
+		check(loaded.session.great_heirlooms == s.great_heirlooms and typeof(loaded.session.great_heirlooms.anvil) == TYPE_INT and loaded.session.veins.count("charm") == 10, "and work")
 	var data: Dictionary = JSON.parse_string(raw)
 	var older := data.duplicate(true)
 	older.erase("great_heirlooms")

@@ -643,13 +643,13 @@ func _veins() -> void:
 	main._refresh()
 	saved()
 	rows[0].button.pressed.emit()
-	check(fresh.veins.surveyed[0] and fresh.refinery.stock[0] == 0 and saved() == 1, "a survey saves at once")
+	check(fresh.veins.value("surveyed",0) and fresh.refinery.stock[0] == 0 and saved() == 1, "a survey saves at once")
 	check(rows[0].button.text == "Carve · 10" and rows[0].button.disabled and rows[0].words.text.contains("6.66% per rock"), rows[0].words.text)
-	fresh.veins.held[0] = 12
+	preload("res://tests/component_fixture.gd").vein_value(fresh.veins,"held",0,12)
 	main._refresh()
 	rows[0].button.pressed.emit()
-	check(fresh.veins.carved[0] == 1 and fresh.veins.held[0] == 2 and saved() == 1, "a carving saves at once")
-	fresh.veins.dry[0] = fresh.veins.certain_within(0) - 1
+	check(fresh.veins.value("carved",0) == 1 and fresh.veins.value("held",0) == 2 and saved() == 1, "a carving saves at once")
+	preload("res://tests/component_fixture.gd").vein_value(fresh.veins,"dry",0,preload("res://content/veins.gd").certain_within(0) - 1)
 	fresh.veins.collect(fresh.heirloom_seed, 0)
 	main._refresh()
 	check(main.mine_floor.notice.begins_with("New! ") and main.mine_floor.notice.contains("Cinderite vein"), "a new version is called out: " + main.mine_floor.notice)

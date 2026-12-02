@@ -244,14 +244,14 @@ func _played(resting: bool) -> Session:
 	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"levels":{"edge": 3, "satchel": 2}})
 	preload("res://tests/component_fixture.gd").kegs(s, {"stored":DropBalance.keg_capacity + 2})
 	preload("res://tests/component_fixture.gd").kegs(s, {"thrown":9})
-	s.veins.rolls = 500
-	s.veins.found = 20
-	s.veins.surveyed[0] = true
-	s.veins.held[0] = 50
-	s.veins.carved[0] = DropBalance.vein_carve_max
-	s.veins.seen[0] = 3
-	s.veins.since[1] = DropBalance.vein_forms[1].limit - 1
-	s.veins.dry[0] = Session.Veins.certain_within(0) - 1
+	preload("res://tests/component_fixture.gd").veins(s.veins,{"rolls":500})
+	preload("res://tests/component_fixture.gd").veins(s.veins,{"found":20})
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"surveyed",0,true)
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,50)
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",0,DropBalance.vein_carve_max)
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"seen",0,3)
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"since",1,DropBalance.vein_forms[1].limit - 1)
+	preload("res://tests/component_fixture.gd").vein_value(s.veins,"dry",0,Session.Veins.certain_within(0) - 1)
 	if resting:
 		s.guardians.cooldown = GuardianBalance.cooldown_ticks - 1
 	else:
@@ -262,7 +262,7 @@ func _owned(s: Session) -> Array:
 	return [s.guardians.beaten, s.mining.floor_number, s.mining.deepest, s.mining.ores.duplicate(), s.refinery.stock.duplicate(), s.bastion.power, s.damage, s.levels.duplicate(), s.automata.cogs,
 		s.chests.count("rocks"), s.chests.count("caches"), s.chests.count("coffers"), s.geodes.count("rolls"), s.geodes.count("found"), s.geodes.count("opened"),
 		s.lodes.count("held"), s.lodes.view().levels.duplicate(), s.kegs.count("stored"), s.kegs.count("thrown"),
-		s.veins.rolls, s.veins.found, s.veins.surveyed.duplicate(), s.veins.held.duplicate(), s.veins.carved.duplicate(), s.veins.seen.duplicate()]
+		s.veins.count("rolls"), s.veins.count("found"), s.veins.view().surveyed.duplicate(), s.veins.view().held.duplicate(), s.veins.view().carved.duplicate(), s.veins.view().seen.duplicate()]
 
 func _retuned() -> void:
 	var saves: Array[String] = [Save.new().encode(_played(false), 1000), Save.new().encode(_played(true), 1000)]
