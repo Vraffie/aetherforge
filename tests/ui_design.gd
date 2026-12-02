@@ -109,7 +109,7 @@ func _run() -> void:
 # Planted and ripe plots, a full bench and a working meal and tonic.
 func _busy_farm(s) -> void:
 	var farm = s.ventures.farm
-	s.ventures.ranks.levels = {"farm_plots": 3, "farm_burner": 2}
+	preload("res://tests/component_fixture.gd").rank_levels(s.ventures,{"farm_plots": 3, "farm_burner": 2})
 	farm.plots = [{"crop": "embercap", "left": 0}, {"crop": "ironroot", "left": 500000}, {"crop": "sunthread", "left": 2000000}, {}]
 	farm.crops = {"embercap": 999, "ironroot": 999, "lampmoss": 999, "rimecap": 999, "sunthread": 999}
 	for entry in FarmContent.ITEMS:

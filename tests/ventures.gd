@@ -8,7 +8,7 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Screens = preload("res://domains/screens.gd")
 const Work = preload("res://content/jobs.gd")
 const RankTable = preload("res://content/ranks.gd")
-const Ranks = preload("res://domains/ventures/ranks.gd")
+const Ranks = preload("res://content/ranks.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
@@ -374,7 +374,7 @@ func _ranks() -> void:
 	check(s.raise_rank("statue_miner") and v.bonus("damage") == 2 and s.mining.ores[0] == ore - 150, "a statue level")
 	check(s.raise_rank("statue_miner") and s.mining.ores[0] == ore - 450, "each level costs more")
 	v.give("shards", 100)
-	check(not s.raise_rank("gild_miner") and v.ranks.missing(s, Ranks.rank("gild_miner")) != "", "gilding waits")
+	check(not s.raise_rank("gild_miner") and v.ranks.missing(s.rank_frame(), Ranks.rank("gild_miner")) != "", "gilding waits")
 	for i in range(8):
 		s.raise_rank("statue_miner")
 	check(v.ranks.level("statue_miner") == 10 and not s.raise_rank("statue_miner"), "statues have a top level")
@@ -387,18 +387,18 @@ func _ranks() -> void:
 	var codec = Codec.new()
 	var raw: String = codec.encode(s, 0)
 	var back: Dictionary = Codec.new().decode(raw)
-	check(not back.is_empty() and back.session.ventures.ranks.levels == v.ranks.levels, "ranks survive a save")
+	check(not back.is_empty() and back.session.ventures.ranks.levels_view() == v.ranks.levels_view(), "ranks survive a save")
 	check(back.session.guardians.cut == s.guardians.cut and back.session.strike_damage() == s.strike_damage(), "and work after it")
 	var data: Dictionary = JSON.parse_string(raw)
 	data.ventures.ranks = {"statue_miner": -1, "nothing": 2, "monument_gate": "yes"}
 	var odd: Dictionary = Codec.new().decode(JSON.stringify(data))
-	check(not odd.is_empty() and odd.session.ventures.ranks.levels.is_empty(), "bad ranks are dropped")
-	var levels: Dictionary = v.ranks.levels.duplicate()
+	check(not odd.is_empty() and odd.session.ventures.ranks.levels_view().is_empty(), "bad ranks are dropped")
+	var levels: Dictionary = v.ranks.levels_view().duplicate()
 	s.reforges = 0
 	s.bastion.best[0] = 1
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp = preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level)
-	check(Reforge.apply(s, Reforge.preview(s).revision) and v.ranks.levels == levels, "a Reforge keeps ranks")
+	check(Reforge.apply(s, Reforge.preview(s).revision) and v.ranks.levels_view() == levels, "a Reforge keeps ranks")
 
 func _spells_and_stars() -> void:
 	var s = Session.new()

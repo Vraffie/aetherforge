@@ -250,7 +250,7 @@ func fill_contract() -> bool:
 	return true
 
 func raise_rank(id: String) -> bool:
-	return ventures.ranks.raise(self, id)
+	return ventures.ranks.raise(id,rank_frame(),job_costs())
 
 func equip_venture(id: String) -> bool:
 	return ventures.equip(self, id)
@@ -712,3 +712,8 @@ func _world_late() -> void:
 
 func vein_payment():
 	return World.stock_payment(refinery)
+
+func rank_frame() -> Dictionary:
+	return World.rank_frame(self)
+func job_costs():
+	return World.job_costs(self)

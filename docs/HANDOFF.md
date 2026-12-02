@@ -566,3 +566,13 @@ traces match and pacing remains byte-identical.
 [Migration and evidence](development/COMPONENT-FINDS-2026-12-02.md). Cards/Collections
 phone captures inspected outside repo. Next: Ranks, then Goals individually. No
 new chains or push/PR/merge; final prestige/floor-limit migration needs permission.
+
+## 2026-12-02: Stage 2 in progress — permanent venture ranks
+
+Finds is local commit `f1c512c` (68/68 official Godot 4.4.1 checks). Ranks now owns
+its private level map, costs and prerequisite logic using detached facts and an
+adapter to existing job payments. Import, 67 suites and startup pass (69/69);
+thirty-two historical whole-save traces and same-seed pacing match.
+[Migration and evidence](development/COMPONENT-RANKS-2026-12-02.md). Phone rank rows
+inspected outside repo. Next: Goals, including its trials and logs. No new chain
+content or push/PR/merge. Final prestige/floor-limit migration needs permission.

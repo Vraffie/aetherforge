@@ -4,7 +4,6 @@ extends RefCounted
 # earned by playing and stays through a Reforge.
 const Content = preload("res://content/ventures.gd")
 const Jobs = preload("res://domains/ventures/jobs.gd")
-const Ranks = preload("res://domains/ventures/ranks.gd")
 const Goals = preload("res://domains/ventures/goals.gd")
 const Farm = preload("res://domains/ventures/farm.gd")
 const FarmContent = preload("res://content/farm.gd")
@@ -22,7 +21,7 @@ var _finds
 var _currency
 var _wallet # Public wallet port, injected only by composition; no live balance map.
 var jobs = Jobs.new()
-var ranks = Ranks.new()
+var ranks
 var farm = Farm.new()
 var _totals: Dictionary = {} # Effect to total, worked out from the above.
 var goals = Goals.new() # Trials, tasks, mastery and records.
@@ -32,9 +31,11 @@ func _init(wallet = null, currency = null) -> void:
 	_currency=currency
 func attach_finds(provider) -> void:
 	_finds=provider
+func attach_ranks(provider) -> void:
+	ranks=provider
 func currency_port():
 	return _currency
-func finds_changed() -> void:
+func provider_changed() -> void:
 	_refresh_totals()
 	effects_changed.emit()
 func finds_view() -> Dictionary:
@@ -96,7 +97,9 @@ func give(currency: String, amount: int) -> void:
 
 func _refresh_totals() -> void:
 	_totals=_finds.effects() if _finds!=null else {}
-	ranks.add_to(_totals)
+	if ranks!=null:
+		var bonuses: Dictionary=ranks.effects()
+		for effect in bonuses: _totals[effect]=_totals.get(effect,0)+bonuses[effect]
 	if farm.eaten>0: _totals["ore"]=_totals.get("ore",0)+farm.eaten
 
 # One thing that happened in the game.
@@ -134,10 +137,10 @@ func view(s, screen: String) -> Dictionary:
 		return goals.view(s, screen)
 	if Content.FARM_SCREENS.has(screen):
 		var farming: Array = farm.view(s, screen)
-		farming.append_array(ranks.view(s, screen))
+		farming.append_array(ranks.view(s.rank_frame(),screen,s.job_costs()))
 		return {"intro": farm.intro(screen), "sections": farming}
 	var sections: Array = jobs.view(s, screen)
-	sections.append_array(ranks.view(s, screen))
+	sections.append_array(ranks.view(s.rank_frame(),screen,s.job_costs()))
 	for group in Content.GROUPS:
 		if group.screen == screen:
 			sections.append(_group_view(group))
@@ -178,7 +181,7 @@ func _group_view(group: Dictionary) -> Dictionary:
 
 func encode() -> Dictionary:
 	var saved:=finds_encode()
-	saved.merge({"wallet":_wallet.encode() if _wallet!=null else {},"jobs":jobs.encode(),"ranks":ranks.encode(),"goals":goals.encode(),"farm":farm.encode()})
+	saved.merge({"wallet":_wallet.encode() if _wallet!=null else {},"jobs":jobs.encode(),"ranks":ranks.encode() if ranks!=null else {},"goals":goals.encode(),"farm":farm.encode()})
 	return saved
 
 # Missing in earlier saves. Whatever cannot be right starts from nothing: none
@@ -187,7 +190,7 @@ func restore(saved: Variant) -> void:
 	if not saved is Dictionary: return
 	if _finds!=null: _finds.restore(saved)
 	if _wallet!=null: _wallet.restore(saved.get("wallet"))
-	ranks.restore(saved.get("ranks"))
+	if ranks!=null: ranks.restore(saved.get("ranks"))
 	jobs.restore(saved.get("jobs"))
 	farm.restore(saved.get("farm"))
 	_refresh_totals()

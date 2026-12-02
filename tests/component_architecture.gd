@@ -3,6 +3,7 @@ extends SceneTree
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
 	"components/statistics/component.gd":["core/saved.gd","content/statistics.gd","contracts/statistics_frame.gd"],
+	"components/ranks/component.gd":["core/saved.gd","content/ranks.gd","contracts/job_costs.gd","contracts/rank_frame.gd"],
 	"components/finds/component.gd":["core/saved.gd","core/chance.gd","contracts/currency_port.gd","content/finds.gd","content/balance/unlocks.gd"],
 	"components/wallet/component.gd":["content/wallet.gd"],
 	"components/veins/component.gd":["core/saved.gd","content/materials.gd","content/veins.gd","content/balance/drops.gd","contracts/stock_payment.gd"],
@@ -17,64 +18,73 @@ const SUPPORT: Dictionary={
 	"content/lodes.gd":["content/balance/mine.gd"],
 	"content/veins.gd":["content/materials.gd","content/balance/drops.gd"],
 	"content/finds.gd":["content/ventures.gd"],
+	"content/ranks.gd":["content/ventures.gd"],
+	"contracts/rank_frame.gd":[],"contracts/job_costs.gd":[],
 	"contracts/statistics_frame.gd":[],"contracts/keg_effects.gd":[],"contracts/stock_payment.gd":[],"contracts/currency_port.gd":[],
 	"core/chance.gd":[],
 }
 const RAW_FIELDS: String="ore|bars|cogs|marks|temper|best_floor|best_level|best_temper|fastest|cycle_known|cycle|_state|_unstarted"
 var failures: Array[String]=[]
+static func _access_code(source: String) -> String:
+	# Ignore literals/comments for field checks; keep the original for imports.
+	return RegEx.create_from_string("\"\"\"[\\s\\S]*?\"\"\"|'''[\\s\\S]*?'''|\"(?:\\\\.|[^\"\\\\])*\"|'(?:\\\\.|[^'\\\\])*'|#[^\\n]*").sub(source," ",true)
 static func violations(file: String, code: String) -> Array[String]:
 	var out: Array[String]=[]
+	var access: String=_access_code(code)
 	if OWNERS.has(file) or SUPPORT.has(file):
 		var allowed: Array=OWNERS.get(file,SUPPORT.get(file,[]))
 		var literal:=RegEx.create_from_string('(?:preload|load)\\(\\s*["\']res://([^"\']+)["\']|extends\\s+["\']res://([^"\']+)["\']')
 		for hit in literal.search_all(code):
 			var path: String=hit.get_string(1) if hit.get_string(1)!="" else hit.get_string(2)
 			if path not in allowed: out.append(file+": forbidden import "+path)
-		if RegEx.create_from_string('\\b(?:s|session)\\.').search(code): out.append(file+": Session-shaped dependency")
+		if RegEx.create_from_string('\\b(?:s|session)\\.').search(access): out.append(file+": Session-shaped dependency")
 		if RegEx.create_from_string('(?:preload|load)\\(\\s*[^\\s"\']').search(code): out.append(file+": dynamic script dependency")
 	if file!="components/statistics/component.gd":
-		if RegEx.create_from_string('\\bstats\\.(?:'+RAW_FIELDS+')\\b').search(code): out.append(file+": Statistics state access")
-		if RegEx.create_from_string('\\bstats\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Statistics state access")
-		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.stats\\b').search_all(code):
-			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+RAW_FIELDS+')\\b').search(code): out.append(file+": aliased Statistics state access")
+		if RegEx.create_from_string('\\bstats\\.(?:'+RAW_FIELDS+')\\b').search(access): out.append(file+": Statistics state access")
+		if RegEx.create_from_string('\\bstats\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Statistics state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.stats\\b').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+RAW_FIELDS+')\\b').search(access): out.append(file+": aliased Statistics state access")
 	if not file=="components/chests/component.gd":
-		if RegEx.create_from_string('\\bchests\\.(?:rocks_broken|caches_opened|coffers_opened|_rocks_broken|_caches_opened|_coffers_opened)\\b').search(code): out.append(file+": Chests state access")
-		if RegEx.create_from_string('\\bchests\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Chests state access")
-		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.chests\\b').search_all(code):
-			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:rocks_broken|caches_opened|coffers_opened|_rocks_broken|_caches_opened|_coffers_opened)\\b').search(code): out.append(file+": aliased Chests state access")
+		if RegEx.create_from_string('\\bchests\\.(?:rocks_broken|caches_opened|coffers_opened|_rocks_broken|_caches_opened|_coffers_opened)\\b').search(access): out.append(file+": Chests state access")
+		if RegEx.create_from_string('\\bchests\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Chests state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.chests\\b').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:rocks_broken|caches_opened|coffers_opened|_rocks_broken|_caches_opened|_coffers_opened)\\b').search(access): out.append(file+": aliased Chests state access")
 	if not file=="components/geodes/component.gd":
 		var raw: String="rolls|dry|found|opened|since_best|_rolls|_dry|_found|_opened|_since_best"
-		if RegEx.create_from_string('\\bgeodes\\.(?:'+raw+')\\b').search(code): out.append(file+": Geodes state access")
-		if RegEx.create_from_string('\\bgeodes\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Geodes state access")
-		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.geodes\\b').search_all(code):
-			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(code): out.append(file+": aliased Geodes state access")
+		if RegEx.create_from_string('\\bgeodes\\.(?:'+raw+')\\b').search(access): out.append(file+": Geodes state access")
+		if RegEx.create_from_string('\\bgeodes\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Geodes state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.geodes\\b').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(access): out.append(file+": aliased Geodes state access")
 	if not file=="components/lodes/component.gd":
 		var raw: String="held|broken|dry|since_best|levels|_held|_broken|_dry|_since_best|_levels"
-		if RegEx.create_from_string('\\blodes\\.(?:'+raw+')\\b').search(code): out.append(file+": Lode state access")
-		if RegEx.create_from_string('\\blodes\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Lode state access")
-		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.lodes\\b').search_all(code):
-			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(code): out.append(file+": aliased Lode state access")
+		if RegEx.create_from_string('\\blodes\\.(?:'+raw+')\\b').search(access): out.append(file+": Lode state access")
+		if RegEx.create_from_string('\\blodes\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Lode state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.lodes\\b').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(access): out.append(file+": aliased Lode state access")
 	if not file=="components/kegs/component.gd":
 		var raw: String="stored|progress|thrown|extra|_stored|_progress|_thrown|_extra"
-		if RegEx.create_from_string('\\bkegs\\.(?:'+raw+')\\b').search(code): out.append(file+": Keg state access")
-		if RegEx.create_from_string('\\bkegs\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Keg state access")
-		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.kegs\\b').search_all(code):
-			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(code): out.append(file+": aliased Keg state access")
+		if RegEx.create_from_string('\\bkegs\\.(?:'+raw+')\\b').search(access): out.append(file+": Keg state access")
+		if RegEx.create_from_string('\\bkegs\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Keg state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.kegs\\b').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(access): out.append(file+": aliased Keg state access")
 	if not file=="components/veins/component.gd":
 		var raw: String="rolls|found|since|dry|surveyed|held|carved|seen|fraction|charm|_rolls|_found|_since|_dry|_surveyed|_held|_carved|_seen|_fraction|_charm|_news"
-		if RegEx.create_from_string('\\bveins\\.(?:'+raw+')\\b').search(code): out.append(file+": Vein state access")
-		if RegEx.create_from_string('\\bveins\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Vein state access")
-		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.veins\\b').search_all(code):
-			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(code): out.append(file+": aliased Vein state access")
+		if RegEx.create_from_string('\\bveins\\.(?:'+raw+')\\b').search(access): out.append(file+": Vein state access")
+		if RegEx.create_from_string('\\bveins\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Vein state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.veins\\b').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(access): out.append(file+": aliased Vein state access")
 	if file!="components/wallet/component.gd":
-		if RegEx.create_from_string('\\b(?:wallet|_wallet)\\._state\\b').search(code): out.append(file+": Wallet state access")
-		if RegEx.create_from_string('\\b(?:wallet|_wallet)\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Wallet state access")
-	if file!="domains/ventures/ventures.gd" and RegEx.create_from_string('\\bventures\\.(?:wallet|_wallet)\\b').search(code.replace('"ventures.wallet"','""')): out.append(file+": venture Wallet bypass")
+		if RegEx.create_from_string('\\b(?:wallet|_wallet)\\._state\\b').search(access): out.append(file+": Wallet state access")
+		if RegEx.create_from_string('\\b(?:wallet|_wallet)\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Wallet state access")
+	if file!="domains/ventures/ventures.gd" and RegEx.create_from_string('\\bventures\\.(?:wallet|_wallet)\\b').search(access): out.append(file+": venture Wallet bypass")
 	if file!="components/finds/component.gd":
 		var raw: String="owned|equipped|tries|dry|found|counts|history|growth|_owned|_equipped|_tries|_dry|_found|_counts|_history|_growth|_totals"
-		if RegEx.create_from_string('\\b(?:finds|_finds)\\.(?:'+raw+')\\b').search(code): out.append(file+": Finds state access")
-		if RegEx.create_from_string('\\b(?:finds|_finds)\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Finds state access")
-		if file!="content/finds.gd" and RegEx.create_from_string('\\bventures\\.(?:owned|equipped|tries|dry|found|counts|history|growth)\\b').search(code): out.append(file+": legacy Finds state bypass")
+		if RegEx.create_from_string('\\b(?:finds|_finds)\\.(?:'+raw+')\\b').search(access): out.append(file+": Finds state access")
+		if RegEx.create_from_string('\\b(?:finds|_finds)\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Finds state access")
+		if file!="content/finds.gd" and RegEx.create_from_string('\\bventures\\.(?:owned|equipped|tries|dry|found|counts|history|growth)\\b').search(access): out.append(file+": legacy Finds state bypass")
+	if file!="components/ranks/component.gd":
+		if RegEx.create_from_string('\\branks\\.(?:levels|_levels)\\b').search(access): out.append(file+": Rank state access")
+		if RegEx.create_from_string('\\branks\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Rank state access")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -100,6 +110,8 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'s.ventures.wallet["fuel"]=1').is_empty(): failures.append("Wallet bypass negative fixture missed")
 	if violations("ui/example.gd",'s.ventures.owned.clear()').is_empty(): failures.append("Finds bypass negative fixture missed")
 	if violations("content/finds.gd",'const Hidden=preload("res://domains/mining/grid.gd")').is_empty(): failures.append("support-module import bypass missed")
+	if violations("ui/example.gd",'s.ventures.ranks.levels.clear()').is_empty(): failures.append("Rank state bypass missed")
+	if not violations("components/ranks/component.gd",'const explanation="Costs %s. session.mining.nodes"').is_empty(): failures.append("text mistaken for state access")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

@@ -170,7 +170,7 @@ func _rule_edges() -> void:
 	_op("rock.coffer",[],[_one("coffers")],0,false,"components/chests/component.gd:coffers_earned","%d total; escalating rock thresholds." % Chests.MAX_COFFERS)
 	_op("open.coffer",[_one("coffers")],[_one("skill_points")],0,false,"domains/excavation_session.gd:open_coffer","First nine also raise sigils; finite etching events.")
 	_op("skills.buy",[_one("skill_points")],[],0,false,"domains/skills/skill_tree.gd:buy","Permanent finite tree; points derived, not a separate balance.")
-	_op("study.points",[_one("wallet.fragments")],[_one("skill_points")],0,false,"domains/ventures/ranks.gd:raise","60 fragments for five ranks; also listed as rank costs.")
+	_op("study.points",[_one("wallet.fragments")],[_one("skill_points")],0,false,"components/ranks/component.gd:raise","60 fragments for five ranks; also listed as rank costs.")
 	_op("rock.lode",[],[_one("lode")],0,true,"components/lodes/component.gd:collect","Research required; shown odds and bad-luck limits in drops balance.")
 	_op("lode.shop",[_one("lode")],[],0,false,"components/lodes/component.gd:buy","Finite upgrades retained.")
 	_op("keg.refill",[],[_one("kegs")],Drops.keg_refill_ticks,true,"components/kegs/component.gd:advance_tick","Free timed refill up to capacity, modified by upgrades/effects.")

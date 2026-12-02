@@ -1190,3 +1190,10 @@ Collections, equipment, growth, drop counters and acquisition history now have a
 private Finds owner. Goals-before-Finds ordering, immediate bonus updates, shard
 duplicates, prices, saved fields and Reforge retention stay identical.
 [Migration and verification](development/COMPONENT-FINDS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — permanent venture ranks owner
+
+Permanent rank levels, costs, prerequisites and effects now have a private owner.
+Current facts and an adapter to existing payments replace Session dependencies.
+Gameplay, numeric saved map, text, gates and Reforge retention remain unchanged.
+[Migration and verification](development/COMPONENT-RANKS-2026-12-02.md).

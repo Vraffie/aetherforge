@@ -373,3 +373,18 @@ The architecture suite now restricts support content/contracts and shared chance
 imports as well as eight owner entry scripts; unknown contracts fail registration.
 It rejects recognized legacy Finds state bypasses and production cycles.
 [Ordering and compatibility evidence](development/COMPONENT-FINDS-2026-12-02.md).
+
+## 2026-12-02: Rank facts and existing job-cost capabilities
+
+`components/ranks/component.gd` imports only core Saved, own ranks content,
+`contracts/rank_frame.gd` and `contracts/job_costs.gd`. Ranks content adds only
+shared venture effect text as a dependency. Both contracts import no owner; World
+alone constructs Ranks, snapshots prerequisite facts and binds existing legacy
+job check/debit/description callbacks. A successful raise emits effects only after
+payment and level increment; restore emits none. Combined effects consume a
+detached rank map. New cost types/receipts remain Stage 3.
+
+Legacy Session/Ventures route facts and capabilities through World helpers. The
+architecture manifest now covers nine owners and support modules. State guards
+mask literals/comments before checking access; import checks use original source.
+[Compatibility and verification](development/COMPONENT-RANKS-2026-12-02.md).

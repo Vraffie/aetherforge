@@ -77,3 +77,14 @@ static func finds_field(ventures, field: String, value: Variant) -> void:
 	var saved: Dictionary=ventures.finds_encode()
 	saved[field]=value
 	_replace_finds(ventures,saved)
+
+static func rank_levels(ventures, levels: Dictionary) -> void:
+	var world=preload("res://simulation/world.gd")
+	var replacement=world.create_ranks()
+	replacement.restore(levels)
+	assert(replacement.encode()==levels,"invalid Rank fixture")
+	world.bind_ranks(ventures,replacement)
+static func rank_value(ventures, id: String, value: int) -> void:
+	var levels: Dictionary=ventures.ranks.encode()
+	levels[id]=value
+	rank_levels(ventures,levels)
