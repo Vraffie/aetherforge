@@ -12,7 +12,8 @@ const Farm = preload("res://domains/ventures/farm.gd")
 const FarmContent = preload("res://content/farm.gd")
 const UnlocksBalance = preload("res://content/balance/unlocks.gd")
 
-const CURRENCIES: Array[String] = ["shards", "scrip", "fuel", "reagent", "fragments"]
+const WalletContent=preload("res://content/wallet.gd")
+const CURRENCIES: Array[String]=WalletContent.CURRENCIES
 const LIMIT: int = 9223372036854775807
 const LEVEL_LIMIT: int = 1000000 # For items without a top level.
 const LOG_SIZE: int = 30
@@ -23,7 +24,7 @@ var equipped: Array[String] = [] # Items working in a group with slots.
 var tries: Dictionary = {} # Group id to events rolled.
 var dry: Dictionary = {} # Group id to empty rolls since the last find.
 var found: Dictionary = {} # Group id to finds.
-var wallet: Dictionary = {} # Currency id to amount.
+var _wallet # Public wallet port, injected only by composition; no live balance map.
 var counts: Dictionary = {} # Event name to times it happened.
 var history: Array[String] = [] # The latest finds, oldest first.
 var growth: Dictionary = {} # Item id to events counted towards its next level.
@@ -32,6 +33,13 @@ var ranks = Ranks.new()
 var farm = Farm.new()
 var _totals: Dictionary = {} # Effect to total, worked out from the above.
 var goals = Goals.new() # Trials, tasks, mastery and records.
+
+func _init(wallet = null) -> void:
+	_wallet=wallet
+func wallet_view() -> Dictionary:
+	return _wallet.view() if _wallet!=null else {}
+func spend(currency: String, amount: int) -> bool:
+	return _wallet!=null and _wallet.take(currency,amount)
 
 static func group_of(item: String) -> Dictionary:
 	for group in Content.GROUPS:
@@ -61,7 +69,7 @@ func level(id: String) -> int:
 	return owned.get(id, 0)
 
 func held(currency: String) -> int:
-	return wallet.get(currency, 0)
+	return _wallet.held(currency) if _wallet!=null else 0
 
 func count(event: String) -> int:
 	return counts.get(event, 0)
@@ -92,7 +100,7 @@ func screen_open(s, screen: String) -> bool:
 	return false
 
 func give(currency: String, amount: int) -> void:
-	wallet[currency] = held(currency) + mini(amount, LIMIT - held(currency))
+	if _wallet!=null: _wallet.give(currency,amount)
 
 func _refresh_totals() -> void:
 	_totals.clear()
@@ -198,7 +206,7 @@ func upgrade(s, id: String) -> bool:
 	var price := upgrade_price(id)
 	if price < 0 or held("shards") < price:
 		return false
-	wallet["shards"] -= price
+	if not spend("shards",price): return false
 	owned[id] = level(id) + 1
 	changed(s)
 	return true
@@ -259,7 +267,7 @@ func _strings(values: Dictionary) -> Dictionary:
 	return out
 
 func encode() -> Dictionary:
-	return {"owned": owned, "equipped": equipped, "tries": _strings(tries), "dry": dry, "found": _strings(found), "wallet": _strings(wallet), "counts": _strings(counts), "history": history, "growth": growth, "jobs": jobs.encode(), "ranks": ranks.encode(), "goals": goals.encode(), "farm": farm.encode()}
+	return {"owned": owned, "equipped": equipped, "tries": _strings(tries), "dry": dry, "found": _strings(found), "wallet": _wallet.encode() if _wallet!=null else {}, "counts": _strings(counts), "history": history, "growth": growth, "jobs": jobs.encode(), "ranks": ranks.encode(), "goals": goals.encode(), "farm": farm.encode()}
 
 static func _whole(value: Variant, high: int) -> bool:
 	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= 0 and value <= high and value == floor(value)
@@ -303,7 +311,7 @@ func restore(saved: Variant) -> void:
 			var misses := Saved.cut(empty.get(group.id), 0, group.limit - 1)
 			if misses >= 0:
 				dry[group.id] = misses
-	wallet = _counters(saved.get("wallet"), CURRENCIES)
+	if _wallet!=null: _wallet.restore(saved.get("wallet"))
 	counts = _counters(saved.get("counts"), Content.SOURCES.keys())
 	var lines: Variant = saved.get("history")
 	if lines is Array:

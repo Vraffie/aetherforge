@@ -148,7 +148,7 @@ func _saving() -> void:
 	var back: Dictionary = Codec.new().decode(raw)
 	check(not back.is_empty(), "the save reads")
 	var v = back.session.ventures
-	check(v.owned == s.ventures.owned and v.equipped == s.ventures.equipped and v.dry == s.ventures.dry and v.tries == s.ventures.tries and v.found == s.ventures.found and v.wallet == s.ventures.wallet and v.counts == s.ventures.counts and v.history == s.ventures.history, "everything comes back")
+	check(v.owned == s.ventures.owned and v.equipped == s.ventures.equipped and v.dry == s.ventures.dry and v.tries == s.ventures.tries and v.found == s.ventures.found and v.wallet_view() == s.ventures.wallet_view() and v.counts == s.ventures.counts and v.history == s.ventures.history, "everything comes back")
 	check(back.session.strike_damage() == s.strike_damage() and back.session.mining.ore_percent == s.mining.ore_percent, "bonuses come back")
 	var data: Dictionary = JSON.parse_string(raw)
 	data.erase("ventures")

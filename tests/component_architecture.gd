@@ -3,6 +3,7 @@ extends SceneTree
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
 	"components/statistics/component.gd":["core/saved.gd","content/statistics.gd","contracts/statistics_frame.gd"],
+	"components/wallet/component.gd":["content/wallet.gd"],
 	"components/veins/component.gd":["core/saved.gd","content/materials.gd","content/veins.gd","content/balance/drops.gd","contracts/stock_payment.gd"],
 	"components/kegs/component.gd":["core/saved.gd","core/chance.gd","core/large.gd","contracts/keg_effects.gd","content/kegs.gd","content/balance/drops.gd"],
 	"components/lodes/component.gd":["core/saved.gd","core/chance.gd","content/lodes.gd","content/balance/drops.gd"],
@@ -54,6 +55,10 @@ static func violations(file: String, code: String) -> Array[String]:
 		if RegEx.create_from_string('\\bveins\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Vein state access")
 		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*\\w+\\.veins\\b').search_all(code):
 			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(code): out.append(file+": aliased Vein state access")
+	if file!="components/wallet/component.gd":
+		if RegEx.create_from_string('\\b(?:wallet|_wallet)\\._state\\b').search(code): out.append(file+": Wallet state access")
+		if RegEx.create_from_string('\\b(?:wallet|_wallet)\\.(?:get|set|set_deferred|get_indexed)\\(').search(code): out.append(file+": reflective Wallet state access")
+	if file!="domains/ventures/ventures.gd" and RegEx.create_from_string('\\bventures\\.(?:wallet|_wallet)\\b').search(code.replace('"ventures.wallet"','""')): out.append(file+": venture Wallet bypass")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -75,6 +80,7 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'var ore=s.lodes\nore.levels.clear()').is_empty(): failures.append("Lode alias negative fixture missed")
 	if violations("ui/example.gd",'var rack=s.kegs\nrack.stored=3').is_empty(): failures.append("Keg alias negative fixture missed")
 	if violations("ui/example.gd",'var seam=s.veins\nseam.held[0]=1').is_empty(): failures.append("Vein alias negative fixture missed")
+	if violations("ui/example.gd",'s.ventures.wallet["fuel"]=1').is_empty(): failures.append("Wallet bypass negative fixture missed")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

@@ -1,0 +1,43 @@
+extends SceneTree
+const Wallet=preload("res://components/wallet/component.gd")
+const Content=preload("res://content/wallet.gd")
+const LegacyVentures=preload("res://domains/ventures/ventures.gd")
+var failures: Array[String]=[]
+func check(ok: bool, message: String) -> void:
+	if not ok: failures.append(message)
+func _initialize() -> void:
+	var owner=Wallet.new()
+	check(owner.unlocked() and owner.actions().is_empty(),"standalone stock owner without a new screen/action")
+	var initial:=owner.encode()
+	check(owner.advance(1200) and owner.advance(1200,true) and not owner.advance(-1) and owner.encode()==initial,"clock/away steps never invent currency")
+	owner.give("fuel",10)
+	check(owner.take("fuel",3) and owner.held("fuel")==7,"existing income and spend math")
+	var before:=owner.encode()
+	check(not owner.take("fuel",8) and not owner.take("fuel",-1) and owner.encode()==before,"invalid or insufficient spend leaves funds unchanged")
+	owner.give("fuel",Content.LIMIT)
+	check(owner.held("fuel")==Content.LIMIT,"grant saturates at original maximum")
+	owner.give("reagent",0)
+	var view:=owner.view()
+	view.fuel=0
+	var encoded:=owner.encode()
+	encoded.fuel="0"
+	check(owner.held("fuel")==Content.LIMIT and owner.encode().reagent=="0","detached data and legacy zero-entry serialization")
+	var restored=Wallet.new()
+	restored.restore(owner.encode())
+	check(restored.held("fuel")==Content.LIMIT and not restored.encode().has("reagent"),"legacy zero cleanup on restore preserved")
+	restored.restore({"shards":"9","scrip":"07","fuel":3,"reagent":"0","fragments":"-1","unknown":"8"})
+	check(restored.view()=={"shards":9},"restore retains positive canonical known IDs only")
+	restored.restore(null)
+	check(restored.view().is_empty(),"missing wallet section retains original replacement defaults")
+	var disconnected=LegacyVentures.new()
+	disconnected.give("fuel",10)
+	check(disconnected.held("fuel")==0 and not disconnected.spend("fuel",1),"legacy consumer with missing provider safely disables tie")
+	var connected=LegacyVentures.new(owner)
+	check(connected.held("fuel")==owner.held("fuel"),"consumer uses only injected public interface")
+	var projection:=connected.wallet_view()
+	projection.fuel=0
+	check(connected.held("fuel")==Content.LIMIT,"legacy facade exposes detached projection")
+	check(owner.reforge_policy()=={"kept":["ventures.wallet"],"reset":[]},"nested saved wallet retained through Reforge")
+	for message in failures: printerr(message)
+	print(JSON.stringify({"suite":"wallet_component","passed":failures.is_empty(),"failures":failures}))
+	quit(0 if failures.is_empty() else 1)

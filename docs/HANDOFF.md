@@ -547,3 +547,12 @@ Twenty historical whole-save traces/news match and pacing stays byte-identical.
 capture inspected outside repo. Next: venture Wallet, then Finds, Ranks, Goals.
 No new chain content or push/PR/merge. Stage 2 is not complete; final prestige/
 floor-limit migration remains last and requires permission.
+
+## 2026-12-02: Stage 2 in progress — venture Wallet
+
+Veins is local commit `6475f49` (66/66 official Godot 4.4.1 checks). The venture
+Wallet is extracted with unchanged IDs and nested saved data. Twenty-four
+historical whole-save traces match and pacing stays byte-identical.
+[Migration and evidence](development/COMPONENT-WALLET-2026-12-02.md).
+Next: Finds, then Ranks/Goals individually. No new chains or push/PR/merge.
+Stage 2 remains incomplete; final prestige/floor-limit migration needs permission.

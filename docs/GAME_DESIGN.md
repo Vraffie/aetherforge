@@ -1176,3 +1176,10 @@ Veins now owns surveys, carvings, stocks, pity, fractions, seen versions and fin
 announcements. Surveys consume the same existing bars through a public payment
 port, then the same held veins. Rewards, costs, gates, saves and Reforge retention
 remain identical. [Migration and verification](development/COMPONENT-VEINS-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — venture Wallet owner
+
+The five existing venture currencies now have a private Wallet owner and public
+grants/spends. Saved nesting, income, prices, caps, zero-entry load behavior and
+Reforge retention remain unchanged. No new currency or screen.
+[Migration and verification](development/COMPONENT-WALLET-2026-12-02.md).

@@ -340,3 +340,15 @@ Legacy Session still schedules collection and effects; UI queries detached
 projections and affordability. The architecture manifest now covers six owners
 and recognized private access plus all production import cycles.
 [Save and behavior evidence](development/COMPONENT-VEINS-2026-12-02.md).
+
+## 2026-12-02: enforced venture Wallet boundary
+
+`components/wallet/component.gd` may import only `content/wallet.gd`; only World
+imports its constructor in production. World now also constructs the legacy
+Ventures adapter with this public provider. Ventures owns no balance dictionary;
+its existing held/give/spend/serialization methods delegate to the provider. Jobs
+uses the existing facade until its own move. No sibling implementation is imported
+by Wallet; projections are detached and its nested saved section remains unchanged.
+The architecture manifest covers seven owners and rejects raw venture-wallet
+bypasses, while recognizing the literal saved-key ID as data.
+[Compatibility details](development/COMPONENT-WALLET-2026-12-02.md).

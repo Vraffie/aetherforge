@@ -73,7 +73,7 @@ static func pay(s, cost: Dictionary) -> void:
 		elif kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
 			s.refinery.stock[kind.trim_prefix("bar").to_int()] -= cost[kind]
 		else:
-			s.ventures.wallet[kind] -= cost[kind]
+			s.ventures.spend(kind,cost[kind])
 
 static func _most(effect: String) -> int:
 	var total := 0

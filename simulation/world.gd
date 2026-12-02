@@ -1,6 +1,8 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const Wallet = preload("res://components/wallet/component.gd")
+const LegacyVentures = preload("res://domains/ventures/ventures.gd")
 const Veins = preload("res://components/veins/component.gd")
 const StockPayment = preload("res://contracts/stock_payment.gd")
 const Kegs = preload("res://components/kegs/component.gd")
@@ -35,3 +37,8 @@ static func create_veins():
 static func stock_payment(provider = null):
 	if provider==null: return StockPayment.new()
 	return StockPayment.new(provider.can_take_stock,provider.take_stock)
+
+static func create_wallet():
+	return Wallet.new()
+static func create_ventures():
+	return LegacyVentures.new(create_wallet())

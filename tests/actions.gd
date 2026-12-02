@@ -169,7 +169,7 @@ func _play_everything() -> String:
 	run.call("set_pins", {"ids": ["skills", "forge"]})
 	s.ventures.owned["card_pickman"] = 1
 	run.call("venture_equip", {"id": "card_pickman"})
-	s.ventures.wallet["shards"] = 10
+	s.ventures.give("shards",10-s.ventures.held("shards"))
 	run.call("venture_upgrade", {"id": "card_pickman"})
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 20)
 	run.call("venture_start", {"id": "cast"})
