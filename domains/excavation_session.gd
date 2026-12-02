@@ -40,8 +40,7 @@ var kegs = World.create_kegs()
 var veins = World.create_veins()
 var bench = Bench.new()
 var bastion = Bastion.new()
-var access: Array[String] = [] # Ladder ids a save from before the ladder keeps.
-var fresh: Array[String] = [] # Screens a guardian added something to, not opened since.
+var navigation = World.create_navigation()
 var automation_unlocked: bool = false
 var temper: int = 0 # Unspent; Reforge pays it.
 var heirlooms: Dictionary = {} # Unlocked ones, id to level.
@@ -50,7 +49,6 @@ var heirloom_seed: int = 0 # Fixes the Heirloom order and geode results. The scr
 var reforges: int = 0
 var skills = World.create_skills() # Owned skills, in the order bought.
 var automata = Swarm.new()
-var pins: Array[String] = Screens.DEFAULT_PINS.duplicate() # Screens on the bottom bar, in order.
 var stats = World.create_statistics()
 var ventures = World.create_ventures() # The smaller systems: collections and the like.
 var tactics = Tactics.new() # Bastion loadout, tactic cards, modules and presets.
@@ -76,10 +74,7 @@ func best_floor() -> int:
 	return maxi(stats.recorded_floor(), mining.deepest)
 
 func set_pins(ids: Array) -> bool:
-	if not Screens.valid(ids) or Array(pins) == ids:
-		return false
-	pins.assign(ids)
-	return true
+	return navigation.set_pins(ids)
 
 func buy_skill(id: String) -> bool:
 	return SkillTree.buy(self, id)
@@ -308,17 +303,11 @@ func _reward_guardian(index: int) -> void:
 	ventures.event(self, "guardian")
 	automata.cogs += mini(guardian_cogs(index), LIMIT - automata.cogs)
 	mining.ceiling = guardians.ceiling()
-	for id in Ladder.RUNGS[index].opens:
-		var screen := Ladder.screen_of(id)
-		if not access.has(id) and not fresh.has(screen):
-			fresh.append(screen)
+	navigation.mark_openings(Ladder.RUNGS[index].opens)
 
 # Drops the "New" mark of a screen the player has opened.
 func see_screen(id: String) -> bool:
-	if not fresh.has(id):
-		return false
-	fresh.erase(id)
-	return true
+	return navigation.see_screen(id)
 
 func start_research(id: String) -> bool:
 	return research.start(self, id)

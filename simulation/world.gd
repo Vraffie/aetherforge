@@ -1,6 +1,7 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const Navigation=preload("res://components/navigation/component.gd")
 const Guide=preload("res://components/guide/component.gd")
 const LegacyGuide=preload("res://domains/guided_start.gd")
 const GuideFrame=preload("res://contracts/guide_frame.gd")
@@ -279,7 +280,7 @@ static func create_research():
 static func bind_research_provider(adapter, owner) -> void:
 	adapter.attach_provider(owner)
 static func research_gate(session, id: String) -> bool:
-	return Ladder.has(session,"research."+id) if session.guardians!=null else session.access.has("research."+id)
+	return Ladder.has(session,"research."+id) if session.guardians!=null else session.navigation.has_access("research."+id)
 static func research_can_pay(session, bars: Dictionary, marks: int) -> bool:
 	if session.refinery==null or (marks>0 and (session.bastion==null or session.bastion.marks<marks)): return false
 	var costs: Array=[]
@@ -318,3 +319,6 @@ static func guide_frame(s)->Dictionary:
 
 static func create_guide_owner():
 	return Guide.new()
+
+static func create_navigation():
+	return Navigation.new()

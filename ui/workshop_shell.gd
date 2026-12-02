@@ -280,7 +280,7 @@ func _bar_button(id: String, art_id: String, title: String, action: Callable) ->
 	mobile_buttons[id] = button
 
 func _refresh_bar(model, current: String) -> void:
-	var pins: Array = model.pins
+	var pins: Array = model.navigation.pins()
 	var order: Array = []
 	var away: bool = current != "excavation" or panel_shown()
 	for place in [pins[0] if pins.size() > 0 else null, pins[1] if pins.size() > 1 else null, "", "close" if away else null, pins[2] if pins.size() > 2 else null]:
@@ -308,12 +308,12 @@ func _refresh_bar(model, current: String) -> void:
 		button.tooltip_text = Unlocks.goal(model, id) if not available else button.caption.text
 		var words := ""
 		var colour := P.AMBER
-		if screen and available and model.fresh.has(id):
+		if screen and available and model.navigation.fresh().has(id):
 			words = "New"
 		elif screen and _status(model, id).a > 0:
 			words = {"excavation":"Guardian", "forge":"Busy", "research":"Ready", "reforge":"Ready"}.get(id, "")
 			colour = _status(model, id)
-		elif id == "" and model.fresh.any(func(other): return not pins.has(other) and Unlocks.open(model, other)):
+		elif id == "" and model.navigation.fresh().any(func(other): return not pins.has(other) and Unlocks.open(model, other)):
 			words = "New"
 		button.set_note(words, colour)
 

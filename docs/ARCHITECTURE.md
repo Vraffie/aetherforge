@@ -532,3 +532,22 @@ Reforge behavior are unchanged. Seventeen owners are enforced by
 the manifest, with allowed support imports, recognized raw/alias/reflection state
 bypasses and production cycles. Navigation is a separate next extraction.
 [Evidence](development/COMPONENT-GUIDE-2026-12-02.md).
+
+## 2026-12-02: Navigation lists and notifications
+
+World alone constructs `components/navigation/component.gd`. Its only imports are
+`content/screens.gd` and `content/ladder.gd`, both dependency-free metadata/pure
+validation modules. Domain paths remain compatibility facades. The owner exposes
+detached pins/access/fresh projections, entitlement/marker queries, pin/seen actions,
+opening notifications, separate tolerant restore points, encode/restore and
+unlock/retention/no-op clock queries. No Session or sibling implementation imports.
+
+Existing Ladder guardian queries and earned-before migration stay in place;
+notifications receive the same declared opening IDs. Aggregate persistence keeps
+all three top-level keys and restores them at the same original points. Session
+holds one Navigation provider instead of three arrays. The only prestige edit
+updates KEPT.session classification to that provider; pay/reset/floor rules remain
+untouched and prestige extraction is still deferred. UI uses public projections
+and unchanged Game actions. Eighteen owners/support imports, recognized state/
+alias/reflection/legacy bypasses and production cycles are enforced.
+[Compatibility evidence](development/COMPONENT-NAVIGATION-2026-12-02.md).

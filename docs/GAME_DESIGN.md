@@ -1261,3 +1261,11 @@ Stage 2 moves the guide's step/pause state into its own component. Objectives,
 text, destination, pause/resume and explicit finish behavior remain unchanged.
 Progress still updates at the existing UI refresh site, not on a new timer. Old
 or damaged guide sections still leave the save playable with guidance paused.
+
+## 2026-12-02: Navigation state ownership
+
+Stage 2 moves pins, retained legacy access and unseen-screen markers into one
+private Navigation component. The three top-level saved lists, screen IDs, pin
+capacity, guardian unlock rules and legacy access migration remain unchanged.
+Empty pins remain a choice; notification lists are not limited by pin capacity.
+Reforge keeps the same selections and entitlements. No screens or features added.

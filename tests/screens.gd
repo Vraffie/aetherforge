@@ -33,26 +33,27 @@ func _initialize() -> void:
 func _pinning() -> void:
 	var game = Game.new(Session.new())
 	var s = game.session
-	check(s.pins == Screens.DEFAULT_PINS and Screens.valid(Screens.DEFAULT_PINS), "a new game starts with the default pins")
+	check(s.navigation.pins() == Screens.DEFAULT_PINS and Screens.valid(Screens.DEFAULT_PINS), "a new game starts with the default pins")
 	for ids in [["excavation", "bastion", "forge", "skills"], ["skills", "skills"], ["nothing"], [1], [null], Screens.DEFAULT_PINS.duplicate()]:
 		check(game.act("set_pins", {"ids": ids}).error == "refused", "refuses %s" % str(ids))
-	check(s.pins == Screens.DEFAULT_PINS, "refusals leave the pins")
+	check(s.navigation.pins() == Screens.DEFAULT_PINS, "refusals leave the pins")
 	var wanted := ["reforge", "skills", "automatons"]
-	check(game.act("set_pins", {"ids": wanted}).ok and Array(s.pins) == wanted, "pins are kept in the order given")
+	check(game.act("set_pins", {"ids": wanted}).ok and Array(s.navigation.pins()) == wanted, "pins are kept in the order given")
 	wanted.append("forge")
-	check(s.pins.size() == 3, "the game keeps its own copy")
-	check(game.act("set_pins", {"ids": []}).ok and s.pins.is_empty(), "the bar can be left empty")
-	s.pins.append("forge")
-	check(Screens.DEFAULT_PINS == ["excavation", "bastion", "forge"] and Session.new().pins == Screens.DEFAULT_PINS, "the defaults are not shared")
+	check(s.navigation.pins().size() == 3, "the game keeps its own copy")
+	check(game.act("set_pins", {"ids": []}).ok and s.navigation.pins().is_empty(), "the bar can be left empty")
+	var detached_pins:Array=s.navigation.pins()
+	detached_pins.append("forge")
+	check(Screens.DEFAULT_PINS == ["excavation", "bastion", "forge"] and Session.new().navigation.pins() == Screens.DEFAULT_PINS, "the defaults are not shared")
 
 func _saving() -> void:
 	var s = Session.new()
 	for pins in [["skills", "reforge"], []]:
 		s.set_pins(pins)
-		check(Array(codec.decode(codec.encode(s, 1)).session.pins) == pins, "%s survives a reload" % str(pins))
+		check(Array(codec.decode(codec.encode(s, 1)).session.navigation.pins()) == pins, "%s survives a reload" % str(pins))
 	var state: Dictionary = JSON.parse_string(codec.encode(s, 1))
 	state.erase("pins")
-	check(codec.decode(JSON.stringify(state)).session.pins == Screens.DEFAULT_PINS, "an earlier save gets the default pins")
+	check(codec.decode(JSON.stringify(state)).session.navigation.pins() == Screens.DEFAULT_PINS, "an earlier save gets the default pins")
 	# Odd lists never cost the player the save.
 	var cases := [
 		["forge", Screens.DEFAULT_PINS], [null, Screens.DEFAULT_PINS], [7, Screens.DEFAULT_PINS],
@@ -62,12 +63,12 @@ func _saving() -> void:
 	for case in cases:
 		state.pins = case[0]
 		var loaded: Dictionary = codec.decode(JSON.stringify(state))
-		check(not loaded.is_empty() and Array(loaded.session.pins) == Array(case[1]), "restores %s" % str(case[0]))
+		check(not loaded.is_empty() and Array(loaded.session.navigation.pins()) == Array(case[1]), "restores %s" % str(case[0]))
 	s.set_pins(["reforge"])
 	s.mining.deepest = PrestigeBalance.gate_level
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	s.bastion.best[0] = 1
-	check(Reforge.apply(s, Reforge.preview(s).revision) and s.pins == ["reforge"], "Reforge keeps the pins")
+	check(Reforge.apply(s, Reforge.preview(s).revision) and s.navigation.pins() == ["reforge"], "Reforge keeps the pins")
 
 func _locked(s) -> Array:
 	return Screens.IDS.filter(func(id): return not Unlocks.open(s, id))
@@ -90,17 +91,17 @@ func _ladder() -> void:
 	check(not s.buy_bench("clockwork") and not s.research.can_start(s, "lodes"), "the bench and research wait for their guardian")
 	s.guardians.beaten = 6
 	s._reward_guardian(5)
-	check(s.fresh == ["research"], "two projects on one screen mark it once")
+	check(s.navigation.fresh() == ["research"], "two projects on one screen mark it once")
 	s.guardians.beaten = 7
 	s._reward_guardian(6)
-	check(s.fresh == ["research", "reforge"] and s.buy_bench("clockwork"), "the bench item opens and marks Reforge")
+	check(s.navigation.fresh() == ["research", "reforge"] and s.buy_bench("clockwork"), "the bench item opens and marks Reforge")
 	s.temper = 0
 	s.refinery.stock.fill(0)
 	s.bastion.marks = 0
 	s.reforges = 1
 	var loaded = codec.decode(codec.encode(s, 1)).session
-	check(loaded.fresh == s.fresh and loaded.access.is_empty(), "the marks survive a reload")
-	check(s.see_screen("research") and not s.see_screen("research") and s.fresh == ["reforge"], "a mark goes once")
+	check(loaded.navigation.fresh() == s.navigation.fresh() and loaded.navigation.access().is_empty(), "the marks survive a reload")
+	check(s.see_screen("research") and not s.see_screen("research") and s.navigation.fresh() == ["reforge"], "a mark goes once")
 	# A save from before the ladder keeps what it could already use.
 	var old = Session.new()
 	old.mining.deepest = 4
@@ -112,14 +113,14 @@ func _ladder() -> void:
 	check(Ladder.has(kept, "research.atlas") and not Ladder.has(kept, "bench.clockwork"), "every project, no bench yet")
 	kept.guardians.beaten = 2
 	kept._reward_guardian(1)
-	check(kept.fresh == ["market"], "a new opening is marked")
+	check(kept.navigation.fresh() == ["market"], "a new opening is marked")
 	kept._reward_guardian(2)
-	check(kept.fresh == ["market"], "what the save already had is not")
-	check(Array(codec.decode(codec.encode(kept, 1)).session.access) == Array(kept.access), "kept access survives a reload")
+	check(kept.navigation.fresh() == ["market"], "what the save already had is not")
+	check(Array(codec.decode(codec.encode(kept, 1)).session.navigation.access()) == Array(kept.navigation.access()), "kept access survives a reload")
 	state.access = ["market", "nothing", 4, "market"]
 	state.fresh = ["skills", "nothing", 4, "skills"]
 	var odd = codec.decode(JSON.stringify(state)).session
-	check(Array(odd.access) == ["market"] and Array(odd.fresh) == ["skills"], "odd lists never cost the save")
+	check(Array(odd.navigation.access()) == ["market"] and Array(odd.navigation.fresh()) == ["skills"], "odd lists never cost the save")
 
 # Planned features are listed greyed, and nothing about them can be pressed.
 func _upcoming() -> void:

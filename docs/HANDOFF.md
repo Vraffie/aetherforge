@@ -672,3 +672,13 @@ checks passed on Godot 4.4.1; 80 whole-save traces and same-seed pacing match.
 Fresh/progressed phone/desktop guide captures inspected outside the repository.
 See [Guide report](development/COMPONENT-GUIDE-2026-12-02.md).
 Next: navigation, then Automatons. Stage 2 remains incomplete; local commits only.
+
+## 2026-12-02 — Stage 2 Navigation owner
+
+Eighteen owners extracted. Navigation owns pins/access/fresh; saved keys, unlock
+rules and migration order remain identical. Reforge only updates classification
+metadata to name the retained owner. All 78 required checks passed on Godot 4.4.1;
+86 whole-save traces and same-seed pacing match. Fresh/progressed phone/desktop
+menu captures inspected outside the repo.
+See [Navigation report](development/COMPONENT-NAVIGATION-2026-12-02.md).
+Next: Automatons. Stage 2 remains incomplete; prestige/floor-limit ownership last.

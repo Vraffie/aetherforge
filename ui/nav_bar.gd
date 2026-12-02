@@ -30,14 +30,14 @@ func _add(group: ButtonGroup, art_id: String, title: String) -> ScreenButton:
 # not on the bar lights up the main menu, where it was opened from. A pinned screen
 # that is still locked is greyed out; the main menu shows its goal.
 func show_state(session, current: String) -> void:
-	var pins: Array[String] = session.pins
+	var pins: Array[String] = session.navigation.pins()
 	for id in Screens.IDS:
 		buttons[id].visible = pins.has(id)
 		var open := Unlocks.open(session, id)
 		buttons[id].set_greyed(not open)
-		_mark(buttons[id], open and session.fresh.has(id))
+		_mark(buttons[id], open and session.navigation.fresh().has(id))
 	# What is not on the bar is found through the menu, so the menu carries its mark.
-	_mark(menu_button, session.fresh.any(func(id): return not pins.has(id) and Unlocks.open(session, id)))
+	_mark(menu_button, session.navigation.fresh().any(func(id): return not pins.has(id) and Unlocks.open(session, id)))
 	for i in range(pins.size()):
 		move_child(buttons[pins[i]], i)
 	move_child(menu_button, -1)

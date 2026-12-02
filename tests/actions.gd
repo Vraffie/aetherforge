@@ -127,7 +127,7 @@ func _play_everything() -> String:
 	run.call("fill_contract")
 	run.call("challenge_guardian") # The first one, with floor 20 reached.
 	run.call("throw_keg") # Open, with floor 20 reached.
-	s.fresh.assign(["research"])
+	s.navigation.restore_fresh(["research"])
 	run.call("see_screen", {"id": "research"})
 	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"held":100})
 	run.call("buy_lode_upgrade", {"id": "edge"})

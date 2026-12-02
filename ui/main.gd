@@ -501,7 +501,7 @@ func _build_navigation(parent: Control) -> void:
 		reforge_page.disarm()
 		menu_page.set_editing(false)
 		open_all_result.hide()
-		if session.fresh.has(_current_screen()):
+		if session.navigation.fresh().has(_current_screen()):
 			_do("see_screen", {"id": _current_screen()})
 		_refresh_navigation())
 
@@ -814,7 +814,7 @@ func _refresh_guardian() -> void:
 		var index: int = session.guardians.beaten - 1
 		var reward: Dictionary = Guardians.reward(index)
 		var opens: Array = Ladder.RUNGS[index].opens
-		var gained := "" if opens.all(func(id): return session.access.has(id)) else "\nOpened: %s" % Ladder.RUNGS[index].gives
+		var gained := "" if opens.all(func(id): return session.navigation.access().has(id)) else "\nOpened: %s" % Ladder.RUNGS[index].gives
 		mine_floor.announce("%s beaten!\n+%d %s, +%d Cogs\nLevel limit %d%s" % [Ladder.title(index), reward.bars, Materials.item_name(reward.item, reward.bars), session.guardian_cogs(index), session.level_limit(), gained])
 	guardians_seen = session.guardians.beaten
 

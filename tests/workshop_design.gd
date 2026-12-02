@@ -29,7 +29,7 @@ func fixture(progressed: bool):
 		s.xp.restore(preload("res://domains/player_level.gd").total_for(30))
 		s.refinery.stock.fill(9223372036854775807)
 		s.mining.ores.fill(9223372036854775807)
-		s.pins.assign(["settings", "market", "reforge"])
+		s.navigation.restore_pins(["settings", "market", "reforge"])
 	return s
 func _run() -> void:
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
