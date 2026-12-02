@@ -59,6 +59,16 @@ const PERKS: Array = [
 	{"id": "shatter", "title": "Shatter", "effects": {"pierce": 30}},
 	{"id": "splinters", "title": "Splinters", "effects": {"scatter": 15}},
 	{"id": "repairs", "title": "Field repairs", "effects": {"mend": 3}},
+	{"id": "sharp", "title": "Sharpshooter", "effects": {"crit": 10}},
+	{"id": "shove", "title": "Concussion", "effects": {"knock": 15}},
+	{"id": "barbs", "title": "Barbed wire", "effects": {"thorns": 30}},
+	{"id": "plates", "title": "Spare plates", "effects": {"shield": 12}},
+	{"id": "trickle", "title": "Trickle cells", "effects": {"regen": 1}},
+	{"id": "might", "title": "Heavy loads", "effects": {"damage": 12}},
+	{"id": "tailwind", "title": "Tailwind", "effects": {"tempo": 8, "charge": 10}},
+	{"id": "hardened", "title": "Hardened shell", "effects": {"health": 12, "mend": 1}},
+	{"id": "tally", "title": "Tally marks", "effects": {"marks": 10, "charge": 10}},
+	{"id": "lancer", "title": "Lancer tips", "effects": {"pierce": 15, "range": 40}},
 ]
 
 # Automatic powers: one is carried, and it goes off by itself. `unlock` says what
@@ -79,6 +89,16 @@ const CARDS: Array = [
 	{"id": "scavenger", "title": "Scavenger", "gain": {"charge": 20}, "cost": {"damage": -10}, "counter": ""},
 	{"id": "tithe", "title": "Tithe", "gain": {"marks": 12}, "cost": {"charge": -25}, "counter": ""},
 	{"id": "longwatch", "title": "Long watch", "gain": {"range": 60}, "cost": {"charge": -10}, "counter": "Veilers"},
+	{"id": "keen", "title": "Hairline sights", "gain": {"crit": 6}, "cost": {"tempo": -8}, "counter": "elites and bosses"},
+	{"id": "hammer", "title": "Hammer rounds", "gain": {"knock": 8}, "cost": {"damage": -6}, "counter": "skitter packs"},
+	{"id": "barbed", "title": "Barbed plating", "gain": {"thorns": 20}, "cost": {"health": -10}, "counter": "skitter packs"},
+	{"id": "patch", "title": "Patch kit", "gain": {"mend": 1}, "cost": {"damage": -8}, "counter": "long waves"},
+	{"id": "wardcells", "title": "Ward cells", "gain": {"regen": 1}, "cost": {"health": -10}, "counter": "long waves"},
+	{"id": "quickfire", "title": "Quickfire", "gain": {"tempo": 12}, "cost": {"damage": -8}, "counter": ""},
+	{"id": "hollow", "title": "Hollow points", "gain": {"damage": 12}, "cost": {"range": -30}, "counter": ""},
+	{"id": "prey", "title": "Marked prey", "gain": {"marks": 8}, "cost": {"tempo": -6}, "counter": ""},
+	{"id": "bulwark", "title": "Bulwark", "gain": {"health": 15}, "cost": {"range": -25}, "counter": "Siege engines"},
+	{"id": "harvest", "title": "Harvest drive", "gain": {"charge": 12, "marks": 5}, "cost": {"health": -10}, "counter": ""},
 ]
 
 # Rings open around the core as tiers open; each holds sockets of its own.
@@ -98,6 +118,16 @@ const MODULES: Array = [
 	{"id": "dynamo", "title": "Dynamo", "socket": "shield", "effects": {"regen": 2, "shield": -10}},
 	{"id": "salvager", "title": "Salvager", "socket": "utility", "effects": {"charge": 40, "marks": -25}},
 	{"id": "ledger", "title": "War ledger", "socket": "utility", "effects": {"marks": 25, "charge": -20}},
+	{"id": "railspike", "title": "Rail spike", "socket": "weapon", "effects": {"pierce": 25, "tempo": -15}},
+	{"id": "splitter", "title": "Splitter", "socket": "weapon", "effects": {"scatter": 20, "damage": -10}},
+	{"id": "lens", "title": "Focus lens", "socket": "weapon", "effects": {"crit": 15, "range": -50}},
+	{"id": "mantle", "title": "Thorn mantle", "socket": "core", "effects": {"thorns": 40, "health": -10}},
+	{"id": "seed", "title": "Reactor seed", "socket": "core", "effects": {"charge": 25, "health": -15}},
+	{"id": "rebuilder", "title": "Rebuilder", "socket": "core", "effects": {"mend": 5, "damage": -8}},
+	{"id": "repulsor", "title": "Repulsor", "socket": "shield", "effects": {"knock": 25, "shield": -10}},
+	{"id": "aegis", "title": "Aegis coil", "socket": "shield", "effects": {"regen": 3, "tempo": -10}},
+	{"id": "prospector", "title": "Prospector", "socket": "utility", "effects": {"marks": 15, "charge": 15, "damage": -10}},
+	{"id": "finder", "title": "Rangefinder", "socket": "utility", "effects": {"range": 120, "tempo": -8}},
 ]
 
 # Finds from cleared waves: `percent` a roll, certain once `limit` - 1 rolls came up
