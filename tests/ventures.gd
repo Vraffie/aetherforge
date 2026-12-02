@@ -62,7 +62,7 @@ func _group(id: String) -> Dictionary:
 
 func _finds() -> void:
 	var s = Session.new()
-	s.heirloom_seed = 5
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":5})
 	var cards := _group("cards")
 	var longest := 0
 	var since := 0
@@ -78,14 +78,14 @@ func _finds() -> void:
 	check(s.ventures.held("shards") > 0, "copies past the top pay shards")
 	check(s.ventures.count("rock") == 3000, "events are counted")
 	var first = Session.new()
-	first.heirloom_seed = 5
+	preload("res://tests/component_fixture.gd").prestige(first.prestige,{"heirloom_seed":5})
 	first.ventures.event(first, "guardian")
 	check(first.ventures.finds_view().owned.size() == 1, "a guardian gives a relic")
 	for i in range(2):
 		first.ventures.event(first, "guardian")
 	check(first.ventures.finds_view().owned.size() == 3, "missing items come first")
 	var twin = Session.new()
-	twin.heirloom_seed = 5
+	preload("res://tests/component_fixture.gd").prestige(twin.prestige,{"heirloom_seed":5})
 	for i in range(3):
 		twin.ventures.event(twin, "guardian")
 	check(twin.ventures.finds_view().owned == first.ventures.finds_view().owned, "the same seed finds the same")
@@ -133,7 +133,7 @@ func _effects() -> void:
 
 func _saving() -> void:
 	var s = Session.new()
-	s.heirloom_seed = 9
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":9})
 	for i in range(500):
 		s.ventures.event(s, "rock")
 	s.ventures.event(s, "guardian")
@@ -159,7 +159,7 @@ func _saving() -> void:
 	check(not odd.is_empty(), "bad values never refuse a save")
 	v = odd.session.ventures
 	check(v.finds_view().owned == {"relic_seal": 2} and v.finds_view().equipped.is_empty() and v.held("shards") == 0 and v.finds_view().dry.is_empty() and v.finds_view().history.is_empty(), "bad values are dropped")
-	s.reforges = 0
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":0})
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
@@ -335,7 +335,7 @@ func _job_saving() -> void:
 	for i in range(36000):
 		many.advance(1)
 	check(one.ventures.encode() == many.ventures.encode(), "batches and single ticks agree")
-	s.reforges = 0
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":0})
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
@@ -394,7 +394,7 @@ func _ranks() -> void:
 	var odd: Dictionary = Codec.new().decode(JSON.stringify(data))
 	check(not odd.is_empty() and odd.session.ventures.ranks.levels_view().is_empty(), "bad ranks are dropped")
 	var levels: Dictionary = v.ranks.levels_view().duplicate()
-	s.reforges = 0
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":0})
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))

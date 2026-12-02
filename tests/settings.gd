@@ -99,7 +99,7 @@ func _recovery() -> void:
 		_clear_slot(slot)
 		var codec := Save.new()
 		var s := Session.new()
-		s.heirloom_seed = 5
+		preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":5})
 		preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":7})
 		s.start_run()
 		var now := int(Time.get_unix_time_from_system())

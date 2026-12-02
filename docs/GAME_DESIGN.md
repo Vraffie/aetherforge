@@ -1327,3 +1327,11 @@ Bench becomes its own Stage 2 component for upgrades and automatic-Reforge
 settings. Prices, effects, gates, wait choices and kept ownership remain unchanged.
 Saved legacy floor settings remain payload only; the trigger still uses player
 level. Reforge restarts the same wait. No offline Reforge or new upgrade added.
+
+## 2026-12-02: Prestige ownership, unchanged level-based Reforge
+
+Stage 2 moves Temper, Reforge count, Heirlooms/Great Heirlooms and their seed into
+Prestige. Level-based pay, first-wave requirement, prices, unlock selection and
+reset/retention behavior remain unchanged. Bench spends Temper through the same
+public currency port. Legacy Heat and existing ownership still load. No currency,
+price, floor/level limit, payout, gate or progression feature changes are added.

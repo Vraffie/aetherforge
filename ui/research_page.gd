@@ -131,7 +131,7 @@ func show_state(s) -> void:
 		if armed == id:
 			var others: Array = research.cancelled_with(id).slice(1)
 			var warning: String = "" if others.is_empty() else " This also cancels %s." % title_list(others)
-			var kept: String = "The price comes back." if research.state_view().queue[i].paid == s.reforges else "Paid before a Reforge: the price does not come back."
+			var kept: String = "The price comes back." if research.state_view().queue[i].paid == s.prestige.reforges() else "Paid before a Reforge: the price does not come back."
 			note_label.text = "Progress will be lost. %s%s" % [kept, warning]
 	note_label.visible = note_label.text != ""
 	for project in Research.PROJECTS:

@@ -74,7 +74,7 @@ func _initialize() -> void:
 	partial.refinery=null
 	kept=free_marks.encode()
 	check(free_marks.cancel(partial,"survey")==0 and free_marks.encode()==kept,"missing Forge preserves current-epoch queue")
-	partial.reforges=1
+	preload("res://tests/component_fixture.gd").prestige(partial.prestige,{"reforges":1})
 	check(free_marks.cancel(partial,"survey")==1,"actual old-epoch cancellation succeeds without Forge")
 	partial.bastion=bastion
 	partial.refinery=forge

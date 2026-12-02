@@ -299,14 +299,14 @@ func show_state(session) -> void:
 	if armed != "" and armed != shown.revision:
 		disarm()
 		_notice("The offer changed. Check it and choose again.")
-	temper_label.text = "%d Temper unspent  ·  reforged %d %s\nTemper does nothing until you spend it on Heirlooms or the Bench." % [session.temper, session.reforges, "time" if session.reforges == 1 else "times"]
+	temper_label.text = "%d Temper unspent  ·  reforged %d %s\nTemper does nothing until you spend it on Heirlooms or the Bench." % [session.prestige.temper(), session.prestige.reforges(), "time" if session.prestige.reforges() == 1 else "times"]
 	if shown.available:
 		offer_label.text = "Reforge now: +%d Temper, for %d unspent.\n%s" % [shown.temper_gain, shown.temper_after, _pay_words(session)]
 	elif not Reforge.defense_ready(session):
 		offer_label.text = "First Reforge: reach player level %d (%d/%d) and clear Bastion tier 1, wave 1." % [PrestigeBalance.gate_level, mini(session.player_level(), PrestigeBalance.gate_level), PrestigeBalance.gate_level]
 	elif session.player_level() < PrestigeBalance.gate_level:
 		offer_label.text = "Reach player level %d to Reforge. Current level: %d." % [PrestigeBalance.gate_level, session.player_level()]
-	elif session.reforges >= Reforge.COUNT_MAX:
+	elif session.prestige.reforges() >= Reforge.COUNT_MAX:
 		offer_label.text = "Reforge limit reached."
 	else:
 		offer_label.text = "Spend some Temper to make room for more."
@@ -324,7 +324,7 @@ func show_state(session) -> void:
 func _pay_words(session) -> String:
 	var words := "Your player level, %d, pays %d Temper" % [session.player_level(), shown.level_pay]
 	if shown.bonus_percent > 0:
-		words += ", and your +%d%% makes it %d" % [shown.bonus_percent, Reforge.temper_for(session.player_level(), session.heirlooms, session.great_heirlooms, session.reforges == 0)]
+		words += ", and your +%d%% makes it %d" % [shown.bonus_percent, Reforge.temper_for(session.player_level(), session.prestige.heirlooms(), session.prestige.great_heirlooms(), session.prestige.reforges() == 0)]
 	words += "."
 	if shown.next_level > 0:
 		words += " Level %d would pay %d." % [shown.next_level, shown.next_gain]
@@ -351,8 +351,8 @@ func _show_great(session) -> void:
 	for id in great_rows:
 		var row: Dictionary = great_rows[id]
 		var item: Dictionary = PrestigeBalance.great_heirlooms[id]
-		var now := Heirlooms.level(session.great_heirlooms, id)
-		var price := Heirlooms.great_price(session.great_heirlooms, id)
+		var now := Heirlooms.level(session.prestige.great_heirlooms(), id)
+		var price := Heirlooms.great_price(session.prestige.great_heirlooms(), id)
 		row.icon.modulate.a = 1.0 if now > 0 else 0.35
 		row.title.text = "%s  ·  %s" % [item.title, "locked" if now == 0 else "level %d, full" % now if price < 0 else "level %d of %d" % [now, item.max]]
 		row.title.add_theme_color_override("font_color", Palette.TEXT_DIM if gate != "" else Palette.TEXT)
@@ -368,17 +368,17 @@ func _show_great(session) -> void:
 			var limit: int = Save.offline_limit(session)
 			row.effect.text += "\nTime away now counts up to %d h %d min" % [limit / 3600, limit / 60 % 60]
 		row.buy.modulate.a = 1.0 if price >= 0 else 0.0
-		row.buy.disabled = gate != "" or price < 0 or session.temper < price
+		row.buy.disabled = gate != "" or price < 0 or session.prestige.temper() < price
 		row.buy.text = "Locked" if gate != "" else "%s\n%d Temper" % ["Unlock" if now == 0 else "Raise", price] if price >= 0 else ""
 
 func _show_heirlooms(session) -> void:
-	var owned: Dictionary = session.heirlooms
+	var owned: Dictionary = session.prestige.heirlooms()
 	heirloom_tab.text = "Heirlooms"
-	heirloom_tab.tooltip_text = "%d Temper" % session.temper
-	held_label.text = "%d Temper to spend" % session.temper
+	heirloom_tab.tooltip_text = "%d Temper" % session.prestige.temper()
+	held_label.text = "%d Temper to spend" % session.prestige.temper()
 	var price := Heirlooms.unlock_price(owned)
 	var left := Heirlooms.locked(owned)
-	unlock_button.disabled = price < 0 or session.temper < price
+	unlock_button.disabled = price < 0 or session.prestige.temper() < price
 	unlock_button.text = "Unlock an Heirloom  ·  %d Temper" % price if price >= 0 else "All Heirlooms unlocked"
 	if owned.is_empty():
 		odds_label.text = "The first is always the %s. Later unlocks are random." % PrestigeBalance.heirlooms[Heirlooms.FIRST].title
@@ -393,8 +393,8 @@ func _show_heirlooms(session) -> void:
 
 func _show_row(row: Dictionary, id: String, session) -> void:
 	var item: Dictionary = PrestigeBalance.heirlooms[id]
-	var now := Heirlooms.level(session.heirlooms, id)
-	var price := Heirlooms.upgrade_price(session.heirlooms, id)
+	var now := Heirlooms.level(session.prestige.heirlooms(), id)
+	var price := Heirlooms.upgrade_price(session.prestige.heirlooms(), id)
 	row.icon.modulate.a = 1.0 if now > 0 else 0.35
 	if now == 0:
 		row.title.text = "%s  ·  locked" % item.title
@@ -407,12 +407,12 @@ func _show_row(row: Dictionary, id: String, session) -> void:
 		row.effect.text = "Now: %s\nNext: %s" % [Heirlooms.effect(id, now), Heirlooms.effect(id, now + 1)]
 	# Kept in place while hidden, so the text beside it does not rewrap.
 	row.buy.modulate.a = 1.0 if price >= 0 else 0.0
-	row.buy.disabled = price < 0 or session.temper < price
+	row.buy.disabled = price < 0 or session.prestige.temper() < price
 	row.buy.text = "Raise\n%d Temper" % price if price >= 0 else ""
 
 func _show_bench(session) -> void:
 	var bench = session.bench
-	bench_label.text = "%d Temper to spend" % session.temper
+	bench_label.text = "%d Temper to spend" % session.prestige.temper()
 	for id in bench_rows:
 		var item: Dictionary = PrestigeBalance.bench[id]
 		var row: Dictionary = bench_rows[id]
@@ -430,7 +430,7 @@ func _show_bench(session) -> void:
 		if gate != "":
 			row.effect.text += "\n%s" % gate
 		row.buy.text = "Locked" if gate != "" else "%d Temper" % price if price >= 0 else "Complete"
-		row.buy.disabled = gate != "" or price < 0 or session.temper < price
+		row.buy.disabled = gate != "" or price < 0 or session.prestige.temper() < price
 	var owned: bool = bench.level("clockwork") > 0
 	auto_level = bench.auto_level()
 	auto_wait = bench.auto_wait()

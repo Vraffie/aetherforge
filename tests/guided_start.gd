@@ -65,7 +65,7 @@ func _run() -> void:
 	main.guide_go.pressed.emit()
 	check(main.tabs.get_tab_title(main.tabs.current_tab) == "Reforge" and main.guide_go.text == "Finish", "finish requires opening the preview")
 	main.guide_go.pressed.emit()
-	check(not main.guide_panel.visible and s.reforges == 0, "finish dismisses guidance without resetting progress")
+	check(not main.guide_panel.visible and s.prestige.reforges() == 0, "finish dismisses guidance without resetting progress")
 	check(codec.decode(codec.encode(s, 30)).session.guide.step() == g.DONE, "completion survives reload")
 	var old: Dictionary = JSON.parse_string(codec.encode(s, 30))
 	old.erase("guided_start")

@@ -80,7 +80,7 @@ func _open_all() -> void:
 	var codec = Save.new()
 	check(Session.new().open_all().is_empty(), "nothing waits in a new game")
 	var s = Session.new()
-	s.heirloom_seed = 17
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":17})
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":12})
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 700) # 35 caches and 10 coffers.
 	preload("res://tests/component_fixture.gd").geodes(s.geodes, {"rolls":40, "found":40})
@@ -111,7 +111,7 @@ func _open_all() -> void:
 	var words: String = Openings.summary(total, 0)
 	check(words.begins_with("Opened 35 caches, 10 coffers and 40 geodes.") and words.contains("10 skill points") and words.contains("Keen rank 3") and not words.contains("still waiting"), "the totals in words: " + words)
 	var many = Session.new()
-	many.heirloom_seed = 17
+	preload("res://tests/component_fixture.gd").prestige(many.prestige,{"heirloom_seed":17})
 	preload("res://tests/component_fixture.gd").chests(many, "rocks", 20 * (many.OPEN_ALL + 5))
 	var first: Dictionary = many.open_all()
 	check(first.caches == many.OPEN_ALL and many.chests.caches_ready() == 5, "one go has a limit")

@@ -121,7 +121,7 @@ func _reforge() -> void:
 	check(s.skills.owned() == (["spark", "quiet", "crucible"] as Array[String]) and SkillTree.available(s) == 7 and s.chests.count("coffers") == 12, "skills and points kept")
 	# Pickaxe 1, three Keen ranks, Spark Core and Quiet Strata. Temper adds nothing.
 	check(s.strike_damage() == 6 and s.respawn_delay() == 10, "skills still work after a reforge")
-	check(s.temper == Reforge.temper_for(15, {}), "Temper is not spent on skills")
+	check(s.prestige.temper() == Reforge.temper_for(15, {}), "Temper is not spent on skills")
 
 func _saves() -> void:
 	var codec = Save.new()

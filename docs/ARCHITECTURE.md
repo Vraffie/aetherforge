@@ -732,3 +732,35 @@ only its since write to the public operation at the original point.
 Synthetic Bench setup stays in its package-owned test harness, forbidden to
 production. Architecture checks cover 25 owners and recognized alias/private
 bypasses. [Evidence](development/COMPONENT-BENCH-2026-12-02.md).
+
+## 2026-12-02: Prestige and ordered reset composition
+
+World constructs Prestige. Allowed owner imports are own Reforge/Heirloom content,
+shared Bench presentation/Level metadata through content, Prestige/Automata/unlock
+balance, Saved and PrestigeContext. Heirloom content imports Saved/Prestige balance;
+Reforge content imports Level, Heirlooms, Bench and Prestige/Automata balance only.
+The old domain paths are stateless metadata and Session dispatch adapters. No
+owner imports Session, World, Save, UI or another component implementation.
+
+Private Temper/count/ownership/seed state replaces five Session fields. Public
+copies/scalar queries, purchase/seed actions, Temper debit, unlock query and own
+flat serializer/restore expose one interface. Bench's existing CurrencyPort now
+binds to that debit. Context supplies primitive live gate, level, stock/loss and
+Bench facts plus guaranteed synchronous effects/reset/Bench-restore callbacks.
+Readiness covers all callback producers before paying or resetting. A missing
+seed/epoch producer disables dependent ports, including already-bound Tactics
+wave ports, without mutating progress or cancelling/refunding paid research.
+
+Apply commits Temper/count before World performs the exact existing sequence:
+statistics, Goals, Grid/Forge/Market resets, pickaxe damage, Bench wait, guardian
+stop, XP/refill/crew/automatic clocks and transient levels, then bonus rebuild.
+Queue epoch reads remain live. All five revision fields remain, including held
+Temper; the old contrary comment was corrected without changing behavior.
+
+Restore preserves Heat, early modern seed assignment before Bench/budget checks,
+Great ownership dropping and its lower-bound exception, then final assignment.
+Unavailable foreign Bench restoration refuses before touching seed. Flat keys,
+types and version stay identical. Pure RNG uses the same engine generator and
+seed formula. Production cannot import the package test harness; recognized
+private/raw/alias bypasses fail architecture checks across 26 owners.
+[Evidence](development/COMPONENT-PRESTIGE-2026-12-02.md).

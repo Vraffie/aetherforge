@@ -166,7 +166,7 @@ func _reforge() -> void:
 	check(Unlocks.open(fresh, "research"), "opens with the first guardian")
 	_gate(fresh)
 	Reforge.apply(fresh, Reforge.revision(fresh))
-	check(fresh.reforges == 1 and fresh.mining.deepest() < 4, "back near the top")
+	check(fresh.prestige.reforges() == 1 and fresh.mining.deepest() < 4, "back near the top")
 	check(Unlocks.open(fresh, "research"), "and stays open")
 
 func _gate(s) -> void:
@@ -212,9 +212,9 @@ func _offline() -> void:
 	var all = Session.new()
 	_finish(all, ["survey", "flues", "shift", "tips", "tallies", "lamps", "strata", "draught", "gears", "bits", "watch"])
 	check(Save.offline_limit(all) == 7 * 3600, "seven hours from research")
-	all.great_heirlooms = {"lantern": 2}
+	preload("res://tests/component_fixture.gd").prestige(all.prestige,{"great_heirlooms":{"lantern": 2}})
 	check(Save.offline_limit(all) == ProgressionBalance.offline_seconds_most, "eight with the Night Lantern")
-	all.great_heirlooms = {"lantern": 20}
+	preload("res://tests/component_fixture.gd").prestige(all.prestige,{"great_heirlooms":{"lantern": 20}})
 	check(Save.offline_limit(all) == 8 * 3600, "and never more")
 	# Research finishes during time away.
 	var away = _rich()

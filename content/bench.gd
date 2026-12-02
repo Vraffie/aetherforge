@@ -24,4 +24,3 @@ static func _whole(value: Variant, low: int, high: int) -> bool:
 
 # Missing in earlier saves. Bad values are left at their start; the loader still
 # checks the Temper spent here against the number of Reforges.
-

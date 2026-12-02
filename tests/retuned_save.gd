@@ -205,7 +205,7 @@ func _prestige() -> void:
 	d.temper = 500
 	d.heirlooms = {first: PrestigeBalance.heirlooms[first].max + 3}
 	d.great_heirlooms = {great: PrestigeBalance.great_heirlooms[great].max + 2}
-	_keeps(d, "heirlooms above the top", func(s): return [s.heirlooms.get(first), s.great_heirlooms.get(great)],
+	_keeps(d, "heirlooms above the top", func(s): return [s.prestige.heirlooms().get(first), s.prestige.great_heirlooms().get(great)],
 		[PrestigeBalance.heirlooms[first].max + 3, PrestigeBalance.great_heirlooms[great].max + 2])
 	d = _state()
 	d.reforges = "500"

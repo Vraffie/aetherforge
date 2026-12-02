@@ -38,7 +38,7 @@ func _initialize() -> void:
 # A session whose defense lasts several waves.
 func sturdy() -> Session:
 	var s := Session.new()
-	s.heirloom_seed = 77
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":77})
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"workshop",["force"],8)
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"workshop",["bulwark"],8)
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"workshop",["plating"],5)
@@ -420,7 +420,7 @@ func _enemy_limit() -> void:
 func _largest_save() -> void:
 	_wipe()
 	var s := Session.new()
-	s.heirloom_seed = 77
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":77})
 	var b = s.bastion
 	preload("res://tests/component_fixture.gd").bastion_edit(b,"best","fill",[Bastion.MAX_BEST])
 	preload("res://tests/component_fixture.gd").bastion(b,{"marks":Bastion.LIMIT})
@@ -428,9 +428,9 @@ func _largest_save() -> void:
 		preload("res://tests/component_fixture.gd").bastion_path(b,"workshop",[stat],Bastion.WORKSHOP_TOP)
 	preload("res://tests/component_fixture.gd").bastion(b,{"tier":Bastion.MAX_TIER})
 	preload("res://tests/component_fixture.gd").bastion(b,{"run_serial":Bastion.LIMIT - 2})
-	b.start(s.heirloom_seed, Bastion.LIMIT)
+	b.start(s.prestige.heirloom_seed(), Bastion.LIMIT)
 	b.retire()
-	b.start(s.heirloom_seed, Bastion.LIMIT)
+	b.start(s.prestige.heirloom_seed(), Bastion.LIMIT)
 	var huge := 1000000000000000000
 	preload("res://tests/component_fixture.gd").bastion(b,{"wave":Bastion.MAX_BEST})
 	preload("res://tests/component_fixture.gd").bastion(b,{"paid_wave":Bastion.MAX_BEST - 1})
@@ -470,8 +470,8 @@ func _largest_save() -> void:
 # A session whose automatic Reforge falls due 500 ticks from now, mid-run.
 func due_soon() -> Session:
 	var s := sturdy()
-	s.reforges = 40
-	s.temper = 100
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":40})
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":100})
 	s.navigation.restore_access(["bench.clockwork"])
 	s.buy_bench("clockwork")
 	s.sim_ticks = 5000
@@ -493,7 +493,7 @@ func _order_of_time() -> void:
 		var game = Game.new(s)
 		for part in parts:
 			game.step(part, 2)
-		check(s.reforges == 41, "one automatic Reforge in %s" % [parts])
+		check(s.prestige.reforges() == 41, "one automatic Reforge in %s" % [parts])
 		check(s.bastion.running() and s.bastion.base_ticks() == 1200, "the run goes on through it")
 		results.append(text(s))
 	var single := due_soon()
@@ -505,7 +505,7 @@ func _order_of_time() -> void:
 	var away := due_soon()
 	var run: String = JSON.stringify(RunCodec.encode(away.bastion))
 	Save.new().catch_up(away, 1000000, 1000000 + 3600)
-	check(away.reforges == 40 and JSON.stringify(RunCodec.encode(away.bastion)) == run, "time away neither fights nor reforges")
+	check(away.prestige.reforges() == 40 and JSON.stringify(RunCodec.encode(away.bastion)) == run, "time away neither fights nor reforges")
 	var idle := midway()
 	var before := text(idle)
 	var other = Game.new(idle)

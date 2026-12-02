@@ -144,7 +144,7 @@ func _prestige() -> void:
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":gate})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(gate))
 	check(Reforge.preview(s).level_pay == PrestigeBalance.first_gate_pay, "a new dig is offered the first pay")
-	s.reforges = 1
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":1})
 	check(Reforge.preview(s).level_pay == PrestigeBalance.gate_pay, "later digs are offered the usual pay")
 	check(Reforge.most_per_reforge() >= Reforge.temper_for(Grid.MAX_FLOOR, {}, {}, true), "the save limit covers the first Reforge")
 	PrestigeBalance.heirloom_price_scale = 3

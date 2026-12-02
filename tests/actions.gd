@@ -63,7 +63,7 @@ func _refusals() -> void:
 	check(codec.encode(game.session, 0) == before and not game.session.bastion.running(), "refusals change nothing")
 	check(heard.is_empty() and game.sequence == 0, "refusals send no events")
 	check(not game.act("seed_heirlooms", {"seed": Heirlooms.SEED_MAX + 1}).ok, "seed too large")
-	check(game.act("seed_heirlooms", {"seed": 7}).ok and not game.act("seed_heirlooms", {"seed": 8}).ok and game.session.heirloom_seed == 7, "the seed is set once")
+	check(game.act("seed_heirlooms", {"seed": 7}).ok and not game.act("seed_heirlooms", {"seed": 8}).ok and game.session.prestige.heirloom_seed() == 7, "the seed is set once")
 
 func _events() -> void:
 	var game = Game.new(Session.new())
@@ -155,7 +155,7 @@ func _play_everything() -> String:
 	run.call("buy_skill", {"id": "spark"})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
 	run.call("reforge", {"revision": Reforge.preview(s).revision})
-	s.temper = 100
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":100})
 	run.call("unlock_heirloom")
 	run.call("upgrade_heirloom", {"id": Heirlooms.FIRST})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":7})

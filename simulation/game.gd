@@ -238,12 +238,7 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"wear_shell": return s.automata.wear(args.unit, args.id)
 		"buy_skill": return s.buy_skill(args.id)
 		"reforge": return Reforge.apply(s, args.revision)
-		"seed_heirlooms":
-			# The caller picks the number, so the rules stay free of randomness.
-			if s.heirloom_seed != 0 or args.seed < 1 or args.seed > Heirlooms.SEED_MAX:
-				return false
-			s.heirloom_seed = args.seed
-			return true
+		"seed_heirlooms":return s.prestige.set_seed(args.seed)
 		"unlock_heirloom": return s.unlock_heirloom()
 		"upgrade_heirloom": return s.upgrade_heirloom(args.id)
 		"buy_great_heirloom": return s.buy_great_heirloom(args.id)

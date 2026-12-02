@@ -1,4 +1,7 @@
 extends RefCounted
+const Prestige=preload("res://components/prestige/component.gd")
+const PrestigeContext=preload("res://contracts/prestige_context.gd")
+const AutomataBalance=preload("res://content/balance/automata.gd")
 const Bench=preload("res://components/bench/component.gd")
 const Mining=preload("res://components/mining/component.gd")
 const MiningContext=preload("res://contracts/mining_context.gd")
@@ -146,8 +149,8 @@ static func goals_clock_frame(session) -> Dictionary:
 	return GoalsFrame.clock(session.sim_ticks,session.mining.floor_number(),session.bastion.summary())
 static func goals_progress_frame(session) -> Dictionary:
 	var facts:=goals_clock_frame(session)
-	facts.merge({"best_floor":session.best_floor(),"deepest":session.mining.deepest(),"current_level":session.player_level(),"reforges":session.reforges,"bench_since":session.bench.since(),"metrics":{
-		"rocks":session.chests.count("rocks"),"floor":session.best_floor(),"level":session.best_level(),"guardians":session.guardians.beaten(),"bars":session.stats.total("bars"),"cogs":session.stats.total("cogs"),"automatons":session.automata.count(),"waves":session.bastion.cleared_waves(),"geodes":session.ventures.count("geode"),"reforges":session.reforges,"finds":session.ventures.finds_view().owned.size()}})
+	facts.merge({"best_floor":session.best_floor(),"deepest":session.mining.deepest(),"current_level":session.player_level(),"reforges":session.prestige.reforges(),"bench_since":session.bench.since(),"metrics":{
+		"rocks":session.chests.count("rocks"),"floor":session.best_floor(),"level":session.best_level(),"guardians":session.guardians.beaten(),"bars":session.stats.total("bars"),"cogs":session.stats.total("cogs"),"automatons":session.automata.count(),"waves":session.bastion.cleared_waves(),"geodes":session.ventures.count("geode"),"reforges":session.prestige.reforges(),"finds":session.ventures.finds_view().owned.size()}})
 	return facts
 
 static func create_jobs():
@@ -196,7 +199,7 @@ static func job_grant(session, kind: String, amount: int) -> void:
 		"kegs": session.kegs.receive(amount)
 		_: session.ventures.give(kind,amount)
 static func job_context(session):
-	if session==null: return JobContext.new()
+	if session==null or session.prestige==null: return JobContext.new()
 	return JobContext.new(func(key,id):return job_fact(session,key,id),job_costs(session),JobRewards.new(
 		func(rewards,events):return job_delivery_ready(session,rewards,events),
 		func(kind,amount):job_grant(session,kind,amount),
@@ -219,9 +222,9 @@ static func farm_fact(session, key: String, id: String) -> int:
 		"open": return job_fact(session,"screen","cultivation")
 		"rank": return job_fact(session,"rank",id)
 		"best_floor": return session.best_floor() if session.mining!=null and session.stats!=null else 0
-		"epoch": return session.reforges
+		"epoch": return session.prestige.reforges()
 		"tier": return Materials.tier_of(session.mining.deepest()) if session.mining!=null else 0
-		"seed": return session.heirloom_seed
+		"seed": return session.prestige.heirloom_seed()
 		"floor": return session.mining.floor_number() if session.mining!=null else 0
 		"forge_remaining": return session.refinery.remaining() if session.refinery!=null else 0
 		"kegs_open": return int(session.kegs_open()) if session.kegs!=null and session.mining!=null and session.stats!=null else 0
@@ -255,7 +258,7 @@ static func farm_operation(session, kind: String, amount: int, apply: bool) -> b
 		"arcane": return session.ventures!=null and session.ventures.jobs!=null and session.ventures.jobs.clear_spell_rest(apply)
 	return false
 static func farm_context(session):
-	if session==null: return FarmContext.new()
+	if session==null or session.prestige==null: return FarmContext.new()
 	return FarmContext.new(func(key,id):return farm_fact(session,key,id),job_costs(session),
 		func(costs,tier):return farm_can_refund(session,costs,tier),
 		func(kind,amount,tier):farm_refund(session,kind,amount,tier),
@@ -314,8 +317,8 @@ static func research_refund(session, bars: Dictionary, marks: int) -> void:
 	for item in bars: session.refinery.add(item,bars[item])
 	if marks>0: session.bastion.give_marks(marks)
 static func research_context(session):
-	if session==null: return ResearchContext.new()
-	return ResearchContext.new(func(id):return research_gate(session,id),func():return session.reforges,
+	if session==null or session.prestige==null: return ResearchContext.new()
+	return ResearchContext.new(func(id):return research_gate(session,id),func():return session.prestige.reforges(),
 		func(bars,marks):return research_can_pay(session,bars,marks),func(bars,marks):return research_pay(session,bars,marks),
 		func(bars,marks):return research_can_refund(session,bars,marks),func(bars,marks):research_refund(session,bars,marks))
 
@@ -362,8 +365,8 @@ static func create_tactics():
 	return adapter
 static func bind_tactics_provider(adapter,owner)->void:adapter.attach_provider(owner)
 static func tactics_fact(s,key:String)->Variant:
-	if key=="seed":return s.heirloom_seed
-	if key=="wave_ready":return s.bastion!=null and s.stats!=null
+	if key=="seed":return s.prestige.heirloom_seed()
+	if key=="wave_ready":return s.prestige!=null and s.bastion!=null and s.stats!=null
 	if s.bastion==null:return null
 	match key:
 		"open_tier":return s.bastion.unlocked_tier()
@@ -393,7 +396,7 @@ static func tactics_action(s,op:String,id:String)->bool:
 		"raid":return s.tactics!=null and s.start_raid(id.to_int())
 	return false
 static func tactics_context(s):
-	if s==null:return TacticsContext.new()
+	if s==null or s.prestige==null:return TacticsContext.new()
 	return TacticsContext.new(func(key):return tactics_fact(s,key),func(amount):return tactics_pay(s,amount),func(amount,raid):tactics_credit(s,amount,raid),func(op,id):return tactics_action(s,op,id))
 
 static func create_guardians_owner():return GuardiansOwner.new()
@@ -404,7 +407,7 @@ static func create_guardians():
 static func bind_guardians_provider(adapter,owner)->void:adapter.attach_provider(owner)
 static func guardian_frame(s)->Dictionary:
 	if s==null:return GuardianFrame.make()
-	for provider in [s.mining,s.bench,s.ventures,s.skills,s.chests,s.research,s.market,s.lodes,s.veins]:
+	for provider in [s.mining,s.prestige,s.bench,s.ventures,s.skills,s.chests,s.research,s.market,s.lodes,s.veins]:
 		if provider==null:return GuardianFrame.make()
 	if s.ventures.farm==null or s.ventures.goals==null:return GuardianFrame.make()
 	return GuardianFrame.make(s.strike_damage(),s.strike_interval(),s.mining.deepest(),s.bench.bonus("breaker"),s.ventures.farm.effect("guardian"))
@@ -412,7 +415,7 @@ static func guardian_frame(s)->Dictionary:
 static func create_mining():return Mining.new()
 static func mining_ready(s)->bool:
 	if s==null:return false
-	for provider in [s.mining,s.ventures,s.skills,s.chests,s.research,s.market,s.lodes,s.veins,s.stats,s.geodes,s.xp,s.guardians,s.bench,s.bastion,s.kegs,s.refinery]:
+	for provider in [s.mining,s.prestige,s.ventures,s.skills,s.chests,s.research,s.market,s.lodes,s.veins,s.stats,s.geodes,s.xp,s.guardians,s.bench,s.bastion,s.kegs,s.refinery]:
 		if provider==null:return false
 	return s.ventures.farm!=null and s.ventures.goals!=null
 static func mining_fact(s,key:String)->Variant:
@@ -422,7 +425,7 @@ static func mining_fact(s,key:String)->Variant:
 		"extra_cap":return s.extra_cap() if s.skills!=null else 0
 		"stock":return s.refinery.stock() if s.refinery!=null else []
 		"marks":return s.bastion.marks() if s.bastion!=null else 0
-		"seed":return s.heirloom_seed
+		"seed":return s.prestige.heirloom_seed()
 		"sharp":return s.ventures.bonus("sharp") if s.ventures!=null else 0
 		"keen":return s.chests.rank("keen") if s.chests!=null else 0
 		"spark":return SkillTree.pick(s.skills,"spark",SkillTree.SPARK_DAMAGE,0) if s.skills!=null else 0
@@ -430,7 +433,7 @@ static func mining_fact(s,key:String)->Variant:
 		"motherlode_damage":return SkillTree.pick(s.skills,"motherlode",SkillTree.MOTHERLODE_DAMAGE,100) if s.skills!=null else 100
 		"quiet_divisor":return SkillTree.pick(s.skills,"quiet",SkillTree.QUIET_DIVISOR,1) if s.skills!=null else 1
 		"maul":return s._heirloom_percent("maul")
-		"pulse":return Heirlooms.bonus(s.heirlooms,"pulse")
+		"pulse":return Heirlooms.bonus(s.prestige.heirlooms(),"pulse")
 		"research_damage":return 100+s.research.bonus("damage") if s.research!=null else 100
 		"venture_damage":return s.ventures.bonus("damage") if s.ventures!=null else 0
 		"farm_damage":return s.ventures.farm.effect("damage") if s.ventures!=null and s.ventures.farm!=null else 0
@@ -447,15 +450,15 @@ static func mining_notify(s,kind:String,event:Dictionary)->void:
 		return
 	var tier:int=event.tier
 	s.chests.record_rock()
-	s.geodes.record_rock(s.heirloom_seed)
-	s.lodes.collect(s.heirloom_seed,event.index,s.lode_percent())
-	s.veins.collect(s.heirloom_seed,tier)
+	s.geodes.record_rock(s.prestige.heirloom_seed())
+	s.lodes.collect(s.prestige.heirloom_seed(),event.index,s.lode_percent())
+	s.veins.collect(s.prestige.heirloom_seed(),tier)
 	var gained:int=ProgressionBalance.rock_xp[tier]*(PlayerLevel.POINT+10*event.study)*s._research_percent("xp")/100*(100+s.market.bonus("xp"))/100*(100+s.bench.bonus("lessons"))/100*(100+s.veins.bonus("xp"))/100
 	s.gain_xp(gained*(100+s.ventures.bonus("xp"))/100*(100+s.ventures.farm.effect("xp"))/100*event.xp_bonus/100)
 	s.stats.add("ore",event.ore)
 	s.ventures.event(s,"rock")
 static func mining_context(s):
-	if s==null:return MiningContext.new()
+	if s==null or s.prestige==null:return MiningContext.new()
 	return MiningContext.new(func(key):return mining_fact(s,key),
 		func(kind):return s.ventures!=null and s.ventures.farm!=null and s.ventures.farm.roll(s,kind),
 		func(floor_number):return s.ventures.farm.ore_percent(floor_number) if s.ventures!=null and s.ventures.farm!=null else 100,
@@ -468,11 +471,63 @@ static func mining_header(d:Dictionary,current:bool)->Dictionary:return Mining.d
 
 static func create_bench()->Bench:return Bench.new()
 static func bench_currency(s):
-	if s==null:return CurrencyPort.new()
-	return CurrencyPort.new(func(_id):return s.temper,Callable(),func(_id,amount):
-		if amount<0 or s.temper<amount:return false
-		s.temper-=amount
-		return true)
+	if s==null or s.prestige==null:return CurrencyPort.new()
+	return CurrencyPort.new(func(_id):return s.prestige.temper(),Callable(),func(_id,amount):return s.prestige.take_temper(amount))
 
 static func bench_gate(s,id:String)->bool:
 	return s!=null and s.guardians!=null and s.navigation!=null and Ladder.has(s,"bench."+id)
+
+static func create_prestige()->Prestige:return Prestige.new()
+static func prestige_ready(s)->bool:
+	return mining_ready(s) and s.automata!=null and s.navigation!=null
+static func prestige_fact(s,key:String,id:String)->Variant:
+	match key:
+		"ready":return prestige_ready(s)
+		"player_level":return s.player_level() if s.xp!=null else 0
+		"defense":return s.bastion!=null and s.bastion.best()[0]>=1
+		"sim_ticks":return s.sim_ticks
+		"ores":return s.mining.ores() if s.mining!=null else []
+		"stock":return s.refinery.stock() if s.refinery!=null else []
+		"mining_level":return s.mining.level(id) if s.mining!=null else 0
+		"deepest":return s.mining.deepest() if s.mining!=null else 0
+		"damage":return s.mining.damage() if s.mining!=null else 0
+		"gold":return s.market.balance() if s.market!=null else 0
+		"bench_bonus":return s.bench.bonus(id) if s.bench!=null else 0
+		"bench_price":return s.bench.price(id) if s.bench!=null else -1
+		"bench_level":return s.bench.level(id) if s.bench!=null else 0
+		"bench_ready":return s.bench!=null
+		"bench_spent":return s.bench.spent() if s.bench!=null else 0
+		"bench_due":return s.bench!=null and s.xp!=null and s.bench.due(s.sim_ticks,s.player_level())
+		"crew_power":return s.automata.power() if s.automata!=null else 0
+		"crew_speed":return s.automata.speed() if s.automata!=null else 0
+		"crew_reach":return s.automata.reach() if s.automata!=null else 0
+		"automation":return s.mining!=null and s.mining.automation_unlocked()
+		"best_floor":return s.best_floor() if s.mining!=null and s.stats!=null else 0
+		"best_level":return s.best_level() if s.xp!=null and s.stats!=null else 0
+	return null
+static func prestige_gate(s,id:String)->bool:
+	return s.guardians!=null and s.navigation!=null and Ladder.has(s,id)
+static func prestige_reset(s,gain:int)->void:
+	s.stats.record_reforge(gain, s.statistics_frame(), s.best_floor(), s.best_level())
+	s.ventures.goals.record_reforge(s, gain)
+	s.mining.reset_grid()
+	s.reset_refinery_provider()
+	s.reset_market_provider()
+	s.mining.reset_damage(1 + s.bench.bonus("edge"))
+	s.bench.record_reforge(s.sim_ticks)
+	s.guardians.stop()
+	s.xp.reset()
+	s.mining.reset_respawn()
+	s.automata.reset_work() # The rocks they pointed at are gone.
+	if AutomataBalance.levels_reset_on_reforge:
+		s.automata.reset_levels()
+	s.mining.reset_auto_ticks()
+	s.mining.reset_transient_levels()
+	s.apply_bonuses() # Rebuilds the values derived from what was kept.
+static func prestige_restore_bench(s,saved:Variant)->bool:
+	if s.bench==null:return saved==null
+	s.bench.restore(saved)
+	return true
+static func prestige_context(s):
+	if s==null:return PrestigeContext.new()
+	return PrestigeContext.new(func(key,id):return prestige_fact(s,key,id),func(id):return prestige_gate(s,id),s.apply_bonuses,func(gain):prestige_reset(s,gain),func(saved):return prestige_restore_bench(s,saved))

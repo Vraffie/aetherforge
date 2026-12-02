@@ -22,7 +22,7 @@ func fixture(progressed: bool):
 	var s := Session.new()
 	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 	if progressed:
-		s.reforges = 1
+		preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":1})
 		preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 		preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
 		preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
@@ -313,7 +313,7 @@ func _preview() -> void:
 			var s = fixture(true)
 			preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":level})
 			preload("res://tests/component_fixture.gd").mining_path(s.mining,"levels",["edge"],edge)
-			s.heirlooms.maul = 2
+			preload("res://tests/component_fixture.gd").prestige_path(s.prestige,"heirlooms","maul",2)
 			s.apply_bonuses()
 			var before: String = main.codec.encode(s,1)
 			var preview: int = s.strike_damage_at(level+1)

@@ -37,7 +37,7 @@ var revision: int = 0 # Counts the saves of the open game.
 var accounted_until: int = 0
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":VERSION,"crit":{"rolls":str(s.mining.crit().rolls),"dry":s.mining.crit().dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills.encode(),"automata":encode_automata(s.automata),"levels":s.mining.levels().merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction(),"marks":str(s.bastion.marks()),"power":s.bastion.power(),"automation_unlocked":s.mining.automation_unlocked(),"saved_at":str(timestamp),"floor":s.mining.floor_number(),"nodes":s.mining.nodes().map(Large.to_text),"ores":counters(s.mining.ores()),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.mining.damage(),"auto":s.mining.auto_enabled(),"auto_ticks":s.mining.auto_ticks(),"chests":s.chests.encode(),"deepest":s.mining.deepest(),"repeat":s.mining.repeating(),"respawn_ticks":mini(s.mining.respawn_ticks(),s.respawn_delay()-1),"defense":s.bastion.encode_defense(),"bastion_runtime":RunCodec.encode(s.bastion)})
+	return JSON.stringify({"version":VERSION,"crit":{"rolls":str(s.mining.crit().rolls),"dry":s.mining.crit().dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.prestige.temper(),"heirlooms":s.prestige.heirlooms(),"great_heirlooms":s.prestige.great_heirlooms(),"heirloom_seed":s.prestige.heirloom_seed(),"reforges":str(s.prestige.reforges()),"tree":s.skills.encode(),"automata":encode_automata(s.automata),"levels":s.mining.levels().merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction(),"marks":str(s.bastion.marks()),"power":s.bastion.power(),"automation_unlocked":s.mining.automation_unlocked(),"saved_at":str(timestamp),"floor":s.mining.floor_number(),"nodes":s.mining.nodes().map(Large.to_text),"ores":counters(s.mining.ores()),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.mining.damage(),"auto":s.mining.auto_enabled(),"auto_ticks":s.mining.auto_ticks(),"chests":s.chests.encode(),"deepest":s.mining.deepest(),"repeat":s.mining.repeating(),"respawn_ticks":mini(s.mining.respawn_ticks(),s.respawn_delay()-1),"defense":s.bastion.encode_defense(),"bastion_runtime":RunCodec.encode(s.bastion)})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -93,7 +93,7 @@ func decode(raw: String) -> Dictionary:
 	s.ventures.restore(d.get("ventures"))
 	if int(d.version) >= 5 and not (decode_reforge(d, s) and decode_skills(d, s) and decode_automata(d, s.automata)):
 		return {}
-	s.research.restore(d.get("research"), s.reforges) # Before the bonuses it feeds.
+	s.research.restore(d.get("research"), s.prestige.reforges()) # Before the bonuses it feeds.
 	s.market.restore(d.get("market"))
 	s.apply_bonuses()
 	# Optional so saves from before the refill countdown was kept still load.
@@ -110,7 +110,7 @@ func decode(raw: String) -> Dictionary:
 	s.xp.restore(d.get("xp"))
 	s.navigation.restore_pins(d.get("pins"))
 	s.geodes.restore(d.get("geodes"))
-	s.stats.restore(d.get("stats"), s.reforges)
+	s.stats.restore(d.get("stats"), s.prestige.reforges())
 	# After the floors reached are known. It sets the deepest floor the dig may reach.
 	# Version 6 dropped damage it could not read. From version 7 that rejects the save.
 	if not s.guardians.restore(d.get("guardians"), s.best_floor()) and int(d.version) >= 7:
@@ -190,45 +190,9 @@ func decode_automata(d: Dictionary, a) -> bool:
 # Held and spent Temper must fit the maximum saved-level payment and historical
 # floor-era ceiling. This is a conservative ownership check, not an earning ledger.
 # Version 5 paid Heat instead; it becomes the same amount of unspent Temper.
-func decode_reforge(d: Dictionary, s) -> bool:
-	if not counter(d.get("reforges")):
-		return false
-	var count: int = d.reforges.to_int()
-	if count > Reforge.COUNT_MAX:
-		return false
-	var held: Variant = d.get("temper")
-	var most: int = maxi(Reforge.most_per_reforge(), PrestigeBalance.LEGACY_BONUSED_PAY_CEILING)
-	var owned: Dictionary = {}
-	if int(d.version) == 5:
-		held = d.get("heat")
-		if not bounded(held,0,HEAT_MAX):
-			return false
-		most = PrestigeBalance.LEGACY_BASE_PAY_CEILING
-	else:
-		var saved: Variant = d.get("heirlooms")
-		if not bounded(held,0,Reforge.TEMPER_MAX) or not Heirlooms.valid(saved) or not bounded(d.get("heirloom_seed"),0,Heirlooms.SEED_MAX):
-			return false
-		for id in saved:
-			owned[id] = int(saved[id])
-		s.heirloom_seed = int(d.heirloom_seed)
-		s.bench.restore(d.get("bench")) # Its Temper counts as spent.
-	var earned: int = int(held) + Heirlooms.spent(owned) + s.bench.spent()
-	# Optional. What is wrong in it, or could not have been paid for, is left out.
-	var saved_great: Variant = d.get("great_heirlooms", {}) if int(d.version) > 5 else {}
-	var great := Heirlooms.restore_great(saved_great)
-	var dropped: bool = not saved_great is Dictionary or great.size() != saved_great.size()
-	if earned + Heirlooms.great_spent(great) > count * most:
-		great = {}
-		dropped = true
-	earned += Heirlooms.great_spent(great)
-	# Temper that went into something left out cannot be counted.
-	if (earned < mini(count, HEAT_MAX) and not dropped) or earned > count * most:
-		return false
-	s.reforges = count
-	s.temper = int(held)
-	s.heirlooms = owned
-	s.great_heirlooms = great
-	return true
+func decode_reforge(d:Dictionary,s)->bool:
+	return s.prestige.restore(d,s.prestige_context())
+
 
 func decode_defense(saved:Variant,bastion)->bool:
 	return bastion.restore_defense(saved)
@@ -236,7 +200,7 @@ func decode_defense(saved:Variant,bastion)->bool:
 # Research raises it by whole hours and the Night Lantern by minutes, up to the
 # cap. What finishes while away counts from the next time away.
 static func offline_limit(s) -> int:
-	return mini(ProgressionBalance.offline_seconds_most, ProgressionBalance.offline_seconds + 3600 * s.research.bonus("offline") + 60 * Heirlooms.great_bonus(s.great_heirlooms, "lantern"))
+	return mini(ProgressionBalance.offline_seconds_most, ProgressionBalance.offline_seconds + 3600 * s.research.bonus("offline") + 60 * Heirlooms.great_bonus(s.prestige.great_heirlooms(), "lantern"))
 
 # All of it at once.
 func catch_up(s, saved_at: int, now: int) -> int:

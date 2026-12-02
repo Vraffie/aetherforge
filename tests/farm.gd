@@ -45,7 +45,7 @@ func _initialize() -> void:
 # of that floor and bars of every kind.
 func _deep(floor_number: int) -> Variant:
 	var s = Session.new()
-	s.heirloom_seed = 77
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":77})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":Guardians.passed_by(floor_number)})
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":floor_number})
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":floor_number})

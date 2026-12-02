@@ -24,7 +24,7 @@ static func goal(s, id: String) -> String:
 # its beaten guardians do not already give is listed.
 static func earned_before(s) -> Array[String]:
 	var ids: Array[String] = []
-	var reforged: bool = s.reforges > 0
+	var reforged: bool = s.prestige.reforges() > 0
 	var researching: bool = reforged or s.best_floor() >= 4
 	for rung in RUNGS:
 		for id in rung.opens:

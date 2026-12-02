@@ -28,7 +28,7 @@ func _run() -> void:
 	root.add_child(main)
 	main.set_process(false)
 	var s = Session.new()
-	s.heirloom_seed = 77
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":77})
 	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":4})
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":14})
@@ -38,7 +38,7 @@ func _run() -> void:
 	s.xp.restore(Level.total_for(22))
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"auto_enabled":true})
-	s.reforges = 1
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":1})
 	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[4],12450)
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,382)
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,1)
@@ -47,7 +47,7 @@ func _run() -> void:
 	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[4],12450)
 	preload("res://tests/component_fixture.gd").market(s.market,{"gold":5120})
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":94})
-	s.temper = 85
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":85})
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":5000})
 	s.automata.buy_automaton()
 	s.automata.buy_automaton()

@@ -149,7 +149,7 @@ func _decide(target: int, stall: bool) -> void:
 		_act("buy_lode_upgrade", {"id": id})
 	# Heirlooms first: the Bench takes what they leave.
 	_spend_temper()
-	if s.heirlooms.size() >= 2:
+	if s.prestige.heirlooms().size() >= 2:
 		for id in PrestigeBalance.bench.keys():
 			_act("buy_bench", {"id": id})
 	_act("challenge_guardian")
@@ -213,8 +213,8 @@ func _spend_temper() -> void:
 		return
 	var cheapest := ""
 	var price := 0
-	for id in s.heirlooms:
-		var cost: int = load("res://domains/prestige/heirlooms.gd").upgrade_price(s.heirlooms, id)
+	for id in s.prestige.heirlooms():
+		var cost: int = load("res://domains/prestige/heirlooms.gd").upgrade_price(s.prestige.heirlooms(), id)
 		if cost >= 0 and (cheapest == "" or cost < price):
 			cheapest = id
 			price = cost
@@ -223,10 +223,10 @@ func _spend_temper() -> void:
 	if Game.ACTIONS.has("buy_great_heirloom"):
 		var pick := ""
 		for id in great:
-			var cost: int = load("res://domains/prestige/heirlooms.gd").great_price(s.great_heirlooms, id)
-			if cost >= 0 and (pick == "" or cost < load("res://domains/prestige/heirlooms.gd").great_price(s.great_heirlooms, pick)):
+			var cost: int = load("res://domains/prestige/heirlooms.gd").great_price(s.prestige.great_heirlooms(), id)
+			if cost >= 0 and (pick == "" or cost < load("res://domains/prestige/heirlooms.gd").great_price(s.prestige.great_heirlooms(), pick)):
 				pick = id
-		if pick != "" and (cheapest == "" or load("res://domains/prestige/heirlooms.gd").great_price(s.great_heirlooms, pick) <= price) and _act("buy_great_heirloom", {"id": pick}):
+		if pick != "" and (cheapest == "" or load("res://domains/prestige/heirlooms.gd").great_price(s.prestige.great_heirlooms(), pick) <= price) and _act("buy_great_heirloom", {"id": pick}):
 			return
 	if cheapest != "":
 		_act("upgrade_heirloom", {"id": cheapest})
@@ -353,8 +353,8 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 			var before_level: int = s.player_level()
 			if clock % int(policy.think) == 0:
 				_decide(target, clock - deepest_at >= stall_after)
-			if s.reforges > reforges:
-				reforges = s.reforges
+			if s.prestige.reforges() > reforges:
+				reforges = s.prestige.reforges()
 				var length := clock - start
 				var gain: int = last_reset.get("gain",before_temper)
 				cycles.append({"cycle": cycles.size() + 1, "level": last_reset.get("before",{}).get("level",before_level), "ended_at": clock, "seconds": length, "deepest": before_deepest, "gate_level_after": gate_at, "temper": gain, "temper_per_minute": snappedf(gain * 60.0 / maxi(1, length), 0.01), "guardians": s.guardians.beaten(), "best_wave": before_best, "blocked_seconds": held, "reset": last_reset.duplicate(true)})
@@ -375,8 +375,8 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 		_mark(milestones, "first pickaxe upgrade", s.mining.damage() > 1)
 		_mark(milestones, "first automaton", s.automata.count() > 0)
 		_mark(milestones, "automatic mining", s.mining.automation_unlocked())
-		_mark(milestones, "first reforge", s.reforges > 0)
-		_mark(milestones, "first heirloom", not s.heirlooms.is_empty())
+		_mark(milestones, "first reforge", s.prestige.reforges() > 0)
+		_mark(milestones, "first heirloom", not s.prestige.heirlooms().is_empty())
 		_mark(milestones, "reforge available", Reforge.preview(s).available)
 		for id in ["automatons", "skills", "veins", "research", "market", "lodes", "reforge"]:
 			_mark(milestones, "opens " + id, Unlocks.open(s, id))
@@ -385,7 +385,7 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 		while s.guardians.beaten() > defeated:
 			defeated += 1
 			guardian_times.append(clock)
-			guardian_facts.append({"guardian": defeated, "at": clock, "level": s.player_level(), "strike": s.strike_damage(), "reforges": s.reforges})
+			guardian_facts.append({"guardian": defeated, "at": clock, "level": s.player_level(), "strike": s.strike_damage(), "reforges": s.prestige.reforges()})
 			_mark(milestones, "guardian %d" % defeated, true)
 		for tier in range(1, s.bastion.unlocked_tier() + 1):
 			_mark(milestones, "bastion tier %d" % tier, true)
@@ -399,8 +399,8 @@ func _mark(milestones: Dictionary, id: String, reached: bool) -> void:
 		milestones[id] = clock
 
 func _snapshot() -> Dictionary:
-	var great: Variant = s.get("great_heirlooms")
-	var out := {"deepest": s.mining.deepest(), "best_floor": s.best_floor(), "pickaxe": s.mining.damage(), "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count(), "guardians": s.guardians.beaten(), "reforges": s.reforges, "temper": s.temper, "heirlooms": s.heirlooms.duplicate(), "marks": s.bastion.marks(), "bastion_best": s.bastion.best().duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power(), "workshop": s.bastion.workshop().duplicate(), "research": s.research.state_view().done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power(), "speed": s.automata.speed(), "reach": s.automata.reach()}, "mining_levels": s.mining.levels().duplicate(), "cogs": s.automata.cogs(), "skills": s.skills.owned(), "bench": s.bench.levels().duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
+	var great: Variant = s.prestige.great_heirlooms()
+	var out := {"deepest": s.mining.deepest(), "best_floor": s.best_floor(), "pickaxe": s.mining.damage(), "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count(), "guardians": s.guardians.beaten(), "reforges": s.prestige.reforges(), "temper": s.prestige.temper(), "heirlooms": s.prestige.heirlooms().duplicate(), "marks": s.bastion.marks(), "bastion_best": s.bastion.best().duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power(), "workshop": s.bastion.workshop().duplicate(), "research": s.research.state_view().done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power(), "speed": s.automata.speed(), "reach": s.automata.reach()}, "mining_levels": s.mining.levels().duplicate(), "cogs": s.automata.cogs(), "skills": s.skills.owned(), "bench": s.bench.levels().duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
 	return out
 
 # --- Bastion tiers ------------------------------------------------------------

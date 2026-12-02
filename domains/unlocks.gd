@@ -30,13 +30,13 @@ static func open(s, id: String) -> bool:
 		"challenges", "records": return s.guardians.beaten() >= UnlocksBalance.challenge_guardians
 		"mastery": return s.guardians.beaten() >= UnlocksBalance.mastery_guardians
 		"tactics": return s.tactics.unlocked(s)
-		"automatons": return s.automata.unlocked(s.mining.damage(),s.reforges)
+		"automatons": return s.automata.unlocked(s.mining.damage(),s.prestige.reforges())
 		"skills": return s.skills.unlocked(s.chests.coffers_earned())
 		"veins": return s.veins.unlocked(Ladder.has(s,id))
 		"market", "research": return Ladder.has(s, id)
 		"lodes": return s.lodes.unlocked(s.lode_percent())
 		# Temper and Heirlooms also come from saves that predate the Reforge count.
-		"reforge": return s.mining.automation_unlocked() or s.player_level() >= PrestigeBalance.gate_level or s.best_level() >= PrestigeBalance.gate_level or s.best_floor() >= UnlocksBalance.LEGACY_REFORGE_SCREEN_FLOOR or s.reforges > 0 or s.temper > 0 or not s.heirlooms.is_empty()
+		"reforge": return s.prestige.unlocked(s.prestige_context())
 	return true
 
 # What the player still has to do, or "" for an open screen.

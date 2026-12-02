@@ -106,7 +106,7 @@ func _initialize() -> void:
 	check(not tied.use(world.farm_context(partial),"bellows_flask",false) and tied.encode()==kept,"missing Forge cannot consume flask")
 	partial.kegs=null
 	check(not tied.use(world.farm_context(partial),"keg_charge",false) and tied.encode()==kept,"missing Kegs cannot consume charge")
-	partial.reforges=1
+	preload("res://tests/component_fixture.gd").prestige(partial.prestige,{"reforges":1})
 	check(tied.cancel(world.farm_context(partial),0),"actual composition permits crop-only post-Reforge cancellation without Forge")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"farm_component","passed":failures.is_empty(),"failures":failures}))

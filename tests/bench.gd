@@ -18,9 +18,9 @@ func check(ok: bool, what: String) -> void:
 # A session that has reforged `count` times and holds `temper`.
 func reforged(count: int, temper: int) -> Session:
 	var s := Session.new()
-	s.heirloom_seed = 77
-	s.reforges = count
-	s.temper = temper
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":77})
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":count})
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":temper})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":7})
 	return s
 
@@ -45,14 +45,14 @@ func _buying() -> void:
 	check(Bench.level_low() == PrestigeBalance.gate_level and Bench.LEVEL_HIGH == preload("res://domains/player_level.gd").MAX_LEVEL, "automatic level targets match the player-level range")
 	var s := reforged(40, 0)
 	check(not s.buy_bench("lessons") and not s.buy_bench("nothing"), "nothing without Temper")
-	s.temper = 1000
-	check(s.buy_bench("edge") and s.temper == 998 and s.bench.price("edge") == 4, "a level costs the base times its number")
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":1000})
+	check(s.buy_bench("edge") and s.prestige.temper() == 998 and s.bench.price("edge") == 4, "a level costs the base times its number")
 	for id in PrestigeBalance.bench:
 		while s.buy_bench(id):
 			pass
 		check(s.bench.level(id) == PrestigeBalance.bench[id].max and s.bench.price(id) == -1, "%s stops at its top" % id)
 		check(Bench.effect(id, 1) != "", "%s says what it does" % id)
-	check(1000 - s.temper == s.bench.spent() and s.bench.spent() == 55 + 55 + 72 + 110 + 10, "all of it is counted: %d" % s.bench.spent())
+	check(1000 - s.prestige.temper() == s.bench.spent() and s.bench.spent() == 55 + 55 + 72 + 110 + 10, "all of it is counted: %d" % s.bench.spent())
 
 func _effects() -> void:
 	var plain := reforged(40, 0)
@@ -90,19 +90,19 @@ func _automatic() -> void:
 	deepen(s, 19)
 	check(game.step(1).is_empty(), "one player level short")
 	deepen(s, 20)
-	var temper: int = s.temper
+	var temper: int = s.prestige.temper()
 	var expected: int = Reforge.preview(s).temper_gain
 	var heard: Array = []
 	game.acted.connect(func(event): heard.append(event))
 	var result: Dictionary = game.step(1)
 	check(result.get("ok", false) and result.save, "it reforges and asks to be saved")
 	check(heard.size() == 1 and heard[0].action == "reforge", "through the same action as the button")
-	check(s.reforges == 11 and s.temper == temper + expected and s.mining.deepest() == 1, "and pays the same")
+	check(s.prestige.reforges() == 11 and s.prestige.temper() == temper + expected and s.mining.deepest() == 1, "and pays the same")
 	check(s.bench.auto_on() and s.bench.since() == s.sim_ticks, "it stays on and the wait restarts")
 	deepen(s, 25)
 	check(game.step(1200 - 1).is_empty(), "not again before the wait")
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],0)
-	s.reforges = 0
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":0})
 	s.sim_ticks += wait
 	check(game.step(1).is_empty(), "the first Reforge rules still hold")
 	# Time away is credited straight to the session.
@@ -111,7 +111,7 @@ func _automatic() -> void:
 	away.set_auto_reforge(true, 15, 5)
 	deepen(away, 20)
 	Save.new().catch_up(away, 1000000, 1000000 + 7200)
-	check(away.reforges == 10 and away.mining.deepest() >= 20, "nothing reforges while away")
+	check(away.prestige.reforges() == 10 and away.mining.deepest() >= 20, "nothing reforges while away")
 	check(Game.new(away).step(0).is_empty(), "nor on a step without time")
 
 func _saving() -> void:

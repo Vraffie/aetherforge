@@ -183,7 +183,7 @@ func _start(opened: Dictionary) -> void:
 func _finish_start() -> void:
 	game = Game.new(session)
 	# Picked once and saved, so each player gets their own Heirloom unlock order.
-	if session.heirloom_seed == 0:
+	if session.prestige.heirloom_seed() == 0:
 		game.act("seed_heirlooms", {"seed": randi_range(1, Heirlooms.SEED_MAX)})
 	_build_ui()
 	_refresh()
@@ -1006,7 +1006,7 @@ func _refresh_context() -> void:
 		"forge": "Materials & alloys", "guardians": "%d of %d beaten" % [session.guardians.beaten(), Guardians.COUNT], "market": "%d Gold · sell ore and improve your tools" % session.market.balance(),
 		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs(),
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
-		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.temper,
+		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.prestige.temper(),
 		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout().targeting, "settings": "Display, saving & help", "": "Discoveries & navigation"}
 	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))
 	if current == "excavation" and not session.ventures.goals.state_view().run.is_empty():
@@ -1109,12 +1109,12 @@ func _process(delta: float) -> void:
 
 # Runs the clock. An automatic Reforge is saved at once and called out.
 func _advance(ticks: int) -> void:
-	var temper: int = session.temper
+	var temper: int = session.prestige.temper()
 	var reforged: Dictionary = game.step(ticks, session.bastion.speed())
 	var wanted: bool = game.take_save_request()
 	if reforged.get("save", false):
 		_save()
-		mine_floor.announce("Automatic Reforge: +%d Temper" % (session.temper - temper))
+		mine_floor.announce("Automatic Reforge: +%d Temper" % (session.prestige.temper() - temper))
 	elif wanted:
 		_save()
 	_refresh()

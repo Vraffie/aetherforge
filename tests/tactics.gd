@@ -154,7 +154,7 @@ func reload(s: Session) -> Session:
 
 func _saved_runs() -> void:
 	var s := Session.new()
-	s.heirloom_seed = 77
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":77})
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"workshop",["force"],10)
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"workshop",["bulwark"],10)
 	preload("res://tests/component_fixture.gd").tactics(s.tactics,{"cards":{"entrench": 3}})
@@ -186,7 +186,7 @@ func _saved_runs() -> void:
 
 func _finds() -> void:
 	var s := Session.new()
-	s.heirloom_seed = 3
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":3})
 	for wave in range(1, Content.DROPS.cards.limit + 1):
 		s.tactics.wave_cleared(s, wave)
 	check(not s.tactics.cards().is_empty(), "a card within %d waves" % Content.DROPS.cards.limit)
@@ -200,11 +200,11 @@ func _finds() -> void:
 		s.tactics.wave_cleared(s, wave)
 	check(s.tactics.cards().values().max() <= Content.CARD_MAX and s.bastion.marks() > marks, "copies past the top pay Marks")
 	var again := Session.new()
-	again.heirloom_seed = 3
+	preload("res://tests/component_fixture.gd").prestige(again.prestige,{"heirloom_seed":3})
 	for wave in range(1, 400):
 		again.tactics.wave_cleared(again, wave)
 	var first := Session.new()
-	first.heirloom_seed = 3
+	preload("res://tests/component_fixture.gd").prestige(first.prestige,{"heirloom_seed":3})
 	for wave in range(1, 400):
 		first.tactics.wave_cleared(first, wave)
 	check(again.tactics.encode() == first.tactics.encode(), "finds are seeded")
@@ -325,7 +325,7 @@ func _builds() -> void:
 # A run that reaches wave 11 of tier 1 with ease.
 func strong() -> Session:
 	var s := Session.new()
-	s.heirloom_seed = 9
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":9})
 	for stat in ["force", "bulwark", "plating", "mend"]:
 		preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"workshop",[stat],16)
 	return s

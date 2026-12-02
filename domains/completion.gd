@@ -49,8 +49,8 @@ static func areas(s) -> Array[Dictionary]:
 	_area(out, "automatons", "Automatons, upgrades and shells", crew, crew_top)
 	_area(out, "lode", "Lode upgrades", _levels(s.lodes.view().levels, DropBalance.lode_upgrades), _tops(DropBalance.lode_upgrades))
 	_area(out, "bastion", "Bastion tiers open", s.bastion.unlocked_tier(), Bastion.MAX_TIER)
-	_area(out, "heirlooms", "Heirloom levels", _levels(s.heirlooms, PrestigeBalance.heirlooms), _tops(PrestigeBalance.heirlooms))
-	_area(out, "great", "Great Heirloom levels", _levels(s.great_heirlooms, PrestigeBalance.great_heirlooms), _tops(PrestigeBalance.great_heirlooms))
+	_area(out, "heirlooms", "Heirloom levels", _levels(s.prestige.heirlooms(), PrestigeBalance.heirlooms), _tops(PrestigeBalance.heirlooms))
+	_area(out, "great", "Great Heirloom levels", _levels(s.prestige.great_heirlooms(), PrestigeBalance.great_heirlooms), _tops(PrestigeBalance.great_heirlooms))
 	_area(out, "bench", "Bench levels", _levels(s.bench.levels(), PrestigeBalance.bench), _tops(PrestigeBalance.bench))
 	var found := 0
 	var items := 0

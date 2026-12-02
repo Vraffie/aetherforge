@@ -51,7 +51,7 @@ func _run() -> void:
 	main.set_process(false)
 	main.session.guide.restore(main.session.guide.encode().merged({"step":main.session.guide.DONE},true)) # The guide saves as it advances; tests/guided_start.gd covers it.
 	await process_frame
-	check(main.session.heirloom_seed > 0, "a new game gets an unlock order")
+	check(main.session.prestige.heirloom_seed() > 0, "a new game gets an unlock order")
 	check(saved() == 0, "opening saves nothing")
 	_excavation()
 	_forge_and_chests()
@@ -244,27 +244,27 @@ func _reforge_and_heirlooms() -> void:
 	var s = main.session
 	s.xp.restore(PlayerLevel.total_for(20))
 	main.reforge_page.unlock_requested.emit()
-	check(s.heirlooms.is_empty() and saved() == 0, "no Temper, no Heirloom")
+	check(s.prestige.heirlooms().is_empty() and saved() == 0, "no Temper, no Heirloom")
 	main.reforge_page.reforge_requested.emit("stale")
-	check(s.reforges == 0 and saved() == 0, "an old offer is refused")
+	check(s.prestige.reforges() == 0 and saved() == 0, "an old offer is refused")
 	var offer: Dictionary = Reforge.preview(s)
 	main.reforge_page.reforge_requested.emit(offer.revision)
-	check(s.reforges == 1 and s.temper == offer.temper_after and s.mining.floor_number() == 1 and s.mining.damage() == 1, "Reforge resets and pays")
+	check(s.prestige.reforges() == 1 and s.prestige.temper() == offer.temper_after and s.mining.floor_number() == 1 and s.mining.damage() == 1, "Reforge resets and pays")
 	check(saved() == 1, "Reforge saves at once")
-	s.temper = 100
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":100})
 	main.reforge_page.unlock_requested.emit()
-	check(s.heirlooms == {"maul": 1} and s.temper == 99, "the first unlock is the maul")
+	check(s.prestige.heirlooms() == {"maul": 1} and s.prestige.temper() == 99, "the first unlock is the maul")
 	check(saved() == 1 and main.reforge_page.news_label.visible, "an unlock is announced and saved")
 	main.reforge_page.upgrade_requested.emit("maul")
-	check(s.heirlooms.maul == 2 and saved() == 1, "raising a level saves at once")
+	check(s.prestige.heirlooms().maul == 2 and saved() == 1, "raising a level saves at once")
 	var beaten: int = s.guardians.beaten()
 	main.reforge_page.great_requested.emit("anvil")
-	check(s.great_heirlooms.is_empty() and saved() == 0, "no Great Heirloom before its guardian")
+	check(s.prestige.great_heirlooms().is_empty() and saved() == 0, "no Great Heirloom before its guardian")
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":8})
 	main.reforge_page.great_requested.emit("anvil")
-	check(s.great_heirlooms == {"anvil": 1} and saved() == 1, "a Great Heirloom saves at once")
+	check(s.prestige.great_heirlooms() == {"anvil": 1} and saved() == 1, "a Great Heirloom saves at once")
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":beaten})
-	s.great_heirlooms.clear()
+	preload("res://tests/component_fixture.gd").prestige_edit(s.prestige,"great_heirlooms","clear",[])
 
 # The bar's buttons from left to right, by their captions.
 func _bar() -> Array:
@@ -572,7 +572,7 @@ func _guardian_panel() -> void:
 func _lodes() -> void:
 	var shown = main.session
 	var fresh = Session.new()
-	fresh.heirloom_seed = 77
+	preload("res://tests/component_fixture.gd").prestige(fresh.prestige,{"heirloom_seed":77})
 	fresh.guide.restore(fresh.guide.encode().merged({"paused":true},true))
 	main.session = fresh
 	main.game.session = fresh
@@ -624,7 +624,7 @@ func _lodes() -> void:
 func _veins() -> void:
 	var shown = main.session
 	var fresh = Session.new()
-	fresh.heirloom_seed = 77
+	preload("res://tests/component_fixture.gd").prestige(fresh.prestige,{"heirloom_seed":77})
 	fresh.guide.restore(fresh.guide.encode().merged({"paused":true},true))
 	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"deepest":4})
 	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":3})
@@ -650,7 +650,7 @@ func _veins() -> void:
 	rows[0].button.pressed.emit()
 	check(fresh.veins.value("carved",0) == 1 and fresh.veins.value("held",0) == 2 and saved() == 1, "a carving saves at once")
 	preload("res://tests/component_fixture.gd").vein_value(fresh.veins,"dry",0,preload("res://content/veins.gd").certain_within(0) - 1)
-	fresh.veins.collect(fresh.heirloom_seed, 0)
+	fresh.veins.collect(fresh.prestige.heirloom_seed(), 0)
 	main._refresh()
 	check(main.mine_floor.notice.begins_with("New! ") and main.mine_floor.notice.contains("Cinderite vein"), "a new version is called out: " + main.mine_floor.notice)
 	check(rows[0].words.text.contains("Found 1/6"), rows[0].words.text)
@@ -671,10 +671,10 @@ func _veins() -> void:
 func _bench() -> void:
 	var shown = main.session
 	var fresh = Session.new()
-	fresh.heirloom_seed = 77
+	preload("res://tests/component_fixture.gd").prestige(fresh.prestige,{"heirloom_seed":77})
 	fresh.guide.restore(fresh.guide.encode().merged({"paused":true},true))
-	fresh.reforges = 10
-	fresh.temper = 20
+	preload("res://tests/component_fixture.gd").prestige(fresh.prestige,{"reforges":10})
+	preload("res://tests/component_fixture.gd").prestige(fresh.prestige,{"temper":20})
 	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":7})
 	main.session = fresh
 	main.game.session = fresh
@@ -690,7 +690,7 @@ func _bench() -> void:
 	check(page.auto_toggle.disabled and page.wait_button.disabled and page.auto_status.text.begins_with("Locked"), "automatic Reforge is greyed out with its goal")
 	saved()
 	page.bench_rows.clockwork.buy.pressed.emit()
-	check(fresh.bench.level("clockwork") == 1 and fresh.temper == 10 and saved() == 1, "the Clockwork Hammer is bought and saved")
+	check(fresh.bench.level("clockwork") == 1 and fresh.prestige.temper() == 10 and saved() == 1, "the Clockwork Hammer is bought and saved")
 	check(not page.auto_toggle.disabled and page.auto_status.text == "Off.", page.auto_status.text)
 	page.auto_toggle.button_pressed = true
 	check(fresh.bench.auto_on() and saved() == 1, "switching it on saves at once")
@@ -711,7 +711,7 @@ func _bench() -> void:
 	main.guardians_seen = fresh.guardians.beaten() # Set here, not won on screen.
 	saved()
 	main._advance(1)
-	check(fresh.reforges == 11 and fresh.mining.deepest() == 1 and saved() == 1, "the running game reforges and saves")
+	check(fresh.prestige.reforges() == 11 and fresh.mining.deepest() == 1 and saved() == 1, "the running game reforges and saves")
 	check(main.mine_floor.notice.begins_with("Automatic Reforge: +"), main.mine_floor.notice)
 	page.show_view(false)
 	main.session = shown
@@ -728,7 +728,7 @@ func _settle() -> void:
 # A new game far enough down for cultivation, with plenty to pay with.
 func _farm_session(floor_number: int) -> Variant:
 	var s = Session.new()
-	s.heirloom_seed = 77
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":77})
 	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", floor_number)
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":floor_number})

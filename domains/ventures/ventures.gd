@@ -109,7 +109,7 @@ func _refresh_totals() -> void:
 # One thing that happened in the game.
 func event(s, name: String) -> void:
 	goals.event(s,name)
-	if _finds!=null: _finds.event(name,s.heirloom_seed)
+	if _finds!=null: _finds.event(name,s.prestige.heirloom_seed())
 
 static func _top(entry: Dictionary) -> int:
 	return FindsContent._top(entry)

@@ -34,7 +34,7 @@ func _run() -> void:
 		var s = Session.new()
 		s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 		if progressed:
-			s.reforges = 2
+			preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":2})
 			preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
 			preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
 			preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":24})

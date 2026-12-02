@@ -84,7 +84,7 @@ func _ladder() -> void:
 	var s = Session.new()
 	check(not Ladder.has(s, "bench.clockwork") and Ladder.goal(s, "research.atlas") == "Beat the Heart of the Hollow on floor 30", "closed ids say who holds them")
 	check(Ladder.has(s, "research.survey"), "what no guardian holds is open")
-	s.temper = 1000
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":1000})
 	preload("res://tests/component_fixture.gd").research_done(s.research,["survey"],true)
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":100000})
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
@@ -95,10 +95,10 @@ func _ladder() -> void:
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":7})
 	s._reward_guardian(6)
 	check(s.navigation.fresh() == ["research", "reforge"] and s.buy_bench("clockwork"), "the bench item opens and marks Reforge")
-	s.temper = 0
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":0})
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,0)
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":0})
-	s.reforges = 1
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":1})
 	var loaded = codec.decode(codec.encode(s, 1)).session
 	check(loaded.navigation.fresh() == s.navigation.fresh() and loaded.navigation.access().is_empty(), "the marks survive a reload")
 	check(s.see_screen("research") and not s.see_screen("research") and s.navigation.fresh() == ["reforge"], "a mark goes once")
@@ -185,7 +185,7 @@ func _unlocking() -> void:
 	for field in ["temper", "heirlooms"]:
 		var old = Session.new()
 		if field == "temper":
-			old.temper = 1
+			preload("res://tests/component_fixture.gd").prestige(old.prestige,{"temper":1})
 		else:
-			old.heirlooms["any"] = 1
+			preload("res://tests/component_fixture.gd").prestige_path(old.prestige,"heirlooms","any",1)
 		check(Unlocks.open(old, "reforge"), "%s alone opens Reforge" % field)

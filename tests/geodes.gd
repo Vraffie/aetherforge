@@ -90,7 +90,7 @@ func _limits() -> void:
 		check(absf(kinds[kind] * 100.0 / opens - 100.0 / 3.0) < 3.0, "rewards are about equally likely: " + kind)
 
 func _ready_to_mine(s) -> void:
-	s.heirloom_seed = 17
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":17})
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":40})
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000})
 	s.automata.buy_automaton()
@@ -117,7 +117,7 @@ func _earning() -> void:
 func _opening() -> void:
 	var s = Session.new()
 	check(s.open_geode().is_empty(), "nothing to open")
-	s.heirloom_seed = 17
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":17})
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 	var seen := {}
@@ -138,7 +138,7 @@ func _opening() -> void:
 		seen[result[1]] = true
 	check(seen.size() == 3, "all three rewards appear")
 	var full = Session.new()
-	full.heirloom_seed = 17
+	preload("res://tests/component_fixture.gd").prestige(full.prestige,{"heirloom_seed":17})
 	full.xp.restore(PlayerLevel.total_for(full.level_limit()))
 	preload("res://tests/component_fixture.gd").geodes(full.geodes, {"found":20})
 	while full.geodes.waiting() > 0:

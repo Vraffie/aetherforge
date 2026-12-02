@@ -36,13 +36,9 @@ var lodes = World.create_lodes()
 var kegs = World.create_kegs()
 var veins = World.create_veins()
 var bench = World.create_bench()
+var prestige = World.create_prestige()
 var bastion = World.create_bastion()
 var navigation = World.create_navigation()
-var temper: int = 0 # Unspent; Reforge pays it.
-var heirlooms: Dictionary = {} # Unlocked ones, id to level.
-var great_heirlooms: Dictionary = {} # The second set, id to level.
-var heirloom_seed: int = 0 # Fixes the Heirloom order and geode results. The screen picks it once.
-var reforges: int = 0
 var skills = World.create_skills() # Owned skills, in the order bought.
 var automata = World.create_automata()
 var stats = World.create_statistics()
@@ -82,7 +78,7 @@ func upgrade_heirloom(id: String) -> bool:
 	return Heirlooms.upgrade(self, id)
 
 func buy_great_heirloom(id: String) -> bool:
-	return Ladder.has(self, Heirlooms.GREAT_GATE) and Heirlooms.buy_great(self, id)
+	return Heirlooms.buy_great(self,id)
 
 func buy_bench(id:String)->bool:
 	return bench.buy(id,World.bench_gate(self,id),World.bench_currency(self))
@@ -92,7 +88,7 @@ func set_auto_reforge(on: bool, player_level: int, minutes: int) -> bool:
 
 # 100 plus what the Heirloom's levels add.
 func _heirloom_percent(id: String) -> int:
-	return 100 + Heirlooms.bonus(heirlooms, id)
+	return 100 + Heirlooms.bonus(prestige.heirlooms(), id)
 
 # Levels added to the Workshop's depth limits by Master Patterns.
 func extra_cap() -> int:
@@ -281,7 +277,7 @@ func lode_percent() -> int:
 func lode_grades() -> Array[int]:
 	var grades: Array[int] = []
 	for slot in range(mining.nodes().size()):
-		grades.append(lodes.grade(heirloom_seed, slot, lode_percent()) if mining.nodes()[slot] > 0 else -1)
+		grades.append(lodes.grade(prestige.heirloom_seed(), slot, lode_percent()) if mining.nodes()[slot] > 0 else -1)
 	return grades
 
 func buy_lode_upgrade(id: String) -> bool:
@@ -312,7 +308,7 @@ func throw_keg() -> bool:
 	for index in range(mining.nodes().size()):
 		if mining.nodes()[index] > 0:
 			_hit(index, amount, 100 + ventures.bonus("keg_ore"))
-	kegs.spend(heirloom_seed, keg_effects())
+	kegs.spend(prestige.heirloom_seed(), keg_effects())
 	var bars: int = ventures.bonus("keg_bars")
 	if bars > 0:
 		refinery.add(Materials.tier_of(mining.deepest()), bars)
@@ -346,7 +342,7 @@ func _advance_automata() -> void:
 	var reach: int = automata.rocks_per_swing() + ventures.farm.effect("reach")
 	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") * (100 + 10 * mining.levels().salvage) * _research_percent("cogs") / 1000000 * (100 + veins.bonus("cogs")) / 100 * (100 + ventures.bonus("cogs")) / 100
 	for unit in range(automata.count()):
-		var target: int = automata.work(unit,mining.nodes(),heirloom_seed,automaton_interval(),effort)
+		var target: int = automata.work(unit,mining.nodes(),prestige.heirloom_seed(),automaton_interval(),effort)
 		if target < 0:
 			continue
 		var alive: Array[int] = []
@@ -391,7 +387,7 @@ func open_cache() -> Array:
 # Opens one geode and pays what is inside, sized by the deepest floor like cache
 # supplies. Returns [grade index, kind, amount], or nothing when none is waiting.
 func open_geode() -> Array:
-	var result: Array = geodes.open(heirloom_seed)
+	var result: Array = geodes.open(prestige.heirloom_seed())
 	if result.is_empty():
 		return result
 	ventures.event(self, "geode")
@@ -460,14 +456,14 @@ func open_all() -> Dictionary:
 func start_run() -> bool:
 	if not bastion.has_active_run():
 		bastion.configure_loadout(tactics.kit(self))
-	return bastion.start(heirloom_seed, sim_ticks)
+	return bastion.start(prestige.heirloom_seed(), sim_ticks)
 
 # A raid takes the loadout along as a run does.
 func start_raid(tier_number: int) -> bool:
 	if bastion.has_active_run():
 		return false
 	bastion.configure_loadout(tactics.kit(self))
-	return bastion.start_raid(heirloom_seed, sim_ticks, tier_number)
+	return bastion.start_raid(prestige.heirloom_seed(), sim_ticks, tier_number)
 
 func act_tactics(op: String, id: String) -> bool:
 	return tactics.act(self, op, id)
@@ -511,7 +507,7 @@ func advance_bastion(ticks: int) -> void:
 func apply_bonuses() -> void:
 	var forge_duration:int = ProgressionBalance.refine_ticks - EMBER_TICKS * chests.rank("ember") - BELLOWS_TICKS * mining.levels().bellows
 	forge_duration = forge_duration * SkillTree.pick(skills, "crucible", SkillTree.CRUCIBLE_PERCENT, 100) / 100
-	forge_duration = forge_duration * (100 - Heirlooms.bonus(heirlooms, "coal")) / 100
+	forge_duration = forge_duration * (100 - Heirlooms.bonus(prestige.heirlooms(), "coal")) / 100
 	forge_duration = forge_duration * (100 - research.bonus("refine")) / 100
 	forge_duration = maxi(1, forge_duration * 100 / (100 + ventures.bonus("refine")))
 	refinery.configure_duration(forge_duration)
@@ -522,8 +518,8 @@ func apply_bonuses() -> void:
 	refinery.configure_cost(SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, ProgressionBalance.refine_cost))
 	bastion.configure_ward(chests.rank("ward"))
 	mining.configure_ceiling(guardians.ceiling())
-	guardians.configure_cut(ventures.bonus("armour") + Heirlooms.great_bonus(great_heirlooms, "wedge"))
-	veins.configure_charm(Heirlooms.great_bonus(great_heirlooms, "dowser") + ventures.farm.effect("vein"))
+	guardians.configure_cut(ventures.bonus("armour") + Heirlooms.great_bonus(prestige.great_heirlooms(), "wedge"))
+	veins.configure_charm(Heirlooms.great_bonus(prestige.great_heirlooms(), "dowser") + ventures.farm.effect("vein"))
 	kegs.configure_extra(ventures.bonus("keg_store"))
 
 func advance(ticks: int) -> bool:
@@ -610,3 +606,5 @@ func tactics_context():
 	return World.tactics_context(self)
 
 func guardian_frame()->Dictionary:return World.guardian_frame(self)
+
+func prestige_context():return World.prestige_context(self)

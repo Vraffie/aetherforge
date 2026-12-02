@@ -17,7 +17,7 @@ func check(ok: bool, what: String) -> void:
 
 func surveying(kinds: Array) -> Session:
 	var s := Session.new()
-	s.heirloom_seed = 77
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":77})
 	for kind in kinds:
 		preload("res://tests/component_fixture.gd").vein_value(s.veins,"surveyed",kind,true)
 	return s

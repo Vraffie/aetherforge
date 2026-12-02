@@ -19,7 +19,7 @@ func check(ok: bool, what: String) -> void:
 # A session at floor 6, with Lode researched when asked.
 func at_six(researched: bool = true) -> Session:
 	var s := Session.new()
-	s.heirloom_seed = 77
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":77})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":1})
 	if researched:
 		preload("res://tests/component_fixture.gd").research_done(s.research,["survey", "lodes"],true)
@@ -71,7 +71,7 @@ func _finding() -> void:
 	var rich := 0
 	for i in range(20000):
 		var slot := i % Grid.NODE_COUNT
-		var shown: int = s.lodes.grade(s.heirloom_seed, slot, s.lode_percent())
+		var shown: int = s.lodes.grade(s.prestige.heirloom_seed(), slot, s.lode_percent())
 		var held: int = s.lodes.count("held")
 		break_rock(s, slot)
 		var paid: int = s.lodes.count("held") - held
@@ -145,7 +145,7 @@ func _kegs() -> void:
 	preload("res://tests/component_fixture.gd").kegs(lucky, {"stored":100000})
 	var kept := 0
 	for i in range(1000):
-		kept += int(lucky.kegs.spend(lucky.heirloom_seed, lucky.keg_effects()))
+		kept += int(lucky.kegs.spend(lucky.prestige.heirloom_seed(), lucky.keg_effects()))
 	check(kept > 120 and kept < 280, "about a fifth of throws keep the keg: %d" % kept)
 
 func _keeping() -> void:
@@ -166,7 +166,7 @@ func _keeping() -> void:
 	var keg := Kegs.new()
 	keg.restore({"stored": -1, "progress": -4, "thrown": "x"}, {})
 	check(keg.encode() == Kegs.new().encode(), "bad keg values are left out")
-	s.reforges = 0
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":0})
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":20})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))

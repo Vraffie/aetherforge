@@ -3,7 +3,7 @@ extends RefCounted
 static func statistics(session, key: String, value: Variant) -> void:
 	var saved: Dictionary=session.stats.encode()
 	saved[key]=str(value) if key in ["ore","bars","cogs","marks","temper","best_temper","fastest"] else value
-	session.stats.restore(saved,session.reforges)
+	session.stats.restore(saved,session.prestige.reforges())
 
 static func chests(session, key: String, value: int) -> void:
 	var saved: Dictionary=session.chests.encode()
@@ -281,3 +281,7 @@ static func mining_edit(owner,field:String,op:String,args:Array)->void:preload("
 
 static func bench(owner,updates:Dictionary)->void:preload("res://components/bench/testing.gd").patch(owner,updates)
 static func bench_level(owner,id:String,value:int)->void:preload("res://components/bench/testing.gd").level(owner,id,value)
+
+static func prestige(owner,updates:Dictionary)->void:preload("res://components/prestige/testing.gd").patch(owner,updates)
+static func prestige_path(owner,field:String,id:String,value:Variant)->void:preload("res://components/prestige/testing.gd").path(owner,field,id,value)
+static func prestige_edit(owner,field:String,op:String,args:Array)->void:preload("res://components/prestige/testing.gd").edit(owner,field,op,args)

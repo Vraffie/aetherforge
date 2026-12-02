@@ -11,7 +11,7 @@ func check(ok: bool, words: String) -> void:
 
 func fixture(seed_value: int = 77):
 	var s = Session.new()
-	s.heirloom_seed = seed_value
+	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"heirloom_seed":seed_value})
 	s.automata.buy_automaton()
 	return s
 
