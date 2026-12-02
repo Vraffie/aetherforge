@@ -31,7 +31,7 @@ static func open(s, id: String) -> bool:
 		"mastery": return s.guardians.beaten >= UnlocksBalance.mastery_guardians
 		"tactics": return s.bastion.cleared_waves >= UnlocksBalance.tactics_waves or not s.tactics.cards.is_empty() or not s.tactics.modules.is_empty()
 		"automatons": return s.damage > 1 or s.reforges > 0 or s.automata.count > 0
-		"skills": return s.chests.coffers_earned() > 0 or not s.skills.is_empty()
+		"skills": return s.skills.unlocked(s.chests.coffers_earned())
 		"veins": return s.veins.unlocked(Ladder.has(s,id))
 		"market", "research": return Ladder.has(s, id)
 		"lodes": return s.lodes.unlocked(s.lode_percent())

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const Skills=preload("res://components/skills/component.gd")
 const Level=preload("res://components/level/component.gd")
 const Research=preload("res://components/research/component.gd")
 const LegacyResearch=preload("res://domains/research/research.gd")
@@ -301,3 +302,6 @@ static func research_context(session):
 
 static func create_level():
 	return Level.new()
+
+static func create_skills():
+	return Skills.new()

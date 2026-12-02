@@ -503,3 +503,16 @@ UI and pacing read numeric totals. Aggregate persistence delegates the same nume
 The manifest covers fifteen owners, their allowed support imports, recognized
 raw/reflective/aliased XP access and production dependency cycles.
 [Evidence](development/COMPONENT-LEVEL-2026-12-02.md).
+
+## 2026-12-02: Skills entitlement as a primitive
+
+World alone constructs `components/skills/component.gd`, which imports only
+`content/skills.gd` (no dependencies). The owner exposes detached owned/encode
+arrays, ownership/count/effect queries, available/state/buy with primitive earned
+points, tolerant restore with the original rejection result, unlock/retention and
+a no-op step. No stored points, Session or sibling imports. The legacy static
+facade reads existing entitlement and applies bonuses at the original purchase
+point; aggregate persistence delegates the unchanged `tree` key. Reforge does
+not change. UI and pacing consume public projections. The manifest covers sixteen
+owners, recognized Skills state/alias/reflection bypasses and production cycles.
+[Compatibility evidence](development/COMPONENT-SKILLS-2026-12-02.md).

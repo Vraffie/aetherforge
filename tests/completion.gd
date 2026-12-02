@@ -72,7 +72,7 @@ func _finish(s) -> void:
 	s.guardians.beaten = 10
 	for project in Research.PROJECTS:
 		preload("res://tests/component_fixture.gd").research_done(s.research,[project.id])
-	s.skills.assign(SkillTree.SKILLS.keys())
+	s.skills.restore(SkillTree.SKILLS.keys(), SkillTree.total_cost())
 	for id in Completion.WORKSHOP:
 		s.levels[id] = UpgradeBalance.tracks[id].max
 	s.automata.count = Swarm.MAX_COUNT

@@ -1,0 +1,33 @@
+extends SceneTree
+const World=preload("res://simulation/world.gd")
+const Content=preload("res://content/skills.gd")
+var failures:Array[String]=[]
+func check(ok:bool,label:String)->void:
+	if not ok:failures.append(label)
+func _initialize()->void:
+	var owner=World.create_skills()
+	check(owner.is_empty() and not owner.unlocked(0) and owner.unlocked(1),"standalone unlock query")
+	check(not owner.buy("spark",0) and not owner.buy("unknown",100) and not owner.buy("quiet",100),"short, unknown, missing parent")
+	check(owner.buy("spark",3) and owner.available(3)==2,"buy derives points")
+	check(not owner.buy("spark",3) and owner.state("spark",0)=="owned","buy once")
+	check(owner.buy("quiet",3) and owner.available(3)==0,"child consumes points")
+	check(owner.available(1)==-2,"entitlement decrease is not clamped")
+	var copy:Array=owner.owned()
+	copy.clear()
+	check(owner.size()==2 and owner.has("quiet"),"projection detached")
+	copy=owner.encode();copy.clear()
+	check(owner.size()==2,"save projection detached")
+	check(owner.pick("quiet",2,1)==2 and owner.pick("mould",4,5)==5,"owned effect query")
+	var before:Array=owner.encode()
+	for bad in [["unknown"],["spark","spark"],["quiet"],[1],{},null,"spark"]:
+		check(not owner.restore(bad,100) and owner.encode()==before,"invalid tree retained: "+str(bad))
+	check(owner.restore(Content.SKILLS.keys(),0) and owner.encode()==before,"overbudget is accepted without mutation")
+	check(owner.restore(["quiet","spark"],3) and owner.encode()==["quiet","spark"],"valid saved order preserved")
+	check(owner.unlocked(0),"owned skills keep unlocked")
+	check(not owner.advance(10000) and owner.reforge_policy()=="kept","no clock; retained at Reforge")
+	var next=World.create_skills()
+	check(next.restore(owner.encode(),3) and next.encode()==owner.encode(),"round trip")
+	check(owner.restore([],0) and owner.is_empty(),"empty clears a valid tree")
+	for failure in failures:printerr(failure)
+	print(JSON.stringify({"suite":"skills_component","passed":failures.is_empty(),"failures":failures}))
+	quit(0 if failures.is_empty() else 1)

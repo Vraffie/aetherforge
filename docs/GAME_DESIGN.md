@@ -1247,3 +1247,10 @@ guardian earning limits, level costs, upgrade gates and Reforge pay stay unchang
 Existing above-cap XP remains owned; the optional top-level numeric `xp` key keeps
 its old validation and corruption bound. Reforge invokes the owner's reset at the
 same point, without moving prestige or floor-limit rules. No new content or clock.
+
+## 2026-12-02: Skills ownership, unchanged derived points
+
+Stage 2 moves the ordered purchased skill tree to its private component. The same
+Coffers and skill-study bonuses determine points; there is no new wallet. Prices,
+parents, effects, UI, unlocks and permanent Reforge retention stay unchanged.
+The saved `tree` array keeps its validation/order and overbudget refund behavior.

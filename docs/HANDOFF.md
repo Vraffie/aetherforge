@@ -654,3 +654,12 @@ and prestige rules remain in place. All 75 required checks passed on Godot 4.4.1
 Fresh/progressed phone and desktop mine captures inspected outside the repository.
 See [Level report](development/COMPONENT-LEVEL-2026-12-02.md). Next: Skills,
 Guide/navigation. No new features; prestige/floor-limit extraction remains last.
+
+## 2026-12-02 — Stage 2 Skills owner
+
+Sixteen existing systems extracted. Skills owns the purchased tree; points remain
+derived. No behavior or saved-format changes. All 76 required checks passed on
+Godot 4.4.1; 73 historical whole-save traces and same-seed pacing match.
+Fresh/progressed phone and desktop Skills captures inspected outside the repo.
+See [Skills report](development/COMPONENT-SKILLS-2026-12-02.md).
+Next: Guide, then navigation. Stage 2 remains incomplete; local commits only.

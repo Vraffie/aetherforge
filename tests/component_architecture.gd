@@ -2,6 +2,7 @@ extends SceneTree
 ## Strict for extracted owners; legacy systems are not claimed migrated.
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
+	"components/skills/component.gd":["content/skills.gd"],
 	"components/level/component.gd":["content/level.gd","core/saved.gd"],
 	"components/research/component.gd":["content/research.gd","core/saved.gd","contracts/research_context.gd"],
 	"components/market/component.gd":["content/market.gd","content/materials.gd","core/saved.gd","content/balance/progression.gd","contracts/market_context.gd"],
@@ -19,6 +20,7 @@ const OWNERS: Dictionary={
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const SUPPORT: Dictionary={
+	"content/skills.gd":[],
 	"content/level.gd":["content/balance/progression.gd"],
 	"content/research.gd":[],"contracts/research_context.gd":[],
 	"content/market.gd":[],"contracts/market_context.gd":["contracts/stock_payment.gd"],
@@ -132,6 +134,10 @@ static func violations(file: String, code: String) -> Array[String]:
 		if RegEx.create_from_string('\\b(?:s|session|model|state)\\.xp\\s*=(?!=)').search(access):out.append(file+": Level provider replacement")
 		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.xp\\b').search_all(access):
 			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:_total|get|set|set_deferred|get_indexed)\\b').search(access):out.append(file+": aliased Level state access")
+	if file!="components/skills/component.gd":
+		if RegEx.create_from_string('\\bskills\\.(?:_owned|append|assign|clear|erase|push_back|pop_back|get|set|set_deferred|get_indexed)\\b').search(access):out.append(file+": Skills state bypass")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.skills\\b').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:_owned|append|assign|clear|erase|get|set)\\b').search(access):out.append(file+": aliased Skills state access")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -166,6 +172,7 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'var study=s.research\nstudy.done.clear()').is_empty(): failures.append("Research state bypass missed")
 	if violations("ui/example.gd",'var progression=s.xp\nprogression._total=1').is_empty():failures.append("Level alias bypass missed")
 	if violations("ui/example.gd",'s.xp=42').is_empty():failures.append("Level provider replacement missed")
+	if violations("ui/example.gd",'var tree=s.skills\ntree._owned.append("spark")').is_empty():failures.append("Skills alias bypass missed")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

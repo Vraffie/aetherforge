@@ -238,7 +238,7 @@ func _skills() -> void:
 	main.skill_page.buy_requested.emit("no_such_skill")
 	check(s.skills.is_empty() and saved() == 0, "unknown skills are refused")
 	main.skill_page.buy_requested.emit("spark")
-	check(s.skills == ["spark"] and saved() == 1, "a skill saves at once")
+	check(s.skills.owned() == ["spark"] and saved() == 1, "a skill saves at once")
 
 func _reforge_and_heirlooms() -> void:
 	var s = main.session

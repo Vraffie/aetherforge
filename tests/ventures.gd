@@ -461,7 +461,7 @@ func _shells_and_study() -> void:
 	check(s.raise_rank("study_skill") and SkillTree.available(s) == points + 1, "study gives a skill point")
 	check(SkillTree.buy(s, SkillTree.ROOT), "and it buys a skill")
 	var back: Dictionary = Codec.new().decode(Codec.new().encode(s, 0))
-	check(not back.is_empty() and back.session.skills == s.skills, "a studied skill loads")
+	check(not back.is_empty() and back.session.skills.owned() == s.skills.owned(), "a studied skill loads")
 
 # Every screen the engine draws describes itself, and its buttons name actions.
 func _pages() -> void:

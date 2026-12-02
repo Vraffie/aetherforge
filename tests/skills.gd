@@ -118,7 +118,7 @@ func _reforge() -> void:
 	s.guardians.beaten = s.guardians.passed_by(15)
 	s.bastion.best[0] = 1
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforged")
-	check(s.skills == (["spark", "quiet", "crucible"] as Array[String]) and SkillTree.available(s) == 7 and s.chests.count("coffers") == 12, "skills and points kept")
+	check(s.skills.owned() == (["spark", "quiet", "crucible"] as Array[String]) and SkillTree.available(s) == 7 and s.chests.count("coffers") == 12, "skills and points kept")
 	# Pickaxe 1, three Keen ranks, Spark Core and Quiet Strata. Temper adds nothing.
 	check(s.strike_damage() == 6 and s.respawn_delay() == 10, "skills still work after a reforge")
 	check(s.temper == Reforge.temper_for(15, {}), "Temper is not spent on skills")
@@ -135,7 +135,7 @@ func _saves() -> void:
 	var raw: String = codec.encode(s, 100)
 	var loaded: Dictionary = codec.decode(raw)
 	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "round trip")
-	check(not loaded.is_empty() and loaded.session.skills == s.skills and loaded.session.refinery.duration == s.refinery.duration and loaded.session.cap("edge") == s.cap("edge"), "effects reload")
+	check(not loaded.is_empty() and loaded.session.skills.owned() == s.skills.owned() and loaded.session.refinery.duration == s.refinery.duration and loaded.session.cap("edge") == s.cap("edge"), "effects reload")
 	var data: Dictionary = JSON.parse_string(raw)
 	data.erase("tree")
 	loaded = codec.decode(JSON.stringify(data))
