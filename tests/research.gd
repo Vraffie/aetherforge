@@ -89,7 +89,7 @@ func _progress() -> void:
 	s.advance(1)
 	check(s.research.state_view().done == (["survey"] as Array[String]) and s.research.state_view().progress == 0, "the last tick finishes it")
 	check(s.research.state_view().queue.size() == 1 and s.research.state_view().queue[0].id == "flues", "the next one starts")
-	check(s.mining.ore_percent == 110, "its bonus applies at once")
+	check(s.mining.ore_percent() == 110, "its bonus applies at once")
 	s.advance(600)
 	check(s.research.state_view().progress == 600, "only the first makes progress")
 
@@ -120,19 +120,19 @@ func _effects() -> void:
 	var damage: int = s.strike_damage()
 	var duration: int = s.refinery.duration()
 	_finish(s, ["survey", "flues", "tips"])
-	check(s.mining.ore_percent == 110, "ore")
+	check(s.mining.ore_percent() == 110, "ore")
 	check(s.strike_damage() == (damage * 110 + 99) / 100, "pickaxe damage")
 	check(s.refinery.duration() == duration * 90 / 100, "refine time")
 	check(s.research.bonus("ore") == 10 and s.research.bonus("xp") == 0, "bonuses add by effect")
 	_finish(s, ["tallies", "strata"])
-	check(s.research.bonus("ore") == 25 and s.mining.ore_percent == 125, "two projects of one kind add up")
+	check(s.research.bonus("ore") == 25 and s.mining.ore_percent() == 125, "two projects of one kind add up")
 	# XP and Cogs are given as rocks break and automatons work.
 	var plain = Session.new()
 	var learned = Session.new()
 	_finish(learned, ["tallies", "gears"])
 	for one in [plain, learned]:
 		for rock in range(40):
-			one.mining.nodes[0] = 1
+			preload("res://tests/component_fixture.gd").mining_path(one.mining,"nodes",[0],1)
 			one.strike(0)
 			one.advance(600)
 	check(learned.xp.total() > plain.xp.total(), "XP")
@@ -154,7 +154,7 @@ func _reforge() -> void:
 	_gate(s)
 	check(Reforge.apply(s, Reforge.revision(s)), "can reforge")
 	check(s.research.state_view().done.has("survey") and s.research.state_view().progress == 300 and s.research.state_view().queue.size() == 1, "research is kept and goes on")
-	check(s.mining.ore_percent >= 110, "with its bonuses")
+	check(s.mining.ore_percent() >= 110, "with its bonuses")
 	var bars: int = s.refinery.stock()[2]
 	check(s.cancel_research("tips") == 1 and s.refinery.stock()[2] == bars, "bars paid before a Reforge do not return")
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,2,30)
@@ -166,11 +166,11 @@ func _reforge() -> void:
 	check(Unlocks.open(fresh, "research"), "opens with the first guardian")
 	_gate(fresh)
 	Reforge.apply(fresh, Reforge.revision(fresh))
-	check(fresh.reforges == 1 and fresh.mining.deepest < 4, "back near the top")
+	check(fresh.reforges == 1 and fresh.mining.deepest() < 4, "back near the top")
 	check(Unlocks.open(fresh, "research"), "and stays open")
 
 func _gate(s) -> void:
-	s.mining.deepest = PrestigeBalance.gate_level
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 
@@ -184,7 +184,7 @@ func _saves() -> void:
 	var text: String = save.encode(s, 1000)
 	var back: Dictionary = save.decode(text)
 	check(not back.is_empty() and back.session.research.encode() == s.research.encode(), "round trip")
-	check(not back.is_empty() and back.session.mining.ore_percent == s.mining.ore_percent and back.session.refinery.duration() == s.refinery.duration(), "bonuses return with it")
+	check(not back.is_empty() and back.session.mining.ore_percent() == s.mining.ore_percent() and back.session.refinery.duration() == s.refinery.duration(), "bonuses return with it")
 	var data: Dictionary = JSON.parse_string(text)
 	var old: Dictionary = data.duplicate(true)
 	old.erase("research")

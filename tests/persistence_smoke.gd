@@ -11,10 +11,10 @@ func check(passed: bool, what: String) -> void:
 func _countdown() -> void:
 	var codec = Save.new()
 	var s = Session.new()
-	s.mining.nodes.fill(0)
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"nodes","fill",[0])
 	s.advance(7)
 	var loaded: Dictionary = codec.decode(codec.encode(s,100))
-	check(not loaded.is_empty() and loaded.session.respawn_ticks == 7, "countdown saved")
+	check(not loaded.is_empty() and loaded.session.mining.respawn_ticks() == 7, "countdown saved")
 	if not loaded.is_empty():
 		s.advance(s.respawn_delay() - 7)
 		loaded.session.advance(loaded.session.respawn_delay() - 7)
@@ -24,7 +24,7 @@ func _countdown() -> void:
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", s.chests.coffer_total(3))
 	for i in range(3):
 		s.open_coffer()
-	s.mining.nodes.fill(0)
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"nodes","fill",[0])
 	s.advance(15)
 	check(s.buy_skill("spark") and s.buy_skill("quiet") and not codec.decode(codec.encode(s,100)).is_empty(), "shorter wait still saves")
 	var data: Dictionary = JSON.parse_string(codec.encode(Session.new(),100))
@@ -33,7 +33,7 @@ func _countdown() -> void:
 		check(codec.decode(JSON.stringify(data)).is_empty(), "rejects countdown %s" % str(bad))
 	data.erase("respawn_ticks")
 	loaded = codec.decode(JSON.stringify(data))
-	check(not loaded.is_empty() and loaded.session.respawn_ticks == 0, "save without a countdown loads")
+	check(not loaded.is_empty() and loaded.session.mining.respawn_ticks() == 0, "save without a countdown loads")
 
 const FOLDER = "user://slot_test"
 const SLOT = FOLDER + "/now.json"
@@ -116,9 +116,9 @@ func _rollback() -> void:
 func _initialize() -> void:
 	var codec = Save.new()
 	var s = Session.new()
-	s.mining.ores[0] = 10
-	s.automation_unlocked = true
-	s.auto_enabled = true
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],10)
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"auto_enabled":true})
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":17})
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"power":3})
 	s.refine_all()

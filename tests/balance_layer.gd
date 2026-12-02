@@ -141,7 +141,7 @@ func _prestige() -> void:
 	PrestigeBalance.first_full_pay = PrestigeBalance.full_pay * 3
 	check(Reforge.base_gain(gate, true) == 3 * PrestigeBalance.gate_pay and Reforge.base_gain(gate) == PrestigeBalance.gate_pay, "the first Reforge has its own pay")
 	var s = Session.new()
-	s.mining.deepest = gate
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":gate})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(gate))
 	check(Reforge.preview(s).level_pay == PrestigeBalance.first_gate_pay, "a new dig is offered the first pay")
 	s.reforges = 1
@@ -171,7 +171,7 @@ func _unlock_text() -> void:
 	UnlocksBalance.screen_floors = {"supplies": 7, "exploration": 8, "arcanum": 10, "cultivation": 7, "provisions": 7}
 	check(Unlocks.goal(fresh, "supplies") == "Beat the guardian on floor 6", "a floor past a guardian names it")
 	check(Unlocks.goal(fresh, "exploration") == "Reach floor 8", "another floor is named itself")
-	fresh.mining.deepest = 7
+	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"deepest":7})
 	check(Unlocks.open(fresh, "supplies") and not Unlocks.open(fresh, "exploration"), "the screens open at the changed floors")
 	UnlocksBalance.screen_floors = floors
 	UnlocksBalance.mastery_guardians = 12
@@ -223,17 +223,17 @@ func _played(resting: bool) -> Session:
 	var s := Session.new()
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":4})
 	s.apply_bonuses()
-	s.mining.floor_number = 14
-	s.mining.deepest = 14
-	s.mining._reset_nodes()
-	s.mining.nodes[0] = floor(s.mining.nodes[0] / 2)
-	s.mining.ores[0] = 500
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":14})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":14})
+	s.mining.reset_trial_nodes()
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"nodes",[0],floor(s.mining.nodes()[0] / 2))
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],500)
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,80)
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"power":MineBalance.power_max - 1})
-	s.damage = 12
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":12})
 	for id in UpgradeBalance.tracks:
 		if UpgradeBalance.tracks[id].menu == "Workshop":
-			s.levels[id] = Session.Upgrades.cap(id, 14)
+			preload("res://tests/component_fixture.gd").mining_path(s.mining,"levels",[id],Session.Upgrades.cap(id, 14))
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"dealt":floor(Guardians.health(4) * 0.9)})
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 500)
 	preload("res://tests/component_fixture.gd").chests(s, "caches", 20)
@@ -260,7 +260,7 @@ func _played(resting: bool) -> Session:
 	return s
 
 func _owned(s: Session) -> Array:
-	return [s.guardians.beaten(), s.mining.floor_number, s.mining.deepest, s.mining.ores.duplicate(), s.refinery.stock().duplicate(), s.bastion.power(), s.damage, s.levels.duplicate(), s.automata.cogs(),
+	return [s.guardians.beaten(), s.mining.floor_number(), s.mining.deepest(), s.mining.ores().duplicate(), s.refinery.stock().duplicate(), s.bastion.power(), s.mining.damage(), s.mining.levels().duplicate(), s.automata.cogs(),
 		s.chests.count("rocks"), s.chests.count("caches"), s.chests.count("coffers"), s.geodes.count("rolls"), s.geodes.count("found"), s.geodes.count("opened"),
 		s.lodes.count("held"), s.lodes.view().levels.duplicate(), s.kegs.count("stored"), s.kegs.count("thrown"),
 		s.veins.count("rolls"), s.veins.count("found"), s.veins.view().surveyed.duplicate(), s.veins.view().held.duplicate(), s.veins.view().carved.duplicate(), s.veins.view().seen.duplicate()]

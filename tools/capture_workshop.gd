@@ -31,20 +31,20 @@ func _run() -> void:
 	s.heirloom_seed = 77
 	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":4})
-	s.mining.deepest = 14
-	s.mining.floor_number = 14
-	s.mining._reset_nodes()
-	s.damage = 14
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":14})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":14})
+	s.mining.reset_trial_nodes()
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":14})
 	s.xp.restore(Level.total_for(22))
-	s.automation_unlocked = true
-	s.auto_enabled = true
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"auto_enabled":true})
 	s.reforges = 1
-	s.mining.ores[4] = 12450
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[4],12450)
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,382)
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,1)
 	s.refine_all()
 	s.refinery.advance(24)
-	s.mining.ores[4] = 12450
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[4],12450)
 	preload("res://tests/component_fixture.gd").market(s.market,{"gold":5120})
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":94})
 	s.temper = 85

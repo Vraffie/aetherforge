@@ -681,14 +681,14 @@ func _refresh_shop() -> void:
 		card.title.text = track.title
 		card.level.text = "Locked" if cap == 0 and level == 0 else "Level %d / %d" % [level, maxi(level, cap)]
 		card.card.modulate.a = 1.0
-		card.card.visible = track.menu == forge_menu and (show_future_upgrades or ((not waiting or level > 0) and (id != "drill" or session.automation_unlocked)))
+		card.card.visible = track.menu == forge_menu and (show_future_upgrades or ((not waiting or level > 0) and (id != "drill" or session.mining.automation_unlocked())))
 		card.effect.text = _effect_text(id)
 		var deal: Dictionary = session.plan(id, _buy_limit())
 		var button: Button = card.button
 		button.disabled = deal.count == 0
 		if level >= track.max:
 			button.text = "Maxed"
-		elif id == "drill" and not session.automation_unlocked:
+		elif id == "drill" and not session.mining.automation_unlocked():
 			button.text = "Needs Auto"
 		elif waiting:
 			button.text = "Player level %d" % Upgrades.unlock_level(id)
@@ -721,8 +721,8 @@ func _cost_hint(id: String, level: int, deal: Dictionary) -> String:
 
 func _refresh_forge() -> void:
 	var refinery = session.refinery
-	refine_button.text = ForgePage.refine_text(refinery, session.mining.ores)
-	refine_button.disabled = refinery.room(session.mining.ores) == 0
+	refine_button.text = ForgePage.refine_text(refinery, session.mining.ores())
+	refine_button.disabled = refinery.room(session.mining.ores()) == 0
 	forge_status.text = ForgePage.status_text(refinery)
 
 func _build_meters(parent: Control) -> void:
@@ -770,7 +770,7 @@ func _build_floor_controls(parent: Control) -> void:
 	repeat_button.add_theme_font_size_override("font_size", 13)
 	auto = _floor_control(controls, "Auto", "Automatic mining", func(): pass)
 	auto.toggle_mode = true
-	auto.button_pressed = session.auto_enabled
+	auto.button_pressed = session.mining.auto_enabled()
 	auto.toggled.connect(func(enabled: bool): _do("set_auto_mine", {"on": enabled}))
 
 # The marked rocks, the keg button and the Lode screen. Richer finds are called out.
@@ -1001,7 +1001,7 @@ func _refresh_context() -> void:
 	var current := _current_screen()
 	status.text = Screens.TITLES[current] if current != "" else "More"
 	var tier: int = session.mining.tier()
-	var captions := {"excavation": "Floor %d · %s · %.1f ore per rock" % [session.mining.floor_number, Materials.ORES[tier], session.mining.ore_percent / 100.0],
+	var captions := {"excavation": "Floor %d · %s · %.1f ore per rock" % [session.mining.floor_number(), Materials.ORES[tier], session.mining.ore_percent() / 100.0],
 		"bastion": "Defend the forge · mining continues in the Hollow",
 		"forge": "Materials & alloys", "guardians": "%d of %d beaten" % [session.guardians.beaten(), Guardians.COUNT], "market": "%d Gold · sell ore and improve your tools" % session.market.balance(),
 		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs(),
@@ -1042,7 +1042,7 @@ func _open_cache() -> void:
 	var result := _do("open_cache")
 	if result.ok:
 		var supply: Array = result.value
-		var tier := Materials.tier_of(session.mining.deepest)
+		var tier := Materials.tier_of(session.mining.deepest())
 		var names := {"ore": Materials.ORES[tier] + " ore", "bars": Materials.item_name(tier, supply[1]), "marks": "Marks"}
 		mine_floor.announce("Salvage Cache: +%d %s" % [supply[1], names[supply[0]]])
 
@@ -1083,9 +1083,9 @@ func _do(action: String, args: Dictionary = {}) -> Dictionary:
 	return result
 
 func _strike(index: int) -> void:
-	var drawn: int = session.crit.rolls
+	var drawn: int = session.mining.crit().rolls
 	if _do("wide_strike", {"index": index, "near": mine_floor.footprint(index)}).ok:
-		if session.crit.rolls > drawn and session.crit.dry == 0:
+		if session.mining.crit().rolls > drawn and session.mining.crit().dry == 0:
 			mine_floor.mark_crit()
 
 func _process(delta: float) -> void:
@@ -1123,18 +1123,18 @@ func _refresh() -> void:
 	_refresh_settings()
 	_refresh_guide()
 	_refresh_navigation()
-	auto.visible = session.automation_unlocked
-	auto.disabled = not session.automation_unlocked
+	auto.visible = session.mining.automation_unlocked()
+	auto.disabled = not session.mining.automation_unlocked()
 	var chests = session.chests
 	cache_meter.show_state(chests.cache_progress(), chests.caches_ready())
 	coffer_meter.show_state(chests.coffer_progress(), chests.coffers_ready())
 	sigil_label.text = "Sigils   Keen %d/3: +%d damage   Ember %d/3: %.1f s faster refining   Ward %d/3: +%d power" % [chests.rank("keen"), chests.rank("keen"), chests.rank("ember"), chests.rank("ember") * session.EMBER_TICKS / 20.0, chests.rank("ward"), session.bastion.ward()]
 	sigil_label.visible = chests.coffers_earned() > 0
-	research_button.visible = not session.automation_unlocked and (session.bastion.marks() >= 10 or session.guide.step() >= session.guide.DRILL)
+	research_button.visible = not session.mining.automation_unlocked() and (session.bastion.marks() >= 10 or session.guide.step() >= session.guide.DRILL)
 	research_button.text = "Research automatic mining (10 Marks from the Bastion)"
 	research_button.disabled = session.bastion.marks() < 10
-	repeat_button.set_pressed_no_signal(session.mining.repeating)
-	previous_button.disabled = session.mining.floor_number <= 1
+	repeat_button.set_pressed_no_signal(session.mining.repeating())
+	previous_button.disabled = session.mining.floor_number() <= 1
 	_refresh_bastion()
 
 	# The first two chips follow the material of the floor being mined.
@@ -1145,8 +1145,8 @@ func _refresh() -> void:
 		resource_panels[key].tooltip_text = Materials.ORES[tier] + (" ore" if key == "ore" else " bars")
 	for key in ["ore", "bar"]:
 		chip_icons[key].set_accent(Palette.ORES[tier])
-	values.ore.text = Design.amount(session.mining.ores[tier])
-	values.ore.tooltip_text = str(session.mining.ores[tier])
+	values.ore.text = Design.amount(session.mining.ores()[tier])
+	values.ore.tooltip_text = str(session.mining.ores()[tier])
 	values.bar.text = Design.amount(session.refinery.stock()[tier])
 	values.bar.tooltip_text = str(session.refinery.stock()[tier])
 	forge_page.show_state(session)
@@ -1169,7 +1169,7 @@ func _refresh() -> void:
 	values.damage.tooltip_text = Design.full(session.strike_damage())
 	mine_floor.width = session.level("sweep")
 	mine_floor.hold_interval = Swing.hold_interval(session.level("swing"))
-	mine_floor.show_state(session.mining.nodes, session.mining.node_health(), session.mining.floor_number)
+	mine_floor.show_state(session.mining.nodes(), session.mining.node_health(), session.mining.floor_number())
 	mine_floor.show_automata(session.automata.worn(), session.automata.targets(), session.automata.swings(), session.automata.routes())
 	_refresh_lodes()
 	_refresh_veins()

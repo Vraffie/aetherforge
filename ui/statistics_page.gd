@@ -130,8 +130,8 @@ func _cycle(s) -> Dictionary:
 		temper = "None before level %d" % PrestigeBalance.gate_level if Reforge.base_gain(s.player_level()) == 0 else "Not available yet"
 	cycle_note.visible = not statistics.cycle_known
 	return {
-		"cycle_time": span(statistics.cycle_played / TICKS_PER_SECOND), "cycle_floor": str(s.mining.floor_number),
-		"cycle_deepest": of(s.mining.deepest, Grid.MAX_FLOOR), "cycle_level": str(s.player_level()),
+		"cycle_time": span(statistics.cycle_played / TICKS_PER_SECOND), "cycle_floor": str(s.mining.floor_number()),
+		"cycle_deepest": of(s.mining.deepest(), Grid.MAX_FLOOR), "cycle_level": str(s.player_level()),
 		"cycle_rocks": str(spent.rocks), "cycle_ore": str(spent.ore), "cycle_bars": str(spent.bars), "cycle_temper": temper,
 	}
 

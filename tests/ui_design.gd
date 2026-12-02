@@ -35,9 +35,9 @@ func _run() -> void:
 		s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 		if progressed:
 			s.reforges = 2
-			s.automation_unlocked = true
-			s.mining.deepest = 30
-			s.mining.floor_number = 24
+			preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
+			preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
+			preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":24})
 			preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 			preload("res://tests/component_fixture.gd").chests(s, "rocks", 100)
 			preload("res://tests/component_fixture.gd").research_done(s.research,["survey", "lodes"],true)
@@ -46,7 +46,7 @@ func _run() -> void:
 				s.automata.buy_automaton()
 			for id in s.automata.SHELLS:
 				s.automata.buy_shell(id)
-			s.mining.ores.fill(123456789)
+			preload("res://tests/component_fixture.gd").mining_edit(s.mining,"ores","fill",[123456789])
 			preload("res://tests/component_fixture.gd").forge_fill(s.refinery,123456789)
 			_busy_farm(s)
 		main.session = s

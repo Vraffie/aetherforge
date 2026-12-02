@@ -38,6 +38,7 @@ func stop() -> void:
 static func reward(index: int) -> Dictionary:
 	return Content.reward(index)
 func advance_tick(s) -> int:
+	if _provider.fight()==0 and _provider.cooldown()==0:return -1
 	return _provider.advance_tick(_frame(s))
 func encode() -> Dictionary:
 	return _provider.encode()

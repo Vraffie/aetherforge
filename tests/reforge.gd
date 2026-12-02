@@ -37,23 +37,23 @@ func _init() -> void:
 # A run with something in every field a Reforge touches or keeps.
 func played(deepest: int = 20):
 	var s = Session.new()
-	s.mining.deepest = deepest
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":deepest})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(deepest)})
-	s.mining.floor_number = deepest - 2
-	s.mining.repeating = true
-	s.mining._reset_nodes()
-	s.mining.nodes[0] = 0
-	s.mining.ores.fill(40)
-	s.mining.ore_fraction = 55
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":deepest - 2})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"repeating":true})
+	s.mining.reset_trial_nodes()
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"nodes",[0],0)
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"ores","fill",[40])
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"ore_fraction":55})
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,300)
-	s.automation_unlocked = true
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
 	for id in ["pickaxe", "drill", "prospect", "edge", "seams", "bellows"]:
 		s.buy(id, 5)
-	s.mining.ores[1] = 50
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[1],50)
 	s.refine_all()
-	s.auto_enabled = true
-	s.auto_ticks = 1
-	s.respawn_ticks = 3
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"auto_enabled":true})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"auto_ticks":1})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"respawn_ticks":3})
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 130)
 	preload("res://tests/component_fixture.gd").chests(s, "caches", 2)
 	preload("res://tests/component_fixture.gd").chests(s, "coffers", 2)
@@ -79,7 +79,7 @@ func _classified() -> void:
 	for name in script_fields(s):
 		var lists := int(name in Reforge.RESET.session) + int(name in Reforge.KEPT.session)
 		check(lists == 1, "session field %s is classified once" % name)
-	for id in s.levels:
+	for id in s.mining.levels():
 		check(int(id in Reforge.RESET.levels) + int(id in Reforge.KEPT.levels) == 1, "level %s is classified once" % id)
 	for name in Reforge.RESET.session + Reforge.KEPT.session:
 		check(name in script_fields(s), "no stale field " + name)
@@ -103,9 +103,9 @@ func _gate() -> void:
 func first_cycle(batch: int) -> String:
 	var s = Session.new()
 	s.heirloom_seed = 17
-	while s.mining.deepest < PrestigeBalance.gate_level:
-		for index in range(s.mining.nodes.size()):
-			while s.mining.nodes[index] > 0:
+	while s.mining.deepest() < PrestigeBalance.gate_level:
+		for index in range(s.mining.nodes().size()):
+			while s.mining.nodes()[index] > 0:
 				s.strike(index)
 		s.refine_all()
 		s.challenge_guardian() # Refused until the next one is reached and ready.
@@ -130,7 +130,7 @@ func _first_cycle() -> void:
 	check(first == first_cycle(7), "fresh first-cycle action sequence reproduces the same persistent state")
 	var veteran = Session.new()
 	veteran.reforges = 1
-	veteran.mining.deepest = PrestigeBalance.gate_level
+	preload("res://tests/component_fixture.gd").mining(veteran.mining,{"deepest":PrestigeBalance.gate_level})
 	veteran.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	preload("res://tests/component_fixture.gd").guardians(veteran.guardians,{"beaten":veteran.guardians.passed_by(PrestigeBalance.gate_level)})
 	check(Reforge.preview(veteran).available, "existing prestige players keep access")
@@ -142,7 +142,7 @@ func _preview_and_apply() -> void:
 	var offer: Dictionary = Reforge.preview(s)
 	check(codec.encode(s, 1) == before, "preview changes nothing")
 	check(offer.available and offer.temper_gain == 10 and offer.reset == Reforge.RESET_TEXT and offer.kept == Reforge.KEPT_TEXT, "preview lists the offer")
-	s.mining.deepest = 21
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":21})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(21))
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(21)})
 	var deeper: String = codec.encode(s, 1)
@@ -152,27 +152,27 @@ func _preview_and_apply() -> void:
 	s.heirloom_seed = 9
 	s.apply_bonuses()
 	offer = Reforge.preview(s)
-	s.mining.ores[0] += 9
-	var kept: Dictionary = {"levels": s.levels.duplicate(), "marks": s.bastion.marks(), "power": s.bastion.power(), "best": s.bastion.best().duplicate(), "workshop": s.bastion.workshop().duplicate()}
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],s.mining.ores()[0] + (9))
+	var kept: Dictionary = {"levels": s.mining.levels().duplicate(), "marks": s.bastion.marks(), "power": s.bastion.power(), "best": s.bastion.best().duplicate(), "workshop": s.bastion.workshop().duplicate()}
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"targets":[[3]]})
 	var chests = s.chests
 	var bastion = s.bastion
 	check(Reforge.apply(s, offer.revision), "applies with mining still running")
 	check(not Reforge.apply(s, offer.revision), "cannot apply twice")
 	var fresh = Session.new()
-	check(s.mining.floor_number == 1 and s.mining.deepest == 1 and not s.mining.repeating and s.mining.ores == fresh.mining.ores and s.mining.ore_fraction == 0 and s.mining.nodes == fresh.mining.nodes, "mine starts over")
+	check(s.mining.floor_number() == 1 and s.mining.deepest() == 1 and not s.mining.repeating() and s.mining.ores() == fresh.mining.ores() and s.mining.ore_fraction() == 0 and s.mining.nodes() == fresh.mining.nodes(), "mine starts over")
 	check(s.refinery.stock() == fresh.refinery.stock() and s.refinery.batch_size() == 0 and s.refinery.remaining() == 0, "forge is empty")
-	check(s.damage == 1 and s.levels.drill == 0 and s.levels.prospect == 0 and s.auto_ticks == 0 and s.respawn_ticks == 0, "upgrades start over")
+	check(s.mining.damage() == 1 and s.mining.levels().drill == 0 and s.mining.levels().prospect == 0 and s.mining.auto_ticks() == 0 and s.mining.respawn_ticks() == 0, "upgrades start over")
 	for id in Reforge.KEPT.levels:
-		check(s.levels[id] == kept.levels[id] and s.levels[id] > 0, "keeps " + id)
-	check(s.auto_enabled and s.automation_unlocked, "keeps automation")
+		check(s.mining.levels()[id] == kept.levels[id] and s.mining.levels()[id] > 0, "keeps " + id)
+	check(s.mining.auto_enabled() and s.mining.automation_unlocked(), "keeps automation")
 	check(s.chests == chests and chests.count("rocks") == 130 and chests.count("caches") == 2 and chests.count("coffers") == 2, "keeps chests and sigils")
 	check(s.bastion == bastion and bastion.marks() == kept.marks and bastion.power() == kept.power and bastion.best() == kept.best and bastion.workshop() == kept.workshop and bastion.tier() == 2, "keeps the Bastion")
 	check(s.temper == 14 and s.reforges == 1, "pays Temper on top of what is held")
-	check(s.heirlooms == {"maul": 2, "compass": 1} and s.heirloom_seed == 9 and s.mining.ore_percent == 110 * (100 + 10 * s.levels.seams) / 100, "keeps Heirlooms and what they do")
+	check(s.heirlooms == {"maul": 2, "compass": 1} and s.heirloom_seed == 9 and s.mining.ore_percent() == 110 * (100 + 10 * s.mining.levels().seams) / 100, "keeps Heirlooms and what they do")
 	check(s.automata.targets().is_empty(), "automatons forget the old floor")
-	check(s.refinery.duration() == 60 - 10 * chests.rank("ember") - 2 * s.levels.bellows, "kept bonuses apply to the new forge")
-	check(s.cap("edge") == 3 and s.levels.edge == 5 and s.buy("edge") == 0, "kept levels stay above the depth cap")
+	check(s.refinery.duration() == 60 - 10 * chests.rank("ember") - 2 * s.mining.levels().bellows, "kept bonuses apply to the new forge")
+	check(s.cap("edge") == 3 and s.mining.levels().edge == 5 and s.buy("edge") == 0, "kept levels stay above the depth cap")
 
 # Automatons, Cogs and shells are always kept. Their upgrade levels are kept or
 # start over, as the balance setting says, and the preview says which.
@@ -200,15 +200,15 @@ func _bonus() -> void:
 	var s = Session.new()
 	s.temper = 20
 	s.apply_bonuses()
-	check(s.strike_damage() == 1 and s.mining.ore_percent == 100, "unspent Temper gives nothing")
-	s.damage = 10
-	s.levels.edge = 5
-	s.levels.seams = 5
+	check(s.strike_damage() == 1 and s.mining.ore_percent() == 100, "unspent Temper gives nothing")
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":10})
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"levels",["edge"],5)
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"levels",["seams"],5)
 	s.heirlooms = {"maul": 4, "compass": 10}
 	s.apply_bonuses()
-	check(s.strike_damage() == 24 and s.mining.ore_percent == 300, "maul and compass multiply the Workshop")
+	check(s.strike_damage() == 24 and s.mining.ore_percent() == 300, "maul and compass multiply the Workshop")
 	s = Session.new()
-	s.damage = 10
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":10})
 	check(s.automaton_damage(0) == 2, "automaton share of the pickaxe")
 	s.heirlooms = {"maul": 1, "spring": 5}
 	check(s.strike_damage() == 12 and s.automaton_damage(0) == 4, "spring raises automaton damage")
@@ -225,7 +225,7 @@ func _bonus() -> void:
 func _cogs_after_one_swing(heirlooms: Dictionary) -> int:
 	var s = Session.new()
 	s.heirlooms = heirlooms
-	s.damage = 100000
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":100000})
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":0})
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"count":1})
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"worn":[""]})
@@ -289,7 +289,7 @@ func _saves() -> void:
 	if not loaded.is_empty():
 		var back = loaded.session
 		check(back.temper == 5 and back.heirlooms == s.heirlooms and back.heirloom_seed == 11 and typeof(back.heirlooms.maul) == TYPE_INT, "Temper and Heirlooms restored")
-		check(back.strike_damage() == s.strike_damage() and back.mining.ore_percent == s.mining.ore_percent and back.refinery.duration() == s.refinery.duration(), "effects restored")
+		check(back.strike_damage() == s.strike_damage() and back.mining.ore_percent() == s.mining.ore_percent() and back.refinery.duration() == s.refinery.duration(), "effects restored")
 	var data: Dictionary = JSON.parse_string(raw)
 	for broken in [["temper", -1], ["temper", Reforge.most_per_reforge()], ["temper", 1.5], ["temper", "1"], ["reforges", "0"], ["reforges", "11"], ["reforges", "-1"], ["reforges", 1], ["heirlooms", []], ["heirlooms", {"compass": 1}], ["heirlooms", {"maul": 21}], ["heirlooms", {"maul": 0}], ["heirlooms", {"maul": 1.5}], ["heirlooms", {"maul": 1, "nope": 1}], ["heirlooms", {"maul": 20}], ["heirloom_seed", -1], ["heirloom_seed", 1.5]]:
 		var copy := data.duplicate(true)
@@ -325,7 +325,7 @@ func _older_saves(codec, data: Dictionary) -> void:
 	var oldest: Dictionary = codec.decode(JSON.stringify(fourth))
 	check(not oldest.is_empty() and oldest.session.temper == 0 and oldest.session.reforges == 0, "version 4 loads with no Temper")
 	if not migrated.is_empty() and not oldest.is_empty():
-		check(migrated.session.strike_damage() == oldest.session.strike_damage() and migrated.session.mining.ore_percent == oldest.session.mining.ore_percent, "44 Temper adds no bonus until spent")
+		check(migrated.session.strike_damage() == oldest.session.strike_damage() and migrated.session.mining.ore_percent() == oldest.session.mining.ore_percent(), "44 Temper adds no bonus until spent")
 
 func _great() -> void:
 	var s = Session.new()
@@ -354,7 +354,7 @@ func _great() -> void:
 	check(s.great_heirlooms.anvil == 5 and Heirlooms.great_price(s.great_heirlooms, "anvil") == -1, "stops at the top level")
 	s.temper = 0
 	check(not s.buy_great_heirloom("wedge") and s.great_heirlooms.wedge == 1, "cannot go below zero")
-	s.mining.deepest = 24
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":24})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(24))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	var held: Dictionary = s.great_heirlooms.duplicate()
@@ -434,7 +434,7 @@ func _page() -> void:
 	var s = played(14)
 	page.show_state(s)
 	check(page.start_button.disabled, "button locked below the gate")
-	s.mining.deepest = 15
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":15})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(15))
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(15)})
 	page.show_state(s)
@@ -443,7 +443,7 @@ func _page() -> void:
 	page.cancel_button.pressed.emit()
 	check(seen.is_empty() and page.start_button.visible, "cancel backs out")
 	page.start_button.pressed.emit()
-	s.mining.deepest = 16
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":16})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(16))
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(16)})
 	page.show_state(s)

@@ -46,27 +46,27 @@ func _earning() -> void:
 	var s = Session.new()
 	s.strike(0)
 	check(s.xp.total() == 0, "a hit that breaks nothing gives no XP")
-	while s.mining.nodes[0] > 0:
+	while s.mining.nodes()[0] > 0:
 		s.strike(0)
 	check(s.xp.total() == PlayerLevel.POINT, "one XP for a first-floor rock")
 	var deep = Session.new()
-	deep.mining.floor_number = 30
-	deep.mining.deepest = 30
-	deep.mining._reset_nodes()
-	deep.damage = 40
-	deep.levels.edge = 17
-	while deep.mining.nodes[0] > 0:
+	preload("res://tests/component_fixture.gd").mining(deep.mining,{"floor_number":30})
+	preload("res://tests/component_fixture.gd").mining(deep.mining,{"deepest":30})
+	deep.mining.reset_trial_nodes()
+	preload("res://tests/component_fixture.gd").mining(deep.mining,{"damage":40})
+	preload("res://tests/component_fixture.gd").mining_path(deep.mining,"levels",["edge"],17)
+	while deep.mining.nodes()[0] > 0:
 		deep.strike(0)
 	check(deep.xp.total() == ProgressionBalance.rock_xp[9] * PlayerLevel.POINT, "deeper rocks give more")
 	var noted = Session.new()
-	noted.levels.study = 3
-	while noted.mining.nodes[0] > 0:
+	preload("res://tests/component_fixture.gd").mining_path(noted.mining,"levels",["study"],3)
+	while noted.mining.nodes()[0] > 0:
 		noted.strike(0)
 	check(noted.xp.total() == 130, "Field notes add parts of a point")
 	check(PlayerLevel.limit(0) == 5 and PlayerLevel.limit(1) == 10 and PlayerLevel.limit(10) == 55, "five more levels for each guardian")
 	var full = Session.new()
 	full.xp.restore(PlayerLevel.total_for(full.level_limit()) - 1)
-	while full.mining.nodes[0] > 0:
+	while full.mining.nodes()[0] > 0:
 		full.strike(0)
 	check(full.player_level() == 5 and full.xp.total() == PlayerLevel.total_for(5), "XP stops at the level limit")
 	preload("res://tests/component_fixture.gd").guardians(full.guardians,{"beaten":1})
@@ -84,47 +84,47 @@ func _earning() -> void:
 
 func _gates() -> void:
 	var s = Session.new()
-	s.automation_unlocked = true
-	s.mining.deepest = 30
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	for id in ["prospect", "study", "grease", "salvage"]:
 		var needed: int = Upgrades.unlock_level(id)
 		s.xp.restore(PlayerLevel.total_for(needed) - 1)
-		check(s.cap(id) == 0 and s.buy(id, 100) == 0 and s.levels[id] == 0, id + " waits for its level")
+		check(s.cap(id) == 0 and s.buy(id, 100) == 0 and s.mining.levels()[id] == 0, id + " waits for its level")
 		s.xp.restore(PlayerLevel.total_for(needed))
 		check(s.cap(id) == UpgradeBalance.tracks[id].max and s.buy(id) == 1, id + " opens at its level")
 	# Workshop upgrades and the first two Upgrades never wait.
 	var fresh = Session.new()
-	fresh.automation_unlocked = true
+	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"automation_unlocked":true})
 	preload("res://tests/component_fixture.gd").forge_fill(fresh.refinery,100000)
 	for id in ["pickaxe", "drill", "edge", "seams", "bellows"]:
 		check(fresh.cap(id) > 0, id + " is open at level 1")
 	# An earlier save can own levels the player level does not yet allow.
 	var owner = Session.new()
-	owner.levels.prospect = 4
+	preload("res://tests/component_fixture.gd").mining_path(owner.mining,"levels",["prospect"],4)
 	owner.apply_bonuses()
 	preload("res://tests/component_fixture.gd").forge_fill(owner.refinery,100000)
-	check(owner.mining.ore_percent == 140 and owner.buy("prospect") == 0 and owner.levels.prospect == 4, "owned levels keep working")
+	check(owner.mining.ore_percent() == 140 and owner.buy("prospect") == 0 and owner.mining.levels().prospect == 4, "owned levels keep working")
 
 func _effects() -> void:
 	var s = Session.new()
-	s.damage = 40
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":40})
 	var before: int = s.automaton_damage(0)
-	s.levels.grease = 10
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"levels",["grease"],10)
 	check(s.automaton_damage(0) >= before * 2 - 1 and s.automaton_damage(0) > before, "Gear grease strengthens automatons")
 	var plain = Session.new()
 	var greased = Session.new()
-	greased.levels.salvage = 10
+	preload("res://tests/component_fixture.gd").mining_path(greased.mining,"levels",["salvage"],10)
 	for session in [plain, greased]:
-		session.damage = 40
+		preload("res://tests/component_fixture.gd").mining(session.mining,{"damage":40})
 		_add_automaton(session)
 		session.advance(1200)
 	check(plain.stats.total("cogs") > 0 and greased.stats.total("cogs") > plain.stats.total("cogs"), "Cog salvage brings more Cogs")
 
 func _reforge() -> void:
 	var s = Session.new()
-	s.automation_unlocked = true
-	s.mining.deepest = PrestigeBalance.gate_level
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	s.xp.restore(PlayerLevel.total_for(16))
@@ -134,7 +134,7 @@ func _reforge() -> void:
 	check(s.best_level() == 16, "current level counts as the best")
 	check(Reforge.apply(s, Reforge.revision(s)), "reforges")
 	check(s.xp.total() == 0 and s.player_level() == 1, "a Reforge resets the player level")
-	check(s.levels.prospect == 0 and s.levels.study == 0 and s.levels.grease == 0 and s.levels.salvage == 0 and s.levels.edge == 2, "Upgrades reset, Workshop stays")
+	check(s.mining.levels().prospect == 0 and s.mining.levels().study == 0 and s.mining.levels().grease == 0 and s.mining.levels().salvage == 0 and s.mining.levels().edge == 2, "Upgrades reset, Workshop stays")
 	check(s.cap("study") == 0, "level upgrades lock again")
 	check(s.best_level() == 16, "highest level is remembered")
 
@@ -142,11 +142,11 @@ func _saves() -> void:
 	var codec = Save.new()
 	var s = Session.new()
 	s.xp.restore(PlayerLevel.total_for(9) + 130)
-	s.levels.study = 2
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"levels",["study"],2)
 	preload("res://tests/component_fixture.gd").statistics(s, "best_level", 21)
 	var raw: String = codec.encode(s, 100)
 	var loaded: Dictionary = codec.decode(raw)
-	check(not loaded.is_empty() and loaded.session.xp.total() == s.xp.total() and loaded.session.levels.study == 2 and loaded.session.stats.view({}).best_level == 21, "level, XP and upgrades reload")
+	check(not loaded.is_empty() and loaded.session.xp.total() == s.xp.total() and loaded.session.mining.levels().study == 2 and loaded.session.stats.view({}).best_level == 21, "level, XP and upgrades reload")
 	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "reload changes nothing")
 	# A save from before player levels has none of these.
 	var old: Dictionary = JSON.parse_string(raw)
@@ -156,7 +156,7 @@ func _saves() -> void:
 		old.levels.erase(id)
 	old.levels.prospect = 5
 	var migrated: Dictionary = codec.decode(JSON.stringify(old))
-	check(not migrated.is_empty() and migrated.session.xp.total() == 0 and migrated.session.levels.study == 0 and migrated.session.levels.prospect == 5 and migrated.session.stats.view({}).best_level == 1, "earlier saves start at level 1")
+	check(not migrated.is_empty() and migrated.session.xp.total() == 0 and migrated.session.mining.levels().study == 0 and migrated.session.mining.levels().prospect == 5 and migrated.session.stats.view({}).best_level == 1, "earlier saves start at level 1")
 	for bad in [-1, "12", 1.5, null]:
 		var copy: Dictionary = JSON.parse_string(raw)
 		copy.xp = bad

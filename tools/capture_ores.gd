@@ -85,9 +85,9 @@ func _run() -> void:
 	for extent in [Vector2i(390,844),Vector2i(1440,810)]:
 		root.size = extent
 		for tier in range(Materials.ORES.size()):
-			main.session.mining.floor_number = Materials.first_floor(tier)
-			main.session.mining.deepest = 30
-			main.session.mining._reset_nodes()
+			preload("res://tests/component_fixture.gd").mining(main.session.mining,{"floor_number":Materials.first_floor(tier)})
+			preload("res://tests/component_fixture.gd").mining(main.session.mining,{"deepest":30})
+			main.session.mining.reset_trial_nodes()
 			main._refresh()
 			await _shot("mine-%s-%d" % [Materials.ORES[tier].to_lower(),extent.x])
 	root.size = Vector2i(390,844)

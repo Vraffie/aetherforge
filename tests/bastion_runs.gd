@@ -478,10 +478,10 @@ func due_soon() -> Session:
 	s.set_auto_reforge(true, 15, 5)
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(20)})
 	s.apply_bonuses()
-	s.mining.floor_number = 20
-	s.mining.deepest = 20
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":20})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":20})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
-	s.mining._reset_nodes()
+	s.mining.reset_trial_nodes()
 	s.sim_ticks = s.bench.since + 5 * s.bench.MINUTE_TICKS - 500
 	s.start_run()
 	return s

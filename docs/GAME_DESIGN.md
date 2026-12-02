@@ -1310,3 +1310,13 @@ into the Guardians owner. Health, armour, timing, first-defeat bars/Cogs, floor
 ceilings and unlocks stay identical. Existing saved damage and legacy floor-based
 migration retain their validation behavior. Reforge keeps defeated guardians and
 damage and stops the active fight as before. No floors or guardian content added.
+
+## 2026-12-02: Mining ownership, unchanged production and progression
+
+Stage 2 moves rocks, ore/fraction, floor/repeat state, pickaxe/tool levels,
+critical-hit stream, automatic-mining entitlement/settings and refill clocks
+into Mining. Swing, splash, crit, ore/XP ordering, upgrade prices/gates, guardian
+ceilings and time-away simulation stay unchanged. Forge remains the manual bar
+production action. Reforge still resets the dig and ordinary tool levels while
+keeping Workshop levels, critical counts and automatic mining. Reforge pay remains
+based on player level; no floor/level limit, pay or unlock changes are introduced.

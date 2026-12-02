@@ -610,7 +610,7 @@ func _place_sheet() -> void:
 func refresh(model, current: String, caption: String, context: String, notice: String = "", working: String = "") -> void:
 	if not _built:
 		return
-	_automation_open = model.automation_unlocked
+	_automation_open = model.mining.automation_unlocked()
 	_mine_screen = current == "excavation"
 	if not _mine_screen:
 		close_panel()
@@ -626,15 +626,15 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	preparations.text = working
 	preparations_box.visible = working != ""
 	var tier: int = model.mining.tier()
-	var amounts := {"ore":model.mining.ores[tier],"bar":model.refinery.stock()[tier],"gold":model.market.balance(),"marks":model.bastion.marks(),"temper":model.temper,"floor":model.mining.floor_number}
+	var amounts := {"ore":model.mining.ores()[tier],"bar":model.refinery.stock()[tier],"gold":model.market.balance(),"marks":model.bastion.marks(),"temper":model.temper,"floor":model.mining.floor_number()}
 	for key in amounts:
 		hud_values[key].text = D.amount(amounts[key])
 		hud_values[key].tooltip_text = str(amounts[key])
 		if key in ["ore","bar"]:
 			hud_items[key].tooltip_text = "%s %s · %d" % [Materials.ORES[tier], "ore" if key == "ore" else "bars", amounts[key]]
-	mine_title.text = "The Hollow  /  Floor %d" % model.mining.floor_number
-	detail.text = "%s · %d / 30 floors reached" % [Materials.ORES[tier],model.mining.deepest]
-	var broken: int = model.mining.nodes.filter(func(value):return value == 0).size()
+	mine_title.text = "The Hollow  /  Floor %d" % model.mining.floor_number()
+	detail.text = "%s · %d / 30 floors reached" % [Materials.ORES[tier],model.mining.deepest()]
+	var broken: int = model.mining.nodes().filter(func(value):return value == 0).size()
 	milestone.text = "%02d / 20 cleared" % broken
 	clearance.value = broken * 5
 	var guiding: bool = model.guide.step() < model.guide.DONE and not model.guide.paused()
@@ -649,7 +649,7 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	guide_button.tooltip_text = instruction.tooltip_text
 	if model.guardians.reached(model):
 		instruction.text = "Guardian blocks descent · " + ("Menu → Tools" if stacked else "see Tools")
-	previous_button.disabled = model.mining.floor_number <= 1
+	previous_button.disabled = model.mining.floor_number() <= 1
 	next_button.disabled = not model.mining.can_descend()
 	var working_now: int = model.ventures.farm.state_view().slots.size()
 	buff.text = "" if working_now == 0 else "%d active preparation%s" % [working_now, "" if working_now == 1 else "s"]
@@ -683,7 +683,7 @@ func _refresh_cards(model) -> void:
 		var after: int = level if full else level+1
 		card.title.text = UpgradeBalance.tracks[id].title
 		card.level.text = str(level)
-		card.card.visible = UpgradeBalance.tracks[id].menu == equipment_category and (id != "drill" or model.automation_unlocked)
+		card.card.visible = UpgradeBalance.tracks[id].menu == equipment_category and (id != "drill" or model.mining.automation_unlocked())
 		if id == "pickaxe":
 			var now: float = model.strike_damage()
 			var next: float = model.strike_damage_at(after)
@@ -728,11 +728,11 @@ func _refresh_cards(model) -> void:
 	var left: int = model.refinery.remaining()
 	forge_note.text = "%d bars · %04.1f s remaining" % [model.refinery.batch_size(),left/20.0] if left > 0 else "No batch in progress"
 	forge_bar.value = 100.0*(model.refinery.duration()-left)/maxi(1,model.refinery.duration()) if left > 0 else 0
-	health_note.text = "Mine power  %s    Ore / rock  %.2f\nPlayer level  %d" % [D.full(model.strike_damage()),model.mining.ore_percent/100.0,model.player_level()]
-	repeat_button.set_pressed_no_signal(model.mining.repeating)
-	auto_button.set_pressed_no_signal(model.auto_enabled)
-	auto_button.visible = model.automation_unlocked
-	research_auto.visible = not model.automation_unlocked
+	health_note.text = "Mine power  %s    Ore / rock  %.2f\nPlayer level  %d" % [D.full(model.strike_damage()),model.mining.ore_percent()/100.0,model.player_level()]
+	repeat_button.set_pressed_no_signal(model.mining.repeating())
+	auto_button.set_pressed_no_signal(model.mining.auto_enabled())
+	auto_button.visible = model.mining.automation_unlocked()
+	research_auto.visible = not model.mining.automation_unlocked()
 	research_auto.disabled = model.bastion.marks() < 10
 	research_auto.text = "Automatic mining · 10 Marks" if model.bastion.marks() >= 10 else "Automatic mining · %d / 10 Marks" % model.bastion.marks()
 	open_waiting.disabled = model.openable() == 0

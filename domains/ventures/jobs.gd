@@ -74,7 +74,7 @@ func store(s, entry: Dictionary) -> int:
 
 static func _held(s, kind: String) -> int:
 	if kind == "ore":
-		return s.mining.ores[Materials.tier_of(s.mining.deepest)]
+		return s.mining.ores()[Materials.tier_of(s.mining.deepest())]
 	if kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
 		return s.refinery.stock()[kind.trim_prefix("bar").to_int()]
 	return s.ventures.held(kind)
@@ -90,14 +90,14 @@ static func can_pay(s, cost: Dictionary) -> bool:
 static func pay(s, cost: Dictionary) -> void:
 	for kind in cost:
 		if kind == "ore":
-			s.mining.ores[Materials.tier_of(s.mining.deepest)] -= cost[kind]
+			s.mining.take_ores([[Materials.tier_of(s.mining.deepest()),cost[kind]]])
 		elif kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
 			s.refinery.take_stock([[kind.trim_prefix("bar").to_int(),cost[kind]]])
 		else:
 			s.ventures.spend(kind,cost[kind])
 
 static func items_text(s, values: Dictionary) -> String:
-	var tier: int = Materials.tier_of(s.mining.deepest)
+	var tier: int = Materials.tier_of(s.mining.deepest())
 	var parts: Array = []
 	for kind in values:
 		var amount: int = values[kind]

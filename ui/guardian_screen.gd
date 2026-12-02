@@ -253,7 +253,7 @@ func _show_combat(s, won: bool, next: bool) -> void:
 		state_label.text = "Beat the %s first." % Ladder.title(guardians.beaten())
 	else:
 		match refusal:
-			"depth": state_label.text = "Dig to floor %d to reach it. Deepest so far: %d." % [floor_number, s.mining.deepest]
+			"depth": state_label.text = "Dig to floor %d to reach it. Deepest so far: %d." % [floor_number, s.mining.deepest()]
 			"fighting": state_label.text = "Fighting: %s left. You can close this screen." % Panel_.clock(guardians.fight())
 			"cooldown": state_label.text = "Ready again in %s. Damage stays." % Panel_.clock(guardians.cooldown())
 			"armour": state_label.text = "Armour %s is too strong for %s damage." % [Design.full(armour), Design.full(s.strike_damage())]

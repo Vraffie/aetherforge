@@ -95,7 +95,7 @@ func _initialize() -> void:
 	check(owner.advance(0,port()) and not owner.advance(-1,port()),"independent time validation")
 	var world=preload("res://simulation/world.gd")
 	var partial=preload("res://domains/excavation_session.gd").new()
-	partial.mining.deepest=30
+	preload("res://tests/component_fixture.gd").mining(partial.mining,{"deepest":30})
 	partial.ventures.ranks.restore({"farm_burner":1})
 	partial.refinery=null
 	var tied=world.create_farm()

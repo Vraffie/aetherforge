@@ -76,44 +76,44 @@ func _buying() -> void:
 func _effects() -> void:
 	var s = with_points(33)
 	var plain = with_points(33)
-	s.mining.deepest = 9
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":9})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(9)})
-	plain.mining.deepest = 9
+	preload("res://tests/component_fixture.gd").mining(plain.mining,{"deepest":9})
 	preload("res://tests/component_fixture.gd").guardians(plain.guardians,{"beaten":plain.guardians.passed_by(9)})
 	var damage: int = plain.strike_damage()
-	var ore: int = plain.mining.ore_percent
+	var ore: int = plain.mining.ore_percent()
 	var duration: int = plain.refinery.duration()
 	var edge: int = plain.cap("edge")
 	check(s.buy_skill("spark") and s.strike_damage() == damage + 1, "spark")
 	check(s.respawn_delay() == 20 and s.buy_skill("quiet") and s.respawn_delay() == 10 and s.strike_damage() == damage + 2, "quiet")
-	s.mining.nodes.fill(0)
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"nodes","fill",[0])
 	s.advance(9)
 	check(s.mining.cleared(), "refill is not instant")
 	s.advance(1)
 	check(not s.mining.cleared(), "floor refills in half the time")
-	check(s.mining.ore_percent == ore and s.buy_skill("pockets") and s.mining.ore_percent == ore * 110 / 100, "pockets ore")
+	check(s.mining.ore_percent() == ore and s.buy_skill("pockets") and s.mining.ore_percent() == ore * 110 / 100, "pockets ore")
 	preload("res://tests/component_fixture.gd").chests(s, "caches", 0)
-	var tier: int = Materials.tier_of(s.mining.deepest)
-	var held: int = s.mining.ores[tier]
-	check(s.open_cache() == ["ore", 10] and s.mining.ores[tier] == held + 10, "pockets doubles the cache and says so")
-	check(s.buy_skill("motherlode") and s.mining.ore_percent == ore * 132 / 100 and s.strike_damage() == ((damage + 2) * 110 + 99) / 100, "motherlode")
+	var tier: int = Materials.tier_of(s.mining.deepest())
+	var held: int = s.mining.ores()[tier]
+	check(s.open_cache() == ["ore", 10] and s.mining.ores()[tier] == held + 10, "pockets doubles the cache and says so")
+	check(s.buy_skill("motherlode") and s.mining.ore_percent() == ore * 132 / 100 and s.strike_damage() == ((damage + 2) * 110 + 99) / 100, "motherlode")
 	check(s.refinery.duration() == duration and s.buy_skill("crucible") and s.refinery.duration() == duration * 75 / 100, "crucible")
 	check(s.cap("edge") == edge and s.buy_skill("patterns") and s.cap("edge") == edge + 2 and s.cap("drill") == plain.cap("drill"), "patterns raises workshop limits only")
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	check(s.buy("edge", 100) == edge + 2, "extra levels can be bought")
-	s.mining.deepest = 30
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(30)})
 	check(s.cap("edge") == 19 and s.cap("bellows") == 10 and s.cap("seams") == 19, "patterns stops at the top level")
 	check(s.refinery.cost() == 5 and s.buy_skill("mould") and s.refinery.cost() == 4, "mould")
-	s.mining.ores.fill(0)
-	s.mining.ores[0] = 11
-	check(s.refine_all() == 2 and s.mining.ores[0] == 3, "four ore per bar")
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"ores","fill",[0])
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],11)
+	check(s.refine_all() == 2 and s.mining.ores()[0] == 3, "four ore per bar")
 
 func _reforge() -> void:
 	var s = with_points(12)
 	for id in ["spark", "quiet", "crucible"]:
 		s.buy_skill(id)
-	s.mining.deepest = 15
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":15})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(15))
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(15)})
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
@@ -128,7 +128,7 @@ func _saves() -> void:
 	var s = with_points(12)
 	for id in ["spark", "crucible", "patterns"]:
 		s.buy_skill(id)
-	s.mining.deepest = 9
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":9})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(9)})
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	s.buy("edge", 100)

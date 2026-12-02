@@ -99,7 +99,7 @@ func _workshop_guide() -> void:
 		elif session.guide.step() == session.guide.CACHE:
 			target = workshop.find_buttons.cache
 		elif session.guide.step() == session.guide.DRILL:
-			target = workshop.auto_button if session.automation_unlocked else workshop.research_auto
+			target = workshop.auto_button if session.mining.automation_unlocked() else workshop.research_auto
 		target.grab_focus.call_deferred()
 	else:
 		_guide_action()

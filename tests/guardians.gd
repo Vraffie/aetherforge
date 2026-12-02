@@ -19,14 +19,14 @@ func at_floor(floor_number: int) -> Session:
 	var s := Session.new()
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":Guardians.passed_by(floor_number)})
 	s.apply_bonuses()
-	s.mining.floor_number = floor_number
-	s.mining.deepest = floor_number
-	s.mining._reset_nodes()
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":floor_number})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":floor_number})
+	s.mining.reset_trial_nodes()
 	return s
 
 func clear_floor(s: Session) -> void:
 	for i in range(Grid.NODE_COUNT):
-		s.mining.nodes[i] = 0
+		preload("res://tests/component_fixture.gd").mining_path(s.mining,"nodes",[i],0)
 
 func run_ticks(s: Session, ticks: int) -> void:
 	while ticks > 0:
@@ -50,7 +50,7 @@ func _initialize() -> void:
 	clear_floor(s)
 	check(not s.mining.can_descend(), "a cleared floor with its guardian unbeaten does not lead down")
 	s.mining.respawn()
-	check(s.mining.floor_number == 3 and not s.mining.cleared(), "the floor refills instead")
+	check(s.mining.floor_number() == 3 and not s.mining.cleared(), "the floor refills instead")
 	var above := at_floor(2)
 	clear_floor(above)
 	check(above.mining.can_descend(), "floors above the guardian lead down as before")
@@ -61,13 +61,13 @@ func _initialize() -> void:
 	check(s.guardians.refusal(s) == "" and s.challenge_guardian(), "a fight starts at its floor")
 	check(not s.challenge_guardian() and s.guardians.refusal(s) == "fighting", "only one fight at a time")
 	var hard := at_floor(30)
-	hard.damage = Guardians.armour_of(9)
+	preload("res://tests/component_fixture.gd").mining(hard.mining,{"damage":Guardians.armour_of(9)})
 	check(hard.guardians.refusal(hard) == "armour" and not hard.challenge_guardian(), "no fight that cannot get through the armour")
 
 	# A lost fight keeps its damage and starts a cooldown.
 	var weak := at_floor(30)
-	weak.damage = Guardians.armour_of(9) + 1
-	weak.automation_unlocked = false
+	preload("res://tests/component_fixture.gd").mining(weak.mining,{"damage":Guardians.armour_of(9) + 1})
+	preload("res://tests/component_fixture.gd").mining(weak.mining,{"automation_unlocked":false})
 	weak.challenge_guardian()
 	run_ticks(weak, GuardianBalance.fight_ticks)
 	var hits: int = GuardianBalance.fight_ticks / weak.strike_interval()
@@ -81,11 +81,11 @@ func _initialize() -> void:
 
 	# A won fight.
 	var win := at_floor(3)
-	win.damage = 20
+	preload("res://tests/component_fixture.gd").mining(win.mining,{"damage":20})
 	var item: int = Guardians.reward(0).item
 	var bars: int = win.refinery.stock()[item]
 	var cogs: int = win.automata.cogs()
-	win.auto_enabled = false
+	preload("res://tests/component_fixture.gd").mining(win.mining,{"auto_enabled":false})
 	win.challenge_guardian()
 	preload("res://tests/component_fixture.gd").guardians(win.guardians,{"dealt":Guardians.health(0) - 1})
 	var earned: int = 20 * preload("res://domains/automata/swarm.gd").rock_cogs(3)
@@ -93,24 +93,24 @@ func _initialize() -> void:
 	check(win.guardians.beaten() == 1 and win.guardians.fight() == 0 and win.guardians.dealt() == 0 and win.guardians.cooldown() == 0, "the last hit beats it, with no cooldown")
 	check(win.refinery.stock()[item] == bars + 4, "the first defeat gives bars")
 	check(win.automata.cogs() >= cogs + earned, "and Cogs")
-	check(win.mining.ceiling == 6, "the way is open to the next guardian")
+	check(win.mining.ceiling() == 6, "the way is open to the next guardian")
 	clear_floor(win)
 	check(win.mining.can_descend(), "and the cleared floor leads down")
 	var last := at_floor(30)
-	last.damage = 40
+	preload("res://tests/component_fixture.gd").mining(last.mining,{"damage":40})
 	last.challenge_guardian()
 	preload("res://tests/component_fixture.gd").guardians(last.guardians,{"dealt":Guardians.health(9) - 1})
 	run_ticks(last, last.strike_interval())
-	check(last.guardians.all_beaten() and last.guardians.refusal(last) == "done" and last.mining.ceiling == Grid.MAX_FLOOR, "after the tenth there is nothing left to fight")
+	check(last.guardians.all_beaten() and last.guardians.refusal(last) == "done" and last.mining.ceiling() == Grid.MAX_FLOOR, "after the tenth there is nothing left to fight")
 
 	# Saves.
 	var codec := Save.new()
 	var held: Dictionary = codec.decode(codec.encode(weak, 100))
-	check(not held.is_empty() and held.session.guardians.encode() == weak.guardians.encode() and held.session.mining.ceiling == 30, "guardians survive a save, fight and all")
+	check(not held.is_empty() and held.session.guardians.encode() == weak.guardians.encode() and held.session.mining.ceiling() == 30, "guardians survive a save, fight and all")
 	var raw: Dictionary = JSON.parse_string(codec.encode(at_floor(8), 100))
 	raw.erase("guardians")
 	var old: Dictionary = codec.decode(JSON.stringify(raw))
-	check(old.session.guardians.beaten() == 2 and old.session.mining.ceiling == 9, "a game already past a guardian has beaten it")
+	check(old.session.guardians.beaten() == 2 and old.session.mining.ceiling() == 9, "a game already past a guardian has beaten it")
 	# A save from before version 7 never refuses over its guardian fields.
 	var sixth: Dictionary = raw.duplicate(true)
 	sixth.version = 6
@@ -132,13 +132,13 @@ func _initialize() -> void:
 	var r := at_floor(PrestigeBalance.gate_level)
 	r.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	preload("res://tests/component_fixture.gd").bastion_path(r.bastion,"best",[0],1)
-	r.damage = 40
+	preload("res://tests/component_fixture.gd").mining(r.mining,{"damage":40})
 	r.challenge_guardian()
 	preload("res://tests/component_fixture.gd").guardians(r.guardians,{"dealt":5})
 	var was: int = r.guardians.beaten()
 	check(Reforge.apply(r, Reforge.preview(r).revision), "reforged")
 	check(r.guardians.beaten() == was and r.guardians.dealt() == 5 and r.guardians.fight() == 0, "a Reforge keeps guardians beaten and stops the fight")
-	check(r.mining.ceiling == Guardians.floor_of(was), "and the dig stops at the same gate")
+	check(r.mining.ceiling() == Guardians.floor_of(was), "and the dig stops at the same gate")
 
 	print(JSON.stringify({"suite": "guardians", "passed": failures == 0}))
 	quit(1 if failures > 0 else 0)

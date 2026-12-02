@@ -30,7 +30,7 @@ func advance(s, ticks: int) -> void:
 
 func missing_health(s) -> int:
 	var total := 0
-	for health in s.mining.nodes:
+	for health in s.mining.nodes():
 		total += s.mining.node_health() - health
 	return total
 
@@ -99,7 +99,7 @@ func _mining() -> void:
 	check(Save.new().encode(whole, 1) == Save.new().encode(pieces, 1), "same result in any batch size")
 	check(whole.chests.count("rocks") > 0 and whole.automata.cogs() == whole.chests.count("rocks"), "floor 1 pays 1 Cog a rock, counted by chests")
 	var done = with_automata(1)
-	done.mining.nodes.fill(0)
+	preload("res://tests/component_fixture.gd").mining_edit(done.mining,"nodes","fill",[0])
 	done.advance(10)
 	check(done.automata.ticks() == 0 and done.automata.cogs() == 0, "idle on a cleared floor")
 	var codec = Save.new()
@@ -121,7 +121,7 @@ func _cogs_and_shells() -> void:
 	a.earn(30, 100)
 	check(a.cogs() == Swarm.LIMIT, "no overflow")
 	var s = with_automata(2)
-	s.damage = 10
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":10})
 	s.apply_bonuses()
 	check(s.strike_damage() == 10 and s.automaton_damage(0) == 2, "a fifth of the pickaxe")
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000})
@@ -139,11 +139,11 @@ func _cogs_and_shells() -> void:
 	advance(plain, 12000)
 	advance(hauling, 12000)
 	check(plain.chests.count("rocks") > 1 and hauling.chests.count("rocks") == plain.chests.count("rocks"), "same rocks")
-	check(hauling.mining.ores[0] == plain.mining.ores[0] * 150 / 100, "Hauler brings half as much again")
+	check(hauling.mining.ores()[0] == plain.mining.ores()[0] * 150 / 100, "Hauler brings half as much again")
 
 func _skills() -> void:
 	var s = with_automata(1)
-	s.damage = 100
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":100})
 	s.apply_bonuses()
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", s.chests.coffer_total(33))
 	while s.open_coffer() != "":
@@ -169,7 +169,7 @@ func _kept_and_saved() -> void:
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":321})
 	var codec = Save.new()
 	var before: Dictionary = codec.encode_automata(s.automata).duplicate(true)
-	s.mining.deepest = 15
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":15})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(15))
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(15)})
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
@@ -257,7 +257,7 @@ func _views() -> void:
 	var busy = with_automata(Swarm.MAX_COUNT)
 	var inside := Rect2(Vector2.ZERO, floor_view.size)
 	for round_number in range(2):
-		floor_view.show_state(busy.mining.nodes, busy.mining.node_health(), busy.mining.floor_number)
+		floor_view.show_state(busy.mining.nodes(), busy.mining.node_health(), busy.mining.floor_number())
 		floor_view.show_automata(busy.automata.worn(), busy.automata.targets(), busy.automata.swings())
 		for unit in range(Swarm.MAX_COUNT):
 			check(inside.has_point(floor_view.automaton_position(unit)), "automaton %d stays on the floor" % unit)

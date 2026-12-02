@@ -16,11 +16,11 @@ const COUNT_MAX: int = 1000000000
 # Every session field is named in exactly one list, and tests/reforge.gd fails
 # when a new field is in none, so nothing is reset or kept by accident.
 const RESET: Dictionary = {
-	"session": ["mining", "refinery", "damage", "respawn_ticks", "auto_ticks", "xp", "market"],
+	"session": ["mining", "refinery", "xp", "market"],
 	"levels": ["drill", "swing", "sweep", "aim", "impact", "prospect", "study", "grease", "salvage"],
 }
 const KEPT: Dictionary = {
-	"session": ["guide", "levels", "crit", "auto_enabled", "automation_unlocked", "chests", "geodes", "research", "bastion", "temper", "heirlooms", "great_heirlooms", "heirloom_seed", "reforges", "skills", "automata", "guardians", "lodes", "kegs", "veins", "bench", "navigation", "sim_ticks", "offline_ticks", "stats", "ventures", "tactics"],
+	"session": ["guide", "chests", "geodes", "research", "bastion", "temper", "heirlooms", "great_heirlooms", "heirloom_seed", "reforges", "skills", "automata", "guardians", "lodes", "kegs", "veins", "bench", "navigation", "sim_ticks", "offline_ticks", "stats", "ventures", "tactics"],
 	"levels": ["edge", "seams", "bellows"],
 }
 const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Player level and XP", "All Upgrades and Field kit levels", "Gold, market gear and filled contracts", "Repeat floor, which is switched off"]
@@ -115,15 +115,15 @@ static func affordable(s, held: int) -> Array[String]:
 # What this dig holds right now that a Reforge takes away.
 static func losses(s) -> String:
 	var ore := 0
-	for amount in s.mining.ores:
+	for amount in s.mining.ores():
 		ore += amount
 	var bars := 0
 	for amount in s.refinery.stock():
 		bars += amount
 	var levels := 0
 	for id in RESET.levels:
-		levels += s.levels[id]
-	var text := "Right now: deepest floor %d back to 1, player level %d back to 1, pickaxe damage %d back to %d, %d ore, %d bars and alloys, %d Gold, %d Upgrade and Field kit levels." % [s.mining.deepest, s.player_level(), s.damage, 1 + s.bench.bonus("edge"), ore, bars, s.market.balance(), levels]
+		levels += s.mining.levels()[id]
+	var text := "Right now: deepest floor %d back to 1, player level %d back to 1, pickaxe damage %d back to %d, %d ore, %d bars and alloys, %d Gold, %d Upgrade and Field kit levels." % [s.mining.deepest(), s.player_level(), s.mining.damage(), 1 + s.bench.bonus("edge"), ore, bars, s.market.balance(), levels]
 	if AutomataBalance.levels_reset_on_reforge:
 		text += " Also %d automaton upgrade levels." % (s.automata.power() + s.automata.speed() + s.automata.reach())
 	return text
@@ -161,19 +161,18 @@ static func apply(s, seen: String) -> bool:
 	s.reforges += 1
 	s.stats.record_reforge(offer.temper_gain, s.statistics_frame(), s.best_floor(), s.best_level())
 	s.ventures.goals.record_reforge(s, offer.temper_gain)
-	s.mining = Grid.new()
+	s.mining.reset_grid()
 	s.reset_refinery_provider()
 	s.reset_market_provider()
-	s.damage = 1 + s.bench.bonus("edge")
+	s.mining.reset_damage(1 + s.bench.bonus("edge"))
 	s.bench.since = s.sim_ticks
 	s.guardians.stop()
 	s.xp.reset()
-	s.respawn_ticks = 0
+	s.mining.reset_respawn()
 	s.automata.reset_work() # The rocks they pointed at are gone.
 	if AutomataBalance.levels_reset_on_reforge:
 		s.automata.reset_levels()
-	s.auto_ticks = 0
-	for id in RESET.levels:
-		s.levels[id] = 0
+	s.mining.reset_auto_ticks()
+	s.mining.reset_transient_levels()
 	s.apply_bonuses() # Rebuilds the values derived from what was kept.
 	return true

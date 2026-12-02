@@ -47,7 +47,7 @@ func _run() -> void:
 					failures.append("%s / mine no longer reaches the edges: %s %s" % [extent, left, right])
 	# Level-based preview and auto controls in the real scaled portrait canvas.
 	root.size=Vector2i(1206,2622)
-	main.session.automation_unlocked=true
+	preload("res://tests/component_fixture.gd").mining(main.session.mining,{"automation_unlocked":true})
 	main.session.guide.restore(main.session.guide.encode().merged({"step":main.session.guide.DONE},true))
 	preload("res://tests/component_fixture.gd").guardians(main.session.guardians,{"beaten":10})
 	preload("res://tests/component_fixture.gd").bastion_path(main.session.bastion,"best",[0],1)

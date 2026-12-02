@@ -28,9 +28,9 @@ func reforged(count: int, temper: int) -> Session:
 func deepen(s: Session, floor_number: int) -> void:
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.passed_by(floor_number)})
 	s.apply_bonuses()
-	s.mining.floor_number = floor_number
-	s.mining.deepest = floor_number
-	s.mining._reset_nodes()
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":floor_number})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":floor_number})
+	s.mining.reset_trial_nodes()
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(floor_number))
 
 func _initialize() -> void:
@@ -59,10 +59,10 @@ func _effects() -> void:
 	var s := reforged(40, 0)
 	s.bench.levels = {"lessons": 10, "scales": 10, "edge": 8, "breaker": 10}
 	for each in [plain, s]:
-		each.damage = 30
-		each.mining.nodes[0] = 1
+		preload("res://tests/component_fixture.gd").mining(each.mining,{"damage":30})
+		preload("res://tests/component_fixture.gd").mining_path(each.mining,"nodes",[0],1)
 		each.strike(0)
-		each.mining.ores[0] = 100
+		preload("res://tests/component_fixture.gd").mining_path(each.mining,"ores",[0],100)
 	check(s.xp.total() == plain.xp.total() * 2, "double XP at the top level")
 	check(s.market.quote(s, 0, 100)[1] == plain.market.quote(plain, 0, 100)[1] * 2, "double Gold at the top level")
 	var gold: int = s.market.quote(s, 0, 100)[1]
@@ -70,7 +70,7 @@ func _effects() -> void:
 	check(s.guardians.blow(s) == s.guardians.blow(plain) * 2, "double damage to guardians at the top level")
 	deepen(s, 20)
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
-	check(Reforge.apply(s, Reforge.preview(s).revision) and s.damage == 9, "the pickaxe starts higher")
+	check(Reforge.apply(s, Reforge.preview(s).revision) and s.mining.damage() == 9, "the pickaxe starts higher")
 	check(s.bench.level("edge") == 8, "the Bench is kept")
 
 func _automatic() -> void:
@@ -81,7 +81,7 @@ func _automatic() -> void:
 	check(not s.set_auto_reforge(true, 14, 5) and not s.set_auto_reforge(true, 101, 5) and not s.set_auto_reforge(true, 20, 1), "only offered settings")
 	deepen(s, 20)
 	s.sim_ticks = 1000000
-	check(game.step(1).is_empty() and s.mining.deepest == 20, "nothing while off")
+	check(game.step(1).is_empty() and s.mining.deepest() == 20, "nothing while off")
 	check(s.set_auto_reforge(true, 20, 5) and not s.set_auto_reforge(true, 20, 5), "switched on once")
 	check(game.step(1).is_empty(), "switching on never reforges at once")
 	var wait := 5 * Bench.MINUTE_TICKS
@@ -97,7 +97,7 @@ func _automatic() -> void:
 	var result: Dictionary = game.step(1)
 	check(result.get("ok", false) and result.save, "it reforges and asks to be saved")
 	check(heard.size() == 1 and heard[0].action == "reforge", "through the same action as the button")
-	check(s.reforges == 11 and s.temper == temper + expected and s.mining.deepest == 1, "and pays the same")
+	check(s.reforges == 11 and s.temper == temper + expected and s.mining.deepest() == 1, "and pays the same")
 	check(s.bench.auto_on and s.bench.since == s.sim_ticks, "it stays on and the wait restarts")
 	deepen(s, 25)
 	check(game.step(1200 - 1).is_empty(), "not again before the wait")
@@ -111,7 +111,7 @@ func _automatic() -> void:
 	away.set_auto_reforge(true, 15, 5)
 	deepen(away, 20)
 	Save.new().catch_up(away, 1000000, 1000000 + 7200)
-	check(away.reforges == 10 and away.mining.deepest >= 20, "nothing reforges while away")
+	check(away.reforges == 10 and away.mining.deepest() >= 20, "nothing reforges while away")
 	check(Game.new(away).step(0).is_empty(), "nor on a step without time")
 
 func _saving() -> void:

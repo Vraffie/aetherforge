@@ -188,10 +188,10 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"previous_floor": return s.mining.previous_floor()
 		"next_floor": return s.mining.next_floor()
 		"set_repeat":
-			s.mining.repeating = args.on
+			s.mining.set_repeat(args.on)
 			return true
 		"set_auto_mine":
-			s.auto_enabled = args.on
+			s.mining.set_auto(args.on)
 			return true
 		"research_auto_mine": return s.unlock_automation()
 		"sell_ore": return s.sell_ore(args.tier, args.percent)

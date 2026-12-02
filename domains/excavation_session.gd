@@ -1,12 +1,10 @@
 extends RefCounted
-const Grid = preload("res://domains/mining/grid.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const Veins = preload("res://content/veins.gd")
-const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
@@ -17,18 +15,15 @@ const Screens = preload("res://domains/screens.gd")
 const Large = preload("res://core/large.gd")
 const World = preload("res://simulation/world.gd")
 const Tactics = preload("res://domains/bastion/tactics.gd")
-const Swing = preload("res://domains/mining/swing.gd")
 const FarmContent = preload("res://content/farm.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
-const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 const ProgressionBalance = preload("res://content/balance/progression.gd")
 const BELLOWS_TICKS: int = preload("res://content/forge.gd").BELLOWS_TICKS
 const EMBER_TICKS: int = preload("res://content/forge.gd").EMBER_TICKS
 const LIMIT: int = 9223372036854775807
 const OPEN_ALL: int = 1000 # Of each kind in one go.
-var respawn_ticks: int = 0
 var guide = World.create_guide()
 var chests = World.create_chests()
 var geodes = World.create_geodes()
@@ -41,7 +36,6 @@ var veins = World.create_veins()
 var bench = Bench.new()
 var bastion = World.create_bastion()
 var navigation = World.create_navigation()
-var automation_unlocked: bool = false
 var temper: int = 0 # Unspent; Reforge pays it.
 var heirlooms: Dictionary = {} # Unlocked ones, id to level.
 var great_heirlooms: Dictionary = {} # The second set, id to level.
@@ -52,11 +46,11 @@ var automata = World.create_automata()
 var stats = World.create_statistics()
 var ventures = World.create_ventures() # The smaller systems: collections and the like.
 var tactics = World.create_tactics() # Bastion loadout, tactic cards, modules and presets.
-var mining = Grid.new()
+var mining = World.create_mining()
 var refinery = World.create_forge()
 
 func _init() -> void:
-	mining.ceiling = guardians.ceiling()
+	mining.configure_ceiling(guardians.ceiling())
 	World.bind_venture_effects(ventures,apply_bonuses)
 	World.bind_goal_reset(ventures,reset_trial_rocks)
 	World.bind_job_effects(ventures,venture_jobs_changed)
@@ -71,7 +65,7 @@ func statistics_view() -> Dictionary:
 
 # The deepest floor of any cycle; Reforge resets the one in `mining`.
 func best_floor() -> int:
-	return maxi(stats.recorded_floor(), mining.deepest)
+	return maxi(stats.recorded_floor(), mining.deepest())
 
 func set_pins(ids: Array) -> bool:
 	return navigation.set_pins(ids)
@@ -122,28 +116,18 @@ func make_alloy(alloy: int, limit: int = 1) -> int:
 	stats.add("bars", count)
 	return count
 
-# The pickaxe level is `damage`; the other levels live here.
-var levels: Dictionary = {"drill": 0, "swing": 0, "sweep": 0, "aim": 0, "impact": 0, "prospect": 0, "study": 0, "grease": 0, "salvage": 0, "edge": 0, "seams": 0, "bellows": 0}
-# Pickaxe swings drawn for a critical hit, and those since the last one.
-var crit: Dictionary = {"rolls": 0, "dry": 0}
+# Mining owns pickaxe/tool levels and the saved critical-hit stream.
 # Hundredths of XP earned since the last Reforge. The player level comes from it.
 var xp = World.create_level()
 
 func level(id: String) -> int:
-	return damage if id == "pickaxe" else levels[id]
+	return mining.level(id)
 
 func cap(id: String) -> int:
-	# Drill speed only changes automatic mining, so it waits for that research.
-	if id == "drill" and not automation_unlocked:
-		return 0
-	# Levels already owned keep working below the player level; no more are sold.
-	if player_level() < Upgrades.unlock_level(id):
-		return 0
-	return Upgrades.cap(id, mining.deepest, extra_cap())
+	return mining.cap(World.mining_context(self),id)
 
 func plan(id: String, limit: int = 1) -> Dictionary:
-	var allowed := clampi(cap(id) - level(id), 0, maxi(0, limit))
-	return Upgrades.plan(id, level(id), mining.deepest, refinery.stock(), allowed, extra_cap())
+	return mining.plan(World.mining_context(self),id,limit)
 
 func player_level() -> int:
 	return xp.level()
@@ -162,34 +146,13 @@ func best_level() -> int:
 
 # Buys up to `limit` levels at once and returns how many were bought.
 func buy(id: String, limit: int = 1) -> int:
-	if not UpgradeBalance.tracks.has(id):
-		return 0
-	var deal := plan(id, limit)
-	if deal.count > 0:
-		var costs:Array=[]
-		for item in deal.cost:costs.append([item,deal.cost[item]])
-		if not refinery.take_stock(costs):return 0
-		if id == "pickaxe":
-			damage += deal.count
-		else:
-			levels[id] += deal.count
-		apply_bonuses()
-	return deal.count
-
-# The simulation clock: every tick ever run, and the part of it that was credited
-# for time away. It only counts up and never follows the device clock.
+	return mining.buy(World.mining_context(self),id,limit)
+# Monotonic simulation clocks; moved with final time-away composition.
 var sim_ticks: int = 0
 var offline_ticks: int = 0
-var damage: int = 1
-var auto_enabled: bool = false
-var auto_ticks: int = 0
 
 func unlock_automation() -> bool:
-	if automation_unlocked or bastion.marks() < 10:
-		return false
-	bastion.take_marks(10)
-	automation_unlocked = true
-	return true
+	return mining.unlock_automation(World.mining_context(self))
 
 func can_raise_power() -> bool:
 	return bastion.can_raise_power(refinery.stock()[0])
@@ -199,21 +162,9 @@ func raise_power() -> bool:
 	return bastion.raise_power(World.stock_payment(refinery))
 
 func strike_damage() -> float:
-	return strike_damage_at(damage)
-
-# Pure preview shared by gameplay and UI; never changes the session.
+	return mining.strike_damage(World.mining_context(self))
 func strike_damage_at(pickaxe_level: int) -> float:
-	# Rounded up, so the first workshop level always adds something.
-	var base: int = pickaxe_level + ventures.bonus("sharp") + chests.rank("keen") + SkillTree.pick(skills, "spark", SkillTree.SPARK_DAMAGE, 0) + SkillTree.pick(skills, "quiet", SkillTree.QUIET_DAMAGE, 0)
-	var vein: int = SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_DAMAGE, 100)
-	var factors: int = (100 + 10 * levels.edge) * _heirloom_percent("maul") * vein * _research_percent("damage")
-	var damage := Large.up(base, factors, 100000000)
-	# Applied last, on the finished number, so the factors above stay a small whole number.
-	damage = Large.up(damage, 100 + ventures.bonus("damage"))
-	damage = Large.up(damage, 100 + ventures.farm.effect("damage"))
-	damage = Large.up(damage, 100 + market.bonus("damage"))
-	damage = Large.up(damage, 100 + lodes.bonus("edge"))
-	return ventures.goals.restrict(Large.up(damage, 100 + veins.bonus("damage")))
+	return mining.strike_damage_at(World.mining_context(self),pickaxe_level)
 
 func _research_percent(effect: String) -> int:
 	return 100 + research.bonus(effect)
@@ -293,7 +244,7 @@ func _reward_guardian(index: int) -> void:
 	refinery.add(reward.item, reward.bars)
 	ventures.event(self, "guardian")
 	automata.credit_cogs(guardian_cogs(index))
-	mining.ceiling = guardians.ceiling()
+	mining.configure_ceiling(guardians.ceiling())
 	navigation.mark_openings(Ladder.RUNGS[index].opens)
 
 # Drops the "New" mark of a screen the player has opened.
@@ -308,70 +259,14 @@ func cancel_research(id: String) -> int:
 
 # Ticks a cleared floor takes to refill.
 func respawn_delay() -> int:
-	var ticks: int = MineBalance.respawn_ticks * (100 - Heirlooms.bonus(heirlooms, "pulse")) / 100
-	# Never zero, even for an owned level above today's top.
-	return maxi(1, ticks / SkillTree.pick(skills, "quiet", SkillTree.QUIET_DIVISOR, 1))
+	return mining.respawn_delay(World.mining_context(self))
 
 func strike_interval() -> int:
-	return maxi(MineBalance.strike_ticks_min, MineBalance.strike_ticks - levels.drill)
-
-# One swing of the pickaxe at a rock. `near` are the rocks beside it, nearest
-# first: a wide swing also hits as many as its level allows, just as hard. The
-# swing may be critical, by the pickaxe's own chance or a provision's, or both.
-# A provision may also let it reach more rocks: the next ones still standing after
-# this one take half.
+	return mining.strike_interval()
 func strike(index: int, near: Array = []) -> bool:
-	if index < 0 or index >= mining.nodes.size() or mining.nodes[index] <= 0:
-		return false
-	var amount := strike_damage()
-	if Swing.draw_crit(crit, heirloom_seed, Swing.crit_chance(levels.aim)):
-		amount = Large.down(amount, Swing.crit_force(levels.impact))
-	if ventures.farm.roll(self, "crit"):
-		amount = Large.down(amount, FarmContent.CRIT_PERCENT)
-	if not _hit(index, amount):
-		return false
-	var struck: Array[int] = [index]
-	for other in near:
-		if struck.size() > levels.sweep:
-			break
-		if other is int and other >= 0 and other < mining.nodes.size() and not other in struck and mining.nodes[other] > 0:
-			_hit(other, amount)
-			struck.append(other)
-	var more: int = ventures.farm.effect("reach")
-	var size: int = mining.nodes.size()
-	for step in range(1, size):
-		if more <= 0:
-			break
-		var other: int = (index + step) % size
-		if not other in struck and mining.nodes[other] > 0:
-			_hit(other, maxf(1.0, floor(amount / 2.0)))
-			more -= 1
-	return true
-
-# One hit from the pickaxe or an automaton. A broken rock counts for the chests
-# and has its chance of a geode.
+	return mining.pick_strike(World.mining_context(self),index,near)
 func _hit(index: int, amount: float, ore_bonus: int = 100, xp_bonus: int = 100) -> bool:
-	var tier: int = mining.tier()
-	var ore_before: int = mining.ores[tier]
-	var farm = ventures.farm
-	if index >= 0 and index < mining.nodes.size() and mining.nodes[index] > 0:
-		if amount >= mining.nodes[index] and farm.roll(self, "rich"):
-			ore_bonus *= 3
-		ore_bonus = ore_bonus * farm.ore_percent(mining.floor_number) / 100
-	if not mining.strike(index, amount, ore_bonus):
-		return false
-	if mining.ores[tier] > ore_before:
-		chests.record_rock()
-		geodes.record_rock(heirloom_seed)
-		lodes.collect(heirloom_seed, index, lode_percent())
-		veins.collect(heirloom_seed, tier)
-		var gained: int = ProgressionBalance.rock_xp[tier] * (PlayerLevel.POINT + 10 * levels.study) * _research_percent("xp") / 100 * (100 + market.bonus("xp")) / 100 * (100 + bench.bonus("lessons")) / 100 * (100 + veins.bonus("xp")) / 100
-		gain_xp(gained * (100 + ventures.bonus("xp")) / 100 * (100 + farm.effect("xp")) / 100 * xp_bonus / 100)
-		stats.add("ore", mining.ores[tier] - ore_before)
-		ventures.event(self, "rock")
-	return true
-
-# Surveying a kind of vein costs bars, and veins of what it grows from.
+	return mining.hit(World.mining_context(self),index,amount,ore_bonus,xp_bonus)
 func survey_vein(kind: int) -> bool:
 	return veins.survey(kind, vein_payment(), best_floor())
 
@@ -388,8 +283,8 @@ func lode_percent() -> int:
 # The Lode grade showing on each rock still standing, -1 for none.
 func lode_grades() -> Array[int]:
 	var grades: Array[int] = []
-	for slot in range(mining.nodes.size()):
-		grades.append(lodes.grade(heirloom_seed, slot, lode_percent()) if mining.nodes[slot] > 0 else -1)
+	for slot in range(mining.nodes().size()):
+		grades.append(lodes.grade(heirloom_seed, slot, lode_percent()) if mining.nodes()[slot] > 0 else -1)
 	return grades
 
 func buy_lode_upgrade(id: String) -> bool:
@@ -417,13 +312,13 @@ func throw_keg() -> bool:
 	if not can_throw_keg():
 		return false
 	var amount := keg_damage()
-	for index in range(mining.nodes.size()):
-		if mining.nodes[index] > 0:
+	for index in range(mining.nodes().size()):
+		if mining.nodes()[index] > 0:
 			_hit(index, amount, 100 + ventures.bonus("keg_ore"))
 	kegs.spend(heirloom_seed, keg_effects())
 	var bars: int = ventures.bonus("keg_bars")
 	if bars > 0:
-		refinery.add(Materials.tier_of(mining.deepest), bars)
+		refinery.add(Materials.tier_of(mining.deepest()), bars)
 	ventures.give("scrip", ventures.bonus("keg_scrip"))
 	ventures.event(self, "keg")
 	return true
@@ -432,7 +327,7 @@ func automaton_damage(unit: int) -> float:
 	var claws: int = SkillTree.pick(skills, "claws", SkillTree.CLAWS_PERCENT, 100)
 	var breaker: bool = unit >= 0 and unit < automata.count() and automata.worn()[unit] == "breaker"
 	var shell: int = AutomataBalance.breaker_percent + ventures.bonus("breaker") if breaker else 100
-	var grease: int = 100 + 10 * levels.grease
+	var grease: int = 100 + 10 * mining.levels().grease
 	var factors: int = automata.power_percent() * claws * shell * _heirloom_percent("spring") * grease
 	var amount := Large.up(strike_damage(), factors, 10000000000)
 	amount = Large.up(amount, 100 + veins.bonus("crew"))
@@ -448,18 +343,18 @@ func _advance_automata() -> void:
 	if mining.cleared():
 		automata.reset_work()
 		return
-	automata.prepare_floor(mining.floor_number)
+	automata.prepare_floor(mining.floor_number())
 	var effort: int = 1 + ventures.farm.extra("speed", "crew")
 	automata.advance_clock(effort,automaton_interval())
 	var reach: int = automata.rocks_per_swing() + ventures.farm.effect("reach")
-	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") * (100 + 10 * levels.salvage) * _research_percent("cogs") / 1000000 * (100 + veins.bonus("cogs")) / 100 * (100 + ventures.bonus("cogs")) / 100
+	var cog_percent: int = SkillTree.pick(skills, "harvest", SkillTree.HARVEST_PERCENT, 100) * _heirloom_percent("ledger") * (100 + 10 * mining.levels().salvage) * _research_percent("cogs") / 1000000 * (100 + veins.bonus("cogs")) / 100 * (100 + ventures.bonus("cogs")) / 100
 	for unit in range(automata.count()):
-		var target: int = automata.work(unit,mining.nodes,heirloom_seed,automaton_interval(),effort)
+		var target: int = automata.work(unit,mining.nodes(),heirloom_seed,automaton_interval(),effort)
 		if target < 0:
 			continue
 		var alive: Array[int] = []
-		for index in range(mining.nodes.size()):
-			if mining.nodes[index] > 0 and Swarm.rock_point(index).distance_squared_to(Swarm.rock_point(target)) <= Swarm.REACH_RADIUS * Swarm.REACH_RADIUS:
+		for index in range(mining.nodes().size()):
+			if mining.nodes()[index] > 0 and Swarm.rock_point(index).distance_squared_to(Swarm.rock_point(target)) <= Swarm.REACH_RADIUS * Swarm.REACH_RADIUS:
 				alive.append(index)
 		# A distant remaining rock needs a new route, not an extra hit across
 		# the whole floor. Reach counts only the destination's neighborhood.
@@ -476,9 +371,9 @@ func _advance_automata() -> void:
 		for index in alive.slice(0,mini(reach,alive.size())):
 			if _hit(index, amount, ore_bonus, xp_bonus):
 				hit.append(index)
-				if mining.nodes[index] == 0:
+				if mining.nodes()[index] == 0:
 					var cogs_before: int = automata.cogs()
-					automata.earn(mining.floor_number, cog_percent * tinker / 100)
+					automata.earn(mining.floor_number(), cog_percent * tinker / 100)
 					stats.add("cogs", automata.cogs() - cogs_before)
 		automata.record_hits(unit,hit)
 
@@ -489,9 +384,9 @@ func open_cache() -> Array:
 	supply[1] *= SkillTree.pick(skills, "pockets", SkillTree.POCKETS_FACTOR, 1)
 	var amount: int = supply[1]
 	# Ore and bar supplies match the deepest floor reached.
-	var tier: int = Materials.tier_of(mining.deepest)
+	var tier: int = Materials.tier_of(mining.deepest())
 	match supply[0]:
-		"ore": mining.ores[tier] += mini(amount, LIMIT - mining.ores[tier])
+		"ore": mining.credit_ore(tier,amount)
 		"bars": refinery.add(tier, amount)
 		"marks": bastion.give_marks(amount)
 	return supply
@@ -505,7 +400,7 @@ func open_geode() -> Array:
 	ventures.event(self, "geode")
 	var amount := geode_amount(result[0], result[1])
 	match result[1]:
-		"bars": refinery.add(Materials.tier_of(mining.deepest), amount)
+		"bars": refinery.add(Materials.tier_of(mining.deepest()), amount)
 		"cogs": automata.credit_cogs(amount)
 		"xp": amount = gain_xp(amount * PlayerLevel.POINT) / PlayerLevel.POINT # Report what arrived.
 	result.append(amount)
@@ -515,8 +410,8 @@ func open_geode() -> Array:
 func geode_amount(grade: int, kind: String) -> int:
 	var worth: int = DropBalance.geode_grades[grade].worth
 	match kind:
-		"cogs": return worth * DropBalance.geode_cogs_per_worth * Swarm.rock_cogs(mining.deepest)
-		"xp": return worth * DropBalance.geode_xp_per_worth * ProgressionBalance.rock_xp[Materials.tier_of(mining.deepest)]
+		"cogs": return worth * DropBalance.geode_cogs_per_worth * Swarm.rock_cogs(mining.deepest())
+		"xp": return worth * DropBalance.geode_xp_per_worth * ProgressionBalance.rock_xp[Materials.tier_of(mining.deepest())]
 	return worth
 
 func open_coffer() -> String:
@@ -538,7 +433,7 @@ func openable() -> int:
 func open_all() -> Dictionary:
 	if openable() <= 0:
 		return {}
-	var total := {"caches": 0, "coffers": 0, "geodes": 0, "grades": [], "tier": Materials.tier_of(mining.deepest), "ore": 0, "bars": 0, "marks": 0, "cogs": 0, "xp": 0, "points": 0, "sigils": {}}
+	var total := {"caches": 0, "coffers": 0, "geodes": 0, "grades": [], "tier": Materials.tier_of(mining.deepest()), "ore": 0, "bars": 0, "marks": 0, "cogs": 0, "xp": 0, "points": 0, "sigils": {}}
 	total.grades.resize(DropBalance.geode_grades.size())
 	total.grades.fill(0)
 	while total.caches < OPEN_ALL:
@@ -617,19 +512,19 @@ func advance_bastion(ticks: int) -> void:
 
 # Effects are derived from sigils, levels, skills and Heirlooms, never stored twice.
 func apply_bonuses() -> void:
-	var forge_duration:int = ProgressionBalance.refine_ticks - EMBER_TICKS * chests.rank("ember") - BELLOWS_TICKS * levels.bellows
+	var forge_duration:int = ProgressionBalance.refine_ticks - EMBER_TICKS * chests.rank("ember") - BELLOWS_TICKS * mining.levels().bellows
 	forge_duration = forge_duration * SkillTree.pick(skills, "crucible", SkillTree.CRUCIBLE_PERCENT, 100) / 100
 	forge_duration = forge_duration * (100 - Heirlooms.bonus(heirlooms, "coal")) / 100
 	forge_duration = forge_duration * (100 - research.bonus("refine")) / 100
 	forge_duration = maxi(1, forge_duration * 100 / (100 + ventures.bonus("refine")))
 	refinery.configure_duration(forge_duration)
 	var skill_ore: int = SkillTree.pick(skills, "pockets", SkillTree.POCKETS_PERCENT, 100) * SkillTree.pick(skills, "motherlode", SkillTree.MOTHERLODE_PERCENT, 100)
-	mining.ore_percent = (100 + 10 * levels.prospect) * (100 + 10 * levels.seams) * _heirloom_percent("compass") * skill_ore * _research_percent("ore") / 10000000000 * (100 + market.bonus("ore")) / 100 * (100 + veins.bonus("ore")) / 100 * (100 + ventures.bonus("ore")) / 100
+	mining.configure_ore_percent((100 + 10 * mining.levels().prospect) * (100 + 10 * mining.levels().seams) * _heirloom_percent("compass") * skill_ore * _research_percent("ore") / 10000000000 * (100 + market.bonus("ore")) / 100 * (100 + veins.bonus("ore")) / 100 * (100 + ventures.bonus("ore")) / 100)
 	# Spells and meals: their own multiplier, capped together.
-	mining.ore_percent = mining.ore_percent * (100 + ventures.temporary_ore()) / 100
+	mining.configure_ore_percent(mining.ore_percent() * (100 + ventures.temporary_ore()) / 100)
 	refinery.configure_cost(SkillTree.pick(skills, "mould", SkillTree.MOULD_ORE, ProgressionBalance.refine_cost))
 	bastion.configure_ward(chests.rank("ward"))
-	mining.ceiling = guardians.ceiling()
+	mining.configure_ceiling(guardians.ceiling())
 	guardians.configure_cut(ventures.bonus("armour") + Heirlooms.great_bonus(great_heirlooms, "wedge"))
 	veins.configure_charm(Heirlooms.great_bonus(great_heirlooms, "dowser") + ventures.farm.effect("vein"))
 	kegs.configure_extra(ventures.bonus("keg_store"))
@@ -671,23 +566,9 @@ func _world_late() -> void:
 	var finishing: int = refinery.batch_size() if refinery.remaining() == 1 else 0
 	refinery.advance(1)
 	stats.add("bars", finishing)
-	if mining.cleared():
-		respawn_ticks += 1
-		if respawn_ticks >= respawn_delay():
-			respawn_ticks = 0
-			if mining.respawn():
-				ventures.farm.respawned(self)
-	else:
-		respawn_ticks = 0
+	mining.advance_refill(World.mining_context(self))
 	_advance_automata()
-	if auto_enabled and automation_unlocked and not ventures.goals.forbids("auto"):
-		auto_ticks += 1 + ventures.farm.extra("speed")
-		if auto_ticks >= strike_interval():
-			auto_ticks = 0
-			for index in range(mining.nodes.size()):
-				if mining.nodes[index] > 0:
-					strike(index)
-					break
+	mining.advance_auto(World.mining_context(self))
 
 func vein_payment():
 	return World.stock_payment(refinery)

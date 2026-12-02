@@ -112,7 +112,7 @@ func _pill(parent: Node, id: String, ink: Color) -> void:
 
 func show_state(model) -> void:
 	var tier: int = model.mining.tier()
-	var amounts := {"ore": model.mining.ores[tier], "bar": model.refinery.stock()[tier], "gold": model.market.balance()}
+	var amounts := {"ore": model.mining.ores()[tier], "bar": model.refinery.stock()[tier], "gold": model.market.balance()}
 	for id in amounts:
 		values[id].text = Design.amount(amounts[id])
 		pills[id].tooltip_text = str(amounts[id])

@@ -14,7 +14,7 @@ func mine(s, rocks: int) -> void:
 		if s.mining.cleared():
 			s.mining.repeat_floor()
 		for i in range(20):
-			while s.chests.count("rocks") < target and s.mining.nodes[i] > 0:
+			while s.chests.count("rocks") < target and s.mining.nodes()[i] > 0:
 				s.strike(i)
 
 func forget_finds(s) -> void:
@@ -28,13 +28,13 @@ func _initialize() -> void:
 	check(s.chests.caches_ready() == 0, "cache early")
 	mine(s, 1)
 	check(s.chests.caches_ready() == 1 and s.chests.coffers_ready() == 0, "first cache")
-	var ore: int = s.mining.ores[0]
-	check(s.open_cache() == ["ore", 5] and s.mining.ores[0] == ore + 5, "ore supply")
+	var ore: int = s.mining.ores()[0]
+	check(s.open_cache() == ["ore", 5] and s.mining.ores()[0] == ore + 5, "ore supply")
 	check(s.open_cache().is_empty(), "cache opened twice")
 	mine(s, 40)
 	check(s.open_cache() == ["bars", 1] and s.refinery.stock()[0] == 1, "bar supply")
 	check(s.open_cache() == ["marks", 5] and s.bastion.marks() == 5, "marks supply")
-	check(s.open_coffer() == "keen" and s.strike_damage() == 2 and s.damage == 1, "keen sigil")
+	check(s.open_coffer() == "keen" and s.strike_damage() == 2 and s.mining.damage() == 1, "keen sigil")
 	mine(s, 480)
 	check(s.chests.coffers_ready() == 8 and s.chests.coffer_progress() == 0.0, "nine sigil coffers")
 	while s.open_coffer() != "":
@@ -54,8 +54,8 @@ func _initialize() -> void:
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", s.chests.coffer_total(33) + 100000)
 	check(s.chests.coffers_earned() == 33 and s.chests.coffers_ready() == 23 and s.chests.coffer_progress() == 1.0, "coffers stop at the last point")
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 660)
-	s.mining.ores.fill(0)
-	s.mining.ores[0] = 5
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"ores","fill",[0])
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],5)
 	check(s.refine_all() == 1 and s.refinery.remaining() == 30, "faster refining")
 	var codec = Save.new()
 	var raw: String = codec.encode(s, 100)
@@ -81,7 +81,7 @@ func _open_all() -> void:
 	check(Session.new().open_all().is_empty(), "nothing waits in a new game")
 	var s = Session.new()
 	s.heirloom_seed = 17
-	s.mining.deepest = 12
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":12})
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 700) # 35 caches and 10 coffers.
 	preload("res://tests/component_fixture.gd").geodes(s.geodes, {"rolls":40, "found":40})
 	var raw: String = codec.encode(s, 100)

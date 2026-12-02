@@ -56,9 +56,9 @@ func _tables() -> void:
 func _break(s) -> void:
 	if s.mining.cleared():
 		s.mining.repeat_floor()
-	for index in range(s.mining.nodes.size()):
-		if s.mining.nodes[index] > 0:
-			s.mining.nodes[index] = 1
+	for index in range(s.mining.nodes().size()):
+		if s.mining.nodes()[index] > 0:
+			preload("res://tests/component_fixture.gd").mining_path(s.mining,"nodes",[index],1)
 			s.strike(index)
 			return
 
@@ -66,14 +66,14 @@ func _trials() -> void:
 	var s = Session.new()
 	var game = Game.new(s)
 	check(not game.act("trial_start", {"id": "trial_blunt"}).ok, "a trial waits for its floor")
-	s.mining.deepest = 20
-	s.mining.floor_number = 3
-	s.mining.nodes[0] = 1
-	check(game.act("trial_start", {"id": "trial_blunt"}).ok and s.mining.nodes[0] == s.mining.node_health(), "it starts on whole rocks")
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":20})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":3})
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"nodes",[0],1)
+	check(game.act("trial_start", {"id": "trial_blunt"}).ok and s.mining.nodes()[0] == s.mining.node_health(), "it starts on whole rocks")
 	check(not game.act("trial_start", {"id": "trial_hands"}).ok, "one trial at a time")
 	_break(s)
 	check(s.ventures.goals.state_view().run.rocks == 0, "a rock above the floor does not count")
-	s.mining.floor_number = 4
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":4})
 	for i in range(59):
 		_break(s)
 	check(s.ventures.goals.state_view().run.rocks == 59 and s.ventures.bonus("sharp") == 0, "no reward before the target")
@@ -92,7 +92,7 @@ func _trials() -> void:
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":6})
 	var armour: int = s.guardians.armour()
 	check(game.act("trial_start", {"id": "trial_dull"}).ok, "the armour trial starts")
-	s.mining.floor_number = 9
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":9})
 	Fixture.goal_value(s,"run","rocks",99)
 	_break(s)
 	check(s.guardians.armour() == maxi(0, armour - 2), "its reward cuts guardian armour")
@@ -105,30 +105,30 @@ func _trials() -> void:
 
 func _rules() -> void:
 	var s = Session.new()
-	s.mining.deepest = 20
-	s.damage = 100
-	s.automation_unlocked = true
-	s.auto_enabled = true
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":20})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":100})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"auto_enabled":true})
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"count":2})
 	preload("res://tests/component_fixture.gd").kegs(s, {"stored":1})
 	var full: int = s.strike_damage()
 	s.ventures.goals.start_trial(s, "trial_warden")
 	check(s.strike_damage() == (full * 25 + 99) / 100, "damage is cut")
 	check(s.ventures.goals.forbids("crew") and not s.can_throw_keg(), "no crew, no kegs")
-	var before: Array = s.mining.nodes.duplicate()
-	s.auto_enabled = false
+	var before: Array = s.mining.nodes().duplicate()
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"auto_enabled":false})
 	s.advance(200)
-	check(s.mining.nodes == before, "automatons rest")
+	check(s.mining.nodes() == before, "automatons rest")
 	s.ventures.goals.stop_trial(s)
 	check(s.strike_damage() == full and s.can_throw_keg(), "the rules end with the trial")
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"count":0})
-	s.auto_enabled = true
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"auto_enabled":true})
 	s.ventures.goals.start_trial(s, "trial_hands")
 	s.advance(100)
-	check(s.mining.nodes == before, "no automatic mining")
+	check(s.mining.nodes() == before, "no automatic mining")
 	s.ventures.goals.stop_trial(s)
 	s.advance(100)
-	check(s.mining.nodes != before, "it returns")
+	check(s.mining.nodes() != before, "it returns")
 	check(Goals.new().restrict(7) == 7, "no trial, no change")
 
 func _tasks() -> void:
@@ -222,7 +222,7 @@ func _records() -> void:
 func _saving() -> void:
 	var s = Session.new()
 	var g = s.ventures.goals
-	s.mining.deepest = 20
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":20})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":6})
 	Fixture.goal_append(s,"passed","trial_blunt")
 	g.start_trial(s, "trial_dull")
@@ -244,7 +244,7 @@ func _saving() -> void:
 	var v = back.session.ventures.goals
 	for field in ["passed", "run", "bases", "turns", "steps", "feats", "progress", "filled", "seasons", "honours", "contracts", "logged_run", "runs"]:
 		check(v.state_view().get(field) == g.state_view().get(field), "%s comes back" % field)
-	check(back.session.strike_damage() == s.strike_damage() and back.session.mining.ore_percent == s.mining.ore_percent and back.session.refinery.duration() == s.refinery.duration(), "bonuses come back")
+	check(back.session.strike_damage() == s.strike_damage() and back.session.mining.ore_percent() == s.mining.ore_percent() and back.session.refinery.duration() == s.refinery.duration(), "bonuses come back")
 	var data: Dictionary = JSON.parse_string(raw)
 	data.ventures.erase("goals")
 	var old: Dictionary = Codec.new().decode(JSON.stringify(data))
@@ -261,7 +261,7 @@ func _saving() -> void:
 func _pages() -> void:
 	var s = Session.new()
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":3})
-	s.mining.deepest = 9
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":9})
 	var game = Game.new(s)
 	for screen in Content.SCREENS:
 		var data: Dictionary = s.ventures.view(s, screen)

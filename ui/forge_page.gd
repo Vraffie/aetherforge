@@ -69,15 +69,15 @@ static func status_text(refinery) -> String:
 
 func show_state(session) -> void:
 	current = session
-	refine_button.text = refine_text(session.refinery, session.mining.ores)
-	refine_button.disabled = session.refinery.room(session.mining.ores) == 0
+	refine_button.text = refine_text(session.refinery, session.mining.ores())
+	refine_button.disabled = session.refinery.room(session.mining.ores()) == 0
 	furnace_status.text = status_text(session.refinery)
 	var deepest: int = session.best_floor()
 	var next_tier: int = -1
 	for tier in range(Materials.BARS):
-		var discovered: bool = Materials.first_floor(tier) <= deepest or session.mining.ores[tier] > 0 or session.refinery.stock()[tier] > 0
+		var discovered: bool = Materials.first_floor(tier) <= deepest or session.mining.ores()[tier] > 0 or session.refinery.stock()[tier] > 0
 		material_rows[tier].visible = archive or discovered
-		ore_labels[tier].text = "%d ore" % session.mining.ores[tier]
+		ore_labels[tier].text = "%d ore" % session.mining.ores()[tier]
 		bar_labels[tier].text = "%d %s" % [session.refinery.stock()[tier], "bar" if session.refinery.stock()[tier] == 1 else "bars"]
 		if not discovered and next_tier < 0:
 			next_tier = tier

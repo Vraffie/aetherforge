@@ -37,7 +37,7 @@ var revision: int = 0 # Counts the saves of the open game.
 var accounted_until: int = 0
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":VERSION,"crit":{"rolls":str(s.crit.rolls),"dry":s.crit.dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills.encode(),"automata":encode_automata(s.automata),"levels":s.levels.merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction,"marks":str(s.bastion.marks()),"power":s.bastion.power(),"automation_unlocked":s.automation_unlocked,"saved_at":str(timestamp),"floor":s.mining.floor_number,"nodes":s.mining.nodes.map(Large.to_text),"ores":counters(s.mining.ores),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.damage,"auto":s.auto_enabled,"auto_ticks":s.auto_ticks,"chests":s.chests.encode(),"deepest":s.mining.deepest,"repeat":s.mining.repeating,"respawn_ticks":mini(s.respawn_ticks,s.respawn_delay()-1),"defense":s.bastion.encode_defense(),"bastion_runtime":RunCodec.encode(s.bastion)})
+	return JSON.stringify({"version":VERSION,"crit":{"rolls":str(s.mining.crit().rolls),"dry":s.mining.crit().dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.temper,"heirlooms":s.heirlooms,"great_heirlooms":s.great_heirlooms,"heirloom_seed":s.heirloom_seed,"reforges":str(s.reforges),"tree":s.skills.encode(),"automata":encode_automata(s.automata),"levels":s.mining.levels().merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction(),"marks":str(s.bastion.marks()),"power":s.bastion.power(),"automation_unlocked":s.mining.automation_unlocked(),"saved_at":str(timestamp),"floor":s.mining.floor_number(),"nodes":s.mining.nodes().map(Large.to_text),"ores":counters(s.mining.ores()),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.mining.damage(),"auto":s.mining.auto_enabled(),"auto_ticks":s.mining.auto_ticks(),"chests":s.chests.encode(),"deepest":s.mining.deepest(),"repeat":s.mining.repeating(),"respawn_ticks":mini(s.mining.respawn_ticks(),s.respawn_delay()-1),"defense":s.bastion.encode_defense(),"bastion_runtime":RunCodec.encode(s.bastion)})
 
 func bounded(value: Variant, low: int, high: int) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
@@ -69,41 +69,22 @@ func decode(raw: String) -> Dictionary:
 		return {}
 	# Versions 1 and 2 had ten floors, a pickaxe cap of 20 and softer deep rock.
 	var current := int(d.version) >= 3
-	var floors: int = Grid.MAX_FLOOR if current else 10
-	var remaining := Saved.cut(d.get("remaining"),0,ProgressionBalance.refine_ticks)
-	var auto_ticks := Saved.cut(d.get("auto_ticks"),0,MineBalance.strike_ticks-1)
-	var held := Saved.level(d.get("damage"),1) if current else bounded(d.get("damage"),1,20)
-	if not bounded(d.get("floor"),1,floors) or not held or remaining < 0 or auto_ticks < 0 or typeof(d.get("auto")) != TYPE_BOOL:
-		return {}
-	var nodes = d.get("nodes")
-	if not nodes is Array or nodes.size() != 20:
-		return {}
-	var health := Grid.health_for(int(d.floor))
-	# Since version 7 rock health is text, because it grows past what JSON numbers keep exact.
-	var left: Array[float] = []
-	for hp in nodes:
-		var value := -1.0
-		# A rock left healthier than the floor now allows is cut to the floor's health.
-		if int(d.version) >= 7:
-			value = minf(Large.from_text(hp), health) # Unreadable text stays below zero.
-		elif bounded(hp,0,Saved.HELD_MAX if current else 8+(int(d.floor)-1)*2):
-			value = minf(float(int(hp)), health)
-		if value < 0:
-			return {}
-		left.append(value)
-	var s = Session.new()
-	s.mining.floor_number = int(d.floor)
-	s.mining.nodes.assign(left)
+	var header:Dictionary=preload("res://simulation/world.gd").mining_header(d,current)
+	var remaining:=Saved.cut(d.get("remaining"),0,ProgressionBalance.refine_ticks)
+	if not header.valid or remaining<0:return {}
+	var floors:int=header.floors
+	var s=Session.new()
+	s.mining.restore_header(header)
 	if int(d.version) >= 4:
-		if not decode_counters(d.get("ores"),s.mining.ores) or not s.refinery.restore({"stock":d.get("stock"),"batch":d.get("batch"),"remaining":d.get("remaining")}):
+		if not s.mining.restore_ores(d.get("ores")) or not s.refinery.restore({"stock":d.get("stock"),"batch":d.get("batch"),"remaining":d.get("remaining")}):
 			return {}
 	elif not decode_single_material(d,s):
 		return {}
-	s.damage = int(d.damage)
+	s.mining.reset_damage(header.damage)
 	if int(d.version) >= 2:
 		if typeof(d.get("automation_unlocked"))!=TYPE_BOOL or not s.bastion.restore_wallet({"marks":d.get("marks"),"power":d.get("power")}):
 			return {}
-		s.automation_unlocked = d.automation_unlocked
+		s.mining.restore_automation(d.automation_unlocked)
 	if d.has("chests") and not s.chests.restore(d.chests):
 		return {}
 	if current and not decode_forge(d, s):
@@ -116,23 +97,13 @@ func decode(raw: String) -> Dictionary:
 	s.market.restore(d.get("market"))
 	s.apply_bonuses()
 	# Optional so saves from before the refill countdown was kept still load.
-	var respawn := Saved.cut(d.get("respawn_ticks", 0),0,s.respawn_delay()-1)
-	if respawn < 0:
-		return {}
-	s.respawn_ticks = respawn
-	# Optional so saves from before floor revisiting still load.
-	if d.has("deepest") and not bounded(d.deepest,int(d.floor),floors):
-		return {}
-	s.mining.deepest = int(d.get("deepest", d.floor))
-	if typeof(d.get("repeat", false)) != TYPE_BOOL:
-		return {}
-	s.mining.repeating = d.get("repeat", false)
+	if not s.mining.restore_respawn(d.get("respawn_ticks",0),s.respawn_delay()):return {}
+	if not s.mining.restore_depth(d,floors):return {}
 	if d.has("defense") and not decode_defense(d.defense, s.bastion):
 		return {}
 	# A bad run does not cost the rest of the save. The caller decides what to do.
 	var run_problem: String = RunCodec.restore(d.get("bastion_runtime"), s.bastion)
-	s.auto_enabled = d.auto and s.automation_unlocked
-	s.auto_ticks = auto_ticks
+	s.mining.restore_auto(d.auto,header.auto_ticks)
 	# Existing players and unknown tutorial formats get an unobtrusive opt-in.
 	s.guide.restore(d.get("guided_start"))
 	# Optional, and never a reason to refuse a save.
@@ -187,34 +158,21 @@ func decode_file(raw: String) -> Dictionary:
 func decode_single_material(d: Dictionary, s) -> bool:
 	if not counter(d.get("ore")) or not counter(d.get("bars")):
 		return false
-	s.mining.ores[0] = d.ore.to_int()
+	s.mining.credit_ore(0,d.ore.to_int())
 	return s.refinery.restore_legacy(d.get("bars"),d.get("queued"),int(d.version),d.get("remaining"))
 
 # The critical hit counts. Saves from before them, and unreadable ones, start at none.
-func _decode_crit(saved: Variant, s) -> void:
-	if not saved is Dictionary:
-		return
-	var drawn: Variant = saved.get("rolls")
-	var dry := Saved.cut(saved.get("dry"), 0, Saved.LEVEL_MAX)
-	if drawn is String and drawn.length() <= 18 and drawn.is_valid_int() and drawn.to_int() >= 0 and dry >= 0:
-		s.crit = {"rolls": drawn.to_int(), "dry": dry}
+func _decode_crit(saved:Variant,s)->void:
+	s.mining.restore_crit(saved)
 
 func decode_forge(d: Dictionary, s) -> bool:
-	var saved = d.get("levels")
-	if not saved is Dictionary or not bounded(d.get("ore_fraction"),0,99):
-		return false
-	for id in s.levels:
-		if not Saved.level(saved.get(id)):
-			if id in LATER_LEVELS:
-				continue
-			return false
-		s.levels[id] = int(saved[id])
-	_decode_crit(d.get("crit"), s)
+	var saved:Variant=d.get("levels")
+	if not s.mining.restore_levels(d):return false
 	# Auto-feed has been removed; bars come only from the Forge. Whoever bought it
 	# gets the price back. It is saved as unbought, so this happens once.
 	if bounded(saved.get("feeder"),1,1):
 		s.refinery.add(0, clampi(FEEDER_REFUND, 0, s.refinery.LIMIT - s.refinery.stock()[0] - s.refinery.batch()[0]))
-	s.mining.ore_fraction = int(d.ore_fraction)
+	s.mining.restore_ore_fraction(int(d.ore_fraction))
 	return true
 
 # Optional, so older saves still load. The first skill tree was saved under

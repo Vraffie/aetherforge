@@ -24,7 +24,7 @@ func surveying(kinds: Array) -> Session:
 
 # Breaks the rock in `slot` once and puts it back.
 func break_rock(s: Session, slot: int) -> void:
-	s.mining.nodes[slot] = 1
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"nodes",[slot],1)
 	s.strike(slot)
 
 func round_trip(s: Session) -> Session:
@@ -90,9 +90,9 @@ func _finding() -> void:
 	var one := surveying([0])
 	var two := surveying([0])
 	for each in [one, two]:
-		each.automation_unlocked = true
-		each.auto_enabled = true
-		each.damage = 8
+		preload("res://tests/component_fixture.gd").mining(each.mining,{"automation_unlocked":true})
+		preload("res://tests/component_fixture.gd").mining(each.mining,{"auto_enabled":true})
+		preload("res://tests/component_fixture.gd").mining(each.mining,{"damage":8})
 	one.advance(1200)
 	two.advance(600)
 	two = round_trip(two)
@@ -149,7 +149,7 @@ func _surveys() -> void:
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,1,10)
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,15)
 	check(not s.survey_vein(1) and s.refinery.stock()[1] == 10, "its floors must have been reached")
-	s.mining.deepest = 4
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":4})
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,14)
 	check(not s.survey_vein(1), "veins of the ore before are needed")
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,20)
@@ -168,7 +168,7 @@ func _carving() -> void:
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"held",0,1000)
 	check(not s.carve_vein(0), "carving needs a survey")
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"surveyed",0,true)
-	s.damage = 100
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":100})
 	var before: int = s.strike_damage()
 	check(s.carve_vein(0) and s.veins.value("held",0) == 990 and s.veins.value("carved",0) == 1, "the first carving costs ten")
 	check(s.carve_vein(0) and s.veins.value("held",0) == 970, "the next costs twenty")
@@ -178,10 +178,10 @@ func _carving() -> void:
 	check(s.veins.value("carved",0) == DropBalance.vein_carve_max and s.veins.value("held",0) == 450, "carving stops at its limit")
 
 	s = surveying([])
-	var ore: int = s.mining.ore_percent
+	var ore: int = s.mining.ore_percent()
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",1,10)
 	s.apply_bonuses()
-	check(s.mining.ore_percent == ore * 130 / 100, "ore")
+	check(s.mining.ore_percent() == ore * 130 / 100, "ore")
 
 	var plain := surveying([])
 	s = surveying([])
@@ -196,20 +196,20 @@ func _carving() -> void:
 	for each in [plain, s]:
 		preload("res://tests/component_fixture.gd").automata(each.automata,{"count":1})
 		preload("res://tests/component_fixture.gd").automata(each.automata,{"worn":[""]})
-		each.damage = 1000
+		preload("res://tests/component_fixture.gd").mining(each.mining,{"damage":1000})
 		each.advance(1200)
 	check(s.automata.cogs() > plain.automata.cogs(), "Cogs: %d and %d" % [s.automata.cogs(), plain.automata.cogs()])
 
 	s = surveying([])
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"count":1})
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"worn":[""]})
-	s.damage = 100
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":100})
 	var crew: int = s.automaton_damage(0)
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",4,10)
 	check(s.automaton_damage(0) == (crew * 130 + 99) / 100, "automaton damage")
 
 	s = surveying([])
-	s.mining.ores[0] = 1000
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],1000)
 	var gold: int = s.market.quote(s, 0, 100)[1]
 	preload("res://tests/component_fixture.gd").vein_value(s.veins,"carved",5,10)
 	check(s.market.quote(s, 0, 100)[1] == gold * 130 / 100, "Gold from sales")
@@ -245,7 +245,7 @@ func _keeping() -> void:
 	bad.restore(wrong)
 	check(bad.encode() == empty, "bad values are left out")
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
-	s.mining.deepest = 20
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":20})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(20))
 	var kept: Dictionary = s.veins.encode()
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforge")

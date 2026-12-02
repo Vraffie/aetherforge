@@ -15,7 +15,7 @@ func _initialize() -> void:
 	for pair in [[1,0],[14,0],[15,8],[20,10],[25,13],[30,16],[40,21],[55,29],[100,53]]:
 		check(Reforge.base_gain(pair[0])==pair[1] and Reforge.base_gain(pair[0],true)==pair[1],"approved pay at level %d" % pair[0])
 	var s=Session.new()
-	s.mining.deepest=30
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	at_level(s,14)
@@ -23,14 +23,14 @@ func _initialize() -> void:
 	var before: String=codec.encode(s,100)
 	check(not Reforge.preview(s).available and not Reforge.apply(s,Reforge.revision(s)),"floor 30 cannot replace the level gate")
 	check(codec.encode(s,100)==before,"refused Reforge is unchanged")
-	s.mining.deepest=1
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":1})
 	at_level(s,15)
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],0)
 	check(not Reforge.preview(s).available,"first Bastion wave still required")
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	var offer: Dictionary=Reforge.preview(s)
 	check(offer.available and offer.temper_gain==8,"level 15 can Reforge on floor 1")
-	s.mining.deepest=30
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
 	check(Reforge.preview(s).temper_gain==8 and Reforge.revision(s)==offer.revision,"floor movement cannot change reward or its confirmation")
 	at_level(s,16)
 	check(not Reforge.apply(s,offer.revision),"leveling invalidates old confirmation even on a pay plateau")
@@ -75,7 +75,7 @@ func _initialize() -> void:
 		var old_heat: Dictionary=codec.decode(JSON.stringify(heat))
 		check(not old_heat.is_empty() and old_heat.session.temper==50,"version-5 Heat is preserved")
 	var high=Session.new()
-	high.mining.deepest=30
+	preload("res://tests/component_fixture.gd").mining(high.mining,{"deepest":30})
 	preload("res://tests/component_fixture.gd").guardians(high.guardians,{"beaten":10})
 	preload("res://tests/component_fixture.gd").bastion_path(high.bastion,"best",[0],1)
 	at_level(high,100)
@@ -89,7 +89,7 @@ func _initialize() -> void:
 	automatic.temper=10
 	automatic.bench.levels={"clockwork":1}
 	preload("res://tests/component_fixture.gd").guardians(automatic.guardians,{"beaten":10})
-	automatic.mining.deepest=30
+	preload("res://tests/component_fixture.gd").mining(automatic.mining,{"deepest":30})
 	var game=Game.new(automatic)
 	check(game.act("set_auto_reforge",{"on":true,"level":20,"minutes":5}).ok,"level target is set through Game.act")
 	automatic.sim_ticks=automatic.bench.since+5*Bench.MINUTE_TICKS

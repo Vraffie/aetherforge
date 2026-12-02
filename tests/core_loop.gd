@@ -10,7 +10,7 @@ func check(condition: bool, label: String) -> void:
 
 func clear_floor(s) -> void:
 	for i in range(20):
-		while s.mining.nodes[i] > 0:
+		while s.mining.nodes()[i] > 0:
 			s.strike(i)
 
 func _init() -> void:
@@ -30,29 +30,29 @@ func _floors() -> void:
 	check(not s.mining.next_floor(), "next floor locked until cleared")
 	clear_floor(s)
 	s.advance(19)
-	check(s.mining.floor_number == 1 and s.mining.cleared(), "respawn waits one second")
+	check(s.mining.floor_number() == 1 and s.mining.cleared(), "respawn waits one second")
 	s.advance(1)
-	check(s.mining.floor_number == 2 and s.mining.deepest == 2, "cleared floor moves deeper by default")
-	check(s.mining.previous_floor() and s.mining.floor_number == 1 and s.mining.repeating, "going back repeats")
+	check(s.mining.floor_number() == 2 and s.mining.deepest() == 2, "cleared floor moves deeper by default")
+	check(s.mining.previous_floor() and s.mining.floor_number() == 1 and s.mining.repeating(), "going back repeats")
 	clear_floor(s)
 	s.advance(20)
-	check(s.mining.floor_number == 1 and not s.mining.cleared(), "repeating floor respawns in place")
-	check(s.mining.next_floor() and s.mining.floor_number == 2, "reached floor open without clearing")
+	check(s.mining.floor_number() == 1 and not s.mining.cleared(), "repeating floor respawns in place")
+	check(s.mining.next_floor() and s.mining.floor_number() == 2, "reached floor open without clearing")
 	check(not s.mining.next_floor(), "unreached floor stays locked")
-	s.mining.repeating = false
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"repeating":false})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.COUNT})
 	s.apply_bonuses()
 	for i in range(28):
 		clear_floor(s)
 		s.advance(20)
-	check(s.mining.floor_number == 30, "reaches the last floor")
+	check(s.mining.floor_number() == 30, "reaches the last floor")
 	clear_floor(s)
 	s.advance(20)
-	check(s.mining.floor_number == 30 and not s.mining.cleared(), "last floor repeats")
-	var before: int = s.mining.ores[9]
+	check(s.mining.floor_number() == 30 and not s.mining.cleared(), "last floor repeats")
+	var before: int = s.mining.ores()[9]
 	var rocks: int = s.chests.count("rocks")
 	clear_floor(s)
-	check(s.mining.ores[9] - before == 20 and s.chests.count("rocks") - rocks == 20, "deep rocks give the last ore")
+	check(s.mining.ores()[9] - before == 20 and s.chests.count("rocks") - rocks == 20, "deep rocks give the last ore")
 
 func _battle() -> void:
 	var a = preload("res://simulation/world.gd").create_bastion()
@@ -141,7 +141,7 @@ func _saves() -> void:
 	check(not loaded.is_empty() and codec.encode(loaded.session, 100) == raw, "round trip")
 	if not loaded.is_empty():
 		var t = loaded.session
-		check(t.mining.deepest == 2 and t.mining.repeating and t.bastion.tier() == 2 and t.bastion.workshop().mend == 3 and t.bastion.best()[0] == 30, "new fields restored")
+		check(t.mining.deepest() == 2 and t.mining.repeating() and t.bastion.tier() == 2 and t.bastion.workshop().mend == 3 and t.bastion.best()[0] == 30, "new fields restored")
 	var old: Dictionary = JSON.parse_string(raw)
 	old.erase("deepest")
 	old.erase("repeat")
@@ -154,7 +154,7 @@ func _saves() -> void:
 	old.nodes.resize(20)
 	old.nodes.fill(12)
 	var migrated: Dictionary = codec.decode(JSON.stringify(old))
-	check(not migrated.is_empty() and migrated.session.mining.deepest == 3 and migrated.session.bastion.tier() == 1, "older save loads")
+	check(not migrated.is_empty() and migrated.session.mining.deepest() == 3 and migrated.session.bastion.tier() == 1, "older save loads")
 	for broken in [["deepest", 31], ["deepest", 0], ["repeat", 1], ["defense", {}]]:
 		var bad: Dictionary = JSON.parse_string(raw)
 		bad[broken[0]] = broken[1]

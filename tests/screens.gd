@@ -65,7 +65,7 @@ func _saving() -> void:
 		var loaded: Dictionary = codec.decode(JSON.stringify(state))
 		check(not loaded.is_empty() and Array(loaded.session.navigation.pins()) == Array(case[1]), "restores %s" % str(case[0]))
 	s.set_pins(["reforge"])
-	s.mining.deepest = PrestigeBalance.gate_level
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.navigation.pins() == ["reforge"], "Reforge keeps the pins")
@@ -104,7 +104,7 @@ func _ladder() -> void:
 	check(s.see_screen("research") and not s.see_screen("research") and s.navigation.fresh() == ["reforge"], "a mark goes once")
 	# A save from before the ladder keeps what it could already use.
 	var old = Session.new()
-	old.mining.deepest = 4
+	preload("res://tests/component_fixture.gd").mining(old.mining,{"deepest":4})
 	var state: Dictionary = JSON.parse_string(codec.encode(old, 1))
 	state.erase("access")
 	state.erase("fresh")
@@ -148,7 +148,7 @@ func _unlocking() -> void:
 	check(Unlocks.goal(s, "skills") == "Break 60 rocks (59/60)", "the goal shows progress: " + Unlocks.goal(s, "skills"))
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 60)
 	check(_locked(s) == ["market", "research", "automatons", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "the first Sigil Coffer opens Skills")
-	s.damage = 2
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":2})
 	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "the first pickaxe upgrade opens Automatons")
 	check(Unlocks.goal(s, "records") == "Beat the Rubble Warden on floor 3" and Unlocks.goal(s, "mastery") == "Beat the Seam Stalker on floor 9", "the goal screens name their guardian")
 	for id in ["cultivation", "provisions"]:
@@ -160,23 +160,23 @@ func _unlocking() -> void:
 		check(Unlocks.open(deep, id), "floor 7 opens %s" % id)
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":1})
 	check(Unlocks.open(s, "challenges") and Unlocks.open(s, "records") and not Unlocks.open(s, "mastery"), "the first guardian opens Challenges and Records")
-	s.mining.deepest = PrestigeBalance.gate_level - 1
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level - 1})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level - 1))
 	check(Unlocks.goal(s, "lodes") == "Beat the Lodestone Brute on floor 12", Unlocks.goal(s, "lodes"))
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":4})
 	check(_locked(s) == ["lodes", "reforge", "collections", "companions", "tactics"], "four guardians, one floor short")
-	s.mining.deepest = PrestigeBalance.gate_level
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	check(_locked(s) == ["lodes", "collections", "companions", "tactics"], "the Reforge floor opens Reforge")
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", PrestigeBalance.gate_level)
-	s.mining.deepest = 1
-	s.automation_unlocked = true
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":1})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
 	check(_locked(s) == ["lodes", "collections", "companions", "tactics"], "so does automatic mining, and guardians stay beaten")
 	check(Unlocks.goal(s, "lodes") == "Research Lode reading", Unlocks.goal(s, "lodes"))
 	preload("res://tests/component_fixture.gd").research_done(s.research,["survey", "lodes"],true)
 	check(_locked(s) == ["collections", "companions", "tactics"], "the research opens Lode")
 	# What was open stays open after a Reforge resets the pickaxe and the floor.
-	s.mining.deepest = PrestigeBalance.gate_level
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	check(Reforge.apply(s, Reforge.preview(s).revision) and _locked(s) == ["collections", "companions", "tactics"], "Reforge locks nothing")

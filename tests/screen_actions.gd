@@ -81,48 +81,48 @@ func _run() -> void:
 
 func _excavation() -> void:
 	var s = main.session
-	var health: int = s.mining.nodes[0]
+	var health: int = s.mining.nodes()[0]
 	main.mine_floor.strike_requested.emit(0)
-	check(s.mining.nodes[0] == maxi(0, health - s.strike_damage()), "a tap hits the rock")
-	s.mining.deepest = 20
-	s.mining.floor_number = 5
+	check(s.mining.nodes()[0] == maxi(0, health - s.strike_damage()), "a tap hits the rock")
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":20})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":5})
 	main._refresh()
 	main.previous_button.pressed.emit()
-	check(s.mining.floor_number == 4, "previous floor")
+	check(s.mining.floor_number() == 4, "previous floor")
 	main.floor_button.pressed.emit()
-	check(s.mining.floor_number == 5, "next floor")
+	check(s.mining.floor_number() == 5, "next floor")
 	main.repeat_button.button_pressed = true
-	check(s.mining.repeating, "repeat on")
+	check(s.mining.repeating(), "repeat on")
 	main.repeat_button.button_pressed = false
-	check(not s.mining.repeating, "repeat off")
+	check(not s.mining.repeating(), "repeat off")
 	main.research_button.pressed.emit()
-	check(not s.automation_unlocked and s.bastion.marks() == 0, "research needs Marks")
+	check(not s.mining.automation_unlocked() and s.bastion.marks() == 0, "research needs Marks")
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":25})
 	main.research_button.pressed.emit()
-	check(s.automation_unlocked and s.bastion.marks() == 15, "research costs 10 Marks")
+	check(s.mining.automation_unlocked() and s.bastion.marks() == 15, "research costs 10 Marks")
 	main.auto.button_pressed = true
-	check(s.auto_enabled, "auto mining on")
+	check(s.mining.auto_enabled(), "auto mining on")
 	main.auto.button_pressed = false
-	check(not s.auto_enabled, "auto mining off")
+	check(not s.mining.auto_enabled(), "auto mining off")
 	check(saved() == 0, "none of that saves at once")
 
 func _forge_and_chests() -> void:
 	var s = main.session
-	s.mining.ores[0] = 50
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],50)
 	var cost: int = s.refinery.cost()
 	main.refine_button.pressed.emit()
 	var batch: int = s.refinery.batch_size()
-	check(batch > 0 and s.mining.ores[0] == 50 - batch * cost and s.refinery.remaining() > 0, "refine all starts one batch")
+	check(batch > 0 and s.mining.ores()[0] == 50 - batch * cost and s.refinery.remaining() > 0, "refine all starts one batch")
 
 	# The Forge screen smelts too.
 	s.refinery.advance(s.refinery.remaining())
-	s.mining.ores[0] = cost * 2
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],cost * 2)
 	var bars: int = s.refinery.stock()[0]
 	main._open_screen("forge")
 	main._refresh()
 	check(not main.forge_page.refine_button.disabled and main.forge_page.refine_button.text == "Refine all (+2 bars)", "the Forge offers to smelt")
 	main.forge_page.refine_button.pressed.emit()
-	check(s.refinery.batch_size() == 2 and s.mining.ores[0] == 0 and main.forge_page.refine_button.disabled and main.forge_page.furnace_status.text.begins_with("Refining 2 bars"), "and starts the batch")
+	check(s.refinery.batch_size() == 2 and s.mining.ores()[0] == 0 and main.forge_page.refine_button.disabled and main.forge_page.furnace_status.text.begins_with("Refining 2 bars"), "and starts the batch")
 	main._open_screen("excavation")
 
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
@@ -131,14 +131,14 @@ func _forge_and_chests() -> void:
 	main.forge_page.make_requested.emit(0, 3)
 	check(s.refinery.stock()[Materials.BARS] == alloys + 3 and s.refinery.stock()[parts[0]] == 99997, "alloys cost one of each part")
 
-	var damage: int = s.damage
+	var damage: int = s.mining.damage()
 	var held: Array = s.refinery.stock().duplicate()
 	main.shop.pickaxe.button.pressed.emit()
-	check(s.damage == damage + 1 and s.refinery.stock() != held, "buys one pickaxe level")
+	check(s.mining.damage() == damage + 1 and s.refinery.stock() != held, "buys one pickaxe level")
 	main.buy_mode.button_pressed = true
 	var offered: int = s.plan("pickaxe", 100).count
 	main.shop.pickaxe.button.pressed.emit()
-	check(offered > 1 and s.damage == damage + 1 + offered, "bulk buying takes every level it can")
+	check(offered > 1 and s.mining.damage() == damage + 1 + offered, "bulk buying takes every level it can")
 	main.buy_mode.button_pressed = false
 
 	var power: int = s.bastion.power()
@@ -249,7 +249,7 @@ func _reforge_and_heirlooms() -> void:
 	check(s.reforges == 0 and saved() == 0, "an old offer is refused")
 	var offer: Dictionary = Reforge.preview(s)
 	main.reforge_page.reforge_requested.emit(offer.revision)
-	check(s.reforges == 1 and s.temper == offer.temper_after and s.mining.floor_number == 1 and s.damage == 1, "Reforge resets and pays")
+	check(s.reforges == 1 and s.temper == offer.temper_after and s.mining.floor_number() == 1 and s.mining.damage() == 1, "Reforge resets and pays")
 	check(saved() == 1, "Reforge saves at once")
 	s.temper = 100
 	main.reforge_page.unlock_requested.emit()
@@ -319,26 +319,26 @@ func _navigation() -> void:
 	main.geode_page.open_all_button.pressed.emit()
 	check(s.openable() == 0 and saved() == 1 and main.geode_page.result_label.text.begins_with("Opened 2 geodes."), "the Geodes screen opens everything too")
 	main._open_screen("market")
-	var held: int = s.mining.ores[0]
+	var held: int = s.mining.ores()[0]
 	var stock: int = s.refinery.stock()[s.market.state_view().wanted]
-	s.mining.ores[0] = 100
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],100)
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,s.market.state_view().wanted,50)
 	preload("res://tests/component_fixture.gd").market(s.market,{"gold":40})
 	main._refresh()
 	main.market_page.portion_buttons[10].pressed.emit()
 	check(main.market_page.portion == 10 and saved() == 0, "choosing a portion changes nothing")
 	main.market_page.sale_buttons[0].pressed.emit()
-	check(s.mining.ores[0] == 90 and s.market.balance() == 50 and saved() == 1, "selling saves")
+	check(s.mining.ores()[0] == 90 and s.market.balance() == 50 and saved() == 1, "selling saves")
 	main.market_page.all_button.pressed.emit()
-	check(s.mining.ores[0] == 90 and main.market_page.all_button.text.begins_with("Tap again") and saved() == 0, "one tap does not sell everything")
+	check(s.mining.ores()[0] == 90 and main.market_page.all_button.text.begins_with("Tap again") and saved() == 0, "one tap does not sell everything")
 	main.market_page.all_button.pressed.emit()
-	check(s.mining.ores[0] == 81 and saved() == 1, "the second tap sells")
+	check(s.mining.ores()[0] == 81 and saved() == 1, "the second tap sells")
 	main.market_page.gear_buttons.whetstone.pressed.emit()
 	check(s.market.state_view().gear.whetstone == 1 and saved() == 1, "buying gear saves")
 	var filled: int = s.market.state_view().contracts
 	main.market_page.contract_button.pressed.emit()
 	check(s.market.state_view().contracts == filled + 1 and saved() == 1, "delivering saves")
-	s.mining.ores[0] = held
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],held)
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,stock)
 	main._open_screen("research")
 	var bars: int = s.refinery.stock()[0]
@@ -460,14 +460,14 @@ func _guardian_panel() -> void:
 	main.tabs.current_tab = 0
 	var panel = main.guardian_panel
 	var view = main.mine_floor
-	fresh.mining.floor_number = 2
-	fresh.mining.deepest = 2
+	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"floor_number":2})
+	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"deepest":2})
 	main._refresh()
 	check(not panel.visible and view.bottom_lane == 0.0, "no panel above the first gate")
-	fresh.mining.floor_number = 3
-	fresh.mining.deepest = 3
-	fresh.mining._reset_nodes()
-	fresh.mining.nodes.fill(0)
+	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"floor_number":3})
+	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"deepest":3})
+	fresh.mining.reset_trial_nodes()
+	preload("res://tests/component_fixture.gd").mining_edit(fresh.mining,"nodes","fill",[0])
 	for paused in [false, true]:
 		fresh.guide.restore(fresh.guide.encode().merged({"paused":paused},true))
 		fresh.guide.restore(fresh.guide.encode().merged({"step":fresh.guide.DONE if paused else 0},true))
@@ -477,7 +477,7 @@ func _guardian_panel() -> void:
 		check(panel.visible and view.bottom_lane == 0.0, "the gate panel leaves the rocks unobstructed")
 		var box: Rect2 = panel.get_global_rect()
 		check(box.position.y >= view.get_global_rect().end.y, "the guardian sits below the mine %s %s" % [str(box), str(view.get_global_rect())])
-		for i in range(fresh.mining.nodes.size()):
+		for i in range(fresh.mining.nodes().size()):
 			var low: float = view.global_position.y + view.rock_position(i).y + view.rock_radius()
 			check(low <= box.position.y, "rock %d is clear of the panel, guide paused %s" % [i, paused])
 		for control in [main.cache_meter, main.geode_meter, main.previous_button, main.floor_button, main.auto]:
@@ -555,8 +555,8 @@ func _guardian_panel() -> void:
 	check(ladder.behind[0].visible and not ladder.behind[1].visible and ladder.ahead[2].visible and not ladder.ahead[1].visible, "the ladder shows what is behind and ahead")
 	main._open_screen("excavation")
 	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":9})
-	fresh.mining.floor_number = 30
-	fresh.mining.deepest = 30
+	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"floor_number":30})
+	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"deepest":30})
 	main._refresh()
 	check(panel.state_label.text.begins_with("Armour 26"), panel.state_label.text)
 	panel.open_button.pressed.emit()
@@ -582,7 +582,7 @@ func _lodes() -> void:
 	check(main.keg_button.disabled and main.keg_button.text == "Kegs: floor 6", main.keg_button.text)
 	check(main.mine_floor.lode_marks.max() == -1, "no marked rocks before the research")
 	preload("res://tests/component_fixture.gd").research_done(fresh.research,["survey", "lodes"],true)
-	fresh.mining.deepest = 6
+	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"deepest":6})
 	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":1})
 	main._refresh()
 	await process_frame
@@ -590,9 +590,9 @@ func _lodes() -> void:
 	check(not main.keg_button.disabled and main.keg_button.text == "Blast keg 3/3", main.keg_button.text)
 	check(main.keg_button.size.y >= 48, "keg button target")
 	saved()
-	var health: int = fresh.mining.nodes[19]
+	var health: int = fresh.mining.nodes()[19]
 	main.keg_button.pressed.emit()
-	check(fresh.kegs.count("stored") == 2 and fresh.mining.nodes[19] < health, "the button throws a keg")
+	check(fresh.kegs.count("stored") == 2 and fresh.mining.nodes()[19] < health, "the button throws a keg")
 	check(saved() == 1, "a throw saves at once")
 	preload("res://tests/component_fixture.gd").lodes(fresh.lodes, {"held":0}) # The throw above paid some.
 	main._open_screen("lodes")
@@ -626,7 +626,7 @@ func _veins() -> void:
 	var fresh = Session.new()
 	fresh.heirloom_seed = 77
 	fresh.guide.restore(fresh.guide.encode().merged({"paused":true},true))
-	fresh.mining.deepest = 4
+	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"deepest":4})
 	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":3})
 	main.guardians_seen = 3
 	main.session = fresh
@@ -703,15 +703,15 @@ func _bench() -> void:
 		check(button.custom_minimum_size.y >= 48, "bench target")
 	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":fresh.guardians.passed_by(19)})
 	fresh.apply_bonuses()
-	fresh.mining.floor_number = 19
-	fresh.mining.deepest = 19
+	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"floor_number":19})
+	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"deepest":19})
 	fresh.xp.restore(PlayerLevel.total_for(19))
-	fresh.mining._reset_nodes()
+	fresh.mining.reset_trial_nodes()
 	fresh.sim_ticks = fresh.bench.since + fresh.bench.auto_wait * 1200
 	main.guardians_seen = fresh.guardians.beaten() # Set here, not won on screen.
 	saved()
 	main._advance(1)
-	check(fresh.reforges == 11 and fresh.mining.deepest == 1 and saved() == 1, "the running game reforges and saves")
+	check(fresh.reforges == 11 and fresh.mining.deepest() == 1 and saved() == 1, "the running game reforges and saves")
 	check(main.mine_floor.notice.begins_with("Automatic Reforge: +"), main.mine_floor.notice)
 	page.show_view(false)
 	main.session = shown
@@ -731,8 +731,8 @@ func _farm_session(floor_number: int) -> Variant:
 	s.heirloom_seed = 77
 	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", floor_number)
-	s.mining.deepest = floor_number
-	s.mining.ores.fill(1000000)
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":floor_number})
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"ores","fill",[1000000])
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,1000)
 	main.session = s
 	main.game.session = s
@@ -941,7 +941,7 @@ func _working_notes() -> void:
 	root.size = Vector2i(720, 900)
 	main.size = Vector2(720, 900)
 	var s = _farm_session(10)
-	s.damage = 500
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":500})
 	var farm = s.ventures.farm
 	for id in ["excavation", "guardians", "bastion"]:
 		main._open_screen(id)
@@ -1024,12 +1024,12 @@ func _levels() -> void:
 # Actions must reach whichever session the screen is showing.
 func _replaced_session() -> void:
 	var old = main.session
-	var held: int = old.mining.nodes[0]
+	var held: int = old.mining.nodes()[0]
 	main.session = Session.new()
 	main._refresh()
-	var health: int = main.session.mining.nodes[0]
+	var health: int = main.session.mining.nodes()[0]
 	main.mine_floor.strike_requested.emit(0)
-	check(main.session.mining.nodes[0] < health and old.mining.nodes[0] == held, "controls act on a replaced session")
+	check(main.session.mining.nodes()[0] < health and old.mining.nodes()[0] == held, "controls act on a replaced session")
 
 func _screens_only_read() -> void:
 	for what in FORBIDDEN:

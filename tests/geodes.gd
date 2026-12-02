@@ -91,7 +91,7 @@ func _limits() -> void:
 
 func _ready_to_mine(s) -> void:
 	s.heirloom_seed = 17
-	s.damage = 40
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":40})
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000})
 	s.automata.buy_automaton()
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":0})
@@ -100,7 +100,7 @@ func _earning() -> void:
 	var s = Session.new()
 	s.strike(0)
 	check(s.geodes.count("rolls") == 0, "a hit that breaks nothing has no chance")
-	while s.mining.nodes[0] > 0:
+	while s.mining.nodes()[0] > 0:
 		s.strike(0)
 	check(s.geodes.count("rolls") == 1, "a broken rock has one chance")
 	var online = Session.new()
@@ -118,7 +118,7 @@ func _opening() -> void:
 	var s = Session.new()
 	check(s.open_geode().is_empty(), "nothing to open")
 	s.heirloom_seed = 17
-	s.mining.deepest = 30
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 	var seen := {}
 	var codec = Save.new()
@@ -148,8 +148,8 @@ func _opening() -> void:
 func _reforge() -> void:
 	var s = Session.new()
 	_ready_to_mine(s)
-	s.automation_unlocked = true
-	s.mining.deepest = PrestigeBalance.gate_level
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	for i in range(10):

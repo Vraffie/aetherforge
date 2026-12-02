@@ -51,18 +51,18 @@ func _initialize() -> void:
 		check(production.inputs.size()==item.crops.size()+item.get("cost",{}).size() and production.ticks==item.craft,"all farm recipe inputs derived")
 	# Explicit rule contracts: verify the aliases and owners, not just the map.
 	var s = Session.new()
-	s.mining.deepest=4
-	s.mining.ores[0]=7
-	s.mining.ores[1]=4
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":4})
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],7)
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[1],4)
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,2)
 	s.ventures.give("fuel",3)
 	var costs := {"ore":4,"bar0":2,"fuel":3}
 	check(JobRules.can_pay(s,costs),"deepest ore, specific bar and wallet costs accepted by actual engine")
 	JobRules.pay(s,costs)
-	check(s.mining.ores[0]==7 and s.mining.ores[1]==0 and s.refinery.stock()[0]==0 and s.ventures.held("fuel")==0,"actual payment debits declared owners and deepest alias")
+	check(s.mining.ores()[0]==7 and s.mining.ores()[1]==0 and s.refinery.stock()[0]==0 and s.ventures.held("fuel")==0,"actual payment debits declared owners and deepest alias")
 	check(not JobRules.can_pay(s,{"cogs":1}),"Cogs are not currently supported as job inputs")
-	s.mining.ores[0]=0
-	s.mining.ores[1]=Progression.refine_cost*2
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],0)
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[1],Progression.refine_cost*2)
 	check(s.refine_all()==2 and s.refinery.remaining()==Progression.refine_ticks,"Forge rule contract matches base cost/time")
 	s.refinery.advance(Progression.refine_ticks)
 	check(s.refinery.stock()[1]==2,"only the Forge batch converts this tested ore")

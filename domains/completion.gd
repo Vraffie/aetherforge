@@ -40,7 +40,7 @@ static func areas(s) -> Array[Dictionary]:
 		# The deepest floor sets how far these can go, so count to that limit.
 		var top := Upgrades.cap(id, Grid.MAX_FLOOR, SkillTree.PATTERNS_LEVELS)
 		workshop_top += top
-		workshop += mini(s.levels.get(id, 0), top)
+		workshop += mini(s.mining.levels().get(id, 0), top)
 	_area(out, "workshop", "Workshop levels", workshop, workshop_top)
 	var crew: int = s.automata.count() + s.automata.power() + s.automata.speed() + s.automata.reach() + s.automata.shells().size()
 	var crew_top: int = Swarm.MAX_COUNT + Swarm.SHELLS.size()

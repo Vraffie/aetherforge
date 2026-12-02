@@ -120,9 +120,9 @@ func _decide(target: int, stall: bool) -> void:
 	_prestige(target, stall)
 	for id in _ids("res://domains/skills/skill_tree.gd", "SKILLS"):
 		_act("buy_skill", {"id": id})
-	if s.damage > 1 and s.automata.count() == 0:
+	if s.mining.damage() > 1 and s.automata.count() == 0:
 		_act("buy_automaton")
-	if not s.automation_unlocked:
+	if not s.mining.automation_unlocked():
 		if _act("research_auto_mine"):
 			_act("set_auto_mine", {"on": true})
 	_defend()
@@ -130,7 +130,7 @@ func _decide(target: int, stall: bool) -> void:
 		if not _act("buy_upgrade", {"id": id, "limit": 1}) and UpgradeBalance.tracks[id].menu == "Workshop":
 			_alloy_for(id)
 	# Spare bars of the first tier become Bastion power.
-	if s.refinery.stock()[0] >= 12 or (s.damage > 5 and s.refinery.stock()[0] >= 2):
+	if s.refinery.stock()[0] >= 12 or (s.mining.damage() > 5 and s.refinery.stock()[0] >= 2):
 		_act("raise_power")
 	for id in AutomataBalance.tracks.keys():
 		_act("upgrade_automata", {"id": id})
@@ -155,14 +155,14 @@ func _decide(target: int, stall: bool) -> void:
 	_act("challenge_guardian")
 	_act("throw_keg")
 	_navigate()
-	if s.refinery.room(s.mining.ores) > 0:
+	if s.refinery.room(s.mining.ores()) > 0:
 		_act("refine_all")
 
 func _defend() -> void:
 	var active: bool = s.bastion.has_active_run() if s.bastion.has_method("has_active_run") else s.bastion.running()
 	if not active:
 		# Marks are saved for automatic mining first.
-		if s.automation_unlocked:
+		if s.mining.automation_unlocked():
 			_spend_defense()
 		# The highest open tier, falling back after a run that got nowhere there.
 		var wanted: int = s.bastion.unlocked_tier()
@@ -202,7 +202,7 @@ func _alloy_for(id: String) -> void:
 # Sells a quarter of an ore that is piling up, then buys what the Gold allows.
 func _trade() -> void:
 	for tier in range(Materials.ORES.size()):
-		if s.mining.ores[tier] > 600:
+		if s.mining.ores()[tier] > 600:
 			_act("sell_ore", {"tier": tier, "percent": 25})
 	_act("fill_contract")
 	for id in ProgressionBalance.market_gear.keys():
@@ -235,7 +235,7 @@ func _spend_temper() -> void:
 # The stall fallback still requires the real level-based Reforge offer.
 func _prestige(target: int, stall: bool) -> void:
 	var offer: Dictionary = Reforge.preview(s)
-	var progress: int = s.player_level() if reforge_basis=="level" else s.mining.deepest
+	var progress: int = s.player_level() if reforge_basis=="level" else s.mining.deepest()
 	if offer.available and (progress >= target or stall):
 		var before := _snapshot()
 		if _act("reforge", {"revision": offer.revision}):
@@ -243,22 +243,22 @@ func _prestige(target: int, stall: bool) -> void:
 
 # Farms the first floor of what the next pickaxe level needs, otherwise pushes.
 func _navigate() -> void:
-	var target: int = s.mining.deepest
+	var target: int = s.mining.deepest()
 	var farm := false
-	if s.damage < UpgradeBalance.tracks.pickaxe.max:
-		var price: Dictionary = Upgrades.cost("pickaxe", s.damage)
+	if s.mining.damage() < UpgradeBalance.tracks.pickaxe.max:
+		var price: Dictionary = Upgrades.cost("pickaxe", s.mining.damage())
 		var floor_needed: int = Materials.first_floor(price.item)
-		if s.refinery.stock()[price.item] < price.amount and floor_needed <= s.mining.deepest:
-			if s.mining.ores[price.item] < price.amount * s.refinery.cost():
+		if s.refinery.stock()[price.item] < price.amount and floor_needed <= s.mining.deepest():
+			if s.mining.ores()[price.item] < price.amount * s.refinery.cost():
 				target = floor_needed
 				farm = true
-	while s.mining.floor_number > target:
+	while s.mining.floor_number() > target:
 		if not _act("previous_floor"):
 			break
-	while s.mining.floor_number < target:
+	while s.mining.floor_number() < target:
 		if not _act("next_floor"):
 			break
-	if s.mining.repeating != farm:
+	if s.mining.repeating() != farm:
 		_act("set_repeat", {"on": farm})
 
 # `count` is swings a second while held, at the starting swing speed. The rocks
@@ -268,12 +268,12 @@ func _tap(count: int) -> void:
 	var swings: int = held / MineBalance.swing_base_rate
 	held %= MineBalance.swing_base_rate
 	for hit in range(swings):
-		for i in range(s.mining.nodes.size()):
-			if s.mining.nodes[i] > 0:
+		for i in range(s.mining.nodes().size()):
+			if s.mining.nodes()[i] > 0:
 				var places: Array[Vector2] = []
-				for other in range(s.mining.nodes.size()):
+				for other in range(s.mining.nodes().size()):
 					places.append(Vector2(other % 5, other / 5))
-				_act("wide_strike", {"index": i, "near": Swing.around(places, s.mining.nodes, i, s.level("sweep"))})
+				_act("wide_strike", {"index": i, "near": Swing.around(places, s.mining.nodes(), i, s.level("sweep"))})
 				break
 
 # What holds the dig back this second.
@@ -283,12 +283,12 @@ func _bottleneck() -> String:
 		if guards.pierce(s.strike_damage()) == 0:
 			return "guardian armour"
 		return "guardian fight"
-	if s.damage >= UpgradeBalance.tracks.pickaxe.max:
+	if s.mining.damage() >= UpgradeBalance.tracks.pickaxe.max:
 		return "rocks"
-	var price: Dictionary = Upgrades.cost("pickaxe", s.damage)
+	var price: Dictionary = Upgrades.cost("pickaxe", s.mining.damage())
 	if s.refinery.stock()[price.item] >= price.amount:
 		return "rocks"
-	if Materials.first_floor(price.item) > s.mining.deepest:
+	if Materials.first_floor(price.item) > s.mining.deepest():
 		return "rocks"
 	return "pickaxe materials"
 
@@ -347,7 +347,7 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 		clock += 1
 		var playing: bool = not policy.has("every") or clock % int(policy.every) < int(policy.burst)
 		if playing:
-			var before_deepest: int = s.mining.deepest
+			var before_deepest: int = s.mining.deepest()
 			var before_temper: int = Reforge.preview(s).temper_gain
 			var before_best: int = s.bastion.best().max()
 			var before_level: int = s.player_level()
@@ -363,25 +363,25 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 				deepest = 1
 				deepest_at = clock
 				gate_at = -1
-			_tap(int(policy.auto_taps if s.automation_unlocked else policy.taps))
+			_tap(int(policy.auto_taps if s.mining.automation_unlocked() else policy.taps))
 		game.step(20, 1)
-		if s.mining.deepest > deepest:
-			deepest = s.mining.deepest
+		if s.mining.deepest() > deepest:
+			deepest = s.mining.deepest()
 			deepest_at = clock
 		if gate_at < 0 and s.player_level() >= PrestigeBalance.gate_level:
 			gate_at = clock - start
 		var cause := _bottleneck()
 		held[cause] = held.get(cause, 0) + 1
-		_mark(milestones, "first pickaxe upgrade", s.damage > 1)
+		_mark(milestones, "first pickaxe upgrade", s.mining.damage() > 1)
 		_mark(milestones, "first automaton", s.automata.count() > 0)
-		_mark(milestones, "automatic mining", s.automation_unlocked)
+		_mark(milestones, "automatic mining", s.mining.automation_unlocked())
 		_mark(milestones, "first reforge", s.reforges > 0)
 		_mark(milestones, "first heirloom", not s.heirlooms.is_empty())
 		_mark(milestones, "reforge available", Reforge.preview(s).available)
 		for id in ["automatons", "skills", "veins", "research", "market", "lodes", "reforge"]:
 			_mark(milestones, "opens " + id, Unlocks.open(s, id))
 		for floor_number in [3, 6, 9, 12, 15, 21, 30]:
-			_mark(milestones, "floor %d" % floor_number, s.mining.deepest >= floor_number)
+			_mark(milestones, "floor %d" % floor_number, s.mining.deepest() >= floor_number)
 		while s.guardians.beaten() > defeated:
 			defeated += 1
 			guardian_times.append(clock)
@@ -400,7 +400,7 @@ func _mark(milestones: Dictionary, id: String, reached: bool) -> void:
 
 func _snapshot() -> Dictionary:
 	var great: Variant = s.get("great_heirlooms")
-	var out := {"deepest": s.mining.deepest, "best_floor": s.best_floor(), "pickaxe": s.damage, "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count(), "guardians": s.guardians.beaten(), "reforges": s.reforges, "temper": s.temper, "heirlooms": s.heirlooms.duplicate(), "marks": s.bastion.marks(), "bastion_best": s.bastion.best().duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power(), "workshop": s.bastion.workshop().duplicate(), "research": s.research.state_view().done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power(), "speed": s.automata.speed(), "reach": s.automata.reach()}, "mining_levels": s.levels.duplicate(), "cogs": s.automata.cogs(), "skills": s.skills.owned(), "bench": s.bench.levels.duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
+	var out := {"deepest": s.mining.deepest(), "best_floor": s.best_floor(), "pickaxe": s.mining.damage(), "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count(), "guardians": s.guardians.beaten(), "reforges": s.reforges, "temper": s.temper, "heirlooms": s.heirlooms.duplicate(), "marks": s.bastion.marks(), "bastion_best": s.bastion.best().duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power(), "workshop": s.bastion.workshop().duplicate(), "research": s.research.state_view().done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power(), "speed": s.automata.speed(), "reach": s.automata.reach()}, "mining_levels": s.mining.levels().duplicate(), "cogs": s.automata.cogs(), "skills": s.skills.owned(), "bench": s.bench.levels.duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
 	return out
 
 # --- Bastion tiers ------------------------------------------------------------
@@ -538,9 +538,9 @@ func _offline(options: Dictionary) -> void:
 
 func _holdings(state) -> Dictionary:
 	var ore := 0
-	for amount in state.mining.ores:
+	for amount in state.mining.ores():
 		ore += amount
 	var bars := 0
 	for amount in state.refinery.stock():
 		bars += amount
-	return {"ore": ore, "bars": bars, "cogs": state.automata.cogs(), "xp": state.xp.total(), "deepest": state.mining.deepest, "marks": state.bastion.marks(), "wave": state.bastion.wave()}
+	return {"ore": ore, "bars": bars, "cogs": state.automata.cogs(), "xp": state.xp.total(), "deepest": state.mining.deepest(), "marks": state.bastion.marks(), "wave": state.bastion.wave()}

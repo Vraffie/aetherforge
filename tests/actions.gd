@@ -72,7 +72,7 @@ func _events() -> void:
 	preload("res://tests/component_fixture.gd").bastion(game.session.bastion,{"marks":12})
 	var result: Dictionary = game.act("research_auto_mine")
 	check(result.ok and result.event.lost == {"marks": 10} and result.event.gained == {}, "research reports its price")
-	game.session.mining.ores[0] = 100
+	preload("res://tests/component_fixture.gd").mining_path(game.session.mining,"ores",[0],100)
 	var batch: int = game.act("refine_all").value
 	check(batch > 0 and heard[1].lost == {"ore:0": batch * game.session.refinery.cost()}, "refining reports the ore taken")
 	preload("res://tests/component_fixture.gd").forge_stock(game.session.refinery,0,3)
@@ -99,15 +99,15 @@ func _play_everything() -> String:
 	run.call("seed_heirlooms", {"seed": 1234})
 	run.call("strike", {"index": 0})
 	run.call("wide_strike", {"index": 1, "near": [2]})
-	s.mining.deepest = 20
-	s.mining.floor_number = 5
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":20})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":5})
 	run.call("previous_floor")
 	run.call("next_floor")
 	run.call("set_repeat", {"on": true})
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":10})
 	run.call("research_auto_mine")
 	run.call("set_auto_mine", {"on": true})
-	s.mining.ores[0] = 100
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],100)
 	run.call("refine_all")
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,100000)
 	run.call("make_alloy", {"alloy": 0, "limit": 2})
@@ -120,7 +120,7 @@ func _play_everything() -> String:
 	run.call("open_geode")
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", s.chests.count("rocks") + 100)
 	run.call("open_all")
-	s.mining.ores[0] = 1000
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],1000)
 	run.call("sell_ore", {"tier": 0, "percent": 50})
 	preload("res://tests/component_fixture.gd").market(s.market,{"gold":1000})
 	run.call("buy_gear", {"id": "whetstone"})
@@ -176,7 +176,7 @@ func _play_everything() -> String:
 	preload("res://tests/component_fixture.gd").job_value(s,"ready","cast",1)
 	run.call("venture_collect", {"id": "cast"})
 	preload("res://tests/component_fixture.gd").job_value(s,"ready","visitor",1)
-	s.mining.ores.fill(1000)
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"ores","fill",[1000])
 	run.call("venture_trade", {"id": "visitor"})
 	preload("res://tests/component_fixture.gd").job_value(s,"runs","cast",3)
 	run.call("venture_repeat", {"id": "cast"})
@@ -187,7 +187,7 @@ func _play_everything() -> String:
 	preload("res://tests/component_fixture.gd").tactics_path(s.tactics,"cards",["pierce"],1)
 	run.call("tactics", {"op": "card", "id": "pierce"})
 	var farm = s.ventures.farm # Cultivation opens at floor 7, reached above.
-	s.mining.ores.fill(1000)
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"ores","fill",[1000])
 	run.call("farm_plant", {"plot": 0, "crop": "embercap"})
 	run.call("farm_uproot", {"plot": 0})
 	run.call("farm_plant", {"plot": 0, "crop": "embercap"})
@@ -214,8 +214,8 @@ func _time() -> void:
 	var plain = Session.new()
 	game.session.bastion.start()
 	plain.bastion.start()
-	game.session.mining.ores[0] = 100
-	plain.mining.ores[0] = 100
+	preload("res://tests/component_fixture.gd").mining_path(game.session.mining,"ores",[0],100)
+	preload("res://tests/component_fixture.gd").mining_path(plain.mining,"ores",[0],100)
 	game.session.refine_all()
 	plain.refine_all()
 	game.step(400, 4)

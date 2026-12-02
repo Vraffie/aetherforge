@@ -46,7 +46,7 @@ func _clock() -> void:
 	check(codec.catch_up(s, 1600, 1000) == 0 and s.sim_ticks == 6300, "a clock set back adds nothing")
 	check(codec.catch_up(s, 0, 100000) == ProgressionBalance.offline_seconds and s.offline_ticks == 6000 + ProgressionBalance.offline_seconds * 10, "time away is capped")
 	var before: int = s.sim_ticks
-	s.mining.deepest = PrestigeBalance.gate_level
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.sim_ticks == before, "Reforge keeps the clock")
@@ -67,8 +67,8 @@ func _fields(path: String) -> Dictionary:
 # Cutting the catch-up into steps changes nothing about its result.
 func _stepped() -> void:
 	var start = Session.new()
-	start.damage = 20
-	start.automation_unlocked = true
+	preload("res://tests/component_fixture.gd").mining(start.mining,{"damage":20})
+	preload("res://tests/component_fixture.gd").mining(start.mining,{"automation_unlocked":true})
 	var raw: String = Save.new().encode(start, 0)
 	var whole = Save.new().decode(raw).session
 	var cut = Save.new().decode(raw).session
@@ -137,7 +137,7 @@ func _largest() -> void:
 	var codec = Save.new()
 	var s = Session.new()
 	var most := 9223372036854775807
-	s.mining.ores.fill(most)
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"ores","fill",[most])
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,most)
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":most})
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":most})

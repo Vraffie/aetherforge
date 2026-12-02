@@ -68,10 +68,10 @@ func _run() -> void:
 	await settle()
 	var s := Session.new()
 	s.guide.restore(s.guide.encode().merged({"step":s.guide.DONE},true))
-	s.mining.deepest = 3
-	s.mining.floor_number = 3
-	s.mining._reset_nodes()
-	s.damage = 10
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":3})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":3})
+	s.mining.reset_trial_nodes()
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":10})
 	s.apply_bonuses()
 	main.session = s
 	main._refresh()

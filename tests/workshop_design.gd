@@ -24,11 +24,11 @@ func fixture(progressed: bool):
 	if progressed:
 		s.reforges = 1
 		preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
-		s.mining.deepest = 30
-		s.automation_unlocked = true
+		preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
+		preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
 		s.xp.restore(preload("res://domains/player_level.gd").total_for(30))
 		preload("res://tests/component_fixture.gd").forge_fill(s.refinery,9223372036854775807)
-		s.mining.ores.fill(9223372036854775807)
+		preload("res://tests/component_fixture.gd").mining_edit(s.mining,"ores","fill",[9223372036854775807])
 		s.navigation.restore_pins(["settings", "market", "reforge"])
 	return s
 func _run() -> void:
@@ -136,10 +136,10 @@ func _run() -> void:
 	_preview()
 	# Maximum workshop levels must not index a nonexistent fifth alloy.
 	main.session = fixture(true)
-	main.session.damage = 40
-	for id in main.session.levels:
+	preload("res://tests/component_fixture.gd").mining(main.session.mining,{"damage":40})
+	for id in main.session.mining.levels():
 		if UpgradeBalance.tracks.has(id):
-			main.session.levels[id] = UpgradeBalance.tracks[id].max
+			preload("res://tests/component_fixture.gd").mining_path(main.session.mining,"levels",[id],UpgradeBalance.tracks[id].max)
 	main._refresh()
 	for id in shell.upgrade_cards:
 		check(shell.upgrade_cards[id].buy.disabled,"maximum level disabled: "+id)
@@ -259,7 +259,7 @@ func _actions() -> void:
 	main.workshop._show_equipment("Upgrades")
 	main._refresh()
 	check(main.workshop.upgrade_cards.pickaxe.buy.disabled,"unaffordable purchase is disabled")
-	main.session.automation_unlocked = true
+	preload("res://tests/component_fixture.gd").mining(main.session.mining,{"automation_unlocked":true})
 	preload("res://tests/component_fixture.gd").forge_stock(main.session.refinery,0,1)
 	main._refresh()
 	check(is_equal_approx(main.workshop.upgrade_cards.drill.buy.funding, 1.0 / 3.0), "partial row shows real held/cost ratio")
@@ -268,21 +268,21 @@ func _actions() -> void:
 	check(main.workshop.upgrade_cards.pickaxe.level.text == "1", "current level is displayed separately in monospace")
 	var expected: int = main.session.strike_damage_at(2)
 	main.workshop.upgrade_cards.pickaxe.buy.pressed.emit()
-	check(main.session.damage == 2 and main.session.refinery.stock()[0] == 0,"real purchase signal spends exact cost")
+	check(main.session.mining.damage() == 2 and main.session.refinery.stock()[0] == 0,"real purchase signal spends exact cost")
 	check(main.session.strike_damage() == expected,"displayed preview matches purchased damage")
-	var hp: int = main.session.mining.nodes[0]
+	var hp: int = main.session.mining.nodes()[0]
 	main.mine_floor.strike_requested.emit(0)
-	check(main.session.mining.nodes[0] < hp,"world hit routes through authoritative action")
-	main.session.mining.ores[0] = 5
+	check(main.session.mining.nodes()[0] < hp,"world hit routes through authoritative action")
+	preload("res://tests/component_fixture.gd").mining_path(main.session.mining,"ores",[0],5)
 	main._refresh()
 	main.refine_button.pressed.emit()
-	check(main.session.refinery.remaining() > 0 and main.session.mining.ores[0] == 0,"refine action still starts a paid batch")
+	check(main.session.refinery.remaining() > 0 and main.session.mining.ores()[0] == 0,"refine action still starts a paid batch")
 	main.workshop.repeat_button.button_pressed = true
-	check(main.session.mining.repeating,"repeat toggle retains action wiring")
-	main.session.automation_unlocked = true
+	check(main.session.mining.repeating(),"repeat toggle retains action wiring")
+	preload("res://tests/component_fixture.gd").mining(main.session.mining,{"automation_unlocked":true})
 	main._refresh()
 	main.workshop.auto_button.button_pressed = true
-	check(main.session.auto_enabled,"auto toggle retains action wiring")
+	check(main.session.mining.auto_enabled(),"auto toggle retains action wiring")
 	main.workshop.claim_crew.pressed.emit()
 	check(main.session.automata.count() == 1,"free automaton remains claimable")
 	preload("res://tests/component_fixture.gd").chests(main.session, "rocks", 20)
@@ -311,8 +311,8 @@ func _preview() -> void:
 	for level in [1,4,14,39]:
 		for edge in [0,3,10]:
 			var s = fixture(true)
-			s.damage = level
-			s.levels.edge = edge
+			preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":level})
+			preload("res://tests/component_fixture.gd").mining_path(s.mining,"levels",["edge"],edge)
 			s.heirlooms.maul = 2
 			s.apply_bonuses()
 			var before: String = main.codec.encode(s,1)

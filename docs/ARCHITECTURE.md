@@ -678,3 +678,36 @@ legacy passed-by migration even when unreadable damage reports failure. Owner
 fixtures restore a fresh provider/rebind the legacy facade; no debug setter added.
 Architecture checks cover 23 owners, dependencies, private/raw access and aliases.
 [Evidence](development/COMPONENT-GUARDIANS-2026-12-02.md).
+
+## 2026-12-02: Mining ownership and live per-hit contracts
+
+World constructs Mining. The owner imports own Mine/upgrade/swing content and
+balance, shared Material IDs, Large/Saved and MiningContext only. Mine metadata
+also reads the existing Farm critical multiplier; no component implementation is
+imported. Upgrade content imports Material IDs/upgrade balance; swing content
+imports Chance/Mine balance. Legacy Grid/Upgrades/Swing paths are metadata facades.
+
+MiningContext supplies live primitive effects/gates/stock, Farm rolls/ore filters,
+atomic stock/Marks payment, goal restriction and synchronous hit/respawn callbacks.
+World composes existing chest/drop/XP/stat/venture effects immediately after each
+accepted hit. Later splash hits see any resulting changes. Readiness preflights
+all producers used by reward/effect callbacks before mutation; purchases additionally
+require payment and effect-rebuild callbacks. Missing ties cannot debit bars first.
+
+The owner owns Grid state and formerly Session-held damage, tool levels, critical
+stream, auto entitlement/on/timer and refill timer. Detached queries, semantic
+configuration/actions and aggregate ore-cost operations replace all production
+state access. The ore aggregation is the former Forge payment validation moved
+behind the provider, not Stage 3 crafting or a new receipt system. Flat saved keys
+and restoration fragments remain at the original codec phases. Grid-only Reforge
+reset keeps owner identity; damage, timers and transient levels reset at their old
+later points, retaining critical counts, automation and Workshop levels.
+
+Synthetic edge fixtures use the Mining package's test-only patch/path/edit API.
+Production imports fail architecture checks, as do recognized private/raw/alias
+accesses. The manifest covers 24 owners and private support modules. The Guardian
+adapter skips snapshot construction only when both fight and cooldown are zero;
+that original tick has no mutation. Remaining Session state is Prestige/Bench/
+Heirlooms and monotonic simulation clocks; aggregate persistence/away composition
+remains pending. Stage 2 is incomplete.
+[Evidence](development/COMPONENT-MINING-2026-12-02.md).

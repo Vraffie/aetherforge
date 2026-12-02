@@ -47,17 +47,17 @@ func _deep(floor_number: int) -> Variant:
 	var s = Session.new()
 	s.heirloom_seed = 77
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":Guardians.passed_by(floor_number)})
-	s.mining.deepest = floor_number
-	s.mining.floor_number = floor_number
-	s.mining.repeating = true
-	s.mining.ores[Materials.tier_of(floor_number)] = 100000
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":floor_number})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":floor_number})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"repeating":true})
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[Materials.tier_of(floor_number)],100000)
 	preload("res://tests/component_fixture.gd").forge_fill(s.refinery,1000)
 	s.apply_bonuses()
-	s.mining.nodes.fill(s.mining.node_health())
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"nodes","fill",[s.mining.node_health()])
 	return s
 
 func _ore(s) -> int:
-	return s.mining.ores[Materials.tier_of(s.mining.deepest)]
+	return s.mining.ores()[Materials.tier_of(s.mining.deepest())]
 
 func _give(s, id: String, amount: int = 1) -> void:
 	preload("res://tests/component_fixture.gd").farm_value(s.ventures.farm,"held",id,s.ventures.farm.item_held(id) + amount)
@@ -87,15 +87,15 @@ func _tables() -> void:
 func _loop() -> void:
 	var s = Session.new()
 	var farm = s.ventures.farm
-	s.mining.ores[0] = 1000
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],1000)
 	check(not s.farm_plant(0, "embercap"), "closed before floor 7")
-	s.mining.deepest = 7
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":7})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":Guardians.passed_by(7)})
 	var tier: int = Materials.tier_of(7)
-	s.mining.ores[tier] = 100
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[tier],100)
 	check(not s.farm_plant(0, "ironroot"), "ironroot waits for floor 10")
 	check(not s.farm_plant(1, "embercap"), "only one plot to start")
-	check(s.farm_plant(0, "embercap") and s.mining.ores[tier] == 80, "planting costs ore of the deepest floor")
+	check(s.farm_plant(0, "embercap") and s.mining.ores()[tier] == 80, "planting costs ore of the deepest floor")
 	check(not s.farm_plant(0, "embercap"), "one crop a plot")
 	check(not s.farm_harvest(0), "not ripe yet")
 	for i in range(2):
@@ -104,24 +104,24 @@ func _loop() -> void:
 	check(not farm.ripe(0), "one tick short")
 	s.advance(1)
 	check(farm.ripe(0) and not s.farm_uproot(0), "ripe after exactly its ticks, and kept")
-	check(s.farm_replant(0) and farm.crop_held("embercap") == 2 and s.mining.ores[tier] == 60, "harvest and replant")
+	check(s.farm_replant(0) and farm.crop_held("embercap") == 2 and s.mining.ores()[tier] == 60, "harvest and replant")
 	s.advance(1200)
-	check(s.farm_uproot(0) and farm.state_view().plots[0].is_empty() and s.mining.ores[tier] == 60, "uprooting returns nothing")
+	check(s.farm_uproot(0) and farm.state_view().plots[0].is_empty() and s.mining.ores()[tier] == 60, "uprooting returns nothing")
 	check(s.farm_plant(0, "embercap"), "planted again")
 	for i in range(3):
 		s.advance(1200)
 	check(s.farm_harvest(0) and farm.crop_held("embercap") == 4, "second harvest")
 	check(not s.provision_craft("embercap_ration"), "a ration needs 50 ore")
-	s.mining.ores[tier] = 50
-	check(s.provision_craft("embercap_ration") and farm.crop_held("embercap") == 0 and s.mining.ores[tier] == 0 and farm.state_view().queue.size() == 1, "crafting takes crops and ore")
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[tier],50)
+	check(s.provision_craft("embercap_ration") and farm.crop_held("embercap") == 0 and s.mining.ores()[tier] == 0 and farm.state_view().queue.size() == 1, "crafting takes crops and ore")
 	check(not s.provision_use("embercap_ration", false), "not made yet")
 	s.advance(1199)
 	check(farm.item_held("embercap_ration") == 0, "one tick short on the bench")
 	s.advance(1)
 	check(farm.item_held("embercap_ration") == 1 and farm.state_view().queue.is_empty(), "made")
-	var base: int = s.mining.ore_percent
+	var base: int = s.mining.ore_percent()
 	check(s.provision_use("embercap_ration", false) and farm.item_held("embercap_ration") == 0, "eaten")
-	check(s.mining.ore_percent == base * 130 / 100 and s.ventures.temporary_ore() == 30, "the ration adds ore")
+	check(s.mining.ore_percent() == base * 130 / 100 and s.ventures.temporary_ore() == 30, "the ration adds ore")
 	var screens: Dictionary = s.ventures.view(s, "provisions")
 	check(not screens.sections.is_empty() and farm.banner("excavation").contains("Embercap ration"), "the provisions page and banner show it")
 	check(farm.banner("bastion") == "", "a ration does not matter in the Bastion")
@@ -167,15 +167,15 @@ func _cancel() -> void:
 func _durations() -> void:
 	var s = _deep(10)
 	var farm = s.ventures.farm
-	var base: int = s.mining.ore_percent
+	var base: int = s.mining.ore_percent()
 	_give(s, "embercap_ration")
 	s.provision_use("embercap_ration", false)
 	var boosted: int = 0
 	for i in range(6100):
-		if s.mining.ore_percent > base:
+		if s.mining.ore_percent() > base:
 			boosted += 1
 		s.advance(1)
-	check(boosted == 6000 and not farm.state_view().slots.has("meal") and s.mining.ore_percent == base, "a ration works 6000 ticks")
+	check(boosted == 6000 and not farm.state_view().slots.has("meal") and s.mining.ore_percent() == base, "a ration works 6000 ticks")
 	_give(s, "embercap_ration")
 	s.provision_use("embercap_ration", false)
 	s.advance(1200)
@@ -183,9 +183,9 @@ func _durations() -> void:
 	s.advance(1200)
 	s.advance(1200)
 	s.advance(1199)
-	check(farm.state_view().slots.meal.left == 1 and s.mining.ore_percent > base, "expiry inside a batch: one tick left")
+	check(farm.state_view().slots.meal.left == 1 and s.mining.ore_percent() > base, "expiry inside a batch: one tick left")
 	s.advance(1200)
-	check(not farm.state_view().slots.has("meal") and s.mining.ore_percent == base, "and gone within the next")
+	check(not farm.state_view().slots.has("meal") and s.mining.ore_percent() == base, "and gone within the next")
 
 func _stacking() -> void:
 	var s = _deep(22)
@@ -224,25 +224,25 @@ func _ore_effects() -> void:
 	s.provision_use("glimmer_cake", false)
 	check(s.veins.count("charm") == plain.veins.count("charm") + 50, "the cake adds vein chance")
 	var farm = s.ventures.farm
-	preload("res://tests/component_fixture.gd").farm(farm,{"gleam_floor":s.mining.floor_number})
-	s.mining.ore_percent = 100
-	s.mining.ore_fraction = 0
-	s.damage = 1000000
+	preload("res://tests/component_fixture.gd").farm(farm,{"gleam_floor":s.mining.floor_number()})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"ore_percent":100})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"ore_fraction":0})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":1000000})
 	var before: int = _ore(s)
 	s.strike(0)
 	check(_ore(s) - before == 2, "a gleaming floor gives double")
 	# Respawns roll for gleam while the cake works.
 	for i in range(30):
-		for index in range(s.mining.nodes.size()):
-			s.mining.nodes[index] = 0
+		for index in range(s.mining.nodes().size()):
+			preload("res://tests/component_fixture.gd").mining_path(s.mining,"nodes",[index],0)
 		s.advance(s.respawn_delay())
 	check(farm.state_view().rolls.get("gleam", 0) == 30, "every respawn rolls once")
 	var scholar = _deep(13)
 	var bare = _deep(13)
 	_give(scholar, "scholar_stew")
 	scholar.provision_use("scholar_stew", false)
-	scholar.damage = 1000000
-	bare.damage = 1000000
+	preload("res://tests/component_fixture.gd").mining(scholar.mining,{"damage":1000000})
+	preload("res://tests/component_fixture.gd").mining(bare.mining,{"damage":1000000})
 	scholar.strike(0)
 	bare.strike(0)
 	check(bare.xp.total() > 0 and scholar.xp.total() == 2 * bare.xp.total(), "scholar stew doubles rock XP")
@@ -258,21 +258,21 @@ func _strike_effects() -> void:
 	var loaf = _deep(30)
 	_give(loaf, "cave_loaf")
 	loaf.provision_use("cave_loaf", false)
-	loaf.damage = 10
-	var full: float = loaf.mining.nodes[0]
+	preload("res://tests/component_fixture.gd").mining(loaf.mining,{"damage":10})
+	var full: float = loaf.mining.nodes()[0]
 	var hit: float = loaf.strike_damage()
 	loaf.strike(0)
-	check(loaf.mining.nodes[0] == full - hit and loaf.mining.nodes[1] == full - floorf(hit / 2.0) and loaf.mining.nodes[2] == full, "reach: one more rock at half")
+	check(loaf.mining.nodes()[0] == full - hit and loaf.mining.nodes()[1] == full - floorf(hit / 2.0) and loaf.mining.nodes()[2] == full, "reach: one more rock at half")
 	var keen = _deep(30)
 	_give(keen, "keen_drops")
 	keen.provision_use("keen_drops", false)
 	var d: float = keen.strike_damage()
 	var crits: int = 0
 	for i in range(1000):
-		var index: int = i % keen.mining.nodes.size()
-		keen.mining.nodes[index] = 1000000
+		var index: int = i % keen.mining.nodes().size()
+		preload("res://tests/component_fixture.gd").mining_path(keen.mining,"nodes",[index],1000000)
 		keen.strike(index)
-		var dealt: float = 1000000 - keen.mining.nodes[index]
+		var dealt: float = 1000000 - keen.mining.nodes()[index]
 		check(dealt == d or dealt == Large.down(d, Content.CRIT_PERCENT), "a strike or a crit")
 		if dealt > d:
 			crits += 1
@@ -287,12 +287,12 @@ func _rock_effects() -> void:
 	var s = _deep(13)
 	_give(s, "moss_pottage")
 	s.provision_use("moss_pottage", false)
-	s.mining.ore_percent = 100
-	s.damage = 1000000
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"ore_percent":100})
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":1000000})
 	var rich: int = 0
 	for i in range(400):
-		s.mining.nodes.fill(1)
-		s.mining.ore_fraction = 0
+		preload("res://tests/component_fixture.gd").mining_edit(s.mining,"nodes","fill",[1])
+		preload("res://tests/component_fixture.gd").mining(s.mining,{"ore_fraction":0})
 		var before: int = _ore(s)
 		s.strike(0)
 		var got: int = _ore(s) - before
@@ -301,9 +301,9 @@ func _rock_effects() -> void:
 			rich += 1
 	check(rich > 60 and rich < 140 and s.ventures.farm.state_view().rolls.rich == 400, "about 25%% rich rocks (%d)" % rich)
 	# Hits that do not break a rock draw nothing.
-	s.damage = 1
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":1})
 	s.apply_bonuses()
-	s.mining.nodes.fill(1000000)
+	preload("res://tests/component_fixture.gd").mining_edit(s.mining,"nodes","fill",[1000000])
 	s.strike(0)
 	check(s.ventures.farm.state_view().rolls.rich == 400, "rich only rolls on a break")
 
@@ -312,21 +312,21 @@ func _machine_effects() -> void:
 	var counts: Array = []
 	for brew in [false, true]:
 		var s = _deep(30)
-		s.automation_unlocked = true
-		s.auto_enabled = true
+		preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
+		preload("res://tests/component_fixture.gd").mining(s.mining,{"auto_enabled":true})
 		preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000000})
 		s.automata.buy_automaton()
 		if brew:
 			_give(s, "deepbrew")
 			s.provision_use("deepbrew", false)
-		s.mining.nodes.fill(100000000)
+		preload("res://tests/component_fixture.gd").mining_edit(s.mining,"nodes","fill",[100000000])
 		var total: int = 0
-		for index in range(s.mining.nodes.size()):
-			total += s.mining.nodes[index]
+		for index in range(s.mining.nodes().size()):
+			total += s.mining.nodes()[index]
 		s.advance(1000)
 		var left: int = 0
-		for index in range(s.mining.nodes.size()):
-			left += s.mining.nodes[index]
+		for index in range(s.mining.nodes().size()):
+			left += s.mining.nodes()[index]
 		counts.append([total - left, s.automata.swings()])
 	check(counts[1][1] * 100 >= counts[0][1] * 115, "automatons swing about 20%% more (%s)" % [counts])
 	check(counts[1][0] > counts[0][0], "more is dug")
@@ -336,7 +336,7 @@ func _machine_effects() -> void:
 	loaf.automata.buy_automaton()
 	_give(loaf, "cave_loaf")
 	loaf.provision_use("cave_loaf", false)
-	loaf.mining.nodes.fill(100000000)
+	preload("res://tests/component_fixture.gd").mining_edit(loaf.mining,"nodes","fill",[100000000])
 	loaf.advance(1)
 	loaf.advance(loaf.automata.routes()[0].total + loaf.automaton_interval() - 1)
 	check(loaf.automata.targets().size() == 1 and loaf.automata.targets()[0].size() == loaf.automata.rocks_per_swing() + 1, "automatons reach one more rock")
@@ -359,7 +359,7 @@ func _machine_effects() -> void:
 	var quick = _deep(25)
 	var slow = _deep(25)
 	for s in [quick, slow]:
-		s.mining.ores[0] = 1000
+		preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],1000)
 		s.refine_all()
 		preload("res://tests/component_fixture.gd").kegs(s, {"stored":0})
 	_give(quick, "quickening")
@@ -371,7 +371,7 @@ func _machine_effects() -> void:
 	check(quick.kegs.count("progress") == 40 and slow.kegs.count("progress") == 20, "haste: kegs too")
 	preload("res://tests/component_fixture.gd").farm_nested(quick.ventures.farm,"slots","tonic","left",10)
 	preload("res://tests/component_fixture.gd").guardians(quick.guardians,{"beaten":0})
-	quick.damage = 1000
+	preload("res://tests/component_fixture.gd").mining(quick.mining,{"damage":1000})
 	check(quick.challenge_guardian(), "a fight under haste")
 	var fight: int = quick.guardians.fight()
 	quick.advance(5)
@@ -382,7 +382,7 @@ func _machine_effects() -> void:
 func _guardian_tonic() -> void:
 	var s = _deep(10)
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":0})
-	s.damage = 1000 # Enough to get through its armour.
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":1000}) # Enough to get through its armour.
 	s.apply_bonuses()
 	var bare: int = s.guardians.blow(s)
 	_give(s, "gatebreaker")
@@ -430,7 +430,7 @@ func _flasks() -> void:
 	var farm = s.ventures.farm
 	_give(s, "bellows_flask")
 	check(farm.use_refusal(s, "bellows_flask") != "" and not s.provision_use("bellows_flask", false), "no Forge batch: nothing to do")
-	s.mining.ores[0] = 1000
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],1000)
 	s.refine_all()
 	var left: int = s.refinery.remaining()
 	check(s.provision_use("bellows_flask", false) and s.refinery.remaining() == maxi(0, left - 3600) and farm.item_held("bellows_flask") == 0, "the bellows flask")
@@ -449,7 +449,7 @@ func _away() -> void:
 	var s = _deep(10)
 	var farm = s.ventures.farm
 	var codec = Codec.new()
-	var base: int = s.mining.ore_percent
+	var base: int = s.mining.ore_percent()
 	_give(s, "embercap_ration")
 	_give(s, "bulwark")
 	s.provision_use("embercap_ration", false)
@@ -458,20 +458,20 @@ func _away() -> void:
 	preload("res://tests/component_fixture.gd").farm_value(farm,"crops","embercap",4)
 	s.provision_craft("embercap_ration")
 	farm.set_away(s, true)
-	check(s.mining.ore_percent == base and farm.effect("ore") == 0, "away: no ration bonus")
+	check(s.mining.ore_percent() == base and farm.effect("ore") == 0, "away: no ration bonus")
 	farm.set_away(s, false)
-	check(s.mining.ore_percent > base, "back: bonus again")
+	check(s.mining.ore_percent() > base, "back: bonus again")
 	check(codec.catch_up(s, 0, 300) == 300, "300 s away")
 	check(farm.state_view().slots.meal.left == 6000 and farm.state_view().slots.tonic.left == 3600 and not farm.state_view().away, "default: kept")
 	check(farm.state_view().plots[0].left == 600 * Farm.GROWTH and farm.item_held("embercap_ration") == 1, "crops grow and the bench works away")
-	check(s.mining.ore_percent > base, "working again after")
+	check(s.mining.ore_percent() > base, "working again after")
 	check(codec.catch_up(s, 0, 300) == 0, "the same time is not credited twice")
 	check(s.provision_away(true) and not s.provision_away(true), "opt in")
 	codec.catch_up(s, 300, 600)
 	check(farm.state_view().slots.meal.left == 3000 and farm.state_view().slots.tonic.left == 3600, "opted in: the meal is used, the draught waits")
 	var limit: int = Codec.offline_limit(s)
 	check(codec.catch_up(s, 600, 600 + limit + 5000) == limit and not farm.state_view().slots.has("meal"), "capped, and a meal can run out away")
-	check(s.mining.ore_percent == base, "nothing left")
+	check(s.mining.ore_percent() == base, "nothing left")
 	var closed = Session.new()
 	check(not closed.provision_away(true), "closed before floor 7")
 
@@ -493,7 +493,7 @@ func _reforge() -> void:
 	var offer: Dictionary = Reforge.preview(s)
 	check(offer.available and Reforge.apply(s, offer.revision), "Reforge")
 	check(farm == s.ventures.farm and JSON.stringify(farm.encode()) == JSON.stringify(before), "all farm state kept, timers not refreshed")
-	check(s.mining.ore_percent > 100 or s.ventures.temporary_ore() == 30, "the ration still works")
+	check(s.mining.ore_percent() > 100 or s.ventures.temporary_ore() == 30, "the ration still works")
 	check(s.refinery.stock()[1] == 0 and s.provision_cancel(1) and s.refinery.stock()[1] == 0 and farm.crop_held("ironroot") == 2, "old-cycle cancel: crops back, bars not")
 	check(not s.provision_cancel(1), "and only once")
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,1,5)
@@ -526,7 +526,7 @@ func _saving() -> void:
 	check(not back.is_empty(), "the save loads")
 	var t = back.session
 	check(JSON.stringify(t.ventures.farm.encode()) == JSON.stringify(farm.encode()), "the farm round trips")
-	check(t.mining.ore_percent == s.mining.ore_percent and t.veins.count("charm") == s.veins.count("charm") and t.strike_damage() == s.strike_damage(), "effects apply after loading")
+	check(t.mining.ore_percent() == s.mining.ore_percent() and t.veins.count("charm") == s.veins.count("charm") and t.strike_damage() == s.strike_damage(), "effects apply after loading")
 	check(t.ventures.bonus("ore") == s.ventures.bonus("ore"), "eaten pies apply after loading")
 	t.advance(1000)
 	s.advance(1000)
@@ -564,8 +564,8 @@ func _determinism() -> void:
 	var saves: Array = []
 	for split in [[1200], [1], [7, 13, 600, 1, 1199]]:
 		var s = _deep(25)
-		s.automation_unlocked = true
-		s.auto_enabled = true
+		preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
+		preload("res://tests/component_fixture.gd").mining(s.mining,{"auto_enabled":true})
 		preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000000})
 		s.automata.buy_automaton()
 		preload("res://tests/component_fixture.gd").farm(s.ventures.farm,{"crops":{"embercap": 40, "rimecap": 4, "ironroot": 6, "lampmoss": 6}})

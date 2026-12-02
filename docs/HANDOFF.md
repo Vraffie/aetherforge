@@ -744,3 +744,16 @@ Fresh/progressed phone/desktop roster and encounter captures inspected externall
 See [Guardians report](development/COMPONENT-GUARDIANS-2026-12-02.md).
 Next: Mining, Prestige including Bench/Heirlooms, aggregate persistence and clock/
 away ownership audit. Stage 2 remains incomplete. No new chains, pushes or merges.
+
+## 2026-12-02 — Stage 2 Mining owner
+
+Twenty-four owners extracted. Mining owns rocks/ores/floors, pickaxe/tool levels,
+critical stream, automatic mining and refill clocks. Live primitive contracts
+preserve per-hit rewards/effects and existing phases; flat save fragments and
+Reforge retention are unchanged. All 84 required checks passed on official Godot
+4.4.1; 133 historical traces and seed-77 pacing match. Independent review approved
+after completing missing-provider payment preflight. Fresh/progressed Mine/Forge
+phone/desktop captures inspected externally.
+See [Mining report](development/COMPONENT-MINING-2026-12-02.md).
+Next: Prestige/Bench/Heirlooms and aggregate persistence/clock/away ownership audit.
+Stage 2 is incomplete; Stage 3 remains gated. No pushes, PRs or merges.

@@ -39,7 +39,7 @@ func _mining() -> void:
 	check(s.stats.total("ore") == 0, "damaging a rock gives nothing yet")
 	for n in range(100):
 		s.strike(0)
-	check(s.stats.total("ore") == s.mining.ores[0] and s.stats.total("ore") > 0, "ore from a broken rock is counted")
+	check(s.stats.total("ore") == s.mining.ores()[0] and s.stats.total("ore") > 0, "ore from a broken rock is counted")
 	var mined: int = s.stats.total("ore")
 	preload("res://tests/component_fixture.gd").chests(s, "caches", 0)
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 1000)
@@ -49,8 +49,8 @@ func _mining() -> void:
 
 func _forge() -> void:
 	var s = Session.new()
-	s.mining.ores[0] = 12
-	s.mining.ores[1] = 5
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],12)
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[1],5)
 	check(s.refine_all() == 3, "a batch starts")
 	s.advance(s.refinery.duration() - 1)
 	check(s.stats.total("bars") == 0, "an unfinished batch is not counted")
@@ -94,7 +94,7 @@ func _saving() -> void:
 	var state: Dictionary = JSON.parse_string(codec.encode(s, 1))
 	state.erase("stats")
 	var loaded = codec.decode(JSON.stringify(state)).session
-	check(loaded.stats.total("ore") == 0 and loaded.stats.view({}).best_floor == 1 and loaded.best_floor() == loaded.mining.deepest, "an earlier save starts at zero")
+	check(loaded.stats.total("ore") == 0 and loaded.stats.view({}).best_floor == 1 and loaded.best_floor() == loaded.mining.deepest(), "an earlier save starts at zero")
 	# Damaged totals never cost the player the save.
 	for odd in [null, "none", [], 4]:
 		state.stats = odd
@@ -105,12 +105,12 @@ func _saving() -> void:
 
 func _reforging() -> void:
 	var s = Session.new()
-	s.mining.deepest = PrestigeBalance.gate_level + 3
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level + 3})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level + 3))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	preload("res://tests/component_fixture.gd").statistics(s, "ore", 44)
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforges")
-	check(s.mining.deepest == 1 and s.best_floor() == PrestigeBalance.gate_level + 3 and s.stats.total("ore") == 44, "Reforge keeps the totals and the deepest floor ever")
+	check(s.mining.deepest() == 1 and s.best_floor() == PrestigeBalance.gate_level + 3 and s.stats.total("ore") == 44, "Reforge keeps the totals and the deepest floor ever")
 	check(codec.decode(codec.encode(s, 1)).session.best_floor() == PrestigeBalance.gate_level + 3, "also after a reload")
 
 func _screen() -> void:

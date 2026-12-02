@@ -24,7 +24,7 @@ func _run() -> void:
 	check(main.guide_panel.visible and g.step() == g.ORE, "new player sees the first objective")
 	main.guide_toggle.pressed.emit()
 	for index in range(5):
-		while s.mining.nodes[index] > 0:
+		while s.mining.nodes()[index] > 0:
 			main.mine_floor.strike_requested.emit(index)
 	check(g.paused() and g.step() == g.ORE, "skipping allows normal play")
 	var loaded: Dictionary = codec.decode(codec.encode(s, 10))
@@ -44,8 +44,8 @@ func _run() -> void:
 	main._process(30.0)
 	check(g.step() == g.CACHE and s.bastion.best()[0] == 1, "first wave credited")
 	main.guide_go.pressed.emit()
-	for index in range(s.mining.nodes.size()):
-		while s.mining.nodes[index] > 0:
+	for index in range(s.mining.nodes().size()):
+		while s.mining.nodes()[index] > 0:
 			main.mine_floor.strike_requested.emit(index)
 	main.cache_meter.pressed.emit()
 	check(g.step() == g.DRILL, "opened cache credited")

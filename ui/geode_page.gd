@@ -64,7 +64,7 @@ static func many(count: int, word: String) -> String:
 # "3 Ferrite bars", "40 Cogs" or "120 XP".
 static func reward_text(s, kind: String, amount: int) -> String:
 	match kind:
-		"bars": return "%d %s" % [amount, Materials.item_name(Materials.tier_of(s.mining.deepest), amount)]
+		"bars": return "%d %s" % [amount, Materials.item_name(Materials.tier_of(s.mining.deepest()), amount)]
 		"cogs": return many(amount, "Cog")
 	return "%d XP" % amount
 

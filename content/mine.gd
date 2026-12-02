@@ -15,3 +15,9 @@ static func health_for(value: int) -> float:
 	return ceil(base_health_for(value) * MineBalance.rock_percent / 100.0)
 
 # Every rock on a floor holds the same ore; deeper floors hold better ore.
+
+const AUTO_MARKS:int=10
+const FARM_CRIT_PERCENT:int=preload("res://content/farm.gd").CRIT_PERCENT
+const LIMIT:int=9223372036854775807
+const LATER_LEVELS:Array[String]=["swing","sweep","aim","impact","study","grease","salvage"]
+const RESET_LEVELS:Array[String]=["drill","swing","sweep","aim","impact","prospect","study","grease","salvage"]

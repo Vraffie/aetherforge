@@ -109,13 +109,13 @@ func _slots_and_shards() -> void:
 func _effects() -> void:
 	var s = Session.new()
 	var v = s.ventures
-	s.damage = 100
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":100})
 	var strike: int = s.strike_damage()
-	var ore: int = s.mining.ore_percent
+	var ore: int = s.mining.ore_percent()
 	preload("res://tests/component_fixture.gd").finds_value(v,"owned","card_pickman",2)
 	preload("res://tests/component_fixture.gd").finds_value(v,"owned","relic_lantern",1)
 	v.changed(s)
-	check(s.strike_damage() == strike and s.mining.ore_percent == ore * 104 / 100, "a card waits for its slot, a relic works at once")
+	check(s.strike_damage() == strike and s.mining.ore_percent() == ore * 104 / 100, "a card waits for its slot, a relic works at once")
 	v.equip(s, "card_pickman")
 	check(s.strike_damage() == strike * 110 / 100, "an equipped card adds damage")
 	preload("res://tests/component_fixture.gd").finds_value(v,"owned","relic_whetheart",7)
@@ -149,7 +149,7 @@ func _saving() -> void:
 	check(not back.is_empty(), "the save reads")
 	var v = back.session.ventures
 	check(v.finds_view().owned == s.ventures.finds_view().owned and v.finds_view().equipped == s.ventures.finds_view().equipped and v.finds_view().dry == s.ventures.finds_view().dry and v.finds_view().tries == s.ventures.finds_view().tries and v.finds_view().found == s.ventures.finds_view().found and v.wallet_view() == s.ventures.wallet_view() and v.finds_view().counts == s.ventures.finds_view().counts and v.finds_view().history == s.ventures.finds_view().history, "everything comes back")
-	check(back.session.strike_damage() == s.strike_damage() and back.session.mining.ore_percent == s.mining.ore_percent, "bonuses come back")
+	check(back.session.strike_damage() == s.strike_damage() and back.session.mining.ore_percent() == s.mining.ore_percent(), "bonuses come back")
 	var data: Dictionary = JSON.parse_string(raw)
 	data.erase("ventures")
 	var old: Dictionary = Codec.new().decode(JSON.stringify(data))
@@ -161,7 +161,7 @@ func _saving() -> void:
 	check(v.finds_view().owned == {"relic_seal": 2} and v.finds_view().equipped.is_empty() and v.held("shards") == 0 and v.finds_view().dry.is_empty() and v.finds_view().history.is_empty(), "bad values are dropped")
 	s.reforges = 0
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
-	s.mining.deepest = PrestigeBalance.gate_level
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	var owned: Dictionary = s.ventures.finds_view().owned.duplicate()
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.ventures.finds_view().owned == owned, "a Reforge keeps collections")
@@ -202,8 +202,8 @@ func _stocks() -> void:
 	check(jobs.state_view().ready.get("parcel", 0) == 1, "then it waits")
 	_run(s, 18000 * 20)
 	check(jobs.state_view().ready.parcel == 16 and not jobs.state_view().left.has("parcel"), "parcels stop at the store")
-	var ore: int = s.mining.ores[0]
-	check(jobs.collect(s, "parcel") and s.mining.ores[0] == ore + 960 and s.ventures.held("scrip") == 16, "all are collected at once")
+	var ore: int = s.mining.ores()[0]
+	check(jobs.collect(s, "parcel") and s.mining.ores()[0] == ore + 960 and s.ventures.held("scrip") == 16, "all are collected at once")
 	check(not jobs.collect(s, "parcel"), "nothing left to collect")
 	_run(s, 1)
 	check(jobs.state_view().left.has("parcel"), "it fills again")
@@ -217,24 +217,24 @@ func _machines() -> void:
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 4)
 	var jobs = s.ventures.jobs
 	check(not jobs.start(s, "kiln"), "no ore, no start")
-	s.mining.ores[0] = 1000
-	check(jobs.start(s, "kiln") and s.mining.ores[0] == 920, "a start is paid")
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],1000)
+	check(jobs.start(s, "kiln") and s.mining.ores()[0] == 920, "a start is paid")
 	check(jobs.start(s, "kiln") and jobs.start(s, "kiln") and jobs.start(s, "kiln") and not jobs.start(s, "kiln"), "three may queue")
-	check(s.mining.ores[0] == 680 and jobs.state_view().queued.kiln == 3, "queued starts are paid at once")
+	check(s.mining.ores()[0] == 680 and jobs.state_view().queued.kiln == 3, "queued starts are paid at once")
 	check(not jobs.toggle_repeat(s, "kiln"), "repeat is earned")
 	_run(s, 3000 * 4)
 	check(jobs.state_view().ready.kiln == 4 and jobs.state_view().runs.kiln == 4 and not jobs.state_view().left.has("kiln"), "the queue runs through")
 	check(jobs.collect(s, "kiln") and s.ventures.held("fuel") == 4, "the kiln gives fuel")
-	check(jobs.toggle_repeat(s, "kiln") and jobs.state_view().left.has("kiln") and s.mining.ores[0] == 600, "repeat starts an idle machine")
+	check(jobs.toggle_repeat(s, "kiln") and jobs.state_view().left.has("kiln") and s.mining.ores()[0] == 600, "repeat starts an idle machine")
 	_run(s, 3000 * 30)
-	check(jobs.state_view().ready.kiln == 8 and s.mining.ores[0] < 80, "it repeats while it can be paid")
-	s.mining.ores[0] = 80
+	check(jobs.state_view().ready.kiln == 8 and s.mining.ores()[0] < 80, "it repeats while it can be paid")
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],80)
 	_run(s, 1)
 	check(jobs.state_view().left.has("kiln"), "and picks up when ore returns")
 	check(jobs.toggle_repeat(s, "kiln") and not jobs.state_view().repeating.has("kiln"), "repeat turns off")
 	check(not jobs.start(s, "forage") and not jobs.start(s, "parcel") and not jobs.start(s, "nothing"), "only open work starts")
 	var damage: int = 0
-	s.damage = 100
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":100})
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":100000})
 	s.automata.buy_automaton()
 	damage = s.automaton_damage(0)
@@ -255,18 +255,18 @@ func _teams_and_trades() -> void:
 	preload("res://tests/component_fixture.gd").finds_value(s.ventures,"owned","pet_mole",1)
 	check(not jobs.start(s, "survey"), "the team is out")
 	_run(s, 18000)
-	var ore: int = s.mining.ores[0]
+	var ore: int = s.mining.ores()[0]
 	var scrip: int = s.ventures.held("scrip")
-	check(jobs.collect(s, "forage") and s.mining.ores[0] >= ore + 172 and s.ventures.count("expedition") == 1, "companion levels add to the pay")
+	check(jobs.collect(s, "forage") and s.mining.ores()[0] >= ore + 172 and s.ventures.count("expedition") == 1, "companion levels add to the pay")
 	check(s.ventures.held("scrip") >= scrip + 1, "scrip arrives")
 	check(jobs.start(s, "survey"), "the team is free")
 	_run(s, 12000)
 	check(jobs.state_view().ready.get("visitor", 0) >= 1, "a visitor passes")
-	s.mining.ores[0] = 199
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],199)
 	check(not jobs.can_trade(s, "visitor"), "a trade costs ore")
-	s.mining.ores[0] = 200
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],200)
 	scrip = s.ventures.held("scrip")
-	check(jobs.trade(s, "visitor") and s.mining.ores[0] == 0 and s.ventures.held("scrip") == scrip + 4 and s.ventures.count("visit") == 1, "ore buys scrip")
+	check(jobs.trade(s, "visitor") and s.mining.ores()[0] == 0 and s.ventures.held("scrip") == scrip + 4 and s.ventures.count("visit") == 1, "ore buys scrip")
 	for i in range(8):
 		preload("res://tests/component_fixture.gd").job_value(s,"ready","visitor",1)
 		jobs.collect(s, "visitor")
@@ -307,7 +307,7 @@ func _job_saving() -> void:
 	var s = Session.new()
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 7)
 	var jobs = s.ventures.jobs
-	s.mining.ores[0] = 5000
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],5000)
 	preload("res://tests/component_fixture.gd").job_value(s,"runs","kiln",3)
 	check(jobs.start(s, "kiln") and jobs.start(s, "kiln") and jobs.toggle_repeat(s, "kiln"), "set work going")
 	s.ventures.give("fuel", 3)
@@ -327,7 +327,7 @@ func _job_saving() -> void:
 	var many = Session.new()
 	for each in [one, many]:
 		preload("res://tests/component_fixture.gd").statistics(each, "best_floor", 7)
-		each.mining.ores[0] = 5000
+		preload("res://tests/component_fixture.gd").mining_path(each.mining,"ores",[0],5000)
 		preload("res://tests/component_fixture.gd").job_value(each,"runs","cast",3)
 		each.ventures.jobs.toggle_repeat(each, "cast")
 	for i in range(30):
@@ -337,7 +337,7 @@ func _job_saving() -> void:
 	check(one.ventures.encode() == many.ventures.encode(), "batches and single ticks agree")
 	s.reforges = 0
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
-	s.mining.deepest = PrestigeBalance.gate_level
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	var running: Dictionary = jobs.state_view().left.duplicate()
 	check(Reforge.apply(s, Reforge.preview(s).revision) and jobs.state_view().left == running, "a Reforge keeps the work")
@@ -366,13 +366,13 @@ func _rank_tables() -> void:
 func _ranks() -> void:
 	var s = Session.new()
 	var v = s.ventures
-	s.mining.ores[0] = 100000
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],100000)
 	check(not s.raise_rank("statue_miner"), "no screen yet")
 	preload("res://tests/component_fixture.gd").finds_value(v,"owned","card_pickman",1)
 	var before: int = s.strike_damage()
-	var ore: int = s.mining.ores[0]
-	check(s.raise_rank("statue_miner") and v.bonus("damage") == 2 and s.mining.ores[0] == ore - 150, "a statue level")
-	check(s.raise_rank("statue_miner") and s.mining.ores[0] == ore - 450, "each level costs more")
+	var ore: int = s.mining.ores()[0]
+	check(s.raise_rank("statue_miner") and v.bonus("damage") == 2 and s.mining.ores()[0] == ore - 150, "a statue level")
+	check(s.raise_rank("statue_miner") and s.mining.ores()[0] == ore - 450, "each level costs more")
 	v.give("shards", 100)
 	check(not s.raise_rank("gild_miner") and v.ranks.missing(s.rank_frame(), Ranks.rank("gild_miner")) != "", "gilding waits")
 	for i in range(8):
@@ -396,7 +396,7 @@ func _ranks() -> void:
 	var levels: Dictionary = v.ranks.levels_view().duplicate()
 	s.reforges = 0
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
-	s.mining.deepest = PrestigeBalance.gate_level
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	check(Reforge.apply(s, Reforge.preview(s).revision) and v.ranks.levels_view() == levels, "a Reforge keeps ranks")
 
@@ -405,7 +405,7 @@ func _spells_and_stars() -> void:
 	var v = s.ventures
 	var jobs = v.jobs
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
-	s.mining.ores[0] = 100000
+	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],100000)
 	v.give("reagent", 100)
 	check(not jobs.start(s, "spell_edge"), "a spell needs the arcanist")
 	check(s.raise_rank("arcanist") and jobs.start(s, "spell_edge") and v.bonus("damage") == 30, "casting")
@@ -439,14 +439,14 @@ func _shells_and_study() -> void:
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"count":1})
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"worn":["breaker"]})
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"shells":["breaker"]})
-	s.damage = 10
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":10})
 	var plain: int = s.automaton_damage(0)
 	check(s.raise_rank("tune_breaker") and s.automaton_damage(0) > plain, "plating adds to the shell")
 	# The two newer shells change what their wearer brings back.
 	var gains: Dictionary = {}
 	for shell in ["", "scholar", "tinker"]:
 		var each = Session.new()
-		each.damage = 100
+		preload("res://tests/component_fixture.gd").mining(each.mining,{"damage":100})
 		preload("res://tests/component_fixture.gd").automata(each.automata,{"count":1})
 		preload("res://tests/component_fixture.gd").automata(each.automata,{"worn":[shell]})
 		for i in range(200):

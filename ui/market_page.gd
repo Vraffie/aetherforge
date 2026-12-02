@@ -132,7 +132,7 @@ func show_state(s) -> void:
 	var total := 0
 	var any := false
 	for tier in range(Materials.BARS):
-		var held: int = s.mining.ores[tier]
+		var held: int = s.mining.ores()[tier]
 		sale_rows[tier].visible = held > 0
 		if held == 0:
 			continue

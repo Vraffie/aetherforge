@@ -120,28 +120,28 @@ func _mine() -> void:
 	var d := _state()
 	var damage: int = UpgradeBalance.tracks.pickaxe.max + 15
 	d.damage = damage
-	_keeps(d, "pickaxe above the top", func(s): return s.damage, damage)
+	_keeps(d, "pickaxe above the top", func(s): return s.mining.damage(), damage)
 	d = _state()
 	var health := Grid.health_for(1)
 	d.nodes[0] = Large.to_text(health * 3)
-	_cuts(d, "rock healthier than the floor allows", func(s): return s.mining.nodes[0], health)
+	_cuts(d, "rock healthier than the floor allows", func(s): return s.mining.nodes()[0], health)
 	d = _state()
 	d.version = 6
 	d.nodes = d.nodes.map(func(_text): return health * 3)
-	_cuts(d, "older rock healthier than the floor allows", func(s): return s.mining.nodes[0], health)
+	_cuts(d, "older rock healthier than the floor allows", func(s): return s.mining.nodes()[0], health)
 	d = _state()
 	d.auto = true
 	d.automation_unlocked = true
 	d.auto_ticks = HIGH
 	var early = _read(d)
-	check(early != null and early.auto_ticks == MineBalance.strike_ticks - 1, "automatic swing timer cut")
+	check(early != null and early.mining.auto_ticks() == MineBalance.strike_ticks - 1, "automatic swing timer cut")
 	d = _state()
 	d.respawn_ticks = HIGH
 	early = _read(d)
-	check(early != null and early.respawn_ticks == early.respawn_delay() - 1, "refill timer cut")
+	check(early != null and early.mining.respawn_ticks() == early.respawn_delay() - 1, "refill timer cut")
 	d = _state()
 	d.crit = {"rolls": "200", "dry": 150}
-	_cuts(d, "critical misses", func(s): return s.crit.rolls, 200)
+	_cuts(d, "critical misses", func(s): return s.mining.crit().rolls, 200)
 	d = _state()
 	var xp: int = PlayerLevel.total_for(PlayerLevel.MAX_LEVEL) + 5000
 	d.xp = xp
@@ -163,9 +163,9 @@ func _forge_and_chests() -> void:
 		if d.levels.has(id) and id != "feeder":
 			d.levels[id] = UpgradeBalance.tracks[id].max + 5
 	var want := {}
-	for id in Session.new().levels:
+	for id in Session.new().mining.levels():
 		want[id] = UpgradeBalance.tracks[id].max + 5
-	_keeps(d, "forge and drill levels above the top", func(s): return s.levels, want)
+	_keeps(d, "forge and drill levels above the top", func(s): return s.mining.levels(), want)
 	# More caches and coffers opened than today's rock counts would give.
 	d = _state()
 	d.chests = {"rocks": "40", "caches": "10", "coffers": 9}

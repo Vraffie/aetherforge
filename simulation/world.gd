@@ -1,4 +1,8 @@
 extends RefCounted
+const Mining=preload("res://components/mining/component.gd")
+const MiningContext=preload("res://contracts/mining_context.gd")
+const SkillTree=preload("res://domains/skills/skill_tree.gd")
+const Heirlooms=preload("res://domains/prestige/heirlooms.gd")
 const GuardiansOwner=preload("res://components/guardians/component.gd")
 const LegacyGuardians=preload("res://domains/mining/guardians.gd")
 const GuardianFrame=preload("res://contracts/guardian_frame.gd")
@@ -138,10 +142,10 @@ static func bind_goals(ventures, goals) -> void:
 static func bind_goal_reset(ventures, reset: Callable) -> void:
 	ventures.goals.provider().bind_trial_reset(reset)
 static func goals_clock_frame(session) -> Dictionary:
-	return GoalsFrame.clock(session.sim_ticks,session.mining.floor_number,session.bastion.summary())
+	return GoalsFrame.clock(session.sim_ticks,session.mining.floor_number(),session.bastion.summary())
 static func goals_progress_frame(session) -> Dictionary:
 	var facts:=goals_clock_frame(session)
-	facts.merge({"best_floor":session.best_floor(),"deepest":session.mining.deepest,"current_level":session.player_level(),"reforges":session.reforges,"bench_since":session.bench.since,"metrics":{
+	facts.merge({"best_floor":session.best_floor(),"deepest":session.mining.deepest(),"current_level":session.player_level(),"reforges":session.reforges,"bench_since":session.bench.since,"metrics":{
 		"rocks":session.chests.count("rocks"),"floor":session.best_floor(),"level":session.best_level(),"guardians":session.guardians.beaten(),"bars":session.stats.total("bars"),"cogs":session.stats.total("cogs"),"automatons":session.automata.count(),"waves":session.bastion.cleared_waves(),"geodes":session.ventures.count("geode"),"reforges":session.reforges,"finds":session.ventures.finds_view().owned.size()}})
 	return facts
 
@@ -159,8 +163,8 @@ static func job_fact(session, key: String, id: String) -> int:
 		"companions": return session.ventures.owned_in("companions") if session.ventures!=null else 0
 		"companion_levels": return session.ventures.levels_in("companions") if session.ventures!=null else 0
 		"bonus": return session.ventures.bonus(id) if session.ventures!=null else 0
-		"cog_factor": return Swarm.rock_cogs(session.mining.deepest) if session.mining!=null else 0
-		"xp_factor": return ProgressionBalance.rock_xp[Materials.tier_of(session.mining.deepest)] if session.mining!=null else 0
+		"cog_factor": return Swarm.rock_cogs(session.mining.deepest()) if session.mining!=null else 0
+		"xp_factor": return ProgressionBalance.rock_xp[Materials.tier_of(session.mining.deepest())] if session.mining!=null else 0
 		"keg_room": return maxi(0,session.kegs.capacity(session.keg_effects())-session.kegs.count("stored")) if session.kegs!=null else 0
 	return 0
 static func job_delivery_ready(session, rewards: Array, events: Array) -> bool:
@@ -183,9 +187,9 @@ static func job_delivery_ready(session, rewards: Array, events: Array) -> bool:
 static func job_grant(session, kind: String, amount: int) -> void:
 	match kind:
 		"ore":
-			var tier: int=Materials.tier_of(session.mining.deepest)
-			session.mining.ores[tier]+=mini(amount,JobContent.LIMIT-session.mining.ores[tier])
-		"bars": session.refinery.add(Materials.tier_of(session.mining.deepest),amount)
+			var tier: int=Materials.tier_of(session.mining.deepest())
+			session.mining.credit_ore(tier,amount)
+		"bars": session.refinery.add(Materials.tier_of(session.mining.deepest()),amount)
 		"cogs": session.automata.credit_cogs(amount)
 		"xp": session.gain_xp(amount*PlayerLevel.POINT)
 		"kegs": session.kegs.receive(amount)
@@ -215,9 +219,9 @@ static func farm_fact(session, key: String, id: String) -> int:
 		"rank": return job_fact(session,"rank",id)
 		"best_floor": return session.best_floor() if session.mining!=null and session.stats!=null else 0
 		"epoch": return session.reforges
-		"tier": return Materials.tier_of(session.mining.deepest) if session.mining!=null else 0
+		"tier": return Materials.tier_of(session.mining.deepest()) if session.mining!=null else 0
 		"seed": return session.heirloom_seed
-		"floor": return session.mining.floor_number if session.mining!=null else 0
+		"floor": return session.mining.floor_number() if session.mining!=null else 0
 		"forge_remaining": return session.refinery.remaining() if session.refinery!=null else 0
 		"kegs_open": return int(session.kegs_open()) if session.kegs!=null and session.mining!=null and session.stats!=null else 0
 		"keg_room": return job_fact(session,"keg_room","")
@@ -231,7 +235,7 @@ static func farm_can_refund(session, costs: Dictionary, _tier: int) -> bool:
 		elif session.ventures==null or session.ventures.currency_port()==null: return false
 	return true
 static func farm_refund(session, kind: String, amount: int, tier: int) -> void:
-	if kind=="ore": session.mining.ores[tier]+=mini(amount,FarmContent.LIMIT-session.mining.ores[tier])
+	if kind=="ore": session.mining.credit_ore(tier,amount)
 	elif kind.begins_with("bar"): session.refinery.add(kind.trim_prefix("bar").to_int(),amount)
 	else: session.ventures.give(kind,amount)
 static func farm_operation(session, kind: String, amount: int, apply: bool) -> bool:
@@ -271,17 +275,16 @@ static func bind_market_provider(adapter, owner) -> void:
 	adapter.attach_provider(owner)
 static func market_fact(session, key: String, tier: int) -> int:
 	match key:
-		"ore_count": return session.mining.ores.size() if session.mining!=null else 0
-		"ore": return session.mining.ores[tier] if session.mining!=null and tier>=0 and tier<session.mining.ores.size() else 0
+		"ore_count": return session.mining.ores().size() if session.mining!=null else 0
+		"ore": return session.mining.ores()[tier] if session.mining!=null and tier>=0 and tier<session.mining.ores().size() else 0
 		"scales": return session.bench.bonus("scales") if session.bench!=null else 0
 		"gold_bonus": return session.veins.bonus("gold") if session.veins!=null else 0
 		"mining_ready": return int(session.mining!=null)
-		"deepest_tier": return Materials.tier_of(session.mining.deepest) if session.mining!=null else 0
+		"deepest_tier": return Materials.tier_of(session.mining.deepest()) if session.mining!=null else 0
 	return 0
 static func market_take_ore(session, tier: int, amount: int) -> bool:
-	if session.mining==null or tier<0 or tier>=session.mining.ores.size() or amount<0 or session.mining.ores[tier]<amount: return false
-	session.mining.ores[tier]-=amount
-	return true
+	if session.mining==null or tier<0 or tier>=session.mining.ores().size() or amount<0 or session.mining.ores()[tier]<amount: return false
+	return session.mining.take_ores([[tier,amount]])
 static func market_context(session):
 	if session==null: return MarketContext.new()
 	return MarketContext.new(func(key,tier):return market_fact(session,key,tier),func(tier,amount):return market_take_ore(session,tier,amount),stock_payment(session.refinery))
@@ -326,7 +329,7 @@ static func create_guide():
 	adapter.attach(create_guide_owner())
 	return adapter
 static func guide_frame(s)->Dictionary:
-	return GuideFrame.make(s.chests.count("rocks") if s.chests!=null else 0,s.chests.count("caches") if s.chests!=null else 0,s.refinery.stock()[0] if s.refinery!=null else 0,s.damage,s.automata.count() if s.automata!=null else 0,s.bastion.best()[0] if s.bastion!=null else 0,s.bastion.marks() if s.bastion!=null else 0,s.automation_unlocked,s.auto_enabled)
+	return GuideFrame.make(s.chests.count("rocks") if s.chests!=null else 0,s.chests.count("caches") if s.chests!=null else 0,s.refinery.stock()[0] if s.refinery!=null else 0,s.mining.damage(),s.automata.count() if s.automata!=null else 0,s.bastion.best()[0] if s.bastion!=null else 0,s.bastion.marks() if s.bastion!=null else 0,s.mining.automation_unlocked(),s.mining.auto_enabled())
 
 static func create_guide_owner():
 	return Guide.new()
@@ -340,25 +343,12 @@ static func create_automata():
 static func create_forge():
 	return Forge.new()
 static func forge_ore_costs(session,costs:Array)->Dictionary:
-	if session==null or session.mining==null:return {"valid":false}
-	var total:Dictionary={}
-	for row in costs:
-		if not row is Array or row.size()!=2 or not row[0] is int or not row[1] is int:return {"valid":false}
-		var tier:int=row[0]
-		var amount:int=row[1]
-		if tier<0 or tier>=session.mining.ores.size() or amount<0 or amount>ForgeContent.LIMIT-total.get(tier,0):return {"valid":false}
-		total[tier]=total.get(tier,0)+amount
-	for tier in total:
-		if session.mining.ores[tier]<total[tier]:return {"valid":false}
-	return {"valid":true,"costs":total}
+	return {"valid":session!=null and session.mining!=null and session.mining.can_take_ores(costs)}
 static func forge_take_ores(session,costs:Array)->bool:
-	var checked:=forge_ore_costs(session,costs)
-	if not checked.valid:return false
-	for tier in checked.costs:session.mining.ores[tier]-=checked.costs[tier]
-	return true
+	return session!=null and session.mining!=null and session.mining.take_ores(costs)
 static func forge_ore_stock(session):
 	if session==null:return OreStock.new()
-	return OreStock.new(func():return session.mining.ores.duplicate() if session.mining!=null else [],StockPayment.new(func(costs):return forge_ore_costs(session,costs).valid,func(costs):return forge_take_ores(session,costs)))
+	return OreStock.new(func():return session.mining.ores().duplicate() if session.mining!=null else [],StockPayment.new(func(costs):return forge_ore_costs(session,costs).valid,func(costs):return forge_take_ores(session,costs)))
 
 static func create_bastion()->BastionOwner:
 	return BastionOwner.new()
@@ -416,4 +406,61 @@ static func guardian_frame(s)->Dictionary:
 	for provider in [s.mining,s.bench,s.ventures,s.skills,s.chests,s.research,s.market,s.lodes,s.veins]:
 		if provider==null:return GuardianFrame.make()
 	if s.ventures.farm==null or s.ventures.goals==null:return GuardianFrame.make()
-	return GuardianFrame.make(s.strike_damage(),s.strike_interval(),s.mining.deepest,s.bench.bonus("breaker"),s.ventures.farm.effect("guardian"))
+	return GuardianFrame.make(s.strike_damage(),s.strike_interval(),s.mining.deepest(),s.bench.bonus("breaker"),s.ventures.farm.effect("guardian"))
+
+static func create_mining():return Mining.new()
+static func mining_ready(s)->bool:
+	if s==null:return false
+	for provider in [s.mining,s.ventures,s.skills,s.chests,s.research,s.market,s.lodes,s.veins,s.stats,s.geodes,s.xp,s.guardians,s.bench,s.bastion,s.kegs,s.refinery]:
+		if provider==null:return false
+	return s.ventures.farm!=null and s.ventures.goals!=null
+static func mining_fact(s,key:String)->Variant:
+	match key:
+		"ready":return mining_ready(s)
+		"player_level":return s.player_level() if s.xp!=null else 0
+		"extra_cap":return s.extra_cap() if s.skills!=null else 0
+		"stock":return s.refinery.stock() if s.refinery!=null else []
+		"marks":return s.bastion.marks() if s.bastion!=null else 0
+		"seed":return s.heirloom_seed
+		"sharp":return s.ventures.bonus("sharp") if s.ventures!=null else 0
+		"keen":return s.chests.rank("keen") if s.chests!=null else 0
+		"spark":return SkillTree.pick(s.skills,"spark",SkillTree.SPARK_DAMAGE,0) if s.skills!=null else 0
+		"quiet_damage":return SkillTree.pick(s.skills,"quiet",SkillTree.QUIET_DAMAGE,0) if s.skills!=null else 0
+		"motherlode_damage":return SkillTree.pick(s.skills,"motherlode",SkillTree.MOTHERLODE_DAMAGE,100) if s.skills!=null else 100
+		"quiet_divisor":return SkillTree.pick(s.skills,"quiet",SkillTree.QUIET_DIVISOR,1) if s.skills!=null else 1
+		"maul":return s._heirloom_percent("maul")
+		"pulse":return Heirlooms.bonus(s.heirlooms,"pulse")
+		"research_damage":return 100+s.research.bonus("damage") if s.research!=null else 100
+		"venture_damage":return s.ventures.bonus("damage") if s.ventures!=null else 0
+		"farm_damage":return s.ventures.farm.effect("damage") if s.ventures!=null and s.ventures.farm!=null else 0
+		"market_damage":return s.market.bonus("damage") if s.market!=null else 0
+		"lode_edge":return s.lodes.bonus("edge") if s.lodes!=null else 0
+		"vein_damage":return s.veins.bonus("damage") if s.veins!=null else 0
+		"reach":return s.ventures.farm.effect("reach") if s.ventures!=null and s.ventures.farm!=null else 0
+		"auto_extra":return s.ventures.farm.extra("speed") if s.ventures!=null and s.ventures.farm!=null else 0
+		"auto_allowed":return s.ventures!=null and s.ventures.goals!=null and not s.ventures.goals.forbids("auto")
+	return null
+static func mining_notify(s,kind:String,event:Dictionary)->void:
+	if kind=="respawn":
+		s.ventures.farm.respawned(s)
+		return
+	var tier:int=event.tier
+	s.chests.record_rock()
+	s.geodes.record_rock(s.heirloom_seed)
+	s.lodes.collect(s.heirloom_seed,event.index,s.lode_percent())
+	s.veins.collect(s.heirloom_seed,tier)
+	var gained:int=ProgressionBalance.rock_xp[tier]*(PlayerLevel.POINT+10*event.study)*s._research_percent("xp")/100*(100+s.market.bonus("xp"))/100*(100+s.bench.bonus("lessons"))/100*(100+s.veins.bonus("xp"))/100
+	s.gain_xp(gained*(100+s.ventures.bonus("xp"))/100*(100+s.ventures.farm.effect("xp"))/100*event.xp_bonus/100)
+	s.stats.add("ore",event.ore)
+	s.ventures.event(s,"rock")
+static func mining_context(s):
+	if s==null:return MiningContext.new()
+	return MiningContext.new(func(key):return mining_fact(s,key),
+		func(kind):return s.ventures!=null and s.ventures.farm!=null and s.ventures.farm.roll(s,kind),
+		func(floor_number):return s.ventures.farm.ore_percent(floor_number) if s.ventures!=null and s.ventures.farm!=null else 100,
+		func(kind,event):mining_notify(s,kind,event),
+		func(amount):return s.ventures.goals.restrict(amount) if s.ventures!=null and s.ventures.goals!=null else amount,
+		func(costs):return s.refinery!=null and s.refinery.take_stock(costs),
+		func(amount):return s.bastion!=null and s.bastion.take_marks(amount),s.apply_bonuses)
+
+static func mining_header(d:Dictionary,current:bool)->Dictionary:return Mining.decode_header(d,current)
