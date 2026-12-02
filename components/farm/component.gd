@@ -190,6 +190,8 @@ func craft(context: Context, id: String) -> bool:
 # already settled those.
 
 func refunds(context: Context, index: int) -> bool:
+	if _recipe(_queue[index].id).has("inputs") and Ledger.decode(_queue[index].get("paid"), _queue[index].id).is_empty():
+		return false
 	return _queue[index].cycle == context.value("epoch")
 
 func cancel(context: Context, index: int) -> bool:
@@ -200,9 +202,9 @@ func cancel(context: Context, index: int) -> bool:
 	if entry.has("inputs"):
 		# Paid by receipt: it alone says what returns. A refund that cannot be paid in
 		# full changes nothing and keeps the work and its receipt. A missing or damaged
-		# receipt owes nothing, so the work can still be dropped.
+		# receipt cannot be refunded safely, so the cancel is refused and the work finishes.
 		var receipt: Dictionary=Ledger.decode(work.get("paid"), work.id)
-		if not receipt.is_empty() and _ledger(context).refund(receipt, context.value("epoch")).is_empty():
+		if receipt.is_empty() or _ledger(context).refund(receipt, context.value("epoch")).is_empty():
 			return false
 		_queue.remove_at(index)
 		return true
