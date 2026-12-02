@@ -1,103 +1,50 @@
 extends RefCounted
-# The market: ore sells for Gold, Gold buys gear, and contracts take bars for
-# pickaxe damage. A Reforge resets all of it. The numbers are in
-# content/balance/progression.gd.
-const Materials = preload("res://content/materials.gd")
-const Saved = preload("res://core/saved.gd")
-const ProgressionBalance = preload("res://content/balance/progression.gd")
-
-const PORTIONS: Array[int] = [10, 25, 50, 100] # Percent of an ore sold at once.
-const GOLD_MAX: int = 1000000000000000
-
-var gold: int = 0
-var gear: Dictionary = {"whetstone": 0, "sacks": 0, "notes": 0}
-var contracts: int = 0 # Filled since the last Reforge.
-var wanted: int = 0 # The bar the open contract asks for, set when it is offered.
-
-# How many of `held` ore a portion takes, rounded up so a small pile still sells.
+## Legacy stateless Market adapter; World supplies its owner.
+const Content=preload("res://content/market.gd")
+const PORTIONS=Content.PORTIONS
+const GOLD_MAX: int=Content.GOLD_MAX
+var _provider
+func _init(provider = null) -> void:
+	_provider=provider
+func provider():
+	return _provider
+func attach_provider(provider) -> void:
+	_provider=provider
+func state_view() -> Dictionary:
+	return _provider.state_view()
+func balance() -> int:
+	return _provider.balance()
+func gear_level(id: String) -> int:
+	return _provider.gear_level(id)
 static func portion(held: int, percent: int) -> int:
-	return held / 100 * percent + (held % 100 * percent + 99) / 100
+	return Content.portion(held,percent)
 
-# What selling a portion of one ore would take and pay: [ore, gold].
 func quote(s, tier: int, percent: int) -> Array[int]:
-	if tier < 0 or tier >= s.mining.ores.size() or not PORTIONS.has(percent):
-		return [0, 0] as Array[int]
-	var count := mini(portion(s.mining.ores[tier], percent), (GOLD_MAX - gold) / ProgressionBalance.market_prices[tier])
-	var paid: int = count * ProgressionBalance.market_prices[tier] * (100 + s.bench.bonus("scales")) / 100 * (100 + s.veins.bonus("gold")) / 100
-	return [count, mini(paid, GOLD_MAX - gold)] as Array[int]
+	return _provider.quote(s.market_context(),tier,percent)
 
-# Tier -1 sells that portion of every ore. Returns the Gold paid.
 func sell(s, tier: int, percent: int) -> int:
-	if tier == -1:
-		var total := 0
-		for each in range(s.mining.ores.size()):
-			total += sell(s, each, percent)
-		return total
-	var offer := quote(s, tier, percent)
-	if offer[0] == 0:
-		return 0
-	s.mining.ores[tier] -= offer[0]
-	gold += offer[1]
-	return offer[1]
+	return _provider.sell(s.market_context(),tier,percent)
 
-# Rises by the base price with every level: 40, 120, 240, 400 for a base of 40.
 func price(id: String) -> int:
-	if not ProgressionBalance.market_gear.has(id) or gear[id] >= ProgressionBalance.market_gear[id].max:
-		return 0
-	return ProgressionBalance.market_gear[id].cost * (gear[id] + 1) * (gear[id] + 2) / 2
+	return _provider.price(id)
 
 func buy(id: String) -> bool:
-	var cost := price(id)
-	if cost == 0 or gold < cost:
-		return false
-	gold -= cost
-	gear[id] += 1
-	return true
+	return _provider.buy(id)
 
-# What the gear, and for damage the filled contracts, add in percent.
 func bonus(effect: String) -> int:
-	var total := 0
-	for id in ProgressionBalance.market_gear:
-		if ProgressionBalance.market_gear[id].effect == effect:
-			total += ProgressionBalance.market_gear[id].amount * gear[id]
-	if effect == "damage":
-		total += ProgressionBalance.contract_damage * contracts
-	return total
+	return _provider.bonus(effect)
 
 func order_size() -> int:
-	return ProgressionBalance.contract_first_order + contracts
+	return _provider.order_size()
 
 func can_fill(s) -> bool:
-	return contracts < ProgressionBalance.contract_max and s.refinery.stock[wanted] >= order_size()
+	return _provider.can_fill(s.market_context())
 
-# The next one asks for the next material in turn, among those reached.
 func fill(s) -> bool:
-	if not can_fill(s):
-		return false
-	s.refinery.stock[wanted] -= order_size()
-	contracts += 1
-	wanted = contracts % (Materials.tier_of(s.mining.deepest) + 1)
-	return true
+	return _provider.fill(s.market_context())
 
 func encode() -> Dictionary:
-	return {"gold": str(gold), "gear": gear, "contracts": contracts, "wanted": wanted}
+	return _provider.encode()
 
-static func _whole(value: Variant, high: int) -> bool:
-	return (typeof(value) == TYPE_FLOAT or typeof(value) == TYPE_INT) and value >= 0 and value <= high and value == floor(value)
-
-# Missing in earlier saves. A value that cannot be right starts again from nothing:
-# the market is never a reason to refuse a save.
 func restore(saved: Variant) -> void:
-	if not saved is Dictionary:
-		return
-	var held: Variant = saved.get("gold")
-	if held is String and held.length() <= 16 and held.is_valid_int() and str(held.to_int()) == held and held.to_int() >= 0 and held.to_int() <= GOLD_MAX:
-		gold = held.to_int()
-	var levels: Variant = saved.get("gear")
-	if levels is Dictionary:
-		for id in ProgressionBalance.market_gear:
-			if Saved.level(levels.get(id)): # A level above today's top is kept.
-				gear[id] = int(levels[id])
-	if Saved.level(saved.get("contracts")) and _whole(saved.get("wanted"), Materials.BARS - 1):
-		contracts = int(saved.contracts)
-		wanted = int(saved.wanted)
+	_provider.restore(saved)

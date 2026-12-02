@@ -1,6 +1,9 @@
 extends RefCounted
 ## Composition for extracted owners. The legacy Session still composes owners
 ## not yet migrated; only this file constructs extracted components.
+const Market=preload("res://components/market/component.gd")
+const LegacyMarket=preload("res://domains/market/market.gd")
+const MarketContext=preload("res://contracts/market_context.gd")
 const FarmContent=preload("res://content/farm.gd")
 const Farm=preload("res://components/farm/component.gd")
 const LegacyFarm=preload("res://domains/ventures/farm.gd")
@@ -239,3 +242,24 @@ static func job_can_pay(session, costs: Dictionary) -> bool:
 			if session.refinery==null: return false
 		elif session.ventures==null or session.ventures.currency_port()==null: return false
 	return LegacyJobs.can_pay(session,costs)
+
+static func create_market():
+	return LegacyMarket.new(Market.new())
+static func bind_market_provider(adapter, owner) -> void:
+	adapter.attach_provider(owner)
+static func market_fact(session, key: String, tier: int) -> int:
+	match key:
+		"ore_count": return session.mining.ores.size() if session.mining!=null else 0
+		"ore": return session.mining.ores[tier] if session.mining!=null and tier>=0 and tier<session.mining.ores.size() else 0
+		"scales": return session.bench.bonus("scales") if session.bench!=null else 0
+		"gold_bonus": return session.veins.bonus("gold") if session.veins!=null else 0
+		"mining_ready": return int(session.mining!=null)
+		"deepest_tier": return Materials.tier_of(session.mining.deepest) if session.mining!=null else 0
+	return 0
+static func market_take_ore(session, tier: int, amount: int) -> bool:
+	if session.mining==null or tier<0 or tier>=session.mining.ores.size() or amount<0 or session.mining.ores[tier]<amount: return false
+	session.mining.ores[tier]-=amount
+	return true
+static func market_context(session):
+	if session==null: return MarketContext.new()
+	return MarketContext.new(func(key,tier):return market_fact(session,key,tier),func(tier,amount):return market_take_ore(session,tier,amount),stock_payment(session.refinery))

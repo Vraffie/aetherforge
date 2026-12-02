@@ -6,7 +6,6 @@ const Grid = preload("res://domains/mining/grid.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
-const Market = preload("res://domains/market/market.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const AutomataBalance = preload("res://content/balance/automata.gd")
@@ -124,7 +123,7 @@ static func losses(s) -> String:
 	var levels := 0
 	for id in RESET.levels:
 		levels += s.levels[id]
-	var text := "Right now: deepest floor %d back to 1, player level %d back to 1, pickaxe damage %d back to %d, %d ore, %d bars and alloys, %d Gold, %d Upgrade and Field kit levels." % [s.mining.deepest, s.player_level(), s.damage, 1 + s.bench.bonus("edge"), ore, bars, s.market.gold, levels]
+	var text := "Right now: deepest floor %d back to 1, player level %d back to 1, pickaxe damage %d back to %d, %d ore, %d bars and alloys, %d Gold, %d Upgrade and Field kit levels." % [s.mining.deepest, s.player_level(), s.damage, 1 + s.bench.bonus("edge"), ore, bars, s.market.balance(), levels]
 	if AutomataBalance.levels_reset_on_reforge:
 		text += " Also %d automaton upgrade levels." % (s.automata.power + s.automata.speed + s.automata.reach)
 	return text
@@ -164,7 +163,7 @@ static func apply(s, seen: String) -> bool:
 	s.ventures.goals.record_reforge(s, offer.temper_gain)
 	s.mining = Grid.new()
 	s.refinery = Refinery.new()
-	s.market = Market.new()
+	s.reset_market_provider()
 	s.damage = 1 + s.bench.bonus("edge")
 	s.bench.since = s.sim_ticks
 	s.guardians.stop()

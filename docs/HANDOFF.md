@@ -621,3 +621,16 @@ Cultivation and Provisions projections inspected outside repo, fresh/progressed.
 Fixtures use World/serializers; no production state setters. New chains and Stage 3
 remain deferred. Next: Market, then Research. Stage 2 remains incomplete. No push,
 PR or merge; final prestige/floor-limit migration still requires permission.
+
+## 2026-12-02: Stage 2 in progress — Market
+
+Farm is local commit `64ba301` (72/72 official Godot 4.4.1 checks). Market now owns
+four private fields and original sale/purchase/contract rules. World binds live
+stock/effect facts and atomic debits; UI/Ledger use detached queries. The original
+Reforge reset changes only its Market factory call and Gold projection, with no
+prestige rules moved. Import, 71 suites and startup pass (73/73); fifty-one
+historical whole-save/quote traces and seed-77 pacing remain identical.
+[Migration and evidence](development/COMPONENT-MARKET-2026-12-02.md). Fresh/progressed
+Market phone/desktop captures inspected outside repo. Next: Research; continue
+without routine confirmations. No new features or push/PR/merge. Stage 2 remains
+incomplete; prestige/floor-limit extraction stays last and requires permission.

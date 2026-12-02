@@ -275,7 +275,7 @@ func _market_and_research() -> void:
 	var gear: String = ProgressionBalance.market_gear.keys()[0]
 	var d := _state()
 	d.market = {"gold": "50", "gear": {gear: ProgressionBalance.market_gear[gear].max + 3}, "contracts": ProgressionBalance.contract_max + 7, "wanted": 0}
-	_keeps(d, "gear and contracts above the top", func(s): return [s.market.gear.get(gear), s.market.contracts], [ProgressionBalance.market_gear[gear].max + 3, ProgressionBalance.contract_max + 7])
+	_keeps(d, "gear and contracts above the top", func(s): return [s.market.state_view().gear.get(gear), s.market.state_view().contracts], [ProgressionBalance.market_gear[gear].max + 3, ProgressionBalance.contract_max + 7])
 	var open: Array = []
 	for project in Research.PROJECTS:
 		if project.needs.is_empty():

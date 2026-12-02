@@ -4,7 +4,6 @@ const PlayerLevel = preload("res://domains/player_level.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
 const Research = preload("res://domains/research/research.gd")
-const Market = preload("res://domains/market/market.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const Veins = preload("res://content/veins.gd")
@@ -35,7 +34,7 @@ var guide = preload("res://domains/guided_start.gd").new()
 var chests = World.create_chests()
 var geodes = World.create_geodes()
 var research = Research.new()
-var market = Market.new()
+var market = World.create_market()
 var guardians = Guardians.new()
 var lodes = World.create_lodes()
 var kegs = World.create_kegs()
@@ -737,3 +736,8 @@ func farm_context():
 	return World.farm_context(self)
 func venture_farm_changed() -> void:
 	ventures.changed(self)
+
+func market_context():
+	return World.market_context(self)
+func reset_market_provider() -> void:
+	market=World.create_market()

@@ -1223,3 +1223,11 @@ data, prices, caps, timing, time-away behavior and Reforge/refund rules remain
 unchanged. Current-epoch cancellation uses the original paid ore tier; after
 Reforge only crops return. No new recipes, bar routes or UI are introduced.
 [Migration and verification](development/COMPONENT-FARM-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Market owner
+
+Gold, gear and contract rotation now have a private Market owner. Existing sale
+caps, rounding, prices, effects, four-field saved data and Reforge reset remain
+unchanged. UI and Ledger use public queries. The existing Reforge reset delegates
+Market construction to World without moving prestige rules. No new gameplay.
+[Migration and verification](development/COMPONENT-MARKET-2026-12-02.md).

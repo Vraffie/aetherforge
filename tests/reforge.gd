@@ -409,7 +409,7 @@ func _honest_preview() -> void:
 	var offer: Dictionary = Reforge.preview(s)
 	check(offer.level_pay == 10 and offer.bonus_percent == 0 and offer.next_level == 21 and offer.next_gain == 11, "how the pay is made up")
 	check(offer.buys[0] == "Unlock Founder's Maul, +15% pickaxe damage (1 Temper)", "names what the Temper buys: %s" % [offer.buys])
-	check(offer.losing.contains("deepest floor 20") and offer.losing.contains("%d Gold" % s.market.gold), "names what is lost now")
+	check(offer.losing.contains("deepest floor 20") and offer.losing.contains("%d Gold" % s.market.balance()), "names what is lost now")
 	var page = Page.new()
 	page.show_state(s)
 	check(page.offer_label.text.contains("+10 Temper") and page.offer_label.text.contains("Level 21 would pay 11"), page.offer_label.text)

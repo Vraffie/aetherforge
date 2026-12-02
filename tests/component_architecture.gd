@@ -2,6 +2,7 @@ extends SceneTree
 ## Strict for extracted owners; legacy systems are not claimed migrated.
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
+	"components/market/component.gd":["content/market.gd","content/materials.gd","core/saved.gd","content/balance/progression.gd","contracts/market_context.gd"],
 	"components/farm/component.gd":["content/farm.gd","core/chance.gd","content/materials.gd","core/saved.gd","contracts/farm_context.gd"],
 	"components/jobs/component.gd":["content/jobs.gd","core/saved.gd","contracts/job_context.gd"],
 	"components/goals/component.gd":["content/goals.gd","core/saved.gd","core/large.gd","contracts/goals_frame.gd","contracts/currency_port.gd"],
@@ -16,6 +17,7 @@ const OWNERS: Dictionary={
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const SUPPORT: Dictionary={
+	"content/market.gd":[],"contracts/market_context.gd":["contracts/stock_payment.gd"],
 	"content/farm.gd":["content/jobs.gd"],"contracts/farm_context.gd":["contracts/job_costs.gd"],
 	"content/jobs.gd":["content/ranks.gd"],"contracts/job_context.gd":["contracts/job_costs.gd","contracts/job_rewards.gd"],"contracts/job_rewards.gd":[],
 	"content/goals.gd":["content/ventures.gd"],"contracts/goals_frame.gd":[],
@@ -109,6 +111,12 @@ static func violations(file: String, code: String) -> Array[String]:
 		if RegEx.create_from_string('\\bfarm\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Farm state access")
 		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.farm\\b').search_all(access):
 			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(access): out.append(file+": aliased Farm state access")
+	if file!="components/market/component.gd":
+		var raw: String="gold|gear|contracts|wanted|_gold|_gear|_contracts|_wanted"
+		if RegEx.create_from_string('\\bmarket\\.(?:'+raw+')\\b').search(access): out.append(file+": Market state access")
+		if RegEx.create_from_string('\\bmarket\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Market state access")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.market\\b').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:'+raw+')\\b').search(access): out.append(file+": aliased Market state access")
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -139,6 +147,7 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'var goals=s.ventures.goals\ngoals.run.clear()').is_empty(): failures.append("Goals state bypass missed")
 	if violations("ui/example.gd",'var work=s.ventures.jobs\nwork.left.clear()').is_empty(): failures.append("Jobs state bypass missed")
 	if violations("ui/example.gd",'var plants=s.ventures.farm\nplants.crops.clear()').is_empty(): failures.append("Farm state bypass missed")
+	if violations("ui/example.gd",'var shop=s.market\nshop.gold=1').is_empty(): failures.append("Market state bypass missed")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

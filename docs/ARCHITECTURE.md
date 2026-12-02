@@ -452,3 +452,21 @@ providers through World. The manifest now covers twelve owners and support modul
 recognized raw/reflective/aliased Farm access and all production import cycles.
 Legacy adapters and the remaining Session/provider bridges continue to shrink;
 Stage 2 is not complete. [Save, ordering and verification](development/COMPONENT-FARM-2026-12-02.md).
+
+## 2026-12-02: Market stock/effect facts and atomic debits
+
+`components/market/component.gd` imports only own Market content, shared Materials,
+core Saved, existing progression balance and `contracts/market_context.gd`.
+Market content imports no owner; MarketContext imports StockPayment only. World
+supplies live primitive ore/effect/floor facts and atomic ore/Forge debit ports.
+The owner uses no Session or sibling implementation, returns detached state,
+and owns its original four-field serializer/restore and reset policy.
+
+World constructs the owner and legacy stateless adapter. Session's existing
+Market creation/reset sites delegate to that factory; Reforge changes only its
+Market constructor call and Gold projection, leaving prestige rules in place.
+UI/Ledger use public balance/level/state queries. Normal action/event/bonus timing
+is unchanged; missing/refusing providers disable their tie before mutation.
+The manifest now enforces thirteen owners and their support imports, recognized
+Market state bypasses and all production import cycles.
+[Compatibility and evidence](development/COMPONENT-MARKET-2026-12-02.md).

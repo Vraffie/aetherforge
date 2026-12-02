@@ -66,7 +66,7 @@ func _effects() -> void:
 	check(s.xp == plain.xp * 2, "double XP at the top level")
 	check(s.market.quote(s, 0, 100)[1] == plain.market.quote(plain, 0, 100)[1] * 2, "double Gold at the top level")
 	var gold: int = s.market.quote(s, 0, 100)[1]
-	check(s.sell_ore(0, 100) and s.market.gold == gold, "the sale pays what it showed")
+	check(s.sell_ore(0, 100) and s.market.balance() == gold, "the sale pays what it showed")
 	check(s.guardians.blow(s) == s.guardians.blow(plain) * 2, "double damage to guardians at the top level")
 	deepen(s, 20)
 	s.bastion.best[0] = 1

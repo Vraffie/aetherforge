@@ -626,7 +626,7 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	preparations.text = working
 	preparations_box.visible = working != ""
 	var tier: int = model.mining.tier()
-	var amounts := {"ore":model.mining.ores[tier],"bar":model.refinery.stock[tier],"gold":model.market.gold,"marks":model.bastion.marks,"temper":model.temper,"floor":model.mining.floor_number}
+	var amounts := {"ore":model.mining.ores[tier],"bar":model.refinery.stock[tier],"gold":model.market.balance(),"marks":model.bastion.marks,"temper":model.temper,"floor":model.mining.floor_number}
 	for key in amounts:
 		hud_values[key].text = D.amount(amounts[key])
 		hud_values[key].tooltip_text = str(amounts[key])

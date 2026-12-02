@@ -122,7 +122,7 @@ func _play_everything() -> String:
 	run.call("open_all")
 	s.mining.ores[0] = 1000
 	run.call("sell_ore", {"tier": 0, "percent": 50})
-	s.market.gold = 1000
+	preload("res://tests/component_fixture.gd").market(s.market,{"gold":1000})
 	run.call("buy_gear", {"id": "whetstone"})
 	run.call("fill_contract")
 	run.call("challenge_guardian") # The first one, with floor 20 reached.

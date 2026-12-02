@@ -45,7 +45,7 @@ func _run() -> void:
 	s.refinery.start(s.mining.ores)
 	s.refinery.advance(24)
 	s.mining.ores[4] = 12450
-	s.market.gold = 5120
+	preload("res://tests/component_fixture.gd").market(s.market,{"gold":5120})
 	s.bastion.marks = 94
 	s.temper = 85
 	s.automata.cogs = 5000

@@ -87,7 +87,7 @@ func build(include_dependencies: bool = true) -> Dictionary:
 	for tier in range(Materials.BARS):
 		_op("mine.%d" % tier,[],[_one(ore(tier))],0,true,"domains/mining/grid.gd:strike","One ore before bonuses per rock on floors %d–%d; time depends on health/damage/swing/travel." % [Materials.first_floor(tier),Materials.first_floor(tier)+2])
 		_op("forge.%d" % tier,[_one(ore(tier),Progression.refine_cost)],[_one(stock(tier))],Progression.refine_ticks,true,"domains/industry/refinery.gd:start,advance","Manual Forge batch; ALL chosen bars finish together. Cost/time can be reduced by owned effects.")
-		_op("sell.%d" % tier,[_one(ore(tier))],[_one("gold",Progression.market_prices[tier])],0,true,"domains/market/market.gd:sell","Action, resets each Reforge.")
+		_op("sell.%d" % tier,[_one(ore(tier))],[_one("gold",Progression.market_prices[tier])],0,true,"components/market/component.gd:sell","Action, resets each Reforge.")
 	for index in range(Materials.ALLOYS.size()):
 		var alloy: Dictionary = Materials.ALLOYS[index]
 		_op("alloy."+alloy.name,[_one(stock(alloy.parts[0])),_one(stock(alloy.parts[1]))],[_one(stock(Materials.BARS+index))],0,true,"domains/excavation_session.gd:make_alloy","Manual Forge action; one of each bar.")
@@ -159,8 +159,8 @@ func _rule_edges() -> void:
 			_op("drop."+rows[1]+item.id,[],[_one(rows[1]+item.id)],0,true,"content/tactics.gd:DROPS","Wave/elite draws and won raids; odds/pity in DROPS; capped duplicates pay Marks.")
 			_op("equip."+rows[1]+item.id,[_one(rows[1]+item.id)],[],0,false,"domains/bastion/tactics.gd:loadout","Not consumed; bounded slot effects.",true)
 	for row in Tactics.RESEARCH: _op("tactics.study."+row.id,[_one("marks",row.marks)],[],0,false,"content/tactics.gd:RESEARCH")
-	_op("gold.gear",[_one("gold")],[],0,true,"domains/market/market.gd:buy","Finite gear per Reforge; price from progression balance.")
-	_op("market.contract",[_requirement(_all_bars(),1,"rotating reached material")],[],0,true,"domains/market/market.gd:fill","%d per run; reset each Reforge." % Progression.contract_max)
+	_op("gold.gear",[_one("gold")],[],0,true,"components/market/component.gd:buy","Finite gear per Reforge; price from progression balance.")
+	_op("market.contract",[_requirement(_all_bars(),1,"rotating reached material")],[],0,true,"components/market/component.gd:fill","%d per run; reset each Reforge." % Progression.contract_max)
 	_op("rock.xp",[],[_one("xp")],0,true,"domains/excavation_session.gd:_hit","Material-specific XP; level capped by beaten guardians.")
 	_op("level.growth",[_one("xp")],[],0,true,"domains/player_level.gd:level_for","Cumulative threshold, not debited; XP resets each Reforge.")
 	_op("rock.geode",[],[_one("geodes")],0,true,"components/geodes/component.gd:record_rock","Find probability/pity and rarity from drops balance.")

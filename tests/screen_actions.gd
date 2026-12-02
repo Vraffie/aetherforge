@@ -320,24 +320,24 @@ func _navigation() -> void:
 	check(s.openable() == 0 and saved() == 1 and main.geode_page.result_label.text.begins_with("Opened 2 geodes."), "the Geodes screen opens everything too")
 	main._open_screen("market")
 	var held: int = s.mining.ores[0]
-	var stock: int = s.refinery.stock[s.market.wanted]
+	var stock: int = s.refinery.stock[s.market.state_view().wanted]
 	s.mining.ores[0] = 100
-	s.refinery.stock[s.market.wanted] = 50
-	s.market.gold = 40
+	s.refinery.stock[s.market.state_view().wanted] = 50
+	preload("res://tests/component_fixture.gd").market(s.market,{"gold":40})
 	main._refresh()
 	main.market_page.portion_buttons[10].pressed.emit()
 	check(main.market_page.portion == 10 and saved() == 0, "choosing a portion changes nothing")
 	main.market_page.sale_buttons[0].pressed.emit()
-	check(s.mining.ores[0] == 90 and s.market.gold == 50 and saved() == 1, "selling saves")
+	check(s.mining.ores[0] == 90 and s.market.balance() == 50 and saved() == 1, "selling saves")
 	main.market_page.all_button.pressed.emit()
 	check(s.mining.ores[0] == 90 and main.market_page.all_button.text.begins_with("Tap again") and saved() == 0, "one tap does not sell everything")
 	main.market_page.all_button.pressed.emit()
 	check(s.mining.ores[0] == 81 and saved() == 1, "the second tap sells")
 	main.market_page.gear_buttons.whetstone.pressed.emit()
-	check(s.market.gear.whetstone == 1 and saved() == 1, "buying gear saves")
-	var filled: int = s.market.contracts
+	check(s.market.state_view().gear.whetstone == 1 and saved() == 1, "buying gear saves")
+	var filled: int = s.market.state_view().contracts
 	main.market_page.contract_button.pressed.emit()
-	check(s.market.contracts == filled + 1 and saved() == 1, "delivering saves")
+	check(s.market.state_view().contracts == filled + 1 and saved() == 1, "delivering saves")
 	s.mining.ores[0] = held
 	s.refinery.stock[0] = stock
 	main._open_screen("research")

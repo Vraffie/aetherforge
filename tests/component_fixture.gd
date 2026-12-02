@@ -164,3 +164,16 @@ static func farm_slot(adapter, slot: String, value: Dictionary) -> void:
 	var saved: Dictionary=adapter.encode()
 	saved.slots[slot]=value
 	farm(adapter,{"slots":saved.slots})
+
+static func market(adapter, updates: Dictionary) -> void:
+	var saved: Dictionary=adapter.encode()
+	for key in updates: saved[key]=str(updates[key]) if key=="gold" else updates[key]
+	var world=preload("res://simulation/world.gd")
+	var replacement=world.create_market()
+	replacement.restore(saved)
+	assert(replacement.encode()==saved,"invalid Market fixture")
+	world.bind_market_provider(adapter,replacement.provider())
+static func market_gear(adapter, id: String, value: int) -> void:
+	var saved: Dictionary=adapter.encode()
+	saved.gear[id]=value
+	market(adapter,{"gear":saved.gear})
