@@ -4,6 +4,9 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
+Next AI: read [the continuation handoff](development/NEXT-AI-HANDOFF-2026-12-02.md)
+for exact status, verification, pending stages and the separate bridge task.
+
 Current component work: 2026-12-02, `design/component-supply-chains`: Stage 2 is
 complete after final verification. Read the [final report](development/COMPONENT-STAGE2-2026-12-02.md).
 All work is local. Stop before Stage 3 or the separately queued bridge feature;
