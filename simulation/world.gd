@@ -110,6 +110,7 @@ static func create_ventures():
 	var wallet=create_wallet()
 	var currency=CurrencyPort.new(wallet.held,wallet.give,wallet.take)
 	var ventures=LegacyVentures.new(wallet,currency)
+	bind_venture_composition(ventures)
 	bind_jobs(ventures,create_jobs())
 	bind_ranks(ventures,create_ranks())
 	bind_finds(ventures,create_finds(currency))
@@ -144,9 +145,9 @@ static func job_costs(session):
 	return JobCosts.new(
 		func(costs):return job_can_pay(session,costs),
 		func(costs):
-			LegacyJobs.pay(session,costs)
+			legacy_job_pay(session,costs)
 			return true,
-		func(costs):return LegacyJobs.items_text(session,costs))
+		func(costs):return legacy_job_items_text(session,costs))
 
 static func create_goals(currency = null, note: Callable = Callable()):
 	return Goals.new(currency,note)
@@ -283,7 +284,7 @@ static func job_can_pay(session, costs: Dictionary) -> bool:
 		elif kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
 			if session.refinery==null: return false
 		elif session.ventures==null or session.ventures.currency_port()==null: return false
-	return LegacyJobs.can_pay(session,costs)
+	return legacy_job_can_pay(session,costs)
 
 static func create_market():
 	return LegacyMarket.new(Market.new())
@@ -717,3 +718,745 @@ static func save_ready(source)->bool:
 	for key in ["clock","mining","guide","navigation","stats","geodes","veins","ventures","tactics","research","market","guardians","lodes","kegs","bench","prestige","skills","automata","xp","bastion","refinery"]:
 		if source.get(key)==null:return false
 	return source.ventures.jobs!=null and source.ventures.ranks!=null and source.ventures.farm!=null and source.ventures.goals!=null
+
+# Cross-system coordination. Legacy Session holds provider handles only.
+const CoordUpgrades=preload("res://domains/mining/upgrades.gd")
+const CoordPlayerLevel=preload("res://domains/player_level.gd")
+const CoordRefinery=preload("res://domains/industry/refinery.gd")
+const CoordBastion=preload("res://domains/bastion/prototype.gd")
+const CoordGuardians=preload("res://domains/mining/guardians.gd")
+const CoordLadder=preload("res://domains/mining/ladder.gd")
+const CoordVeins=preload("res://content/veins.gd")
+const CoordMaterials=preload("res://content/materials.gd")
+const CoordHeirlooms=preload("res://domains/prestige/heirlooms.gd")
+const CoordBench=preload("res://domains/prestige/bench.gd")
+const CoordSkillTree=preload("res://domains/skills/skill_tree.gd")
+const CoordSwarm=preload("res://domains/automata/swarm.gd")
+const CoordAutomataBalance=preload("res://content/balance/automata.gd")
+const CoordScreens=preload("res://domains/screens.gd")
+const CoordLarge=preload("res://core/large.gd")
+const CoordTactics=preload("res://domains/bastion/tactics.gd")
+const CoordFarmContent=preload("res://content/farm.gd")
+const CoordMineBalance=preload("res://content/balance/mine.gd")
+const CoordGuardianBalance=preload("res://content/balance/guardians.gd")
+const CoordDropBalance=preload("res://content/balance/drops.gd")
+const CoordProgressionBalance=preload("res://content/balance/progression.gd")
+const CoordSession=preload("res://content/session.gd")
+
+static func session_completion_areas(s)->Array[Dictionary]:
+	return completion_areas(s)
+
+static func session_prestige_context(s):
+	return prestige_context(s)
+
+static func session_guardian_frame(s)->Dictionary:
+	return guardian_frame(s)
+
+static func session_tactics_context(s):
+	return tactics_context(s)
+
+static func session_reset_refinery_provider(s)->void:
+	s.refinery=create_forge()
+
+static func session_guide_frame(s)->Dictionary:
+	return guide_frame(s)
+
+static func session_research_context(s):
+	return research_context(s)
+
+static func session_reset_market_provider(s) -> void:
+	s.market=create_market()
+
+static func session_market_context(s):
+	return market_context(s)
+
+static func session_venture_farm_changed(s) -> void:
+	s.ventures.changed(s)
+
+static func session_farm_context(s):
+	return farm_context(s)
+
+static func session_venture_jobs_changed(s) -> void:
+	s.ventures.changed(s)
+
+static func session_jobs_context(s):
+	return job_context(s)
+
+static func session_goals_progress_frame(s) -> Dictionary:
+	return goals_progress_frame(s)
+
+static func session_goals_clock_frame(s) -> Dictionary:
+	return goals_clock_frame(s)
+
+static func session_reset_trial_rocks(s) -> bool:
+	return s.mining.reset_trial_nodes()
+
+static func session_job_costs(s):
+	return job_costs(s)
+
+static func session_rank_frame(s) -> Dictionary:
+	return rank_frame(s)
+
+static func session_vein_payment(s):
+	return stock_payment(s.refinery)
+
+static func session__world_late(s) -> void:
+	var finishing: int = s.refinery.batch_size() if s.refinery.remaining() == 1 else 0
+	s.refinery.advance(1)
+	s.stats.add("bars", finishing)
+	s.mining.advance_refill(mining_context(s))
+	s._advance_automata()
+	s.mining.advance_auto(mining_context(s))
+
+static func session__world_early(s) -> void:
+	if s.research.advance_tick() != "":
+		s.apply_bonuses()
+	s.kegs.advance_tick(s.keg_effects())
+	for step in range(s.ventures.farm.extra("keg")):
+		s.kegs.advance_tick(s.keg_effects())
+
+static func session_advance(s,ticks: int) -> bool:
+	if s.clock==null or ticks < 0 or ticks > 1200:
+		return false
+	var farm = s.ventures.farm
+	for i in range(ticks):
+		# Counted tick by tick, so what reads the clock sees the same time
+		# however the ticks are batched.
+		s.clock.advance(1)
+		# Haste runs the world twice; guardians, jobs, goals and the farm once.
+		var runs: int = 2 if farm.effect("haste") > 0 else 1
+		var fought: bool = s.guardians.fight() > 0
+		for run in range(runs):
+			s._world_early()
+		s.ventures.jobs.advance_tick(s)
+		var beaten: int = s.guardians.advance_tick(s)
+		if beaten >= 0:
+			s._reward_guardian(beaten)
+		for run in range(runs):
+			s._world_late()
+		s.ventures.goals.advance_tick(s)
+		# Last, so an item that starts on this tick works for exactly its ticks.
+		farm.advance_tick(s, fought)
+	return true
+
+static func session_apply_bonuses(s) -> void:
+	if not effects_ready(s):return
+	var forge_duration:int = CoordProgressionBalance.refine_ticks - CoordSession.EMBER_TICKS * s.chests.rank("ember") - CoordSession.BELLOWS_TICKS * s.mining.levels().bellows
+	forge_duration = forge_duration * CoordSkillTree.pick(s.skills, "crucible", CoordSkillTree.CRUCIBLE_PERCENT, 100) / 100
+	forge_duration = forge_duration * (100 - CoordHeirlooms.bonus(s.prestige.heirlooms(), "coal")) / 100
+	forge_duration = forge_duration * (100 - s.research.bonus("refine")) / 100
+	forge_duration = maxi(1, forge_duration * 100 / (100 + s.ventures.bonus("refine")))
+	s.refinery.configure_duration(forge_duration)
+	var skill_ore: int = CoordSkillTree.pick(s.skills, "pockets", CoordSkillTree.POCKETS_PERCENT, 100) * CoordSkillTree.pick(s.skills, "motherlode", CoordSkillTree.MOTHERLODE_PERCENT, 100)
+	s.mining.configure_ore_percent((100 + 10 * s.mining.levels().prospect) * (100 + 10 * s.mining.levels().seams) * s._heirloom_percent("compass") * skill_ore * s._research_percent("ore") / 10000000000 * (100 + s.market.bonus("ore")) / 100 * (100 + s.veins.bonus("ore")) / 100 * (100 + s.ventures.bonus("ore")) / 100)
+	# Spells and meals: their own multiplier, capped together.
+	s.mining.configure_ore_percent(s.mining.ore_percent() * (100 + s.ventures.temporary_ore()) / 100)
+	s.refinery.configure_cost(CoordSkillTree.pick(s.skills, "mould", CoordSkillTree.MOULD_ORE, CoordProgressionBalance.refine_cost))
+	s.bastion.configure_ward(s.chests.rank("ward"))
+	s.mining.configure_ceiling(s.guardians.ceiling())
+	s.guardians.configure_cut(s.ventures.bonus("armour") + CoordHeirlooms.great_bonus(s.prestige.great_heirlooms(), "wedge"))
+	s.veins.configure_charm(CoordHeirlooms.great_bonus(s.prestige.great_heirlooms(), "dowser") + s.ventures.farm.effect("vein"))
+	s.kegs.configure_extra(s.ventures.bonus("keg_store"))
+
+static func session_advance_bastion(s,ticks: int) -> void:
+	var marks_before: int = s.bastion.marks()
+	var waves_before: int = s.bastion.paid_wave()
+	var farm = s.ventures.farm
+	if farm.effect("ward") > 0:
+		# One combat tick at a time, so the draught is used up only by ticks
+		# actually fought and ends on the right one.
+		var left: int = ticks
+		while left > 0 and farm.effect("ward") > 0 and s.bastion.status() == s.bastion.RUNNING:
+			s.bastion.configure_draught(farm.effect("ward"))
+			s.bastion.advance(1)
+			farm.spend(s, "combat")
+			left -= 1
+		s.bastion.configure_draught(0)
+		s.bastion.advance(left)
+	else:
+		s.bastion.advance(ticks)
+	s.stats.add("marks", s.bastion.marks() - marks_before)
+	for i in range(maxi(0, s.bastion.paid_wave() - waves_before)):
+		s.ventures.event(s, "wave")
+		s.tactics.wave_cleared(s, waves_before + 1 + i)
+	if s.bastion.pending_bars() > 0:
+		# The stock and a running batch must still fit one number together.
+		var paid: int = clampi(s.bastion.pending_bars(), 0, CoordSession.LIMIT - s.refinery.stock()[0] - s.refinery.batch()[0])
+		s.refinery.add(0, paid)
+		if paid < s.bastion.pending_bars():
+			s.bastion.return_bars(s.bastion.pending_bars() - paid)
+		s.bastion.clear_pending_bars()
+
+static func session_advance_bastion_tick(s,run_speed: int) -> void:
+	s.bastion.count_base_tick()
+	s.advance_bastion(run_speed)
+
+static func session_act_tactics(s,op: String, id: String) -> bool:
+	return s.tactics.act(s, op, id)
+
+static func session_start_raid(s,tier_number: int) -> bool:
+	if s.clock==null:return false
+	if s.bastion.has_active_run():
+		return false
+	s.bastion.configure_loadout(s.tactics.kit(s))
+	return s.bastion.start_raid(s.prestige.heirloom_seed(), s.clock.total(), tier_number)
+
+static func session_start_run(s) -> bool:
+	if s.clock==null:return false
+	if not s.bastion.has_active_run():
+		s.bastion.configure_loadout(s.tactics.kit(s))
+	return s.bastion.start(s.prestige.heirloom_seed(), s.clock.total())
+
+static func session_open_all(s) -> Dictionary:
+	if s.openable() <= 0:
+		return {}
+	var total := {"caches": 0, "coffers": 0, "geodes": 0, "grades": [], "tier": CoordMaterials.tier_of(s.mining.deepest()), "ore": 0, "bars": 0, "marks": 0, "cogs": 0, "xp": 0, "points": 0, "sigils": {}}
+	total.grades.resize(CoordDropBalance.geode_grades.size())
+	total.grades.fill(0)
+	while total.caches < CoordSession.OPEN_ALL:
+		var supply:Array = s.open_cache()
+		if supply.is_empty():
+			break
+		total.caches += 1
+		total[supply[0]] += supply[1]
+	while total.coffers < CoordSession.OPEN_ALL:
+		var sigil:String = s.open_coffer()
+		if sigil == "":
+			break
+		total.coffers += 1
+		total.points += 1
+		if sigil != "point":
+			total.sigils[sigil] = s.chests.rank(sigil)
+	while total.geodes < CoordSession.OPEN_ALL:
+		var inside:Array = s.open_geode()
+		if inside.is_empty():
+			break
+		total.geodes += 1
+		total.grades[inside[0]] += 1
+		total[inside[1]] += inside[2]
+	return total
+
+static func session_openable(s) -> int:
+	return s.chests.caches_ready() + s.chests.coffers_ready() + s.geodes.waiting()
+
+static func session_open_coffer(s) -> String:
+	var sigil: String = s.chests.open_coffer()
+	if sigil != "":
+		s.ventures.event(s, "coffer")
+	s.apply_bonuses()
+	return sigil
+
+static func session_geode_amount(s,grade: int, kind: String) -> int:
+	var worth: int = CoordDropBalance.geode_grades[grade].worth
+	match kind:
+		"cogs": return worth * CoordDropBalance.geode_cogs_per_worth * CoordSwarm.rock_cogs(s.mining.deepest())
+		"xp": return worth * CoordDropBalance.geode_xp_per_worth * CoordProgressionBalance.rock_xp[CoordMaterials.tier_of(s.mining.deepest())]
+	return worth
+
+static func session_open_geode(s) -> Array:
+	var result: Array = s.geodes.open(s.prestige.heirloom_seed())
+	if result.is_empty():
+		return result
+	s.ventures.event(s, "geode")
+	var amount:int = s.geode_amount(result[0], result[1])
+	match result[1]:
+		"bars": s.refinery.add(CoordMaterials.tier_of(s.mining.deepest()), amount)
+		"cogs": s.automata.credit_cogs(amount)
+		"xp": amount = s.gain_xp(amount * CoordPlayerLevel.POINT) / CoordPlayerLevel.POINT # Report what arrived.
+	result.append(amount)
+	return result
+
+static func session_open_cache(s) -> Array:
+	var supply: Array = s.chests.open_cache()
+	if supply.is_empty():
+		return supply
+	supply[1] *= CoordSkillTree.pick(s.skills, "pockets", CoordSkillTree.POCKETS_FACTOR, 1)
+	var amount: int = supply[1]
+	# Ore and bar supplies match the deepest floor reached.
+	var tier: int = CoordMaterials.tier_of(s.mining.deepest())
+	match supply[0]:
+		"ore": s.mining.credit_ore(tier,amount)
+		"bars": s.refinery.add(tier, amount)
+		"marks": s.bastion.give_marks(amount)
+	return supply
+
+static func session__advance_automata(s) -> void:
+	if s.automata.count() == 0 or s.ventures.goals.forbids("crew"):
+		return
+	if s.mining.cleared():
+		s.automata.reset_work()
+		return
+	s.automata.prepare_floor(s.mining.floor_number())
+	var effort: int = 1 + s.ventures.farm.extra("speed", "crew")
+	s.automata.advance_clock(effort,s.automaton_interval())
+	var reach: int = s.automata.rocks_per_swing() + s.ventures.farm.effect("reach")
+	var cog_percent: int = CoordSkillTree.pick(s.skills, "harvest", CoordSkillTree.HARVEST_PERCENT, 100) * s._heirloom_percent("ledger") * (100 + 10 * s.mining.levels().salvage) * s._research_percent("cogs") / 1000000 * (100 + s.veins.bonus("cogs")) / 100 * (100 + s.ventures.bonus("cogs")) / 100
+	for unit in range(s.automata.count()):
+		var target: int = s.automata.work(unit,s.mining.nodes(),s.prestige.heirloom_seed(),s.automaton_interval(),effort)
+		if target < 0:
+			continue
+		var alive: Array[int] = []
+		for index in range(s.mining.nodes().size()):
+			if s.mining.nodes()[index] > 0 and CoordSwarm.rock_point(index).distance_squared_to(CoordSwarm.rock_point(target)) <= CoordSwarm.REACH_RADIUS * CoordSwarm.REACH_RADIUS:
+				alive.append(index)
+		# A distant remaining rock needs a new route, not an extra hit across
+		# the whole floor. Reach counts only the destination's neighborhood.
+		alive.sort_custom(func(a: int,b: int) -> bool:
+			var da := CoordSwarm.rock_point(a).distance_squared_to(CoordSwarm.rock_point(target))
+			var db := CoordSwarm.rock_point(b).distance_squared_to(CoordSwarm.rock_point(target))
+			return a < b if da == db else da < db)
+		var amount:float = s.automaton_damage(unit)
+		var worn: String = s.automata.worn()[unit]
+		var ore_bonus: int = CoordAutomataBalance.hauler_percent + s.ventures.bonus("hauler") if worn == "hauler" else 100
+		var xp_bonus: int = CoordAutomataBalance.scholar_percent + s.ventures.bonus("scholar") if worn == "scholar" else 100
+		var tinker: int = CoordAutomataBalance.tinker_percent + s.ventures.bonus("tinker") if worn == "tinker" else 100
+		var hit: Array[int] = []
+		for index in alive.slice(0,mini(reach,alive.size())):
+			if s._hit(index, amount, ore_bonus, xp_bonus):
+				hit.append(index)
+				if s.mining.nodes()[index] == 0:
+					var cogs_before: int = s.automata.cogs()
+					s.automata.earn(s.mining.floor_number(), cog_percent * tinker / 100)
+					s.stats.add("cogs", s.automata.cogs() - cogs_before)
+		s.automata.record_hits(unit,hit)
+
+static func session_automaton_interval(s) -> int:
+	return maxi(1, (CoordAutomataBalance.swing_ticks - CoordAutomataBalance.swing_step * s.automata.speed()) * CoordSkillTree.pick(s.skills, "springs", CoordSkillTree.SPRINGS_PERCENT, 100) / 100)
+
+static func session_automaton_damage(s,unit: int) -> float:
+	var claws: int = CoordSkillTree.pick(s.skills, "claws", CoordSkillTree.CLAWS_PERCENT, 100)
+	var breaker: bool = unit >= 0 and unit < s.automata.count() and s.automata.worn()[unit] == "breaker"
+	var shell: int = CoordAutomataBalance.breaker_percent + s.ventures.bonus("breaker") if breaker else 100
+	var grease: int = 100 + 10 * s.mining.levels().grease
+	var factors: int = s.automata.power_percent() * claws * shell * s._heirloom_percent("spring") * grease
+	var amount := CoordLarge.up(s.strike_damage(), factors, 10000000000)
+	amount = CoordLarge.up(amount, 100 + s.veins.bonus("crew"))
+	return CoordLarge.up(amount, 100 + s.ventures.bonus("swarm"))
+
+static func session_throw_keg(s) -> bool:
+	if not s.can_throw_keg():
+		return false
+	var amount:float = s.keg_damage()
+	for index in range(s.mining.nodes().size()):
+		if s.mining.nodes()[index] > 0:
+			s._hit(index, amount, 100 + s.ventures.bonus("keg_ore"))
+	s.kegs.spend(s.prestige.heirloom_seed(), s.keg_effects())
+	var bars: int = s.ventures.bonus("keg_bars")
+	if bars > 0:
+		s.refinery.add(CoordMaterials.tier_of(s.mining.deepest()), bars)
+	s.ventures.give("scrip", s.ventures.bonus("keg_scrip"))
+	s.ventures.event(s, "keg")
+	return true
+
+static func session_keg_damage(s) -> float:
+	var amount := CoordLarge.down(s.kegs.damage(s.strike_damage(), s.keg_effects()), 100 + s.ventures.bonus("keg_damage"))
+	return CoordLarge.down(amount, 100 + s.ventures.farm.effect("keg"))
+
+static func session_can_throw_keg(s) -> bool:
+	return s.kegs.can_throw(s.best_floor(),not s.mining.cleared(),not s.ventures.goals.forbids("kegs"))
+
+static func session_kegs_open(s) -> bool:
+	return s.kegs.unlocked(s.best_floor())
+
+static func session_keg_effects(s) -> Dictionary:
+	return keg_effects(s.lodes)
+
+static func session_buy_lode_upgrade(s,id: String) -> bool:
+	if not s.lodes.buy(id):
+		return false
+	s.apply_bonuses()
+	return true
+
+static func session_lode_grades(s) -> Array[int]:
+	var grades: Array[int] = []
+	for slot in range(s.mining.nodes().size()):
+		grades.append(s.lodes.grade(s.prestige.heirloom_seed(), slot, s.lode_percent()) if s.mining.nodes()[slot] > 0 else -1)
+	return grades
+
+static func session_lode_percent(s) -> int:
+	return s.research.bonus("lodes")
+
+static func session_carve_vein(s,kind: int) -> bool:
+	if not s.veins.carve(kind):
+		return false
+	s.apply_bonuses()
+	return true
+
+static func session_survey_vein(s,kind: int) -> bool:
+	return s.veins.survey(kind, s.vein_payment(), s.best_floor())
+
+static func session__hit(s,index: int, amount: float, ore_bonus: int = 100, xp_bonus: int = 100) -> bool:
+	return s.mining.hit(mining_context(s),index,amount,ore_bonus,xp_bonus)
+
+static func session_strike(s,index: int, near: Array = []) -> bool:
+	return s.mining.pick_strike(mining_context(s),index,near)
+
+static func session_strike_interval(s) -> int:
+	return s.mining.strike_interval()
+
+static func session_respawn_delay(s) -> int:
+	return s.mining.respawn_delay(mining_context(s))
+
+static func session_cancel_research(s,id: String) -> int:
+	return s.research.cancel(s, id)
+
+static func session_start_research(s,id: String) -> bool:
+	return s.research.start(s, id)
+
+static func session_see_screen(s,id: String) -> bool:
+	return s.navigation.see_screen(id)
+
+static func session__reward_guardian(s,index: int) -> void:
+	var reward: Dictionary = CoordGuardians.reward(index)
+	s.refinery.add(reward.item, reward.bars)
+	s.ventures.event(s, "guardian")
+	s.automata.credit_cogs(s.guardian_cogs(index))
+	s.mining.configure_ceiling(s.guardians.ceiling())
+	s.navigation.mark_openings(CoordLadder.RUNGS[index].opens)
+
+static func session_guardian_cogs(s,index: int) -> int:
+	return CoordGuardianBalance.reward_cog_rocks * CoordSwarm.rock_cogs(CoordGuardians.floor_of(index))
+
+static func session_challenge_guardian(s) -> bool:
+	return s.guardians.start(s)
+
+static func session_provision_away(s,on: bool) -> bool:
+	return s.ventures.farm.set_use_away(s, on)
+
+static func session_provision_use(s,id: String, replace: bool) -> bool:
+	return s.ventures.farm.use(s, id, replace)
+
+static func session_provision_cancel(s,index: int) -> bool:
+	return s.ventures.farm.cancel(s, index)
+
+static func session_provision_craft(s,id: String) -> bool:
+	return s.ventures.farm.craft(s, id)
+
+static func session_farm_uproot(s,plot: int) -> bool:
+	return s.ventures.farm.uproot(plot)
+
+static func session_farm_replant(s,plot: int) -> bool:
+	return s.ventures.farm.replant(s, plot)
+
+static func session_farm_harvest(s,plot: int) -> bool:
+	return s.ventures.farm.harvest(s, plot)
+
+static func session_farm_plant(s,plot: int, crop: String) -> bool:
+	return s.ventures.farm.plant(s, plot, crop)
+
+static func session_toggle_repeat(s,id: String) -> bool:
+	return s.ventures.jobs.toggle_repeat(s, id)
+
+static func session_trade_job(s,id: String) -> bool:
+	return s.ventures.jobs.trade(s, id)
+
+static func session_collect_job(s,id: String) -> bool:
+	return s.ventures.jobs.collect(s, id)
+
+static func session_start_job(s,id: String) -> bool:
+	return s.ventures.jobs.start(s, id)
+
+static func session_upgrade_venture(s,id: String) -> bool:
+	return s.ventures.upgrade(s, id)
+
+static func session_equip_venture(s,id: String) -> bool:
+	return s.ventures.equip(s, id)
+
+static func session_raise_rank(s,id: String) -> bool:
+	return s.ventures.ranks.raise(id,s.rank_frame(),s.job_costs())
+
+static func session_fill_contract(s) -> bool:
+	if not s.market.fill(s):
+		return false
+	s.ventures.event(s, "contract")
+	return true
+
+static func session_buy_gear(s,id: String) -> bool:
+	if not s.market.buy(id):
+		return false
+	s.apply_bonuses()
+	return true
+
+static func session_sell_ore(s,tier: int, percent: int) -> bool:
+	return s.market.sell(s, tier, percent) > 0
+
+static func session__research_percent(s,effect: String) -> int:
+	return 100 + s.research.bonus(effect)
+
+static func session_strike_damage_at(s,pickaxe_level: int) -> float:
+	return s.mining.strike_damage_at(mining_context(s),pickaxe_level)
+
+static func session_strike_damage(s) -> float:
+	return s.mining.strike_damage(mining_context(s))
+
+static func session_raise_power(s) -> bool:
+	return s.bastion.raise_power(stock_payment(s.refinery))
+
+static func session_can_raise_power(s) -> bool:
+	return s.bastion.can_raise_power(s.refinery.stock()[0])
+
+static func session_unlock_automation(s) -> bool:
+	return s.mining.unlock_automation(mining_context(s))
+
+static func session_buy(s,id: String, limit: int = 1) -> int:
+	return s.mining.buy(mining_context(s),id,limit)
+
+static func session_best_level(s) -> int:
+	return maxi(s.stats.recorded_level(), s.player_level())
+
+static func session_gain_xp(s,hundredths: int) -> int:
+	return s.xp.gain(hundredths, s.level_limit())
+
+static func session_level_limit(s) -> int:
+	return CoordPlayerLevel.limit(s.guardians.beaten())
+
+static func session_player_level(s) -> int:
+	return s.xp.level()
+
+static func session_plan(s,id: String, limit: int = 1) -> Dictionary:
+	return s.mining.plan(mining_context(s),id,limit)
+
+static func session_cap(s,id: String) -> int:
+	return s.mining.cap(mining_context(s),id)
+
+static func session_level(s,id: String) -> int:
+	return s.mining.level(id)
+
+static func session_make_alloy(s,alloy: int, limit: int = 1) -> int:
+	if alloy < 0 or alloy >= CoordMaterials.ALLOYS.size():
+		return 0
+	var count:int=s.refinery.make_alloy(alloy,limit)
+	s.stats.add("bars", count)
+	return count
+
+static func session_alloy_room(s,alloy: int) -> int:
+	return s.refinery.alloy_room(alloy)
+
+static func session_refine_all(s) -> int:
+	return s.refinery.start(forge_ore_stock(s))
+
+static func session_extra_cap(s) -> int:
+	return CoordSkillTree.pick(s.skills, "patterns", CoordSkillTree.PATTERNS_LEVELS, 0)
+
+static func session__heirloom_percent(s,id: String) -> int:
+	return 100 + CoordHeirlooms.bonus(s.prestige.heirlooms(), id)
+
+static func session_set_auto_reforge(s,on: bool, player_level: int, minutes: int) -> bool:
+	if s.clock==null:return false
+	return s.bench.set_auto(on, player_level, minutes, s.clock.total())
+
+static func session_buy_bench(s,id:String)->bool:
+	return s.bench.buy(id,bench_gate(s,id),bench_currency(s))
+
+static func session_buy_great_heirloom(s,id: String) -> bool:
+	return CoordHeirlooms.buy_great(s,id)
+
+static func session_upgrade_heirloom(s,id: String) -> bool:
+	return CoordHeirlooms.upgrade(s, id)
+
+static func session_unlock_heirloom(s) -> String:
+	return CoordHeirlooms.unlock(s)
+
+static func session_buy_skill(s,id: String) -> bool:
+	return CoordSkillTree.buy(s, id)
+
+static func session_set_pins(s,ids: Array) -> bool:
+	return s.navigation.set_pins(ids)
+
+static func session_best_floor(s) -> int:
+	return maxi(s.stats.recorded_floor(), s.mining.deepest())
+
+static func session_statistics_view(s) -> Dictionary:
+	return s.stats.view(s.statistics_frame())
+
+static func session_statistics_frame(s) -> Dictionary:
+	return statistics_frame(s.clock.total() if s.clock!=null else 0,s.clock.away() if s.clock!=null else 0,s.chests.count("rocks"))
+
+static func bind_session(s)->void:
+	s.mining.configure_ceiling(s.guardians.ceiling())
+	bind_venture_effects(s.ventures,s.apply_bonuses)
+	bind_goal_reset(s.ventures,s.reset_trial_rocks)
+	bind_job_effects(s.ventures,s.venture_jobs_changed)
+	bind_farm_effects(s.ventures,s.apply_bonuses,s.venture_farm_changed)
+
+static func bind_venture_composition(ventures)->void:
+	var totals:Dictionary={}
+	var reference:WeakRef=weakref(ventures)
+	ventures.attach_composition({
+		"refresh":func():venture_refresh(reference.get_ref(),totals),
+		"bonus":func(effect):return venture_bonus(reference.get_ref(),totals,effect),
+		"temporary_ore":func():return venture_temporary_ore(reference.get_ref()),
+		"event":func(source,name):venture_event(source,reference.get_ref(),name),
+		"changed":func(source):venture_changed(source,reference.get_ref(),totals),
+		"encode":func():return venture_encode(reference.get_ref()),
+		"restore":func(saved):venture_restore(reference.get_ref(),totals,saved),
+		"unlocked":func(source,screen):return venture_unlocked(source,reference.get_ref(),screen)})
+static func venture_refresh(ventures,totals:Dictionary)->void:
+	var finds=ventures.source("finds")
+	var ranks=ventures.source("ranks")
+	var farm=ventures.source("farm")
+	totals.clear()
+	totals.merge(finds.effects() if finds!=null else {})
+	if ranks!=null:
+		var bonuses:Dictionary=ranks.effects()
+		for effect in bonuses:totals[effect]=totals.get(effect,0)+bonuses[effect]
+	if farm!=null and farm.permanent_ore()>0:totals["ore"]=totals.get("ore",0)+farm.permanent_ore()
+static func venture_bonus(ventures,totals:Dictionary,effect:String)->int:
+	var jobs=ventures.source("jobs")
+	var goals=ventures.source("goals")
+	var running:int=0 if effect=="ore" or jobs==null else jobs.running_bonus(effect)
+	return totals.get(effect,0)+running+(goals.bonus(effect) if goals!=null else 0)
+static func venture_temporary_ore(ventures)->int:
+	var jobs=ventures.source("jobs")
+	var farm=ventures.source("farm")
+	return mini(FarmContent.TEMPORARY_ORE_CAP,(jobs.running_bonus("ore") if jobs!=null else 0)+(farm.effect("ore") if farm!=null else 0))
+static func venture_event(source,ventures,name:String)->void:
+	if source==null or source.prestige==null:return
+	var goals=ventures.source("goals")
+	var finds=ventures.source("finds")
+	if goals!=null:goals.event(source,name)
+	if finds!=null:finds.event(name,source.prestige.heirloom_seed())
+static func venture_changed(source,ventures,totals:Dictionary)->void:
+	var finds=ventures.source("finds")
+	if finds!=null:finds.refresh()
+	venture_refresh(ventures,totals)
+	if source!=null:source.apply_bonuses()
+static func venture_encode(ventures)->Dictionary:
+	var saved:Dictionary=ventures.finds_encode()
+	for id in ["wallet","jobs","ranks","goals","farm"]:
+		var provider=ventures.source(id)
+		saved[id]=provider.encode() if provider!=null else {}
+	return saved
+static func venture_restore(ventures,totals:Dictionary,saved:Variant)->void:
+	if not saved is Dictionary:return
+	var finds=ventures.source("finds")
+	if finds!=null:finds.restore(saved)
+	for id in ["wallet","ranks","jobs","farm"]:
+		var provider=ventures.source(id)
+		if provider!=null:provider.restore(saved.get(id))
+	venture_refresh(ventures,totals)
+	var goals=ventures.source("goals")
+	if goals!=null:goals.restore(saved.get("goals"))
+static func venture_unlocked(source,ventures,screen:String)->bool:
+	var finds=ventures.source("finds")
+	return finds!=null and source!=null and source.stats!=null and source.mining!=null and finds.unlocked(source.best_floor(),screen)
+
+static func legacy_job_items_text(s, values: Dictionary) -> String:
+	var tier: int = CoordMaterials.tier_of(s.mining.deepest())
+	var parts: Array = []
+	for kind in values:
+		var amount: int = values[kind]
+		match kind:
+			"ore": parts.append("%d %s ore" % [amount, CoordMaterials.ORES[tier]])
+			"bars": parts.append("%d %s" % [amount, CoordMaterials.item_name(tier, amount)])
+			"cogs": parts.append("%d Cogs" % amount)
+			"xp": parts.append("%d XP" % amount)
+			"kegs": parts.append("%d blast keg%s" % [amount, "" if amount == 1 else "s"])
+			_:
+				if kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
+					parts.append("%d %s" % [amount, CoordMaterials.item_name(kind.trim_prefix("bar").to_int(), amount)])
+				else:
+					parts.append("%d %s" % [amount, kind])
+	return ", ".join(parts)
+
+static func legacy_job_pay(s, cost: Dictionary) -> void:
+	for kind in cost:
+		if kind == "ore":
+			s.mining.take_ores([[CoordMaterials.tier_of(s.mining.deepest()),cost[kind]]])
+		elif kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
+			s.refinery.take_stock([[kind.trim_prefix("bar").to_int(),cost[kind]]])
+		else:
+			s.ventures.spend(kind,cost[kind])
+
+static func legacy_job_can_pay(s, cost: Dictionary) -> bool:
+	for kind in cost:
+		if legacy_job_held(s, kind) < cost[kind]:
+			return false
+	return true
+
+static func legacy_job_held(s, kind: String) -> int:
+	if kind == "ore":
+		return s.mining.ores()[CoordMaterials.tier_of(s.mining.deepest())]
+	if kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
+		return s.refinery.stock()[kind.trim_prefix("bar").to_int()]
+	return s.ventures.held(kind)
+
+static func skill_buy(s,id:String)->bool:
+	if not s.skills.buy(id,skill_earned(s)):return false
+	s.apply_bonuses()
+	return true
+
+static func skill_state(s,id:String)->String:
+	return s.skills.state(id,skill_earned(s))
+
+static func skill_available(s)->int:
+	return s.skills.available(skill_earned(s))
+
+static func skill_earned(s)->int:
+	return s.chests.count("coffers")+s.ventures.bonus("skill_points")
+
+static func ladder_earned_before(s) -> Array[String]:
+	var ids: Array[String] = []
+	var reforged: bool = s.prestige.reforges() > 0
+	var researching: bool = reforged or s.best_floor() >= 4
+	for rung in Ladder.RUNGS:
+		for id in rung.opens:
+			var earned := researching
+			if id == "market":
+				earned = reforged or s.best_floor() >= 5
+			elif id == "bench.clockwork":
+				earned = reforged
+			elif id == "heirlooms.great":
+				earned = false # Newer than the ladder, so no older save had it.
+			if earned and s.guardians.beaten() < Ladder.rung_of(id):
+				ids.append(id)
+	return ids
+
+static func ladder_goal(s, id: String) -> String:
+	if ladder_has(s, id):
+		return ""
+	var index := Ladder.rung_of(id) - 1
+	return "Beat the %s on floor %d" % [Ladder.title(index), LegacyGuardians.floor_of(index)]
+
+static func ladder_has(s, id: String) -> bool:
+	return s.guardians.beaten() >= Ladder.rung_of(id) or s.navigation.has_access(id)
+const UnlockContent=preload("res://content/unlocks.gd")
+
+static func screen_goal(s, id: String) -> String:
+	if screen_open(s, id):
+		return ""
+	match id:
+		"market", "research", "veins": return Ladder.goal(s, id)
+		"lodes": return "Research %s" % ResearchContent.find("lodes").title if Ladder.has(s, "research.lodes") else Ladder.goal(s, "research.lodes")
+		"collections": return "Find a collectible by breaking rocks"
+		"supplies", "exploration", "cultivation", "provisions", "arcanum": return UnlockContent._depth(id)
+		"companions": return "Find a companion by breaking rocks"
+		"challenges", "records": return UnlockContent._beat(UnlockContent.UnlocksBalance.challenge_guardians - 1)
+		"mastery": return UnlockContent._beat(UnlockContent.UnlocksBalance.mastery_guardians - 1)
+		"tactics": return "Clear %d Bastion waves (%d/%d)" % [UnlockContent.UnlocksBalance.tactics_waves, s.bastion.cleared_waves(), UnlockContent.UnlocksBalance.tactics_waves]
+		"automatons": return "Upgrade your pickaxe"
+		"skills": return "Break %d rocks (%d/%d)" % [s.chests.coffer_total(1), s.chests.count("rocks"), s.chests.coffer_total(1)]
+		"reforge": return "Research automatic mining, or reach player level %d" % UnlockContent.PrestigeBalance.gate_level
+	return ""
+
+static func screen_open(s, id: String) -> bool:
+	match id:
+		# Reforge resets the pickaxe and the deepest floor, so it counts too.
+		"collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum": return s.ventures.screen_open(s, id)
+		"challenges", "records": return s.guardians.beaten() >= UnlockContent.UnlocksBalance.challenge_guardians
+		"mastery": return s.guardians.beaten() >= UnlockContent.UnlocksBalance.mastery_guardians
+		"tactics": return s.tactics.unlocked(s)
+		"automatons": return s.automata.unlocked(s.mining.damage(),s.prestige.reforges())
+		"skills": return s.skills.unlocked(s.chests.coffers_earned())
+		"veins": return s.veins.unlocked(Ladder.has(s,id))
+		"market", "research": return Ladder.has(s, id)
+		"lodes": return s.lodes.unlocked(s.lode_percent())
+		# Temper and Heirlooms also come from saves that predate the Reforge count.
+		"reforge": return s.prestige.unlocked(s.prestige_context())
+	return true
+
+static func effects_ready(source)->bool:
+	if source==null:return false
+	for key in ["refinery","chests","mining","skills","prestige","research","market","veins","guardians","lodes","kegs","ventures"]:
+		if source.get(key)==null:return false
+	return source.ventures.farm!=null

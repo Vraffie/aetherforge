@@ -22,10 +22,14 @@ static func pick(owned, id:String,value:int,without:int)->int:
 static func spent(owned:Array)->int:return Content.spent(owned)
 static func total_cost()->int:return Content.total_cost()
 static func sound(owned:Variant)->bool:return Content.sound(owned)
-static func earned(s)->int:return s.chests.count("coffers")+s.ventures.bonus("skill_points")
-static func available(s)->int:return s.skills.available(earned(s))
-static func state(s,id:String)->String:return s.skills.state(id,earned(s))
+static func earned(s)->int:
+	return s.skill_earned()
+
+static func available(s)->int:
+	return s.skill_available()
+
+static func state(s,id:String)->String:
+	return s.skill_state(id)
+
 static func buy(s,id:String)->bool:
-	if not s.skills.buy(id,earned(s)):return false
-	s.apply_bonuses()
-	return true
+	return s.skill_buy(id)

@@ -34,6 +34,7 @@ const OWNERS: Dictionary={
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const SUPPORT: Dictionary={
+	"content/session.gd":["content/forge.gd"],"content/unlocks.gd":["content/reforge.gd","content/research.gd","content/ladder.gd","content/guardians.gd","content/balance/prestige.gd","content/balance/unlocks.gd"],
 	"content/persistence.gd":["content/bastion.gd"],"content/save_envelope.gd":[],"contracts/save_context.gd":[],"components/persistence/testing.gd":[],
 	"content/completion.gd":["content/mine.gd", "content/guardians.gd", "content/mining_upgrades.gd", "content/research.gd", "content/skills.gd", "content/automata.gd", "content/balance/automata.gd", "content/bastion.gd", "content/heirlooms.gd", "content/bench.gd", "content/goals.gd", "content/ventures.gd", "content/balance/drops.gd", "content/balance/prestige.gd"],
 	"content/preferences.gd":[],
@@ -74,6 +75,17 @@ static func _access_code(source: String) -> String:
 static func violations(file: String, code: String) -> Array[String]:
 	var out: Array[String]=[]
 	var access: String=_access_code(code)
+	if file=="domains/excavation_session.gd":
+		var lines:PackedStringArray=code.split("\n")
+		for i in lines.size():
+			if not lines[i].begins_with("func "):continue
+			var body:Array[String]=[]
+			var j:int=i+1
+			while j<lines.size() and (lines[j].begins_with("\t") or lines[j].strip_edges()==""):
+				if lines[j].strip_edges()!="":body.append(lines[j].strip_edges())
+				j+=1
+			if body.size()!=1 or not RegEx.create_from_string('^(?:return )?World\\.\\w+\\(self(?:,[^\\n]*)?\\)$').search(body[0]):out.append(file+": Session contains orchestration outside World")
+
 	if OWNERS.has(file) or SUPPORT.has(file):
 		var allowed: Array=OWNERS.get(file,SUPPORT.get(file,[]))
 		var literal:=RegEx.create_from_string('(?:preload|load)\\(\\s*["\']res://([^"\']+)["\']|extends\\s+["\']res://([^"\']+)["\']')
@@ -256,6 +268,12 @@ func _initialize() -> void:
 		if file.begins_with("components/") and not OWNERS.has(file) and not SUPPORT.has(file): failures.append("owner missing dependency allowlist: "+file)
 		if file.begins_with("contracts/") and not SUPPORT.has(file): failures.append("contract missing dependency allowlist: "+file)
 		failures.append_array(violations(file,FileAccess.get_file_as_string(path)))
+	var architecture:String=FileAccess.get_file_as_string("res://docs/ARCHITECTURE.md")
+	for owner in OWNERS:
+		if not architecture.contains("`"+owner+"`"):failures.append("owner missing documented dependency row: "+owner)
+		for dependency in OWNERS[owner]:
+			if not architecture.contains("`"+dependency+"`"):failures.append("undocumented allowed owner dependency: "+dependency)
+
 	for edge in graph.imports:
 		if OWNERS.has(edge.target) and edge.file!="simulation/world.gd": failures.append("component constructor import outside composition: "+edge.file)
 	if violations("components/statistics/component.gd",'const Other=preload("res://domains/mining/grid.gd")').is_empty(): failures.append("forbidden import negative fixture missed")
@@ -303,6 +321,9 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'var save=main.codec\nsave.set("_revision",7)').is_empty():failures.append("Persistence reflective alias bypass missed")
 
 	if violations("ui/example.gd",'var port=main.persistence\nport.set("_revision",7)').is_empty():failures.append("Persistence named-provider reflective alias bypass missed")
+
+	if violations("domains/excavation_session.gd",'func x():\n\tclock.advance(1)\n\treturn World.step(self)').is_empty():failures.append("Session orchestration bypass missed")
+	if not violations("domains/excavation_session.gd",'func x():\n\treturn World.step(self)').is_empty():failures.append("Session forwarding fixture rejected")
 
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))

@@ -842,3 +842,94 @@ imports, private metadata/reflection/recognized aliases and opaque record access
 Session phase/effects coordination, Ventures aggregation and shared unlock
 predicates still need final consolidation. Stage 2 remains incomplete.
 [Evidence](development/COMPONENT-PERSISTENCE-2026-12-02.md).
+
+## 2026-12-02: Stage 2 final composition and allowed dependencies
+
+The active game now has 30 declared components, including the stateless Completion
+projection and device-file Preferences owner. World is the sole constructor and
+connection point. Session holds provider handles and one-way forwarding methods;
+an architecture test rejects orchestration in those methods. Game retains command
+validation, action sequence/save-request bookkeeping and foreground command/event
+dispatch. It invokes public composition interfaces and does not own domain stocks.
+UI/art retain presentation and Game.act routing; saved screen IDs stay unchanged.
+
+World now contains the original fixed phase order, guardian/cache/geode/crew/
+Bastion reward dispatch and effect rebuild. The move preserves each arithmetic
+expression, rounding boundary and callback phase. Haste still repeats only early
+and late world phases; Clock/jobs/guardians/Goals/Farm run once. Foreground Game
+still adds Bastion and at most one automatic-Reforge action in the original order;
+away bypasses foreground actions. No scheduler or gameplay-clock redesign.
+
+Ventures is a presentation/wiring facade. Its effect cache is a derived Dictionary
+in World, recomputed at the original provider-change/changed/restore points. Public
+source capabilities expose provider interfaces, never their state. Injected weak
+callbacks avoid a facade self-cycle. Goals still receives an event before Finds;
+Finds/wallet/ranks/jobs/Farm restore before cached effects, then Goals restores.
+Temporary meal/spell ore shares the original cap; existing combined bonuses retain
+all previous integer arithmetic. Missing effect providers suspend rebuilds before
+partial derived writes. No new generic effect/event registry or production loop.
+
+Shared legacy Job cost adapters and Skills/Ladder/Unlock predicates forward through
+Session to World. Existing job cost checking/pay ordering is preserved; Stage 3
+atomic multi-input receipts are not implemented. The checked cost port still
+preflights current providers, including after binding. A missing producer refuses
+before debit. The legacy static APIs remain usable by existing UI/tools/tests.
+
+Allowed owner imports are exhaustive below; package-private Bastion support is
+available only within its package. No owner imports Session, World, UI, Save, Game
+or a sibling implementation. Immutable content, core helpers and primitive
+contracts are the only shared dependencies. Support-module imports are explicitly
+listed in the SUPPORT manifest in tests/component_architecture.gd and validated
+alongside this owner list; dated boundary sections above describe those contracts.
+
+| Owner | Allowed imports |
+|---|---|
+| `components/persistence/component.gd` | `content/persistence.gd`, `content/save_envelope.gd`, `contracts/save_context.gd` |
+| `components/completion/component.gd` | `content/completion.gd` |
+| `components/preferences/component.gd` | `content/preferences.gd` |
+| `components/clock/component.gd` | None |
+| `components/prestige/component.gd` | `content/reforge.gd`, `content/heirlooms.gd`, `content/bench.gd`, `content/balance/prestige.gd`, `content/balance/automata.gd`, `content/balance/unlocks.gd`, `core/saved.gd`, `contracts/prestige_context.gd` |
+| `components/bench/component.gd` | `content/bench.gd`, `contracts/currency_port.gd`, `core/saved.gd`, `content/balance/prestige.gd` |
+| `components/mining/component.gd` | `content/materials.gd`, `content/mine.gd`, `content/mining_upgrades.gd`, `content/mining_swing.gd`, `content/balance/upgrades.gd`, `core/large.gd`, `core/saved.gd`, `contracts/mining_context.gd`, `content/balance/mine.gd` |
+| `components/guardians/component.gd` | `content/mine.gd`, `content/guardians.gd`, `contracts/guardian_frame.gd`, `content/materials.gd`, `core/large.gd`, `core/saved.gd`, `content/balance/guardians.gd` |
+| `components/tactics/component.gd` | `content/tactics.gd`, `core/chance.gd`, `core/saved.gd`, `contracts/tactics_context.gd`, `content/balance/unlocks.gd` |
+| `components/bastion/component.gd` | `components/bastion/model.gd`, `components/bastion/run_codec.gd`, `content/bastion.gd`, `core/saved.gd`, `content/balance/mine.gd` |
+| `components/forge/component.gd` | `content/materials.gd`, `content/balance/progression.gd`, `content/forge.gd`, `core/saved.gd` |
+| `components/automata/component.gd` | `content/automata.gd`, `content/balance/automata.gd`, `core/rng.gd`, `core/saved.gd` |
+| `components/navigation/component.gd` | `content/screens.gd`, `content/ladder.gd` |
+| `components/guide/component.gd` | `content/guide.gd`, `core/saved.gd` |
+| `components/skills/component.gd` | `content/skills.gd` |
+| `components/level/component.gd` | `content/level.gd`, `core/saved.gd` |
+| `components/research/component.gd` | `content/research.gd`, `core/saved.gd`, `contracts/research_context.gd` |
+| `components/market/component.gd` | `content/market.gd`, `content/materials.gd`, `core/saved.gd`, `content/balance/progression.gd`, `contracts/market_context.gd` |
+| `components/farm/component.gd` | `content/farm.gd`, `core/chance.gd`, `content/materials.gd`, `core/saved.gd`, `contracts/farm_context.gd` |
+| `components/jobs/component.gd` | `content/jobs.gd`, `core/saved.gd`, `contracts/job_context.gd` |
+| `components/goals/component.gd` | `content/goals.gd`, `core/saved.gd`, `core/large.gd`, `contracts/goals_frame.gd`, `contracts/currency_port.gd` |
+| `components/statistics/component.gd` | `core/saved.gd`, `content/statistics.gd`, `contracts/statistics_frame.gd` |
+| `components/ranks/component.gd` | `core/saved.gd`, `content/ranks.gd`, `contracts/job_costs.gd`, `contracts/rank_frame.gd` |
+| `components/finds/component.gd` | `core/saved.gd`, `core/chance.gd`, `contracts/currency_port.gd`, `content/finds.gd`, `content/balance/unlocks.gd` |
+| `components/wallet/component.gd` | `content/wallet.gd` |
+| `components/veins/component.gd` | `core/saved.gd`, `content/materials.gd`, `content/veins.gd`, `content/balance/drops.gd`, `contracts/stock_payment.gd` |
+| `components/kegs/component.gd` | `core/saved.gd`, `core/chance.gd`, `core/large.gd`, `contracts/keg_effects.gd`, `content/kegs.gd`, `content/balance/drops.gd` |
+| `components/lodes/component.gd` | `core/saved.gd`, `core/chance.gd`, `content/lodes.gd`, `content/balance/drops.gd` |
+| `components/geodes/component.gd` | `core/saved.gd`, `core/chance.gd`, `content/geodes.gd`, `content/balance/drops.gd` |
+| `components/chests/component.gd` | `core/saved.gd`, `content/chests.gd`, `content/balance/drops.gd` |
+
+Production package testing helpers are forbidden. Private/raw state, recognized
+aliases/reflection and opaque save-payload traversal have negative fixtures.
+Unknown dynamic reflection cannot be completely proven by a static scanner;
+standalone capability tests and runtime ownership validation complement it. Every
+active component has public save/restore or an explicitly stateless projection;
+all original aggregate keys/types remain. Own time/Reforge operations and missing
+neighbor behavior are covered by the owner suites.
+
+Dormant simulation/state.gd, simulation/scheduler.gd, simulation/commands.gd and
+domains/mining/state.gd are test-only architectural spikes, not active gameplay owners.
+They remain covered by their existing suites and excluded from the live-owner
+inventory. Content registries are immutable metadata; legacy UI projections and
+Game launch bookkeeping do not create extra stock owners.
+
+The final Stage 2 report records exact execution, historical snapshots and remaining
+limits. Stage 3 and the separately queued currency/bridge feature remain gated
+behind this Stage 2 handoff. No feature work is included here.
+[Final report](development/COMPONENT-STAGE2-2026-12-02.md).

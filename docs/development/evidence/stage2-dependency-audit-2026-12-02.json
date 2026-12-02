@@ -1,0 +1,348 @@
+{
+  "architecture_manifest_sha256": "9d77fab6927b1f5d47dc2b1f9d6cf9bc2e27a464beb647382eb5313713ee70ad",
+  "composition": "simulation/world.gd",
+  "coverage": "Literal preload/load/extends .gd imports and s/session/model.field accesses in production GDScript. Conservative assignment classification; aliases, call side effects and dynamic paths require manual review.",
+  "engine": "4.4.1-stable (official)",
+  "literal_production_import_count": 624,
+  "owner_count": 30,
+  "owners": {
+    "components/automata/component.gd": [
+      "content/automata.gd",
+      "content/balance/automata.gd",
+      "core/rng.gd",
+      "core/saved.gd"
+    ],
+    "components/bastion/component.gd": [
+      "components/bastion/model.gd",
+      "components/bastion/run_codec.gd",
+      "content/bastion.gd",
+      "core/saved.gd",
+      "content/balance/mine.gd"
+    ],
+    "components/bench/component.gd": [
+      "content/bench.gd",
+      "contracts/currency_port.gd",
+      "core/saved.gd",
+      "content/balance/prestige.gd"
+    ],
+    "components/chests/component.gd": [
+      "core/saved.gd",
+      "content/chests.gd",
+      "content/balance/drops.gd"
+    ],
+    "components/clock/component.gd": [],
+    "components/completion/component.gd": [
+      "content/completion.gd"
+    ],
+    "components/farm/component.gd": [
+      "content/farm.gd",
+      "core/chance.gd",
+      "content/materials.gd",
+      "core/saved.gd",
+      "contracts/farm_context.gd"
+    ],
+    "components/finds/component.gd": [
+      "core/saved.gd",
+      "core/chance.gd",
+      "contracts/currency_port.gd",
+      "content/finds.gd",
+      "content/balance/unlocks.gd"
+    ],
+    "components/forge/component.gd": [
+      "content/materials.gd",
+      "content/balance/progression.gd",
+      "content/forge.gd",
+      "core/saved.gd"
+    ],
+    "components/geodes/component.gd": [
+      "core/saved.gd",
+      "core/chance.gd",
+      "content/geodes.gd",
+      "content/balance/drops.gd"
+    ],
+    "components/goals/component.gd": [
+      "content/goals.gd",
+      "core/saved.gd",
+      "core/large.gd",
+      "contracts/goals_frame.gd",
+      "contracts/currency_port.gd"
+    ],
+    "components/guardians/component.gd": [
+      "content/mine.gd",
+      "content/guardians.gd",
+      "contracts/guardian_frame.gd",
+      "content/materials.gd",
+      "core/large.gd",
+      "core/saved.gd",
+      "content/balance/guardians.gd"
+    ],
+    "components/guide/component.gd": [
+      "content/guide.gd",
+      "core/saved.gd"
+    ],
+    "components/jobs/component.gd": [
+      "content/jobs.gd",
+      "core/saved.gd",
+      "contracts/job_context.gd"
+    ],
+    "components/kegs/component.gd": [
+      "core/saved.gd",
+      "core/chance.gd",
+      "core/large.gd",
+      "contracts/keg_effects.gd",
+      "content/kegs.gd",
+      "content/balance/drops.gd"
+    ],
+    "components/level/component.gd": [
+      "content/level.gd",
+      "core/saved.gd"
+    ],
+    "components/lodes/component.gd": [
+      "core/saved.gd",
+      "core/chance.gd",
+      "content/lodes.gd",
+      "content/balance/drops.gd"
+    ],
+    "components/market/component.gd": [
+      "content/market.gd",
+      "content/materials.gd",
+      "core/saved.gd",
+      "content/balance/progression.gd",
+      "contracts/market_context.gd"
+    ],
+    "components/mining/component.gd": [
+      "content/materials.gd",
+      "content/mine.gd",
+      "content/mining_upgrades.gd",
+      "content/mining_swing.gd",
+      "content/balance/upgrades.gd",
+      "core/large.gd",
+      "core/saved.gd",
+      "contracts/mining_context.gd",
+      "content/balance/mine.gd"
+    ],
+    "components/navigation/component.gd": [
+      "content/screens.gd",
+      "content/ladder.gd"
+    ],
+    "components/persistence/component.gd": [
+      "content/persistence.gd",
+      "content/save_envelope.gd",
+      "contracts/save_context.gd"
+    ],
+    "components/preferences/component.gd": [
+      "content/preferences.gd"
+    ],
+    "components/prestige/component.gd": [
+      "content/reforge.gd",
+      "content/heirlooms.gd",
+      "content/bench.gd",
+      "content/balance/prestige.gd",
+      "content/balance/automata.gd",
+      "content/balance/unlocks.gd",
+      "core/saved.gd",
+      "contracts/prestige_context.gd"
+    ],
+    "components/ranks/component.gd": [
+      "core/saved.gd",
+      "content/ranks.gd",
+      "contracts/job_costs.gd",
+      "contracts/rank_frame.gd"
+    ],
+    "components/research/component.gd": [
+      "content/research.gd",
+      "core/saved.gd",
+      "contracts/research_context.gd"
+    ],
+    "components/skills/component.gd": [
+      "content/skills.gd"
+    ],
+    "components/statistics/component.gd": [
+      "core/saved.gd",
+      "content/statistics.gd",
+      "contracts/statistics_frame.gd"
+    ],
+    "components/tactics/component.gd": [
+      "content/tactics.gd",
+      "core/chance.gd",
+      "core/saved.gd",
+      "contracts/tactics_context.gd",
+      "content/balance/unlocks.gd"
+    ],
+    "components/veins/component.gd": [
+      "core/saved.gd",
+      "content/materials.gd",
+      "content/veins.gd",
+      "content/balance/drops.gd",
+      "contracts/stock_payment.gd"
+    ],
+    "components/wallet/component.gd": [
+      "content/wallet.gd"
+    ]
+  },
+  "production_import_cycles": [],
+  "review": "Independent actual-code review approved; reviewer ran no suites.",
+  "session": "one-way forwarding facade",
+  "support": {
+    "components/bastion/model.gd": [
+      "content/bastion.gd"
+    ],
+    "components/bastion/run_codec.gd": [
+      "content/bastion_run.gd",
+      "components/bastion/model.gd",
+      "content/tactics.gd"
+    ],
+    "components/bastion/testing.gd": [],
+    "components/bench/testing.gd": [],
+    "components/clock/testing.gd": [],
+    "components/mining/testing.gd": [],
+    "components/persistence/testing.gd": [],
+    "components/prestige/testing.gd": [],
+    "content/automata.gd": [
+      "content/balance/automata.gd"
+    ],
+    "content/bastion.gd": [
+      "content/tactics.gd"
+    ],
+    "content/bastion_run.gd": [],
+    "content/bench.gd": [
+      "content/balance/prestige.gd",
+      "content/level.gd"
+    ],
+    "content/chests.gd": [],
+    "content/completion.gd": [
+      "content/mine.gd",
+      "content/guardians.gd",
+      "content/mining_upgrades.gd",
+      "content/research.gd",
+      "content/skills.gd",
+      "content/automata.gd",
+      "content/balance/automata.gd",
+      "content/bastion.gd",
+      "content/heirlooms.gd",
+      "content/bench.gd",
+      "content/goals.gd",
+      "content/ventures.gd",
+      "content/balance/drops.gd",
+      "content/balance/prestige.gd"
+    ],
+    "content/farm.gd": [
+      "content/jobs.gd"
+    ],
+    "content/finds.gd": [
+      "content/ventures.gd"
+    ],
+    "content/forge.gd": [],
+    "content/geodes.gd": [
+      "content/balance/drops.gd",
+      "core/chance.gd"
+    ],
+    "content/goals.gd": [
+      "content/ventures.gd"
+    ],
+    "content/guardians.gd": [
+      "content/mine.gd",
+      "content/materials.gd",
+      "content/balance/guardians.gd"
+    ],
+    "content/guide.gd": [
+      "content/balance/drops.gd",
+      "content/balance/prestige.gd"
+    ],
+    "content/heirlooms.gd": [
+      "core/saved.gd",
+      "content/balance/prestige.gd"
+    ],
+    "content/jobs.gd": [
+      "content/ranks.gd"
+    ],
+    "content/kegs.gd": [],
+    "content/ladder.gd": [],
+    "content/level.gd": [
+      "content/balance/progression.gd"
+    ],
+    "content/lodes.gd": [
+      "content/balance/mine.gd"
+    ],
+    "content/market.gd": [],
+    "content/mine.gd": [
+      "content/balance/mine.gd",
+      "content/farm.gd"
+    ],
+    "content/mining_swing.gd": [
+      "core/chance.gd",
+      "content/balance/mine.gd"
+    ],
+    "content/mining_upgrades.gd": [
+      "content/materials.gd",
+      "content/balance/upgrades.gd"
+    ],
+    "content/persistence.gd": [
+      "content/bastion.gd"
+    ],
+    "content/preferences.gd": [],
+    "content/ranks.gd": [
+      "content/ventures.gd"
+    ],
+    "content/reforge.gd": [
+      "content/level.gd",
+      "content/heirlooms.gd",
+      "content/bench.gd",
+      "content/balance/automata.gd",
+      "content/balance/prestige.gd"
+    ],
+    "content/research.gd": [],
+    "content/save_envelope.gd": [],
+    "content/screens.gd": [],
+    "content/session.gd": [
+      "content/forge.gd"
+    ],
+    "content/skills.gd": [],
+    "content/statistics.gd": [],
+    "content/tactics.gd": [],
+    "content/unlocks.gd": [
+      "content/reforge.gd",
+      "content/research.gd",
+      "content/ladder.gd",
+      "content/guardians.gd",
+      "content/balance/prestige.gd",
+      "content/balance/unlocks.gd"
+    ],
+    "content/veins.gd": [
+      "content/materials.gd",
+      "content/balance/drops.gd"
+    ],
+    "content/wallet.gd": [],
+    "contracts/currency_port.gd": [],
+    "contracts/farm_context.gd": [
+      "contracts/job_costs.gd"
+    ],
+    "contracts/goals_frame.gd": [],
+    "contracts/guardian_frame.gd": [],
+    "contracts/guide_frame.gd": [],
+    "contracts/job_context.gd": [
+      "contracts/job_costs.gd",
+      "contracts/job_rewards.gd"
+    ],
+    "contracts/job_costs.gd": [],
+    "contracts/job_rewards.gd": [],
+    "contracts/keg_effects.gd": [],
+    "contracts/market_context.gd": [
+      "contracts/stock_payment.gd"
+    ],
+    "contracts/mining_context.gd": [],
+    "contracts/ore_stock.gd": [
+      "contracts/stock_payment.gd"
+    ],
+    "contracts/prestige_context.gd": [],
+    "contracts/rank_frame.gd": [],
+    "contracts/research_context.gd": [],
+    "contracts/save_context.gd": [],
+    "contracts/statistics_frame.gd": [],
+    "contracts/stock_payment.gd": [],
+    "contracts/tactics_context.gd": [
+      "content/bastion.gd"
+    ],
+    "core/chance.gd": []
+  }
+}

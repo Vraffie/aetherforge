@@ -1,7 +1,6 @@
 extends RefCounted
-# The engine behind the smaller systems listed in content/ventures.gd. It keeps
-# what they hold, applies their rules and describes their screens. Everything is
-# earned by playing and stays through a Reforge.
+# Compatibility presentation/wiring facade. Components own stocks and rules;
+# World owns their aggregate effects, events and serializer ordering.
 const Content = preload("res://content/ventures.gd")
 const GoalContent = preload("res://content/goals.gd")
 const FarmContent = preload("res://content/farm.gd")
@@ -21,7 +20,7 @@ var _wallet # Public wallet port, injected only by composition; no live balance 
 var jobs # Public legacy Jobs adapter, constructed by World.
 var ranks
 var farm # Public legacy Farm adapter, constructed by World.
-var _totals: Dictionary = {} # Effect to total, worked out from the above.
+var _composition:Dictionary={} # Injected aggregate operations; no gameplay state.
 var goals # Public legacy Goal projection/action adapter, constructed by World.
 
 func _init(wallet = null, currency = null) -> void:
@@ -66,12 +65,11 @@ static func item(id: String) -> Dictionary:
 # What every working item, rank and running job adds to this effect. Ore from
 # spells is temporary and counts in temporary_ore() instead.
 func bonus(effect: String) -> int:
-	var running: int = 0 if effect == "ore" else jobs.running_bonus(effect)
-	return _totals.get(effect, 0) + running + (goals.bonus(effect) if goals!=null else 0)
+	return int(_call("bonus",[effect],0))
 
 # Ore from spells and meals together, as its own multiplier with a cap.
 func temporary_ore() -> int:
-	return mini(FarmContent.TEMPORARY_ORE_CAP, jobs.running_bonus("ore") + farm.effect("ore"))
+	return int(_call("temporary_ore",[],0))
 
 func level(id: String) -> int:
 	return _finds.level(id) if _finds!=null else 0
@@ -94,31 +92,24 @@ static func _group(id: String) -> Dictionary:
 
 # Whether one of the engine's screens is open. A screen never locks again.
 func screen_open(s, screen: String) -> bool:
-	return _finds!=null and _finds.unlocked(s.best_floor(),screen)
+	return _call("unlocked",[s,screen],false)==true
 
 func give(currency: String, amount: int) -> void:
 	if _wallet!=null: _wallet.give(currency,amount)
 
 func _refresh_totals() -> void:
-	_totals=_finds.effects() if _finds!=null else {}
-	if ranks!=null:
-		var bonuses: Dictionary=ranks.effects()
-		for effect in bonuses: _totals[effect]=_totals.get(effect,0)+bonuses[effect]
-	if farm.permanent_ore()>0: _totals["ore"]=_totals.get("ore",0)+farm.permanent_ore()
+	_call("refresh")
 
 # One thing that happened in the game.
 func event(s, name: String) -> void:
-	goals.event(s,name)
-	if _finds!=null: _finds.event(name,s.prestige.heirloom_seed())
+	_call("event",[s,name])
 
 static func _top(entry: Dictionary) -> int:
 	return FindsContent._top(entry)
 
 # Something that gives an effect changed.
 func changed(s) -> void:
-	if _finds!=null: _finds.refresh()
-	_refresh_totals()
-	s.apply_bonuses()
+	_call("changed",[s])
 
 func slots_used(group: Dictionary) -> int:
 	return _finds.slots_used(group) if _finds!=null else 0
@@ -184,18 +175,25 @@ func _group_view(group: Dictionary) -> Dictionary:
 	return {"title": group.title, "note": note, "rows": rows}
 
 func encode() -> Dictionary:
-	var saved:=finds_encode()
-	saved.merge({"wallet":_wallet.encode() if _wallet!=null else {},"jobs":jobs.encode(),"ranks":ranks.encode() if ranks!=null else {},"goals":goals.encode() if goals!=null else {},"farm":farm.encode()})
-	return saved
+	return _call("encode",[],{})
 
 # Missing in earlier saves. Whatever cannot be right starts from nothing: none
 # of this is a reason to refuse a save.
 func restore(saved: Variant) -> void:
-	if not saved is Dictionary: return
-	if _finds!=null: _finds.restore(saved)
-	if _wallet!=null: _wallet.restore(saved.get("wallet"))
-	if ranks!=null: ranks.restore(saved.get("ranks"))
-	jobs.restore(saved.get("jobs"))
-	farm.restore(saved.get("farm"))
-	_refresh_totals()
-	if goals!=null: goals.restore(saved.get("goals"))
+	_call("restore",[saved])
+
+
+func attach_composition(operations:Dictionary)->void:_composition=operations.duplicate()
+func _call(name:String,args:Array=[],fallback:Variant=null)->Variant:
+	var operation:Callable=_composition.get(name,Callable())
+	return operation.callv(args) if operation.is_valid() else fallback
+# Public provider capabilities for the one composition point, never raw state.
+func source(id:String):
+	match id:
+		"finds":return _finds
+		"wallet":return _wallet
+		"jobs":return jobs
+		"ranks":return ranks
+		"farm":return farm
+		"goals":return goals
+	return null

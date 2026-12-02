@@ -4,7 +4,12 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Last updated: 2026-11-30, on `progression/world1`: the shared UI design
+Current component work: 2026-12-02, `design/component-supply-chains`: Stage 2 is
+complete after final verification. Read the [final report](development/COMPONENT-STAGE2-2026-12-02.md).
+All work is local. Stop before Stage 3 or the separately queued bridge feature;
+no new feature, push, PR or merge is authorized by this completion report.
+
+Historical release note: 2026-11-30, on `progression/world1`: the shared UI design
 (`docs/UI_DESIGN.md`), Forge-only smelting, saved Bastion runs with pause, resume
 and recovery, Settings, Open all, veins, and Bastion tiers that can all be
 cleared. Progression work is limited to World 1 and follows
@@ -819,3 +824,16 @@ Independent review approved after extending private/alias/opaque payload guards.
 See [Persistence report](development/COMPONENT-PERSISTENCE-2026-12-02.md).
 Continue with final Session/venture effects/events/unlock composition audit.
 Stage 2 remains incomplete; no new features, pushes, PRs or merges.
+
+## 2026-12-02 — Stage 2 complete
+
+Thirty component boundaries and final World composition are complete. Session is
+a forwarding facade; effects/events/costs/unlocks/restore dispatch retain original
+order. No new features, currencies, screens, save keys or progression changes.
+All 91 required checks passed on official Godot 4.4.1; 180 historical game/IO traces
+and nine device traces match. Seed-77 pacing is byte-identical to the original
+Stage 2 baseline (15.2/7.0 minutes). Independent review approved. Fresh/progressed
+phone/desktop Mine/Bench captures inspected outside the repository.
+See [final report](development/COMPONENT-STAGE2-2026-12-02.md) for exact evidence,
+known historical verification mistakes and limits. No real saves accessed. No
+push, PR or merge. Stop here before Stage 3 or queued currency/bridge features.

@@ -73,46 +73,18 @@ func store(s, entry: Dictionary) -> int:
 	return _provider.store(s.jobs_context(),entry) if _provider!=null else 0
 
 static func _held(s, kind: String) -> int:
-	if kind == "ore":
-		return s.mining.ores()[Materials.tier_of(s.mining.deepest())]
-	if kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
-		return s.refinery.stock()[kind.trim_prefix("bar").to_int()]
-	return s.ventures.held(kind)
+	return s.legacy_job_held(kind)
 
 # Ore is the one of the deepest floor reached; anything else is a currency.
 
 static func can_pay(s, cost: Dictionary) -> bool:
-	for kind in cost:
-		if _held(s, kind) < cost[kind]:
-			return false
-	return true
+	return s.legacy_job_can_pay(cost)
 
 static func pay(s, cost: Dictionary) -> void:
-	for kind in cost:
-		if kind == "ore":
-			s.mining.take_ores([[Materials.tier_of(s.mining.deepest()),cost[kind]]])
-		elif kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
-			s.refinery.take_stock([[kind.trim_prefix("bar").to_int(),cost[kind]]])
-		else:
-			s.ventures.spend(kind,cost[kind])
+	s.legacy_job_pay(cost)
 
 static func items_text(s, values: Dictionary) -> String:
-	var tier: int = Materials.tier_of(s.mining.deepest())
-	var parts: Array = []
-	for kind in values:
-		var amount: int = values[kind]
-		match kind:
-			"ore": parts.append("%d %s ore" % [amount, Materials.ORES[tier]])
-			"bars": parts.append("%d %s" % [amount, Materials.item_name(tier, amount)])
-			"cogs": parts.append("%d Cogs" % amount)
-			"xp": parts.append("%d XP" % amount)
-			"kegs": parts.append("%d blast keg%s" % [amount, "" if amount == 1 else "s"])
-			_:
-				if kind.begins_with("bar") and kind.trim_prefix("bar").is_valid_int():
-					parts.append("%d %s" % [amount, Materials.item_name(kind.trim_prefix("bar").to_int(), amount)])
-				else:
-					parts.append("%d %s" % [amount, kind])
-	return ", ".join(parts)
+	return s.legacy_job_items_text(values)
 
 # Sections in the form the venture engine's screens use.
 

@@ -1363,3 +1363,14 @@ Flat state keys, save/envelope versions, checksums, backup cadence and recovery
 choices remain unchanged. Time away retains its original cap, fixed initial
 budget and completion-only away credit. Reforge does not alter save metadata.
 No feature, production clock, screen or progression rule changes.
+
+## 2026-12-02: Stage 2 composition completed without new gameplay
+
+The component separation now includes shared phase/reward/effect dispatch and the
+completion, clock, preferences and persistence boundaries. Existing production,
+prices, gates, floor/level limits, level-based Reforge pay, retained progress,
+Bastion combat and save formats remain unchanged. Foreground actions still pass
+through Game.act; away retains its old cap and production rules. No chain, sink,
+new currency, bridge bonus, screen or queue behavior has been added. The old
+Bastion bar payout and jobs that already pay bars remain unchanged for the later
+separately scoped work. Stage 3 recipes remain a later approval boundary.
