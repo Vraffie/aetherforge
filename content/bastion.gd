@@ -3,8 +3,20 @@ extends RefCounted
 # Charge, and a permanent workshop bought with Marks. Integer state at 20 ticks/s.
 # Enemy curves follow the candidates in docs/GAME_DESIGN.md; the rest is provisional.
 const LIMIT: int = 9223372036854775807
-const STATS: Array[String] = ["force", "tempo", "bulwark", "plating", "mend", "salvage"]
-const CATEGORIES: Dictionary = {"Attack": ["force", "tempo"], "Defense": ["bulwark", "plating", "mend"], "Utility": ["salvage"]}
+# The first six are in every save; LATER_STATS are optional ids that an older save lacks.
+const LATER_STATS: Array[String] = ["precision", "split", "barbs"]
+const STATS: Array[String] = ["force", "tempo", "bulwark", "plating", "mend", "salvage", "precision", "split", "barbs"]
+const CATEGORIES: Dictionary = {"Attack": ["force", "tempo", "precision", "split"], "Defense": ["bulwark", "plating", "mend", "barbs"], "Utility": ["salvage"]}
+# A copy of a stat-to-level table without the later stats that are still 0.
+static func without_unused(levels: Dictionary) -> Dictionary:
+	var out := levels.duplicate()
+	for stat in LATER_STATS:
+		if out.get(stat, 0) == 0:
+			out.erase(stat)
+	return out
+
+# Stats that add to a loadout effect: [effect, amount per level, most it adds].
+const STAT_EFFECTS: Dictionary = {"precision": ["crit", 1, 60], "split": ["scatter", 1, 50], "barbs": ["thorns", 2, 300]}
 # Permanent workshop levels: a base cap, raised by every tier that opens.
 const WORKSHOP_BASE_MAX: int = 20
 const WORKSHOP_PER_TIER: int = 3

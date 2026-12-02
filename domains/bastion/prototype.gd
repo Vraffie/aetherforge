@@ -3,6 +3,8 @@ extends RefCounted
 const Content=preload("res://content/bastion.gd")
 const LIMIT=Content.LIMIT
 const STATS=Content.STATS
+const LATER_STATS=Content.LATER_STATS
+const STAT_EFFECTS=Content.STAT_EFFECTS
 const CATEGORIES=Content.CATEGORIES
 const WORKSHOP_BASE_MAX=Content.WORKSHOP_BASE_MAX
 const WORKSHOP_PER_TIER=Content.WORKSHOP_PER_TIER

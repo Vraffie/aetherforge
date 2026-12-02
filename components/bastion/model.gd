@@ -3,6 +3,10 @@ extends RefCounted
 const Content=preload("res://content/bastion.gd")
 const LIMIT=Content.LIMIT
 const STATS=Content.STATS
+const LATER_STATS=Content.LATER_STATS
+static func without_unused(levels: Dictionary) -> Dictionary:
+	return Content.without_unused(levels)
+const STAT_EFFECTS=Content.STAT_EFFECTS
 const CATEGORIES=Content.CATEGORIES
 const WORKSHOP_BASE_MAX=Content.WORKSHOP_BASE_MAX
 const WORKSHOP_PER_TIER=Content.WORKSHOP_PER_TIER
@@ -137,8 +141,15 @@ func level(stat: String) -> int:
 	return workshop[stat] + (run_levels[stat] if has_active_run() else 0)
 
 # An effect of the run's loadout; nothing outside a run.
+# Run stats add to it for the effects they feed (see STAT_EFFECTS), within its bounds.
 func fx(effect: String) -> int:
-	return kit.effects.get(effect, 0) if has_active_run() else 0
+	if not has_active_run():
+		return 0
+	var out: int = kit.effects.get(effect, 0)
+	for stat in STAT_EFFECTS:
+		if STAT_EFFECTS[stat][0] == effect:
+			out += mini(level(stat) * STAT_EFFECTS[stat][1], STAT_EFFECTS[stat][2])
+	return mini(out, Tactics.EFFECTS[effect].high)
 
 func weapon_damage() -> int:
 	return maxi(1, (5 + 2 * level("force")) * (100 + 10 * (power + ward - 1)) / 100 * (100 + fx("damage")) / 100)
@@ -178,6 +189,9 @@ func stat_text(stat: String) -> String:
 		"bulwark": return "%d core" % max_health()
 		"plating": return "%d armor" % armor()
 		"mend": return "%d repair/s" % (level("mend") + fx("mend"))
+		"precision": return "%d%% crit, double damage" % mini(level("precision"), STAT_EFFECTS.precision[2])
+		"split": return "%d%% of shots hit a second enemy" % mini(level("split"), STAT_EFFECTS.split[2])
+		"barbs": return "%d%% of a shot back at attackers" % mini(2 * level("barbs"), STAT_EFFECTS.barbs[2])
 	return "+%d%% Charge" % (10 * level("salvage"))
 
 func unlocked_tier() -> int:

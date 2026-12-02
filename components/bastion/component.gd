@@ -7,6 +7,7 @@ const Saved=preload("res://core/saved.gd")
 const MineBalance=preload("res://content/balance/mine.gd")
 const LIMIT=Content.LIMIT
 const STATS=Content.STATS
+const LATER_STATS=Content.LATER_STATS
 const CATEGORIES=Content.CATEGORIES
 const WORKSHOP_BASE_MAX=Content.WORKSHOP_BASE_MAX
 const WORKSHOP_PER_TIER=Content.WORKSHOP_PER_TIER
@@ -247,7 +248,8 @@ func restore_wallet(saved:Dictionary)->bool:
 	_model.marks=marks.to_int()
 	_model.power=int(saved.power)
 	return true
-func encode_defense()->Dictionary:return {"tier":_model.tier,"workshop":_model.workshop.duplicate(),"best":_model.best.duplicate()}
+# Later stats are left out until they are bought, so an unchanged save keeps its bytes.
+func encode_defense()->Dictionary:return {"tier":_model.tier,"workshop":Content.without_unused(_model.workshop),"best":_model.best.duplicate()}
 func restore_defense(saved:Variant)->bool:
 	if not saved is Dictionary or not saved.get("workshop") is Dictionary or not saved.get("best") is Array:
 		return false
@@ -262,6 +264,10 @@ func restore_defense(saved:Variant)->bool:
 			return false
 		_model.best[i] = int(saved.best[i])
 	for stat in _model.STATS:
+		# Later stats are missing from older saves.
+		if _model.LATER_STATS.has(stat) and not saved.workshop.has(stat):
+			_model.workshop[stat] = 0
+			continue
 		if not Saved.level(saved.workshop.get(stat)):
 			return false
 		_model.workshop[stat] = int(saved.workshop[stat])

@@ -87,6 +87,7 @@ func _states() -> void:
 	check(game.act("upgrade_defense", {"stat": "force"}).ok and b.run_levels().force == 1 and b.workshop().force == 8 and b.marks() == marks, "paused purchases cost Charge")
 	check(b.level("force") == 9, "run levels still count while paused")
 	_preview_checks(b, game)
+	_later_stat_checks(b)
 	check(not game.act("set_bastion_speed", {"speed": 3}).ok and not game.act("set_bastion_speed", {"speed": 1}).ok, "unknown or unchanged speed")
 	check(game.act("set_bastion_speed", {"speed": 4}).ok and b.speed() == 4, "speed is chosen")
 	check(game.act("resume_run").ok and b.running(), "resume")
@@ -666,3 +667,22 @@ func _preview_checks(b, game) -> void:
 	check(bought == ten.count and paid - b.charge() == ten.cost * 100, "buying a previewed amount costs exactly the preview")
 	check(b.upgrade_preview("tempo", 0).count >= 0 and b.upgrade_preview("tempo", 1000).level <= b.RUN_MAX, "an oversized amount stops at the cap")
 
+
+
+# Precision, split and barbs feed crit, scatter and thorns, within the effect bounds, and
+# an older saved run or workshop without them loads with zero.
+func _later_stat_checks(b) -> void:
+	check(Bastion.STAT_EFFECTS.keys().all(func(stat): return Bastion.LATER_STATS.has(stat)), "only later stats feed effects")
+	var crit: int = b.fx("crit")
+	preload("res://tests/component_fixture.gd").bastion_path(b, "run_levels", ["precision"], 7)
+	check(b.fx("crit") == crit + 7 and b.fx("crit") <= 100, "precision adds crit")
+	preload("res://tests/component_fixture.gd").bastion_path(b, "run_levels", ["precision"], 5000)
+	check(b.fx("crit") <= 100, "crit stays within its bound")
+	preload("res://tests/component_fixture.gd").bastion_path(b, "run_levels", ["precision"], 0)
+	preload("res://tests/component_fixture.gd").bastion_path(b, "run_levels", ["barbs"], 4)
+	check(b.fx("thorns") >= 8 and b.stat_text("barbs").begins_with("8%"), "barbs add thorns")
+	preload("res://tests/component_fixture.gd").bastion_path(b, "run_levels", ["barbs"], 0)
+	var older: Dictionary = RunCodec.encode(b)
+	for stat in Bastion.LATER_STATS:
+		older.run.levels.erase(stat)
+	check(RunCodec.restore(older, b) == "" and b.run_levels().precision == 0 and b.has_active_run(), "a saved run without the later stats still loads")

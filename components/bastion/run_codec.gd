@@ -22,7 +22,7 @@ static func encode(b) -> Dictionary:
 			"id": str(b.run_serial), "rules": b.rules, "mode": b.mode, "tier": b.tier, "seed": str(b.run_seed),
 			"start": str(b.start_tick), "base_ticks": str(b.base_ticks), "ticks": str(b.clock),
 			"wave": b.wave, "elapsed": str(b.elapsed), "spawned": b.spawned, "next_id": str(b.next_id), "paid": b.paid_wave,
-			"health": str(b.health), "shield": b.shield, "levels": b.run_levels.duplicate(), "reload": b.reload, "mend": b.mend_progress,
+			"health": str(b.health), "shield": b.shield, "levels": Bastion.without_unused(b.run_levels), "reload": b.reload, "mend": b.mend_progress,
 			"charge": str(b.charge), "kills": str(b.kills), "marks": str(b.run_marks), "bars": str(b.run_bars),
 			"enemies": enemies,
 		}
@@ -224,6 +224,7 @@ static func _encode_summary(summary: Dictionary) -> Dictionary:
 	var out := summary.duplicate(true)
 	for key in SUMMARY_COUNTS:
 		out[key] = str(summary[key])
+	out["stats"] = Bastion.without_unused(summary.stats)
 	return out
 
 # The record of the last run that ended, or nothing when it cannot be read.
@@ -254,6 +255,9 @@ static func _levels(saved: Variant, high: int) -> Dictionary:
 		return {}
 	var out := {}
 	for stat in Bastion.STATS:
+		if Bastion.LATER_STATS.has(stat) and not saved.has(stat):
+			out[stat] = 0 # From a build without it.
+			continue
 		if not _whole(saved.get(stat), 0, high):
 			return {}
 		out[stat] = int(saved[stat])

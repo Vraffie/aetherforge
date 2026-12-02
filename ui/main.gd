@@ -903,6 +903,7 @@ func _stat_card(parent: Control, group: String, stat: String) -> void:
 	var card := _column(_panel(parent))
 	var title := Label.new()
 	title.add_theme_font_size_override("font_size", 14)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card.add_child(title)
 	var buy := _button(card, "", func(): _buy_upgrades(stat))
 	cards[stat] = {"group": group, "panel": card.get_parent(), "title": title, "buy": buy}

@@ -293,7 +293,9 @@ func probe(build: String, tier: int, workshop: int, power: int) -> Dictionary:
 	var b := preload("res://simulation/world.gd").create_bastion()
 	preload("res://tests/component_fixture.gd").bastion(b,{"tier":tier})
 	preload("res://tests/component_fixture.gd").bastion(b,{"power":power})
-	for stat in b.STATS:
+	# The pins compare builds on the original six stats; the later stats have their own tests.
+	var stats: Array = b.STATS.filter(func(stat: String) -> bool: return not b.LATER_STATS.has(stat))
+	for stat in stats:
 		preload("res://tests/component_fixture.gd").bastion_path(b,"workshop",[stat],workshop)
 	if build != "":
 		b.equip_build(build)
@@ -303,7 +305,7 @@ func probe(build: String, tier: int, workshop: int, power: int) -> Dictionary:
 			break
 		for round_number in range(100):
 			var best := ""
-			for stat in b.STATS:
+			for stat in stats:
 				if b.can_upgrade(stat) and (best == "" or b.run_cost(stat) < b.run_cost(best)):
 					best = stat
 			if best == "":
