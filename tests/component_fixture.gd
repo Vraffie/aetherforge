@@ -29,3 +29,15 @@ static func lode_level(owner, id: String, value: int) -> void:
 	var levels: Dictionary=owner.view().levels
 	levels[id]=value
 	lodes(owner,{"levels":levels})
+
+static func kegs(session, updates: Dictionary) -> void:
+	var saved: Dictionary=session.kegs.encode()
+	for key in updates: saved[key]=str(updates[key]) if key=="thrown" else updates[key]
+	# Original lucky-wick stress fixtures hold more than save corruption limits;
+	# prepare the same state through the existing job-grant public operation.
+	var wanted: int=int(saved.stored)
+	var base: Dictionary=saved.duplicate()
+	if wanted>preload("res://core/saved.gd").LEVEL_MAX: base.stored=0
+	session.kegs.restore(base,session.keg_effects())
+	if wanted>preload("res://core/saved.gd").LEVEL_MAX: session.kegs.receive(wanted)
+	assert(session.kegs.encode()==saved,"invalid Keg fixture")

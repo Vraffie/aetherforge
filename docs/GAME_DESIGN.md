@@ -1162,3 +1162,10 @@ Lode now owns stock, upgrade and per-rock counters, pity, save restore and its
 existing visibility predicate. Research, effects, costs, grandfathered ownership
 and Reforge retention stay identical. No floor-limit code or gameplay numbers
 change. [Migration and verification](development/COMPONENT-LODES-2026-12-02.md).
+
+## 2026-12-02: Stage 2 — Kegs owner
+
+Kegs now owns charges, refill timing, wick count and its existing eligibility
+checks. Lode effects arrive as primitive facts. Job rewards, provision fills,
+damage, haste/away behavior, saved data and Reforge retention stay identical.
+[Migration and verification](development/COMPONENT-KEGS-2026-12-02.md).

@@ -22,7 +22,6 @@ const Bastion = preload("res://domains/bastion/prototype.gd")
 const Tactics = preload("res://domains/bastion/tactics.gd")
 const TacticsContent = preload("res://content/tactics.gd")
 const Lodes = preload("res://components/lodes/component.gd")
-const Kegs = preload("res://domains/mining/kegs.gd")
 const Veins = preload("res://domains/mining/veins.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Market = preload("res://domains/market/market.gd")
@@ -255,11 +254,11 @@ func _gathering() -> void:
 	_cuts(d, "Lode bad-luck counts", func(s): return [s.lodes.count("dry"), s.lodes.count("since_best")], [DropBalance.lode_find_limit - 1, DropBalance.lode_best_limit - 1])
 	d = _state()
 	d.kegs = {"stored": 50, "progress": 0, "thrown": "0"}
-	_keeps(d, "more kegs than fit", func(s): return s.kegs.stored, 50)
+	_keeps(d, "more kegs than fit", func(s): return s.kegs.count("stored"), 50)
 	d = _state()
 	d.kegs = {"stored": 0, "progress": HIGH, "thrown": "0"}
 	early = _read(d)
-	check(early != null and early.kegs.progress == Kegs.refill_ticks(early.lodes) - 1, "keg timer cut")
+	check(early != null and early.kegs.count("progress") == early.kegs.refill_ticks(early.keg_effects()) - 1, "keg timer cut")
 	d = _state()
 	d.geodes = {"rolls": "1000", "dry": 999, "found": "100", "opened": "50", "since_best": 40}
 	_keeps(d, "geode record", func(s): return [s.geodes.count("opened"), s.geodes.count("found")], [50, 100], false)

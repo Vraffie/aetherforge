@@ -277,14 +277,14 @@ func _kegs_and_growth() -> void:
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 7)
 	var jobs = s.ventures.jobs
 	jobs.ready["assembler"] = 5
-	s.kegs.stored = 2
-	check(jobs.collect(s, "assembler") and s.kegs.stored == 3 and jobs.ready.assembler == 4, "kegs come only as far as they fit")
+	preload("res://tests/component_fixture.gd").kegs(s, {"stored":2})
+	check(jobs.collect(s, "assembler") and s.kegs.count("stored") == 3 and jobs.ready.assembler == 4, "kegs come only as far as they fit")
 	check(not jobs.collect(s, "assembler"), "a full rack takes none")
 	s.ventures.owned["filling_rack"] = 2
-	check(s.ventures.equip(s, "filling_rack") and s.kegs.capacity(s.lodes) == 5, "a rack holds more")
-	check(jobs.collect(s, "assembler") and s.kegs.stored == 5, "and takes them")
+	check(s.ventures.equip(s, "filling_rack") and s.kegs.capacity(s.keg_effects()) == 5, "a rack holds more")
+	check(jobs.collect(s, "assembler") and s.kegs.count("stored") == 5, "and takes them")
 	var back: Dictionary = Codec.new().decode(Codec.new().encode(s, 0))
-	check(back.session.kegs.stored == 5, "extra kegs survive a save")
+	check(back.session.kegs.count("stored") == 5, "extra kegs survive a save")
 	s.ventures.equip(s, "filling_rack")
 	s.ventures.owned["filling_slag"] = 3
 	s.ventures.equip(s, "filling_slag")

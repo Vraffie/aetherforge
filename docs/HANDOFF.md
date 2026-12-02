@@ -526,3 +526,14 @@ Phone Lode capture inspected outside repo. Interrupted full verification was
 restarted after server recovery; only the completed run may be counted. Next:
 Kegs, using primitive Lode-effect facts, then Veins. No new chains or push/PR/merge.
 Final prestige/floor-limit migration remains last and needs permission.
+
+## 2026-12-02: Stage 2 in progress — Kegs
+
+Lode is local commit `cc39eb4` (64/64 official Godot 4.4.1 checks). Kegs now owns
+stock/refill/throw state and consumes primitive effect facts. Original Farm fills,
+Jobs grants, saved types, RNG and scheduling remain. Four more pre-change traces
+and same-seed pacing match. [Review and verification](development/COMPONENT-KEGS-2026-12-02.md).
+Phone mine capture inspected outside repo. Next: Veins, including replacing its
+live Forge-stock mutation with a narrow public stock-payment port. This is
+existing survey behavior, not new recipes. No new chains or push/PR/merge.
+Final prestige/floor-limit migration remains last and needs permission.

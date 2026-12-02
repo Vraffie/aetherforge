@@ -204,7 +204,7 @@ func collectable(s, id: String) -> int:
 	var entry := job(id)
 	var count: int = ready.get(id, 0)
 	if entry.get("reward", {}).has("kegs"):
-		count = mini(count, maxi(0, s.kegs.capacity(s.lodes) - s.kegs.stored) / entry.reward.kegs)
+		count = mini(count, maxi(0, s.kegs.capacity(s.keg_effects()) - s.kegs.count("stored")) / entry.reward.kegs)
 	return count
 
 func collect(s, id: String) -> bool:
@@ -240,7 +240,7 @@ func _pay_out(s, entry: Dictionary, reward: Dictionary, count: int) -> void:
 				"bars": s.refinery.add(tier, amount)
 				"cogs": s.automata.cogs += mini(amount, LIMIT - s.automata.cogs)
 				"xp": s.gain_xp(amount * PlayerLevel.POINT)
-				"kegs": s.kegs.stored += amount
+				"kegs": s.kegs.receive(amount)
 				_: s.ventures.give(kind, amount)
 		for event in entry.get("events", {}):
 			for n in range(entry.events[event]):

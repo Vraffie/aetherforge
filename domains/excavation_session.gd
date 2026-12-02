@@ -7,7 +7,6 @@ const Research = preload("res://domains/research/research.gd")
 const Market = preload("res://domains/market/market.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
-const Kegs = preload("res://domains/mining/kegs.gd")
 const Veins = preload("res://domains/mining/veins.gd")
 const Upgrades = preload("res://domains/mining/upgrades.gd")
 const Materials = preload("res://content/materials.gd")
@@ -40,7 +39,7 @@ var research = Research.new()
 var market = Market.new()
 var guardians = Guardians.new()
 var lodes = World.create_lodes()
-var kegs = Kegs.new()
+var kegs = World.create_kegs()
 var veins = Veins.new()
 var bench = Bench.new()
 var bastion = Bastion.new()
@@ -421,14 +420,17 @@ func buy_lode_upgrade(id: String) -> bool:
 	return true
 
 # Kegs stay open once the floor has been reached, also after a Reforge.
+func keg_effects() -> Dictionary:
+	return World.keg_effects(lodes)
+
 func kegs_open() -> bool:
-	return best_floor() >= DropBalance.keg_unlock_floor
+	return kegs.unlocked(best_floor())
 
 func can_throw_keg() -> bool:
-	return kegs_open() and kegs.stored > 0 and not mining.cleared() and not ventures.goals.forbids("kegs")
+	return kegs.can_throw(best_floor(),not mining.cleared(),not ventures.goals.forbids("kegs"))
 
 func keg_damage() -> float:
-	var amount := Large.down(Kegs.damage(strike_damage(), lodes), 100 + ventures.bonus("keg_damage"))
+	var amount := Large.down(kegs.damage(strike_damage(), keg_effects()), 100 + ventures.bonus("keg_damage"))
 	return Large.down(amount, 100 + ventures.farm.effect("keg"))
 
 # Hits every rock still standing. Broken ones count like any other.
@@ -439,7 +441,7 @@ func throw_keg() -> bool:
 	for index in range(mining.nodes.size()):
 		if mining.nodes[index] > 0:
 			_hit(index, amount, 100 + ventures.bonus("keg_ore"))
-	kegs.spend(heirloom_seed, lodes)
+	kegs.spend(heirloom_seed, keg_effects())
 	var bars: int = ventures.bonus("keg_bars")
 	if bars > 0:
 		refinery.add(Materials.tier_of(mining.deepest), bars)
@@ -651,7 +653,7 @@ func apply_bonuses() -> void:
 	mining.ceiling = guardians.ceiling()
 	guardians.cut = ventures.bonus("armour") + Heirlooms.great_bonus(great_heirlooms, "wedge")
 	veins.charm = Heirlooms.great_bonus(great_heirlooms, "dowser") + ventures.farm.effect("vein")
-	kegs.extra = ventures.bonus("keg_store")
+	kegs.configure_extra(ventures.bonus("keg_store"))
 
 func advance(ticks: int) -> bool:
 	if ticks < 0 or ticks > 1200:
@@ -681,9 +683,9 @@ func advance(ticks: int) -> bool:
 func _world_early() -> void:
 	if research.advance_tick() != "":
 		apply_bonuses()
-	kegs.advance_tick(lodes)
+	kegs.advance_tick(keg_effects())
 	for step in range(ventures.farm.extra("keg")):
-		kegs.advance_tick(lodes)
+		kegs.advance_tick(keg_effects())
 
 # The part after: the Forge, the floor, automatons and automatic mining.
 func _world_late() -> void:

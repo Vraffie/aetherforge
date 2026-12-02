@@ -8,7 +8,6 @@ const Farm = preload("res://domains/ventures/farm.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Materials = preload("res://content/materials.gd")
-const Kegs = preload("res://domains/mining/kegs.gd")
 const Large = preload("res://core/large.gd")
 var passed: int = 0
 var failed: int = 0
@@ -347,29 +346,29 @@ func _machine_effects() -> void:
 	_give(salts, "blast_salts")
 	salts.provision_use("blast_salts", false)
 	check(salts.keg_damage() == bare.keg_damage() * 2, "kegs hit twice as hard")
-	salts.kegs.stored = 0
-	bare.kegs.stored = 0
+	preload("res://tests/component_fixture.gd").kegs(salts, {"stored":0})
+	preload("res://tests/component_fixture.gd").kegs(bare, {"stored":0})
 	salts.advance(1200)
 	bare.advance(1200)
 	salts.advance(1200)
 	bare.advance(1200)
 	salts.advance(1200)
 	bare.advance(1200)
-	check(salts.kegs.stored == 2 and bare.kegs.stored == 1, "and refill twice as fast")
+	check(salts.kegs.count("stored") == 2 and bare.kegs.count("stored") == 1, "and refill twice as fast")
 	# Quickening: the Forge, research and kegs run twice; guardians and jobs once.
 	var quick = _deep(25)
 	var slow = _deep(25)
 	for s in [quick, slow]:
 		s.mining.ores[0] = 1000
 		s.refine_all()
-		s.kegs.stored = 0
+		preload("res://tests/component_fixture.gd").kegs(s, {"stored":0})
 	_give(quick, "quickening")
 	quick.provision_use("quickening", false)
 	var full: int = slow.refinery.remaining
 	quick.advance(20)
 	slow.advance(20)
 	check(full > 40 and full - quick.refinery.remaining == 40 and full - slow.refinery.remaining == 20, "haste: the Forge runs twice")
-	check(quick.kegs.progress == 40 and slow.kegs.progress == 20, "haste: kegs too")
+	check(quick.kegs.count("progress") == 40 and slow.kegs.count("progress") == 20, "haste: kegs too")
 	quick.ventures.farm.slots.tonic.left = 10
 	quick.guardians.beaten = 0
 	quick.damage = 1000
@@ -436,8 +435,8 @@ func _flasks() -> void:
 	var left: int = s.refinery.remaining
 	check(s.provision_use("bellows_flask", false) and s.refinery.remaining == maxi(0, left - 3600) and farm.item_held("bellows_flask") == 0, "the bellows flask")
 	_give(s, "keg_charge")
-	s.kegs.stored = 0
-	check(s.provision_use("keg_charge", false) and s.kegs.stored == s.kegs.capacity(s.lodes), "a keg charge fills the rack")
+	preload("res://tests/component_fixture.gd").kegs(s, {"stored":0})
+	check(s.provision_use("keg_charge", false) and s.kegs.count("stored") == s.kegs.capacity(s.keg_effects()), "a keg charge fills the rack")
 	_give(s, "keg_charge")
 	check(not s.provision_use("keg_charge", false), "not when full")
 	_give(s, "arcane_curd")

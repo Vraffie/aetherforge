@@ -305,3 +305,19 @@ is removed; public bonus calls remain unchanged. Session uses public collection/
 effect methods; Completion/UI use detached views. The architecture manifest now
 covers four owners and recognized private/aliased/reflective Lode field access.
 [Compatibility and proof](development/COMPONENT-LODES-2026-12-02.md).
+
+## 2026-12-02: Keg effects facts and owned refill state
+
+`components/kegs/component.gd` may import only core Saved/Chance/Large,
+`contracts/keg_effects.gd`, own `content/kegs.gd` and drops balance. World alone
+imports its constructor and builds detached Lode effect facts. The contract
+imports no owner and defaults missing effects to zero. Other legacy capacity
+bonuses enter through configure_extra; they are never serialized.
+
+Session supplies primitive floor/target/permission facts and existing ticks, then
+orchestrates cross-owner damage in its original order. Save calls owner restore
+after Lode and capacity setup; Farm/Jobs use fill/receive after their existing
+checks. UI only queries public values. These callers remain legacy pending their
+separate moves. The architecture test covers all five owners, constructor/import
+restrictions, recognized private access and production cycles.
+[Compatibility details](development/COMPONENT-KEGS-2026-12-02.md).

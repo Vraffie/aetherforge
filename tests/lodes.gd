@@ -5,7 +5,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Research = preload("res://domains/research/research.gd")
 const Lodes = preload("res://components/lodes/component.gd")
-const Kegs = preload("res://domains/mining/kegs.gd")
+const Kegs = preload("res://components/kegs/component.gd")
 const Grid = preload("res://domains/mining/grid.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 
@@ -113,7 +113,7 @@ func _upgrades() -> void:
 		while s.buy_lode_upgrade(id):
 			pass
 		check(s.lodes.level(id) == DropBalance.lode_upgrades[id].max, "%s stops at its limit" % id)
-	check(s.kegs.capacity(s.lodes) == 8 and Kegs.refill_ticks(s.lodes) == 1800, "kegs hold more and refill sooner")
+	check(s.kegs.capacity(s.keg_effects()) == 8 and s.kegs.refill_ticks(s.keg_effects()) == 1800, "kegs hold more and refill sooner")
 
 func _kegs() -> void:
 	var early := Session.new()
@@ -124,37 +124,37 @@ func _kegs() -> void:
 	var amount: int = s.keg_damage()
 	check(amount == s.strike_damage() * DropBalance.keg_hits, "a keg is worth several hits")
 	var gate_damage: int = s.guardians.dealt
-	check(s.throw_keg() and s.kegs.stored == DropBalance.keg_capacity - 1, "a throw uses a keg")
+	check(s.throw_keg() and s.kegs.count("stored") == DropBalance.keg_capacity - 1, "a throw uses a keg")
 	check(s.mining.nodes.all(func(hp: int) -> bool: return hp == maxi(0, health - amount)), "it hits every rock")
 	check(s.guardians.dealt == gate_damage and s.guardians.fight == 0, "guardians are untouched")
 	s.damage = 1000
 	var rocks: int = s.chests.count("rocks")
 	check(s.throw_keg() and s.mining.cleared() and s.chests.count("rocks") == rocks + Grid.NODE_COUNT, "broken rocks count")
-	check(not s.throw_keg() and s.kegs.stored == 1, "nothing to hit, nothing used")
+	check(not s.throw_keg() and s.kegs.count("stored") == 1, "nothing to hit, nothing used")
 	s.advance(1200)
 	s.advance(1200)
 	s.advance(1200)
-	check(s.kegs.stored == 2 and s.kegs.progress == 0, "a keg refills in three minutes")
+	check(s.kegs.count("stored") == 2 and s.kegs.count("progress") == 0, "a keg refills in three minutes")
 	for i in range(10):
 		s.advance(1200)
-	check(s.kegs.stored == DropBalance.keg_capacity and s.kegs.progress == 0, "refilling stops when full")
-	s.kegs.stored = 0
+	check(s.kegs.count("stored") == DropBalance.keg_capacity and s.kegs.count("progress") == 0, "refilling stops when full")
+	preload("res://tests/component_fixture.gd").kegs(s, {"stored":0})
 	check(not s.can_throw_keg(), "none left")
 	var lucky := at_six()
 	preload("res://tests/component_fixture.gd").lode_level(lucky.lodes, "spare", 5)
-	lucky.kegs.stored = 100000
+	preload("res://tests/component_fixture.gd").kegs(lucky, {"stored":100000})
 	var kept := 0
 	for i in range(1000):
-		kept += int(lucky.kegs.spend(lucky.heirloom_seed, lucky.lodes))
+		kept += int(lucky.kegs.spend(lucky.heirloom_seed, lucky.keg_effects()))
 	check(kept > 120 and kept < 280, "about a fifth of throws keep the keg: %d" % kept)
 
 func _keeping() -> void:
 	var s := at_six()
 	preload("res://tests/component_fixture.gd").lode_level(s.lodes, "satchel", 2)
 	preload("res://tests/component_fixture.gd").lodes(s.lodes, {"held":12})
-	s.kegs.stored = 5
-	s.kegs.progress = 40
-	s.kegs.thrown = 9
+	preload("res://tests/component_fixture.gd").kegs(s, {"stored":5})
+	preload("res://tests/component_fixture.gd").kegs(s, {"progress":40})
+	preload("res://tests/component_fixture.gd").kegs(s, {"thrown":9})
 	for i in range(30):
 		break_rock(s, 3)
 	var loaded := round_trip(s)
@@ -164,7 +164,7 @@ func _keeping() -> void:
 	bad.restore({"held": "999999999999999999999999", "broken": [1], "dry": -1, "since_best": 1.5, "levels": {"edge": -1, "nothing": 1}})
 	check(bad.encode() == Lodes.new().encode(), "bad Lode values are left out")
 	var keg := Kegs.new()
-	keg.restore({"stored": -1, "progress": -4, "thrown": "x"}, Lodes.new())
+	keg.restore({"stored": -1, "progress": -4, "thrown": "x"}, {})
 	check(keg.encode() == Kegs.new().encode(), "bad keg values are left out")
 	s.reforges = 0
 	s.bastion.best[0] = 1
@@ -172,5 +172,5 @@ func _keeping() -> void:
 	s.xp = preload("res://domains/player_level.gd").total_for(20)
 	var held: int = s.lodes.count("held")
 	check(Reforge.apply(s, Reforge.preview(s).revision), "reforge")
-	check(s.lodes.count("held") == held and s.lodes.level("satchel") == 2 and s.kegs.stored == 5, "Lode and kegs are kept")
+	check(s.lodes.count("held") == held and s.lodes.level("satchel") == 2 and s.kegs.count("stored") == 5, "Lode and kegs are kept")
 	check(s.kegs_open(), "kegs stay open after a Reforge")

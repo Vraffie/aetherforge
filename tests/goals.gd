@@ -109,7 +109,7 @@ func _rules() -> void:
 	s.automation_unlocked = true
 	s.auto_enabled = true
 	s.automata.count = 2
-	s.kegs.stored = 1
+	preload("res://tests/component_fixture.gd").kegs(s, {"stored":1})
 	var full: int = s.strike_damage()
 	s.ventures.goals.start_trial(s, "trial_warden")
 	check(s.strike_damage() == (full * 25 + 99) / 100, "damage is cut")

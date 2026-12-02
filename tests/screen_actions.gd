@@ -592,7 +592,7 @@ func _lodes() -> void:
 	saved()
 	var health: int = fresh.mining.nodes[19]
 	main.keg_button.pressed.emit()
-	check(fresh.kegs.stored == 2 and fresh.mining.nodes[19] < health, "the button throws a keg")
+	check(fresh.kegs.count("stored") == 2 and fresh.mining.nodes[19] < health, "the button throws a keg")
 	check(saved() == 1, "a throw saves at once")
 	preload("res://tests/component_fixture.gd").lodes(fresh.lodes, {"held":0}) # The throw above paid some.
 	main._open_screen("lodes")

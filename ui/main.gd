@@ -779,7 +779,7 @@ func _refresh_lodes() -> void:
 	if not session.kegs_open():
 		keg_button.text = "Kegs: floor %d" % DropBalance.keg_unlock_floor
 	else:
-		keg_button.text = "Blast keg %d/%d" % [session.kegs.stored, session.kegs.capacity(session.lodes)]
+		keg_button.text = "Blast keg %d/%d" % [session.kegs.count("stored"), session.kegs.capacity(session.keg_effects())]
 	keg_button.visible = session.kegs_open()
 	keg_button.disabled = not session.can_throw_keg()
 	var gained: int = session.lodes.count("held") - lodes_seen

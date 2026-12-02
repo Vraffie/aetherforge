@@ -163,8 +163,8 @@ func decode(raw: String) -> Dictionary:
 	s.lodes.restore(d.get("lodes"))
 	s.veins.restore(d.get("veins"))
 	# After the Lode upgrades and fillings that size them.
-	s.kegs.extra = s.ventures.bonus("keg_store")
-	s.kegs.restore(d.get("kegs"), s.lodes)
+	s.kegs.configure_extra(s.ventures.bonus("keg_store"))
+	s.kegs.restore(d.get("kegs"), s.keg_effects())
 	s.tactics.restore(d.get("tactics"))
 	# A save without the list is from before the guardian ladder. Last, since it
 	# reads what the save reached.

@@ -217,11 +217,10 @@ func _flask(s, entry: Dictionary, apply: bool) -> bool:
 				s.refinery.advance(entry.amount)
 			return true
 		"kegs":
-			if not s.kegs_open() or s.kegs.stored >= s.kegs.capacity(s.lodes):
+			if not s.kegs_open() or s.kegs.count("stored") >= s.kegs.capacity(s.keg_effects()):
 				return false
 			if apply:
-				s.kegs.stored = s.kegs.capacity(s.lodes)
-				s.kegs.progress = 0
+				s.kegs.fill(s.keg_effects())
 			return true
 		"work":
 			var shortened := false

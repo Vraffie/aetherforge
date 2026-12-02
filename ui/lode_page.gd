@@ -65,9 +65,9 @@ func show_state(s) -> void:
 		rows[id].button.text = "Complete" if full else "%d Lode" % s.lodes.cost(id)
 		rows[id].button.disabled = not s.lodes.can_buy(id)
 	if s.kegs_open():
-		var full_kegs: int = s.kegs.capacity(s.lodes)
-		var refill := "full" if s.kegs.stored >= full_kegs else "next in %s" % GuardianPanel.clock(s.kegs.refill_ticks(s.lodes) - s.kegs.progress)
-		kegs_label.text = "%d of %d stored, %s. Each does %s damage to every rock. Guardians are unharmed." % [s.kegs.stored, full_kegs, refill, Design.full(s.keg_damage())]
+		var full_kegs: int = s.kegs.capacity(s.keg_effects())
+		var refill := "full" if s.kegs.count("stored") >= full_kegs else "next in %s" % GuardianPanel.clock(s.kegs.refill_ticks(s.keg_effects()) - s.kegs.count("progress"))
+		kegs_label.text = "%d of %d stored, %s. Each does %s damage to every rock. Guardians are unharmed." % [s.kegs.count("stored"), full_kegs, refill, Design.full(s.keg_damage())]
 	else:
 		kegs_label.text = "Reach floor %d to throw blast kegs." % DropBalance.keg_unlock_floor
 	chance_label.text = "%d%% of rocks show Lode, about %.1f%% counting the limit." % [s.lode_percent(), 100.0 / Chance.average_wait(s.lode_percent(), DropBalance.lode_find_limit)] if s.lode_percent() > 0 else "Research Lode reading to find Lode."

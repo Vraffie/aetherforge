@@ -173,7 +173,7 @@ func _rule_edges() -> void:
 	_op("study.points",[_one("wallet.fragments")],[_one("skill_points")],0,false,"domains/ventures/ranks.gd:raise","60 fragments for five ranks; also listed as rank costs.")
 	_op("rock.lode",[],[_one("lode")],0,true,"components/lodes/component.gd:collect","Research required; shown odds and bad-luck limits in drops balance.")
 	_op("lode.shop",[_one("lode")],[],0,false,"components/lodes/component.gd:buy","Finite upgrades retained.")
-	_op("keg.refill",[],[_one("kegs")],Drops.keg_refill_ticks,true,"domains/mining/kegs.gd:advance_tick","Free timed refill up to capacity, modified by upgrades/effects.")
+	_op("keg.refill",[],[_one("kegs")],Drops.keg_refill_ticks,true,"components/kegs/component.gd:advance_tick","Free timed refill up to capacity, modified by upgrades/effects.")
 	_op("keg.throw",[_one("kegs")],[],0,true,"domains/excavation_session.gd:throw_keg","Damages rocks; may keep keg; equipped slag/coin filling can pay bars/scrip.")
 	_op("keg.slag",[_one("kegs")],[_requirement(_all_bars(),1,"deepest"),_one("wallet.scrip")],0,true,"domains/excavation_session.gd:throw_keg","Conditional filling effects; not both with one equipped filling; actual rock yields separate.")
 	_op("prestige.pay",[],[_one("temper")],0,true,"domains/prestige/reforge.gd:apply","Requires current level/defense; burns reset stocks and run state; not free value.")

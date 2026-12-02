@@ -161,7 +161,7 @@ func show_state(s) -> void:
 		# The clock runs at twenty ticks a second. Time away is credited at ten.
 		"played": span((s.sim_ticks - s.offline_ticks) / TICKS_PER_SECOND), "away": span(s.offline_ticks / 10),
 		"floor": of(s.best_floor(), Grid.MAX_FLOOR), "level": str(s.best_level()), "guardians": of(s.guardians.beaten, Guardians.COUNT),
-		"rocks": str(s.chests.count("rocks")), "ore": str(statistics.ore), "bars": str(statistics.bars), "veins": str(s.veins.found), "kegs": str(s.kegs.thrown),
+		"rocks": str(s.chests.count("rocks")), "ore": str(statistics.ore), "bars": str(statistics.bars), "veins": str(s.veins.found), "kegs": str(s.kegs.count("thrown")),
 		"caches": str(s.chests.count("caches")), "coffers": str(s.chests.count("coffers")), "geodes": "%d, %d opened" % [s.geodes.count("found"), s.geodes.count("opened")],
 		"skills": of(s.skills.size(), SkillTree.SKILLS.size()), "research": of(s.research.done.size(), Research.PROJECTS.size()),
 		"automata": of(s.automata.count, Swarm.MAX_COUNT), "cogs": str(statistics.cogs),
