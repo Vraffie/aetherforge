@@ -90,7 +90,7 @@ func _envelope() -> void:
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":41})
 	codec.catch_up(s, 100, 160)
 	s.advance(1200)
-	check(codec.save_slot(SLOT, s, 200) and codec.revision == 1, "the first save is number one")
+	check(codec.save_slot(SLOT, s, 200) and codec.revision() == 1, "the first save is number one")
 	var loaded: Dictionary = codec.read_valid(SLOT)
 	check(loaded.revision == 1 and loaded.session.clock.total() == 1800 and loaded.session.clock.away() == 600 and loaded.session.bastion.marks() == 41, "the envelope reads back")
 	check(codec.encode(loaded.session, 200) == codec.encode(s, 200), "the state is unchanged")
@@ -116,7 +116,7 @@ func _envelope() -> void:
 		check(codec.decode_file(raw).is_empty(), "rejects %s" % raw.left(20))
 	var next = Save.new()
 	var opened: Dictionary = next.open_slots(SLOT, OLDER, 300)
-	check(next.revision == 1 and next.save_slot(SLOT, opened.loaded.session, 300) and _fields(SLOT).revision == "2", "numbering carries on after a restart")
+	check(next.revision() == 1 and next.save_slot(SLOT, opened.loaded.session, 300) and _fields(SLOT).revision == "2", "numbering carries on after a restart")
 
 # Files from before the envelope are the bare game state.
 func _older_files() -> void:
@@ -127,7 +127,7 @@ func _older_files() -> void:
 	var bare: String = codec.encode(s, 100)
 	_put(OLDER[0], bare)
 	var opened: Dictionary = codec.open_slots(SLOT, OLDER, 200)
-	check(opened.notice == "" and opened.loaded.session.bastion.marks() == 9 and codec.revision == 0 and opened.loaded.session.clock.total() == 0, "a bare save loads with a new clock")
+	check(opened.notice == "" and opened.loaded.session.bastion.marks() == 9 and codec.revision() == 0 and opened.loaded.session.clock.total() == 0, "a bare save loads with a new clock")
 	check(codec.save_slot(SLOT, opened.loaded.session, 200) and _fields(SLOT).has(Envelope.KEY), "it is saved in an envelope")
 	check(FileAccess.get_file_as_string(OLDER[0]) == bare, "the older file is not rewritten")
 

@@ -33,7 +33,7 @@ func _initialize()->void:
 	session.ventures.goals.event(session,"rock");session.tactics.wave_cleared(session,25)
 	check(session.ventures.goals.encode()==goals and session.tactics.encode()==tactics,"missing clock cannot mutate goal/tactic event progress")
 	var codec=preload("res://persistence/excavation_save.gd").new()
-	check(codec.catch_up(session,100,160)==0 and codec.accounted_until==0,"missing clock cannot consume wall-time budget")
+	check(codec.catch_up(session,100,160)==0 and codec.accounted_until()==0,"missing clock cannot consume wall-time budget")
 	session.clock=clock
 	var job:Dictionary=codec.start_catch_up(session,100,160)
 	check(not codec.step_catch_up(session,job,137) and session.clock.total()==137 and session.clock.away()==0,"partial catch-up does not credit away yet")

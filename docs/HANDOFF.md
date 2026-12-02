@@ -810,3 +810,12 @@ rounding match; no save section or screen added. Independent review approved.
 See [Completion report](development/COMPONENT-COMPLETION-2026-12-02.md).
 Continue with aggregate persistence and final shared composition; Stage 2 remains
 incomplete. No new features, pushes, PRs or merges.
+
+## 2026-12-02 — Stage 2 Persistence owner
+
+Thirty owners declared. Persistence owns IO/recovery/revision/UTC budgets; World
+owns unchanged flat dispatch through transient ports. No saved schema changes.
+Independent review approved after extending private/alias/opaque payload guards.
+See [Persistence report](development/COMPONENT-PERSISTENCE-2026-12-02.md).
+Continue with final Session/venture effects/events/unlock composition audit.
+Stage 2 remains incomplete; no new features, pushes, PRs or merges.

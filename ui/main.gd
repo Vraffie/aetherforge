@@ -214,7 +214,7 @@ func _step_away() -> void:
 	skip_resume_delta = true
 	# Left in the background partway through: that time is still owed.
 	if finished.again:
-		_credit_away(codec.accounted_until, finished.then)
+		_credit_away(codec.accounted_until(), finished.then)
 	else:
 		_after_away(finished.then)
 
@@ -1279,11 +1279,11 @@ func _notification(what: int) -> void:
 		suspended = true
 		# Left in the background, a run waits until the player resumes it.
 		game.act("pause_run")
-		codec.accounted_until = maxi(codec.accounted_until, int(Time.get_unix_time_from_system()))
+		codec.account_until(int(Time.get_unix_time_from_system()))
 		_save()
 	elif what == NOTIFICATION_APPLICATION_RESUMED and suspended:
 		suspended = false
 		skip_resume_delta = true
-		_credit_away(codec.accounted_until, _finish_resume)
+		_credit_away(codec.accounted_until(), _finish_resume)
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST and not suspended:
 		_save()

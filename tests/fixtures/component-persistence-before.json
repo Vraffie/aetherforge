@@ -1,0 +1,1640 @@
+{
+  "baseline": "01fa00c",
+  "cases": [
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0,\"automata\":{\"cogs\":\"0\",\"count\":0,\"fraction\":0,\"power\":0,\"reach\":0,\"shells\":[],\"speed\":0,\"ticks\":0,\"work\":{\"floor\":0,\"rng\":0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1,\"serial\":\"0\",\"speed\":1,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20,\"level\":20,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15},\"chests\":{\"caches\":\"0\",\"coffers\":0,\"rocks\":\"0\"},\"crit\":{\"dry\":0,\"rolls\":\"0\"},\"damage\":1,\"deepest\":1,\"defense\":{\"best\":[1,0,0,0,0,0,0,0,0,0],\"tier\":1,\"workshop\":{\"bulwark\":0,\"force\":0,\"mend\":0,\"plating\":0,\"salvage\":0,\"tempo\":0}},\"floor\":1,\"fresh\":[],\"geodes\":{\"dry\":0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10,\"cooldown\":0,\"dealt\":\"0\",\"fight\":0,\"swing\":0},\"guided_start\":{\"paused\":false,\"step\":0},\"heirloom_seed\":77,\"heirlooms\":{},\"kegs\":{\"progress\":0,\"stored\":3,\"thrown\":\"0\"},\"levels\":{\"aim\":0,\"bellows\":0,\"drill\":0,\"edge\":0,\"feeder\":0,\"grease\":0,\"impact\":0,\"prospect\":0,\"salvage\":0,\"seams\":0,\"study\":0,\"sweep\":0,\"swing\":0},\"lodes\":{\"broken\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":0,\"held\":\"0\",\"levels\":{},\"since_best\":0},\"market\":{\"contracts\":0,\"gear\":{\"notes\":0,\"sacks\":0,\"whetstone\":0},\"gold\":\"0\",\"wanted\":0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1,\"reforges\":\"25\",\"remaining\":0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0,\"queue\":[]},\"respawn_ticks\":0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1,\"best_level\":1,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0,\"modules\":0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0,\"seals\":0},\"temper\":200,\"tree\":[],\"veins\":{\"carved\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"found\":0,\"fraction\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0,\"seen\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"since\":[0,0,0,0,0,0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0,\"gleam_floor\":0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7,\"xp\":1017900}",
+      "mode": "rotation",
+      "name": "rotation",
+      "trace": [
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-1",
+          "result": {
+            "ok": true
+          },
+          "revision": 1,
+          "until": 101
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-2",
+          "result": {
+            "ok": true
+          },
+          "revision": 2,
+          "until": 102
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-3",
+          "result": {
+            "ok": true
+          },
+          "revision": 3,
+          "until": 103
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-4",
+          "result": {
+            "ok": true
+          },
+          "revision": 4,
+          "until": 104
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-5",
+          "result": {
+            "ok": true
+          },
+          "revision": 5,
+          "until": 105
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-6",
+          "result": {
+            "ok": true
+          },
+          "revision": 6,
+          "until": 106
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "858e0b998177cb7274224c296b27dc8b1043e3dcc187f7d0bde8c92480a99011"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            }
+          ],
+          "label": "save-7",
+          "result": {
+            "ok": true
+          },
+          "revision": 7,
+          "until": 107
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "858e0b998177cb7274224c296b27dc8b1043e3dcc187f7d0bde8c92480a99011"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            }
+          ],
+          "label": "opened",
+          "result": {
+            "can_save": true,
+            "loaded": {
+              "revision": 7,
+              "saved_at": 107,
+              "state": "fa0caf88b205fa61ebfbfef4e90ddb5d68207d5fd5c23094e559753e5172035c",
+              "version": 7
+            },
+            "notice": ""
+          },
+          "revision": 7,
+          "until": 107
+        }
+      ]
+    },
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0,\"automata\":{\"cogs\":\"0\",\"count\":0,\"fraction\":0,\"power\":0,\"reach\":0,\"shells\":[],\"speed\":0,\"ticks\":0,\"work\":{\"floor\":0,\"rng\":0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1,\"serial\":\"0\",\"speed\":1,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20,\"level\":20,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15},\"chests\":{\"caches\":\"0\",\"coffers\":0,\"rocks\":\"0\"},\"crit\":{\"dry\":0,\"rolls\":\"0\"},\"damage\":1,\"deepest\":1,\"defense\":{\"best\":[1,0,0,0,0,0,0,0,0,0],\"tier\":1,\"workshop\":{\"bulwark\":0,\"force\":0,\"mend\":0,\"plating\":0,\"salvage\":0,\"tempo\":0}},\"floor\":1,\"fresh\":[],\"geodes\":{\"dry\":0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10,\"cooldown\":0,\"dealt\":\"0\",\"fight\":0,\"swing\":0},\"guided_start\":{\"paused\":false,\"step\":0},\"heirloom_seed\":77,\"heirlooms\":{},\"kegs\":{\"progress\":0,\"stored\":3,\"thrown\":\"0\"},\"levels\":{\"aim\":0,\"bellows\":0,\"drill\":0,\"edge\":0,\"feeder\":0,\"grease\":0,\"impact\":0,\"prospect\":0,\"salvage\":0,\"seams\":0,\"study\":0,\"sweep\":0,\"swing\":0},\"lodes\":{\"broken\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":0,\"held\":\"0\",\"levels\":{},\"since_best\":0},\"market\":{\"contracts\":0,\"gear\":{\"notes\":0,\"sacks\":0,\"whetstone\":0},\"gold\":\"0\",\"wanted\":0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1,\"reforges\":\"25\",\"remaining\":0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0,\"queue\":[]},\"respawn_ticks\":0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1,\"best_level\":1,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0,\"modules\":0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0,\"seals\":0},\"temper\":200,\"tree\":[],\"veins\":{\"carved\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"found\":0,\"fraction\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0,\"seen\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"since\":[0,0,0,0,0,0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0,\"gleam_floor\":0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7,\"xp\":1017900}",
+      "mode": "failed-copy",
+      "name": "failed-copy",
+      "trace": [
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-1",
+          "result": {
+            "ok": true
+          },
+          "revision": 1,
+          "until": 101
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-2",
+          "result": {
+            "ok": true
+          },
+          "revision": 2,
+          "until": 102
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            }
+          ],
+          "label": "save-3",
+          "result": {
+            "ok": true
+          },
+          "revision": 3,
+          "until": 103
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            }
+          ],
+          "label": "save-4",
+          "result": {
+            "ok": true
+          },
+          "revision": 4,
+          "until": 104
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            }
+          ],
+          "label": "save-5",
+          "result": {
+            "ok": true
+          },
+          "revision": 5,
+          "until": 105
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            }
+          ],
+          "label": "save-6",
+          "result": {
+            "ok": true
+          },
+          "revision": 6,
+          "until": 106
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "858e0b998177cb7274224c296b27dc8b1043e3dcc187f7d0bde8c92480a99011"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            }
+          ],
+          "label": "save-7",
+          "result": {
+            "ok": true
+          },
+          "revision": 7,
+          "until": 107
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "858e0b998177cb7274224c296b27dc8b1043e3dcc187f7d0bde8c92480a99011"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            }
+          ],
+          "label": "opened",
+          "result": {
+            "can_save": true,
+            "loaded": {
+              "revision": 7,
+              "saved_at": 107,
+              "state": "fa0caf88b205fa61ebfbfef4e90ddb5d68207d5fd5c23094e559753e5172035c",
+              "version": 7
+            },
+            "notice": ""
+          },
+          "revision": 7,
+          "until": 107
+        }
+      ]
+    },
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0,\"automata\":{\"cogs\":\"0\",\"count\":0,\"fraction\":0,\"power\":0,\"reach\":0,\"shells\":[],\"speed\":0,\"ticks\":0,\"work\":{\"floor\":0,\"rng\":0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1,\"serial\":\"0\",\"speed\":1,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20,\"level\":20,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15},\"chests\":{\"caches\":\"0\",\"coffers\":0,\"rocks\":\"0\"},\"crit\":{\"dry\":0,\"rolls\":\"0\"},\"damage\":1,\"deepest\":1,\"defense\":{\"best\":[1,0,0,0,0,0,0,0,0,0],\"tier\":1,\"workshop\":{\"bulwark\":0,\"force\":0,\"mend\":0,\"plating\":0,\"salvage\":0,\"tempo\":0}},\"floor\":1,\"fresh\":[],\"geodes\":{\"dry\":0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10,\"cooldown\":0,\"dealt\":\"0\",\"fight\":0,\"swing\":0},\"guided_start\":{\"paused\":false,\"step\":0},\"heirloom_seed\":77,\"heirlooms\":{},\"kegs\":{\"progress\":0,\"stored\":3,\"thrown\":\"0\"},\"levels\":{\"aim\":0,\"bellows\":0,\"drill\":0,\"edge\":0,\"feeder\":0,\"grease\":0,\"impact\":0,\"prospect\":0,\"salvage\":0,\"seams\":0,\"study\":0,\"sweep\":0,\"swing\":0},\"lodes\":{\"broken\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":0,\"held\":\"0\",\"levels\":{},\"since_best\":0},\"market\":{\"contracts\":0,\"gear\":{\"notes\":0,\"sacks\":0,\"whetstone\":0},\"gold\":\"0\",\"wanted\":0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1,\"reforges\":\"25\",\"remaining\":0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0,\"queue\":[]},\"respawn_ticks\":0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1,\"best_level\":1,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0,\"modules\":0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0,\"seals\":0},\"temper\":200,\"tree\":[],\"veins\":{\"carved\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"found\":0,\"fraction\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0,\"seen\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"since\":[0,0,0,0,0,0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0,\"gleam_floor\":0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7,\"xp\":1017900}",
+      "mode": "broken",
+      "name": "broken",
+      "trace": [
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-1",
+          "result": {
+            "ok": true
+          },
+          "revision": 1,
+          "until": 101
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-2",
+          "result": {
+            "ok": true
+          },
+          "revision": 2,
+          "until": 102
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-3",
+          "result": {
+            "ok": true
+          },
+          "revision": 3,
+          "until": 103
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-4",
+          "result": {
+            "ok": true
+          },
+          "revision": 4,
+          "until": 104
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-5",
+          "result": {
+            "ok": true
+          },
+          "revision": 5,
+          "until": 105
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-6",
+          "result": {
+            "ok": true
+          },
+          "revision": 6,
+          "until": 106
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "858e0b998177cb7274224c296b27dc8b1043e3dcc187f7d0bde8c92480a99011"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            }
+          ],
+          "label": "save-7",
+          "result": {
+            "ok": true
+          },
+          "revision": 7,
+          "until": 107
+        },
+        {
+          "files": [
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.rejected.900",
+              "sha": "7e9fd9783e48b8b3b8175b6bc633b6b8cb5e859e58be26c5f3152b1bfda27c52"
+            }
+          ],
+          "label": "opened",
+          "result": {
+            "can_save": true,
+            "loaded": {
+              "revision": 6,
+              "saved_at": 106,
+              "state": "d071ef364e25457b77d7c4f2e779fd18f7262b7672dc3887feb9ec733c91067f",
+              "version": 7
+            },
+            "notice": "Your latest save could not be read. The backup was loaded. The unreadable file was kept under a new name."
+          },
+          "revision": 6,
+          "until": 106
+        }
+      ]
+    },
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0,\"automata\":{\"cogs\":\"0\",\"count\":0,\"fraction\":0,\"power\":0,\"reach\":0,\"shells\":[],\"speed\":0,\"ticks\":0,\"work\":{\"floor\":0,\"rng\":0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1,\"serial\":\"0\",\"speed\":1,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20,\"level\":20,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15},\"chests\":{\"caches\":\"0\",\"coffers\":0,\"rocks\":\"0\"},\"crit\":{\"dry\":0,\"rolls\":\"0\"},\"damage\":1,\"deepest\":1,\"defense\":{\"best\":[1,0,0,0,0,0,0,0,0,0],\"tier\":1,\"workshop\":{\"bulwark\":0,\"force\":0,\"mend\":0,\"plating\":0,\"salvage\":0,\"tempo\":0}},\"floor\":1,\"fresh\":[],\"geodes\":{\"dry\":0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10,\"cooldown\":0,\"dealt\":\"0\",\"fight\":0,\"swing\":0},\"guided_start\":{\"paused\":false,\"step\":0},\"heirloom_seed\":77,\"heirlooms\":{},\"kegs\":{\"progress\":0,\"stored\":3,\"thrown\":\"0\"},\"levels\":{\"aim\":0,\"bellows\":0,\"drill\":0,\"edge\":0,\"feeder\":0,\"grease\":0,\"impact\":0,\"prospect\":0,\"salvage\":0,\"seams\":0,\"study\":0,\"sweep\":0,\"swing\":0},\"lodes\":{\"broken\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":0,\"held\":\"0\",\"levels\":{},\"since_best\":0},\"market\":{\"contracts\":0,\"gear\":{\"notes\":0,\"sacks\":0,\"whetstone\":0},\"gold\":\"0\",\"wanted\":0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1,\"reforges\":\"25\",\"remaining\":0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0,\"queue\":[]},\"respawn_ticks\":0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1,\"best_level\":1,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0,\"modules\":0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0,\"seals\":0},\"temper\":200,\"tree\":[],\"veins\":{\"carved\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"found\":0,\"fraction\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0,\"seen\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"since\":[0,0,0,0,0,0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0,\"gleam_floor\":0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7,\"xp\":1017900}",
+      "mode": "newer",
+      "name": "newer",
+      "trace": [
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-1",
+          "result": {
+            "ok": true
+          },
+          "revision": 1,
+          "until": 101
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-2",
+          "result": {
+            "ok": true
+          },
+          "revision": 2,
+          "until": 102
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-3",
+          "result": {
+            "ok": true
+          },
+          "revision": 3,
+          "until": 103
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-4",
+          "result": {
+            "ok": true
+          },
+          "revision": 4,
+          "until": 104
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-5",
+          "result": {
+            "ok": true
+          },
+          "revision": 5,
+          "until": 105
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-6",
+          "result": {
+            "ok": true
+          },
+          "revision": 6,
+          "until": 106
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "858e0b998177cb7274224c296b27dc8b1043e3dcc187f7d0bde8c92480a99011"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            }
+          ],
+          "label": "save-7",
+          "result": {
+            "ok": true
+          },
+          "revision": 7,
+          "until": 107
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "c4c62794339e109814852ed12aeae83dc64b404351b440b93b088d148161b29d"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            }
+          ],
+          "label": "opened",
+          "result": {
+            "can_save": false,
+            "loaded": {
+
+            },
+            "notice": "This save is from a newer version of the game. Update the game to continue. Saving is off."
+          },
+          "revision": 0,
+          "until": 900
+        }
+      ]
+    },
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0,\"automata\":{\"cogs\":\"0\",\"count\":0,\"fraction\":0,\"power\":0,\"reach\":0,\"shells\":[],\"speed\":0,\"ticks\":0,\"work\":{\"floor\":0,\"rng\":0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1,\"serial\":\"0\",\"speed\":1,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20,\"level\":20,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15},\"chests\":{\"caches\":\"0\",\"coffers\":0,\"rocks\":\"0\"},\"crit\":{\"dry\":0,\"rolls\":\"0\"},\"damage\":1,\"deepest\":1,\"defense\":{\"best\":[1,0,0,0,0,0,0,0,0,0],\"tier\":1,\"workshop\":{\"bulwark\":0,\"force\":0,\"mend\":0,\"plating\":0,\"salvage\":0,\"tempo\":0}},\"floor\":1,\"fresh\":[],\"geodes\":{\"dry\":0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10,\"cooldown\":0,\"dealt\":\"0\",\"fight\":0,\"swing\":0},\"guided_start\":{\"paused\":false,\"step\":0},\"heirloom_seed\":77,\"heirlooms\":{},\"kegs\":{\"progress\":0,\"stored\":3,\"thrown\":\"0\"},\"levels\":{\"aim\":0,\"bellows\":0,\"drill\":0,\"edge\":0,\"feeder\":0,\"grease\":0,\"impact\":0,\"prospect\":0,\"salvage\":0,\"seams\":0,\"study\":0,\"sweep\":0,\"swing\":0},\"lodes\":{\"broken\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":0,\"held\":\"0\",\"levels\":{},\"since_best\":0},\"market\":{\"contracts\":0,\"gear\":{\"notes\":0,\"sacks\":0,\"whetstone\":0},\"gold\":\"0\",\"wanted\":0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1,\"reforges\":\"25\",\"remaining\":0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0,\"queue\":[]},\"respawn_ticks\":0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1,\"best_level\":1,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0,\"modules\":0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0,\"seals\":0},\"temper\":200,\"tree\":[],\"veins\":{\"carved\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"found\":0,\"fraction\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0,\"seen\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"since\":[0,0,0,0,0,0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0,\"gleam_floor\":0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7,\"xp\":1017900}",
+      "mode": "run-backup",
+      "name": "run-backup",
+      "trace": [
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-1",
+          "result": {
+            "ok": true
+          },
+          "revision": 1,
+          "until": 101
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-2",
+          "result": {
+            "ok": true
+          },
+          "revision": 2,
+          "until": 102
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-3",
+          "result": {
+            "ok": true
+          },
+          "revision": 3,
+          "until": 103
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-4",
+          "result": {
+            "ok": true
+          },
+          "revision": 4,
+          "until": 104
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-5",
+          "result": {
+            "ok": true
+          },
+          "revision": 5,
+          "until": 105
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-6",
+          "result": {
+            "ok": true
+          },
+          "revision": 6,
+          "until": 106
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "858e0b998177cb7274224c296b27dc8b1043e3dcc187f7d0bde8c92480a99011"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            }
+          ],
+          "label": "save-7",
+          "result": {
+            "ok": true
+          },
+          "revision": 7,
+          "until": 107
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "8cffc07aebbd0e22b0b628242f31f44a78d786a75dc46068aa2a887f260384e3"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            }
+          ],
+          "label": "opened",
+          "result": {
+            "can_save": false,
+            "loaded": {
+              "revision": 8,
+              "run_problem": "unsupported",
+              "saved_at": 107,
+              "state": "c7785c931a2612efd9fd5ec19855b87a14d4debf6a7edc99edebbc1062b62e11",
+              "version": 7
+            },
+            "notice": "",
+            "recovery": {
+              "backup": 1,
+              "file": 0,
+              "problem": "unsupported"
+            }
+          },
+          "revision": 8,
+          "until": 107
+        },
+        {
+          "files": [
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.rejected.901",
+              "sha": "8cffc07aebbd0e22b0b628242f31f44a78d786a75dc46068aa2a887f260384e3"
+            }
+          ],
+          "label": "recovered",
+          "result": {
+            "can_save": true,
+            "loaded": {
+              "revision": 6,
+              "saved_at": 106,
+              "state": "d071ef364e25457b77d7c4f2e779fd18f7262b7672dc3887feb9ec733c91067f",
+              "version": 7
+            },
+            "notice": "The backup was loaded. The unreadable file was kept under a new name."
+          },
+          "revision": 6,
+          "until": 106
+        }
+      ]
+    },
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0,\"automata\":{\"cogs\":\"0\",\"count\":0,\"fraction\":0,\"power\":0,\"reach\":0,\"shells\":[],\"speed\":0,\"ticks\":0,\"work\":{\"floor\":0,\"rng\":0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1,\"serial\":\"0\",\"speed\":1,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20,\"level\":20,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15},\"chests\":{\"caches\":\"0\",\"coffers\":0,\"rocks\":\"0\"},\"crit\":{\"dry\":0,\"rolls\":\"0\"},\"damage\":1,\"deepest\":1,\"defense\":{\"best\":[1,0,0,0,0,0,0,0,0,0],\"tier\":1,\"workshop\":{\"bulwark\":0,\"force\":0,\"mend\":0,\"plating\":0,\"salvage\":0,\"tempo\":0}},\"floor\":1,\"fresh\":[],\"geodes\":{\"dry\":0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10,\"cooldown\":0,\"dealt\":\"0\",\"fight\":0,\"swing\":0},\"guided_start\":{\"paused\":false,\"step\":0},\"heirloom_seed\":77,\"heirlooms\":{},\"kegs\":{\"progress\":0,\"stored\":3,\"thrown\":\"0\"},\"levels\":{\"aim\":0,\"bellows\":0,\"drill\":0,\"edge\":0,\"feeder\":0,\"grease\":0,\"impact\":0,\"prospect\":0,\"salvage\":0,\"seams\":0,\"study\":0,\"sweep\":0,\"swing\":0},\"lodes\":{\"broken\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":0,\"held\":\"0\",\"levels\":{},\"since_best\":0},\"market\":{\"contracts\":0,\"gear\":{\"notes\":0,\"sacks\":0,\"whetstone\":0},\"gold\":\"0\",\"wanted\":0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1,\"reforges\":\"25\",\"remaining\":0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0,\"queue\":[]},\"respawn_ticks\":0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1,\"best_level\":1,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0,\"modules\":0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0,\"seals\":0},\"temper\":200,\"tree\":[],\"veins\":{\"carved\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"found\":0,\"fraction\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0,\"seen\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"since\":[0,0,0,0,0,0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0,\"gleam_floor\":0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7,\"xp\":1017900}",
+      "mode": "run-without",
+      "name": "run-without",
+      "trace": [
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-1",
+          "result": {
+            "ok": true
+          },
+          "revision": 1,
+          "until": 101
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-2",
+          "result": {
+            "ok": true
+          },
+          "revision": 2,
+          "until": 102
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-3",
+          "result": {
+            "ok": true
+          },
+          "revision": 3,
+          "until": 103
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-4",
+          "result": {
+            "ok": true
+          },
+          "revision": 4,
+          "until": 104
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-5",
+          "result": {
+            "ok": true
+          },
+          "revision": 5,
+          "until": 105
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-6",
+          "result": {
+            "ok": true
+          },
+          "revision": 6,
+          "until": 106
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "858e0b998177cb7274224c296b27dc8b1043e3dcc187f7d0bde8c92480a99011"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            }
+          ],
+          "label": "save-7",
+          "result": {
+            "ok": true
+          },
+          "revision": 7,
+          "until": 107
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "8cffc07aebbd0e22b0b628242f31f44a78d786a75dc46068aa2a887f260384e3"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            }
+          ],
+          "label": "opened",
+          "result": {
+            "can_save": false,
+            "loaded": {
+              "revision": 8,
+              "run_problem": "unsupported",
+              "saved_at": 107,
+              "state": "c7785c931a2612efd9fd5ec19855b87a14d4debf6a7edc99edebbc1062b62e11",
+              "version": 7
+            },
+            "notice": "",
+            "recovery": {
+              "backup": 1,
+              "file": 0,
+              "problem": "unsupported"
+            }
+          },
+          "revision": 8,
+          "until": 107
+        },
+        {
+          "files": [
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.rejected.901",
+              "sha": "8cffc07aebbd0e22b0b628242f31f44a78d786a75dc46068aa2a887f260384e3"
+            }
+          ],
+          "label": "recovered",
+          "result": {
+            "can_save": true,
+            "loaded": {
+              "revision": 8,
+              "saved_at": 107,
+              "state": "c7785c931a2612efd9fd5ec19855b87a14d4debf6a7edc99edebbc1062b62e11",
+              "version": 7
+            },
+            "notice": "Continuing without the Bastion run. The unreadable file was kept under a new name."
+          },
+          "revision": 8,
+          "until": 107
+        }
+      ]
+    },
+    {
+      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0,\"automata\":{\"cogs\":\"0\",\"count\":0,\"fraction\":0,\"power\":0,\"reach\":0,\"shells\":[],\"speed\":0,\"ticks\":0,\"work\":{\"floor\":0,\"rng\":0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1,\"serial\":\"0\",\"speed\":1,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20,\"level\":20,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15},\"chests\":{\"caches\":\"0\",\"coffers\":0,\"rocks\":\"0\"},\"crit\":{\"dry\":0,\"rolls\":\"0\"},\"damage\":1,\"deepest\":1,\"defense\":{\"best\":[1,0,0,0,0,0,0,0,0,0],\"tier\":1,\"workshop\":{\"bulwark\":0,\"force\":0,\"mend\":0,\"plating\":0,\"salvage\":0,\"tempo\":0}},\"floor\":1,\"fresh\":[],\"geodes\":{\"dry\":0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10,\"cooldown\":0,\"dealt\":\"0\",\"fight\":0,\"swing\":0},\"guided_start\":{\"paused\":false,\"step\":0},\"heirloom_seed\":77,\"heirlooms\":{},\"kegs\":{\"progress\":0,\"stored\":3,\"thrown\":\"0\"},\"levels\":{\"aim\":0,\"bellows\":0,\"drill\":0,\"edge\":0,\"feeder\":0,\"grease\":0,\"impact\":0,\"prospect\":0,\"salvage\":0,\"seams\":0,\"study\":0,\"sweep\":0,\"swing\":0},\"lodes\":{\"broken\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":0,\"held\":\"0\",\"levels\":{},\"since_best\":0},\"market\":{\"contracts\":0,\"gear\":{\"notes\":0,\"sacks\":0,\"whetstone\":0},\"gold\":\"0\",\"wanted\":0},\"marks\":\"0\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1,\"reforges\":\"25\",\"remaining\":0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0,\"queue\":[]},\"respawn_ticks\":0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1,\"best_level\":1,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0,\"modules\":0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0,\"seals\":0},\"temper\":200,\"tree\":[],\"veins\":{\"carved\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"dry\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"found\":0,\"fraction\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0,\"seen\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0],\"since\":[0,0,0,0,0,0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0,\"gleam_floor\":0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7,\"xp\":1017900}",
+      "mode": "failed-path",
+      "name": "failed-path",
+      "trace": [
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-1",
+          "result": {
+            "ok": true
+          },
+          "revision": 1,
+          "until": 101
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-2",
+          "result": {
+            "ok": true
+          },
+          "revision": 2,
+          "until": 102
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-3",
+          "result": {
+            "ok": true
+          },
+          "revision": 3,
+          "until": 103
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-4",
+          "result": {
+            "ok": true
+          },
+          "revision": 4,
+          "until": 104
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-5",
+          "result": {
+            "ok": true
+          },
+          "revision": 5,
+          "until": 105
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "21d64d33cced51d852b2df9cd9f1b24fb594489cf2ff0934f883b39155c13a6b"
+            }
+          ],
+          "label": "save-6",
+          "result": {
+            "ok": true
+          },
+          "revision": 6,
+          "until": 106
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "858e0b998177cb7274224c296b27dc8b1043e3dcc187f7d0bde8c92480a99011"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            }
+          ],
+          "label": "save-7",
+          "result": {
+            "ok": true
+          },
+          "revision": 7,
+          "until": 107
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "858e0b998177cb7274224c296b27dc8b1043e3dcc187f7d0bde8c92480a99011"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            }
+          ],
+          "label": "opened",
+          "result": {
+            "can_save": true,
+            "loaded": {
+              "revision": 7,
+              "saved_at": 107,
+              "state": "fa0caf88b205fa61ebfbfef4e90ddb5d68207d5fd5c23094e559753e5172035c",
+              "version": 7
+            },
+            "notice": ""
+          },
+          "revision": 7,
+          "until": 107
+        },
+        {
+          "files": [
+            {
+              "name": ".json",
+              "sha": "858e0b998177cb7274224c296b27dc8b1043e3dcc187f7d0bde8c92480a99011"
+            },
+            {
+              "name": ".json.bak",
+              "sha": "6d03d0442a96ecefe3fb71f64d9506604dd67bdc42792c386eeef0c4fb472721"
+            },
+            {
+              "name": ".json.bak2",
+              "sha": "602eb3e86b4a89b867dff245a5642123602dd852f25f420e99d9983a3b746311"
+            },
+            {
+              "name": ".json.bak3",
+              "sha": "d5149fb18bfe8618d685d5fd519d403a6b2e8eddbbaf45d6ee818cafb32c0b8f"
+            },
+            {
+              "name": ".json.bak4",
+              "sha": "bccd71c25159fab4ec024c08c5a302b66271f4a8b762f46bbc6b57e4aa5c360f"
+            },
+            {
+              "name": ".json.bak5",
+              "sha": "eef9228ed963fa52036f5550dc3665e98001fe55a4a6c46980cd47f3fc4e2f34"
+            }
+          ],
+          "label": "failed-path",
+          "result": {
+            "ok": false
+          },
+          "revision": 7,
+          "until": 2000
+        }
+      ]
+    }
+  ]
+}

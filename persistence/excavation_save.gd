@@ -19,417 +19,120 @@ const Envelope = preload("res://persistence/save_envelope.gd")
 const RunCodec = preload("res://domains/bastion/run_codec.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const ProgressionBalance = preload("res://content/balance/progression.gd")
-# The largest save this build writes or reads. Kept under what the newer-version
-# check reads, so that an older build leaves a newer save alone.
-const MAX_BYTES: int = 262144
-const NEWER_BYTES: int = 1048576
-const LATER_LEVELS: Array[String] = ["swing", "sweep", "aim", "impact", "study", "grease", "salvage"] # Not in earlier saves.
-const HEAT_MAX: int = 10000 # Most Heat a version 5 save could hold.
-const BACKUPS: int = 5
-const VERSION: int = 7 # The save version written here. 7 stores rock health as text.
-const FEEDER_REFUND: int = 8 # Bars of the first material.
-const BEST_TIERS_MAX: int = preload("res://content/bastion.gd").BEST_TIERS_MAX # Most Bastion tier records a save may hold.
-const SNAPSHOT_TICKS: int = 12000 # Play kept between the older backups: ten minutes.
+const World=preload("res://simulation/world.gd")
+const Content=preload("res://content/persistence.gd")
+const MAX_BYTES=Content.MAX_BYTES
+const NEWER_BYTES=Content.NEWER_BYTES
+const LATER_LEVELS=Content.LATER_LEVELS
+const HEAT_MAX=Content.HEAT_MAX
+const BACKUPS=Content.BACKUPS
+const VERSION=Content.VERSION
+const FEEDER_REFUND=Content.FEEDER_REFUND
+const BEST_TIERS_MAX=Content.BEST_TIERS_MAX
+const SNAPSHOT_TICKS=Content.SNAPSHOT_TICKS
 
-var revision: int = 0 # Counts the saves of the open game.
-
-# A codec follows one open game. All save sources share its offline time cursor.
-var accounted_until: int = 0
+var _provider=World.create_persistence()
+func provider():return _provider
+func revision()->int:return _provider.revision()
+func accounted_until()->int:return _provider.accounted_until()
+func account_until(timestamp:int)->void:_provider.account_until(timestamp)
+func _context(source=null):return World.save_context(func():return Session.new(),source,copy_file,move_file)
 
 func encode(s, timestamp: int) -> String:
-	return JSON.stringify({"version":VERSION,"crit":{"rolls":str(s.mining.crit().rolls),"dry":s.mining.crit().dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.prestige.temper(),"heirlooms":s.prestige.heirlooms(),"great_heirlooms":s.prestige.great_heirlooms(),"heirloom_seed":s.prestige.heirloom_seed(),"reforges":str(s.prestige.reforges()),"tree":s.skills.encode(),"automata":encode_automata(s.automata),"levels":s.mining.levels().merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction(),"marks":str(s.bastion.marks()),"power":s.bastion.power(),"automation_unlocked":s.mining.automation_unlocked(),"saved_at":str(timestamp),"floor":s.mining.floor_number(),"nodes":s.mining.nodes().map(Large.to_text),"ores":counters(s.mining.ores()),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.mining.damage(),"auto":s.mining.auto_enabled(),"auto_ticks":s.mining.auto_ticks(),"chests":s.chests.encode(),"deepest":s.mining.deepest(),"repeat":s.mining.repeating(),"respawn_ticks":mini(s.mining.respawn_ticks(),s.respawn_delay()-1),"defense":s.bastion.encode_defense(),"bastion_runtime":RunCodec.encode(s.bastion)})
+	return _provider.encode(_context(s),timestamp)
 
 func bounded(value: Variant, low: int, high: int) -> bool:
-	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and value >= low and value <= high and value == floor(value)
+	return Content.bounded(value,low,high)
 
 func counter(value: Variant) -> bool:
-	return value is String and value.is_valid_int() and value.to_int() >= 0 and str(value.to_int()) == value
+	return Content.counter(value)
 
 func counters(values: Array[int]) -> Array:
-	return values.map(func(value: int) -> String: return str(value))
+	return Content.counters(values)
 
-# Fills `into` from a saved list of the same length.
 func decode_counters(saved: Variant, into: Array[int]) -> bool:
-	if not saved is Array or saved.size() != into.size():
-		return false
-	for i in range(into.size()):
-		if not counter(saved[i]):
-			return false
-		into[i] = saved[i].to_int()
-	return true
+	return Content.decode_counters(saved,into)
 
 func decode(raw: String) -> Dictionary:
-	var json := JSON.new() # Unlike parse_string, this does not log broken files as errors.
-	if json.parse(raw) != OK:
-		return {}
-	var d = json.data
-	if not d is Dictionary or not bounded(d.get("version"),1,VERSION):
-		return {}
-	if not counter(d.get("saved_at")):
-		return {}
-	# Versions 1 and 2 had ten floors, a pickaxe cap of 20 and softer deep rock.
-	var current := int(d.version) >= 3
-	var header:Dictionary=preload("res://simulation/world.gd").mining_header(d,current)
-	var remaining:=Saved.cut(d.get("remaining"),0,ProgressionBalance.refine_ticks)
-	if not header.valid or remaining<0:return {}
-	var floors:int=header.floors
-	var s=Session.new()
-	s.mining.restore_header(header)
-	if int(d.version) >= 4:
-		if not s.mining.restore_ores(d.get("ores")) or not s.refinery.restore({"stock":d.get("stock"),"batch":d.get("batch"),"remaining":d.get("remaining")}):
-			return {}
-	elif not decode_single_material(d,s):
-		return {}
-	s.mining.reset_damage(header.damage)
-	if int(d.version) >= 2:
-		if typeof(d.get("automation_unlocked"))!=TYPE_BOOL or not s.bastion.restore_wallet({"marks":d.get("marks"),"power":d.get("power")}):
-			return {}
-		s.mining.restore_automation(d.automation_unlocked)
-	if d.has("chests") and not s.chests.restore(d.chests):
-		return {}
-	if current and not decode_forge(d, s):
-		return {}
-	# Before the skills, which skill study helps to pay for.
-	s.ventures.restore(d.get("ventures"))
-	if int(d.version) >= 5 and not (decode_reforge(d, s) and decode_skills(d, s) and decode_automata(d, s.automata)):
-		return {}
-	s.research.restore(d.get("research"), s.prestige.reforges()) # Before the bonuses it feeds.
-	s.market.restore(d.get("market"))
-	s.apply_bonuses()
-	# Optional so saves from before the refill countdown was kept still load.
-	if not s.mining.restore_respawn(d.get("respawn_ticks",0),s.respawn_delay()):return {}
-	if not s.mining.restore_depth(d,floors):return {}
-	if d.has("defense") and not decode_defense(d.defense, s.bastion):
-		return {}
-	# A bad run does not cost the rest of the save. The caller decides what to do.
-	var run_problem: String = RunCodec.restore(d.get("bastion_runtime"), s.bastion)
-	s.mining.restore_auto(d.auto,header.auto_ticks)
-	# Existing players and unknown tutorial formats get an unobtrusive opt-in.
-	s.guide.restore(d.get("guided_start"))
-	# Optional, and never a reason to refuse a save.
-	s.xp.restore(d.get("xp"))
-	s.navigation.restore_pins(d.get("pins"))
-	s.geodes.restore(d.get("geodes"))
-	s.stats.restore(d.get("stats"), s.prestige.reforges())
-	# After the floors reached are known. It sets the deepest floor the dig may reach.
-	# Version 6 dropped damage it could not read. From version 7 that rejects the save.
-	if not s.guardians.restore(d.get("guardians"), s.best_floor()) and int(d.version) >= 7:
-		return {}
-	s.lodes.restore(d.get("lodes"))
-	s.veins.restore(d.get("veins"))
-	# After the Lode upgrades and fillings that size them.
-	s.kegs.configure_extra(s.ventures.bonus("keg_store"))
-	s.kegs.restore(d.get("kegs"), s.keg_effects())
-	s.tactics.restore(d.get("tactics"))
-	# A save without the list is from before the guardian ladder. Last, since it
-	# reads what the save reached.
-	s.navigation.restore_access(d.access if d.has("access") else Ladder.earned_before(s))
-	s.navigation.restore_fresh(d.get("fresh"))
-	s.apply_bonuses()
-	s.stats.settle(s.statistics_frame())
-	var out := {"version":int(d.version),"session":s,"saved_at":d.saved_at.to_int()}
-	if run_problem != "":
-		out["run_problem"] = run_problem
-	return out
+	return _provider.decode(_context(null),raw)
 
-# A file on disk is the game state in an envelope. Files from before the envelope
-# hold the bare state.
 func decode_file(raw: String) -> Dictionary:
-	var json := JSON.new()
-	if json.parse(raw) != OK or not json.data is Dictionary:
-		return {}
-	if not json.data.has(Envelope.KEY):
-		var bare := decode(raw)
-		if not bare.is_empty():
-			bare["revision"] = 0
-		return bare
-	var opened := Envelope.unpack(json.data)
-	if opened.is_empty():
-		return {}
-	var loaded := decode(opened.state)
-	if loaded.is_empty():
-		return {}
-	loaded.session.clock.restore_counts(opened.sim_ticks,opened.offline_ticks)
-	loaded["revision"] = opened.revision
-	return loaded
+	return _provider.decode_file(_context(null),raw)
 
-# Before version 4 there was one ore and one bar; both become the first material.
 func decode_single_material(d: Dictionary, s) -> bool:
-	if not counter(d.get("ore")) or not counter(d.get("bars")):
-		return false
-	s.mining.credit_ore(0,d.ore.to_int())
-	return s.refinery.restore_legacy(d.get("bars"),d.get("queued"),int(d.version),d.get("remaining"))
+	return World.save_decode_single_material(d,s)
 
-# The critical hit counts. Saves from before them, and unreadable ones, start at none.
 func _decode_crit(saved:Variant,s)->void:
-	s.mining.restore_crit(saved)
+	World.save__decode_crit(saved,s)
 
 func decode_forge(d: Dictionary, s) -> bool:
-	var saved:Variant=d.get("levels")
-	if not s.mining.restore_levels(d):return false
-	# Auto-feed has been removed; bars come only from the Forge. Whoever bought it
-	# gets the price back. It is saved as unbought, so this happens once.
-	if bounded(saved.get("feeder"),1,1):
-		s.refinery.add(0, clampi(FEEDER_REFUND, 0, s.refinery.LIMIT - s.refinery.stock()[0] - s.refinery.batch()[0]))
-	s.mining.restore_ore_fraction(int(d.ore_fraction))
-	return true
+	return World.save_decode_forge(d,s)
 
-# Optional, so older saves still load. The first skill tree was saved under
-# "skills"; that key is no longer read, so every point spent in it is free again.
 func decode_skills(d: Dictionary, s) -> bool:
-	return s.skills.restore(d.get("tree", []), SkillTree.earned(s))
+	return World.save_decode_skills(d,s)
 
 func encode_automata(a) -> Dictionary:
-	return a.encode()
+	return World.save_encode_automata(a)
 
-# Missing in saves from before automatons.
 func decode_automata(d: Dictionary, a) -> bool:
-	return a.restore(d.automata,Grid.MAX_FLOOR,Grid.NODE_COUNT) if d.has("automata") else true
+	return World.save_decode_automata(d,a)
 
-# Held and spent Temper must fit the maximum saved-level payment and historical
-# floor-era ceiling. This is a conservative ownership check, not an earning ledger.
-# Version 5 paid Heat instead; it becomes the same amount of unspent Temper.
 func decode_reforge(d:Dictionary,s)->bool:
-	return s.prestige.restore(d,s.prestige_context())
-
+	return World.save_decode_reforge(d,s)
 
 func decode_defense(saved:Variant,bastion)->bool:
-	return bastion.restore_defense(saved)
+	return World.save_decode_defense(saved,bastion)
 
-# Research raises it by whole hours and the Night Lantern by minutes, up to the
-# cap. What finishes while away counts from the next time away.
 static func offline_limit(s) -> int:
-	return mini(ProgressionBalance.offline_seconds_most, ProgressionBalance.offline_seconds + 3600 * s.research.bonus("offline") + 60 * Heirlooms.great_bonus(s.prestige.great_heirlooms(), "lantern"))
+	return World.save_offline_limit(s)
 
-# All of it at once.
 func catch_up(s, saved_at: int, now: int) -> int:
-	var job := start_catch_up(s, saved_at, now)
-	step_catch_up(s, job, job.left)
-	return job.seconds
+	return _provider.catch_up(_context(s),saved_at,now)
 
-# In steps: start once, then step until it returns true. The session is only half
-# caught up in between, so it must not be saved or played until then.
 func start_catch_up(s, saved_at: int, now: int) -> Dictionary:
-	if s.clock==null:return {"seconds":0,"left":0,"done":true}
-	var start := maxi(accounted_until, saved_at)
-	accounted_until = maxi(start, now)
-	var seconds := clampi(accounted_until - start, 0, offline_limit(s))
-	# Provisions rest while away unless meals are allowed to work then.
-	s.ventures.farm.set_away(s, true)
-	return {"seconds": seconds, "left": seconds*10, "done": false}
+	return _provider.start_catch_up(_context(s),saved_at,now)
 
-# Works through up to `ticks` more. The result is the same however it is cut up.
 func step_catch_up(s, job: Dictionary, ticks: int) -> bool:
-	if job.done:
-		return true
-	if s.clock==null:return false
-	var wanted := mini(ticks, job.left)
-	while wanted > 0:
-		var batch := mini(wanted,1200)
-		s.advance(batch)
-		wanted -= batch
-		job.left -= batch
-	if job.left == 0:
-		s.ventures.farm.set_away(s, false)
-		s.clock.credit_away(job.seconds*10)
-		job.done = true
-	return job.done
+	return _provider.step_catch_up(_context(s),job,ticks)
 
 func read_valid(path: String) -> Dictionary:
-	if not FileAccess.file_exists(path):
-		return {}
-	var f := FileAccess.open(path,FileAccess.READ)
-	if f == null or f.get_length() > MAX_BYTES:
-		return {}
-	return decode_file(f.get_as_text())
+	return _provider.read_valid(_context(null),path)
 
 func is_newer(path: String) -> bool:
-	if not FileAccess.file_exists(path):
-		return false
-	var f := FileAccess.open(path,FileAccess.READ)
-	# A newer build may allow larger files than this one reads.
-	if f == null or f.get_length() > NEWER_BYTES:
-		return false
-	var json := JSON.new()
-	return json.parse(f.get_as_text()) == OK and json.data is Dictionary and Envelope.is_newer(json.data)
+	return _provider.is_newer(path)
 
 func load_slot(path: String) -> Dictionary:
-	var data := read_valid(path)
-	return read_valid(path+".bak") if data.is_empty() else data
+	return _provider.load_slot(_context(null),path)
 
-# Opens the newest readable save. `slot` is the file the game writes; `older`
-# files are only read. If only its Bastion run is unusable, nothing is renamed,
-# saving is off and `recovery` holds what `recover` needs. A file in the slot that cannot be read is renamed, never
-# deleted, so that saving cannot write over it. If a newer build wrote any of the
-# slot's files, nothing is loaded or renamed and saving is off. Returns what was
-# loaded, whether the slot is safe to write, and what the player should be told.
 func open_slots(slot: String, older: Array[String], timestamp: int) -> Dictionary:
-	var loaded: Dictionary = {}
-	var found := -1 # Which of the slot's files was loaded: 0 is the slot itself.
-	var rejected: Array[int] = []
-	var can_save := true
-	var files := slot_files(slot)
-	if files.any(is_newer):
-		revision = 0
-		accounted_until = timestamp
-		return {"loaded":{},"can_save":false,"notice":"This save is from a newer version of the game. Update the game to continue. Saving is off."}
-	for i in range(files.size()):
-		if not FileAccess.file_exists(files[i]):
-			continue
-		var data := read_valid(files[i])
-		if loaded.is_empty() and data.has("run_problem"):
-			revision = int(data.get("revision", 0))
-			accounted_until = int(data.saved_at)
-			return {"loaded":data,"can_save":false,"notice":"","recovery":{"problem":data.run_problem,"file":i,"backup":_clean_file(files, i + 1)}}
-		if data.is_empty():
-			rejected.append(i)
-			if not set_aside(files[i],timestamp):
-				can_save = false
-		elif loaded.is_empty():
-			loaded = data
-			found = i
-	var from_older := false
-	for path in older:
-		if loaded.is_empty():
-			loaded = load_slot(path)
-			from_older = not loaded.is_empty()
-	revision = int(loaded.get("revision", 0))
-	var notice := ""
-	if not rejected.is_empty():
-		notice = "Your latest save could not be read. " if rejected.has(0) else "A backup could not be read. "
-		if loaded.is_empty():
-			notice += "A new game was started. "
-		elif from_older:
-			notice += "An older save was loaded. "
-		elif found == 1:
-			notice += "The backup was loaded. "
-		elif found > 1:
-			notice += "An earlier backup was loaded. "
-		notice += "The unreadable file was kept under a new name." if can_save else "It could not be moved, so saving is off."
-	accounted_until = timestamp if loaded.is_empty() else int(loaded.saved_at)
-	return {"loaded":loaded,"can_save":can_save,"notice":notice}
+	return _provider.open_slots(_context(null),slot,older,timestamp)
 
-# The first file from `start` on that loads whole, or -1.
 func _clean_file(files: Array[String], start: int) -> int:
-	for i in range(start, files.size()):
-		var data := read_valid(files[i])
-		if not data.is_empty() and not data.has("run_problem"):
-			return i
-	return -1
+	return _provider._clean_file(_context(null),files,start)
 
-# Settles a save whose run could not be used: either the whole backup is loaded,
-# or the rest of the save goes on without the run. The files that could not be
-# used are kept under new names. Returns the same shape as `open_slots`.
 func recover(slot: String, recovery: Dictionary, use_backup: bool, timestamp: int) -> Dictionary:
-	var files := slot_files(slot)
-	var chosen: int = recovery.backup if use_backup else recovery.file
-	if chosen < 0:
-		return {}
-	var loaded := read_valid(files[chosen])
-	if loaded.is_empty():
-		return {}
-	var kept := true
-	for i in range(files.size()):
-		var data := read_valid(files[i])
-		if data.has("run_problem"):
-			kept = set_aside(files[i], timestamp) and kept
-	loaded.erase("run_problem")
-	revision = int(loaded.get("revision", 0))
-	accounted_until = int(loaded.saved_at)
-	var notice := "The backup was loaded. " if use_backup else "Continuing without the Bastion run. "
-	notice += "The unreadable file was kept under a new name." if kept else "It could not be moved, so saving is off."
-	return {"loaded":loaded,"can_save":kept,"notice":notice}
+	return _provider.recover(_context(null),slot,recovery,use_backup,timestamp)
 
-# The slot, then its backups from newest to oldest.
 func slot_files(slot: String) -> Array[String]:
-	var files: Array[String] = [slot, slot+".bak"]
-	for n in range(2, BACKUPS+1):
-		files.append("%s.bak%d" % [slot, n])
-	return files
+	return _provider.slot_files(slot)
 
 func copy_file(from: String, to: String) -> bool:
-	return DirAccess.copy_absolute(ProjectSettings.globalize_path(from),ProjectSettings.globalize_path(to)) == OK
+	return _provider.copy_file(from,to)
 
 func move_file(from: String, to: String) -> bool:
-	return DirAccess.rename_absolute(ProjectSettings.globalize_path(from),ProjectSettings.globalize_path(to)) == OK
+	return _provider.move_file(from,to)
 
-# .bak is always the previous save. The older backups are spaced by play time, so
-# that saving every few seconds does not push all of them past a recent mistake.
-# This runs before .bak is replaced. A failure here does not stop the save.
 func keep_history(slot: String) -> void:
-	var files := slot_files(slot)
-	var newest := read_valid(files[1])
-	if newest.is_empty():
-		return
-	var kept := read_valid(files[2])
-	if not kept.is_empty() and absi(newest.session.clock.total() - kept.session.clock.total()) < SNAPSHOT_TICKS:
-		return
-	# Copy first, so that a failed copy does not cost the oldest backup.
-	var staged := files[2]+".tmp"
-	if not copy_file(files[1], staged):
-		return
-	for i in range(BACKUPS, 2, -1):
-		if FileAccess.file_exists(files[i-1]) and not move_file(files[i-1], files[i]):
-			return
-	move_file(staged, files[2])
+	_provider.keep_history(_context(null),slot)
 
-# Before the first write over a save from an older version, keeps a copy that is
-# never rotated out. After a backup was loaded, the old save is in .bak. False
-# only when there is a save to keep and it could not be copied.
 func keep_old_version(slot: String) -> bool:
-	for path in [slot, slot+".bak"]:
-		var data := read_valid(path)
-		if data.is_empty():
-			continue
-		if data.version >= VERSION:
-			return true
-		var target := "%s.v%d-backup" % [slot, data.version]
-		var extra := 1
-		while FileAccess.file_exists(target):
-			if FileAccess.get_file_as_bytes(target) == FileAccess.get_file_as_bytes(path):
-				return true
-			extra += 1
-			target = "%s.v%d-backup.%d" % [slot, data.version, extra]
-		return copy_file(path, target)
-	return true
+	return _provider.keep_old_version(_context(null),slot)
 
 func set_aside(path: String, timestamp: int) -> bool:
-	var target := "%s.rejected.%d" % [path,timestamp]
-	var extra := 1
-	while FileAccess.file_exists(target):
-		target = "%s.rejected.%d.%d" % [path,timestamp,extra]
-		extra += 1
-	return DirAccess.rename_absolute(ProjectSettings.globalize_path(path),ProjectSettings.globalize_path(target)) == OK
+	return _provider.set_aside(path,timestamp)
 
 func _whole_save(data: Dictionary) -> bool:
-	return not data.is_empty() and not data.has("run_problem")
+	return _provider._whole_save(data)
 
 func save_slot(path: String, s, timestamp: int) -> bool:
-	if s.clock==null:return false
-	accounted_until = maxi(accounted_until, timestamp)
-	var raw := encode(s,accounted_until)
-	if not _whole_save(decode(raw)):
-		return false
-	var sealed := Envelope.pack(raw, revision+1, s.clock.total(), s.clock.away())
-	if sealed.to_utf8_buffer().size() > MAX_BYTES:
-		return false
-	var temp := path+".tmp"
-	var f := FileAccess.open(temp,FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(sealed)
-	f.flush()
-	var error := f.get_error()
-	f.close()
-	if error != OK or not _whole_save(read_valid(temp)):
-		return false
-	if not keep_old_version(path):
-		return false
-	if not read_valid(path).is_empty():
-		keep_history(path)
-		if not copy_file(path, path+".bak"):
-			return false
-	if not move_file(temp, path):
-		return false
-	revision += 1
-	return true
+	return _provider.save_slot(_context(s),path,timestamp)

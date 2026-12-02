@@ -287,3 +287,6 @@ static func prestige_path(owner,field:String,id:String,value:Variant)->void:prel
 static func prestige_edit(owner,field:String,op:String,args:Array)->void:preload("res://components/prestige/testing.gd").edit(owner,field,op,args)
 
 static func clock(owner,updates:Dictionary)->void:preload("res://components/clock/testing.gd").patch(owner,updates)
+
+static func persistence(owner,updates:Dictionary)->void:
+	preload("res://components/persistence/testing.gd").patch(owner,updates)

@@ -809,3 +809,36 @@ integer averaging are unchanged. This derived owner has no persistent section,
 tick or Reforge mutation; encode is empty and optional restoration is ignored.
 There are 29 declared owners. Shared orchestration and aggregate persistence
 remain pending. [Evidence](development/COMPONENT-COMPLETION-2026-12-02.md).
+
+## 2026-12-02: Persistence and transient aggregate contracts
+
+World constructs Persistence. Allowed imports are own persistence metadata,
+shared pure save-envelope metadata and SaveContext. Persistence metadata imports
+immutable Bastion metadata for its existing record bound; Envelope and SaveContext
+import nothing. The owner privately holds revision and accounted-until. Public
+queries, monotonic cursor acknowledgement, tolerant metadata restore and IO/away
+operations expose that state. Existing on-disk keys, types and versions are kept.
+The metadata view is not another disk section; revision remains in the envelope
+and the live UTC cursor remains launch-local. Reforge keeps both.
+
+SaveContext is supplied per operation. It offers a primitive snapshot, aggregate
+restore, opaque record clock restoration/query, live clock/offline-limit facts,
+away enter/leave, fixed-tick advance/credit and file copy/move capabilities.
+Only World interprets the opaque loaded payload; owner and contract traversal of
+.session fails an architecture negative test. No callbacks are retained by the IO
+owner across Reforge/provider replacement. Legacy Save exposes compatibility
+methods and forwards its virtual copy/move hooks, preserving existing failure
+fixtures and callers. UI acknowledges UTC through a public action, not field writes.
+
+World dispatches the exact original flat serializer/restore order through public
+owner APIs. A supplied Session factory avoids a constructor import cycle. Stats
+settle still occurs before envelope counters override Clock; no second settlement.
+Absent live providers suspend saving/catch-up before consuming budget/cursor.
+An already failed normal write still advances its cursor and keeps revision as
+before. Backup and recovery precedence/order remain unchanged.
+
+Architecture checks cover 30 owners, dependencies/cycles, production harness
+imports, private metadata/reflection/recognized aliases and opaque record access.
+Session phase/effects coordination, Ventures aggregation and shared unlock
+predicates still need final consolidation. Stage 2 remains incomplete.
+[Evidence](development/COMPONENT-PERSISTENCE-2026-12-02.md).

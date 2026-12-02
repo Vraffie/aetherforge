@@ -1355,3 +1355,11 @@ Stage 2 separates the shared Statistics/Records completion calculation. The same
 17 finite areas, reachable tops, equal weighting, integer rounding and explanatory
 text remain. It derives from kept progress, owns no stock and adds no save fields,
 features, screens or progression gates.
+
+## 2026-12-02: Persistence ownership, unchanged recovery and away rules
+
+Stage 2 isolates save files, backups, recovery, revision and UTC catch-up budgets.
+Flat state keys, save/envelope versions, checksums, backup cadence and recovery
+choices remain unchanged. Time away retains its original cap, fixed initial
+budget and completion-only away credit. Reforge does not alter save metadata.
+No feature, production clock, screen or progression rule changes.

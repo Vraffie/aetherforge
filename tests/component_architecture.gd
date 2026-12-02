@@ -2,6 +2,7 @@ extends SceneTree
 ## Strict for extracted owners; legacy systems are not claimed migrated.
 const Dependencies=preload("res://tools/dependency_map.gd")
 const OWNERS: Dictionary={
+	"components/persistence/component.gd":["content/persistence.gd","content/save_envelope.gd","contracts/save_context.gd"],
 	"components/completion/component.gd":["content/completion.gd"],
 	"components/preferences/component.gd":["content/preferences.gd"],
 	"components/clock/component.gd":[],
@@ -33,6 +34,7 @@ const OWNERS: Dictionary={
 	"components/chests/component.gd":["core/saved.gd","content/chests.gd","content/balance/drops.gd"],
 }
 const SUPPORT: Dictionary={
+	"content/persistence.gd":["content/bastion.gd"],"content/save_envelope.gd":[],"contracts/save_context.gd":[],"components/persistence/testing.gd":[],
 	"content/completion.gd":["content/mine.gd", "content/guardians.gd", "content/mining_upgrades.gd", "content/research.gd", "content/skills.gd", "content/automata.gd", "content/balance/automata.gd", "content/bastion.gd", "content/heirlooms.gd", "content/bench.gd", "content/goals.gd", "content/ventures.gd", "content/balance/drops.gd", "content/balance/prestige.gd"],
 	"content/preferences.gd":[],
 	"components/clock/testing.gd":[],
@@ -80,6 +82,8 @@ static func violations(file: String, code: String) -> Array[String]:
 			if path not in allowed: out.append(file+": forbidden import "+path)
 		if RegEx.create_from_string('\\b(?:s|session)\\.').search(access): out.append(file+": Session-shaped dependency")
 		if RegEx.create_from_string('\\b(?:preload|load)\\(\\s*[^\\s"\']').search(code): out.append(file+": dynamic script dependency")
+	if not file.begins_with("tests/") and not file=="components/persistence/testing.gd" and code.contains('res://components/persistence/testing.gd'):out.append(file+": Persistence testing import")
+
 	if file!="components/statistics/component.gd":
 		if RegEx.create_from_string('\\bstats\\.(?:'+RAW_FIELDS+')\\b').search(access): out.append(file+": Statistics state access")
 		if RegEx.create_from_string('\\bstats\\.(?:get|set|set_deferred|get_indexed)\\(').search(access): out.append(file+": reflective Statistics state access")
@@ -232,6 +236,15 @@ static func violations(file: String, code: String) -> Array[String]:
 		if RegEx.create_from_string('\\bclock\\.(?:_ticks|_offline|get|set)\\b').search(access):out.append(file+": Clock state bypass")
 		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.clock\\b(?=\\s*$)').search_all(access):
 			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:_ticks|_offline|get|set)\\b').search(access):out.append(file+": aliased Clock bypass")
+	if file not in ["components/persistence/component.gd","components/persistence/testing.gd"]:
+		if RegEx.create_from_string('\\.(?:_revision|_accounted_until)\\b').search(access):out.append(file+": private Persistence metadata")
+		if RegEx.create_from_string('\\b(?:codec|persistence)\\.(?:get|set|set_deferred|get_indexed)\\(').search(access):out.append(file+": reflective Persistence metadata")
+		for hit in RegEx.create_from_string('(?m)\\bvar\\s+(\\w+)[^=\\n]*=\\s*[^\\n]+\\.(?:codec|persistence)\\b(?=\\s*$)').search_all(access):
+			if RegEx.create_from_string('\\b'+hit.get_string(1)+'\\.(?:get|set|set_deferred|get_indexed)\\(').search(access):out.append(file+": aliased Persistence metadata")
+
+	if file=="components/persistence/component.gd" or file=="contracts/save_context.gd":
+		if RegEx.create_from_string('\\.session\\b').search(access):out.append(file+": opaque save payload traversal")
+
 	return out
 func _initialize() -> void:
 	var graph:=Dependencies.build()
@@ -283,6 +296,14 @@ func _initialize() -> void:
 	if violations("ui/example.gd",'const Test=preload("res://components/prestige/testing.gd")').is_empty():failures.append("Prestige harness bypass missed")
 	if violations("ui/example.gd",'var time=s.clock\ntime._ticks=99').is_empty():failures.append("Clock alias bypass missed")
 	if violations("ui/example.gd",'const Test=preload("res://components/clock/testing.gd")').is_empty():failures.append("Clock harness bypass missed")
+	if violations("ui/example.gd",'codec._accounted_until=99').is_empty():failures.append("Persistence private metadata bypass missed")
+	if violations("ui/example.gd",'const Test=preload("res://components/persistence/testing.gd")').is_empty():failures.append("Persistence harness bypass missed")
+	if violations("components/persistence/component.gd",'return record.session.clock.total()').is_empty():failures.append("opaque save traversal bypass missed")
+
+	if violations("ui/example.gd",'var save=main.codec\nsave.set("_revision",7)').is_empty():failures.append("Persistence reflective alias bypass missed")
+
+	if violations("ui/example.gd",'var port=main.persistence\nport.set("_revision",7)').is_empty():failures.append("Persistence named-provider reflective alias bypass missed")
+
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"component_architecture","passed":failures.is_empty(),"owners":OWNERS.size(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

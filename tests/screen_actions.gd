@@ -779,7 +779,7 @@ func _long_away() -> void:
 	var before: int = s.clock.away()
 	saved()
 	main.suspended = true
-	main.codec.accounted_until = int(Time.get_unix_time_from_system()) - 3600
+	preload("res://tests/component_fixture.gd").persistence(main.codec.provider(),{"accounted_until":int(Time.get_unix_time_from_system()) - 3600})
 	main._notification(Node.NOTIFICATION_APPLICATION_RESUMED)
 	check(not main.catching.is_empty(), "an hour away is stepped")
 	if main.catching.is_empty():

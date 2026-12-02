@@ -31,7 +31,7 @@ func _run() -> void:
 	main._notification(MainLoop.NOTIFICATION_APPLICATION_PAUSED)
 	main._process(30)
 	check(s.mining.respawn_ticks() == 13, "foreground clock stops during suspension")
-	main.codec.accounted_until = int(Time.get_unix_time_from_system()) - 2
+	preload("res://tests/component_fixture.gd").persistence(main.codec.provider(),{"accounted_until":int(Time.get_unix_time_from_system()) - 2})
 	main._notification(MainLoop.NOTIFICATION_APPLICATION_RESUMED)
 	var after_resume: int = s.mining.deepest()
 	check(after_resume == 2, "returning from suspension advances the offline clock")

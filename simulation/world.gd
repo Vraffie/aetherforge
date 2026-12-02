@@ -1,4 +1,11 @@
 extends RefCounted
+const Persistence=preload("res://components/persistence/component.gd")
+const SaveContext=preload("res://contracts/save_context.gd")
+const SaveContent=preload("res://content/persistence.gd")
+const SaveSaved=preload("res://core/saved.gd")
+const SaveGrid=preload("res://content/mine.gd")
+const SaveLarge=preload("res://core/large.gd")
+const SaveRunCodec=preload("res://domains/bastion/run_codec.gd")
 const Completion=preload("res://components/completion/component.gd")
 const Preferences=preload("res://components/preferences/component.gd")
 const Clock=preload("res://components/clock/component.gd")
@@ -563,3 +570,150 @@ static func completion_facts(s)->Dictionary:
 		"bench":s.bench.levels() if s.bench!=null else {},"finds":finds,
 		"goals":{"passed":progress.get("passed",[]).size(),"steps":progress.get("steps",{}),"feats":progress.get("feats",[]).size(),"honours":progress.get("honours",[]).size()}}
 static func completion_areas(s)->Array[Dictionary]:return create_completion().areas(completion_facts(s))
+
+static func save_snapshot(s,timestamp:int)->Dictionary:
+	return {"version":SaveContent.VERSION,"crit":{"rolls":str(s.mining.crit().rolls),"dry":s.mining.crit().dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.prestige.temper(),"heirlooms":s.prestige.heirlooms(),"great_heirlooms":s.prestige.great_heirlooms(),"heirloom_seed":s.prestige.heirloom_seed(),"reforges":str(s.prestige.reforges()),"tree":s.skills.encode(),"automata":save_encode_automata(s.automata),"levels":s.mining.levels().merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction(),"marks":str(s.bastion.marks()),"power":s.bastion.power(),"automation_unlocked":s.mining.automation_unlocked(),"saved_at":str(timestamp),"floor":s.mining.floor_number(),"nodes":s.mining.nodes().map(SaveLarge.to_text),"ores":SaveContent.counters(s.mining.ores()),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.mining.damage(),"auto":s.mining.auto_enabled(),"auto_ticks":s.mining.auto_ticks(),"chests":s.chests.encode(),"deepest":s.mining.deepest(),"repeat":s.mining.repeating(),"respawn_ticks":mini(s.mining.respawn_ticks(),s.respawn_delay()-1),"defense":s.bastion.encode_defense(),"bastion_runtime":SaveRunCodec.encode(s.bastion)}
+
+static func save_restore_state(d:Dictionary,factory:Callable)->Dictionary:
+	# Versions 1 and 2 had ten floors, a pickaxe cap of 20 and softer deep rock.
+	var current := int(d.version) >= 3
+	var header:Dictionary=mining_header(d,current)
+	var remaining:=SaveSaved.cut(d.get("remaining"),0,ProgressionBalance.refine_ticks)
+	if not header.valid or remaining<0:return {}
+	var floors:int=header.floors
+	var s=factory.call()
+	s.mining.restore_header(header)
+	if int(d.version) >= 4:
+		if not s.mining.restore_ores(d.get("ores")) or not s.refinery.restore({"stock":d.get("stock"),"batch":d.get("batch"),"remaining":d.get("remaining")}):
+			return {}
+	elif not save_decode_single_material(d,s):
+		return {}
+	s.mining.reset_damage(header.damage)
+	if int(d.version) >= 2:
+		if typeof(d.get("automation_unlocked"))!=TYPE_BOOL or not s.bastion.restore_wallet({"marks":d.get("marks"),"power":d.get("power")}):
+			return {}
+		s.mining.restore_automation(d.automation_unlocked)
+	if d.has("chests") and not s.chests.restore(d.chests):
+		return {}
+	if current and not save_decode_forge(d, s):
+		return {}
+	# Before the skills, which skill study helps to pay for.
+	s.ventures.restore(d.get("ventures"))
+	if int(d.version) >= 5 and not (save_decode_reforge(d, s) and save_decode_skills(d, s) and save_decode_automata(d, s.automata)):
+		return {}
+	s.research.restore(d.get("research"), s.prestige.reforges()) # Before the bonuses it feeds.
+	s.market.restore(d.get("market"))
+	s.apply_bonuses()
+	# Optional so saves from before the refill countdown was kept still load.
+	if not s.mining.restore_respawn(d.get("respawn_ticks",0),s.respawn_delay()):return {}
+	if not s.mining.restore_depth(d,floors):return {}
+	if d.has("defense") and not save_decode_defense(d.defense, s.bastion):
+		return {}
+	# A bad run does not cost the rest of the save. The caller decides what to do.
+	var run_problem: String = SaveRunCodec.restore(d.get("bastion_runtime"), s.bastion)
+	s.mining.restore_auto(d.auto,header.auto_ticks)
+	# Existing players and unknown tutorial formats get an unobtrusive opt-in.
+	s.guide.restore(d.get("guided_start"))
+	# Optional, and never a reason to refuse a save.
+	s.xp.restore(d.get("xp"))
+	s.navigation.restore_pins(d.get("pins"))
+	s.geodes.restore(d.get("geodes"))
+	s.stats.restore(d.get("stats"), s.prestige.reforges())
+	# After the floors reached are known. It sets the deepest floor the dig may reach.
+	# Version 6 dropped damage it could not read. From version 7 that rejects the save.
+	if not s.guardians.restore(d.get("guardians"), s.best_floor()) and int(d.version) >= 7:
+		return {}
+	s.lodes.restore(d.get("lodes"))
+	s.veins.restore(d.get("veins"))
+	# After the Lode upgrades and fillings that size them.
+	s.kegs.configure_extra(s.ventures.bonus("keg_store"))
+	s.kegs.restore(d.get("kegs"), s.keg_effects())
+	s.tactics.restore(d.get("tactics"))
+	# A save without the list is from before the guardian ladder. Last, since it
+	# reads what the save reached.
+	s.navigation.restore_access(d.access if d.has("access") else Ladder.earned_before(s))
+	s.navigation.restore_fresh(d.get("fresh"))
+	s.apply_bonuses()
+	s.stats.settle(s.statistics_frame())
+	var out := {"version":int(d.version),"session":s,"saved_at":d.saved_at.to_int()}
+	if run_problem != "":
+		out["run_problem"] = run_problem
+	return out
+
+# A file on disk is the game state in an envelope. Files from before the envelope
+# hold the bare state.
+
+static func save_decode_single_material(d: Dictionary, s) -> bool:
+	if not SaveContent.counter(d.get("ore")) or not SaveContent.counter(d.get("bars")):
+		return false
+	s.mining.credit_ore(0,d.ore.to_int())
+	return s.refinery.restore_legacy(d.get("bars"),d.get("queued"),int(d.version),d.get("remaining"))
+
+# The critical hit counts. Saves from before them, and unreadable ones, start at none.
+
+static func save__decode_crit(saved:Variant,s)->void:
+	s.mining.restore_crit(saved)
+
+static func save_decode_forge(d: Dictionary, s) -> bool:
+	var saved:Variant=d.get("levels")
+	if not s.mining.restore_levels(d):return false
+	# Auto-feed has been removed; bars come only from the Forge. Whoever bought it
+	# gets the price back. It is saved as unbought, so this happens once.
+	if SaveContent.bounded(saved.get("feeder"),1,1):
+		s.refinery.add(0, clampi(SaveContent.FEEDER_REFUND, 0, s.refinery.LIMIT - s.refinery.stock()[0] - s.refinery.batch()[0]))
+	s.mining.restore_ore_fraction(int(d.ore_fraction))
+	return true
+
+# Optional, so older saves still load. The first skill tree was saved under
+# "skills"; that key is no longer read, so every point spent in it is free again.
+
+static func save_decode_skills(d: Dictionary, s) -> bool:
+	return s.skills.restore(d.get("tree", []), SkillTree.earned(s))
+
+static func save_encode_automata(a) -> Dictionary:
+	return a.encode()
+
+# Missing in saves from before automatons.
+
+static func save_decode_automata(d: Dictionary, a) -> bool:
+	return a.restore(d.automata,SaveGrid.MAX_FLOOR,SaveGrid.NODE_COUNT) if d.has("automata") else true
+
+# Held and spent Temper must fit the maximum saved-level payment and historical
+# floor-era ceiling. This is a conservative ownership check, not an earning ledger.
+# Version 5 paid Heat instead; it becomes the same amount of unspent Temper.
+
+static func save_decode_reforge(d:Dictionary,s)->bool:
+	return s.prestige.restore(d,s.prestige_context())
+
+static func save_decode_defense(saved:Variant,bastion)->bool:
+	return bastion.restore_defense(saved)
+
+# Research raises it by whole hours and the Night Lantern by minutes, up to the
+# cap. What finishes while away counts from the next time away.
+
+static func save_offline_limit(s) -> int:
+	return mini(ProgressionBalance.offline_seconds_most, ProgressionBalance.offline_seconds + 3600 * s.research.bonus("offline") + 60 * Heirlooms.great_bonus(s.prestige.great_heirlooms(), "lantern"))
+
+# All of it at once.
+
+static func create_persistence()->Persistence:return Persistence.new()
+static func save_context(factory:Callable,source=null,copy:Callable=Callable(),move:Callable=Callable())->SaveContext:
+	var ports:Dictionary={
+		"restore":func(state):return save_restore_state(state,factory),
+		"restore_clock":func(record,total,away):return record.session.clock.restore_counts(total,away),
+		"record_ticks":func(record):return record.session.clock.total()}
+	if copy.is_valid():ports["copy"]=copy
+	if move.is_valid():ports["move"]=move
+	if source!=null:
+		ports["snapshot"]=func(timestamp):return save_snapshot(source,timestamp) if save_ready(source) else {}
+		ports["clock"]=func():return {"ready":save_ready(source),"ticks":source.clock.total() if source.clock!=null else 0,"away":source.clock.away() if source.clock!=null else 0,"limit":save_offline_limit(source) if save_ready(source) else 0}
+		ports["away"]=func(on):source.ventures.farm.set_away(source,on)
+		ports["advance"]=func(ticks):source.advance(ticks)
+		ports["credit_away"]=func(ticks):source.clock.credit_away(ticks)
+	return SaveContext.new(ports)
+
+static func save_ready(source)->bool:
+	if source==null:return false
+	for key in ["clock","mining","guide","navigation","stats","geodes","veins","ventures","tactics","research","market","guardians","lodes","kegs","bench","prestige","skills","automata","xp","bastion","refinery"]:
+		if source.get(key)==null:return false
+	return source.ventures.jobs!=null and source.ventures.ranks!=null and source.ventures.farm!=null and source.ventures.goals!=null
