@@ -7,6 +7,7 @@ const P = preload("res://art/palette.gd")
 const Roster = preload("res://content/guardian_roster.gd")
 const Element = preload("res://art/guardian_element.gd")
 const Organic = preload("res://art/organic.gd")
+const Lit = preload("res://art/lit.gd")
 const FRAME: float = 1.0 / 30.0
 const STILL_TIME: float = 2.3 # The frame that Reduced motion holds.
 const BREATH_SECONDS: float = 4.5
@@ -223,6 +224,14 @@ func _draw() -> void:
 	var feet := maxf(spots[5].y,spots[6].y)
 	if not defeated:
 		_motes(item,theme_kind,spots,center,extent,reach,accent,time,false)
+	# A soft ground shadow under the feet, pushed away from the light.
+	var base := center+Vector2(0.0,feet*extent)
+	for i in range(3):
+		var t := float(i+1)/3.0
+		var wide := extent*(0.62+reach*0.5)*(1.15-0.35*t)
+		draw_set_transform(base+Vector2(extent*0.05,extent*0.02),0.0,Vector2(1.0,0.16))
+		draw_circle(Vector2.ZERO,wide,Color(0.0,0.0,0.0,0.16*t))
+		draw_set_transform(Vector2.ZERO)
 	for part in parts:
 		var points := PackedVector2Array()
 		for point in part.points:
@@ -231,7 +240,9 @@ func _draw() -> void:
 		if part.tone == 2 and not defeated:
 			# The core takes the element's colour and beats slowly.
 			fill = accent.darkened(0.18*(0.5+0.5*sin(time*2.4)))
-		draw_colored_polygon(points,fill)
+		if part.tone == 2 and not defeated:
+			Lit.halo(self,points[0].lerp(points[points.size()/2],0.5),extent*0.35,accent,0.22)
+		draw_polygon(points,Lit.tones(fill,Lit.shade(points)))
 		points.append(points[0])
 		draw_polyline(points,P.TEXT_DIM if part.tone==1 else P.EDGE,1.0,true)
 	var risen := PackedVector2Array()

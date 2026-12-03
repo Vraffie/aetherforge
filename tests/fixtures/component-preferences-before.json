@@ -6,14 +6,17 @@
       "name": "preferences-0",
       "trace": {
         "after": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": true
         },
         "before": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
         "defaults": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
@@ -33,14 +36,17 @@
       "name": "preferences-1",
       "trace": {
         "after": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
         "before": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
         "defaults": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
@@ -60,14 +66,17 @@
       "name": "preferences-2",
       "trace": {
         "after": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": true
         },
         "before": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
         "defaults": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
@@ -87,14 +96,17 @@
       "name": "preferences-3",
       "trace": {
         "after": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
         "before": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
         "defaults": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
@@ -114,14 +126,17 @@
       "name": "preferences-4",
       "trace": {
         "after": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": true
         },
         "before": {
+          "effects": "low",
           "notation": "scientific",
           "reduced_motion": true
         },
         "defaults": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
@@ -141,14 +156,17 @@
       "name": "preferences-5",
       "trace": {
         "after": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
         "before": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
         "defaults": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
@@ -168,14 +186,17 @@
       "name": "preferences-6",
       "trace": {
         "after": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": true
         },
         "before": {
+          "effects": "low",
           "notation": "custom future value",
           "reduced_motion": false
         },
         "defaults": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
@@ -195,14 +216,17 @@
       "name": "preferences-7",
       "trace": {
         "after": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
         "before": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
         "defaults": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },
@@ -222,14 +246,17 @@
       "name": "preferences-8",
       "trace": {
         "after": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": true
         },
         "before": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": true
         },
         "defaults": {
+          "effects": "low",
           "notation": "standard",
           "reduced_motion": false
         },

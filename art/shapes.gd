@@ -3,6 +3,7 @@ extends RefCounted
 # space and cached. Variants use a local hash, never simulation RNG.
 const Palette = preload("res://art/palette.gd")
 const OreShapes = preload("res://art/ore_shapes.gd")
+const Lit = preload("res://art/lit.gd")
 const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "heirloom.anvil", "heirloom.wedge", "heirloom.dowser", "heirloom.lantern", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.tactics", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.cultivation", "nav.provisions", "nav.statistics", "nav.settings", "ore.cinderite", "ore.mossiron", "ore.palecopper", "ore.gloomsilver", "ore.rustvein", "ore.duskcobalt", "ore.boneglass", "ore.emberquartz", "ore.voidtin", "ore.hollowgold"]
 static var _cache: Dictionary = {}
 
@@ -14,7 +15,11 @@ static func noise(variant: int, index: int) -> float:
 static func parts(id: String, variant: int = 0) -> Array:
 	var key := "%s:%d" % [id, variant]
 	if not _cache.has(key):
-		_cache[key] = _build(id, variant)
+		var built := _build(id, variant)
+		for part in built:
+			if not part.has("shade"):
+				part["shade"] = Lit.shade(part.points) # Parts made outside _part, such as the ores.
+		_cache[key] = built
 	return _cache[key]
 
 static func draw(canvas: CanvasItem, id: String, center: Vector2, radius: float, variant: int = 0, rotation: float = 0.0, tint: Color = Color.WHITE, accent: Color = Color.TRANSPARENT) -> void:
@@ -27,7 +32,7 @@ static func draw(canvas: CanvasItem, id: String, center: Vector2, radius: float,
 		# Shaded faces follow the accent too, so a whole bar takes its material colour.
 		if accent.a > 0.0 and part.fill == Palette.AMBER_DIM:
 			fill = accent.darkened(0.4)
-		canvas.draw_colored_polygon(part.points, fill * tint)
+		canvas.draw_polygon(part.points, Lit.tones(fill * tint, part.shade))
 		if part.line.a > 0.0:
 			canvas.draw_polyline(part.loop, (accent.lightened(0.4) if recolor else part.line) * tint, 1.5 / radius)
 	canvas.draw_set_transform(Vector2.ZERO)
@@ -35,7 +40,7 @@ static func draw(canvas: CanvasItem, id: String, center: Vector2, radius: float,
 static func _part(points: PackedVector2Array, fill: Color, line: Color = Color.TRANSPARENT) -> Dictionary:
 	var loop := points.duplicate()
 	loop.append(points[0])
-	return {"points": points, "loop": loop, "fill": fill, "line": line, "accent": fill == Palette.AMBER}
+	return {"points": points, "loop": loop, "fill": fill, "line": line, "accent": fill == Palette.AMBER or fill == Palette.AMBER_DIM, "shade": Lit.shade(points)}
 
 static func _poly(coords: Array) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -81,7 +86,14 @@ static func _build(id: String, variant: int) -> Array:
 			var oval := ring(16, 1.0)
 			for i in range(oval.size()):
 				oval[i] *= Vector2(1.0, 0.34)
-			return [_part(oval, Color(0, 0, 0, 0.35))]
+			# Three stacked ovals: dark in the middle and fading toward the rim.
+			var out: Array = [_part(oval, Color(0, 0, 0, 0.14))]
+			for scale in [0.74, 0.46]:
+				var inner := PackedVector2Array()
+				for point in oval:
+					inner.append(point * scale)
+				out.append(_part(inner, Color(0, 0, 0, 0.16)))
+			return out
 		# Skill tree nodes differ in outline as well as colour: a ticked hexagon,
 		# a double hexagon, a single hexagon, and a square with a padlock.
 		"skill.owned":

@@ -38,6 +38,16 @@ static func _crystal(out: Array, at: Vector2, height: float, width: float, turn:
 	for i in range(face.size()):
 		face[i] = at + face[i].rotated(turn) * height
 	out.append(_part(face, color))
+	# Extra facets: a deep right plane and a bright upper-left sliver, so the
+	# gem reads as cut stone lit from the upper left.
+	var right := _poly([0,-1, width,-0.5, width,0.45, 0,0.65])
+	for i in range(right.size()):
+		right[i] = at + right[i].rotated(turn) * height
+	out.append(_part(right, color.darkened(0.42)))
+	var glint := _poly([0,-1, -width * 0.55,-0.72, -width * 0.3,-0.05, 0,-0.2])
+	for i in range(glint.size()):
+		glint[i] = at + glint[i].rotated(turn) * height
+	out.append(_part(glint, color.lightened(0.32)))
 
 static func parts(id: String, specimen: int = 0) -> Array:
 	var tier := IDS.find(id)
