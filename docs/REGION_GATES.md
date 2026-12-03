@@ -1,0 +1,80 @@
+# Region gates: how depth opens the game
+
+Status: **data and rules only**, in `content/region_gates.gd`, checked by
+`tests/region_gates.gd`. Nothing in the game reads it yet. Every number is a
+placeholder to be tested. The Hollow (floors 1 to 30) keeps `content/ladder.gd`
+and is the first region to wire.
+
+## Map
+
+```mermaid
+flowchart LR
+  H[Hollow 1-30] -->|Seal| E[Emberdeep 31-60<br/>Furnace Line]
+  E -->|Seal| R[Reach 61-90<br/>Expeditions, Crew]
+  R -->|Seal| Z[Resonant 91-120<br/>Anomalies]
+  Z -->|Seal| A[Astral 121-150<br/>Observatory]
+  A -->|Seal| F[Rift 151-180<br/>Spellcraft]
+  F -->|Seal| C[Clockwork 181-210<br/>Automation Line]
+  C -->|Seal| O[Origin 211-240<br/>Reality Bench]
+  O -->|Seal| L[Last Forge 241-250]
+  B[Bastion tier record] -.->|needed for| H & E & R & Z & A & F & C & O
+  W[Works 6 of 8] -.->|needed for| E & R & Z & A & F & C & O
+  R -.->|bars, ore back| E
+```
+
+A region: Pressure on entry, relief from guardians 3, 5, 9 and 10, the deep half
+from region floor 16 with its Hazard, ward from guardian 6. A picture with the
+whole chain is in the private maps folder.
+
+## Why this exists
+
+A flat list (one percentage per guardian) reads as a ladder: depth is the only
+axis and every reward feels the same. The aim is a map instead. Depth decides
+*when* a region opens; the region then opens whole systems, asks for work in
+other systems, and holds a few announced walls. The economy stays earned-only:
+nothing here is bought.
+
+## A region (30 floors, 10 guardians)
+
+1. **Pressure.** Entering a region cuts the ore haul there (not speed, so idle
+   gains stay honest). Emberdeep 20%, then 25, 30, 35, 40, 45, 50, and 55% in the
+   Last Forge. Guardians take it off in four quarters.
+2. **The deep half.** From region floor 16, rock health is four times higher and
+   one **Hazard** applies, a different one in each region (Scald, Lost trail,
+   Echo, Drift, Surge, Jam, Unmake). Each has a ward that a guardian gives.
+3. **Ten guardian rewards with fixed roles:** opens the system, a slot, Pressure
+   quarter, a method to choose, Pressure quarter, the ward, a reward that needs a
+   Bastion tier, a cap raised in another system, Pressure quarter, and the
+   keystone (also the last quarter). Each also gives a small step (4% times the
+   region number). The Last Forge has three: opens, method, keystone.
+4. **Works.** Eight goals, quick and long in turn: haul, clear a floor three
+   times, bring bars from the region before, reach a Bastion wave, reach the
+   deep half in one run, refine the alloy, bring ore from two regions back,
+   Reforge twice from inside. Two send the player back.
+5. **The Seal** opens the next region: the last guardian beaten, six of eight
+   Works, and the Bastion record for that tier (tier 2 wave 25 for Emberdeep,
+   rising a tier per region).
+
+## Systems opened, by region
+
+Emberdeep: Furnace Line. The Forgotten Reach: Expeditions and Crew. Resonant
+Expanse: Anomalies. Astral Vault: Observatory. Aether Rift: Spellcraft. Clockwork
+Dominion: Automation Line. Origin: Reality Bench. The Last Forge: all of them in
+one line. Bastion rewards are the cross-system gates, one per region.
+
+## Walls
+
+The deep half of each region, and a bigger guardian health step before regions 2,
+4 and 8 (the gates of the later resets). A wall is shown before it is reached.
+
+## Run boons
+
+A run is offered three boons at the first floor of each of the 50 subthemes. Each
+is a rule change, not a percentage of everything, from three families per region
+(27 families, six tiers, amounts linear in the tier). A run holds one slot per
+region reached and keeps them until the next Reforge.
+
+## Next
+
+Wire the Hollow as the pilot: read `ROLES` for guardians 1 to 10, offer boons at
+its six subthemes, show Pressure and the Seal on a region screen.

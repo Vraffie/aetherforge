@@ -1,0 +1,101 @@
+extends SceneTree
+const Gates = preload("res://content/region_gates.gd")
+
+func _initialize() -> void:
+	var f: Array[String] = []
+	# Regions tile floors 1 to 250 with no gap, and the Hollow has no Pressure.
+	var next := 1
+	for r in range(Gates.REGIONS.size()):
+		var region: Dictionary = Gates.REGIONS[r]
+		if region.first != next or region.last < region.first:
+			f.append("region range %s" % region.key)
+		next = region.last + 1
+		if r > 0 and region.pressure <= Gates.REGIONS[r - 1].pressure:
+			f.append("pressure should rise at %s" % region.key)
+		if r > 1 and region.tier != Gates.REGIONS[r - 1].tier + 1:
+			f.append("tier steps at %s" % region.key)
+	if next != Gates.LAST_FLOOR + 1 or Gates.REGIONS[0].pressure != 0:
+		f.append("regions end at %d" % (next - 1))
+	# Guardians 10 to 82: every one has a reward, floors in order, relief adds to four quarters.
+	var floors := 0
+	for g in range(10, 83):
+		var e := Gates.reward(g)
+		if e.is_empty() or e.gives == "" or e.floor <= floors or e.floor > Gates.LAST_FLOOR:
+			f.append("reward at guardian %d" % g)
+			continue
+		floors = e.floor
+	for g in range(0, 10):
+		if not Gates.reward(g).is_empty():
+			f.append("hollow guardian %d belongs to the ladder" % g)
+	if not Gates.reward(83).is_empty():
+		f.append("no reward past floor 250")
+	if Gates.reward(82).main != "keystone" or Gates.reward(80).main != "system":
+		f.append("last forge roles")
+	for r in range(1, 8):
+		if Gates.quarters_off(r, r * 10 + 10) != Gates.QUARTERS:
+			f.append("quarters off at region %d" % r)
+		if Gates.pressure_percent(r, r * 10) != float(Gates.REGIONS[r].pressure):
+			f.append("pressure on entry %d" % r)
+		if Gates.pressure_percent(r, r * 10 + 10) != 0.0:
+			f.append("pressure left at %d" % r)
+		var main_count := {}
+		for g in range(r * 10, r * 10 + 10):
+			var m: String = Gates.reward(g).main
+			main_count[m] = int(main_count.get(m, 0)) + 1
+		if main_count.get("relief", 0) != 3 or main_count.get("keystone", 0) != 1:
+			f.append("roles of region %d" % r)
+		for key in ["system", "slot", "choice", "ward", "bridge", "cap", "hazard"]:
+			if str(Gates.REGIONS[r][key]) == "":
+				f.append("%s missing in region %d" % [key, r])
+	# Works: eight per region, unique ids, two that send the player back.
+	var ids := {}
+	for r in range(1, Gates.REGIONS.size()):
+		var w := Gates.works(r)
+		var back := 0
+		if w.size() != 8:
+			f.append("works count in %d" % r)
+		for e in w:
+			if ids.has(e.id) or e.text == "":
+				f.append("work %s" % e.id)
+			ids[e.id] = true
+			if e.key.begins_with("return"):
+				back += 1
+		if back != 2:
+			f.append("returns in %d" % r)
+	# Seal: each of the three needs holds the door shut.
+	var r := 1
+	var rec: Dictionary = Gates.REGIONS[r]
+	if not Gates.seal_ready(r, 20, 6, rec.tier, rec.wave):
+		f.append("seal should open")
+	if Gates.seal_ready(r, 19, 6, rec.tier, rec.wave) or Gates.seal_ready(r, 20, 5, rec.tier, rec.wave) or Gates.seal_ready(r, 20, 6, rec.tier, rec.wave - 1):
+		f.append("seal opened early")
+	if Gates.seal_needs(r, 0, 0, 1, 1).size() != 3 or not Gates.seal_needs(r, 20, 8, 9, 1).is_empty():
+		f.append("seal needs")
+	# Boons: slots grow with depth; each subtheme offers three at its tier.
+	if Gates.boon_slots(1) != 1 or Gates.boon_slots(250) != 9 or Gates.boon_slots(31) != 2:
+		f.append("boon slots")
+	if Gates.SUBTHEMES.size() != 50:
+		f.append("subthemes %d" % Gates.SUBTHEMES.size())
+	var seen := {}
+	var first := 1
+	for i in range(Gates.SUBTHEMES.size()):
+		var sub: Dictionary = Gates.SUBTHEMES[i]
+		if sub.first != first or sub.region != Gates.region_index_of_floor(sub.first):
+			f.append("subtheme %s range" % sub.key)
+		first = sub.last + 1
+		var o := Gates.offers(i)
+		if o.size() != 3:
+			f.append("offers at %s: %d" % [sub.key, o.size()])
+		for b in o:
+			if seen.has(b.id) or b.amount <= 0:
+				f.append("boon %s" % b.id)
+			seen[b.id] = true
+	if first != Gates.LAST_FLOOR + 1:
+		f.append("subthemes end at %d" % (first - 1))
+	# Hump: deep half only, never in the Hollow.
+	if Gates.is_deep(15) or Gates.is_deep(45) or not Gates.is_deep(46) or Gates.is_deep(30) or not Gates.is_deep(60):
+		f.append("deep floors")
+	for line in f.slice(0, 10):
+		print(line)
+	print(JSON.stringify({"suite": "region_gates", "passed": f.is_empty()}))
+	quit(0 if f.is_empty() else 1)
