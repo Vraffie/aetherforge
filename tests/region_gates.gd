@@ -59,7 +59,13 @@ func _initialize() -> void:
 				f.append("effigy effects %s" % list[i].name)
 	# Art: every Effigy has its own look, and each tier changes the build.
 	var looks := {}
-	for key in EffigyArt.order():
+	var shown: Array = []
+	for r in range(Gates.REGIONS.size()):
+		for e in Effigies.effigies(r):
+			shown.append(e.key)
+	if shown.size() != EffigyArt.order().size():
+		f.append("art keys differ from the shown effigies")
+	for key in shown:
 		var c := EffigyArt.combo(key)
 		if looks.has(c):
 			f.append("two effigies look alike: %s and %s" % [key, looks[c]])
