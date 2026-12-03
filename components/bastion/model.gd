@@ -15,6 +15,7 @@ const WORKSHOP_PER_TIER=Content.WORKSHOP_PER_TIER
 const WORKSHOP_TOP=Content.WORKSHOP_TOP
 const RUN_MAX=Content.RUN_MAX
 const MAX_TIER=Content.MAX_TIER
+const OPEN_TIERS=Content.OPEN_TIERS
 const MAX_BEST=Content.MAX_BEST
 const MILESTONES=Content.MILESTONES
 const MILESTONE_STEP=Content.MILESTONE_STEP
@@ -209,7 +210,7 @@ func stat_text(stat: String) -> String:
 
 func unlocked_tier() -> int:
 	var out := 1
-	while out < MAX_TIER and best[out - 1] >= TIER_UNLOCK_WAVE:
+	while out < OPEN_TIERS and best[out - 1] >= TIER_UNLOCK_WAVE:
 		out += 1
 	return out
 
@@ -360,7 +361,7 @@ func start(player_seed: int = 0, now: int = 0) -> bool:
 
 # A raid on a tier whose record is past its waves.
 func start_raid(player_seed: int, now: int, tier_number: int) -> bool:
-	if has_active_run() or tier_number < 1 or tier_number > MAX_TIER or best[tier_number - 1] < RAID_LAST:
+	if has_active_run() or tier_number < 1 or tier_number > OPEN_TIERS or best[tier_number - 1] < RAID_LAST:
 		return false
 	tier = tier_number
 	if not start(player_seed, now):
@@ -725,6 +726,15 @@ func _mend() -> void:
 	mend_progress += level("mend") + fx("mend")
 	health = mini(max_health(), health + mend_progress / 20)
 	mend_progress %= 20
+
+static func idle_marks(seconds: int, record: int, tier_number: int) -> int:
+	return Content.idle_marks(seconds,record,tier_number)
+
+# Marks earned by the defense while the app was closed. Returns what was paid.
+func idle_gain(seconds: int) -> int:
+	var paid := mini(Content.idle_marks(seconds, best[tier - 1], tier), LIMIT - marks)
+	marks += paid
+	return paid
 
 static func wave_reward(wave_number: int, tier_number: int) -> int:
 	return Content.wave_reward(wave_number,tier_number)

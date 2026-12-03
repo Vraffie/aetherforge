@@ -14,6 +14,7 @@ const WORKSHOP_PER_TIER=Content.WORKSHOP_PER_TIER
 const WORKSHOP_TOP=Content.WORKSHOP_TOP
 const RUN_MAX=Content.RUN_MAX
 const MAX_TIER=Content.MAX_TIER
+const OPEN_TIERS=Content.OPEN_TIERS
 const MAX_BEST=Content.MAX_BEST
 const MILESTONES=Content.MILESTONES
 const MILESTONE_STEP=Content.MILESTONE_STEP
@@ -66,6 +67,7 @@ const PERK_EVERY=Content.PERK_EVERY
 const PERK_CHOICES=Content.PERK_CHOICES
 var _model=_Model.new()
 func marks()->int:return _model.marks
+func idle_gain(seconds:int)->int:return _model.idle_gain(seconds)
 func power()->int:return _model.power
 func ward()->int:return _model.ward
 func draught()->int:return _model.draught
@@ -347,7 +349,7 @@ func restore_defense(saved:Variant)->bool:
 		if not Saved.level(saved.workshop.get(stat)):
 			return false
 		_model.workshop[stat] = int(saved.workshop[stat])
-	if not Saved.whole(saved.get("tier"),1,_model.best.size()):
+	if not Saved.whole(saved.get("tier"),1,mini(_model.best.size(),OPEN_TIERS)):
 		return false
 	_model.tier = int(saved.tier)
 	return _restore_cinders(saved.get("cinders"))

@@ -11,6 +11,7 @@ const WORKSHOP_PER_TIER=Content.WORKSHOP_PER_TIER
 const WORKSHOP_TOP=Content.WORKSHOP_TOP
 const RUN_MAX=Content.RUN_MAX
 const MAX_TIER=Content.MAX_TIER
+const OPEN_TIERS=Content.OPEN_TIERS
 const MAX_BEST=Content.MAX_BEST
 const MILESTONES=Content.MILESTONES
 const MILESTONE_STEP=Content.MILESTONE_STEP
@@ -97,5 +98,8 @@ static func seed_for(player_seed: int, serial: int) -> int:
 	return Content.seed_for(player_seed,serial)
 static func due_spawns(wave_number: int, ticks: int) -> int:
 	return Content.due_spawns(wave_number,ticks)
+static func idle_marks(seconds: int, record: int, tier_number: int) -> int:
+	return Content.idle_marks(seconds,record,tier_number)
+
 static func wave_reward(wave_number: int, tier_number: int) -> int:
 	return Content.wave_reward(wave_number,tier_number)

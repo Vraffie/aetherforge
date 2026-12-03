@@ -33,6 +33,10 @@ func _initialize() -> void:
 	_reforge_leaves_bastion()
 	_tier_rules()
 	_every_tier_in_reach()
+	_closed_tiers()
+	_idle_gain()
+	_idle_through_catch_up()
+	_milestones_to_2000()
 	_notices()
 	_wipe()
 	for failure in failures:
@@ -271,8 +275,8 @@ func _tier_rules() -> void:
 func _every_tier_in_reach() -> void:
 	var b = preload("res://simulation/world.gd").create_bastion()
 	preload("res://tests/component_fixture.gd").bastion_edit(b,"best","fill",[Bastion.TIER_UNLOCK_WAVE])
-	preload("res://tests/component_fixture.gd").bastion_path(b,"best",[Bastion.MAX_TIER - 1],0)
-	preload("res://tests/component_fixture.gd").bastion(b,{"tier":Bastion.MAX_TIER})
+	preload("res://tests/component_fixture.gd").bastion_path(b,"best",[Bastion.OPEN_TIERS - 1],0)
+	preload("res://tests/component_fixture.gd").bastion(b,{"tier":Bastion.OPEN_TIERS})
 	preload("res://tests/component_fixture.gd").bastion(b,{"power":MineBalance.power_max})
 	preload("res://tests/component_fixture.gd").bastion(b,{"ward":3})
 	for stat in Bastion.STATS:
@@ -280,7 +284,7 @@ func _every_tier_in_reach() -> void:
 	var goal: int = Bastion.MILESTONES[-1][0]
 	b.start(77, 0)
 	var seconds := 0
-	while b.running() and seconds < 3600 and b.best()[Bastion.MAX_TIER - 1] < goal:
+	while b.running() and seconds < 3600 and b.best()[Bastion.OPEN_TIERS - 1] < goal:
 		for round_number in range(100):
 			var best := ""
 			for stat in Bastion.STATS:
@@ -291,7 +295,7 @@ func _every_tier_in_reach() -> void:
 			b.upgrade(best)
 		b.advance(20)
 		seconds += 1
-	check(b.best()[Bastion.MAX_TIER - 1] >= goal, "the last milestone of the last tier is reachable (wave %d)" % b.best()[Bastion.MAX_TIER - 1])
+	check(b.best()[Bastion.OPEN_TIERS - 1] >= goal, "the last milestone of the last tier is reachable (wave %d)" % b.best()[Bastion.OPEN_TIERS - 1])
 
 func _wipe() -> void:
 	DirAccess.make_dir_recursive_absolute(FOLDER)
@@ -566,7 +570,7 @@ func _largest_save() -> void:
 	preload("res://tests/component_fixture.gd").bastion(b,{"marks":Bastion.LIMIT})
 	for stat in Bastion.STATS:
 		preload("res://tests/component_fixture.gd").bastion_path(b,"workshop",[stat],Bastion.WORKSHOP_TOP)
-	preload("res://tests/component_fixture.gd").bastion(b,{"tier":Bastion.MAX_TIER})
+	preload("res://tests/component_fixture.gd").bastion(b,{"tier":Bastion.OPEN_TIERS})
 	preload("res://tests/component_fixture.gd").bastion(b,{"run_serial":Bastion.LIMIT - 2})
 	b.start(s.prestige.heirloom_seed(), Bastion.LIMIT)
 	b.retire()
@@ -803,3 +807,59 @@ func _report_checks() -> void:
 	state = state_of(s)
 	state.bastion_runtime.summary.report = {"taken.ghost": "1"}
 	check(Save.new().decode(JSON.stringify(state)).get("run_problem") == RunCodec.DAMAGED, "a damaged summary report is damaged")
+
+# Tiers 11 to 20 are built but closed: no path may reach them.
+func _closed_tiers() -> void:
+	check(Bastion.MAX_TIER == 20 and Bastion.OPEN_TIERS == 10, "twenty tiers built, ten open")
+	var s := Session.new()
+	var b = s.bastion
+	var fixture = preload("res://tests/component_fixture.gd")
+	fixture.bastion_edit(b,"best","fill",[Bastion.RAID_LAST])
+	check(b.best().size() >= Bastion.OPEN_TIERS and b.unlocked_tier() == Bastion.OPEN_TIERS, "every record open opens only ten tiers")
+	check(not b.select_tier(Bastion.OPEN_TIERS + 1), "tier 11 cannot be selected")
+	check(not b.start_raid(1, 0, Bastion.OPEN_TIERS + 1) and not b.has_active_run(), "tier 11 cannot be raided")
+	check(Bastion.workshop_max_for(Bastion.OPEN_TIERS + 1) > Bastion.WORKSHOP_TOP, "closed tiers have rules")
+	var saved: Dictionary = b.encode_defense()
+	saved["best"] = range(Bastion.MAX_TIER).map(func(_i): return 5)
+	saved["tier"] = Bastion.OPEN_TIERS + 1
+	check(not Session.new().bastion.restore_defense(saved), "a save on a closed tier is refused")
+	saved["tier"] = Bastion.OPEN_TIERS
+	check(Session.new().bastion.restore_defense(saved), "the same save on an open tier loads")
+
+# Milestones repeat without end: each wave pays once, in order, however a record is split.
+func _milestones_to_2000() -> void:
+	var whole: Array = Bastion.milestones_between(0, 2000)
+	var waves: Array = whole.map(func(m): return m[0])
+	var sorted := waves.duplicate()
+	sorted.sort()
+	check(waves == sorted and waves.size() == (Array(waves).duplicate() as Array).filter(func(w): return waves.count(w) == 1).size(), "milestones to wave 2000 are ordered and unique")
+	check(waves.back() <= 2000 and waves.back() > 1900, "milestones reach the end of the range (wave %d)" % waves.back())
+	for cut in [49, 50, 51, 74, 75, 125, 1000, 1999]:
+		check(Bastion.milestones_between(0, cut).size() + Bastion.milestones_between(cut, 2000).size() == whole.size(), "splitting at record %d pays each milestone once" % cut)
+
+# Closed-app gain: Marks only, from the record, capped, and nothing else moves.
+func _idle_gain() -> void:
+	var b = Session.new().bastion
+	var fixture = preload("res://tests/component_fixture.gd")
+	check(b.idle_gain(36000) == 0 and b.marks() == 0, "no record, no idle gain")
+	fixture.bastion_path(b,"best",[0],100)
+	var cinders: int = b.cinders()
+	var hour: int = Bastion.idle_marks(3600, 100, 1)
+	check(hour == 40 * Bastion.wave_reward(50, 1) * 25 / 100 and hour > 0, "an hour pays %d Marks" % hour)
+	check(Bastion.idle_marks(89, 100, 1) == 0, "less than one idle wave pays nothing")
+	check(Bastion.idle_marks(7200, 100, 1) == 2 * hour, "idle gain is linear in time")
+	check(b.idle_gain(3600) == hour and b.marks() == hour, "the Marks are paid")
+	check(b.best()[0] == 100 and b.cinders() == cinders and not b.has_active_run(), "records, Cinders and runs do not move")
+	fixture.bastion(b,{"marks":Bastion.LIMIT - 1})
+	check(b.idle_gain(3600) == 1 and b.marks() == Bastion.LIMIT, "gain stops at the Marks limit")
+
+# The same gain through a real catch-up, once per stretch of time away.
+func _idle_through_catch_up() -> void:
+	var s := Session.new()
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],100)
+	var codec = preload("res://persistence/excavation_save.gd").new()
+	var seconds: int = codec.catch_up(s, 1000, 1000 + 3600)
+	check(seconds == 3600 and s.bastion.marks() == Bastion.idle_marks(3600, 100, 1), "an hour away pays the idle Marks (%d)" % s.bastion.marks())
+	var after: int = s.bastion.marks()
+	codec.catch_up(s, 1000, 1000 + 3600)
+	check(s.bastion.marks() == after, "the same time away is paid once")

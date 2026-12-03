@@ -70,7 +70,10 @@ func _run() -> void:
 			for tab in ["Tools","Finds","Crew"]:
 				shell.open_panel(tab)
 				await settle()
-				check(shell.inspector.is_visible_in_tree() and main.get_global_rect().encloses(shell.inspector.get_global_rect()),context+" / "+tab+" panel fits screen")
+				if shell.stacked:
+					check(main._current_screen() == tab.to_lower() and shell.inspector.is_visible_in_tree() == false and main.get_global_rect().encloses(shell.pages_host.get_global_rect()),context+" / "+tab+" screen fits screen")
+				else:
+					check(shell.inspector.is_visible_in_tree() and main.get_global_rect().encloses(shell.inspector.get_global_rect()),context+" / "+tab+" panel fits screen")
 				for category in Upgrades.MENUS:
 					shell._show_equipment(category)
 					await settle()
@@ -80,6 +83,7 @@ func _run() -> void:
 							var expected: bool = UpgradeBalance.tracks[id].menu == category and (id != "drill" or progressed)
 							check(shell.upgrade_cards[id].card.visible == expected,context+" / upgrade accessible "+id)
 			shell.close_panel()
+			main._workshop_screen("excavation")
 			await settle()
 			for i in range(20):
 				var position: Vector2 = main.mine_floor.rock_position(i)
@@ -214,20 +218,17 @@ func _panel_from_menu() -> void:
 	check(menu.panels.get_index() < menu.headers.reforge.get_index() and menu.headers.reforge.get_index() < menu.headers.permanent.get_index() and menu.headers.permanent.get_index() < menu.headers.other.get_index(),"This Reforge sits just under At the mine")
 	menu.panel_tiles.Crew.pressed.emit()
 	await settle()
-	check(main._current_screen() == "excavation" and shell.crew_view.is_visible_in_tree(),"a Menu entry opens its tab")
-	check(shell.mobile_buttons.close.visible and shell.mobile_buttons[""].button_pressed and not shell.mobile_buttons.excavation.button_pressed,"the panel belongs to Menu on the bar")
-	layout("panel from menu")
-	var hidden: Array = []
-	shell.inspector.visibility_changed.connect(func(): hidden.append("panel"))
+	check(main._current_screen() == "crew" and main.tabs.get_tab_title(main.tabs.current_tab) == "Crew" and shell.crew_view.is_visible_in_tree() and not shell.tools_view.is_visible_in_tree(),"a Menu entry opens its own screen")
+	check(shell.mobile_buttons.close.visible and shell.mobile_buttons[""].button_pressed and not shell.mobile_buttons.excavation.button_pressed,"the screen belongs to Menu on the bar")
+	check(main.status.text == "Crew" and not shell.inspector.is_visible_in_tree() and shell.pages_host.is_visible_in_tree(),"a section screen has a title and no panel")
+	layout("screen from menu")
+	for tab in ["Tools","Finds"]:
+		menu.panel_tiles[tab].pressed.emit()
+		await settle()
+		check(main._current_screen() == tab.to_lower(),"Menu opens "+tab)
 	main._refresh()
 	main._refresh()
-	check(hidden.is_empty(),"a game update leaves the open panel in place")
-	for connection in shell.inspector.visibility_changed.get_connections():
-		if connection.callable.is_custom():
-			shell.inspector.visibility_changed.disconnect(connection.callable)
-	shell.drawer_buttons.Tools.pressed.emit()
-	shell.drawer_buttons.Tools.pressed.emit()
-	check(shell.tools_view.is_visible_in_tree(),"pressing the open tab keeps the panel")
+	check(main._current_screen() == "finds","a game update leaves the open screen in place")
 	for leaving in ["close","excavation"]:
 		shell.open_panel("Tools")
 		main._refresh()
@@ -295,6 +296,12 @@ func _actions() -> void:
 	await settle()
 	check(main._current_screen() == "excavation" and main.workshop.world_frame.is_visible_in_tree(),"Forge → Mine navigation is stable")
 	check(main.refine_button.get_parent() == main.workshop.forge_actions,"refine returns to Tools")
+	var shell = main.workshop
+	check(shell.tabs_row.is_visible_in_tree() and shell.tools_view.get_parent() == shell.drawer_stack,"beside the mine the panel keeps its tabs")
+	shell.drawer_buttons.Crew.pressed.emit()
+	check(shell.crew_view.is_visible_in_tree() and not shell.tools_view.is_visible_in_tree() and main._current_screen() == "excavation","a tab shows its section beside the mine")
+	shell.drawer_buttons.Tools.pressed.emit()
+	check(shell.tools_view.is_visible_in_tree(),"pressing a tab shows that section")
 	main.session.guide.restore(main.session.guide.encode().merged({"step":main.session.guide.CACHE},true))
 	main._workshop_guide()
 	check(main.workshop._tab == "Finds" and main.workshop.panel_open,"onboarding opens contextual drawer")

@@ -161,6 +161,7 @@ const DEV_SPEED: int = 10
 var dev_speed: int = 1
 var dev_button: Button
 const CatchUpView = preload("res://ui/catch_up_view.gd")
+const AwayView = preload("res://ui/away_view.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
@@ -169,6 +170,8 @@ const STEPPED_SECONDS: int = 900
 const STEP_TICKS: int = 100
 const FRAME_MS: int = 30
 var catching: Dictionary = {} # While stepping: {job, view, then, again}.
+var away_before: Dictionary = {} # What the player held before the time away, for the report.
+var away_seconds: int = 0
 
 func _ready() -> void:
 	var opened: Dictionary = codec.open_slots(SLOT, LEGACY_SLOTS, int(Time.get_unix_time_from_system()))
@@ -199,6 +202,9 @@ func _finish_start() -> void:
 # Credits the time since `since`, then calls `then`.
 func _credit_away(since: int, then: Callable) -> void:
 	var job: Dictionary = codec.start_catch_up(session, since, int(Time.get_unix_time_from_system()))
+	if away_before.is_empty():
+		away_before = AwayView.snapshot(session)
+	away_seconds += job.seconds
 	if job.seconds <= STEPPED_SECONDS:
 		codec.step_catch_up(session, job, job.left)
 		_after_away(then)
@@ -230,6 +236,16 @@ func _after_away(then: Callable) -> void:
 	lodes_seen = session.lodes.count("held") # Lode mined while away is no single find.
 	session.veins.take_news()
 	then.call()
+	_report_away()
+
+# Lists everything the time away added, once the game is on screen again.
+func _report_away() -> void:
+	var lines: Array[String] = AwayView.gains(away_before, AwayView.snapshot(session))
+	var seconds: int = away_seconds
+	away_before = {}
+	away_seconds = 0
+	if seconds >= AwayView.MIN_SECONDS and not lines.is_empty():
+		add_child(AwayView.new(seconds, lines))
 
 # Nothing runs and nothing is written until the player has chosen.
 func _ask_recovery(recovery: Dictionary) -> void:
@@ -520,13 +536,17 @@ func _build_navigation(parent: Control) -> void:
 		_refresh_navigation())
 
 func _open_screen(id: String) -> void:
+	if Screens.MINE.has(id):
+		if Screens.page_of(id) < tabs.get_tab_count():
+			tabs.current_tab = Screens.page_of(id)
+		return
 	if not Unlocks.open(session, id):
 		return
 	tabs.current_tab = Screens.IDS.find(id)
 
 # The id of the screen being shown, or "" on the main menu.
 func _current_screen() -> String:
-	return Screens.IDS[tabs.current_tab] if tabs.current_tab < Screens.IDS.size() else ""
+	return Screens.id_at(tabs.current_tab)
 
 func _refresh_navigation() -> void:
 	nav_bar.show_state(session, _current_screen())
@@ -1046,7 +1066,7 @@ func _chip(parent: Control, key: String, title: String) -> void:
 
 func _refresh_context() -> void:
 	var current := _current_screen()
-	status.text = Screens.TITLES[current] if current != "" else "More"
+	status.text = Screens.title(current)
 	var tier: int = session.mining.tier()
 	var captions := {"excavation": "Floor %d · %s · %.1f ore per rock" % [session.mining.floor_number(), Materials.ORES[tier], session.mining.ore_percent() / 100.0],
 		"bastion": "Defend the forge · mining continues in the Hollow",
@@ -1054,7 +1074,8 @@ func _refresh_context() -> void:
 		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs(),
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
 		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.prestige.temper(),
-		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout().targeting, "settings": "Display, saving & help", "": "Discoveries & navigation"}
+		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout().targeting, "settings": "Display, saving & help", "": "Discoveries & navigation",
+		"tools": "Equipment, the guardian and getting started", "finds": "Caches, coffers and geodes", "crew": "Your mining crew"}
 	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))
 	if current == "excavation" and not session.ventures.goals.state_view().run.is_empty():
 		page_context.text = session.ventures.goals.banner()
@@ -1267,7 +1288,7 @@ func _refresh_bastion() -> void:
 	wave_bar.value = bastion.elapsed() if active else 0
 	var goal: Array = bastion.next_milestone()
 	var reward := "wave %d: %d %s" % [goal[0], goal[2] * bastion.tier(), Materials.item_name(0, goal[2] * bastion.tier()) if goal[1] == "bars" else "Marks"]
-	if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier() == bastion.unlocked_tier() and bastion.tier() < bastion.MAX_TIER:
+	if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier() == bastion.unlocked_tier() and bastion.tier() < bastion.OPEN_TIERS:
 		reward += " + tier %d" % (bastion.tier() + 1)
 	tier_label.text = "Tier %d  ·  best wave %d\nNext %s" % [bastion.tier(), bastion.best()[bastion.tier() - 1], reward]
 	tier_down.disabled = active or bastion.tier() <= 1
