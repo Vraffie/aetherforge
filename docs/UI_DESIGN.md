@@ -360,3 +360,7 @@ stays quiet.
   anything that breaks Reduced motion (hold one still frame) or that needs a random
   number (use `Shapes.noise` or an identity hash).
 - Low-end Android is the budget: gl_compatibility only, and effects can be turned off.
+
+## Shader effects
+
+`art/fx.gd` puts two canvas-item shaders (`art/shaders/`) behind and over the Hollow backdrop: drifting fog with a forge glow, and rising embers. Settings has an Effects choice (off, low, high), kept on the device; Reduced motion freezes the shader clock. The shaders read no screen texture and have no loops. `tests/fx.gd` checks the setting; `tests/fx_compile.gd` compiles them on a real renderer under xvfb in CI. Any new shader opts in through `Fx`, never straight onto a node.

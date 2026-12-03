@@ -40,6 +40,7 @@ const NavBar = preload("res://ui/nav_bar.gd")
 const MenuPage = preload("res://ui/menu_page.gd")
 const SettingsPage = preload("res://ui/settings_page.gd")
 const Preferences = preload("res://persistence/preferences.gd")
+const Fx = preload("res://art/fx.gd")
 var page_context: Label
 var working_note: Label # Meals and tonics that matter on the screen being shown.
 var resource_strip: GridContainer
@@ -393,6 +394,11 @@ func _build_settings(parent: Control) -> void:
 	settings_page.reduced_motion_changed.connect(func(on: bool):
 		_apply_motion(on)
 		_keep_preference("reduced_motion", on))
+	Fx.set_quality(preferences.effects)
+	settings_page.show_effects(Fx.quality)
+	settings_page.effects_changed.connect(func(mode: String):
+		Fx.set_quality(mode)
+		_keep_preference("effects", mode))
 	Design.notation = preferences.notation
 	settings_page.show_notation(preferences.notation)
 	settings_page.notation_changed.connect(func(notation: String):
@@ -412,6 +418,7 @@ func _keep_preference(key: String, value: Variant) -> void:
 		push_warning("Preferences were not saved")
 
 func _apply_motion(reduced: bool) -> void:
+	Fx.set_reduced(reduced)
 	mine_floor.reduced_motion = reduced
 	bastion_view.reduced_motion = reduced
 	guardian_screen.art.reduced_motion = reduced
