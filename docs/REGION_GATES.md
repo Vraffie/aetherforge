@@ -83,8 +83,11 @@ They are gated by world instead. Entering a region opens its Statues and its Mon
 - **Upgrades:** each Statue is cast, then tempered, then hallowed. Tempered pays twice the
   cast buff and hallowed three times, and hallowed adds a third effect (a cap raise or a new
   option).
-- **Per world, not per Statue:** a purchase casts or upgrades a random Statue. Every Statue of
+- **Per world, not per Statue:** you buy a step for the world, not for a chosen Statue. The Statue
+  that gets it is picked at random among those still at the world's current tier. Every Statue of
   the world must be cast before any is tempered, and every one tempered before any is hallowed.
+- **Steps:** the Hollow has 9 Statues x 3 tiers = 27 steps; each later world has 6 x 3 = 18
+  (171 in all). The nth purchase of a tier costs more (`statue_cost`).
 - **Counting:** a tempered Statue counts as an extra Statue for "per Statue owned" bonuses.
 - **Effects:** most Statues give two effects: a multiplier and a cap or system effect.
 - **Price:** ore, growing 1.4 times per purchase; tempered costs 30 times and hallowed 1000 times
