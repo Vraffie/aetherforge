@@ -118,3 +118,11 @@ Bastion wave records for the Seal run from 20 (Hollow) to 65 (Last Forge).
 
 Wire the Hollow as the pilot: read `ROLES` for guardians 1 to 10, offer boons at
 its six subthemes, show Pressure and the Seal on a region screen.
+
+### Art
+
+`art/effigy_art.gd` draws every Effigy and Colossus in code, like the rest of the game's art. Each Effigy has
+its own look: a body, a head, a held piece and a chest mark, chosen by its place in the list so no two
+match (`tests/region_gates.gd` checks it). The tier shows in the finish: cast is plain iron, tempered adds
+the world's colour, hallowed adds a gold head, a gold mark and a halo. Each world's Colossus has its own
+silhouette (arch, tower or standing stones) in the world's colour.

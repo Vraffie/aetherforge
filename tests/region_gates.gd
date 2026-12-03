@@ -1,5 +1,6 @@
 extends SceneTree
 const Gates = preload("res://content/region_gates.gd")
+const EffigyArt = preload("res://art/effigy_art.gd")
 const Effigies = preload("res://content/region_effigies.gd")
 
 func _initialize() -> void:
@@ -51,6 +52,18 @@ func _initialize() -> void:
 			names[list[i].name] = true
 			if Effigies.effects(r, i, 0).size() != 2 or Effigies.effects(r, i, 1).size() != 2 or Effigies.effects(r, i, 2).size() != 3:
 				f.append("effigy effects %s" % list[i].name)
+	# Art: every Effigy has its own look, and each tier changes the build.
+	var looks := {}
+	for key in EffigyArt.order():
+		var c := EffigyArt.combo(key)
+		if looks.has(c):
+			f.append("two effigies look alike: %s and %s" % [key, looks[c]])
+		looks[c] = key
+		if EffigyArt.parts(key, 1, 0).is_empty() or EffigyArt.parts(key, 1, 2).size() <= EffigyArt.parts(key, 1, 0).size():
+			f.append("effigy art tiers %s" % key)
+	for r in range(Gates.REGIONS.size()):
+		if EffigyArt.colossus_parts(r).is_empty():
+			f.append("colossus art %d" % r)
 	for w in Gates.WORLD_EFFIGIES:
 		if not Effigies.WORLD_EXTRAS.has(w.key):
 			f.append("world effigy extras %s" % w.key)
