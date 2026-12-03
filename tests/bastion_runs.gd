@@ -27,6 +27,7 @@ func _initialize() -> void:
 	_enemy_limit()
 	_stable_targets()
 	_new_effects()
+	_cinders()
 	_largest_save()
 	_order_of_time()
 	_reforge_leaves_bastion()
@@ -443,6 +444,57 @@ func _stable_targets() -> void:
 		check(hit == [3], "a tie in %s goes to the lowest id, hit %s" % [mode, hit])
 
 # Crit, knockback and retaliation: bounded, seeded and without a side effect on the list.
+func _cinders() -> void:
+	var fixture = preload("res://tests/component_fixture.gd")
+	var Content = preload("res://content/bastion.gd")
+	check(Content.cinder_reward(9, 1) == 0 and Content.cinder_reward(10, 1) == 1 and Content.cinder_reward(30, 2) == 6, "cinders come at tenth waves, times the tier")
+	# Earned once, the first time a tenth wave is cleared past the record.
+	var b = Session.new().bastion
+	b.start()
+	fixture.bastion(b, {"wave": 10})
+	fixture.bastion_phase(b, "_clear_wave")
+	check(b.cinders() == 1 and b.best()[0] == 10, "the first clear of wave 10 pays a Cinder")
+	fixture.bastion(b, {"wave": 10, "status": Bastion.RUNNING})
+	fixture.bastion_phase(b, "_clear_wave")
+	check(b.cinders() == 1, "clearing wave 10 again pays none")
+	# Buying: costs rise by level, the top stops, a short purse refuses.
+	check(not b.buy_cinder("tempo") and b.cinder_cost("tempo") == 5, "a Cinder short of the price buys nothing")
+	fixture.bastion(b, {"cinders": 100})
+	check(b.buy_cinder("tempo") and b.cinders() == 95 and not b.buy_cinder("tempo") and b.cinder_cost("tempo") == -1, "Tempo is bought once")
+	check(b.buy_cinder("skips") and b.buy_cinder("skips") and b.cinders() == 95 - 6 - 12 and not b.buy_cinder("nothing"), "skips cost 6 a level; unknown ids refuse")
+	check(b.speeds().has(8) and b.set_speed(8) and not Session.new().bastion.set_speed(8), "×8 needs Tempo")
+	# Saving: absent until earned, exact round trip afterwards.
+	var fresh := Session.new()
+	check(not fresh.bastion.encode_defense().has("cinders"), "an unchanged save has no Cinder block")
+	var s := Session.new()
+	fixture.bastion(s.bastion, {"cinders": 7, "cinder_ups": {"headstart": 2}})
+	var back := reload(s)
+	check(back.bastion.cinders() == 7 and back.bastion.cinder_level("headstart") == 2, "Cinders and upgrades survive a save")
+	check(JSON.stringify(back.bastion.encode_defense()) == JSON.stringify(s.bastion.encode_defense()), "the Cinder block round trips exactly")
+	for bad in [{"owned": 3, "ups": {}}, {"owned": "-1", "ups": {}}, {"owned": "1", "ups": {"tempo": 2}}, {"owned": "1", "ups": {"made_up": 1}}, {"owned": "1"}]:
+		var saved: Dictionary = fresh.bastion.encode_defense().duplicate(true)
+		saved["cinders"] = bad
+		check(not Session.new().bastion.restore_defense(saved), "a damaged Cinder block is refused: %s" % JSON.stringify(bad))
+	# Head start and skips.
+	var run = Session.new().bastion
+	fixture.bastion_path(run, "best", [0], 30)
+	fixture.bastion(run, {"cinder_ups": {"headstart": 2, "skips": 1}})
+	run.start()
+	check(run.wave() == 9 and run.skips() == 1, "a head start of two begins at wave 9 with one skip")
+	check(run.skip_wave() and run.wave() == 10 and run.skips() == 0 and not run.skip_wave(), "a skip clears the wave and is used up")
+	var past = Session.new().bastion
+	fixture.bastion_path(past, "best", [0], 3)
+	fixture.bastion(past, {"cinder_ups": {"headstart": 4, "skips": 4}})
+	past.start()
+	check(past.wave() == 4, "a head start never passes the record")
+	check(not past.skip_wave(), "a skip works only up to the record")
+	var kept := Session.new()
+	fixture.bastion_path(kept.bastion, "best", [0], 30)
+	fixture.bastion(kept.bastion, {"cinder_ups": {"headstart": 1, "skips": 2}, "cleared_waves": 30})
+	check(Game.new(kept).act("start_run").ok and kept.bastion.skips() == 2 and kept.bastion.wave() == 5, "a run starts with its skips and head start")
+	var resumed := reload(kept)
+	check(resumed.bastion.has_active_run() and resumed.bastion.skips() == 2 and resumed.bastion.wave() == 5 and resumed.bastion.cinder_level("skips") == 2, "a saved run keeps its skips and wave")
+
 func _lone(kind: String, hp: int, distance: int, cooldown: int = 0):
 	var fixture = preload("res://tests/component_fixture.gd")
 	var b = Session.new().bastion

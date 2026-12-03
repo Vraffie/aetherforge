@@ -86,6 +86,22 @@ const RAID_FIRST: int = 21
 const RAID_LAST: int = 25
 const RAID_ELITE: int = 3
 const SPEEDS: Array[int] = [1, 2, 4]
+# Run speed unlocked by the Tempo upgrade, on top of SPEEDS.
+const FAST_SPEED: int = 8
+# Cinders: earned the first time a tenth wave is cleared past the tier's record, tier
+# times that tenth. They buy these upgrades; there is no other source.
+# cost: Cinders for level n is base * n. skips: waves of an already cleared stretch
+# that may be skipped in a run; headstart: waves a run begins past (4 a level, never
+# past the record).
+const CINDER_UPGRADES: Dictionary = {
+	"tempo": {"max": 1, "base": 5},
+	"skips": {"max": 4, "base": 6},
+	"headstart": {"max": 4, "base": 8},
+}
+const CINDER_ORDER: Array[String] = ["tempo", "skips", "headstart"]
+const HEADSTART_STEP: int = 4
+static func cinder_reward(wave_number: int, tier_number: int) -> int:
+	return tier_number * (wave_number / 10) if wave_number % 10 == 0 else 0
 const MAX_ENEMIES: int = 256 # Further spawns wait until there is room.
 # Spawn and stat rules a run was started with. A saved run keeps them.
 const RULES: String = "f5"

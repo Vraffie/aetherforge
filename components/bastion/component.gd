@@ -48,6 +48,8 @@ const RAID_FIRST=Content.RAID_FIRST
 const RAID_LAST=Content.RAID_LAST
 const RAID_ELITE=Content.RAID_ELITE
 const SPEEDS=Content.SPEEDS
+const CINDER_UPGRADES=Content.CINDER_UPGRADES
+const CINDER_ORDER=Content.CINDER_ORDER
 const MAX_ENEMIES=Content.MAX_ENEMIES
 const RULES=Content.RULES
 const LATE_WAVE=Content.LATE_WAVE
@@ -71,6 +73,13 @@ func tier()->int:return _model.tier
 func workshop()->Dictionary:return _model.workshop.duplicate(true)
 func best()->Array[int]:return _model.best.duplicate(true)
 func speed()->int:return _model.speed
+func speeds()->Array[int]:return _model.speeds()
+func cinders()->int:return _model.cinders
+func cinder_level(id:String)->int:return _model.cinder_level(id)
+func cinder_cost(id:String)->int:return _model.cinder_cost(id)
+func buy_cinder(id:String)->bool:return _model.buy_cinder(id)
+func skips()->int:return _model.skips
+func skip_wave()->bool:return _model.skip_wave()
 func run_serial()->int:return _model.run_serial
 func cleared_waves()->int:return _model.cleared_waves
 func pending_bars()->int:return _model.pending_bars
@@ -299,7 +308,24 @@ func restore_wallet(saved:Dictionary)->bool:
 	_model.power=int(saved.power)
 	return true
 # Later stats are left out until they are bought, so an unchanged save keeps its bytes.
-func encode_defense()->Dictionary:return {"tier":_model.tier,"workshop":Content.without_unused(_model.workshop),"best":_model.best.duplicate()}
+func encode_defense()->Dictionary:
+	var out:={"tier":_model.tier,"workshop":Content.without_unused(_model.workshop),"best":_model.best.duplicate()}
+	# Left out until a Cinder is earned, so an unchanged save keeps its bytes.
+	if _model.cinders>0 or not _model.cinder_ups.is_empty():
+		out["cinders"]={"owned":str(_model.cinders),"ups":_model.cinder_ups.duplicate()}
+	return out
+func _restore_cinders(saved:Variant)->bool:
+	if saved==null:return true
+	if not saved is Dictionary or not saved.get("owned") is String or not saved.get("ups") is Dictionary:return false
+	var owned:String=saved.owned
+	if not owned.is_valid_int() or owned.to_int()<0 or owned.to_int()>_model.LIMIT or str(owned.to_int())!=owned:return false
+	var ups:={}
+	for id in saved.ups:
+		if not Content.CINDER_UPGRADES.has(id) or not Saved.whole(saved.ups[id],1,Content.CINDER_UPGRADES[id].max):return false
+		ups[id]=int(saved.ups[id])
+	_model.cinders=owned.to_int()
+	_model.cinder_ups=ups
+	return true
 func restore_defense(saved:Variant)->bool:
 	if not saved is Dictionary or not saved.get("workshop") is Dictionary or not saved.get("best") is Array:
 		return false
@@ -324,7 +350,7 @@ func restore_defense(saved:Variant)->bool:
 	if not Saved.whole(saved.get("tier"),1,_model.best.size()):
 		return false
 	_model.tier = int(saved.tier)
-	return true
+	return _restore_cinders(saved.get("cinders"))
 
 func encode()->Dictionary:
 	return {"marks":str(_model.marks),"power":_model.power,"defense":encode_defense(),"bastion_runtime":encode_run()}

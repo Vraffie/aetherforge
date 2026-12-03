@@ -49,6 +49,8 @@ const RAID_FIRST=Content.RAID_FIRST
 const RAID_LAST=Content.RAID_LAST
 const RAID_ELITE=Content.RAID_ELITE
 const SPEEDS=Content.SPEEDS
+const FAST_SPEED=Content.FAST_SPEED
+const CINDER_UPGRADES=Content.CINDER_UPGRADES
 const MAX_ENEMIES=Content.MAX_ENEMIES
 const RULES=Content.RULES
 const LATE_WAVE=Content.LATE_WAVE
@@ -73,6 +75,8 @@ var tier: int = 1
 var workshop: Dictionary = _levels()
 var best: Array[int] = _no_best()
 var speed: int = 1 # Chosen run speed.
+var cinders: int = 0 # Earned at tenth waves; spent on Cinder upgrades.
+var cinder_ups: Dictionary = {} # Upgrade id to level; owned ones only.
 var run_serial: int = 0 # Numbers every run ever started.
 var cleared_waves: int = 0 # All waves ever cleared.
 var pending_bars: int = 0 # Collected by the session.
@@ -93,6 +97,7 @@ var mode: String = "tier" # Or "raid".
 var start_tick: int = 0 # Session time when the run started.
 var base_ticks: int = 0 # Session time spent in this run.
 var paid_wave: int = 0 # Last wave paid in this run.
+var skips: int = 0 # Wave skips left in this run.
 var run_bars: int = 0
 var wave: int = 1
 var health: int = 100
@@ -287,6 +292,38 @@ func upgrade(stat: String) -> bool:
 	return true
 
 # `player_seed` and `now` are the session's; both are 0 in a bare Bastion.
+func cinder_level(id: String) -> int:
+	return int(cinder_ups.get(id, 0))
+
+# Cinders the next level costs, or -1 at the top or for an unknown upgrade.
+func cinder_cost(id: String) -> int:
+	if not Content.CINDER_UPGRADES.has(id) or cinder_level(id) >= Content.CINDER_UPGRADES[id].max:
+		return -1
+	return Content.CINDER_UPGRADES[id].base * (cinder_level(id) + 1)
+
+func buy_cinder(id: String) -> bool:
+	var cost := cinder_cost(id)
+	if cost < 0 or cinders < cost:
+		return false
+	cinders -= cost
+	cinder_ups[id] = cinder_level(id) + 1
+	return true
+
+# The wave a new tier run begins at: past the record by no more than a head start.
+func start_wave() -> int:
+	return mini(1 + Content.HEADSTART_STEP * cinder_level("headstart"), best[tier - 1] + 1)
+
+# Skips the current wave when it lies within the tier's record: the wave is cleared
+# and paid as if fought. Costs one of the run's skips.
+func skip_wave() -> bool:
+	if status != RUNNING or mode != "tier" or skips < 1 or wave > best[tier - 1]:
+		return false
+	skips -= 1
+	enemies.clear()
+	spawned = enemy_count(wave)
+	_clear_wave()
+	return true
+
 func start(player_seed: int = 0, now: int = 0) -> bool:
 	if has_active_run() or run_serial == LIMIT:
 		return false
@@ -301,7 +338,9 @@ func start(player_seed: int = 0, now: int = 0) -> bool:
 	run_bars = 0
 	run_levels = _levels()
 	status = RUNNING
-	wave = 1
+	wave = start_wave()
+	paid_wave = wave - 1
+	skips = cinder_level("skips")
 	health = max_health()
 	charge = 0
 	enemies.clear()
@@ -434,8 +473,14 @@ func resume() -> bool:
 	status = RUNNING
 	return true
 
+func speeds() -> Array[int]:
+	var all: Array[int] = SPEEDS.duplicate()
+	if cinder_level("tempo") > 0:
+		all.append(Content.FAST_SPEED)
+	return all
+
 func set_speed(value: int) -> bool:
-	if value == speed or not SPEEDS.has(value):
+	if value == speed or not speeds().has(value):
 		return false
 	speed = value
 	return true
@@ -697,6 +742,8 @@ func _tally(key: String, amount: int) -> void:
 
 func _clear_wave() -> void:
 	_pay_wave_charge()
+	if mode == "tier" and wave > best[tier - 1]:
+		cinders += mini(Content.cinder_reward(wave, tier), LIMIT - cinders)
 	_pay_marks(wave_reward(wave, tier) * maxi(0, 100 + fx("marks")) / 100)
 	if wave > best[tier - 1]:
 		for milestone in milestones_between(best[tier - 1], wave):

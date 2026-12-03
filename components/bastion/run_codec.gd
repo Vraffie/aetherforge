@@ -30,6 +30,8 @@ static func encode(b) -> Dictionary:
 			out.run["kit"] = {"targeting": b.kit.targeting, "effects": b.kit.effects.duplicate()}
 			out.run["timers"] = b.timers.duplicate()
 			out.run["perks"] = b.perks.duplicate()
+			if b.skips > 0:
+				out.run["skips"] = b.skips
 			out.run["offer"] = b.offer.duplicate()
 			if _has_report(b.report):
 				out.run["report"] = _encode_report(b.report)
@@ -47,7 +49,7 @@ static func restore(saved: Variant, b) -> String:
 	if int(saved.schema) != SCHEMA:
 		return UNSUPPORTED
 	var speed: Variant = saved.get("speed")
-	if not (_counter(saved.get("serial")) and _counter(saved.get("cleared")) and _whole(speed, 1, 4) and Bastion.SPEEDS.has(int(speed))):
+	if not (_counter(saved.get("serial")) and _counter(saved.get("cleared")) and _whole(speed, 1, Bastion.FAST_SPEED) and b.speeds().has(int(speed))):
 		return DAMAGED
 	b.run_serial = saved.serial.to_int()
 	b.cleared_waves = saved.cleared.to_int()
@@ -124,6 +126,8 @@ static func _restore_run(run: Variant, b) -> String:
 		return DAMAGED
 	var top_health := Bastion.health_cap(b.workshop.bulwark + (run.levels.get("bulwark", 0) if run.get("levels") is Dictionary and _whole(run.levels.get("bulwark"), 0, Bastion.RUN_MAX) else 0), kit.effects.get("health", 0))
 	var top_shield := Bastion.shield_cap(kit.effects.get("shield", 0)) + (top_health / 4 if kit.effects.has("laststand") else 0)
+	if not _whole(run.get("skips", 0), 0, Bastion.CINDER_UPGRADES.skips.max):
+		return DAMAGED
 	if not (_whole(run.get("shield"), 0, top_shield) and _whole(run.get("reload"), 0, Bastion.CHARGE_UNIT) and _whole(run.get("mend"), 0, 19)):
 		return DAMAGED
 	var levels := _levels(run.get("levels"), Bastion.RUN_MAX)
@@ -164,6 +168,7 @@ static func _restore_run(run: Variant, b) -> String:
 	b.run_levels = levels
 	b.reload = int(run.reload)
 	b.mend_progress = int(run.mend)
+	b.skips = int(run.get("skips", 0))
 	b.charge = run.charge.to_int()
 	b.kills = run.kills.to_int()
 	b.report = report

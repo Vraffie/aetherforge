@@ -87,7 +87,11 @@ var category: String = "Attack"
 var tier_label: Label
 var tier_down: Button
 var tier_up: Button
+const CINDER_NAMES := {"tempo": "Tempo ×8", "skips": "Wave skips", "headstart": "Head start"}
 var speed_button: Button
+var skip_button: Button
+var cinder_label: Label
+var cinder_buttons: Dictionary = {}
 var category_buttons: Dictionary = {}
 var cards: Dictionary = {}
 var bastion_view: BastionView
@@ -861,6 +865,7 @@ func _build_bastion(page: VBoxContainer) -> void:
 	tiers.add_child(tier_label)
 	tier_up = _small_button(tiers, "▶", "Higher tier", func(): _do("select_tier", {"tier": session.bastion.tier() + 1}))
 	speed_button = _small_button(tiers, "×1", "Run speed", _cycle_speed)
+	skip_button = _small_button(tiers, "⏭", "Skip this wave (a cleared stretch only)", func(): _do("skip_wave"))
 	var amounts := _row(page)
 	var amount_group := ButtonGroup.new()
 	for option in [["×1", 1], ["×10", 10], ["Max", 0]]:
@@ -874,6 +879,14 @@ func _build_bastion(page: VBoxContainer) -> void:
 		pick.set_pressed_no_signal(option[1] == buy_amount)
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		amount_buttons[option[1]] = pick
+	var cinder_box := _column(_panel(page))
+	cinder_label = _heading(cinder_box)
+	var cinder_row := _row(cinder_box)
+	for id in session.bastion.CINDER_ORDER:
+		var buy := _button(cinder_row, id, func(): _do("buy_cinder_upgrade", {"id": id}))
+		buy.custom_minimum_size.y = Design.TOUCH
+		buy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cinder_buttons[id] = buy
 	var upgrades := _column(_panel(page))
 	defense_status = _heading(upgrades)
 	_build_categories(upgrades)
@@ -933,7 +946,8 @@ func _small_button(parent: Control, text_value: String, hint: String, action: Ca
 
 func _cycle_speed() -> void:
 	var bastion = session.bastion
-	_do("set_bastion_speed", {"speed": bastion.SPEEDS[(bastion.SPEEDS.find(bastion.speed()) + 1) % bastion.SPEEDS.size()]})
+	var speeds: Array[int] = bastion.speeds()
+	_do("set_bastion_speed", {"speed": speeds[(speeds.find(bastion.speed()) + 1) % speeds.size()]})
 
 func _toggle_run() -> void:
 	var bastion = session.bastion
@@ -1252,6 +1266,13 @@ func _refresh_bastion() -> void:
 	tier_down.disabled = active or bastion.tier() <= 1
 	tier_up.disabled = active or bastion.tier() >= bastion.unlocked_tier()
 	speed_button.text = "×%d" % bastion.speed()
+	skip_button.text = "⏭ %d" % bastion.skips()
+	skip_button.disabled = bastion.skips() < 1 or not active
+	cinder_label.text = "Cinders  ·  %d" % bastion.cinders()
+	for id in cinder_buttons:
+		var cost: int = bastion.cinder_cost(id)
+		cinder_buttons[id].text = "%s %d/%d\n%s" % [CINDER_NAMES[id], bastion.cinder_level(id), bastion.CINDER_UPGRADES[id].max, "maxed" if cost < 0 else "%d Cinders" % cost]
+		cinder_buttons[id].disabled = cost < 0 or bastion.cinders() < cost
 	for option in amount_buttons:
 		amount_buttons[option].set_pressed_no_signal(option == buy_amount)
 	defense_status.text = "Run upgrades  ·  %d Charge" % (bastion.charge() / 100) if active else "Workshop  ·  permanent, costs Marks"
