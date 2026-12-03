@@ -258,7 +258,10 @@ static func job_fact(session, key: String, id: String) -> int:
 		"rank": return session.ventures.ranks.level(id) if session.ventures!=null and session.ventures.ranks!=null else 0
 		"companions": return session.ventures.owned_in("companions") if session.ventures!=null else 0
 		"chain": return int(chain_open(session))
-		"tank_room": return maxi(0,ChainBalance.banked_tank-session.ventures.held(id)) if id=="banked" and session.ventures!=null else 0
+		"held": return session.ventures.held(id) if session.ventures!=null else 0
+		"tank_room":
+			if session.ventures==null: return 0
+			return maxi(0,(ChainBalance.banked_tank if id=="banked" else ChainBalance.combustion_levels)-session.ventures.held(id)) if id in ["banked","combustion"] else 0
 		"companion_levels": return session.ventures.levels_in("companions") if session.ventures!=null else 0
 		"bonus": return session.ventures.bonus(id) if session.ventures!=null else 0
 		"cog_factor": return Swarm.rock_cogs(session.mining.deepest()) if session.mining!=null else 0
@@ -1118,7 +1121,9 @@ static func session_automaton_damage(s,unit: int) -> float:
 	var factors: int = s.automata.power_percent() * claws * shell * s._heirloom_percent("spring") * grease
 	var amount := CoordLarge.up(s.strike_damage(), factors, 10000000000)
 	amount = CoordLarge.up(amount, 100 + s.veins.bonus("crew"))
-	return CoordLarge.up(amount, 100 + s.ventures.bonus("swarm"))
+	amount = CoordLarge.up(amount, 100 + s.ventures.bonus("swarm"))
+	# Combustion tuning: its own multiplier after every other phase, exactly neutral at level 0.
+	return CoordLarge.up(amount, 100 + ChainBalance.combustion_percent * mini(s.ventures.held("combustion"), ChainBalance.combustion_levels))
 
 static func session_throw_keg(s) -> bool:
 	if not s.can_throw_keg():

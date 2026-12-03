@@ -105,7 +105,7 @@ func build(include_dependencies: bool = true) -> Dictionary:
 		var alloy: Dictionary = Materials.ALLOYS[index]
 		_op("alloy."+alloy.name,[_one(stock(alloy.parts[0])),_one(stock(alloy.parts[1]))],[_one(stock(Materials.BARS+index))],0,true,"components/forge/component.gd:make_alloy","Manual Forge action; one of each bar.")
 	for job in Jobs.all_jobs():
-		var inputs := _lines(job.inputs) if job.has("inputs") else _costs(job.get("cost",{}))
+		var inputs := _lines(Jobs.inputs_at(job, 0)) if job.has("inputs") or job.has("scaled") else _costs(job.get("cost",{}))
 		var outputs := _costs(job.reward,true)
 		# Stock/finished-job claimables are inventories, separate from their rewards.
 		if not job.reward.is_empty():
@@ -204,7 +204,7 @@ func _rule_edges() -> void:
 	for row in Goals.EVENTS: _op("event."+row.id,[],[_one("wallet.shards",row.shards)],Goals.EVENT_TICKS,true,"content/goals.gd:EVENTS","Must satisfy quota; one claim per turn.")
 
 # Stocks whose first use arrives in a later Stage 4 step. Empty once Vent jackets and Banked fuel use them.
-const AWAITING_USE: Array[String] = ["wallet.banked"]
+const AWAITING_USE: Array[String] = ["wallet.combustion"] # Spent only as a damage level in the world, which the map does not list
 
 func validate() -> Array[String]:
 	var out: Array[String] = errors.duplicate()

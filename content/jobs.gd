@@ -62,7 +62,17 @@ static func chain_jobs() -> Array:
 			"ticks": Chains.banked_ticks, "queue": 1, "tank": "banked",
 			"inputs": [{"id": "fuel", "amount": Chains.banked_fuel}, {"id": "item:mossbinder", "amount": Chains.banked_binder}, {"id": "jackets", "amount": Chains.banked_jackets}],
 			"reward": {"banked": Chains.banked_yield}},
+		{"id": "combustion", "section": "machines", "title": "Combustion tuning", "kind": "work", "chain": true,
+			"ticks": Chains.combustion_first_ticks, "later": Chains.combustion_later_ticks, "queue": 0,
+			"tank": "combustion", "scaled": "combustion", "reward": {"combustion": 1}},
 	]
+
+# What starting this job costs with `level` already built: the list in the entry, or for a
+# scaled job the price of the next level.
+static func inputs_at(entry: Dictionary, level: int) -> Variant:
+	if entry.has("scaled"):
+		return Chains.combustion_inputs(level + 1)
+	return entry.inputs if entry.has("inputs") else entry.get("cost", {})
 
 static func all_jobs() -> Array:
 	return JOBS + chain_jobs()

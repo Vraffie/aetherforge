@@ -25,6 +25,14 @@ func _recipe(id: String) -> Dictionary:
 static func _cost(source: Dictionary) -> Variant:
 	return source.inputs if source.has("inputs") else source.get("cost",{})
 
+# What a start costs now. A scaled job asks the price of its next level, counting runs that
+# are running or waiting to be collected.
+func price(context: Context, entry: Dictionary) -> Variant:
+	if not entry.has("scaled"):
+		return _cost(entry)
+	var pending: int = (1 if _left.has(entry.id) else 0) + _queued.get(entry.id, 0) + _ready.get(entry.id, 0)
+	return Content.inputs_at(entry, context.value("held", entry.scaled) + pending)
+
 func running_bonus(effect: String) -> int:
 	var total := 0
 	for id in _left:
@@ -57,7 +65,7 @@ func _tank_fits(context: Context, entry: Dictionary) -> bool:
 
 func can_start(context: Context, id: String) -> bool:
 	var entry := _recipe(id)
-	if entry.is_empty() or entry.kind != "work" or _cooling.has(id) or not available(context, entry) or not context.costs.can_pay(_cost(entry)):
+	if entry.is_empty() or entry.kind != "work" or _cooling.has(id) or not available(context, entry) or not context.costs.can_pay(price(context, entry)):
 		return false
 	if entry.has("tank") and not _tank_fits(context, entry):
 		return false
@@ -71,7 +79,7 @@ func start(context: Context, id: String) -> bool:
 	if not can_start(context, id):
 		return false
 	var entry := _recipe(id)
-	if not context.costs.pay(_cost(entry)): return false
+	if not context.costs.pay(price(context, entry)): return false
 	if _left.has(id):
 		_queued[id] = _queued.get(id, 0) + 1
 	else:
