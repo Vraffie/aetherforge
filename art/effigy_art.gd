@@ -387,8 +387,21 @@ static func _draw_parts(canvas: CanvasItem, list: Array, center: Vector2, radius
 			canvas.draw_polyline(part.loop, part.line, 1.5 / radius)
 	canvas.draw_set_transform(Vector2.ZERO)
 
+## A soft halo behind a figure, with a few rising sparks. Deterministic: no clock, no RNG.
+static func _glow(canvas: CanvasItem, colour: Color, center: Vector2, radius: float, strength: float) -> void:
+	Lit.halo(canvas, center, radius * 1.1, colour, strength)
+	for i in range(7):
+		var a := TAU * (i + 0.5) / 7.0
+		var at := center + Vector2.from_angle(a) * radius * (0.7 + 0.25 * fmod(i * 0.37, 1.0))
+		canvas.draw_circle(at, maxf(1.0, radius * 0.025), Color(colour.lightened(0.4), 0.7))
+
+## The Hollow's figures always glow in the ember colour; a hallowed Effigy of any world glows in its world colour.
 static func draw(canvas: CanvasItem, key: String, region: int, tier: int, center: Vector2, radius: float) -> void:
+	if radius > 0.0 and (region == 0 or tier >= 2):
+		_glow(canvas, _world_color(region), center, radius, 0.9 if region == 0 else 0.55)
 	_draw_parts(canvas, parts(key, region, tier), center, radius)
 
 static func draw_colossus(canvas: CanvasItem, region: int, center: Vector2, radius: float) -> void:
+	if radius > 0.0 and region == 0:
+		_glow(canvas, _world_color(region), center, radius, 0.9)
 	_draw_parts(canvas, colossus_parts(region), center, radius)
