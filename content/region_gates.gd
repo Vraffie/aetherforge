@@ -302,6 +302,19 @@ static func effigy_percent(region: int, tier: int) -> int:
 static func effigy_cost(region: int, tier: int, nth: int) -> float:
 	return ore_scale(region) * 0.025 * pow(1.4, nth) * EFFIGY_TIERS[tier].cost
 
+## Ore price of a world's whole Effigy set: every step of every tier, bought once.
+static func effigy_set_cost(region: int) -> float:
+	var total := 0.0
+	for tier in range(EFFIGY_TIERS.size()):
+		for nth in range(effigy_count(region)):
+			total += effigy_cost(region, tier, nth)
+	return total
+
+## Ore price of a world's Colossus, built once: as much again as its whole Effigy set. It opens
+## when the world is entered and gates nothing.
+static func colossus_cost(region: int) -> float:
+	return effigy_set_cost(region)
+
 static func region_index_of_floor(floor_number: int) -> int:
 	return clampi((floor_number - 1) / REGION_FLOORS, 0, REGIONS.size() - 1)
 

@@ -119,6 +119,12 @@ Bastion wave records for the Seal run from 20 (Hollow) to 65 (Last Forge).
 Wire the Hollow as the pilot: read `ROLES` for guardians 1 to 10, offer boons at
 its six subthemes, show Pressure and the Seal on a region screen.
 
+### Colossus price
+
+One per world, built once for ore: `colossus_cost(region)` is as much as the world's whole Effigy set
+(`effigy_set_cost`: every step of every tier). It opens when the world is entered and gates nothing.
+The Hollow and the second world share the first ore scale, so only worlds 2 to 9 rise strictly. Its percent is in `MARKS` (`colossus_percent`, 60 to 300).
+
 ### Art
 
 `art/effigy_art.gd` draws every Effigy and Colossus in code, like the rest of the game's art. Each Effigy has
