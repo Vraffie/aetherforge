@@ -109,6 +109,12 @@ func craft(s, id: String) -> bool:
 func refunds(s, index: int) -> bool:
 	return _provider.refunds(s.farm_context(),index)
 
+func lost_receipt(index: int) -> bool:
+	return _provider.lost_receipt(index)
+
+func refund_lines(s, index: int) -> Variant:
+	return _provider.refund_lines(s.farm_context(),index)
+
 func cancel(s, index: int) -> bool:
 	return _provider.cancel(s.farm_context(),index)
 
@@ -265,11 +271,26 @@ func _bench_section(s) -> Dictionary:
 		var work: Dictionary = state.queue[index]
 		var entry := item(work.id)
 		var text := "%s left." % Jobs.time_text(work.left) if index == 0 else "Waiting."
-		var warning := "Cancel? Crops and materials come back" if refunds(s, index) else "Cancel? Only the crops come back"
-		rows.append({"title": entry.title, "text": text, "buttons": [_button("Cancel", true, "provision_cancel", {"index": index}, warning)]})
+		var warning := _cancel_warning(s, index)
+		rows.append({"title": entry.title, "text": text, "buttons": [_button("Cancel", not _cancel_blocked(s, index), "provision_cancel", {"index": index}, warning)]})
 	if rows.is_empty():
 		rows.append({"title": "The bench is free", "text": "Craft something below.", "buttons": []})
 	return {"title": "Bench · %d of %d places used" % [state.queue.size(), bench_room(s)], "note": "", "rows": rows}
+
+func _cancel_blocked(s, index: int) -> bool:
+	return lost_receipt(index)
+
+# Work paid by receipt says what returns; shipped recipes keep the price-based wording.
+func _cancel_warning(s, index: int) -> String:
+	var lines: Variant=refund_lines(s,index)
+	if lost_receipt(index):
+		return "Cannot cancel: this work lost its receipt, so it finishes instead" # Saved by a build that did not know receipts.
+	if lines==null:
+		return "Cancel? Crops and materials come back" if refunds(s, index) else "Cancel? Only the crops come back"
+	if lines.is_empty(): return "Cancel? Nothing comes back"
+	var back: Array=[]
+	for line in lines: back.append("%s %s" % [line.amount, _input_name(line.id)])
+	return "Cancel? Back: %s" % ", ".join(back)
 
 func _material_section(s) -> Dictionary:
 	var rows: Array = []
