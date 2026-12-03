@@ -83,3 +83,27 @@ Every five floors (1–5, 6–10 and so on) has its own subtheme, drafted in
 of each block. Five-floor blocks do not line up with guardians (every third
 floor) or with the Hollow's three-floor ores. They line up with the ore pairs and
 regions every ten and thirty floors. A subtheme changes only the look.
+
+## 2026-12-03: the unlock track to floor 250
+
+Status: data and a test only. Nothing reads it yet, and floors past 30 do not
+exist in the game, so no unlock can be earned. All numbers are placeholders.
+
+The table is `content/unlock_track.gd`; `tests/unlock_track.gd` checks it.
+
+- **Permanent.** One unlock for each guardian from the 11th to the 83rd
+  (floors 33–249). The first ten stay as in `content/ladder.gd`. Each region
+  repeats ten slots: ore research, damage research, a skill point, a vein slot,
+  a Great Heirloom, refining research, a Bench setting, a Bastion limit, Cogs
+  research and a region keystone. The Last Forge's three guardians give ore
+  research, a Bastion limit and the final keystone. Research amounts grow with
+  the region.
+- **Temporary.** A run boon opens at the first floor of each of the 50
+  subthemes and lasts until the next Reforge. A run carries one boon for the
+  Hollow and one more for each region reached (`boon_slots`). Amounts rise
+  inside a region and with the region.
+- **Art.** Each subtheme names its backdrop. Only the six Hollow backdrops
+  exist (`built`); the rest are planned.
+
+Needed before it works: floors past 30 (stages above), then a rule that reads
+the table, a saved list of picked boons, and a screen to pick them.
