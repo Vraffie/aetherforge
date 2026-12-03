@@ -36,49 +36,49 @@ const LAST_FORGE_SLOTS: Array[int] = [0, 3, 9]  # opens, method, keystone
 ## `cap` and `system` say what each role gives here. `works` fills the Works templates.
 const REGIONS: Array[Dictionary] = [
 	{"key": "hollow", "name": "Hollow", "first": 1, "last": 30, "pressure": 0, "tier": 1, "wave": 20, "system": "The Reforge cycle", "hazard": "none", "ward": "", "slot": "", "choice": "", "bridge": "", "cap": ""},
-	{"key": "ember", "name": "Emberdeep", "first": 31, "last": 60, "pressure": 20, "tier": 2, "wave": 25,
+	{"key": "ember", "name": "Emberdeep", "first": 31, "last": 60, "pressure": 20, "tier": 2, "wave": 30,
 		"system": "Furnace Line: factories fed by Heat",
 		"hazard": "Scald: every fifth rock vents and pauses automatic mining for two seconds",
 		"slot": "a second Furnace Line", "choice": "a fuel to burn: slow and rich, or fast and lean",
 		"ward": "Heat shield: vents no longer pause mining", "bridge": "Bastion cooling rings: a Bastion tier-2 reward for the Furnace Line",
 		"cap": "Bastion workshop limit +2"},
-	{"key": "reach", "name": "The Forgotten Reach", "first": 61, "last": 90, "pressure": 25, "tier": 3, "wave": 25,
+	{"key": "reach", "name": "The Forgotten Reach", "first": 61, "last": 90, "pressure": 25, "tier": 3, "wave": 35,
 		"system": "Expeditions and Crew: send crew out, bring finds back",
 		"hazard": "Lost trail: veins thin by half until a trail is marked",
 		"slot": "a second expedition party", "choice": "a route to take: near and safe, or far and rich",
 		"ward": "Trail marks: veins no longer thin", "bridge": "Scout towers: a Bastion tier-3 reward that shows the next hazard",
 		"cap": "Crew limit +2"},
-	{"key": "resonant", "name": "Resonant Expanse", "first": 91, "last": 120, "pressure": 30, "tier": 4, "wave": 30,
+	{"key": "resonant", "name": "Resonant Expanse", "first": 91, "last": 120, "pressure": 30, "tier": 4, "wave": 40,
 		"system": "Anomalies: strange rocks to study and tune",
 		"hazard": "Echo: a broken rock grows back once at a third of its health",
 		"slot": "a second anomaly held at once", "choice": "a tuning: steady, or swinging between high and low",
 		"ward": "Damper: echo rocks stay broken", "bridge": "Listening posts: a Bastion tier-4 reward that tunes anomalies",
 		"cap": "Time away counted +2 hours"},
-	{"key": "astral", "name": "Astral Vault", "first": 121, "last": 150, "pressure": 35, "tier": 5, "wave": 30,
+	{"key": "astral", "name": "Astral Vault", "first": 121, "last": 150, "pressure": 35, "tier": 5, "wave": 45,
 		"system": "Observatory: charts that bend the run",
 		"hazard": "Drift: rock health cycles through four phases every hundred strikes",
 		"slot": "a second chart", "choice": "a sky to follow: a steady one, or one that flares",
 		"ward": "Orrery: the phase is shown ahead", "bridge": "Star towers: a Bastion tier-5 reward that holds a chart over the walls",
 		"cap": "Great Heirloom limit +2"},
-	{"key": "rift", "name": "Aether Rift", "first": 151, "last": 180, "pressure": 40, "tier": 6, "wave": 35,
+	{"key": "rift", "name": "Aether Rift", "first": 151, "last": 180, "pressure": 40, "tier": 6, "wave": 50,
 		"system": "Spellcraft: charges and spells built in the run",
 		"hazard": "Surge: every eighth strike does nothing unless a charge is spent",
 		"slot": "a second spell held", "choice": "a school: burst, or steady",
 		"ward": "Earthing: surges are absorbed without a charge", "bridge": "Aether pylons: a Bastion tier-6 reward that feeds spells",
 		"cap": "Spell charges +2"},
-	{"key": "clockwork", "name": "Clockwork Dominion", "first": 181, "last": 210, "pressure": 45, "tier": 7, "wave": 35,
+	{"key": "clockwork", "name": "Clockwork Dominion", "first": 181, "last": 210, "pressure": 45, "tier": 7, "wave": 55,
 		"system": "Automation Line: orders for automatons that run on their own",
 		"hazard": "Jam: an automaton idles when a rock breaks beside it",
 		"slot": "a second order line", "choice": "a rule for orders: by nearest, or by richest",
 		"ward": "Oil: jams clear on their own", "bridge": "Gear gates: a Bastion tier-7 reward that runs orders in battle",
 		"cap": "Automaton count +2"},
-	{"key": "origin", "name": "Origin", "first": 211, "last": 240, "pressure": 50, "tier": 8, "wave": 40,
+	{"key": "origin", "name": "Origin", "first": 211, "last": 240, "pressure": 50, "tier": 8, "wave": 60,
 		"system": "Reality Bench: rewrite one rule of the run",
 		"hazard": "Unmake: a broken rock may restore itself once, whole",
 		"slot": "a second rewritten rule", "choice": "a rule to rewrite: a cost, or a reward",
 		"ward": "Anchor: restored rocks pay twice", "bridge": "Root walls: a Bastion tier-8 reward that rewrites a wave rule",
 		"cap": "Preset slots +2"},
-	{"key": "forge", "name": "The Last Forge", "first": 241, "last": 250, "pressure": 55, "tier": 9, "wave": 40,
+	{"key": "forge", "name": "The Last Forge", "first": 241, "last": 250, "pressure": 55, "tier": 9, "wave": 65,
 		"system": "The Last Forge: every region's system joined in one line",
 		"hazard": "The eight Hazards in turn, one for each block of five floors",
 		"slot": "", "choice": "which Hazard to meet first",
@@ -260,10 +260,27 @@ static func pressure_percent(region_index: int, beaten: int) -> float:
 
 # --- Works and the Seal ----------------------------------------------------------------------
 
+## The ore a region measures its Works in: about a thousand in Emberdeep, growing by ORE_GROWTH a
+## region, so the last Works of the Origin region ask for trillions. Income must grow the same way.
+const ORE_BASE: float = 1000.0
+const ORE_GROWTH: float = 15.0
+
+static func ore_scale(region_index: int) -> float:
+	return ORE_BASE * pow(ORE_GROWTH, maxi(region_index - 1, 0))
+
+## 1.2 million, 3.4 billion and so on, for text.
+static func short_number(value: float) -> String:
+	var names := ["", " thousand", " million", " billion", " trillion", " quadrillion"]
+	var tier := 0
+	while value >= 1000.0 and tier < names.size() - 1:
+		value /= 1000.0
+		tier += 1
+	return ("%d" % int(value) if tier == 0 else "%.1f" % value) + names[tier]
+
 ## The eight goals of a region, as readable text. Numbers are placeholders that grow with the region.
 static func works(region_index: int) -> Array[Dictionary]:
 	var region: Dictionary = REGIONS[region_index]
-	var n := 100 * region_index * region_index * 3
+	var n := ore_scale(region_index)
 	var out: Array[Dictionary] = []
 	for i in range(WORKS.size()):
 		var w: Dictionary = WORKS[i]
@@ -273,7 +290,9 @@ static func works(region_index: int) -> Array[Dictionary]:
 			"bastion": text = w.text % [str(region.wave), str(region.tier)]
 			"deep": text = w.text % str(region.first + DEEP_FROM)
 			"reforge": text = w.text
-			_: text = w.text % str(n * (i + 1))
+			"return_bars": text = w.text % short_number(ore_scale(region_index - 1) * (i + 1))
+			"return_ore": text = w.text % short_number(ore_scale(region_index - 2) * (i + 1))
+			_: text = w.text % short_number(n * (i + 1))
 		out.append({"id": "%s.work.%d" % [region.key, i + 1], "region": region_index, "key": w.key, "pace": w.pace, "text": text, "pays": w.pays})
 	return out
 
