@@ -80,8 +80,8 @@ Buffs only: no Work, Seal or guardian reward asks for one, so they never gate pr
 They are gated by world instead. Entering a region opens its nine Statues and its Monument.
 Each Statue has three tiers: normal, gilded (opens at normal level 5) and platinum (opens at
 gilded level 5), ten levels each. Gilded pays twice the normal buff and platinum three times.
-Worlds after the Hollow add two Statues of their own, tied to that region's system, so each
-holds eleven. A normal Statue at max level gives +40% in the Hollow up to +200% in the Last Forge.
+Worlds after the Hollow add six Statues of their own, tied to that region's system, so each
+holds fifteen. A normal Statue at max level gives +40% in the Hollow up to +200% in the Last Forge.
 Data: `STATUE_KINDS`, `WORLD_STATUES`, `STATUE_TIERS` and `MARKS` in `content/region_gates.gd`.
 
 ## Numbers and pacing

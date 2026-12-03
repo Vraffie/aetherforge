@@ -157,8 +157,8 @@ const STATUE_TIERS: Array[Dictionary] = [
 	{"key": "gilded", "mult": 2, "needs_level": 5},
 	{"key": "platinum", "mult": 3, "needs_level": 5},
 ]
-## Worlds after the Hollow add two Statues of their own, tied to that region's system, so the
-## later worlds hold eleven each. They use the same three tiers and the same world gate.
+## Worlds after the Hollow add six Statues of their own, tied to that region's system, so the
+## later worlds hold fifteen each. They use the same three tiers and the same world gate.
 const WORLD_STATUES: Array[Dictionary] = [
 	{"region": 1, "key": "stoker", "name": "Stoker", "text": "Furnace Lines make %d%% more"},
 	{"region": 1, "key": "vent", "name": "Ventwarden", "text": "vents stun you for %d%% less time"},
@@ -176,6 +176,38 @@ const WORLD_STATUES: Array[Dictionary] = [
 	{"region": 7, "key": "archivist", "name": "Archivist", "text": "restored rocks keep %d%% more of their pay"},
 	{"region": 8, "key": "warden", "name": "Warden", "text": "each answered Hazard pays %d%% more"},
 	{"region": 8, "key": "finisher", "name": "Finisher", "text": "the last ten floors give %d%% more"},
+	{"region": 1, "key": "kiln", "name": "Kilnmaster", "text": "kilns refine %d%% faster"},
+	{"region": 1, "key": "ember", "name": "Ember-bearer", "text": "heat is kept %d%% longer between rocks"},
+	{"region": 1, "key": "smith", "name": "Smith", "text": "tools cost %d%% less ore to upgrade"},
+	{"region": 1, "key": "quench", "name": "Quencher", "text": "a vent cools %d%% faster"},
+	{"region": 2, "key": "pathfinder", "name": "Pathfinder", "text": "routes are %d%% shorter"},
+	{"region": 2, "key": "packer", "name": "Packer", "text": "a party carries %d%% more"},
+	{"region": 2, "key": "camp", "name": "Campkeeper", "text": "crew rest %d%% faster"},
+	{"region": 2, "key": "lookout", "name": "Lookout", "text": "hazards are shown %d%% earlier"},
+	{"region": 3, "key": "resonator", "name": "Resonator", "text": "anomalies add %d%% more when tuned"},
+	{"region": 3, "key": "hush", "name": "Hush", "text": "echo rocks stay broken %d%% longer"},
+	{"region": 3, "key": "chorister", "name": "Chorister", "text": "two anomalies add %d%% more together"},
+	{"region": 3, "key": "seeker", "name": "Seeker", "text": "strange rocks appear %d%% more often"},
+	{"region": 4, "key": "astronomer", "name": "Astronomer", "text": "charts bend the run %d%% harder"},
+	{"region": 4, "key": "phaser", "name": "Phase-walker", "text": "the best phase lasts %d%% longer"},
+	{"region": 4, "key": "orrery", "name": "Orrery-keeper", "text": "a second chart adds %d%% more"},
+	{"region": 4, "key": "gazer", "name": "Gazer", "text": "drift costs you %d%% less"},
+	{"region": 5, "key": "coil", "name": "Coil-winder", "text": "charge is kept %d%% longer"},
+	{"region": 5, "key": "surger", "name": "Surge-rider", "text": "surges cost %d%% less charge"},
+	{"region": 5, "key": "arcist", "name": "Arcist", "text": "a spell spent returns %d%% of the time"},
+	{"region": 5, "key": "lineman", "name": "Lineman", "text": "charge flows %d%% farther to other systems"},
+	{"region": 6, "key": "cogwright", "name": "Cogwright", "text": "automatons cost %d%% less to run"},
+	{"region": 6, "key": "timer", "name": "Timekeeper", "text": "orders repeat at %d%% more speed"},
+	{"region": 6, "key": "belt", "name": "Beltman", "text": "a jam is %d%% less likely"},
+	{"region": 6, "key": "tuner_g", "name": "Gear-tuner", "text": "an automaton breaks a rock for %d%% less cost"},
+	{"region": 7, "key": "scribe", "name": "Scribe", "text": "a rule rewritten twice pays %d%% more"},
+	{"region": 7, "key": "margin", "name": "Margin-keeper", "text": "a cost chosen returns %d%% of it"},
+	{"region": 7, "key": "proof", "name": "Proofreader", "text": "restored rocks cost %d%% less to restore"},
+	{"region": 7, "key": "binder", "name": "Binder", "text": "kept rules last %d%% longer after Reforge"},
+	{"region": 8, "key": "anvil", "name": "Anvil-bearer", "text": "strikes on guardians deal %d%% more"},
+	{"region": 8, "key": "firstlight", "name": "Light-bearer", "text": "the first strike of a run deals %d%% more"},
+	{"region": 8, "key": "heir", "name": "Heir", "text": "Marks from the run are %d%% richer"},
+	{"region": 8, "key": "keeper", "name": "Keeper", "text": "every system gives %d%% more"},
 ]
 
 ## How many Statues a region holds.
