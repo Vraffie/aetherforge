@@ -66,9 +66,17 @@ func _initialize() -> void:
 		looks[c] = key
 		if EffigyArt.parts(key, 1, 0).is_empty() or EffigyArt.parts(key, 1, 2).size() <= EffigyArt.parts(key, 1, 0).size():
 			f.append("effigy art tiers %s" % key)
+	var colossus_seen := {}
 	for r in range(Gates.REGIONS.size()):
 		if EffigyArt.colossus_parts(r).is_empty():
 			f.append("colossus art %d" % r)
+		var shapes := []
+		for part in EffigyArt.colossus_parts(r):
+			shapes.append(part.points)
+		var sig := str(shapes).hash()
+		if colossus_seen.has(sig):
+			f.append("colossus art %d repeats another" % r)
+		colossus_seen[sig] = true
 	for w in Gates.WORLD_EFFIGIES:
 		if not Effigies.WORLD_EXTRAS.has(w.key):
 			f.append("world effigy extras %s" % w.key)
