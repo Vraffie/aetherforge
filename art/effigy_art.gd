@@ -201,6 +201,179 @@ static func _build(key: String, region: int, tier: int) -> Array:
 	for i in range(back.size()):
 		out.insert(back_at + i, back[i])
 	out.append_array(_front_detail(key, h, world, tier, body_fill, look_held))
+	out = _stance(out, key)
+	out.append_array(_signature(key, h, tier, body_fill, glow))
+	return out
+
+## Each Effigy has its own stance: a lean and a width, from its key, so no two stand alike.
+static func _stance(list: Array, key: String) -> Array:
+	var hv := absi(key.trim_suffix("_0").hash())
+	var lean := (float(hv % 9) - 4.0) * 0.02
+	var wide := 0.92 + float((hv / 9) % 5) * 0.04
+	var out: Array = []
+	for p in list:
+		var pts := PackedVector2Array()
+		for v in p.points:
+			pts.append(Vector2((v.x + (0.9 - v.y) * lean) * wide, v.y))
+		var q := _part(pts, p.fill, p.line)
+		out.append(q)
+	return out
+
+## The prop each Effigy carries, oversized and matched to what it does.
+const PROPS := {
+	"strike": "pick", "ore": "cart", "xp": "book", "cogs": "gear", "speed": "glass", "armour": "shield",
+	"crew": "flag", "charge": "bolt", "refine": "flask", "stoker": "flame", "vent": "pipe", "scout": "post",
+	"marker": "flag", "tuner": "fork", "damper": "bell", "cartographer": "compass", "flare": "flame",
+	"capacitor": "coil", "caster": "star", "foreman": "flag", "oiler": "flask", "editor": "scroll",
+	"archivist": "book", "warden": "shield", "finisher": "hammer", "kiln": "flame", "ember": "lantern",
+	"smith": "hammer", "quench": "pipe", "pathfinder": "compass", "packer": "sack", "camp": "tent",
+	"lookout": "eye", "resonator": "bell", "hush": "bell", "chorister": "fork", "seeker": "compass",
+	"astronomer": "star", "phaser": "glass", "orrery": "orb", "gazer": "eye", "coil": "coil",
+	"surger": "bolt", "arcist": "orb", "lineman": "pipe", "cogwright": "gear", "timer": "glass",
+	"belt": "pipe", "tuner_g": "gear", "scribe": "book", "margin": "scroll", "proof": "eye",
+	"binder": "key", "anvil": "anvil", "firstlight": "lantern", "heir": "key", "keeper": "star",
+}
+
+static func _signature(key: String, h: int, tier: int, body_fill: Color, glow: Color) -> Array:
+	var kind: String = PROPS.get(key.trim_suffix("_0"), "pick")
+	var side := -1.0 if (h / 2) % 2 == 0 else 1.0
+	var metal := body_fill.lightened(0.22)
+	var shade := body_fill.darkened(0.3)
+	var at := Vector2(0.8 * side, 0.3)
+	var list: Array = []
+	var f := func(c: Array, col: Color) -> void: list.append(_part(_poly(c), col, Color(0, 0, 0, 0.35)))
+	match kind:
+		"pick":
+			list.append(_bar(Vector2(0.1, 0.55), Vector2(-0.1, -0.55), 0.09, shade))
+			f.call([-0.42, -0.5, -0.1, -0.62, 0.3, -0.5, 0.36, -0.42, 0.04, -0.52, -0.3, -0.38], metal)
+		"cart":
+			f.call([-0.4, -0.15, 0.4, -0.15, 0.3, 0.3, -0.3, 0.3], metal)
+			f.call([-0.34, -0.25, 0.34, -0.25, 0.36, -0.15, -0.36, -0.15], shade)
+			list.append(_part(Shapes.ring(8, 0.1, 0.0, Vector2(-0.2, 0.38)), shade))
+			list.append(_part(Shapes.ring(8, 0.1, 0.0, Vector2(0.2, 0.38)), shade))
+			list.append(_part(Shapes.ring(6, 0.1, 0.0, Vector2(0.0, -0.3)), glow))
+		"book":
+			f.call([-0.34, -0.3, 0.0, -0.24, 0.34, -0.3, 0.34, 0.3, 0.0, 0.36, -0.34, 0.3], metal)
+			list.append(_bar(Vector2(0, -0.24), Vector2(0, 0.36), 0.04, shade))
+			for y in [-0.1, 0.05, 0.2]:
+				list.append(_bar(Vector2(-0.26, y), Vector2(-0.06, y), 0.025, glow))
+		"gear":
+			list.append(_part(Shapes.ring(12, 0.28, 0.0, Vector2.ZERO), metal))
+			for i in range(8):
+				var d := Vector2.from_angle(TAU * i / 8.0)
+				list.append(_bar(d * 0.24, d * 0.4, 0.12, metal))
+			list.append(_part(Shapes.ring(8, 0.1, 0.0, Vector2.ZERO), Palette.VOID))
+		"glass":
+			f.call([-0.26, -0.4, 0.26, -0.4, 0.04, 0.0, 0.26, 0.4, -0.26, 0.4, -0.04, 0.0], metal)
+			f.call([-0.14, -0.3, 0.14, -0.3, 0.0, -0.06], glow)
+			list.append(_bar(Vector2(-0.3, -0.43), Vector2(0.3, -0.43), 0.07, shade))
+			list.append(_bar(Vector2(-0.3, 0.43), Vector2(0.3, 0.43), 0.07, shade))
+		"shield":
+			f.call([-0.34, -0.4, 0.34, -0.4, 0.34, 0.08, 0.0, 0.46, -0.34, 0.08], metal)
+			f.call([0.0, -0.4, 0.34, -0.4, 0.34, 0.08, 0.0, 0.46], shade)
+			list.append(_bar(Vector2(0, -0.3), Vector2(0, 0.3), 0.07, glow))
+			list.append(_bar(Vector2(-0.2, -0.1), Vector2(0.2, -0.1), 0.07, glow))
+		"flag":
+			list.append(_bar(Vector2(-0.12, 0.55), Vector2(-0.12, -0.6), 0.06, shade))
+			f.call([-0.1, -0.58, 0.4, -0.46, 0.18, -0.3, 0.4, -0.12, -0.1, -0.02], metal)
+			list.append(_part(Shapes.ring(6, 0.06, 0.0, Vector2(0.1, -0.3)), glow))
+		"bolt":
+			f.call([0.1, -0.5, -0.24, 0.04, -0.02, 0.04, -0.12, 0.5, 0.26, -0.08, 0.04, -0.08], glow)
+			list.append(_part(Shapes.ring(10, 0.42, 0.0, Vector2.ZERO), Color(glow, 0.18)))
+		"flask":
+			f.call([-0.08, -0.5, 0.08, -0.5, 0.1, -0.2, 0.32, 0.3, 0.2, 0.42, -0.2, 0.42, -0.32, 0.3, -0.1, -0.2], metal)
+			f.call([-0.26, 0.12, 0.26, 0.12, 0.32, 0.3, 0.2, 0.42, -0.2, 0.42, -0.32, 0.3], glow)
+		"flame":
+			f.call([0.0, -0.55, 0.2, -0.2, 0.3, 0.1, 0.18, 0.4, -0.18, 0.4, -0.3, 0.1, -0.16, -0.2], glow.darkened(0.15))
+			f.call([0.0, -0.2, 0.12, 0.1, 0.08, 0.34, -0.08, 0.34, -0.12, 0.1], glow.lightened(0.4))
+			list.append(_rect(-0.22, 0.4, 0.22, 0.5, shade))
+		"pipe":
+			list.append(_rect(-0.1, -0.5, 0.1, 0.5, metal))
+			list.append(_rect(-0.1, -0.5, 0.4, -0.38, metal))
+			list.append(_rect(-0.18, 0.42, 0.18, 0.52, shade))
+			for y in [-0.2, 0.1]:
+				list.append(_rect(-0.14, y, 0.14, y + 0.06, shade))
+			list.append(_part(Shapes.ring(6, 0.07, 0.0, Vector2(0.4, -0.58)), Color(glow, 0.5)))
+		"post":
+			list.append(_bar(Vector2(0, 0.55), Vector2(0, -0.55), 0.08, shade))
+			f.call([0.04, -0.5, 0.42, -0.5, 0.5, -0.4, 0.42, -0.3, 0.04, -0.3], metal)
+			f.call([-0.04, -0.2, -0.42, -0.2, -0.5, -0.1, -0.42, 0.0, -0.04, 0.0], metal)
+		"fork":
+			list.append(_bar(Vector2(0, 0.55), Vector2(0, -0.05), 0.08, shade))
+			list.append(_bar(Vector2(-0.14, -0.05), Vector2(-0.14, -0.56), 0.07, metal))
+			list.append(_bar(Vector2(0.14, -0.05), Vector2(0.14, -0.56), 0.07, metal))
+			list.append(_bar(Vector2(-0.14, -0.05), Vector2(0.14, -0.05), 0.07, metal))
+			list.append(_part(Shapes.ring(8, 0.5, 0.0, Vector2(0, -0.56)), Color(glow, 0.15)))
+		"bell":
+			f.call([-0.08, -0.4, 0.08, -0.4, 0.2, -0.1, 0.34, 0.3, -0.34, 0.3, -0.2, -0.1], metal)
+			list.append(_part(Shapes.ring(6, 0.08, 0.0, Vector2(0, 0.38)), glow))
+			list.append(_bar(Vector2(0, -0.55), Vector2(0, -0.4), 0.05, shade))
+		"compass":
+			list.append(_part(Shapes.ring(14, 0.4, 0.0, Vector2.ZERO), metal))
+			list.append(_part(Shapes.ring(14, 0.3, 0.0, Vector2.ZERO), Palette.VOID))
+			f.call([0.0, -0.3, 0.07, 0.0, 0.0, 0.3, -0.07, 0.0], glow)
+			list.append(_bar(Vector2(-0.3, 0), Vector2(0.3, 0), 0.04, glow.darkened(0.3)))
+		"coil":
+			for i in range(5):
+				list.append(_rect(-0.3, -0.45 + i * 0.2, 0.3, -0.37 + i * 0.2, metal if i % 2 == 0 else shade))
+			list.append(_bar(Vector2(0, -0.5), Vector2(0, -0.62), 0.05, glow))
+			list.append(_part(Shapes.ring(6, 0.1, 0.0, Vector2(0, -0.68)), glow))
+		"star":
+			var pts: Array = []
+			for i in range(10):
+				var d := Vector2.from_angle(TAU * i / 10.0 - PI / 2.0) * (0.45 if i % 2 == 0 else 0.18)
+				pts.append(d.x)
+				pts.append(d.y)
+			f.call(pts, glow)
+		"scroll":
+			list.append(_rect(-0.28, -0.4, 0.28, 0.4, metal))
+			list.append(_rect(-0.34, -0.46, 0.34, -0.36, shade))
+			list.append(_rect(-0.34, 0.36, 0.34, 0.46, shade))
+			for y in [-0.2, 0.0, 0.2]:
+				list.append(_bar(Vector2(-0.18, y), Vector2(0.18, y), 0.03, glow))
+		"hammer":
+			list.append(_bar(Vector2(0.05, 0.55), Vector2(-0.05, -0.3), 0.09, shade))
+			f.call([-0.38, -0.55, 0.3, -0.55, 0.3, -0.25, -0.38, -0.25], metal)
+		"lantern":
+			list.append(_bar(Vector2(0, -0.6), Vector2(0, -0.42), 0.04, shade))
+			f.call([-0.18, -0.42, 0.18, -0.42, 0.26, -0.3, -0.26, -0.3], shade)
+			f.call([-0.24, -0.3, 0.24, -0.3, 0.24, 0.26, -0.24, 0.26], Color(glow, 0.85))
+			f.call([-0.26, 0.26, 0.26, 0.26, 0.2, 0.36, -0.2, 0.36], shade)
+			list.append(_part(Shapes.ring(10, 0.5, 0.0, Vector2(0, 0.0)), Color(glow, 0.12)))
+		"sack":
+			f.call([-0.12, -0.4, 0.12, -0.4, 0.34, 0.1, 0.3, 0.4, -0.3, 0.4, -0.34, 0.1], metal)
+			list.append(_bar(Vector2(-0.14, -0.34), Vector2(0.14, -0.34), 0.07, glow.darkened(0.2)))
+		"tent":
+			f.call([0.0, -0.45, 0.45, 0.4, -0.45, 0.4], metal)
+			f.call([0.0, -0.45, 0.45, 0.4, 0.0, 0.4], shade)
+			f.call([-0.08, 0.4, 0.08, 0.4, 0.0, 0.0], glow.darkened(0.3))
+		"eye":
+			f.call([-0.46, 0.0, -0.2, -0.22, 0.2, -0.22, 0.46, 0.0, 0.2, 0.22, -0.2, 0.22], metal)
+			list.append(_part(Shapes.ring(10, 0.16, 0.0, Vector2.ZERO), glow))
+			list.append(_part(Shapes.ring(6, 0.07, 0.0, Vector2.ZERO), Palette.VOID))
+		"orb":
+			list.append(_part(Shapes.ring(14, 0.24, 0.0, Vector2.ZERO), glow.darkened(0.2)))
+			list.append(_part(Shapes.ring(14, 0.44, 0.38, Vector2.ZERO), metal))
+			list.append(_part(Shapes.ring(6, 0.07, 0.0, Vector2(0.4, -0.1)), glow.lightened(0.4)))
+		"key":
+			list.append(_part(Shapes.ring(10, 0.2, 0.12, Vector2(0, -0.4)), metal))
+			list.append(_bar(Vector2(0, -0.2), Vector2(0, 0.5), 0.08, metal))
+			list.append(_rect(0.0, 0.3, 0.2, 0.37, metal))
+			list.append(_rect(0.0, 0.44, 0.14, 0.5, metal))
+		"anvil":
+			f.call([-0.46, -0.3, 0.46, -0.3, 0.28, -0.12, 0.14, -0.12, 0.2, 0.2, 0.34, 0.4, -0.34, 0.4, -0.2, 0.2, -0.14, -0.12, -0.28, -0.12], metal)
+			f.call([-0.46, -0.3, 0.46, -0.3, 0.4, -0.22, -0.4, -0.22], metal.lightened(0.2))
+	var scale := 1.25
+	for p in list: # Shrink the prop until every corner is inside the unit disc's 1.15 margin.
+		for v in p.points:
+			while (at + v * scale).length() > 1.15 and scale > 0.5:
+				scale -= 0.02
+	var out: Array = []
+	for p in list:
+		var pts := PackedVector2Array()
+		for v in p.points:
+			pts.append(at + v * scale)
+		out.append(_part(pts, p.fill, p.line))
 	return out
 
 ## Behind the figure: a cape (or wings, or a standing slab) with folds, so the silhouette reads from afar.
