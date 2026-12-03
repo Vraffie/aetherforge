@@ -134,20 +134,40 @@ const FAMILIES: Array[Dictionary] = [
 	{"region": 8, "key": "first_light", "name": "First Light", "text": "the first strike of the run deals %d%% of a guardian's health", "base": 1},
 ]
 
-## Statues and Monuments are pure buffs. Nothing in a region's Works, Seal or guardian rewards
-## asks for them, so a player may skip them and still finish. Each region adds one Statue (a
-## strong, steady buff, bought with that region's ore) and one Monument (a bigger, rarer buff,
-## built once). `percent` is the strength; it grows with the region, like the ore price.
+## Statues and Monuments are pure buffs: no Work, Seal or guardian reward asks for one. They are
+## opened by world: a region's nine Statues and its Monument appear when the player first enters
+## that region (see statues_open). Each Statue has three tiers, normal, gilded and platinum;
+## gilded opens at normal level 5 and platinum at gilded level 5. A Statue levels to STATUE_MAX
+## in each tier. `statue_percent` below is a normal Statue at max level in that region; gilded
+## pays double that and platinum triple.
+const STATUE_MAX: int = 10
+const STATUE_KINDS: Array[Dictionary] = [
+	{"key": "strike", "text": "strikes deal %d%% more"},
+	{"key": "ore", "text": "ore hauls are %d%% bigger"},
+	{"key": "xp", "text": "experience comes %d%% faster"},
+	{"key": "cogs", "text": "cogs pay %d%% more"},
+	{"key": "speed", "text": "automatic mining is %d%% faster"},
+	{"key": "armour", "text": "armour counts for %d%% less against you"},
+	{"key": "crew", "text": "crew return %d%% sooner"},
+	{"key": "charge", "text": "charge refills %d%% faster"},
+	{"key": "refine", "text": "Refine pays %d%% more"},
+]
+const STATUE_TIERS: Array[Dictionary] = [
+	{"key": "normal", "mult": 1, "needs_level": 0},
+	{"key": "gilded", "mult": 2, "needs_level": 5},
+	{"key": "platinum", "mult": 3, "needs_level": 5},
+]
+## Per region, one Monument (a bigger, once-built buff) and the strength of its Statues.
 const MARKS: Array[Dictionary] = [
-	{"region": 0, "statue": "Miner statue", "statue_text": "strikes deal %d%% more", "monument": "Gate arch", "monument_text": "armour counts for %d%% less against you", "statue_percent": 40, "monument_percent": 60},
-	{"region": 1, "statue": "Furnace statue", "statue_text": "Heat lasts %d%% longer", "monument": "Great chimney", "monument_text": "Refine pays %d%% more", "statue_percent": 60, "monument_percent": 90},
-	{"region": 2, "statue": "Waymaker statue", "statue_text": "crew return %d%% sooner", "monument": "Lantern cairn", "monument_text": "every find pays %d%% more", "statue_percent": 80, "monument_percent": 120},
-	{"region": 3, "statue": "Listener statue", "statue_text": "anomalies add %d%% more", "monument": "Standing stone", "monument_text": "tuned anomalies last %d%% longer", "statue_percent": 100, "monument_percent": 150},
-	{"region": 4, "statue": "Stargazer statue", "statue_text": "chart effects are %d%% stronger", "monument": "Dome of charts", "monument_text": "the best phase adds %d%% to the whole run", "statue_percent": 120, "monument_percent": 180},
-	{"region": 5, "statue": "Cellist statue", "statue_text": "charge refills %d%% faster", "monument": "Spire of surges", "monument_text": "spells deal %d%% more", "statue_percent": 140, "monument_percent": 210},
-	{"region": 6, "statue": "Gearwright statue", "statue_text": "automatons work %d%% faster", "monument": "Great escapement", "monument_text": "orders repeat for %d%% more", "statue_percent": 160, "monument_percent": 240},
-	{"region": 7, "statue": "Scribe statue", "statue_text": "rewritten rules give %d%% more", "monument": "Tablet of rules", "monument_text": "restored rocks pay %d%% more", "statue_percent": 180, "monument_percent": 270},
-	{"region": 8, "statue": "Forgemaster statue", "statue_text": "everything pays %d%% more", "monument": "The Last Anvil", "monument_text": "every Hazard answered adds %d%% to the whole run", "statue_percent": 200, "monument_percent": 300},
+	{"region": 0, "monument": "Gate arch", "monument_text": "armour counts for %d%% less against you", "statue_percent": 40, "monument_percent": 60},
+	{"region": 1, "monument": "Great chimney", "monument_text": "Refine pays %d%% more", "statue_percent": 60, "monument_percent": 90},
+	{"region": 2, "monument": "Lantern cairn", "monument_text": "every find pays %d%% more", "statue_percent": 80, "monument_percent": 120},
+	{"region": 3, "monument": "Standing stone", "monument_text": "tuned anomalies last %d%% longer", "statue_percent": 100, "monument_percent": 150},
+	{"region": 4, "monument": "Dome of charts", "monument_text": "the best phase adds %d%% to the whole run", "statue_percent": 120, "monument_percent": 180},
+	{"region": 5, "monument": "Spire of surges", "monument_text": "spells deal %d%% more", "statue_percent": 140, "monument_percent": 210},
+	{"region": 6, "monument": "Great escapement", "monument_text": "orders repeat for %d%% more", "statue_percent": 160, "monument_percent": 240},
+	{"region": 7, "monument": "Tablet of rules", "monument_text": "restored rocks pay %d%% more", "statue_percent": 180, "monument_percent": 270},
+	{"region": 8, "monument": "The Last Anvil", "monument_text": "every Hazard answered adds %d%% to the whole run", "statue_percent": 200, "monument_percent": 300},
 ]
 
 ## The fifty subthemes, five floors each (see docs/WORLD_THEMES.md). `built` means the backdrop is drawn.
@@ -205,6 +225,14 @@ const SUBTHEMES: Array[Dictionary] = [
 ]
 
 # --- Places --------------------------------------------------------------------------------
+
+## Statues of a region are open once the player has reached it.
+static func statues_open(region: int, deepest_region: int) -> bool:
+	return region >= 0 and region <= deepest_region
+
+## Percent a Statue gives: tier (0 normal, 1 gilded, 2 platinum) at a level 0..STATUE_MAX.
+static func statue_percent(region: int, tier: int, level: int) -> int:
+	return MARKS[region].statue_percent * STATUE_TIERS[tier].mult * clampi(level, 0, STATUE_MAX) / STATUE_MAX
 
 static func region_index_of_floor(floor_number: int) -> int:
 	return clampi((floor_number - 1) / REGION_FLOORS, 0, REGIONS.size() - 1)

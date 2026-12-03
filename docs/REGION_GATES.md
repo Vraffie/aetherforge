@@ -76,10 +76,12 @@ region reached and keeps them until the next Reforge.
 
 ## Statues and Monuments
 
-These are buffs only. No Work, Seal or guardian reward asks for one, so they never gate
-progress. Each region adds a Statue (steady, bought with the region's ore) and a Monument
-(bigger, built once). Strength grows with the region from +40% / +60% in the Hollow to
-+200% / +300% in the Last Forge. Data: `MARKS` in `content/region_gates.gd`.
+Buffs only: no Work, Seal or guardian reward asks for one, so they never gate progress.
+They are gated by world instead. Entering a region opens its nine Statues and its Monument.
+Each Statue has three tiers: normal, gilded (opens at normal level 5) and platinum (opens at
+gilded level 5), ten levels each. Gilded pays twice the normal buff and platinum three times.
+A normal Statue at max level gives +40% in the Hollow up to +200% in the Last Forge.
+Data: `STATUE_KINDS`, `STATUE_TIERS` and `MARKS` in `content/region_gates.gd`.
 
 ## Numbers and pacing
 
