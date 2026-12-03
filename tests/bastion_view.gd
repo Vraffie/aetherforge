@@ -25,6 +25,29 @@ func _initialize() -> void:
 	view.notification(CanvasItem.NOTIFICATION_DRAW)
 	if before != [run.health(), run.kills(), run.charge(), run.clock(), run.enemies()]:
 		failures.append("view changed the run")
+	# A shot records a crit and a split target, for the beam to draw.
+	var fixture = preload("res://tests/component_fixture.gd")
+	var armed = preload("res://simulation/world.gd").create_bastion()
+	armed.start()
+	fixture.bastion_path(armed, "run_levels", ["precision"], 60)
+	fixture.bastion_path(armed, "run_levels", ["split"], 50)
+	var crit_seen := false
+	var split_seen := false
+	for i in 3000:
+		armed.advance(4)
+		var shot: Dictionary = armed.last_shot()
+		crit_seen = crit_seen or shot.get("crit", false)
+		if shot.has("second"):
+			split_seen = true
+			if not (shot.second.has("angle") and shot.second.has("distance")):
+				failures.append("second target lacks a position")
+	if not crit_seen or not split_seen:
+		failures.append("shots never recorded a crit (%s) or a split (%s)" % [crit_seen, split_seen])
+	var armed_view := BastionView.new()
+	armed_view.size = Vector2(500, 400)
+	root.add_child(armed_view)
+	armed_view.show_state(armed)
+	armed_view.notification(CanvasItem.NOTIFICATION_DRAW)
 	for failure in failures.slice(0, 10):
 		push_error(failure)
 	print(JSON.stringify({"suite": "bastion_view", "passed": failures.is_empty()}))

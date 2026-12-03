@@ -84,13 +84,27 @@ func _draw_shot(center: Vector2, core: float, reach: float) -> void:
 	if shot.is_empty() or bastion.clock() - shot.tick >= BEAM_TICKS:
 		return
 	var fade := 1.0 if reduced_motion else 1.0 - float(bastion.clock() - shot.tick) / BEAM_TICKS
+	var crit: bool = shot.get("crit", false)
+	_draw_beam(center, core, reach, shot, fade, 1.0, crit)
+	# A split shot: a thinner second beam to the second enemy, from the same core.
+	if shot.has("second"):
+		_draw_beam(center, core, reach, shot.second, fade, 0.6, false)
+
+# One beam from the core. A crit is amber and wider, with a flare at the impact.
+func _draw_beam(center: Vector2, core: float, reach: float, shot: Dictionary, fade: float, width: float, crit: bool) -> void:
 	var ray := Vector2.from_angle(shot.angle)
 	var from := center + ray * core * 0.55
 	var to := center + ray * ring_radius(shot.distance, core, reach)
-	draw_line(from, to, Color(Palette.TEAL, fade * 0.25), 7.0, true) # Soft glow under the beam.
-	draw_line(from, to, Color(Palette.TEAL, fade), 2.5, true)
-	draw_line(from, to, Color(1.0, 1.0, 1.0, fade * 0.7), 1.0, true) # Hot core.
-	Lit.halo(self, to, 10.0, Palette.TEAL, 0.3 * fade)
+	var tint: Color = Palette.AMBER if crit else Palette.TEAL
+	var boost := 1.6 if crit else 1.0
+	draw_line(from, to, Color(tint, fade * 0.25), 7.0 * width * boost, true) # Soft glow under the beam.
+	draw_line(from, to, Color(tint, fade), 2.5 * width * boost, true)
+	draw_line(from, to, Color(1.0, 1.0, 1.0, fade * 0.7), 1.0 * width, true) # Hot core.
+	Lit.halo(self, to, 10.0 * boost, tint, 0.3 * fade)
+	if crit:
+		for i in range(4):
+			var spoke := Vector2.from_angle(TAU * i / 4.0 + PI / 4.0)
+			draw_line(to + spoke * 4.0, to + spoke * (9.0 + 8.0 * fade), Color(tint, fade), 2.0, true)
 
 func _draw_burst(at: Vector2, age: float, scale_factor: float) -> void:
 	var fade := Color(Palette.AMBER, 1.0 - age)
