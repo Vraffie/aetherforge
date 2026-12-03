@@ -267,6 +267,18 @@ static func due_spawns(wave_number: int, ticks: int) -> int:
 
 # Whether a full field is holding enemies back.
 
+# Idle gain while the app is closed: Marks only, a quarter of what waves at half
+# the record would pay, one wave every 90 seconds. No record, Cinders or milestone moves.
+const IDLE_WAVE_SECONDS: int = 90
+const IDLE_DEPTH_PERCENT: int = 50
+const IDLE_PERCENT: int = 25
+
+static func idle_marks(seconds: int, record: int, tier_number: int) -> int:
+	if seconds <= 0 or record < 1:
+		return 0
+	var depth := maxi(1, record * IDLE_DEPTH_PERCENT / 100)
+	return (seconds / IDLE_WAVE_SECONDS) * wave_reward(depth, tier_number) * IDLE_PERCENT / 100
+
 static func wave_reward(wave_number: int, tier_number: int) -> int:
 	return tier_number * (1 + wave_number / 5)
 

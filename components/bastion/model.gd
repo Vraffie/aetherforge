@@ -724,6 +724,15 @@ func _mend() -> void:
 	health = mini(max_health(), health + mend_progress / 20)
 	mend_progress %= 20
 
+static func idle_marks(seconds: int, record: int, tier_number: int) -> int:
+	return Content.idle_marks(seconds,record,tier_number)
+
+# Marks earned by the defense while the app was closed. Returns what was paid.
+func idle_gain(seconds: int) -> int:
+	var paid := mini(Content.idle_marks(seconds, best[tier - 1], tier), LIMIT - marks)
+	marks += paid
+	return paid
+
 static func wave_reward(wave_number: int, tier_number: int) -> int:
 	return Content.wave_reward(wave_number,tier_number)
 # Charge paid when a wave is cleared: a bounty that grows with the wave, and interest on

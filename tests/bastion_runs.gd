@@ -34,6 +34,8 @@ func _initialize() -> void:
 	_tier_rules()
 	_every_tier_in_reach()
 	_closed_tiers()
+	_idle_gain()
+	_idle_through_catch_up()
 	_milestones_to_2000()
 	_notices()
 	_wipe()
@@ -834,3 +836,30 @@ func _milestones_to_2000() -> void:
 	check(waves.back() <= 2000 and waves.back() > 1900, "milestones reach the end of the range (wave %d)" % waves.back())
 	for cut in [49, 50, 51, 74, 75, 125, 1000, 1999]:
 		check(Bastion.milestones_between(0, cut).size() + Bastion.milestones_between(cut, 2000).size() == whole.size(), "splitting at record %d pays each milestone once" % cut)
+
+# Closed-app gain: Marks only, from the record, capped, and nothing else moves.
+func _idle_gain() -> void:
+	var b = Session.new().bastion
+	var fixture = preload("res://tests/component_fixture.gd")
+	check(b.idle_gain(36000) == 0 and b.marks() == 0, "no record, no idle gain")
+	fixture.bastion_path(b,"best",[0],100)
+	var cinders: int = b.cinders()
+	var hour: int = Bastion.idle_marks(3600, 100, 1)
+	check(hour == 40 * Bastion.wave_reward(50, 1) * 25 / 100 and hour > 0, "an hour pays %d Marks" % hour)
+	check(Bastion.idle_marks(89, 100, 1) == 0, "less than one idle wave pays nothing")
+	check(Bastion.idle_marks(7200, 100, 1) == 2 * hour, "idle gain is linear in time")
+	check(b.idle_gain(3600) == hour and b.marks() == hour, "the Marks are paid")
+	check(b.best()[0] == 100 and b.cinders() == cinders and not b.has_active_run(), "records, Cinders and runs do not move")
+	fixture.bastion(b,{"marks":Bastion.LIMIT - 1})
+	check(b.idle_gain(3600) == 1 and b.marks() == Bastion.LIMIT, "gain stops at the Marks limit")
+
+# The same gain through a real catch-up, once per stretch of time away.
+func _idle_through_catch_up() -> void:
+	var s := Session.new()
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],100)
+	var codec = preload("res://persistence/excavation_save.gd").new()
+	var seconds: int = codec.catch_up(s, 1000, 1000 + 3600)
+	check(seconds == 3600 and s.bastion.marks() == Bastion.idle_marks(3600, 100, 1), "an hour away pays the idle Marks (%d)" % s.bastion.marks())
+	var after: int = s.bastion.marks()
+	codec.catch_up(s, 1000, 1000 + 3600)
+	check(s.bastion.marks() == after, "the same time away is paid once")

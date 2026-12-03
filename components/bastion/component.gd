@@ -67,6 +67,7 @@ const PERK_EVERY=Content.PERK_EVERY
 const PERK_CHOICES=Content.PERK_CHOICES
 var _model=_Model.new()
 func marks()->int:return _model.marks
+func idle_gain(seconds:int)->int:return _model.idle_gain(seconds)
 func power()->int:return _model.power
 func ward()->int:return _model.ward
 func draught()->int:return _model.draught
