@@ -3,7 +3,10 @@ extends Control
 const Bastion = preload("res://domains/bastion/prototype.gd")
 const Shapes = preload("res://art/shapes.gd")
 const Palette = preload("res://art/palette.gd")
+const Lit = preload("res://art/lit.gd")
 const ENEMY_SIZE: Dictionary = {"normal": 13.0, "elite": 19.0, "boss": 28.0, "skitter": 9.0, "carapace": 15.0, "veiler": 14.0, "brood": 16.0, "titan": 28.0, "siege": 30.0}
+# Each kind wears its own body colour, so a wave reads at a glance; multiplied into the shared wraith.
+const KIND_TINT: Dictionary = {"skitter": Color("ffd08a"), "carapace": Color("b9c0cc"), "veiler": Color("c7a8ff"), "brood": Color("a8e6c8"), "titan": Color("e0b8a0"), "siege": Color("ff9a8a")}
 const BEAM_TICKS: int = 4
 var reduced_motion: bool = false:
 	set(value):
@@ -57,7 +60,9 @@ func _draw() -> void:
 # Elites and bosses differ by size and by one or two rings, not only colour.
 func _draw_enemy(at: Vector2, enemy: Dictionary) -> void:
 	var radius: float = ENEMY_SIZE[enemy.kind]
-	Shapes.draw(self, "enemy.wraith", at, radius, 0, enemy.angle + PI)
+	var tint: Color = KIND_TINT.get(enemy.kind, Color.WHITE)
+	Lit.halo(self, at + Vector2(0, radius * 0.5), radius * 1.1, Color.BLACK, 0.2) # Contact shadow.
+	Shapes.draw(self, "enemy.wraith", at, radius, 0, enemy.angle + PI, tint)
 	if enemy.kind != "normal":
 		draw_arc(at, radius + 3, 0, TAU, 32, Palette.VIOLET, 2.0, true)
 	if enemy.kind == "boss" or Bastion.KINDS[enemy.kind].get("boss", false):
@@ -80,7 +85,12 @@ func _draw_shot(center: Vector2, core: float, reach: float) -> void:
 		return
 	var fade := 1.0 if reduced_motion else 1.0 - float(bastion.clock() - shot.tick) / BEAM_TICKS
 	var ray := Vector2.from_angle(shot.angle)
-	draw_line(center + ray * core * 0.55, center + ray * ring_radius(shot.distance, core, reach), Color(Palette.TEAL, fade), 2.5, true)
+	var from := center + ray * core * 0.55
+	var to := center + ray * ring_radius(shot.distance, core, reach)
+	draw_line(from, to, Color(Palette.TEAL, fade * 0.25), 7.0, true) # Soft glow under the beam.
+	draw_line(from, to, Color(Palette.TEAL, fade), 2.5, true)
+	draw_line(from, to, Color(1.0, 1.0, 1.0, fade * 0.7), 1.0, true) # Hot core.
+	Lit.halo(self, to, 10.0, Palette.TEAL, 0.3 * fade)
 
 func _draw_burst(at: Vector2, age: float, scale_factor: float) -> void:
 	var fade := Color(Palette.AMBER, 1.0 - age)
