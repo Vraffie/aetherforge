@@ -37,3 +37,10 @@ static func tones(colour: Color, values: PackedFloat32Array) -> PackedColorArray
 	for value in values:
 		out.append(tone(colour, value))
 	return out
+
+## A soft glow without a shader: stacked translucent discs, widest and faintest first.
+## Callers pass the light's own colour; the strength is the alpha of the innermost disc.
+static func halo(canvas: CanvasItem, at: Vector2, radius: float, colour: Color, strength: float = 0.16) -> void:
+	for i in range(4):
+		var t := float(i + 1) / 4.0
+		canvas.draw_circle(at, radius * (1.25 - 0.7 * t + 0.0), Color(colour, strength * t * 0.6))

@@ -1,6 +1,7 @@
 extends "res://art/mine_floor.gd"
 # Same input and state contract as MineFloor; original flat drafting geometry.
 const HollowBackdrop = preload("res://art/hollow_backdrop.gd")
+const Lit = preload("res://art/lit.gd")
 var backdrop := HollowBackdrop.new()
 var draws_notice: bool = false:
 	set(value):
@@ -48,6 +49,7 @@ func _draw() -> void:
 			Shapes.draw(self, "ore.rubble", at, r * 0.8, floor_number * 100 + i)
 			continue
 		Shapes.draw(self, "ore.shadow", at + Vector2(0, r * 0.72), r)
+		Lit.halo(self, at, r * 1.3, Palette.ORES[Materials.tier_of(floor_number)])
 		var offset := Vector2.ZERO
 		if shake.has(i) and not reduced_motion:
 			offset.x = sin(shake[i] * 90.0) * 3.0
