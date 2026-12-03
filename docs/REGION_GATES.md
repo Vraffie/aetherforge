@@ -90,6 +90,11 @@ They are gated by world instead. Entering a region opens its Statues and its Mon
 - **Price:** ore, growing 1.4 times per purchase; tempered costs 30 times and hallowed 1000 times
   the cast price. A cast Statue at the Hollow is +40%, up to +200% in the Last Forge.
 
+Every Statue is unique to its world: the nine kinds exist everywhere but each world names and
+tunes its own (for example Ember Delver, Reach Hauler), and worlds after the Hollow add six more.
+Each has a main effect (a percent), a second effect (a count) and, once hallowed, a third effect
+(an option). All 135 Statues and their effects are in `content/region_statues.gd`.
+
 Data: `STATUE_KINDS`, `WORLD_STATUES`, `STATUE_TIERS` and `MARKS` in `content/region_gates.gd`.
 
 ## Numbers and pacing
