@@ -49,9 +49,17 @@ func _pool_busy(entry: Dictionary) -> bool:
 			return true
 	return false
 
+# A run for a tanked stock starts only if everything it and the runs before it will make
+# still fits in the tank.
+func _tank_fits(context: Context, entry: Dictionary) -> bool:
+	var pending: int = (1 if _left.has(entry.id) else 0) + _queued.get(entry.id, 0) + _ready.get(entry.id, 0)
+	return (pending + 1) * int(entry.reward.get(entry.tank, 0)) <= context.value("tank_room", entry.tank)
+
 func can_start(context: Context, id: String) -> bool:
 	var entry := _recipe(id)
 	if entry.is_empty() or entry.kind != "work" or _cooling.has(id) or not available(context, entry) or not context.costs.can_pay(_cost(entry)):
+		return false
+	if entry.has("tank") and not _tank_fits(context, entry):
 		return false
 	if _left.has(id):
 		return _queued.get(id, 0) < entry.get("queue", 0)

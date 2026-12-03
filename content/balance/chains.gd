@@ -25,3 +25,17 @@ static var jacket_yield: int = 1
 # Install clocks in ticks (twenty a second): the first install, and every one after.
 static var jacket_first_ticks: int = 576000
 static var jacket_later_ticks: int = 288000
+
+# --- tunable: Banked fuel (Jobs, Supplies fuel section) --------------------------
+
+# One run takes one basic fuel, one Mossbinder and one jacket.
+# Raise: Banked fuel is rarer, so each Combustion level takes longer to stock.
+static var banked_fuel: int = 1
+static var banked_binder: int = 1
+static var banked_jackets: int = 1
+# Banked fuel one run makes, and its clock in ticks (twenty a second): two hours.
+static var banked_yield: int = 1
+static var banked_ticks: int = 144000
+# The Automatons tank: the most Banked fuel held, counting runs still to collect.
+# A run that would not fit is not started, and nothing held is ever taken away.
+static var banked_tank: int = 8

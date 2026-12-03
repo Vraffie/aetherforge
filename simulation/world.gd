@@ -12,6 +12,7 @@ const Clock=preload("res://components/clock/component.gd")
 const Prestige=preload("res://components/prestige/component.gd")
 const PrestigeContext=preload("res://contracts/prestige_context.gd")
 const AutomataBalance=preload("res://content/balance/automata.gd")
+const ChainBalance=preload("res://content/balance/chains.gd")
 const Bench=preload("res://components/bench/component.gd")
 const Mining=preload("res://components/mining/component.gd")
 const MiningContext=preload("res://contracts/mining_context.gd")
@@ -257,6 +258,7 @@ static func job_fact(session, key: String, id: String) -> int:
 		"rank": return session.ventures.ranks.level(id) if session.ventures!=null and session.ventures.ranks!=null else 0
 		"companions": return session.ventures.owned_in("companions") if session.ventures!=null else 0
 		"chain": return int(chain_open(session))
+		"tank_room": return maxi(0,ChainBalance.banked_tank-session.ventures.held(id)) if id=="banked" and session.ventures!=null else 0
 		"companion_levels": return session.ventures.levels_in("companions") if session.ventures!=null else 0
 		"bonus": return session.ventures.bonus(id) if session.ventures!=null else 0
 		"cog_factor": return Swarm.rock_cogs(session.mining.deepest()) if session.mining!=null else 0

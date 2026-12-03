@@ -204,7 +204,7 @@ func _rule_edges() -> void:
 	for row in Goals.EVENTS: _op("event."+row.id,[],[_one("wallet.shards",row.shards)],Goals.EVENT_TICKS,true,"content/goals.gd:EVENTS","Must satisfy quota; one claim per turn.")
 
 # Stocks whose first use arrives in a later Stage 4 step. Empty once Vent jackets and Banked fuel use them.
-const AWAITING_USE: Array[String] = ["wallet.jackets"]
+const AWAITING_USE: Array[String] = ["wallet.banked"]
 
 func validate() -> Array[String]:
 	var out: Array[String] = errors.duplicate()
