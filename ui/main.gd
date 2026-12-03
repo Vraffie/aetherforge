@@ -36,6 +36,7 @@ const AutomataPage = preload("res://ui/automata_page.gd")
 const Screens = preload("res://domains/screens.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const StatisticsPage = preload("res://ui/statistics_page.gd")
+const EffigyPage = preload("res://ui/effigy_page.gd")
 const NavBar = preload("res://ui/nav_bar.gd")
 const MenuPage = preload("res://ui/menu_page.gd")
 const SettingsPage = preload("res://ui/settings_page.gd")
@@ -68,6 +69,7 @@ var reforge_page: ReforgePage
 var research_page: ResearchPage
 var market_page: MarketPage
 var statistics_page: StatisticsPage
+var effigy_page: EffigyPage
 var skill_page: SkillPage
 var automata_page: AutomataPage
 var chip_titles: Dictionary = {}
@@ -377,6 +379,8 @@ func _build_ui() -> void:
 	statistics_page = StatisticsPage.new()
 	_tab(tabs, "Statistics").add_child(statistics_page)
 	_build_settings(_tab(tabs, "Settings"))
+	effigy_page = EffigyPage.new()
+	_tab(tabs, Screens.TITLES["effigies"]).add_child(effigy_page)
 	menu_page = MenuPage.new()
 	_tab(tabs, "More").add_child(menu_page)
 	root.add_child(mining_footer)
@@ -1074,7 +1078,7 @@ func _refresh_context() -> void:
 		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs(),
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
 		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.prestige.temper(),
-		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout().targeting, "settings": "Display, saving & help", "": "Discoveries & navigation",
+		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout().targeting, "settings": "Display, saving & help", "effigies": "Iron figures and the great works of each world", "": "Discoveries & navigation",
 		"tools": "Equipment, the guardian and getting started", "finds": "Caches, coffers and geodes", "crew": "Your mining crew"}
 	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))
 	if current == "excavation" and not session.ventures.goals.state_view().run.is_empty():
@@ -1228,6 +1232,7 @@ func _refresh() -> void:
 	skill_page.show_state(session)
 	automata_page.show_state(session)
 	statistics_page.show_state(session)
+	effigy_page.show_state(session)
 	guardians_page.show_state(session)
 	research_page.show_state(session)
 	market_page.show_state(session)

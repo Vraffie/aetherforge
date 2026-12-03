@@ -153,6 +153,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -376,6 +380,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -605,6 +613,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -828,6 +840,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -1057,6 +1073,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -1283,6 +1303,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -1506,6 +1530,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -1741,6 +1769,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -1964,6 +1996,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -2193,6 +2229,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -2416,6 +2456,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -2645,6 +2689,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -2871,6 +2919,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -3094,6 +3146,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -3329,6 +3385,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -3552,6 +3612,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -3781,6 +3845,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -4004,6 +4072,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -4233,6 +4305,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -4459,6 +4535,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -4682,6 +4762,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -4917,6 +5001,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -5140,6 +5228,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -5369,6 +5461,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -5592,6 +5688,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -5821,6 +5921,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -6047,6 +6151,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -6270,6 +6378,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -6505,6 +6617,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -6728,6 +6844,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -6957,6 +7077,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -7180,6 +7304,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -7409,6 +7537,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -7635,6 +7767,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -7858,6 +7994,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -8093,6 +8233,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -8316,6 +8460,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -8545,6 +8693,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -8768,6 +8920,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -8997,6 +9153,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -9223,6 +9383,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -9446,6 +9610,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -9681,6 +9849,10 @@
               false,
               "Beat the guardian on floor 6"
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -9906,6 +10078,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -10133,6 +10309,10 @@
               false,
               "Beat the guardian on floor 6"
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -10358,6 +10538,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -10585,6 +10769,10 @@
               false,
               "Beat the guardian on floor 6"
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -10811,6 +10999,10 @@
               false,
               "Beat the guardian on floor 6"
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -11036,6 +11228,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -11269,6 +11465,10 @@
               false,
               "Beat the guardian on floor 6"
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -11494,6 +11694,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -11721,6 +11925,10 @@
               false,
               "Beat the guardian on floor 6"
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -11946,6 +12154,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -12173,6 +12385,10 @@
               false,
               "Beat the guardian on floor 6"
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -12399,6 +12615,10 @@
               false,
               "Beat the guardian on floor 6"
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -12624,6 +12844,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -12857,6 +13081,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -13080,6 +13308,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -13309,6 +13541,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -13532,6 +13768,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -13761,6 +14001,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -13987,6 +14231,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -14210,6 +14458,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -14445,6 +14697,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -14668,6 +14924,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -14897,6 +15157,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -15120,6 +15384,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -15349,6 +15617,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -15575,6 +15847,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -15798,6 +16074,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
