@@ -30,13 +30,15 @@ func _initialize() -> void:
 			f.append("a Work must not ask for statues or monuments: %s" % w.key)
 	if Gates.STATUE_KINDS.size() != 9 or Gates.STATUE_TIERS.size() != 3:
 		f.append("nine statues in three tiers")
-	if Gates.statues_open(3, 2) or not Gates.statues_open(3, 3) or Gates.statue_percent(1, 2, 10) != 180:
+	if Gates.statues_open(3, 2) or not Gates.statues_open(3, 3) or Gates.statue_percent(1, 2) != 180:
 		f.append("statue world gate or percent")
 	if Gates.statue_count(0) != 9 or Gates.statue_count(1) != 15 or Gates.statue_count(8) != 15:
 		f.append("statue counts per world")
 	for w in Gates.WORLD_STATUES:
 		if w.region < 1 or w.region > 8:
 			f.append("world statue region %s" % w.key)
+	if Gates.statue_cost(1, 1, 0) <= Gates.statue_cost(1, 0, 8) or Gates.statue_cost(1, 2, 0) <= Gates.statue_cost(1, 1, 8):
+		f.append("statue costs rise by tier")
 	# Guardians 10 to 82: every one has a reward, floors in order, relief adds to four quarters.
 	var floors := 0
 	for g in range(10, 83):

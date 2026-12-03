@@ -77,11 +77,19 @@ region reached and keeps them until the next Reforge.
 ## Statues and Monuments
 
 Buffs only: no Work, Seal or guardian reward asks for one, so they never gate progress.
-They are gated by world instead. Entering a region opens its nine Statues and its Monument.
-Each Statue has three tiers: normal, gilded (opens at normal level 5) and platinum (opens at
-gilded level 5), ten levels each. Gilded pays twice the normal buff and platinum three times.
-Worlds after the Hollow add six Statues of their own, tied to that region's system, so each
-holds fifteen. A normal Statue at max level gives +40% in the Hollow up to +200% in the Last Forge.
+They are gated by world instead. Entering a region opens its Statues and its Monument.
+
+- **Count:** nine in the Hollow; worlds after it add six of their own, so fifteen each.
+- **Upgrades:** each Statue is built, then gilded, then made platinum. Gilded pays twice the
+  normal buff and platinum three times, and platinum adds a third effect (a cap raise or a new
+  option).
+- **Per world, not per Statue:** a purchase builds or upgrades a random Statue. Every Statue of
+  the world must be built before any is gilded, and every one gilded before any is platinum.
+- **Counting:** a gilded Statue counts as an extra Statue for "per Statue owned" bonuses.
+- **Effects:** most Statues give two effects: a multiplier and a cap or system effect.
+- **Price:** ore, growing 1.4 times per purchase; gilded costs 30 times and platinum 1000 times
+  the normal price. A normal Statue at the Hollow is +40%, up to +200% in the Last Forge.
+
 Data: `STATUE_KINDS`, `WORLD_STATUES`, `STATUE_TIERS` and `MARKS` in `content/region_gates.gd`.
 
 ## Numbers and pacing
