@@ -134,16 +134,16 @@ const FAMILIES: Array[Dictionary] = [
 	{"region": 8, "key": "first_light", "name": "First Light", "text": "the first strike of the run deals %d%% of a guardian's health", "base": 1},
 ]
 
-## Statues and Monuments are pure buffs: no Work, Seal or guardian reward asks for one. They are
-## opened by world: a region's nine Statues and its Monument appear when the player first enters
-## that region (see statues_open). A Statue is upgraded twice after it is built: cast, then
-## tempered, then hallowed. The rules are per world, not per Statue: which Statue a purchase
-## builds or upgrades is picked at random, all Statues of a world must be cast before
-## any can be tempered, and all tempered before any can be hallowed. A tempered Statue counts as an
-## extra Statue for any bonus that is "per Statue owned". `statue_percent` below is a cast
-## Statue in that region; tempered pays double that and hallowed triple. Hallowed also adds a
-## third effect to each Statue (a cap raise or a new option), so the last tier opens something.
-const STATUE_KINDS: Array[Dictionary] = [
+## Effigies and Colossi are pure buffs: no Work, Seal or guardian reward asks for one. They are
+## opened by world: a region's nine Effigies and its Colossus appear when the player first enters
+## that region (see effigies_open). A Effigy is upgraded twice after it is built: cast, then
+## tempered, then hallowed. The rules are per world, not per Effigy: which Effigy a purchase
+## builds or upgrades is picked at random, all Effigies of a world must be cast before
+## any can be tempered, and all tempered before any can be hallowed. A tempered Effigy counts as an
+## extran Effigy for any bonus that is "per Effigy owned". `effigy_percent` below is a cast
+## Effigy in that region; tempered pays double that and hallowed triple. Hallowed also adds a
+## third effect to each Effigy (a cap raise or a new option), so the last tier opens something.
+const EFFIGY_KINDS: Array[Dictionary] = [
 	{"key": "strike", "text": "strikes deal %d%% more"},
 	{"key": "ore", "text": "ore hauls are %d%% bigger"},
 	{"key": "xp", "text": "experience comes %d%% faster"},
@@ -154,14 +154,14 @@ const STATUE_KINDS: Array[Dictionary] = [
 	{"key": "charge", "text": "charge refills %d%% faster"},
 	{"key": "refine", "text": "Refine pays %d%% more"},
 ]
-const STATUE_TIERS: Array[Dictionary] = [
+const EFFIGY_TIERS: Array[Dictionary] = [
 	{"key": "cast", "mult": 1, "cost": 1.0, "needs": ""},
-	{"key": "tempered", "mult": 2, "cost": 30.0, "needs": "every Statue of the world cast"},
-	{"key": "hallowed", "mult": 3, "cost": 1000.0, "needs": "every Statue of the world tempered"},
+	{"key": "tempered", "mult": 2, "cost": 30.0, "needs": "every Effigy of the world cast"},
+	{"key": "hallowed", "mult": 3, "cost": 1000.0, "needs": "every Effigy of the world tempered"},
 ]
-## Worlds after the Hollow add six Statues of their own, tied to that region's system, so the
+## Worlds after the Hollow add six Effigies of their own, tied to that region's system, so the
 ## later worlds hold fifteen each. They use the same three tiers and the same world gate.
-const WORLD_STATUES: Array[Dictionary] = [
+const WORLD_EFFIGIES: Array[Dictionary] = [
 	{"region": 1, "key": "stoker", "name": "Stoker", "text": "Furnace Lines make %d%% more"},
 	{"region": 1, "key": "vent", "name": "Ventwarden", "text": "vents stun you for %d%% less time"},
 	{"region": 2, "key": "scout", "name": "Scout", "text": "expeditions bring back %d%% more finds"},
@@ -212,25 +212,25 @@ const WORLD_STATUES: Array[Dictionary] = [
 	{"region": 8, "key": "keeper", "name": "Keeper", "text": "every system gives %d%% more"},
 ]
 
-## How many Statues a region holds.
-static func statue_count(region: int) -> int:
-	var n := STATUE_KINDS.size() if region == 0 else 0
-	for w in WORLD_STATUES:
+## How many Effigies a region holds.
+static func effigy_count(region: int) -> int:
+	var n := EFFIGY_KINDS.size() if region == 0 else 0
+	for w in WORLD_EFFIGIES:
 		if w.region == region:
 			n += 1
 	return n
 
-## Per region, one Monument (a bigger, once-built buff) and the strength of its Statues.
+## Per region, one Colossus (a bigger, once-built buff) and the strength of its Effigies.
 const MARKS: Array[Dictionary] = [
-	{"region": 0, "monument": "Gate arch", "monument_text": "armour counts for %d%% less against you", "statue_percent": 40, "monument_percent": 60},
-	{"region": 1, "monument": "Great chimney", "monument_text": "Refine pays %d%% more", "statue_percent": 60, "monument_percent": 90},
-	{"region": 2, "monument": "Lantern cairn", "monument_text": "every find pays %d%% more", "statue_percent": 80, "monument_percent": 120},
-	{"region": 3, "monument": "Standing stone", "monument_text": "tuned anomalies last %d%% longer", "statue_percent": 100, "monument_percent": 150},
-	{"region": 4, "monument": "Dome of charts", "monument_text": "the best phase adds %d%% to the whole run", "statue_percent": 120, "monument_percent": 180},
-	{"region": 5, "monument": "Spire of surges", "monument_text": "spells deal %d%% more", "statue_percent": 140, "monument_percent": 210},
-	{"region": 6, "monument": "Great escapement", "monument_text": "orders repeat for %d%% more", "statue_percent": 160, "monument_percent": 240},
-	{"region": 7, "monument": "Tablet of rules", "monument_text": "restored rocks pay %d%% more", "statue_percent": 180, "monument_percent": 270},
-	{"region": 8, "monument": "The Last Anvil", "monument_text": "every Hazard answered adds %d%% to the whole run", "statue_percent": 200, "monument_percent": 300},
+	{"region": 0, "colossus": "Gate arch", "colossus_text": "armour counts for %d%% less against you", "effigy_percent": 40, "colossus_percent": 60},
+	{"region": 1, "colossus": "Great chimney", "colossus_text": "Refine pays %d%% more", "effigy_percent": 60, "colossus_percent": 90},
+	{"region": 2, "colossus": "Lantern cairn", "colossus_text": "every find pays %d%% more", "effigy_percent": 80, "colossus_percent": 120},
+	{"region": 3, "colossus": "Standing stone", "colossus_text": "tuned anomalies last %d%% longer", "effigy_percent": 100, "colossus_percent": 150},
+	{"region": 4, "colossus": "Dome of charts", "colossus_text": "the best phase adds %d%% to the whole run", "effigy_percent": 120, "colossus_percent": 180},
+	{"region": 5, "colossus": "Spire of surges", "colossus_text": "spells deal %d%% more", "effigy_percent": 140, "colossus_percent": 210},
+	{"region": 6, "colossus": "Great escapement", "colossus_text": "orders repeat for %d%% more", "effigy_percent": 160, "colossus_percent": 240},
+	{"region": 7, "colossus": "Tablet of rules", "colossus_text": "restored rocks pay %d%% more", "effigy_percent": 180, "colossus_percent": 270},
+	{"region": 8, "colossus": "The Last Anvil", "colossus_text": "every Hazard answered adds %d%% to the whole run", "effigy_percent": 200, "colossus_percent": 300},
 ]
 
 ## The fifty subthemes, five floors each (see docs/WORLD_THEMES.md). `built` means the backdrop is drawn.
@@ -289,18 +289,18 @@ const SUBTHEMES: Array[Dictionary] = [
 
 # --- Places --------------------------------------------------------------------------------
 
-## Statues of a region are open once the player has reached it.
-static func statues_open(region: int, deepest_region: int) -> bool:
+## Effigies of a region are open once the player has reached it.
+static func effigies_open(region: int, deepest_region: int) -> bool:
 	return region >= 0 and region <= deepest_region
 
-## Percent a Statue gives: tier 0 cast, 1 tempered, 2 hallowed.
-static func statue_percent(region: int, tier: int) -> int:
-	return MARKS[region].statue_percent * STATUE_TIERS[tier].mult
+## Percent an Effigy gives: tier 0 cast, 1 tempered, 2 hallowed.
+static func effigy_percent(region: int, tier: int) -> int:
+	return MARKS[region].effigy_percent * EFFIGY_TIERS[tier].mult
 
 ## Ore price of the nth purchase (0-based) of a tier in a world: a fortieth of the world's ore
 ## scale, growing 1.4 times per purchase, times the tier's cost factor.
-static func statue_cost(region: int, tier: int, nth: int) -> float:
-	return ore_scale(region) * 0.025 * pow(1.4, nth) * STATUE_TIERS[tier].cost
+static func effigy_cost(region: int, tier: int, nth: int) -> float:
+	return ore_scale(region) * 0.025 * pow(1.4, nth) * EFFIGY_TIERS[tier].cost
 
 static func region_index_of_floor(floor_number: int) -> int:
 	return clampi((floor_number - 1) / REGION_FLOORS, 0, REGIONS.size() - 1)

@@ -1,12 +1,12 @@
 extends RefCounted
-## Every Statue of every world, with all its effects. Data and pure rules; nothing reads it yet and
+## Every Effigy of every world, with all its effects. Data and pure rules; nothing reads it yet and
 ## every number is a placeholder. The rules (tiers, order, price) are in content/region_gates.gd
 ## and docs/REGION_GATES.md.
 ##
-## Each Statue has a main effect (a percent that grows with the world and the tier) and a second
-## effect (a count that grows with the tier). A hallowed Statue adds a third effect: an option,
-## not a number. No Statue is repeated: the Hollow has the nine kinds, each later world has
-## its own six. A world opens its Statues, but their effects apply in every world.
+## Each Effigy has a main effect (a percent that grows with the world and the tier) and a second
+## effect (a count that grows with the tier). A hallowed Effigy adds a third effect: an option,
+## not a number. No Effigy is repeated: the Hollow has the nine kinds, each later world has
+## its own six. A world opens its Effigies, but their effects apply in every world.
 const Gates = preload("res://content/region_gates.gd")
 
 const SHORT: Array[String] = ["Hollow", "Ember", "Reach", "Resonant", "Astral", "Rift", "Clockwork", "Origin", "Forge"]
@@ -24,8 +24,8 @@ const KINDS: Array[Dictionary] = [
 	{"key": "refine", "noun": "Alloyer", "second": "Reforge keeps +%d%% of cogs", "ten": true, "third": "Refine may be run on two ores at once"},
 ]
 
-## The kinds' main effects are in Gates.STATUE_KINDS (same order).
-## World Statues: the main effect is in Gates.WORLD_STATUES (same order of key); these add the rest.
+## The kinds' main effects are in Gates.EFFIGY_KINDS (same order).
+## World Effigies: the main effect is in Gates.WORLD_EFFIGIES (same order of key); these add the rest.
 const WORLD_EXTRAS: Dictionary = {
 	"stoker": ["Furnace Line limit +%d", "a Furnace Line may burn two fuels"],
 	"vent": ["vent warning time +%d seconds", "one vent per row is harmless"],
@@ -77,15 +77,15 @@ const WORLD_EXTRAS: Dictionary = {
 	"keeper": ["every limit +%d", "one system is kept at full for a run"],
 }
 
-## All Statues of a world, in order: the nine kinds (Hollow only), then the world's own six. Each: name, main text
+## All Effigies of a world, in order: the nine kinds (Hollow only), then the world's own six. Each: name, main text
 ## (with %d), second text (with %d), third text, and whether the second count is shown times ten.
-static func statues(region: int) -> Array[Dictionary]:
+static func effigies(region: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for i in range(Gates.STATUE_KINDS.size() if region == 0 else 0):
+	for i in range(Gates.EFFIGY_KINDS.size() if region == 0 else 0):
 		var kind: Dictionary = KINDS[i]
 		out.append({"key": "%s_%d" % [kind.key, region], "name": "%s %s" % [SHORT[region], kind.noun],
-			"main": Gates.STATUE_KINDS[i].text, "second": kind.second, "third": kind.third, "ten": kind.get("ten", false)})
-	for w in Gates.WORLD_STATUES:
+			"main": Gates.EFFIGY_KINDS[i].text, "second": kind.second, "third": kind.third, "ten": kind.get("ten", false)})
+	for w in Gates.WORLD_EFFIGIES:
 		if w.region == region:
 			var x: Array = WORLD_EXTRAS[w.key]
 			out.append({"key": w.key, "name": w.name, "main": w.text, "second": x[0], "third": x[1], "ten": false})
@@ -96,10 +96,10 @@ static func second_count(region: int, tier: int, ten: bool) -> int:
 	var n := (tier + 1) * (1 + region / 2)
 	return n * 10 if ten else n
 
-## The effect lines of one Statue at a tier (0 cast, 1 tempered, 2 hallowed).
+## The effect lines of one Effigy at a tier (0 cast, 1 tempered, 2 hallowed).
 static func effects(region: int, index: int, tier: int) -> Array[String]:
-	var s: Dictionary = statues(region)[index]
-	var lines: Array[String] = [s.main % Gates.statue_percent(region, tier), s.second % second_count(region, tier, s.ten)]
+	var s: Dictionary = effigies(region)[index]
+	var lines: Array[String] = [s.main % Gates.effigy_percent(region, tier), s.second % second_count(region, tier, s.ten)]
 	if tier >= 2:
 		lines.append(s.third)
 	return lines
