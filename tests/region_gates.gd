@@ -32,6 +32,11 @@ func _initialize() -> void:
 		f.append("nine statues in three tiers")
 	if Gates.statues_open(3, 2) or not Gates.statues_open(3, 3) or Gates.statue_percent(1, 2, 10) != 180:
 		f.append("statue world gate or percent")
+	if Gates.statue_count(0) != 9 or Gates.statue_count(1) != 11 or Gates.statue_count(8) != 11:
+		f.append("statue counts per world")
+	for w in Gates.WORLD_STATUES:
+		if w.region < 1 or w.region > 8:
+			f.append("world statue region %s" % w.key)
 	# Guardians 10 to 82: every one has a reward, floors in order, relief adds to four quarters.
 	var floors := 0
 	for g in range(10, 83):
