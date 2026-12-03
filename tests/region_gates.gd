@@ -44,7 +44,7 @@ func _initialize() -> void:
 	for r in range(Gates.REGIONS.size()):
 		if Gates.colossus_cost(r) <= Gates.effigy_cost(r, 2, Gates.effigy_count(r) - 1):
 			f.append("colossus costs more than any one effigy step %d" % r)
-		if r > 1 and Gates.colossus_cost(r) <= Gates.colossus_cost(r - 1):
+		if r > 0 and Gates.colossus_cost(r) <= Gates.colossus_cost(r - 1):
 			f.append("colossus cost rises by world %d" % r)
 	var names := {}
 	for r in range(Gates.REGIONS.size()):
