@@ -5,6 +5,7 @@ extends Control
 ## takes no input. The middle stays dark so that rocks read clearly.
 
 const Shapes = preload("res://art/shapes.gd")
+const Lit = preload("res://art/lit.gd")
 const Palette = preload("res://art/palette.gd")
 const Materials = preload("res://content/materials.gd")
 const Organic = preload("res://art/organic.gd")
@@ -110,6 +111,9 @@ func _draw() -> void:
 		Subthemes.hint(self, near.other, open_area(), floor_number, near.share)
 	Subthemes.draw(self, place(), open_area(), floor_number)
 	_draw_growth()
+	# One warm pool from the upper left, then the edges fall into the dark.
+	Lit.halo(self, size * Vector2(0.18, 0.1), size.x * 0.7, Palette.AMBER, 0.05)
+	Lit.vignette(self, Rect2(Vector2.ZERO, size))
 
 ## Courses of cut blocks, barely lighter than the dark behind them.
 func _draw_masonry() -> void:

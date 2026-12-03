@@ -44,3 +44,20 @@ static func halo(canvas: CanvasItem, at: Vector2, radius: float, colour: Color, 
 	for i in range(4):
 		var t := float(i + 1) / 4.0
 		canvas.draw_circle(at, radius * (1.25 - 0.7 * t + 0.0), Color(colour, strength * t * 0.6))
+
+## Darkens the edges of a rectangle with four gradient bands, so the middle stays clear.
+## `band` is the fraction of the shorter side the dark reaches in; `strength` is the edge alpha.
+static func vignette(canvas: CanvasItem, area: Rect2, band: float = 0.22, strength: float = 0.5) -> void:
+	var depth := minf(area.size.x, area.size.y) * band
+	var dark := Color(0.0, 0.0, 0.0, strength)
+	var clear := Color(0.0, 0.0, 0.0, 0.0)
+	var a := area.position
+	var b := area.end
+	var corners := [
+		[PackedVector2Array([a, Vector2(b.x, a.y), Vector2(b.x, a.y + depth), Vector2(a.x, a.y + depth)]), [dark, dark, clear, clear]],
+		[PackedVector2Array([Vector2(a.x, b.y - depth), Vector2(b.x, b.y - depth), b, Vector2(a.x, b.y)]), [clear, clear, dark, dark]],
+		[PackedVector2Array([a, Vector2(a.x + depth, a.y), Vector2(a.x + depth, b.y), Vector2(a.x, b.y)]), [dark, clear, clear, dark]],
+		[PackedVector2Array([Vector2(b.x - depth, a.y), Vector2(b.x, a.y), b, Vector2(b.x - depth, b.y)]), [clear, dark, dark, clear]],
+	]
+	for band_part in corners:
+		canvas.draw_polygon(band_part[0], PackedColorArray(band_part[1]))
