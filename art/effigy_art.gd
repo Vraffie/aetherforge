@@ -80,6 +80,7 @@ static func _build(key: String, region: int, tier: int) -> Array:
 		for i in range(4):
 			var at := Vector2(0, -0.28) + Vector2.from_angle(TAU * i / 4.0 + 0.8) * 0.97
 			out.append(_part(_poly([at.x, at.y - 0.07, at.x + 0.04, at.y, at.x, at.y + 0.07, at.x - 0.04, at.y]), GOLD.lightened(0.3)))
+	var back_at := out.size()
 	# Plinth: three steps, corner studs and a name slot.
 	out.append(_rect(-0.7, 0.9, 0.7, 0.98, IRON_DARK.darkened(0.2), trim))
 	out.append(_rect(-0.62, 0.8, 0.62, 0.9, IRON_DARK, trim))
@@ -194,6 +195,80 @@ static func _build(key: String, region: int, tier: int) -> Array:
 			out.append(_part(_poly([x - 0.03, -0.46, x, -0.54, x + 0.03, -0.46]), GOLD))
 		out.append(_part(Shapes.ring(8, 0.09, 0.0, Vector2(-0.46, -0.1)), GOLD.darkened(0.15)))
 		out.append(_part(Shapes.ring(8, 0.09, 0.0, Vector2(0.46, -0.1)), GOLD.darkened(0.3)))
+	var back := _back_layer(h, world, tier, body_fill)
+	for i in range(back.size()):
+		out.insert(back_at + i, back[i])
+	out.append_array(_front_detail(key, h, world, tier, body_fill, look_held))
+	return out
+
+## Behind the figure: a cape (or wings, or a standing slab) with folds, so the silhouette reads from afar.
+static func _back_layer(h: int, world: Color, tier: int, body_fill: Color) -> Array:
+	var cloth := body_fill.darkened(0.5)
+	var out: Array = []
+	match (h / 7) % 3:
+		0: # Cape.
+			out.append(_part(_poly([-0.42, -0.1, 0.42, -0.1, 0.62, 0.74, -0.62, 0.74]), cloth, Color.TRANSPARENT if tier == 0 else world.darkened(0.2)))
+			for x in [-0.4, -0.2, 0.0, 0.2, 0.4]:
+				out.append(_bar(Vector2(x * 0.5, -0.04), Vector2(x * 1.3, 0.72), 0.03, cloth.darkened(0.3)))
+			out.append(_part(_poly([-0.62, 0.66, 0.62, 0.66, 0.62, 0.74, -0.62, 0.74]), cloth.lightened(0.12)))
+		1: # Folded wings.
+			out.append(_part(_poly([-0.3, -0.1, -0.86, -0.5, -0.8, 0.1, -0.5, 0.5, -0.3, 0.4]), cloth))
+			out.append(_part(_poly([0.3, -0.1, 0.86, -0.5, 0.8, 0.1, 0.5, 0.5, 0.3, 0.4]), cloth.darkened(0.2)))
+			for i in range(4):
+				var y := -0.35 + i * 0.2
+				out.append(_bar(Vector2(-0.34, -0.05 + i * 0.1), Vector2(-0.8, y), 0.025, cloth.lightened(0.14)))
+				out.append(_bar(Vector2(0.34, -0.05 + i * 0.1), Vector2(0.8, y), 0.025, cloth.lightened(0.04)))
+		_: # A standing slab behind, with a carved arch.
+			out.append(_part(_poly([-0.5, 0.72, -0.5, -0.3, -0.25, -0.62, 0.25, -0.62, 0.5, -0.3, 0.5, 0.72]), cloth))
+			out.append(_part(_poly([0.0, -0.62, 0.25, -0.62, 0.5, -0.3, 0.5, 0.72, 0.0, 0.72]), cloth.darkened(0.25)))
+			out.append(_bar(Vector2(-0.38, 0.6), Vector2(-0.38, -0.25), 0.02, cloth.lightened(0.2)))
+			out.append(_bar(Vector2(0.38, 0.6), Vector2(0.38, -0.25), 0.02, cloth.lightened(0.1)))
+	return out
+
+## In front of everything: hands, a brooch, rim light, chisel marks, cracks (more on cast, none on
+## hallowed) and runes along the plinth. Scatter uses the art hash, never gameplay RNG.
+static func _front_detail(key: String, h: int, world: Color, tier: int, body_fill: Color, look_held: int) -> Array:
+	var out: Array = []
+	var glow := GOLD if tier == 2 else world.lightened(0.35)
+	var seed := h * 13 + 5
+	# Hands: a fist at the held piece and an open hand on the other side.
+	var fist := Vector2(0.5, 0.5) if look_held == 0 else (Vector2(-0.5, 0.2) if look_held == 1 else (Vector2(0.52, 0.16) if look_held == 2 else Vector2(-0.62, 0.3)))
+	out.append(_part(Shapes.ring(6, 0.07, 0.0, fist), body_fill.lightened(0.2)))
+	for i in range(3):
+		out.append(_bar(fist + Vector2(-0.03 + i * 0.03, 0.03), fist + Vector2(-0.03 + i * 0.03, 0.09), 0.02, body_fill.darkened(0.2)))
+	var open_hand := Vector2(-0.4, 0.5) if look_held != 1 and look_held != 3 else Vector2(0.4, 0.5)
+	out.append(_part(Shapes.ring(5, 0.06, 0.0, open_hand), body_fill.lightened(0.14)))
+	for i in range(4):
+		out.append(_bar(open_hand + Vector2(-0.04 + i * 0.027, 0.02), open_hand + Vector2(-0.05 + i * 0.033, 0.1), 0.015, body_fill.darkened(0.1)))
+	# Brooch at the throat.
+	out.append(_part(Shapes.ring(6, 0.045, 0.0, Vector2(0, -0.07)), glow.darkened(0.1)))
+	# Rim light: a bright thin edge down the left of the body and the plinth.
+	out.append(_bar(Vector2(-0.36, -0.08), Vector2(-0.5, 0.7), 0.02, body_fill.lightened(0.45)))
+	out.append(_bar(Vector2(-0.54, 0.74), Vector2(-0.54, 0.98), 0.015, body_fill.lightened(0.3)))
+	# Chisel marks and cracks: many on cast iron, a few on tempered, none on hallowed.
+	var count := 9 if tier == 0 else (4 if tier == 1 else 0)
+	for i in range(count):
+		var at := Vector2(-0.38 + 0.76 * Shapes.noise(seed, i * 3), -0.02 + 0.72 * Shapes.noise(seed, i * 3 + 1))
+		var turn := TAU * Shapes.noise(seed, i * 3 + 2)
+		out.append(_bar(at, at + Vector2.from_angle(turn) * (0.05 + 0.05 * Shapes.noise(seed, i + 40)), 0.012, body_fill.darkened(0.55)))
+	if tier == 0: # One long crack across the plinth.
+		out.append(_bar(Vector2(-0.4, 0.9), Vector2(-0.3, 0.97), 0.012, Palette.VOID))
+	# Runes along the plinth: six small marks in the world's light, unique to the Effigy.
+	for i in range(6):
+		var on := Shapes.noise(seed, 60 + i) > 0.35
+		var x := -0.5 + i * 0.2
+		var c := glow if tier > 0 else IRON.lightened(0.05)
+		if on:
+			out.append(_bar(Vector2(x, 0.92), Vector2(x + 0.06, 0.96), 0.015, c))
+			out.append(_bar(Vector2(x + 0.06, 0.92), Vector2(x, 0.96), 0.015, c))
+		else:
+			out.append(_bar(Vector2(x, 0.94), Vector2(x + 0.07, 0.94), 0.015, c))
+	# Tempered and hallowed: a faint ring of light on the ground and sparks drifting up.
+	if tier >= 1:
+		out.append(_bar(Vector2(-0.66, 0.99), Vector2(0.66, 0.99), 0.03, glow.darkened(0.3)))
+		for i in range(5):
+			var p := Vector2(-0.8 + 1.6 * Shapes.noise(seed, 80 + i), -0.7 + 1.5 * Shapes.noise(seed, 90 + i))
+			out.append(_part(_poly([p.x, p.y - 0.035, p.x + 0.02, p.y, p.x, p.y + 0.035, p.x - 0.02, p.y]), glow.lightened(0.15)))
 	return out
 
 ## One Colossus: a great piece with the world's own silhouette (region 0 to 8). Courses of stone,
@@ -243,8 +318,62 @@ static func colossus_parts(region: int) -> Array:
 				for x in [-0.62, 0.62]:
 					out.append(_part(_poly([x - 0.04, -0.2, x + 0.04, -0.2, x + 0.04, 0.0, x - 0.04, 0.0]), glow.darkened(0.3)))
 				out.append(_part(Shapes.ring(8, 0.1, 0.0, Vector2(0, 0.55)), glow.darkened(0.2)))
+		out.append_array(_colossus_variant(region, world, line, glow, stone, dark))
+		out.append_array(_colossus_extras(region, world, line, glow, stone, dark))
 		_cache[id] = out
 	return _cache[id]
+
+## What makes each of the nine Colossi its own: the base form (arch, tower or stones, by region % 3) gets
+## a second element by region / 3 (plain, flank spires, or a crowned top with buttresses) and a front emblem
+## with region + 3 sides and as many rays, so no two Colossi share a silhouette or a mark.
+static func _colossus_variant(region: int, world: Color, line: Color, glow: Color, stone: Color, dark: Color) -> Array:
+	var out: Array = []
+	var v := region / 3
+	if v == 1:
+		for side in [-1.0, 1.0]:
+			out.append(_part(_poly([side * 0.82, 0.75, side * 0.86, -0.1, side * 0.92, -0.5, side * 0.98, -0.1, side * 1.02, 0.75]), stone.lightened(0.06), line))
+			out.append(_part(_poly([side * 0.92, -0.5, side * 0.98, -0.1, side * 1.02, 0.75, side * 0.95, 0.75]), dark))
+			out.append(_part(Shapes.ring(6, 0.04, 0.0, Vector2(side * 0.92, -0.56)), glow))
+	elif v == 2:
+		out.append(_part(_poly([-0.3, -0.85, -0.2, -1.0, -0.1, -0.88, 0.0, -1.06, 0.1, -0.88, 0.2, -1.0, 0.3, -0.85]), stone.lightened(0.12), line))
+		for side in [-1.0, 1.0]:
+			out.append(_part(_poly([side * 0.5, 0.75, side * 0.7, 0.2, side * 0.78, 0.2, side * 0.78, 0.75]), stone.darkened(0.1), line))
+			out.append(_bar(Vector2(side * 0.6, 0.6), Vector2(side * 0.74, 0.3), 0.02, glow.darkened(0.3)))
+	var sides := region + 3
+	out.append(_part(Shapes.ring(sides, 0.075, 0.0, Vector2(0, 0.62)), glow.darkened(0.1), line))
+	for i in range(sides):
+		var a := TAU * i / sides - PI / 2
+		out.append(_bar(Vector2(0, 0.62) + Vector2.from_angle(a) * 0.09, Vector2(0, 0.62) + Vector2.from_angle(a) * 0.15, 0.015, glow))
+	return out
+
+## Around and on a Colossus: side braziers with flames, banners, cracks, lit seams, rubble and sparks.
+static func _colossus_extras(region: int, world: Color, line: Color, glow: Color, stone: Color, dark: Color) -> Array:
+	var out: Array = []
+	var seed := region * 17 + 3
+	for side in [-1.0, 1.0]:
+		var x: float = side * 0.96
+		out.append(_part(_poly([x - 0.06, 0.75, x - 0.04, 0.25, x + 0.04, 0.25, x + 0.06, 0.75]), stone.darkened(0.15), line))
+		out.append(_part(_poly([x - 0.1, 0.25, x + 0.1, 0.25, x + 0.07, 0.15, x - 0.07, 0.15]), stone.lightened(0.1), line))
+		out.append(_part(_poly([x - 0.06, 0.15, x, -0.04 - 0.04 * Shapes.noise(seed, int(side) + 5), x + 0.06, 0.15]), glow.darkened(0.15)))
+		out.append(_part(_poly([x - 0.03, 0.15, x, 0.04, x + 0.03, 0.15]), Color.WHITE.darkened(0.25)))
+		out.append(_bar(Vector2(x, -0.1), Vector2(x + side * 0.03, -0.22), 0.015, glow))
+	# Banners hung from the front on two cords.
+	out.append(_bar(Vector2(-0.62, 0.0), Vector2(0.62, 0.0), 0.02, dark.darkened(0.3)))
+	for x in [-0.4, 0.4]:
+		out.append(_part(_poly([x - 0.1, 0.0, x + 0.1, 0.0, x + 0.1, 0.3, x, 0.22, x - 0.1, 0.3]), world.darkened(0.4), line))
+		out.append(_part(Shapes.ring(5, 0.035, 0.0, Vector2(x, 0.09)), glow))
+	# Cracks, lit seams and chips of rubble.
+	for i in range(7):
+		var at := Vector2(-0.7 + 1.4 * Shapes.noise(seed, i * 2), -0.5 + 1.2 * Shapes.noise(seed, i * 2 + 1))
+		out.append(_bar(at, at + Vector2.from_angle(TAU * Shapes.noise(seed, i + 30)) * 0.08, 0.014, Palette.VOID))
+	for i in range(4):
+		var at := Vector2(-0.8 + 1.6 * Shapes.noise(seed, 50 + i), 0.78)
+		out.append(_part(_poly([at.x - 0.05, 0.76, at.x + 0.05, 0.76, at.x + 0.02, 0.7, at.x - 0.03, 0.71]), stone.lightened(0.1 * i)))
+	for i in range(6):
+		var p := Vector2(-0.9 + 1.8 * Shapes.noise(seed, 70 + i), -1.0 + 1.3 * Shapes.noise(seed, 80 + i))
+		out.append(_part(_poly([p.x, p.y - 0.04, p.x + 0.025, p.y, p.x, p.y + 0.04, p.x - 0.025, p.y]), glow.lightened(0.15)))
+	out.append(_bar(Vector2(-0.8, 0.99), Vector2(0.8, 0.99), 0.03, world.darkened(0.2)))
+	return out
 
 static func _draw_parts(canvas: CanvasItem, list: Array, center: Vector2, radius: float) -> void:
 	if radius <= 0.0:
