@@ -86,7 +86,14 @@ static func _build(id: String, variant: int) -> Array:
 			var oval := ring(16, 1.0)
 			for i in range(oval.size()):
 				oval[i] *= Vector2(1.0, 0.34)
-			return [_part(oval, Color(0, 0, 0, 0.35))]
+			# Three stacked ovals: dark in the middle and fading toward the rim.
+			var out: Array = [_part(oval, Color(0, 0, 0, 0.14))]
+			for scale in [0.74, 0.46]:
+				var inner := PackedVector2Array()
+				for point in oval:
+					inner.append(point * scale)
+				out.append(_part(inner, Color(0, 0, 0, 0.16)))
+			return out
 		# Skill tree nodes differ in outline as well as colour: a ticked hexagon,
 		# a double hexagon, a single hexagon, and a square with a padlock.
 		"skill.owned":
