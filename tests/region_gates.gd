@@ -33,7 +33,7 @@ func _initialize() -> void:
 		f.append("nine statues in three tiers")
 	if Gates.statues_open(3, 2) or not Gates.statues_open(3, 3) or Gates.statue_percent(1, 2) != 180:
 		f.append("statue world gate or percent")
-	if Gates.statue_count(0) != 9 or Gates.statue_count(1) != 15 or Gates.statue_count(8) != 15:
+	if Gates.statue_count(0) != 9 or Gates.statue_count(1) != 6 or Gates.statue_count(8) != 6:
 		f.append("statue counts per world")
 	for w in Gates.WORLD_STATUES:
 		if w.region < 1 or w.region > 8:

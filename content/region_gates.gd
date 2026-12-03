@@ -214,7 +214,7 @@ const WORLD_STATUES: Array[Dictionary] = [
 
 ## How many Statues a region holds.
 static func statue_count(region: int) -> int:
-	var n := STATUE_KINDS.size()
+	var n := STATUE_KINDS.size() if region == 0 else 0
 	for w in WORLD_STATUES:
 		if w.region == region:
 			n += 1
