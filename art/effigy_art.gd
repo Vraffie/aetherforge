@@ -38,6 +38,8 @@ const COMBOS := 108 # 3 bodies x 3 heads x 4 held pieces x 3 chest marks.
 ## Effigy in the list a different look.
 static func combo(key: String) -> int:
 	var n := order().find(key)
+	if n < 0 and key.ends_with("_0"): # The Hollow's kinds are keyed with the region.
+		n = order().find(key.trim_suffix("_0"))
 	return (maxi(n, 0) * 5) % COMBOS
 
 static func _world_color(region: int) -> Color:
