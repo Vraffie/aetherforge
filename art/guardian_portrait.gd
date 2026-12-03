@@ -8,6 +8,7 @@ const Roster = preload("res://content/guardian_roster.gd")
 const Element = preload("res://art/guardian_element.gd")
 const Organic = preload("res://art/organic.gd")
 const Lit = preload("res://art/lit.gd")
+const Shapes = preload("res://art/shapes.gd")
 const FRAME: float = 1.0 / 30.0
 const STILL_TIME: float = 2.3 # The frame that Reduced motion holds.
 const BREATH_SECONDS: float = 4.5
@@ -181,6 +182,38 @@ static func geometry(index: int) -> Array:
 
 static var _grown: Dictionary = {}
 
+## Surface detail on one plate, placed from the guardian and plate numbers only: a bright rim on the edges that
+## face the light, a seam across the plate, two rivets and a few scratches.
+func _surface(points: PackedVector2Array, fill: Color, extent: float, seed: int) -> void:
+	var count := points.size()
+	if count < 3:
+		return
+	var middle := Vector2.ZERO
+	for point in points:
+		middle += point
+	middle /= count
+	var span := 0.0
+	for point in points:
+		span = maxf(span, point.distance_to(middle))
+	if span < extent * 0.05:
+		return
+	for i in range(count):
+		var a := points[i]
+		var b := points[(i + 1) % count]
+		var out := (b - a).orthogonal().normalized()
+		if out.dot(middle - a) > 0.0:
+			out = -out
+		if out.dot(Vector2(-0.7, -0.7)) > 0.35:
+			draw_line(a, b, fill.lightened(0.45) * Color(1, 1, 1, 0.7), 1.5, true)
+	draw_line(points[0].lerp(middle, 0.15), points[count / 2].lerp(middle, 0.15), fill.darkened(0.4) * Color(1, 1, 1, 0.6), 1.0, true)
+	if span > extent * 0.1:
+		for k in range(2):
+			draw_circle(points[k * 2 % count].lerp(middle, 0.4), maxf(extent * 0.011, 1.0), fill.lightened(0.3))
+		for k in range(3):
+			var at := middle + Vector2(Shapes.noise(seed, k * 2) - 0.5, Shapes.noise(seed, k * 2 + 1) - 0.5) * span
+			var turn := TAU * Shapes.noise(seed, k + 9)
+			draw_line(at, at + Vector2.from_angle(turn) * span * 0.18, fill.darkened(0.55) * Color(1, 1, 1, 0.55), 1.0, true)
+
 ## The parts as they are drawn: geometry() with its edges and corners grown over.
 static func grown(index: int) -> Array:
 	if not _grown.has(index):
@@ -232,6 +265,7 @@ func _draw() -> void:
 		draw_set_transform(base+Vector2(extent*0.05,extent*0.02),0.0,Vector2(1.0,0.16))
 		draw_circle(Vector2.ZERO,wide,Color(0.0,0.0,0.0,0.16*t))
 		draw_set_transform(Vector2.ZERO)
+	var part_index := 0
 	for part in parts:
 		var points := PackedVector2Array()
 		for point in part.points:
@@ -243,6 +277,9 @@ func _draw() -> void:
 		if part.tone == 2 and not defeated:
 			Lit.halo(self,points[0].lerp(points[points.size()/2],0.5),extent*0.35,accent,0.22)
 		draw_polygon(points,Lit.tones(fill,Lit.shade(points)))
+		if part.tone < 2:
+			_surface(points,fill,extent,guardian*37+part_index)
+		part_index += 1
 		points.append(points[0])
 		draw_polyline(points,P.TEXT_DIM if part.tone==1 else P.EDGE,1.0,true)
 	var risen := PackedVector2Array()
