@@ -74,6 +74,13 @@ is a rule change, not a percentage of everything, from three families per region
 (27 families, six tiers, amounts linear in the tier). A run holds one slot per
 region reached and keeps them until the next Reforge.
 
+## Statues and Monuments
+
+These are buffs only. No Work, Seal or guardian reward asks for one, so they never gate
+progress. Each region adds a Statue (steady, bought with the region's ore) and a Monument
+(bigger, built once). Strength grows with the region from +40% / +60% in the Hollow to
++200% / +300% in the Last Forge. Data: `MARKS` in `content/region_gates.gd`.
+
 ## Numbers and pacing
 
 Works amounts grow by about 15 times per region (`ore_scale`): thousands in the

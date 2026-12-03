@@ -16,6 +16,18 @@ func _initialize() -> void:
 			f.append("tier steps at %s" % region.key)
 	if next != Gates.LAST_FLOOR + 1 or Gates.REGIONS[0].pressure != 0:
 		f.append("regions end at %d" % (next - 1))
+	# Statues and Monuments: one pair per region, strength rising, and never a gate.
+	if Gates.MARKS.size() != Gates.REGIONS.size():
+		f.append("one statue and monument per region")
+	for i in range(Gates.MARKS.size()):
+		var m: Dictionary = Gates.MARKS[i]
+		if m.region != i or m.monument_percent <= m.statue_percent:
+			f.append("marks at region %d" % i)
+		if i > 0 and (m.statue_percent <= Gates.MARKS[i - 1].statue_percent or m.monument_percent <= Gates.MARKS[i - 1].monument_percent):
+			f.append("marks should rise at region %d" % i)
+	for w in Gates.WORKS:
+		if "statue" in w.text.to_lower() or "monument" in w.text.to_lower():
+			f.append("a Work must not ask for statues or monuments: %s" % w.key)
 	# Guardians 10 to 82: every one has a reward, floors in order, relief adds to four quarters.
 	var floors := 0
 	for g in range(10, 83):
