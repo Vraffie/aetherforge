@@ -15,7 +15,7 @@ static func noise(variant: int, index: int) -> float:
 static func parts(id: String, variant: int = 0) -> Array:
 	var key := "%s:%d" % [id, variant]
 	if not _cache.has(key):
-		var built := _build(id, variant)
+		var built := _build(id, variant) + _extra(id, variant)
 		for part in built:
 			if not part.has("shade"):
 				part["shade"] = Lit.shade(part.points) # Parts made outside _part, such as the ores.
@@ -36,6 +36,88 @@ static func draw(canvas: CanvasItem, id: String, center: Vector2, radius: float,
 		if part.line.a > 0.0:
 			canvas.draw_polyline(part.loop, (accent.lightened(0.4) if recolor else part.line) * tint, 1.5 / radius)
 	canvas.draw_set_transform(Vector2.ZERO)
+
+static func _extra(id: String, variant: int) -> Array:
+	# Second detail layer drawn over the base silhouette: rivets, seams, glints.
+	var P := Palette
+	var out: Array = []
+	match id:
+		"cave.boulder":
+			for i in range(3): # Pits and a pale chipped edge.
+				out.append(_part(_rock(variant + 40 * i, 5, 0.12 + 0.06 * noise(variant, i), Vector2(-0.4 + 0.4 * i, 0.3 * noise(variant, 20 + i))), P.VOID.lightened(0.05)))
+			out.append(_part(_poly([-0.55, -0.35, -0.2, -0.62, 0.1, -0.6, -0.2, -0.5]), P.EDGE.lightened(0.2)))
+		"chest.cache", "chest.coffer":
+			for i in range(4): # Rivets along the lid.
+				out.append(_part(ring(4, 0.05, 0.0, Vector2(-0.66 + 0.44 * i, -0.52 if id == "chest.cache" else -0.28)), P.TEXT_DIM))
+		"chest.geode":
+			for i in range(5): # Facets and glints on the crystals.
+				out.append(_part(_crystal(Vector2(-0.45 + 0.22 * i, 0.3 + 0.06 * noise(variant, i)), 0.14 + 0.08 * noise(variant, 5 + i), 0.5 - 0.25 * i), P.TEAL, P.TEXT))
+		"automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker":
+			# Chest plate with a vent, shoulder bolts and a glowing eye.
+			out.append(_part(_poly([-0.22, -0.2, 0.22, -0.2, 0.18, 0.14, -0.18, 0.14]), P.NAVY, P.TEXT_DIM))
+			for i in range(3):
+				out.append(_part(_poly([-0.12, -0.12 + 0.09 * i, 0.12, -0.12 + 0.09 * i, 0.12, -0.08 + 0.09 * i, -0.12, -0.08 + 0.09 * i]), P.VOID))
+			for side in [-1.0, 1.0]:
+				out.append(_part(ring(6, 0.06, 0.0, Vector2(0.34 * side, -0.32)), P.TEXT_DIM))
+				out.append(_part(ring(5, 0.045, 0.0, Vector2(0.28 * side, 0.3)), P.TEXT_DIM))
+			out.append(_part(ring(4, 0.05, 0.0, Vector2(0, -0.86 if id != "automaton.scholar" else -0.82)), P.TEXT))
+		"skill.owned", "skill.ready", "skill.short":
+			for i in range(6): # A stud on every corner of the hexagon.
+				out.append(_part(ring(4, 0.07, 0.0, Vector2.from_angle(PI / 6 + TAU * i / 6.0) * 0.9), P.TEXT if id != "skill.short" else P.STONE_LIGHT))
+			if id == "skill.ready": # Spark above the node: open to buy.
+				out.append(_part(_poly([0, -0.2, 0.08, 0.0, 0, 0.2, -0.08, 0.0]), P.AMBER))
+		"skill.locked":
+			for i in range(4):
+				out.append(_part(ring(4, 0.06, 0.0, Vector2.from_angle(TAU * i / 4.0) * 0.82), P.EDGE.lightened(0.2)))
+			out.append(_part(ring(4, 0.06, 0.0, Vector2(0, 0.22)), P.VOID)) # Keyhole.
+		"bastion.turret":
+			for i in range(3): # Barrel ribs, a muzzle brake and a glowing core.
+				out.append(_part(_bar(Vector2(0.28 + 0.2 * i, -0.15), Vector2(0.28 + 0.2 * i, 0.15), 0.05), P.TEXT_DIM))
+			out.append(_part(_poly([0.9, -0.17, 1.05, -0.2, 1.05, 0.2, 0.9, 0.17]), P.STONE))
+			out.append(_part(ring(6, 0.1, 0.0), P.TEXT))
+			for i in range(6):
+				out.append(_part(ring(4, 0.04, 0.0, Vector2.from_angle(TAU * i / 6.0) * 0.38), P.TEXT_DIM))
+		"enemy.wraith":
+			out.append(_part(ring(3, 0.1, 0.0, Vector2(0.38, 0)), P.DANGER.lightened(0.4))) # Eye.
+			for side in [-1.0, 1.0]: # Trailing barbs and a dark mid-ridge.
+				out.append(_part(_poly([-0.5, 0.18 * side, -0.9, 0.3 * side, -0.62, 0.08 * side]), P.DANGER.darkened(0.2)))
+			out.append(_part(_bar(Vector2(0.7, 0), Vector2(-0.4, 0), 0.05), P.VOID))
+			for i in range(3):
+				out.append(_part(ring(4, 0.04 + 0.02 * noise(variant, i), 0.0, Vector2(-0.2 + 0.2 * i, 0.16 * (1.0 if i % 2 == 0 else -1.0))), P.TEXT_DIM))
+		"bastion.platform":
+			for i in range(4):
+				out.append(_part(ring(4, 0.04 + 0.02 * noise(variant, i), 0.0, Vector2(-0.4 + 0.27 * i, -0.15 + 0.3 * noise(variant, 7 + i))), P.TEXT_DIM))
+		"heirloom.compass":
+			for i in range(12): # Bezel ticks.
+				var a := TAU * i / 12.0
+				out.append(_part(_bar(Vector2.from_angle(a) * 0.78, Vector2.from_angle(a) * (0.9 if i % 3 == 0 else 0.84), 0.035), P.TEXT_DIM))
+			out.append(_part(ring(6, 0.08), P.TEXT))
+		"heirloom.maul":
+			for i in range(4): # Grain on the haft and a band on the head.
+				out.append(_part(_bar(Vector2(-0.04, 0.0 + 0.2 * i), Vector2(0.04, 0.1 + 0.2 * i), 0.02), P.VOID))
+			out.append(_part(_bar(Vector2(-0.5, -0.7), Vector2(0.5, -0.7), 0.05), P.TEXT_DIM))
+		"heirloom.ledger":
+			for i in range(5): # Ruled lines and a ribbon.
+				out.append(_part(_bar(Vector2(-0.45 + 0.1, -0.5 + 0.2 * i), Vector2(0.5, -0.5 + 0.2 * i), 0.02), P.TEXT_DIM))
+			out.append(_part(_poly([0.2, 0.4, 0.3, 0.4, 0.3, 0.8, 0.25, 0.7, 0.2, 0.8]), P.TEAL))
+		"heirloom.anvil":
+			out.append(_part(_bar(Vector2(-0.4, 0.62), Vector2(0.4, 0.62), 0.04), P.TEXT_DIM))
+			for side in [-1.0, 1.0]:
+				out.append(_part(ring(5, 0.045, 0.0, Vector2(0.3 * side, 0.8)), P.TEXT_DIM))
+		"heirloom.lantern":
+			for i in range(3): # Cage bars and a ring handle.
+				out.append(_part(_bar(Vector2(-0.3 + 0.3 * i, -0.45), Vector2(-0.3 + 0.3 * i, 0.5), 0.025), P.TEAL))
+			out.append(_part(ring(8, 0.16, 0.0, Vector2(0, -0.82)), P.TEXT_DIM))
+		_:
+			if id.begins_with("heirloom.") or id.begins_with("nav.") or id.begins_with("icon."):
+				# A glint and two chips so no icon is a flat silhouette.
+				out.append(_part(_poly([-0.5, -0.62, -0.38, -0.5, -0.5, -0.38, -0.62, -0.5]), P.TEXT))
+				out.append(_part(_poly([0.52, 0.5, 0.6, 0.58, 0.52, 0.66, 0.44, 0.58]), P.TEXT_DIM))
+	return out
+
+static func _bar(a: Vector2, b: Vector2, width: float) -> PackedVector2Array:
+	var side := (b - a).orthogonal().normalized() * width * 0.5
+	return PackedVector2Array([a - side, a + side, b + side, b - side])
 
 static func _part(points: PackedVector2Array, fill: Color, line: Color = Color.TRANSPARENT) -> Dictionary:
 	var loop := points.duplicate()
