@@ -5,13 +5,13 @@ extends RefCounted
 ##
 ## Each Statue has a main effect (a percent that grows with the world and the tier) and a second
 ## effect (a count that grows with the tier). A hallowed Statue adds a third effect: an option,
-## not a number. Statues are unique to their world: the same nine kinds exist in every world but
-## each world names and tunes its own, and worlds after the Hollow add six more.
+## not a number. No Statue is repeated: the Hollow has the nine kinds, each later world has
+## its own six. A world opens its Statues, but their effects apply in every world.
 const Gates = preload("res://content/region_gates.gd")
 
 const SHORT: Array[String] = ["Hollow", "Ember", "Reach", "Resonant", "Astral", "Rift", "Clockwork", "Origin", "Forge"]
 
-## The nine kinds every world has. `second` takes the count; `ten` means the count is shown times ten (a percent).
+## The nine kinds of the Hollow. `second` takes the count; `ten` means the count is shown times ten (a percent).
 const KINDS: Array[Dictionary] = [
 	{"key": "strike", "noun": "Delver", "second": "tool level limit +%d", "third": "a fourth boon offered at each subtheme"},
 	{"key": "ore", "noun": "Hauler", "second": "bag size +%d%%", "ten": true, "third": "ore pairs sometimes drop a second pair"},
@@ -77,11 +77,11 @@ const WORLD_EXTRAS: Dictionary = {
 	"keeper": ["every limit +%d", "one system is kept at full for a run"],
 }
 
-## All Statues of a world, in order: nine kinds then the world's own six. Each: name, main text
+## All Statues of a world, in order: the nine kinds (Hollow only), then the world's own six. Each: name, main text
 ## (with %d), second text (with %d), third text, and whether the second count is shown times ten.
 static func statues(region: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for i in range(Gates.STATUE_KINDS.size()):
+	for i in range(Gates.STATUE_KINDS.size() if region == 0 else 0):
 		var kind: Dictionary = KINDS[i]
 		out.append({"key": "%s_%d" % [kind.key, region], "name": "%s %s" % [SHORT[region], kind.noun],
 			"main": Gates.STATUE_KINDS[i].text, "second": kind.second, "third": kind.third, "ten": kind.get("ten", false)})
