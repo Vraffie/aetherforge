@@ -1,7 +1,7 @@
 extends Control
 ## The Hollow behind the rocks: an old forge cut into columnar basalt, with iron
 ## braces and bronze rivets. Each of the ten ore layers adds its own growths along
-## the edges and its own slow motion. Flat shapes only, mostly neutral, and it
+## the edges and its own slow motion. Shapes shaded by the one light in art/lit.gd, mostly neutral, and it
 ## takes no input. The middle stays dark so that rocks read clearly.
 
 const Shapes = preload("res://art/shapes.gd")

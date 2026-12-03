@@ -1,8 +1,8 @@
 extends RefCounted
 ## What grows on a guardian and what moves around it. The ten with a layer in the
 ## mine are themed on its ore. The rest take one of eight art-only themes, ten
-## guardians to each, since the mine has nothing below them yet. Flat shapes only:
-## no gradients, blur or glow. Everything is a function of the time given, so one
+## guardians to each, since the mine has nothing below them yet. Shapes are shaded by the one
+## light in art/lit.gd. Everything is a function of the time given, so one
 ## time always draws the same picture and Reduced motion can hold a single frame.
 const P = preload("res://art/palette.gd")
 const Materials = preload("res://content/materials.gd")

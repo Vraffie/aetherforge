@@ -1,0 +1,39 @@
+extends RefCounted
+## One light for the whole game: a warm key from the upper left. A polygon is shaded
+## by how far each corner sits toward the light, so a face is brighter at its upper
+## left and darker at its lower right. Everything here is a pure function of the
+## geometry and the colour, so art stays deterministic and tests can compare it.
+const LIGHT := Vector2(-0.6, -0.8) # Where the light comes from, as a unit vector.
+const LIFT := 0.16 # How much brighter the corner nearest the light is.
+const DEEPEN := 0.26 # How much darker the corner farthest from it is.
+
+## One value in -1..1 for each corner: +1 faces the light, -1 faces away. The corners
+## are measured from the middle of the polygon and scaled by its widest reach, so a
+## big shape and a small one are shaded alike.
+static func shade(points: PackedVector2Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	if points.is_empty():
+		return out
+	var middle := Vector2.ZERO
+	for point in points:
+		middle += point
+	middle /= points.size()
+	var reach := 0.0001
+	for point in points:
+		reach = maxf(reach, point.distance_to(middle))
+	for point in points:
+		out.append(clampf((point - middle).dot(LIGHT) / reach, -1.0, 1.0))
+	return out
+
+## The colour at one shade value. The alpha is kept.
+static func tone(colour: Color, value: float) -> Color:
+	var shaded := colour.lightened(value * LIFT) if value >= 0.0 else colour.darkened(-value * DEEPEN)
+	shaded.a = colour.a
+	return shaded
+
+## One colour per corner, for draw_polygon.
+static func tones(colour: Color, values: PackedFloat32Array) -> PackedColorArray:
+	var out := PackedColorArray()
+	for value in values:
+		out.append(tone(colour, value))
+	return out
