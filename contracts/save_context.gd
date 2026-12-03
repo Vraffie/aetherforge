@@ -16,5 +16,6 @@ func advance(ticks:int)->void:
 	if has("advance"):_ports.advance.call(ticks)
 func credit_away(ticks:int)->void:
 	if has("credit_away"):_ports.credit_away.call(ticks)
+func idle(seconds:int)->int:return int(_ports.idle.call(seconds)) if has("idle") else 0
 func copy_file(from:String,to:String)->bool:return has("copy") and _ports.copy.call(from,to)==true
 func move_file(from:String,to:String)->bool:return has("move") and _ports.move.call(from,to)==true

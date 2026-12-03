@@ -792,6 +792,10 @@ static func save_context(factory:Callable,source=null,copy:Callable=Callable(),m
 		ports["away"]=func(on):source.ventures.farm.set_away(source,on)
 		ports["advance"]=func(ticks):source.advance(ticks)
 		ports["credit_away"]=func(ticks):source.clock.credit_away(ticks)
+		ports["idle"]=func(seconds):
+			var paid:int=source.bastion.idle_gain(seconds)
+			source.stats.add("marks",paid)
+			return paid
 	return SaveContext.new(ports)
 
 static func save_ready(source)->bool:

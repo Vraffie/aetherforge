@@ -1,6 +1,7 @@
 extends "res://art/mine_floor.gd"
 # Same input and state contract as MineFloor; original flat drafting geometry.
 const HollowBackdrop = preload("res://art/hollow_backdrop.gd")
+const Lit = preload("res://art/lit.gd")
 var backdrop := HollowBackdrop.new()
 var draws_notice: bool = false:
 	set(value):
@@ -45,15 +46,20 @@ func _draw() -> void:
 	for i in range(nodes.size()):
 		var at := rock_position(i)
 		if nodes[i] <= 0:
-			draw_line(at-Vector2(r*0.4,0),at+Vector2(r*0.5,2),Palette.EDGE,1)
+			Shapes.draw(self, "ore.rubble", at, r * 0.8, floor_number * 100 + i)
 			continue
-		Shapes.draw(self, Shapes.OreShapes.id_for(Materials.tier_of(floor_number)), at, r, floor_number * 100 + i)
+		Shapes.draw(self, "ore.shadow", at + Vector2(0, r * 0.72), r)
+		Lit.halo(self, at, r * 1.3, Palette.ORES[Materials.tier_of(floor_number)])
+		var offset := Vector2.ZERO
+		if shake.has(i) and not reduced_motion:
+			offset.x = sin(shake[i] * 90.0) * 3.0
+		Shapes.draw(self, Shapes.OreShapes.id_for(Materials.tier_of(floor_number)), at + offset, r, floor_number * 100 + i)
 		if i in reached:
 			draw_rect(Rect2(at-Vector2.ONE*(r+3),Vector2.ONE*(r+3)*2),Color(Palette.AMBER,0.45),false,1)
 		if nodes[i] < max_hp:
-			_draw_damage(at,r,floor_number*100+i,nodes[i])
+			_draw_damage(at + offset,r,floor_number*100+i,nodes[i])
 		if i < lode_marks.size() and lode_marks[i] >= 0:
-			_draw_lode(at,r,lode_marks[i])
+			_draw_lode(at + offset,r,lode_marks[i])
 		if i == hovered or (keyboard and has_focus() and cursor == i):
 			draw_rect(Rect2(at-Vector2.ONE*(r+5),Vector2.ONE*(r+5)*2),Palette.AMBER,false,1)
 			var track := Rect2(at+Vector2(-r,r+8),Vector2(r*2,2))
@@ -67,9 +73,12 @@ func _draw() -> void:
 		draw_multiline_string_outline(words, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 14, -1, 6, Palette.VOID)
 		draw_multiline_string(words, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 14, -1, Palette.AMBER)
 	for popup in popups:
-		var at := rock_position(popup.index)+Vector2(-r,-r-8)
+		var rise: float = 0.0 if reduced_motion else 24.0*popup.age/POPUP_LIFE
+		var at := rock_position(popup.index)+Vector2(-r,-r-8-rise)
 		var alpha: float = 1.0-popup.age/POPUP_LIFE
-		draw_string(font,at,popup.text,HORIZONTAL_ALIGNMENT_CENTER,r*2,18 if popup.crit else 14,Color(Palette.AMBER if popup.crit else Palette.TEXT,alpha))
+		var size_px: int = 18 if popup.crit else 14
+		draw_string_outline(font,at,popup.text,HORIZONTAL_ALIGNMENT_CENTER,r*2,size_px,4,Color(Palette.VOID,alpha))
+		draw_string(font,at,popup.text,HORIZONTAL_ALIGNMENT_CENTER,r*2,size_px,Color(Palette.AMBER if popup.crit else Palette.TEXT,alpha))
 func _draw_crew() -> void:
 	for unit in range(automata_worn.size()):
 		var at := automaton_position(unit)
