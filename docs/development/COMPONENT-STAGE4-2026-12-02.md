@@ -10,7 +10,7 @@ work stays on hold. Each step is one verified commit; values live in
 |---|---|---|
 | 4a | Mossbinder on the Farm bench | done, below |
 | 4b | Vent jackets in Jobs | done, below |
-| 4c | Banked fuel and the Automatons tank | not started |
+| 4c | Banked fuel and the Automatons tank | done, below |
 | 4d | Combustion tuning | not started |
 
 ## 4a — Mossbinder
@@ -53,6 +53,20 @@ work stays on hold. Each step is one verified commit; values live in
   (`Jobs.chain_jobs()`), not stored in the constant table, so tools can change a
   number. The `JOBS` table and its bytes are untouched.
 - **Save:** version 7, envelope 1, content 15, no new key.
+
+## 4c — Banked fuel and the tank
+
+- **Recipe:** 1 basic fuel, 1 Mossbinder and 1 Vent jacket make 1 Banked fuel in 2
+  hours (144000 ticks), in the Supplies fuel section, behind the same chain gate.
+  Payment is atomic (the `inputs` form); one more run may queue, no batching.
+- **Tank:** the Automatons hold at most 8 Banked fuel (`banked_tank`). Held fuel plus
+  every run still running, queued or waiting to collect must fit, or the run does not
+  start and nothing is paid. Fuel held above the tank (a tuned-down tank) is never
+  taken away. No capacity can be bought with Banked fuel.
+- **Use:** none yet; 4d spends it, so the resource map lists it as awaiting use.
+- **Save:** a new wallet currency `banked`, kept through a Reforge; an older build
+  drops it. Version 7, envelope 1, content 15.
+- **Check:** `tests/chain_banked.gd` (gate, payment, short inputs, tank, reload).
 
 ## Checks
 

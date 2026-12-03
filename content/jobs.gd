@@ -58,6 +58,10 @@ static func chain_jobs() -> Array:
 			"ticks": Chains.jacket_first_ticks, "later": Chains.jacket_later_ticks, "queue": 1,
 			"inputs": [{"id": "item:mossbinder", "amount": Chains.jacket_binder}, {"id": "cogs", "amount": Chains.jacket_cogs}],
 			"reward": {"jackets": Chains.jacket_yield}},
+		{"id": "banked", "section": "fuel", "title": "Banked fuel", "kind": "work", "chain": true,
+			"ticks": Chains.banked_ticks, "queue": 1, "tank": "banked",
+			"inputs": [{"id": "fuel", "amount": Chains.banked_fuel}, {"id": "item:mossbinder", "amount": Chains.banked_binder}, {"id": "jackets", "amount": Chains.banked_jackets}],
+			"reward": {"banked": Chains.banked_yield}},
 	]
 
 static func all_jobs() -> Array:
