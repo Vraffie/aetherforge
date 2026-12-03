@@ -133,7 +133,7 @@ func _work_row(s, entry: Dictionary) -> Dictionary:
 		lines.append("Gives %s.%s" % [items_text(s, amounts(s, entry, entry.reward)), " May bring a find." if entry.has("events") else ""])
 	for effect in entry.get("while", {}):
 		lines.append("While it runs: %s." % Effects.effect_text(effect, entry["while"][effect]))
-	var cost: Variant = entry.inputs if entry.has("inputs") else entry.get("cost", {})
+	var cost: Variant = _provider.price(s.jobs_context(), entry) if _provider != null else entry.get("cost", {})
 	var spell: bool = entry.has("cool")
 	lines.append("%s %s%s." % ["Lasts" if spell else "Takes", time_text(duration(s, entry)), "" if cost.is_empty() else ", costs " + items_text(s, cost)])
 	if spell:

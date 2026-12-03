@@ -39,3 +39,36 @@ static var banked_ticks: int = 144000
 # The Automatons tank: the most Banked fuel held, counting runs still to collect.
 # A run that would not fit is not started, and nothing held is ever taken away.
 static var banked_tank: int = 8
+
+# --- tunable: Combustion tuning (Jobs, Machines section) -------------------------
+
+# Levels of the track, and the automaton damage each gives, in percent. At level 0 it
+# is exactly neutral. Raise the percent: Combustion is worth more.
+static var combustion_levels: int = 24
+static var combustion_percent: int = 1
+# Install clocks in ticks: eight hours the first time, four hours every time after.
+static var combustion_first_ticks: int = 576000
+static var combustion_later_ticks: int = 288000
+# Cost of level L: Banked fuel base + ceil(L / fuel_per); Cinderite bars ceil(L / cinder_per);
+# Kilnsteel ceil(L / steel_per); and a later alloy ceil(L / alloy_per) from level 7 (Gravebrass),
+# 13 (Wyrmglass) and 19 (Crownmetal). Raise a divisor: that part gets cheaper.
+# The most Banked fuel one level may ask must stay within the tank, or it can never be paid.
+static var combustion_fuel_base: int = 1
+static var combustion_fuel_per: int = 6
+static var combustion_cinder_per: int = 3
+static var combustion_steel_per: int = 8
+static var combustion_alloy_per: int = 6
+
+static func _up(amount: int, per: int) -> int:
+	return (amount + per - 1) / maxi(per, 1)
+
+# What installing this level costs, as ledger inputs (level 1 is the first install).
+static func combustion_inputs(level: int) -> Array:
+	var lines: Array = [
+		{"id": "banked", "amount": combustion_fuel_base + _up(level, combustion_fuel_per)},
+		{"id": "bar0", "amount": _up(level, combustion_cinder_per)},
+		{"id": "bar10", "amount": _up(level, combustion_steel_per)},
+	]
+	if level > 6:
+		lines.append({"id": "bar%d" % (11 + mini((level - 7) / 6, 2)), "amount": _up(level, combustion_alloy_per)})
+	return lines

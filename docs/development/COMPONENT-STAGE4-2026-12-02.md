@@ -11,7 +11,7 @@ work stays on hold. Each step is one verified commit; values live in
 | 4a | Mossbinder on the Farm bench | done, below |
 | 4b | Vent jackets in Jobs | done, below |
 | 4c | Banked fuel and the Automatons tank | done, below |
-| 4d | Combustion tuning | not started |
+| 4d | Combustion tuning | done, below |
 
 ## 4a — Mossbinder
 
@@ -63,7 +63,7 @@ work stays on hold. Each step is one verified commit; values live in
   every run still running, queued or waiting to collect must fit, or the run does not
   start and nothing is paid. Fuel held above the tank (a tuned-down tank) is never
   taken away. No capacity can be bought with Banked fuel.
-- **Use:** none yet; 4d spends it, so the resource map lists it as awaiting use.
+- **Use:** Combustion tuning spends it (4d).
 - **Save:** a new wallet currency `banked`, kept through a Reforge; an older build
   drops it. Version 7, envelope 1, content 15.
 - **Check:** `tests/chain_banked.gd` (gate, payment, short inputs, tank, reload).
@@ -75,3 +75,13 @@ one tick short, the yield, the 20-item limit, short Lampmoss and short Cinderite
 changing nothing, save and reload mid-run, cancel, and the stock after a save. Full
 check PASS, 92 suites, Godot 4.4.1. Seed-77 two-cycle handoff pacing is identical to
 the Stage 3 evidence (15.2 and 7.0 minutes). No human playtest, no device check.
+
+## 4d — Combustion tuning
+
+A chain job in the Workshop machines section, behind the same chain gate. Each run installs one level, one at a time, up to 24 levels. The first install takes eight hours and each later one four. The level is a wallet currency, `combustion`, so a Reforge keeps it and saves already carry it.
+
+- **Cost of level L:** Banked fuel `1 + ceil(L/6)` (2 to 5, always within the tank of 8), Cinderite `ceil(L/3)`, Kilnsteel `ceil(L/8)`, and from level 7 a later alloy of `ceil(L/6)`: Gravebrass at 7–12, Wyrmglass at 13–18, Crownmetal at 19–24.
+- **Effect:** automaton damage rises 1% per level, applied after every other damage factor. Level 0 is exactly neutral and level 24 gives +24%.
+- **How it prices:** a `scaled` job entry asks `Chains.combustion_inputs(level + 1)`, counting runs still to collect. Payment, refunds and offline credit use the shared resource ledger.
+- **Tunables:** `combustion_*` in `content/balance/chains.gd`.
+- **Test:** `tests/chain_combustion.gd`.
