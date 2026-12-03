@@ -1,5 +1,6 @@
 extends SceneTree
 const Gates = preload("res://content/region_gates.gd")
+const Statues = preload("res://content/region_statues.gd")
 
 func _initialize() -> void:
 	var f: Array[String] = []
@@ -39,6 +40,20 @@ func _initialize() -> void:
 			f.append("world statue region %s" % w.key)
 	if Gates.statue_cost(1, 1, 0) <= Gates.statue_cost(1, 0, 8) or Gates.statue_cost(1, 2, 0) <= Gates.statue_cost(1, 1, 8):
 		f.append("statue costs rise by tier")
+	var names := {}
+	for r in range(Gates.REGIONS.size()):
+		var list := Statues.statues(r)
+		if list.size() != Gates.statue_count(r):
+			f.append("statue list size at region %d" % r)
+		for i in range(list.size()):
+			if names.has(list[i].name):
+				f.append("duplicate statue name %s" % list[i].name)
+			names[list[i].name] = true
+			if Statues.effects(r, i, 0).size() != 2 or Statues.effects(r, i, 1).size() != 2 or Statues.effects(r, i, 2).size() != 3:
+				f.append("statue effects %s" % list[i].name)
+	for w in Gates.WORLD_STATUES:
+		if not Statues.WORLD_EXTRAS.has(w.key):
+			f.append("world statue extras %s" % w.key)
 	# Guardians 10 to 82: every one has a reward, floors in order, relief adds to four quarters.
 	var floors := 0
 	for g in range(10, 83):
