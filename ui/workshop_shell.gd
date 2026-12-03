@@ -74,6 +74,7 @@ var tools_view: VBoxContainer
 var finds_view: VBoxContainer
 var crew_view: VBoxContainer
 var drawer_buttons: Dictionary = {}
+var drawer_title: Label
 var guide_button: Button
 var equipment_buttons: Dictionary = {}
 var equipment_category: String = "Upgrades"
@@ -414,7 +415,9 @@ func _build_inspector() -> void:
 	inspector_box.border_color = P.EDGE
 	inspector_box.border_width_left = 1
 	var inspector_column := _column(inspector,12)
+	drawer_title = _label(inspector_column,"Tools",20,P.TEXT)
 	var tabs_row := _row(inspector_column,0)
+	tabs_row.hide() # Each section has its own page. The menu tiles pick which one opens.
 	for title in ["Tools","Finds","Crew"]:
 		var button := _button(tabs_row,title,_show_drawer.bind(title),"TabButton")
 		button.toggle_mode = true
@@ -499,6 +502,7 @@ func panel_shown() -> bool:
 
 func _show_drawer(title: String) -> void:
 	_tab = title
+	drawer_title.text = title
 	tools_view.visible = title == "Tools"
 	finds_view.visible = title == "Finds"
 	crew_view.visible = title == "Crew"
