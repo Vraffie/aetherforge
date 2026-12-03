@@ -74,6 +74,9 @@ var tools_view: VBoxContainer
 var finds_view: VBoxContainer
 var crew_view: VBoxContainer
 var drawer_buttons: Dictionary = {}
+var tabs_row: HBoxContainer
+var drawer_stack: VBoxContainer
+var screen_hosts: Dictionary = {} # Screen id to the page that holds that view on a phone.
 var guide_button: Button
 var equipment_buttons: Dictionary = {}
 var equipment_category: String = "Upgrades"
@@ -414,7 +417,8 @@ func _build_inspector() -> void:
 	inspector_box.border_color = P.EDGE
 	inspector_box.border_width_left = 1
 	var inspector_column := _column(inspector,12)
-	var tabs_row := _row(inspector_column,0)
+	# Beside the mine the panel keeps its tabs. On a phone each section is its own screen.
+	tabs_row = _row(inspector_column,0)
 	for title in ["Tools","Finds","Crew"]:
 		var button := _button(tabs_row,title,_show_drawer.bind(title),"TabButton")
 		button.toggle_mode = true
@@ -426,6 +430,7 @@ func _build_inspector() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	inspector_column.add_child(scroll)
 	var stack := _column(scroll,16)
+	drawer_stack = stack
 	event_note = _label(stack,"",12,P.TEXT_DIM)
 	event_note.hide()
 	tools_view = _column(stack,4)
@@ -485,6 +490,9 @@ func _show_equipment(category: String) -> void:
 
 # Shows the panel over the mine on a phone. Elsewhere it is always beside it.
 func open_panel(title: String) -> void:
+	if stacked and screen_hosts.has(title.to_lower()):
+		screen_requested.emit(title.to_lower())
+		return
 	panel_open = true
 	_show_drawer(title)
 	_place_sheet()
@@ -499,11 +507,28 @@ func panel_shown() -> bool:
 
 func _show_drawer(title: String) -> void:
 	_tab = title
-	tools_view.visible = title == "Tools"
-	finds_view.visible = title == "Finds"
-	crew_view.visible = title == "Crew"
+	_place_views()
 	for id in drawer_buttons:
 		drawer_buttons[id].set_pressed_no_signal(id == title)
+
+# `hosts` maps each section's screen id to the page that holds it on a phone.
+func set_screen_hosts(hosts: Dictionary) -> void:
+	screen_hosts = hosts
+	_place_views()
+
+# Beside the mine the three sections share the panel and one shows at a time. On a
+# phone each lives on its own screen and the panel is not used.
+func _place_views() -> void:
+	if not _built or screen_hosts.is_empty():
+		return
+	tabs_row.visible = not stacked
+	var views := {"Tools": tools_view, "Finds": finds_view, "Crew": crew_view}
+	for title in views:
+		var view: VBoxContainer = views[title]
+		var host: Control = screen_hosts[title.to_lower()] if stacked else drawer_stack
+		if view.get_parent() != host:
+			view.reparent(host, false)
+		view.visible = stacked or title == _tab
 
 # A turned phone can leave the frame at the taller size it needed for a moment.
 func _refit() -> void:
@@ -579,6 +604,7 @@ func _float_controls() -> void:
 		if not stacked:
 			floor_row.move_child(previous_button, 0)
 		world_column.move_child(floor_row, 1 if stacked else 2)
+	_place_views()
 	_place_sheet()
 
 # Each is set once to its final value: this runs on every game update.

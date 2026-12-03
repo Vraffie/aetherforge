@@ -43,8 +43,8 @@ Floors 1–240 are described in the themes draft.
 | 16 | The Worldheart | 451–480 | deep crimson |
 | — | The First Strike | 481–500 | white and ember, the opening colours |
 
-Accents stay accents over the neutral palette: flat shapes, no gradients, blur or
-glow, with a still frame under Reduced motion. The final colours need a contrast
+Accents stay accents over the neutral palette: shapes shaded by the one light
+(UI_DESIGN.md, "Lighting"), with a still frame under Reduced motion. The final colours need a contrast
 and colour-vision check, because 17 accents cannot all be told apart by hue. Shape
 and motion must identify a region as well.
 

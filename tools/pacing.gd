@@ -445,7 +445,7 @@ func _tiers(options: Dictionary) -> void:
 	if not table.is_empty():
 		builds = [""] + table.keys() # An empty loadout first.
 	for build in builds:
-		for tier in range(1, Bastion.MAX_TIER + 1):
+		for tier in range(1, Bastion.OPEN_TIERS + 1):
 			if probe.has_method("workshop_max_for"):
 				most = probe.workshop_max_for(tier)
 			var row := {"mode": "tier", "automated": true, "build": build, "tier": tier, "power": power, "ward": ward, "most_workshop": most}
@@ -488,10 +488,10 @@ func _ladder(options: Dictionary) -> void:
 		seconds += ticks
 		b.retire()
 		_cheapest(b)
-		if b.unlocked_tier() > opened or b.best()[Bastion.MAX_TIER - 1] >= 25:
+		if b.unlocked_tier() > opened or b.best()[Bastion.OPEN_TIERS - 1] >= 25:
 			opened = b.unlocked_tier()
 			print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best(), "workshop": b.workshop()["force"], "marks": b.marks()}))
-			if b.best()[Bastion.MAX_TIER - 1] >= 25:
+			if b.best()[Bastion.OPEN_TIERS - 1] >= 25:
 				return
 	print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best(), "stopped": true}))
 

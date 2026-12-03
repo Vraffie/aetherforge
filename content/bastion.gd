@@ -3,14 +3,27 @@ extends RefCounted
 # Charge, and a permanent workshop bought with Marks. Integer state at 20 ticks/s.
 # Enemy curves follow the candidates in docs/GAME_DESIGN.md; the rest is provisional.
 const LIMIT: int = 9223372036854775807
-const STATS: Array[String] = ["force", "tempo", "bulwark", "plating", "mend", "salvage"]
-const CATEGORIES: Dictionary = {"Attack": ["force", "tempo"], "Defense": ["bulwark", "plating", "mend"], "Utility": ["salvage"]}
+# The first six are in every save; LATER_STATS are optional ids that an older save lacks.
+const LATER_STATS: Array[String] = ["precision", "split", "barbs", "bounty", "interest", "luck"]
+const STATS: Array[String] = ["force", "tempo", "bulwark", "plating", "mend", "salvage", "precision", "split", "barbs", "bounty", "interest", "luck"]
+const CATEGORIES: Dictionary = {"Attack": ["force", "tempo", "precision", "split"], "Defense": ["bulwark", "plating", "mend", "barbs"], "Utility": ["salvage", "bounty", "interest", "luck"]}
+# A copy of a stat-to-level table without the later stats that are still 0.
+static func without_unused(levels: Dictionary) -> Dictionary:
+	var out := levels.duplicate()
+	for stat in LATER_STATS:
+		if out.get(stat, 0) == 0:
+			out.erase(stat)
+	return out
+
+# Stats that add to a loadout effect: [effect, amount per level, most it adds].
+const STAT_EFFECTS: Dictionary = {"precision": ["crit", 1, 60], "split": ["scatter", 1, 50], "barbs": ["thorns", 2, 300]}
 # Permanent workshop levels: a base cap, raised by every tier that opens.
 const WORKSHOP_BASE_MAX: int = 20
 const WORKSHOP_PER_TIER: int = 3
-const WORKSHOP_TOP: int = WORKSHOP_BASE_MAX + WORKSHOP_PER_TIER * (MAX_TIER - 1)
+const WORKSHOP_TOP: int = WORKSHOP_BASE_MAX + WORKSHOP_PER_TIER * (OPEN_TIERS - 1)
 const RUN_MAX: int = 40
-const MAX_TIER: int = 10
+const MAX_TIER: int = 20 # Tiers built: their rules, saves and records exist.
+const OPEN_TIERS: int = 10 # Tiers a player can reach. Raise it to open the next ones.
 const MAX_BEST: int = 1000000000 # Bounds what a save may hold; waves have no end.
 # [wave cleared, resource, amount per tier]. Each is paid once per tier. After
 # the last one, REPEAT is paid every MILESTONE_STEP waves, without end.
@@ -20,6 +33,12 @@ const REPEAT: Array = ["marks", 100]
 const TIER_UNLOCK_WAVE: int = 25
 const SPAWN_TICKS: int = 600
 const CLEANUP_TICKS: int = 300
+# Ticks one wave lasts when waves overlap (spawns still run over SPAWN_TICKS).
+const OVERLAP_TICKS: int = 750
+# The battle report: counters of a run, by where damage, Charge and harm came from.
+const REPORT_DEALT: Array[String] = ["shots", "crits", "scatter", "thorns", "drone"]
+const REPORT_CHARGE: Array[String] = ["kills", "bounty", "interest"]
+const REPORT_DEFENSE: Array[String] = ["shield", "hound"]
 const SPAWN_DISTANCE: int = 1000
 const ANGLE_STEPS: int = 3600
 const RANGE: int = 700
@@ -68,9 +87,25 @@ const RAID_FIRST: int = 21
 const RAID_LAST: int = 25
 const RAID_ELITE: int = 3
 const SPEEDS: Array[int] = [1, 2, 4]
+# Run speed unlocked by the Tempo upgrade, on top of SPEEDS.
+const FAST_SPEED: int = 8
+# Cinders: earned the first time a tenth wave is cleared past the tier's record, tier
+# times that tenth. They buy these upgrades; there is no other source.
+# cost: Cinders for level n is base * n. skips: waves of an already cleared stretch
+# that may be skipped in a run; headstart: waves a run begins past (4 a level, never
+# past the record).
+const CINDER_UPGRADES: Dictionary = {
+	"tempo": {"max": 1, "base": 5},
+	"skips": {"max": 4, "base": 6},
+	"headstart": {"max": 4, "base": 8},
+}
+const CINDER_ORDER: Array[String] = ["tempo", "skips", "headstart"]
+const HEADSTART_STEP: int = 4
+static func cinder_reward(wave_number: int, tier_number: int) -> int:
+	return tier_number * (wave_number / 10) if wave_number % 10 == 0 else 0
 const MAX_ENEMIES: int = 256 # Further spawns wait until there is room.
 # Spawn and stat rules a run was started with. A saved run keeps them.
-const RULES: String = "f3"
+const RULES: String = "f5"
 # Enemy growth by rules: per wave up to LATE_WAVE, per wave after it, and per
 # tier. "f1" is kept for runs saved under it: its upper tiers could not be cleared.
 const LATE_WAVE: int = 25
@@ -79,6 +114,13 @@ const CURVES: Dictionary = {
 	"f2": {"health": [1.12, 1.06, 1.31], "damage": [1.09, 1.04, 1.21]},
 	# The "f2" curves with the threats above and a loadout carried by each run.
 	"f3": {"health": [1.12, 1.06, 1.31], "damage": [1.09, 1.04, 1.21]},
+	# The "f3" threats and loadouts with a harder start: enemies toughen faster
+	# from the first wave and each tier is a bigger step up. Upgrades, cards and
+	# modules then ease it over time.
+	"f4": {"health": [1.135, 1.05, 1.30], "damage": [1.10, 1.035, 1.20]},
+	# The "f4" curves with waves that overlap: the next wave starts on its timer
+	# whether or not the field is clear.
+	"f5": {"health": [1.135, 1.05, 1.30], "damage": [1.10, 1.035, 1.20]},
 }
 const NO_KIT: Dictionary = {"targeting": "closest", "effects": {}}
 # Run counters of automatic powers and helpers, with the most each may hold.
@@ -104,7 +146,7 @@ static func _levels() -> Dictionary:
 
 static func _no_best() -> Array[int]:
 	var out: Array[int] = []
-	out.resize(MAX_TIER)
+	out.resize(OPEN_TIERS)
 	out.fill(0)
 	return out
 
@@ -126,13 +168,23 @@ static func _growth(curve: Array, wave_number: int, tier_number: int) -> float:
 	return pow(curve[0], wave_number - 1 - late) * pow(curve[1], late) * pow(curve[2], tier_number - 1)
 
 
+# Rules from "f5" on start each wave on a timer, whatever is left on the field.
+static func overlaps(ruleset: String) -> bool:
+	return ruleset == "f5"
+
+
+# Rules from "f3" on bring the threats, bosses and perks.
+static func _threats(ruleset: String) -> bool:
+	return ruleset != "f1" and ruleset != "f2"
+
+
 static func enemy_kind(wave_number: int, index: int, tier_number: int = 1, ruleset: String = RULES) -> String:
 	if index == enemy_count(wave_number) - 1:
 		if wave_number % 25 == 0:
-			return BOSSES[(wave_number / 25) % 3] if ruleset == "f3" else "boss"
+			return BOSSES[(wave_number / 25) % 3] if _threats(ruleset) else "boss"
 		if wave_number % 10 == 0:
 			return "elite"
-	if ruleset == "f3":
+	if _threats(ruleset):
 		var roll := spawn_step(tier_number, wave_number, index + 7919) % 100
 		for threat in THREATS:
 			if wave_number >= threat[1] and roll < threat[2]:
@@ -215,8 +267,41 @@ static func due_spawns(wave_number: int, ticks: int) -> int:
 
 # Whether a full field is holding enemies back.
 
+# Idle gain while the app is closed: Marks only, a quarter of what waves at half
+# the record would pay, one wave every 90 seconds. No record, Cinders or milestone moves.
+const IDLE_WAVE_SECONDS: int = 90
+const IDLE_DEPTH_PERCENT: int = 50
+const IDLE_PERCENT: int = 25
+
+static func idle_marks(seconds: int, record: int, tier_number: int) -> int:
+	if seconds <= 0 or record < 1:
+		return 0
+	var depth := maxi(1, record * IDLE_DEPTH_PERCENT / 100)
+	return (seconds / IDLE_WAVE_SECONDS) * wave_reward(depth, tier_number) * IDLE_PERCENT / 100
+
 static func wave_reward(wave_number: int, tier_number: int) -> int:
 	return tier_number * (1 + wave_number / 5)
 
 # Enemies still alive stay on the field when the cleanup time runs out.
 # Pays the wave once. The best record marks which milestones are already paid.
+
+# Every key of a battle report, in display order: "group.name".
+static func report_keys() -> Array[String]:
+	var out: Array[String] = []
+	for name in REPORT_DEALT:
+		out.append("dealt." + name)
+	for kind in KINDS:
+		out.append("taken." + kind)
+	for kind in KINDS:
+		out.append("slain." + kind)
+	for name in REPORT_CHARGE:
+		out.append("charge." + name)
+	for name in REPORT_DEFENSE:
+		out.append("defense." + name)
+	return out
+
+static func empty_report() -> Dictionary:
+	var out := {}
+	for key in report_keys():
+		out[key] = 0
+	return out

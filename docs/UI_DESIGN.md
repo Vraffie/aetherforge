@@ -224,8 +224,8 @@ the ore layer it closes: shapes grown on the body, and particles around it.
 | 27 | Voidtin | rimmed holes | rings drawn inward |
 | 30 | Hollowgold | gold crown and inlay | turning halo and glints |
 
-- The shared rules still hold: flat shapes, with no gradients, blur or glow. Fading
-  is plain opacity. The element colour is an accent, and the screen names the floor.
+- The shared rules still hold: shapes are shaded by the one light (see "Lighting"),
+  with no blur or glow behind readouts. Fading is plain opacity. The element colour is an accent, and the screen names the floor.
 
 Past floor 30 the mine has no layers, so the other 80 take one of eight themes made
 for the art alone, ten guardians to each. They name no world, ore or reward.
@@ -256,8 +256,8 @@ the tenth carries them everywhere.
 
 The mine of World 1 has its own backdrop (`art/hollow_backdrop.gd`): an old forge
 cut into columnar basalt, with soot-stained iron straps, bronze rivets and a
-sagging lintel. It follows the world view rules above: flat shapes, mostly
-neutral, no input.
+sagging lintel. It follows the world view rules above: shapes shaded by the one light,
+mostly neutral, no input.
 
 Each of the ten ore layers adds its own growths on the side walls, in its ore
 colour, and its own slow motion: vents, moss, pipes, blades, chains, studs, ribs,
@@ -290,7 +290,7 @@ palette, the type, the icons and the 48 px touch targets stay.
 - Panels, buttons, tabs and menu tiles are solid blocks: a dark outline, a deeper
   lip under the face and a light line along the top (`art/bevel.gd`). A pressed
   block loses its lip. Slots and progress bars are cut into the surface.
-- Depth comes from flat colours only. No gradients, blur or glow behind readouts.
+- Depth in chrome comes from the lip and outline. No gradients, blur or glow behind readouts.
 - The owner found the near-black behind menus too dark. Menu pages and full-screen
   overlays sit on `BACKDROP`; `VOID` stays for outlines, slots and bar tracks.
 - Phones: a compact top bar; a mine that fills the screen with cobbles and raised
@@ -344,3 +344,23 @@ floor depth or lifetime best. Show the next higher paying level and disclose the
 current XP cap when it is beyond it. Existing reset/retention disclosure and
 confirmation remain. No new screen or component style. The real 1206×2622 scaled
 portrait path covers unavailable/available level-based states and 48px targets.
+
+## 2026-12-03: Lighting
+
+The owner asked for shading and shaders. This replaces every earlier "flat shapes, no
+gradients, blur or glow" rule for the world view, art and icons. Chrome behind readouts
+stays quiet.
+
+- One light for the whole game: a warm ember key from the upper left (`art/lit.gd`).
+  Faces are lighter toward it and darker away from it. Never a second direction.
+- A DIM colour is the shaded side of its base colour, and now differs from it.
+- Allowed in the world and icons: per-vertex gradients, contact shadows, rim light in
+  the ore or theme colour, glow from things that give off light, shaders.
+- Still not allowed: blur or glow behind text and numbers, colour as the only cue,
+  anything that breaks Reduced motion (hold one still frame) or that needs a random
+  number (use `Shapes.noise` or an identity hash).
+- Low-end Android is the budget: gl_compatibility only, and effects can be turned off.
+
+## Shader effects
+
+`art/fx.gd` puts two canvas-item shaders (`art/shaders/`) behind and over the Hollow backdrop: drifting fog with a forge glow, and rising embers. Settings has an Effects choice (off, low, high), kept on the device; Reduced motion freezes the shader clock. The shaders read no screen texture and have no loops. `tests/fx.gd` checks the setting; `tests/fx_compile.gd` compiles them on a real renderer under xvfb in CI. Any new shader opts in through `Fx`, never straight onto a node.

@@ -34,6 +34,11 @@ func _build_ui() -> void:
 	mine_floor.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	tabs.reparent(workshop.pages_host)
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# The mine's sections are screens of their own after the menu page. They hold the views.
+	var hosts := {}
+	for id in Screens.MINE:
+		hosts[id] = _tab(tabs, Screens.MINE_TITLES[id])
+	workshop.set_screen_hosts(hosts)
 	# Real tactical action, anchored to the world view for both input methods.
 	keg_button.reparent(workshop.mine_host)
 	keg_button.custom_minimum_size = Vector2(128,48)
@@ -74,9 +79,10 @@ func _adapt_layout() -> void:
 	compact = size.x < 1000
 	workshop._arrange()
 
-# A Menu entry for one tab of the mine's panel.
+# A Menu entry for one section of the mine: its own screen on a phone, a tab of the panel beside the mine elsewhere.
 func _workshop_panel(tab: String) -> void:
-	_open_screen("excavation")
+	if not workshop.stacked:
+		_open_screen("excavation")
 	workshop.open_panel(tab)
 	_refresh_workshop()
 

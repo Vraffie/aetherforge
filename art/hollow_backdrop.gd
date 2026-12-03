@@ -1,14 +1,16 @@
 extends Control
 ## The Hollow behind the rocks: an old forge cut into columnar basalt, with iron
 ## braces and bronze rivets. Each of the ten ore layers adds its own growths along
-## the edges and its own slow motion. Flat shapes only, mostly neutral, and it
+## the edges and its own slow motion. Shapes shaded by the one light in art/lit.gd, mostly neutral, and it
 ## takes no input. The middle stays dark so that rocks read clearly.
 
 const Shapes = preload("res://art/shapes.gd")
+const Lit = preload("res://art/lit.gd")
 const Palette = preload("res://art/palette.gd")
 const Materials = preload("res://content/materials.gd")
 const Organic = preload("res://art/organic.gd")
 const Subthemes = preload("res://art/hollow_subthemes.gd")
+const Fx = preload("res://art/fx.gd")
 
 ## One entry for each ore layer, in the order of content/materials.gd.
 const LAYERS: Array[Dictionary] = [
@@ -41,12 +43,15 @@ func _init() -> void:
 	show_behind_parent = true
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	resized.connect(_redraw)
+	# Fog under the specks, embers over them; both belong to the effects setting.
+	Fx.overlay(self, "fog")
 	# A child of its own, so that moving specks do not redraw the stonework.
 	_motes = Control.new()
 	_motes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_motes.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_motes.draw.connect(_draw_motes)
 	add_child(_motes)
+	Fx.overlay(self, "embers")
 
 func show_floor(value: int) -> void:
 	if value != floor_number:
@@ -110,6 +115,9 @@ func _draw() -> void:
 		Subthemes.hint(self, near.other, open_area(), floor_number, near.share)
 	Subthemes.draw(self, place(), open_area(), floor_number)
 	_draw_growth()
+	# One warm pool from the upper left, then the edges fall into the dark.
+	Lit.halo(self, size * Vector2(0.18, 0.1), size.x * 0.7, Palette.AMBER, 0.05)
+	Lit.vignette(self, Rect2(Vector2.ZERO, size))
 
 ## Courses of cut blocks, barely lighter than the dark behind them.
 func _draw_masonry() -> void:

@@ -63,6 +63,8 @@ const ACTIONS: Dictionary = {
 	"trial_stop": {},
 	"tactics": {"op": TYPE_STRING, "id": TYPE_STRING},
 	"upgrade_defense": {"stat": TYPE_STRING},
+	"buy_cinder_upgrade": {"id": TYPE_STRING},
+	"skip_wave": {},
 	"buy_automaton": {},
 	"upgrade_automata": {"id": TYPE_STRING},
 	"buy_shell": {"id": TYPE_STRING},
@@ -87,7 +89,7 @@ const ACTIONS: Dictionary = {
 	"provision_away": {"on": TYPE_BOOL},
 }
 # These are saved as soon as they succeed. The rest wait for the timed save.
-const SAVE_NOW: Array[String] = ["open_coffer", "venture_raise", "venture_equip", "venture_upgrade", "tactics", "goal_claim", "trial_start", "trial_stop", "venture_start", "venture_collect", "venture_trade", "venture_repeat", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen", "farm_plant", "farm_harvest", "farm_replant", "farm_uproot", "provision_craft", "provision_cancel", "provision_use", "provision_away"]
+const SAVE_NOW: Array[String] = ["open_coffer", "venture_raise", "venture_equip", "venture_upgrade", "tactics", "goal_claim", "trial_start", "trial_stop", "venture_start", "venture_collect", "venture_trade", "venture_repeat", "open_geode", "open_all", "sell_ore", "buy_gear", "fill_contract", "challenge_guardian", "throw_keg", "buy_lode_upgrade", "survey_vein", "carve_vein", "buy_bench", "set_auto_reforge", "start_run", "pause_run", "resume_run", "retire_run", "set_bastion_speed", "upgrade_defense", "buy_cinder_upgrade", "skip_wave", "start_research", "cancel_research", "buy_automaton", "upgrade_automata", "buy_shell", "wear_shell", "buy_skill", "reforge", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "set_guide_paused", "finish_guide", "set_pins", "see_screen", "farm_plant", "farm_harvest", "farm_replant", "farm_uproot", "provision_craft", "provision_cancel", "provision_use", "provision_away"]
 
 var session
 var sequence: int = 0 # Numbers the events of this launch; not saved.
@@ -221,6 +223,8 @@ func _run(action: String, args: Dictionary) -> Variant:
 		"retire_run": return s.bastion.retire()
 		"set_bastion_speed": return s.bastion.set_speed(args.speed)
 		"upgrade_defense": return s.bastion.upgrade(args.stat)
+		"buy_cinder_upgrade": return s.bastion.buy_cinder(args.id)
+		"skip_wave": return s.bastion.skip_wave()
 		"venture_raise": return s.raise_rank(args.id)
 		"venture_equip": return s.equip_venture(args.id)
 		"venture_upgrade": return s.upgrade_venture(args.id)

@@ -28,8 +28,8 @@ so the story is found in pieces and not told in sequence.
 | Clockwork Dominion | 181–210 | brass | interlocking cogs and pistons | cogs turning in step, pistons stroking, short puffs of steam |
 | Origin | 211–240 | white with one teal core | parts of the body drawn as outline, then filled | fragments converging inward and locking into place |
 
-Accents are used as accents over the neutral palette. All motifs stay flat, with no
-gradients, blur or glow, and must hold a still frame under Reduced motion.
+Accents are used as accents over the neutral palette. All motifs are shaded by the one light
+(UI_DESIGN.md, "Lighting"), and must hold a still frame under Reduced motion.
 
 ## Emberdeep (floors 31–60)
 

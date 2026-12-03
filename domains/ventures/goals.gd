@@ -211,8 +211,8 @@ func _milestones(s) -> Dictionary:
 	rows.append(_row("Floor %d · Blast kegs" % DropBalance.keg_unlock_floor, "Reached" if s.best_floor() >= DropBalance.keg_unlock_floor else "Ahead"))
 	rows.append(_row("Level %d · Reforge" % PrestigeBalance.gate_level, "Done %d times" % s.prestige.reforges() if s.prestige.reforges() > 0 else ("Reached" if s.best_level() >= PrestigeBalance.gate_level else "Ahead")))
 	var tier: int = s.bastion.unlocked_tier()
-	var text := "Tier %d of %d open" % [tier, s.bastion.MAX_TIER]
-	if tier < s.bastion.MAX_TIER:
+	var text := "Tier %d of %d open" % [tier, s.bastion.OPEN_TIERS]
+	if tier < s.bastion.OPEN_TIERS:
 		text += " · the next opens at wave %d on tier %d (best %d)" % [s.bastion.TIER_UNLOCK_WAVE, tier, s.bastion.best()[tier - 1]]
 	rows.append(_row("Bastion tiers", text))
 	return _section("Milestones", "", rows)
