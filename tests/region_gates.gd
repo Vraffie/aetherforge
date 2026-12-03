@@ -1,6 +1,6 @@
 extends SceneTree
 const Gates = preload("res://content/region_gates.gd")
-const Statues = preload("res://content/region_statues.gd")
+const Effigies = preload("res://content/region_effigies.gd")
 
 func _initialize() -> void:
 	var f: Array[String] = []
@@ -17,43 +17,43 @@ func _initialize() -> void:
 			f.append("tier steps at %s" % region.key)
 	if next != Gates.LAST_FLOOR + 1 or Gates.REGIONS[0].pressure != 0:
 		f.append("regions end at %d" % (next - 1))
-	# Statues and Monuments: one pair per region, strength rising, and never a gate.
+	# Effigies and Colossi: one pair per region, strength rising, and never a gate.
 	if Gates.MARKS.size() != Gates.REGIONS.size():
-		f.append("one statue and monument per region")
+		f.append("one effigy and colossus per region")
 	for i in range(Gates.MARKS.size()):
 		var m: Dictionary = Gates.MARKS[i]
-		if m.region != i or m.monument_percent <= m.statue_percent:
+		if m.region != i or m.colossus_percent <= m.effigy_percent:
 			f.append("marks at region %d" % i)
-		if i > 0 and (m.statue_percent <= Gates.MARKS[i - 1].statue_percent or m.monument_percent <= Gates.MARKS[i - 1].monument_percent):
+		if i > 0 and (m.effigy_percent <= Gates.MARKS[i - 1].effigy_percent or m.colossus_percent <= Gates.MARKS[i - 1].colossus_percent):
 			f.append("marks should rise at region %d" % i)
 	for w in Gates.WORKS:
-		if "statue" in w.text.to_lower() or "monument" in w.text.to_lower():
-			f.append("a Work must not ask for statues or monuments: %s" % w.key)
-	if Gates.STATUE_KINDS.size() != 9 or Gates.STATUE_TIERS.size() != 3:
-		f.append("nine statues in three tiers")
-	if Gates.statues_open(3, 2) or not Gates.statues_open(3, 3) or Gates.statue_percent(1, 2) != 180:
-		f.append("statue world gate or percent")
-	if Gates.statue_count(0) != 9 or Gates.statue_count(1) != 6 or Gates.statue_count(8) != 6:
-		f.append("statue counts per world")
-	for w in Gates.WORLD_STATUES:
+		if "effigy" in w.text.to_lower() or "colossus" in w.text.to_lower():
+			f.append("a Work must not ask for effigies or colossi: %s" % w.key)
+	if Gates.EFFIGY_KINDS.size() != 9 or Gates.EFFIGY_TIERS.size() != 3:
+		f.append("nine effigies in three tiers")
+	if Gates.effigies_open(3, 2) or not Gates.effigies_open(3, 3) or Gates.effigy_percent(1, 2) != 180:
+		f.append("effigy world gate or percent")
+	if Gates.effigy_count(0) != 9 or Gates.effigy_count(1) != 6 or Gates.effigy_count(8) != 6:
+		f.append("effigy counts per world")
+	for w in Gates.WORLD_EFFIGIES:
 		if w.region < 1 or w.region > 8:
-			f.append("world statue region %s" % w.key)
-	if Gates.statue_cost(1, 1, 0) <= Gates.statue_cost(1, 0, 8) or Gates.statue_cost(1, 2, 0) <= Gates.statue_cost(1, 1, 8):
-		f.append("statue costs rise by tier")
+			f.append("world effigy region %s" % w.key)
+	if Gates.effigy_cost(1, 1, 0) <= Gates.effigy_cost(1, 0, 8) or Gates.effigy_cost(1, 2, 0) <= Gates.effigy_cost(1, 1, 8):
+		f.append("effigy costs rise by tier")
 	var names := {}
 	for r in range(Gates.REGIONS.size()):
-		var list := Statues.statues(r)
-		if list.size() != Gates.statue_count(r):
-			f.append("statue list size at region %d" % r)
+		var list := Effigies.effigies(r)
+		if list.size() != Gates.effigy_count(r):
+			f.append("effigy list size at region %d" % r)
 		for i in range(list.size()):
 			if names.has(list[i].name):
-				f.append("duplicate statue name %s" % list[i].name)
+				f.append("duplicate effigy name %s" % list[i].name)
 			names[list[i].name] = true
-			if Statues.effects(r, i, 0).size() != 2 or Statues.effects(r, i, 1).size() != 2 or Statues.effects(r, i, 2).size() != 3:
-				f.append("statue effects %s" % list[i].name)
-	for w in Gates.WORLD_STATUES:
-		if not Statues.WORLD_EXTRAS.has(w.key):
-			f.append("world statue extras %s" % w.key)
+			if Effigies.effects(r, i, 0).size() != 2 or Effigies.effects(r, i, 1).size() != 2 or Effigies.effects(r, i, 2).size() != 3:
+				f.append("effigy effects %s" % list[i].name)
+	for w in Gates.WORLD_EFFIGIES:
+		if not Effigies.WORLD_EXTRAS.has(w.key):
+			f.append("world effigy extras %s" % w.key)
 	# Guardians 10 to 82: every one has a reward, floors in order, relief adds to four quarters.
 	var floors := 0
 	for g in range(10, 83):

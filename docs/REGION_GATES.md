@@ -74,31 +74,31 @@ is a rule change, not a percentage of everything, from three families per region
 (27 families, six tiers, amounts linear in the tier). A run holds one slot per
 region reached and keeps them until the next Reforge.
 
-## Statues and Monuments
+## Effigies and Colossi
 
 Buffs only: no Work, Seal or guardian reward asks for one, so they never gate progress.
-They are gated by world instead. Entering a region opens its Statues and its Monument.
+They are gated by world instead. Entering a region opens its Effigies and its Colossus.
 
 - **Count:** nine in the Hollow; worlds after it add six of their own, so fifteen each.
-- **Upgrades:** each Statue is cast, then tempered, then hallowed. Tempered pays twice the
+- **Upgrades:** each Effigy is cast, then tempered, then hallowed. Tempered pays twice the
   cast buff and hallowed three times, and hallowed adds a third effect (a cap raise or a new
   option).
-- **Per world, not per Statue:** you buy a step for the world, not for a chosen Statue. The Statue
-  that gets it is picked at random among those still at the world's current tier. Every Statue of
+- **Per world, not per Effigy:** you buy a step for the world, not for a chosen Effigy. The Effigy
+  that gets it is picked at random among those still at the world's current tier. Every Effigy of
   the world must be cast before any is tempered, and every one tempered before any is hallowed.
-- **Steps:** the Hollow has 9 Statues x 3 tiers = 27 steps; each later world has 6 x 3 = 18
-  (171 in all). The nth purchase of a tier costs more (`statue_cost`).
-- **Counting:** a tempered Statue counts as an extra Statue for "per Statue owned" bonuses.
-- **Effects:** most Statues give two effects: a multiplier and a cap or system effect.
+- **Steps:** the Hollow has 9 Effigies x 3 tiers = 27 steps; each later world has 6 x 3 = 18
+  (171 in all). The nth purchase of a tier costs more (`effigy_cost`).
+- **Counting:** a tempered Effigy counts as an extran Effigy for "per Effigy owned" bonuses.
+- **Effects:** most Effigies give two effects: a multiplier and a cap or system effect.
 - **Price:** ore, growing 1.4 times per purchase; tempered costs 30 times and hallowed 1000 times
-  the cast price. A cast Statue at the Hollow is +40%, up to +200% in the Last Forge.
+  the cast price. A cast Effigy at the Hollow is +40%, up to +200% in the Last Forge.
 
-No Statue is repeated. The Hollow has nine; each later world has six of its own (57 in all), each with
-its own name and effects. A world opens its Statues when you enter it, but every Statue's effect applies in
+No Effigy is repeated. The Hollow has nine; each later world has six of its own (57 in all), each with
+its own name and effects. A world opens its Effigies when you enter it, but every Effigy's effect applies in
 all worlds. Each has a main effect (a percent), a second effect (a count) and, once hallowed, a third
-(an option). All of them are in `content/region_statues.gd`.
+(an option). All of them are in `content/region_effigies.gd`.
 
-Data: `STATUE_KINDS`, `WORLD_STATUES`, `STATUE_TIERS` and `MARKS` in `content/region_gates.gd`.
+Data: `EFFIGY_KINDS`, `WORLD_EFFIGIES`, `EFFIGY_TIERS` and `MARKS` in `content/region_gates.gd`.
 
 ## Numbers and pacing
 
