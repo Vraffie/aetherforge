@@ -160,6 +160,7 @@ const DEV_SPEED: int = 10
 var dev_speed: int = 1
 var dev_button: Button
 const CatchUpView = preload("res://ui/catch_up_view.gd")
+const AwayView = preload("res://ui/away_view.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
@@ -168,6 +169,8 @@ const STEPPED_SECONDS: int = 900
 const STEP_TICKS: int = 100
 const FRAME_MS: int = 30
 var catching: Dictionary = {} # While stepping: {job, view, then, again}.
+var away_before: Dictionary = {} # What the player held before the time away, for the report.
+var away_seconds: int = 0
 
 func _ready() -> void:
 	var opened: Dictionary = codec.open_slots(SLOT, LEGACY_SLOTS, int(Time.get_unix_time_from_system()))
@@ -198,6 +201,9 @@ func _finish_start() -> void:
 # Credits the time since `since`, then calls `then`.
 func _credit_away(since: int, then: Callable) -> void:
 	var job: Dictionary = codec.start_catch_up(session, since, int(Time.get_unix_time_from_system()))
+	if away_before.is_empty():
+		away_before = AwayView.snapshot(session)
+	away_seconds += job.seconds
 	if job.seconds <= STEPPED_SECONDS:
 		codec.step_catch_up(session, job, job.left)
 		_after_away(then)
@@ -229,6 +235,16 @@ func _after_away(then: Callable) -> void:
 	lodes_seen = session.lodes.count("held") # Lode mined while away is no single find.
 	session.veins.take_news()
 	then.call()
+	_report_away()
+
+# Lists everything the time away added, once the game is on screen again.
+func _report_away() -> void:
+	var lines: Array[String] = AwayView.gains(away_before, AwayView.snapshot(session))
+	var seconds: int = away_seconds
+	away_before = {}
+	away_seconds = 0
+	if seconds >= AwayView.MIN_SECONDS and not lines.is_empty():
+		add_child(AwayView.new(seconds, lines))
 
 # Nothing runs and nothing is written until the player has chosen.
 func _ask_recovery(recovery: Dictionary) -> void:
