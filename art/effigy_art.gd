@@ -395,13 +395,13 @@ static func _glow(canvas: CanvasItem, colour: Color, center: Vector2, radius: fl
 		var at := center + Vector2.from_angle(a) * radius * (0.7 + 0.25 * fmod(i * 0.37, 1.0))
 		canvas.draw_circle(at, maxf(1.0, radius * 0.025), Color(colour.lightened(0.4), 0.7))
 
-## The Hollow's figures always glow in the ember colour; a hallowed Effigy of any world glows in its world colour.
+## Only hallowed Effigies and the Colossi glow, in their world's colour.
 static func draw(canvas: CanvasItem, key: String, region: int, tier: int, center: Vector2, radius: float) -> void:
-	if radius > 0.0 and (region == 0 or tier >= 2):
-		_glow(canvas, _world_color(region), center, radius, 0.9 if region == 0 else 0.55)
+	if radius > 0.0 and tier >= 2:
+		_glow(canvas, _world_color(region), center, radius, 0.55)
 	_draw_parts(canvas, parts(key, region, tier), center, radius)
 
 static func draw_colossus(canvas: CanvasItem, region: int, center: Vector2, radius: float) -> void:
-	if radius > 0.0 and region == 0:
-		_glow(canvas, _world_color(region), center, radius, 0.9)
+	if radius > 0.0:
+		_glow(canvas, _world_color(region), center, radius, 0.7)
 	_draw_parts(canvas, colossus_parts(region), center, radius)
