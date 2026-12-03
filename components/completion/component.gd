@@ -37,7 +37,7 @@ func areas(facts:Dictionary={}) -> Array[Dictionary]:
 		crew_top += AutomataBalance.tracks[id].max
 	Content._area(out, "automatons", "Automatons, upgrades and shells", crew, crew_top)
 	Content._area(out, "lode", "Lode upgrades", Content._levels(facts.get("lode",{}), DropBalance.lode_upgrades), Content._tops(DropBalance.lode_upgrades))
-	Content._area(out, "bastion", "Bastion tiers open", facts.get("bastion",0), Bastion.MAX_TIER)
+	Content._area(out, "bastion", "Bastion tiers open", facts.get("bastion",0), Bastion.OPEN_TIERS)
 	Content._area(out, "heirlooms", "Heirloom levels", Content._levels(facts.get("heirlooms",{}), PrestigeBalance.heirlooms), Content._tops(PrestigeBalance.heirlooms))
 	Content._area(out, "great", "Great Heirloom levels", Content._levels(facts.get("great",{}), PrestigeBalance.great_heirlooms), Content._tops(PrestigeBalance.great_heirlooms))
 	Content._area(out, "bench", "Bench levels", Content._levels(facts.get("bench",{}), PrestigeBalance.bench), Content._tops(PrestigeBalance.bench))

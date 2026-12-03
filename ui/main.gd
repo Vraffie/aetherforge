@@ -1260,7 +1260,7 @@ func _refresh_bastion() -> void:
 	wave_bar.value = bastion.elapsed() if active else 0
 	var goal: Array = bastion.next_milestone()
 	var reward := "wave %d: %d %s" % [goal[0], goal[2] * bastion.tier(), Materials.item_name(0, goal[2] * bastion.tier()) if goal[1] == "bars" else "Marks"]
-	if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier() == bastion.unlocked_tier() and bastion.tier() < bastion.MAX_TIER:
+	if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier() == bastion.unlocked_tier() and bastion.tier() < bastion.OPEN_TIERS:
 		reward += " + tier %d" % (bastion.tier() + 1)
 	tier_label.text = "Tier %d  ·  best wave %d\nNext %s" % [bastion.tier(), bastion.best()[bastion.tier() - 1], reward]
 	tier_down.disabled = active or bastion.tier() <= 1

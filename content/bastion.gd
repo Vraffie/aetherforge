@@ -20,9 +20,10 @@ const STAT_EFFECTS: Dictionary = {"precision": ["crit", 1, 60], "split": ["scatt
 # Permanent workshop levels: a base cap, raised by every tier that opens.
 const WORKSHOP_BASE_MAX: int = 20
 const WORKSHOP_PER_TIER: int = 3
-const WORKSHOP_TOP: int = WORKSHOP_BASE_MAX + WORKSHOP_PER_TIER * (MAX_TIER - 1)
+const WORKSHOP_TOP: int = WORKSHOP_BASE_MAX + WORKSHOP_PER_TIER * (OPEN_TIERS - 1)
 const RUN_MAX: int = 40
-const MAX_TIER: int = 10
+const MAX_TIER: int = 20 # Tiers built: their rules, saves and records exist.
+const OPEN_TIERS: int = 10 # Tiers a player can reach. Raise it to open the next ones.
 const MAX_BEST: int = 1000000000 # Bounds what a save may hold; waves have no end.
 # [wave cleared, resource, amount per tier]. Each is paid once per tier. After
 # the last one, REPEAT is paid every MILESTONE_STEP waves, without end.
@@ -145,7 +146,7 @@ static func _levels() -> Dictionary:
 
 static func _no_best() -> Array[int]:
 	var out: Array[int] = []
-	out.resize(MAX_TIER)
+	out.resize(OPEN_TIERS)
 	out.fill(0)
 	return out
 
