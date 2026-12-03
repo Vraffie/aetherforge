@@ -136,11 +136,13 @@ const FAMILIES: Array[Dictionary] = [
 
 ## Statues and Monuments are pure buffs: no Work, Seal or guardian reward asks for one. They are
 ## opened by world: a region's nine Statues and its Monument appear when the player first enters
-## that region (see statues_open). Each Statue has three tiers, normal, gilded and platinum;
-## gilded opens at normal level 5 and platinum at gilded level 5. A Statue levels to STATUE_MAX
-## in each tier. `statue_percent` below is a normal Statue at max level in that region; gilded
-## pays double that and platinum triple.
-const STATUE_MAX: int = 10
+## that region (see statues_open). A Statue is upgraded twice after it is built: normal, then
+## gilded, then platinum. The rules are per world, not per Statue: which Statue a purchase
+## builds or upgrades is picked at random, all nine-plus Statues of a world must be built before
+## any can be gilded, and all gilded before any can be platinum. A gilded Statue counts as an
+## extra Statue for any bonus that is "per Statue owned". `statue_percent` below is a normal
+## Statue in that region; gilded pays double that and platinum triple. Platinum also adds a
+## third effect to each Statue (a cap raise or a new option), so the last tier opens something.
 const STATUE_KINDS: Array[Dictionary] = [
 	{"key": "strike", "text": "strikes deal %d%% more"},
 	{"key": "ore", "text": "ore hauls are %d%% bigger"},
@@ -153,9 +155,9 @@ const STATUE_KINDS: Array[Dictionary] = [
 	{"key": "refine", "text": "Refine pays %d%% more"},
 ]
 const STATUE_TIERS: Array[Dictionary] = [
-	{"key": "normal", "mult": 1, "needs_level": 0},
-	{"key": "gilded", "mult": 2, "needs_level": 5},
-	{"key": "platinum", "mult": 3, "needs_level": 5},
+	{"key": "normal", "mult": 1, "cost": 1.0, "needs": ""},
+	{"key": "gilded", "mult": 2, "cost": 30.0, "needs": "every Statue of the world built"},
+	{"key": "platinum", "mult": 3, "cost": 1000.0, "needs": "every Statue of the world gilded"},
 ]
 ## Worlds after the Hollow add six Statues of their own, tied to that region's system, so the
 ## later worlds hold fifteen each. They use the same three tiers and the same world gate.
@@ -291,9 +293,14 @@ const SUBTHEMES: Array[Dictionary] = [
 static func statues_open(region: int, deepest_region: int) -> bool:
 	return region >= 0 and region <= deepest_region
 
-## Percent a Statue gives: tier (0 normal, 1 gilded, 2 platinum) at a level 0..STATUE_MAX.
-static func statue_percent(region: int, tier: int, level: int) -> int:
-	return MARKS[region].statue_percent * STATUE_TIERS[tier].mult * clampi(level, 0, STATUE_MAX) / STATUE_MAX
+## Percent a Statue gives: tier 0 normal, 1 gilded, 2 platinum.
+static func statue_percent(region: int, tier: int) -> int:
+	return MARKS[region].statue_percent * STATUE_TIERS[tier].mult
+
+## Ore price of the nth purchase (0-based) of a tier in a world: a fortieth of the world's ore
+## scale, growing 1.4 times per purchase, times the tier's cost factor.
+static func statue_cost(region: int, tier: int, nth: int) -> float:
+	return ore_scale(region) * 0.025 * pow(1.4, nth) * STATUE_TIERS[tier].cost
 
 static func region_index_of_floor(floor_number: int) -> int:
 	return clampi((floor_number - 1) / REGION_FLOORS, 0, REGIONS.size() - 1)
