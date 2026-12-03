@@ -157,6 +157,35 @@ const STATUE_TIERS: Array[Dictionary] = [
 	{"key": "gilded", "mult": 2, "needs_level": 5},
 	{"key": "platinum", "mult": 3, "needs_level": 5},
 ]
+## Worlds after the Hollow add two Statues of their own, tied to that region's system, so the
+## later worlds hold eleven each. They use the same three tiers and the same world gate.
+const WORLD_STATUES: Array[Dictionary] = [
+	{"region": 1, "key": "stoker", "name": "Stoker", "text": "Furnace Lines make %d%% more"},
+	{"region": 1, "key": "vent", "name": "Ventwarden", "text": "vents stun you for %d%% less time"},
+	{"region": 2, "key": "scout", "name": "Scout", "text": "expeditions bring back %d%% more finds"},
+	{"region": 2, "key": "marker", "name": "Trailmarker", "text": "marked veins pay %d%% more"},
+	{"region": 3, "key": "tuner", "name": "Tuner", "text": "anomalies last %d%% longer"},
+	{"region": 3, "key": "damper", "name": "Damper", "text": "echo rocks regrow with %d%% less health"},
+	{"region": 4, "key": "cartographer", "name": "Cartographer", "text": "charts reach %d%% further"},
+	{"region": 4, "key": "flare", "name": "Flare-keeper", "text": "flares add %d%% more to the run"},
+	{"region": 5, "key": "capacitor", "name": "Capacitor", "text": "the charge limit is %d%% higher"},
+	{"region": 5, "key": "caster", "name": "Caster", "text": "spells repeat %d%% of the time"},
+	{"region": 6, "key": "foreman", "name": "Foreman", "text": "orders finish %d%% faster"},
+	{"region": 6, "key": "oiler", "name": "Oiler", "text": "jams clear %d%% faster"},
+	{"region": 7, "key": "editor", "name": "Editor", "text": "rewritten rules give %d%% more"},
+	{"region": 7, "key": "archivist", "name": "Archivist", "text": "restored rocks keep %d%% more of their pay"},
+	{"region": 8, "key": "warden", "name": "Warden", "text": "each answered Hazard pays %d%% more"},
+	{"region": 8, "key": "finisher", "name": "Finisher", "text": "the last ten floors give %d%% more"},
+]
+
+## How many Statues a region holds.
+static func statue_count(region: int) -> int:
+	var n := STATUE_KINDS.size()
+	for w in WORLD_STATUES:
+		if w.region == region:
+			n += 1
+	return n
+
 ## Per region, one Monument (a bigger, once-built buff) and the strength of its Statues.
 const MARKS: Array[Dictionary] = [
 	{"region": 0, "monument": "Gate arch", "monument_text": "armour counts for %d%% less against you", "statue_percent": 40, "monument_percent": 60},
