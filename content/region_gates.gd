@@ -297,10 +297,15 @@ static func effigies_open(region: int, deepest_region: int) -> bool:
 static func effigy_percent(region: int, tier: int) -> int:
 	return MARKS[region].effigy_percent * EFFIGY_TIERS[tier].mult
 
+## The Hollow shares the first ore scale with the second world, so its Effigies are priced one
+## step down (a fifteenth) to keep every world dearer than the one before.
+static func effigy_scale(region: int) -> float:
+	return ore_scale(region) / (ORE_GROWTH if region == 0 else 1.0)
+
 ## Ore price of the nth purchase (0-based) of a tier in a world: a fortieth of the world's ore
 ## scale, growing 1.4 times per purchase, times the tier's cost factor.
 static func effigy_cost(region: int, tier: int, nth: int) -> float:
-	return ore_scale(region) * 0.025 * pow(1.4, nth) * EFFIGY_TIERS[tier].cost
+	return effigy_scale(region) * 0.025 * pow(1.4, nth) * EFFIGY_TIERS[tier].cost
 
 ## Ore price of a world's whole Effigy set: every step of every tier, bought once.
 static func effigy_set_cost(region: int) -> float:

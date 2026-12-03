@@ -123,7 +123,7 @@ its six subthemes, show Pressure and the Seal on a region screen.
 
 One per world, built once for ore: `colossus_cost(region)` is as much as the world's whole Effigy set
 (`effigy_set_cost`: every step of every tier). It opens when the world is entered and gates nothing.
-The Hollow and the second world share the first ore scale, so only worlds 2 to 9 rise strictly. Its percent is in `MARKS` (`colossus_percent`, 60 to 300).
+The Hollow shares the first ore scale with world 2, so its Effigies are priced a fifteenth lower (`effigy_scale`); every world is dearer than the one before. Its percent is in `MARKS` (`colossus_percent`, 60 to 300).
 
 ### Art
 
