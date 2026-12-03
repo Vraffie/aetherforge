@@ -74,6 +74,20 @@ is a rule change, not a percentage of everything, from three families per region
 (27 families, six tiers, amounts linear in the tier). A run holds one slot per
 region reached and keeps them until the next Reforge.
 
+## Numbers and pacing
+
+Works amounts grow by about 15 times per region (`ore_scale`): thousands in the
+first region, billions in the middle and trillions in the Last Forge. Income has
+to grow the same way, so the amounts only make sense with a matching income curve.
+Going back to an earlier region pays a fifth of the current rate.
+
+`tools/region_pacing.gd` is a paper model of the whole run, checked by
+`tests/region_pacing.gd`. With the current placeholders it gives about 234 active
+hours (planned band 160 to 260), by region: 8, 11, 23, 18, 36, 26, 30, 35, 48.
+The dips and peaks are the walls before regions 2, 4 and 8. It is a guess to keep
+the tables honest, to be replaced by a measured run once floors exist.
+Bastion wave records for the Seal run from 20 (Hollow) to 65 (Last Forge).
+
 ## Next
 
 Wire the Hollow as the pilot: read `ROLES` for guardians 1 to 10, offer boons at

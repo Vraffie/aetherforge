@@ -62,6 +62,11 @@ func _initialize() -> void:
 				back += 1
 		if back != 2:
 			f.append("returns in %d" % r)
+	# Numbers grow into the trillions by the Origin region and read cleanly.
+	if Gates.ore_scale(1) != 1000.0 or Gates.ore_scale(7) < 1.0e10 or Gates.ore_scale(8) * 7.0 < 1.0e12:
+		f.append("ore scale")
+	if Gates.short_number(2500000.0) != "2.5 million" or Gates.short_number(950.0) != "950" or Gates.short_number(3.0e12) != "3.0 trillion":
+		f.append("short numbers")
 	# Seal: each of the three needs holds the door shut.
 	var r := 1
 	var rec: Dictionary = Gates.REGIONS[r]
