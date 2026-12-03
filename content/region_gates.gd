@@ -134,6 +134,22 @@ const FAMILIES: Array[Dictionary] = [
 	{"region": 8, "key": "first_light", "name": "First Light", "text": "the first strike of the run deals %d%% of a guardian's health", "base": 1},
 ]
 
+## Statues and Monuments are pure buffs. Nothing in a region's Works, Seal or guardian rewards
+## asks for them, so a player may skip them and still finish. Each region adds one Statue (a
+## strong, steady buff, bought with that region's ore) and one Monument (a bigger, rarer buff,
+## built once). `percent` is the strength; it grows with the region, like the ore price.
+const MARKS: Array[Dictionary] = [
+	{"region": 0, "statue": "Miner statue", "statue_text": "strikes deal %d%% more", "monument": "Gate arch", "monument_text": "armour counts for %d%% less against you", "statue_percent": 40, "monument_percent": 60},
+	{"region": 1, "statue": "Furnace statue", "statue_text": "Heat lasts %d%% longer", "monument": "Great chimney", "monument_text": "Refine pays %d%% more", "statue_percent": 60, "monument_percent": 90},
+	{"region": 2, "statue": "Waymaker statue", "statue_text": "crew return %d%% sooner", "monument": "Lantern cairn", "monument_text": "every find pays %d%% more", "statue_percent": 80, "monument_percent": 120},
+	{"region": 3, "statue": "Listener statue", "statue_text": "anomalies add %d%% more", "monument": "Standing stone", "monument_text": "tuned anomalies last %d%% longer", "statue_percent": 100, "monument_percent": 150},
+	{"region": 4, "statue": "Stargazer statue", "statue_text": "chart effects are %d%% stronger", "monument": "Dome of charts", "monument_text": "the best phase adds %d%% to the whole run", "statue_percent": 120, "monument_percent": 180},
+	{"region": 5, "statue": "Cellist statue", "statue_text": "charge refills %d%% faster", "monument": "Spire of surges", "monument_text": "spells deal %d%% more", "statue_percent": 140, "monument_percent": 210},
+	{"region": 6, "statue": "Gearwright statue", "statue_text": "automatons work %d%% faster", "monument": "Great escapement", "monument_text": "orders repeat for %d%% more", "statue_percent": 160, "monument_percent": 240},
+	{"region": 7, "statue": "Scribe statue", "statue_text": "rewritten rules give %d%% more", "monument": "Tablet of rules", "monument_text": "restored rocks pay %d%% more", "statue_percent": 180, "monument_percent": 270},
+	{"region": 8, "statue": "Forgemaster statue", "statue_text": "everything pays %d%% more", "monument": "The Last Anvil", "monument_text": "every Hazard answered adds %d%% to the whole run", "statue_percent": 200, "monument_percent": 300},
+]
+
 ## The fifty subthemes, five floors each (see docs/WORLD_THEMES.md). `built` means the backdrop is drawn.
 const SUBTHEMES: Array[Dictionary] = [
 	{"key": "cold_intake", "name": "The Cold Intake", "region": 0, "first": 1, "last": 5, "built": true},
