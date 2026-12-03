@@ -153,7 +153,9 @@ func _lane(kind: String) -> Lane:
 # The stock port the ledger uses (kind "crop" or "item"): whole amounts, never below zero,
 # never past the limit. Items waiting on the bench count against their own limit.
 func stock_room(kind: String, id: String) -> int:
-	if kind=="crop": return Content.CROP_LIMIT-crop_held(id) if not Content.crop(id).is_empty() else 0
+	# A crop stock may already sit above the limit (an older save or a retune), and a refund
+	# must still return exactly what was taken, so the crop room is only bounded by overflow.
+	if kind=="crop": return 9223372036854775807-crop_held(id) if not Content.crop(id).is_empty() else 0
 	if kind=="item": return maxi(0, Content.ITEM_LIMIT-item_held(id)-queued(id)*_yield(_recipe(id))) if not _recipe(id).is_empty() else 0
 	return 0
 
@@ -201,6 +203,21 @@ func refunds(context: Context, index: int) -> bool:
 		return false
 	return _queue[index].cycle == context.value("epoch")
 
+# Whether this work is paid by receipt and has none left that can be read.
+func lost_receipt(index: int) -> bool:
+	return index>=0 and index<_queue.size() and _recipe(_queue[index].id).has("inputs") and Ledger.decode(_queue[index].get("paid"), _queue[index].id).is_empty()
+
+# What cancelling would return, as [{id, amount}], read from the receipt; null when the
+# work has no receipt (the shipped recipes, which refund by price) or it cannot be read.
+func refund_lines(context: Context, index: int) -> Variant:
+	if index<0 or index>=_queue.size() or not _recipe(_queue[index].id).has("inputs"): return null
+	var receipt: Dictionary=Ledger.decode(_queue[index].get("paid"), _queue[index].id)
+	if receipt.is_empty(): return null
+	var out: Array=[]
+	for line in receipt.lines:
+		if line.keep or receipt.epoch==context.value("epoch"): out.append({"id": line.id, "amount": line.amount})
+	return out
+
 func cancel(context: Context, index: int) -> bool:
 	if not context.has_facts() or index < 0 or index >= _queue.size():
 		return false
@@ -211,9 +228,13 @@ func cancel(context: Context, index: int) -> bool:
 		# full changes nothing and keeps the work and its receipt. A missing or damaged
 		# receipt cannot be refunded safely, so the cancel is refused and the work finishes.
 		var receipt: Dictionary=Ledger.decode(work.get("paid"), work.id)
-		if receipt.is_empty() or _ledger(context).refund(receipt, context.value("epoch")).is_empty():
-			return false
+		if receipt.is_empty(): return false
+		# The work leaves the bench first, so its own queued output no longer takes up room
+		# when it is also one of its inputs. It goes back where it was if the refund fails.
 		_queue.remove_at(index)
+		if _ledger(context).refund(receipt, context.value("epoch")).is_empty():
+			_queue.insert(index,work)
+			return false
 		return true
 	if refunds(context,index) and not context.can_refund(entry.cost,work.tier): return false
 	for name in entry.crops:
