@@ -513,13 +513,17 @@ func _build_navigation(parent: Control) -> void:
 		_refresh_navigation())
 
 func _open_screen(id: String) -> void:
+	if Screens.MINE.has(id):
+		if Screens.page_of(id) < tabs.get_tab_count():
+			tabs.current_tab = Screens.page_of(id)
+		return
 	if not Unlocks.open(session, id):
 		return
 	tabs.current_tab = Screens.IDS.find(id)
 
 # The id of the screen being shown, or "" on the main menu.
 func _current_screen() -> String:
-	return Screens.IDS[tabs.current_tab] if tabs.current_tab < Screens.IDS.size() else ""
+	return Screens.id_at(tabs.current_tab)
 
 func _refresh_navigation() -> void:
 	nav_bar.show_state(session, _current_screen())
@@ -1039,7 +1043,7 @@ func _chip(parent: Control, key: String, title: String) -> void:
 
 func _refresh_context() -> void:
 	var current := _current_screen()
-	status.text = Screens.TITLES[current] if current != "" else "More"
+	status.text = Screens.title(current)
 	var tier: int = session.mining.tier()
 	var captions := {"excavation": "Floor %d · %s · %.1f ore per rock" % [session.mining.floor_number(), Materials.ORES[tier], session.mining.ore_percent() / 100.0],
 		"bastion": "Defend the forge · mining continues in the Hollow",
@@ -1047,7 +1051,8 @@ func _refresh_context() -> void:
 		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs(),
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
 		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.prestige.temper(),
-		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout().targeting, "settings": "Display, saving & help", "": "Discoveries & navigation"}
+		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout().targeting, "settings": "Display, saving & help", "": "Discoveries & navigation",
+		"tools": "Equipment, the guardian and getting started", "finds": "Caches, coffers and geodes", "crew": "Your mining crew"}
 	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))
 	if current == "excavation" and not session.ventures.goals.state_view().run.is_empty():
 		page_context.text = session.ventures.goals.banner()
