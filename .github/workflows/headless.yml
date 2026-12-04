@@ -36,7 +36,7 @@ jobs:
           if grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:' startup.log; then exit 1; fi
       - name: Shader compile
         run: |
-          apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1
+          apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libxcursor1 libxi6 libxinerama1 libxrandr2 libxrender1
           xvfb-run -a timeout 90 godot --rendering-driver opengl3 --path . --script res://tests/fx_compile.gd > shaders.log 2>&1 || { cat shaders.log; exit 1; }
           cat shaders.log
           if grep -E 'SHADER ERROR|SCRIPT ERROR|Shader compilation failed' shaders.log; then exit 1; fi
