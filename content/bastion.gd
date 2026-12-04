@@ -58,6 +58,8 @@ const KINDS: Dictionary = {
 	# Breaks into `brood` skitters when it falls.
 	"brood": {"hp": 0.6, "damage": 0.6, "speed": 4, "charge": 4, "brood": 2},
 	# Rules from "f6": a gunner stops at `stand`, past the starting range, and shoots from there.
+	# Rules from "f6": a vampire heals `leech` percent of its health with every strike.
+	"vampire": {"hp": 0.9, "damage": 0.7, "speed": 4, "charge": 8, "leech": 20},
 	"gunner": {"hp": 0.7, "damage": 0.4, "speed": 5, "charge": 7, "stand": 740},
 	# Bosses of the "f3" rules take turns with the first: a Titan wears a carapace,
 	# a Siege engine's strikes go past the shield.
@@ -69,7 +71,7 @@ const BOSSES: Array[String] = ["siege", "boss", "titan"] # By (wave / 25) % 3.
 const VEIL: int = 15
 # Waves from which each threat joins, and its share of a wave in percent.
 const THREATS: Array = [["skitter", 11, 15], ["carapace", 16, 10], ["veiler", 21, 5], ["brood", 26, 5]]
-const THREATS_F6: Array = [["skitter", 11, 15], ["carapace", 16, 10], ["gunner", 18, 3], ["veiler", 21, 5], ["brood", 26, 5]]
+const THREATS_F6: Array = [["skitter", 11, 15], ["carapace", 16, 10], ["gunner", 18, 3], ["vampire", 23, 3], ["veiler", 21, 5], ["brood", 26, 5]]
 const Tactics = preload("res://content/tactics.gd")
 # Example loadouts the pacing probe can try; see equip_build.
 const BUILDS: Dictionary = Tactics.BUILDS

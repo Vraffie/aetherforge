@@ -602,6 +602,8 @@ func _move_and_strike() -> void:
 			shield -= absorbed
 			health -= hit - absorbed
 			struck.append(enemy)
+			if KINDS[enemy.kind].has("leech"):
+				enemy.hp = mini(enemy.max_hp, enemy.hp + maxi(1, enemy.max_hp * KINDS[enemy.kind].leech / 100))
 			if fx("laststand") > 0 and health > 0 and health * 100 < max_health() * 30 and timers.get("stand", 0) == 0:
 				timers.stand = 1 # Last stand: once a wave, a shield of a quarter of the core.
 				shield = max_shield() + max_health() / 4
