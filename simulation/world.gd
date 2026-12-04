@@ -1571,6 +1571,7 @@ static func screen_goal(s, id: String) -> String:
 		"automatons": return "Upgrade your pickaxe"
 		"skills": return "Break %d rocks (%d/%d)" % [s.chests.coffer_total(1), s.chests.count("rocks"), s.chests.coffer_total(1)]
 		"reforge": return "Research automatic mining, or reach player level %d" % UnlockContent.PrestigeBalance.gate_level
+		"effigies": return UnlockContent._beat(UnlockContent.Guardians.COUNT - 1)
 	return ""
 
 static func screen_open(s, id: String) -> bool:
@@ -1589,7 +1590,12 @@ static func screen_open(s, id: String) -> bool:
 		"lodes": return s.lodes.unlocked(s.lode_percent())
 		# Temper and Heirlooms also come from saves that predate the Reforge count.
 		"reforge": return s.prestige.unlocked(s.prestige_context())
-	return true
+		# Stands in for the seal of the region, which is not built yet.
+		"effigies": return s.guardians.beaten() >= UnlockContent.Guardians.COUNT
+		# Open from the start.
+		"excavation", "bastion", "forge", "guardians", "geodes", "statistics", "settings": return true
+	# An id nobody listed stays closed.
+	return false
 
 static func effects_ready(source)->bool:
 	if source==null:return false
