@@ -129,7 +129,7 @@ func _refresh_workshop() -> void:
 	var current: String = _current_screen()
 	# The pages host owns visibility; leave TabContainer itself visible.
 	workshop.refresh(session,current,status.text,page_context.text,save_notice if not can_save else ("Save failed · open Settings to retry" if save_failed else ""),_working_text(current))
-	mine_guardian_button.visible = current == "excavation" and not workshop.panel_shown()
+	mine_guardian_button.visible = current == "excavation" and not workshop.panel_shown() and (session.guardians.fight() > 0 or session.guardians.done() or session.mining.deepest() > 1)
 	# A quiet button reads as disabled, so a waiting guardian turns it hot.
 	var waiting: bool = session.guardians.reached(session) or session.guardians.fight() > 0
 	mine_guardian_button.theme_type_variation = "EmberButton" if waiting else "QuietButton"

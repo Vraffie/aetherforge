@@ -376,7 +376,7 @@ func _build_world() -> void:
 	previous_button = _button(floor_row, "▲", func(): action_requested.emit("previous_floor",{}), "QuietButton")
 	previous_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	previous_button.custom_minimum_size.x = 48
-	instruction = _label(floor_row,"Hold a rock to mine",12,P.TEXT_DIM)
+	instruction = _label(floor_row,"Hold a rock to mine",14,P.AMBER)
 	instruction.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var inset := StyleBoxEmpty.new()
 	inset.content_margin_left = 12
@@ -398,7 +398,7 @@ func _build_floating() -> void:
 	mine_host.add_child(meters)
 	for kind in ["cache", "coffer"]:
 		var button := _button(meters, "", open_panel.bind("Finds"))
-		button.custom_minimum_size = Vector2(48, 112)
+		button.custom_minimum_size = Vector2(48, 128)
 		button.tooltip_text = "Salvage Cache" if kind == "cache" else "Sigil Coffer"
 		var art := ChestIcon.new("chest." + kind, 26.0)
 		button.add_child(art)
@@ -412,6 +412,12 @@ func _build_floating() -> void:
 		track.position = Vector2(17, 40)
 		track.size = Vector2(14, 60)
 		meter_bars[kind] = track
+		var caption := _label(button, "Cache" if kind == "cache" else "Coffer", 11, P.TEXT_DIM)
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.position = Vector2(0, 104)
+		caption.size = Vector2(48, 18)
 	mine_host.resized.connect(_place_sheet)
 
 func _build_inspector() -> void:
@@ -626,7 +632,7 @@ func _place_sheet() -> void:
 	floor_pad.position = Vector2(mine_host.size.x - 52, 12)
 	floor_pad.size = Vector2(48, 104)
 	meters.position = Vector2(4, 12)
-	meters.size = Vector2(48, 234)
+	meters.size = Vector2(48, 266)
 	for node in [floor_pad, meters, inspector]:
 		node.move_to_front()
 	sheet_moved.emit()

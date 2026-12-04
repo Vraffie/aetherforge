@@ -122,14 +122,17 @@ func show_state(session) -> void:
 			goals[id] = Unlocks.goal(session, id)
 	_redraw()
 
-# What a locked tile's tag says: a floor number, a count, or nothing but the padlock.
+# What a locked tile's tag says: "Floor 6", a count, or a short verb for the rest.
 static func short_goal(words: String) -> Dictionary:
 	var found := RegEx.create_from_string("(\\d+)/(\\d+)").search(words)
 	if found != null:
 		return {"text": found.get_string(), "floor": false}
 	found = RegEx.create_from_string("floor (\\d+)").search(words)
 	if found != null:
-		return {"text": found.get_string(1), "floor": true}
+		return {"text": "Floor " + found.get_string(1), "floor": false}
+	for entry in [["pickaxe", "Pickaxe"], ["Research", "Research"], ["Find a", "Find one"], ["player level", "Level up"]]:
+		if words.contains(entry[0]):
+			return {"text": entry[1], "floor": false}
 	return {"text": "", "floor": false}
 
 func _pick(id: String) -> void:

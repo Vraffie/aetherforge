@@ -1,4 +1,4 @@
-extends HBoxContainer
+extends VBoxContainer
 # The phone's top bar: Temper and the player level on the left, what the dig is
 # holding in the middle, and statistics and settings at the right.
 signal screen_requested(id: String)
@@ -12,45 +12,35 @@ const Reforge = preload("res://domains/prestige/reforge.gd")
 const Design = preload("res://ui/design.gd")
 var values: Dictionary = {} # "temper", "gold", "ore" and "bar" to their number labels.
 var pills: Dictionary = {}
+var temper_icon
 var level_badge: Label
 var xp_text: Label
 var xp_bar: ProgressBar
 var buttons: Dictionary = {}
 
 func _init() -> void:
-	add_theme_constant_override("separation", 4)
-	var left := _column(self)
-	left.custom_minimum_size.x = 108
-	_pill(left, "temper", Palette.VIOLET)
-	var level_row := HBoxContainer.new()
-	level_row.add_theme_constant_override("separation", 4)
-	left.add_child(level_row)
-	var badge := _panel(level_row, Palette.TEAL.darkened(0.45), 3.0)
-	badge.custom_minimum_size = Vector2(30, 30)
-	level_badge = _text(badge, 13)
+	# Two rows: the level and the two buttons on top, then every held amount, each
+	# icon with its number at a readable size.
+	add_theme_constant_override("separation", 2)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 6)
+	add_child(top)
+	var badge := _panel(top, Palette.TEAL.darkened(0.45), 3.0)
+	badge.custom_minimum_size = Vector2(34, 34)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	level_badge = _text(badge, 15)
 	level_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var xp := _column(level_row)
+	var xp := _column(top)
 	xp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	xp.add_theme_constant_override("separation", 2)
-	var xp_pill := _panel(xp, Palette.SLATE, 2.0)
-	xp_text = _text(xp_pill, 11)
-	xp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	xp_text = _text(xp, 14)
+	xp_text.add_theme_color_override("font_color", Palette.TEXT_DIM)
 	xp_bar = ProgressBar.new()
 	xp_bar.show_percentage = false
 	xp_bar.custom_minimum_size.y = 7
 	xp.add_child(xp_bar)
-	var middle := _column(self)
-	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var stock := HBoxContainer.new()
-	stock.add_theme_constant_override("separation", 4)
-	stock.alignment = BoxContainer.ALIGNMENT_END
-	middle.add_child(stock)
-	_pill(stock, "ore", Palette.TEXT_DIM)
-	_pill(stock, "bar", Palette.TEXT_DIM)
-	_pill(middle, "gold", Palette.AMBER)
-	pills.gold.size_flags_horizontal = Control.SIZE_SHRINK_END
 	for id in ["statistics", "settings"]:
-		var button := Design.button(self, "", func(): screen_requested.emit(id))
+		var button := Design.button(top, "", func(): screen_requested.emit(id))
 		button.custom_minimum_size = Vector2(48, 48)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_END
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -63,6 +53,14 @@ func _init() -> void:
 		art.offset_top = -14
 		art.offset_bottom = 10
 		buttons[id] = button
+	var stock := HBoxContainer.new()
+	stock.add_theme_constant_override("separation", 4)
+	add_child(stock)
+	_pill(stock, "temper", Palette.VIOLET)
+	_pill(stock, "ore", Palette.TEXT_DIM)
+	_pill(stock, "bar", Palette.TEXT_DIM)
+	_pill(stock, "gold", Palette.AMBER)
+	_pill(stock, "marks", Palette.TEAL)
 
 func _column(parent: Node) -> VBoxContainer:
 	var box := VBoxContainer.new()
@@ -93,7 +91,7 @@ func _text(parent: Node, pixels: int) -> Label:
 
 func _pill(parent: Node, id: String, ink: Color) -> void:
 	var panel := _panel(parent, Palette.SLATE, 3.0)
-	panel.custom_minimum_size.x = 52
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# Tighter at the sides than other panels, so large amounts fit a 360 px phone.
 	var box: StyleBox = panel.get_theme_stylebox("panel")
 	box.content_margin_left = 4
@@ -101,29 +99,37 @@ func _pill(parent: Node, id: String, ink: Color) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 3)
 	panel.add_child(row)
-	var icon := IconArt.new(id, 13)
+	var icon := IconArt.new(id, 16)
 	icon.ink = ink
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(icon)
-	values[id] = _text(row, 12)
+	values[id] = _text(row, 14)
+	values[id].clip_text = true
+	values[id].custom_minimum_size.x = 20
 	values[id].size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	values[id].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	pills[id] = panel
+	if id == "temper":
+		temper_icon = icon
 
 func show_state(model) -> void:
 	var tier: int = model.mining.tier()
-	var amounts := {"ore": model.mining.ores()[tier], "bar": model.refinery.stock()[tier], "gold": model.market.balance()}
+	var amounts := {"ore": model.mining.ores()[tier], "bar": model.refinery.stock()[tier], "gold": model.market.balance(), "marks": model.bastion.marks()}
 	for id in amounts:
 		values[id].text = Design.amount(amounts[id])
 		pills[id].tooltip_text = str(amounts[id])
 	for id in ["ore", "bar"]:
 		pills[id].tooltip_text = "%s %s · %d" % [Materials.ORES[tier], "ore" if id == "ore" else "bars", amounts[id]]
+	pills.gold.tooltip_text = "Gold · %d" % amounts.gold
+	pills.marks.tooltip_text = "Marks · %d" % amounts.marks
 	# Held Temper, and in brackets what a Reforge would pay now.
 	var gain: int = 0
 	if Reforge.defense_ready(model):
 		gain = Reforge.temper_for(model.player_level(), model.prestige.heirlooms(), model.prestige.great_heirlooms(), model.prestige.reforges() == 0)
 	pills.temper.visible = model.prestige.temper() > 0 or model.prestige.reforges() > 0 or gain > 0
-	values.temper.text = Design.amount(model.prestige.temper()) + (" (+%s)" % Design.amount(gain) if gain > 0 else "")
+	values.temper.text = Design.amount(model.prestige.temper())
+	temper_icon.dot = Palette.EMBER if gain > 0 else Color(0, 0, 0, 0)
+	temper_icon.queue_redraw()
 	pills.temper.tooltip_text = "Temper held · %d more from a Reforge now" % gain if gain > 0 else "Temper held"
 	var level: int = model.player_level()
 	level_badge.text = str(level)
