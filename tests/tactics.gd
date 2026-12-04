@@ -415,6 +415,12 @@ func _powers() -> void:
 	for i in range(Bastion.TIMERS.burst):
 		preload("res://tests/component_fixture.gd").bastion_phase(b,"_powers",[])
 	check(b.reload_rate() == rate, "for a while")
+	b = field({"deathwave": 1}, [["normal", 1000, 500], ["normal", 1000, 700]])
+	preload("res://tests/component_fixture.gd").bastion_phase(b,"_powers",[])
+	check(b.enemies().size() == 2 and b.enemies()[0].hp < b.enemies()[0].max_hp and b.timers().power == Bastion.TIMERS.power, "a Death wave hurts everything")
+	b = field({"blackhole": 1}, [["normal", 1000, 500], ["normal", 1000, 700]])
+	preload("res://tests/component_fixture.gd").bastion_phase(b,"_powers",[])
+	check(b.enemies()[0].distance == 600 and b.enemies()[1].distance == 600, "a Black hole packs the field")
 	b = field({"laststand": 1}, [["normal", 1000, Bastion.CORE_DISTANCE]])
 	preload("res://tests/component_fixture.gd").bastion_path(b,"enemies",[0,"damage"],1000000)
 	preload("res://tests/component_fixture.gd").bastion(b,{"health":b.max_health()})

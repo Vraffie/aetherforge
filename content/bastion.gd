@@ -36,7 +36,7 @@ const CLEANUP_TICKS: int = 300
 # Ticks one wave lasts when waves overlap (spawns still run over SPAWN_TICKS).
 const OVERLAP_TICKS: int = 750
 # The battle report: counters of a run, by where damage, Charge and harm came from.
-const REPORT_DEALT: Array[String] = ["shots", "crits", "scatter", "thorns", "drone"]
+const REPORT_DEALT: Array[String] = ["shots", "crits", "scatter", "thorns", "drone", "power"]
 const REPORT_CHARGE: Array[String] = ["kills", "bounty", "interest"]
 const REPORT_DEFENSE: Array[String] = ["shield", "hound"]
 const SPAWN_DISTANCE: int = 1000

@@ -818,6 +818,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -1860,6 +1908,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -2896,6 +2992,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -3932,6 +4076,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -4957,6 +5149,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -5997,6 +6237,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -7031,6 +7319,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -8065,6 +8401,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -9092,6 +9476,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -10140,6 +10572,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -11182,6 +11662,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -12224,6 +12752,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -13304,6 +13880,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -14397,6 +15021,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -15484,6 +16156,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -16571,6 +17291,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -17613,6 +18381,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -18668,6 +19484,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -19717,6 +20581,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -20766,6 +21678,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -21798,6 +22758,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -22847,6 +23855,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -23885,6 +24941,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"
@@ -24923,6 +26027,54 @@
 										],
 										"text": "Doubles the fire rate for 3 s in every 30. Clear 300 waves in all.",
 										"title": "Overdrive · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "deathwave",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses). Reach wave 40 on any tier.",
+										"title": "Death wave · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "blackhole",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack. Open tier 5.",
+										"title": "Black hole · locked"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "goldcore",
+													"op": "power"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Carry"
+											}
+										],
+										"text": "Wave Marks are half again as large. No cooldown. Clear 600 waves in all.",
+										"title": "Golden core · locked"
 									}
 								],
 								"title": "Automatic powers"

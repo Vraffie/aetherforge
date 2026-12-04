@@ -32,6 +32,9 @@ const EFFECTS: Dictionary = {
 	"shockwave": {"text": "Shockwave", "low": 0, "high": 1},
 	"laststand": {"text": "Last stand", "low": 0, "high": 1},
 	"overdrive": {"text": "Overdrive", "low": 0, "high": 1},
+	"deathwave": {"text": "Death wave", "low": 0, "high": 1},
+	"blackhole": {"text": "Black hole", "low": 0, "high": 1},
+	"goldcore": {"text": "Golden core", "low": 0, "high": 1},
 	"drone_shot": {"text": "Spark drone: a shot of %d%% damage every 1.5 s", "low": 0, "high": 400},
 	"drone_mend": {"text": "Tender drone: repairs %d%% of the core every 2 s", "low": 0, "high": 100},
 	"hound": {"text": "Ember hound, level %d", "low": 0, "high": 10},
@@ -77,6 +80,9 @@ const POWERS: Array = [
 	{"id": "shockwave", "title": "Shockwave", "text": "When %d enemies crowd the core, throws them back. Every 30 s at most.", "unlock": ["best", 25]},
 	{"id": "laststand", "title": "Last stand", "text": "Once a wave, below 30%% core, raises a shield of a quarter of the core.", "unlock": ["tier", 3]},
 	{"id": "overdrive", "title": "Overdrive", "text": "Doubles the fire rate for 3 s in every 30.", "unlock": ["cleared", 300]},
+	{"id": "deathwave", "title": "Death wave", "text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses).", "unlock": ["best", 40]},
+	{"id": "blackhole", "title": "Black hole", "text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack.", "unlock": ["tier", 5]},
+	{"id": "goldcore", "title": "Golden core", "text": "Wave Marks are half again as large. No cooldown.", "unlock": ["cleared", 600]},
 ]
 
 # Tactic cards. A level adds `gain` once more; `cost` is paid once, whatever the level.

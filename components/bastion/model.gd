@@ -379,13 +379,34 @@ static func checked_kit(wanted: Variant) -> Dictionary:
 func _powers() -> void:
 	if timers.get("burst", 0) > 0:
 		timers.burst -= 1
-	if fx("shockwave") == 0 and fx("overdrive") == 0:
+	if fx("shockwave") == 0 and fx("overdrive") == 0 and fx("deathwave") == 0 and fx("blackhole") == 0:
 		return
 	if timers.get("power", 0) > 0:
 		timers.power -= 1
 		return
 	if fx("overdrive") > 0:
 		timers.burst = TIMERS.burst
+		timers.power = TIMERS.power
+	elif fx("deathwave") > 0:
+		if enemies.is_empty():
+			return
+		var veiled := _veiled()
+		for enemy in enemies.duplicate():
+			_hit(enemy, maxi(1, enemy.max_hp / (20 if KINDS[enemy.kind].get("boss", false) else 5)), veiled, "power")
+		for i in range(enemies.size() - 1, -1, -1):
+			if enemies[i].hp <= 0:
+				enemies.remove_at(i)
+		timers.power = TIMERS.power
+	elif fx("blackhole") > 0:
+		if enemies.size() < 2:
+			return
+		var total := 0
+		for enemy in enemies:
+			total += enemy.distance
+		var middle := total / enemies.size()
+		for enemy in enemies:
+			if not KINDS[enemy.kind].get("boss", false):
+				enemy.distance = middle
 		timers.power = TIMERS.power
 	elif enemies.filter(func(e: Dictionary) -> bool: return e.distance <= SHOCK_NEAR).size() >= SHOCK_CROWD:
 		for enemy in enemies:
@@ -757,7 +778,7 @@ func _clear_wave() -> void:
 	_pay_wave_charge()
 	if mode == "tier" and wave > best[tier - 1]:
 		cinders += mini(Content.cinder_reward(wave, tier), LIMIT - cinders)
-	_pay_marks(wave_reward(wave, tier) * maxi(0, 100 + fx("marks")) / 100)
+	_pay_marks(wave_reward(wave, tier) * maxi(0, 100 + fx("marks") + 50 * fx("goldcore")) / 100)
 	if wave > best[tier - 1]:
 		for milestone in milestones_between(best[tier - 1], wave):
 			if milestone[1] == "bars":
