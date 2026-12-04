@@ -127,8 +127,12 @@ The Hollow shares the first ore scale with world 2, so its Effigies are priced a
 
 ### Art
 
-`art/effigy_art.gd` draws every Effigy and Colossus in code, like the rest of the game's art. Each Effigy has
-its own look: a body, a head, a held piece and a chest mark, chosen by its place in the list so no two
-match (`tests/region_gates.gd` checks it). The tier shows in the finish: cast is plain iron, tempered adds
-the world's colour, hallowed adds a gold head, a gold mark and a halo. Each world's Colossus has its own
+`art/effigy_art.gd` draws every Effigy and Colossus in code, like the rest of the game's art. Each Effigy is
+one monument on a named plinth, with a silhouette no other Effigy of its region has
+(`tests/region_gates.gd` checks it). A tier changes that same figure: cast is plain iron, tempered adds the
+world's colour and studs, hallowed adds a halo and sparks. The Effigy screen shows one grid per region, three
+across; pressing a card shows its costs under that row. Buying an Effigy is not built yet, so the game only
+shows them cast.
+
+Each world's Colossus has its own
 silhouette (arch, tower or standing stones) in the world's colour.

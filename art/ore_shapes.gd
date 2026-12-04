@@ -49,6 +49,26 @@ static func _crystal(out: Array, at: Vector2, height: float, width: float, turn:
 		glint[i] = at + glint[i].rotated(turn) * height
 	out.append(_part(glint, color.lightened(0.32)))
 
+# The shapes a rock can take besides its tier's own boulder: spire, slab, twin peaks,
+# overhang and leaning wedge. Each is [outline, shaded plane, mark offset, mark scale];
+# the offset and scale seat the mineral on the new stone.
+const FORMS: Array = [
+	[[-0.55,0.82, -0.7,0.12, -0.38,-0.46, -0.13,-1.12, 0.13,-0.68, 0.36,-0.9, 0.64,-0.08, 0.73,0.82], [0.13,-0.68, 0.36,-0.9, 0.64,-0.08, 0.73,0.82, 0.3,0.82], Vector2(0.0,0.2), Vector2(0.62,0.82)],
+	[[-1.13,0.28, -0.99,-0.12, -0.45,-0.34, 0.2,-0.22, 0.9,-0.36, 1.13,0.06, 0.98,0.7, -0.9,0.8], [0.9,-0.36, 1.13,0.06, 0.98,0.7, -0.9,0.8, -0.75,0.54, 0.7,0.4], Vector2(0.0,0.24), Vector2(0.96,0.62)],
+	[[-1.06,0.42, -0.9,-0.42, -0.52,-0.74, -0.16,-0.36, -0.02,0.0, 0.18,-0.4, 0.58,-0.99, 0.95,-0.42, 1.06,0.46, 0.55,0.8, -0.6,0.82], [0.58,-0.99, 0.95,-0.42, 1.06,0.46, 0.55,0.8, 0.38,0.2], Vector2(0.0,0.3), Vector2(0.9,0.6)],
+	[[-0.48,0.84, -0.38,0.28, -1.03,0.08, -0.99,-0.52, -0.42,-0.88, 0.44,-0.82, 1.09,-0.36, 0.94,0.1, 0.4,0.25, 0.54,0.84], [-1.03,0.08, -0.38,0.28, 0.4,0.25, 0.94,0.1, 1.09,-0.36, 0.5,0.0, -0.45,0.03], Vector2(0.0,-0.28), Vector2(0.9,0.66)],
+	[[-0.92,0.8, -0.82,0.32, 0.32,-0.97, 0.78,-0.9, 0.7,-0.2, 1.04,0.4, 0.8,0.82], [0.78,-0.9, 0.7,-0.2, 1.04,0.4, 0.8,0.82, 0.36,0.82, 0.46,-0.3], Vector2(0.14,0.14), Vector2(0.66,0.74)],
+]
+
+## Which shape a specimen takes: 0 is the tier's own boulder, which the icons use.
+static func form_of(specimen: int) -> int:
+	return posmod(specimen, FORMS.size() + 1)
+
+static func _fit(part: Dictionary, form: int) -> void:
+	if form > 0:
+		for i in range(part.points.size()):
+			part.points[i] = part.points[i] * (FORMS[form - 1][3] as Vector2) + (FORMS[form - 1][2] as Vector2)
+
 static func parts(id: String, specimen: int = 0) -> Array:
 	var tier := IDS.find(id)
 	if tier < 0:
@@ -107,6 +127,13 @@ static func parts(id: String, specimen: int = 0) -> Array:
 			_face(out, [-0.95,-0.12,-0.7,-0.66,-0.14,-0.8,0.64,-0.57,0.96,0.13,0.6,0.68,-0.1,0.84,-0.79,0.51], Color("504437"), edge)
 			_face(out, [-0.72,-0.5,-0.58,-0.56,-0.1,-0.13,0.32,-0.59,0.46,-0.5,0.12,-0.04,0.78,0.15,0.72,0.31,0.05,0.15,-0.08,0.69,-0.25,0.66,-0.19,0.12,-0.73,0.31,-0.78,0.14,-0.29,-0.04], c, c.lightened(0.15))
 			out.append(_part(_ring(Vector2(0.46,0.46), Vector2(0.2,0.13), 5), c))
+	var form := form_of(specimen)
+	if form > 0:
+		for i in range(1, out.size()):
+			_fit(out[i], form)
+		var host := _part(_poly(FORMS[form - 1][0]), out[0].fill, edge)
+		out[0] = host
+		out.insert(1, _part(_poly(FORMS[form - 1][1]), host.fill.darkened(0.22)))
 	_detail(out, tier, c, specimen)
 	for part in out:
 		for i in range(part.points.size()):
@@ -137,8 +164,22 @@ static func _detail(out: Array, tier: int, c: Color, specimen: int) -> void:
 		var x: float = -0.8 + 1.6 * n.call(i)
 		out.append(_part(_poly([x - 0.05, 0.86, x + 0.05, 0.86, x + 0.02, 0.8, x - 0.03, 0.81]), Palette.STONE_LIGHT.darkened(0.15 * i)))
 	# Rim light down the upper left of the stone.
-	out.append(_bar(Vector2(-0.9, 0.1), Vector2(-0.62, -0.6), 0.035, Palette.STONE_LIGHT.lightened(0.35)))
-	out.append(_bar(Vector2(-0.62, -0.6), Vector2(-0.1, -0.78), 0.03, Palette.STONE_LIGHT.lightened(0.25)))
+	var form := form_of(specimen)
+	if form == 0:
+		out.append(_bar(Vector2(-0.9, 0.1), Vector2(-0.62, -0.6), 0.035, Palette.STONE_LIGHT.lightened(0.35)))
+		out.append(_bar(Vector2(-0.62, -0.6), Vector2(-0.1, -0.78), 0.03, Palette.STONE_LIGHT.lightened(0.25)))
+	else:
+		# The same rim, along whichever edges of this shape face the light.
+		var stone: PackedVector2Array = out[0].points
+		for i in range(stone.size()):
+			var a := stone[i]
+			var b := stone[(i + 1) % stone.size()]
+			var outward := (b - a).orthogonal().normalized()
+			if Geometry2D.is_point_in_polygon((a + b) / 2.0 + outward * 0.02, stone):
+				outward = -outward
+			if outward.dot(Vector2(-0.6, -0.8)) > 0.55:
+				out.append(_bar(a.lerp(b, 0.08) - outward * 0.04, a.lerp(b, 0.92) - outward * 0.04, 0.032, Palette.STONE_LIGHT.lightened(0.3)))
+	var marks := out.size() # Everything from here on is seated on the shape.
 	# Hairline cracks.
 	for i in range(5):
 		var at := Vector2(-0.7 + 1.4 * n.call(i + 4), -0.5 + 1.0 * n.call(i + 9))
@@ -190,6 +231,8 @@ static func _detail(out: Array, tier: int, c: Color, specimen: int) -> void:
 			for i in range(7):
 				out.append(_spark(Vector2(-0.8 + 1.6 * n.call(i + 24), -0.7 + 1.3 * n.call(i + 30)), 0.045, c.lightened(0.45)))
 			out.append(_bar(Vector2(-0.55, -0.5), Vector2(0.2, -0.62), 0.03, c.lightened(0.5)))
+	for i in range(marks, out.size()):
+		_fit(out[i], form)
 
 static func _noise(key: int, salt: int) -> float:
 	var n := ((key * 374761393 + salt * 668265263) & 0x7fffffff)

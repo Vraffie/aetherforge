@@ -17,6 +17,12 @@ func _initialize() -> void:
 		for floor_number in range(1, 11):
 			view.show_state(values, 8, floor_number)
 			for i in range(20):
+				# The second face shows once the first ten are broken.
+				values.fill(8)
+				if i >= 10:
+					for k in range(10):
+						values[k] = 0
+				view.show_state(values, 8, floor_number)
 				var at: Vector2 = view.rock_position(i)
 				if view.rock_at(at) != i:
 					failures.append("hit test %s floor %d rock %d" % [area, floor_number, i])
@@ -25,12 +31,16 @@ func _initialize() -> void:
 					failures.append("rock under the bottom panel %s floor %d" % [area, floor_number])
 				if not open.grow(-view.rock_radius()).has_point(at):
 					failures.append("rock under a wall or control lane %s floor %d" % [area, floor_number])
-				for j in range(i):
-					if at.distance_to(view.rock_position(j)) < view.rock_radius() * 2:
+				for j in range(i - i % 10, i):
+					if at.distance_to(view.rock_position(j)) < view.rock_size(i) + view.rock_size(j):
 						failures.append("rocks overlap %s floor %d" % [area, floor_number])
 	view.bottom_lane = 0.0
+	values.fill(8)
+	view.show_state(values, 8, view.floor_number)
+	if view.shown() != Array(range(0, 10), TYPE_INT, &"", null) or view.rock_at(view.rock_position(13)) == 13:
+		failures.append("the second face shows early")
 	for direction in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-		for i in range(20):
+		for i in range(10):
 			var next: int = view.neighbor(i, direction)
 			if next != i and (view.rock_position(next) - view.rock_position(i)).dot(direction) <= 0:
 				failures.append("keyboard moved the wrong way")
@@ -42,8 +52,9 @@ func _initialize() -> void:
 			if next not in reached:
 				reached.append(next)
 		scan += 1
-	if reached.size() != 20:
+	if reached.size() != 10:
 		failures.append("keyboard reaches only %d rocks" % reached.size())
+	view.popups.clear()
 	view.pointer = view.rock_position(3)
 	view.advance_hold(10.0)
 	if not hits.is_empty():

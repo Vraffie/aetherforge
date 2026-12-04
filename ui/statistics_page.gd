@@ -39,6 +39,7 @@ func _init() -> void:
 	add_theme_constant_override("separation", 4)
 	_section(self, "World 1 completion")
 	total_label = Design.line(self, "", "title")
+	total_label.theme_type_variation = &"" # A figure, not a heading: no rule under it.
 	total_bar = ProgressBar.new()
 	total_bar.show_percentage = false
 	total_bar.custom_minimum_size.y = 14

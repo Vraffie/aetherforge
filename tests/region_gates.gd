@@ -57,21 +57,25 @@ func _initialize() -> void:
 			names[list[i].name] = true
 			if Effigies.effects(r, i, 0).size() != 2 or Effigies.effects(r, i, 1).size() != 2 or Effigies.effects(r, i, 2).size() != 3:
 				f.append("effigy effects %s" % list[i].name)
-	# Art: every Effigy has its own look, and each tier changes the build.
-	var looks := {}
+	# Art: within a region no two Effigies have the same shape, and each tier changes the build.
 	var shown: Array = []
 	for r in range(Gates.REGIONS.size()):
+		var seen := {}
 		for e in Effigies.effigies(r):
 			shown.append(e.key)
+			var outline := []
+			for part in EffigyArt.parts(e.key, r, 0):
+				outline.append(part.points)
+			var look := str(outline).hash()
+			if seen.has(look):
+				f.append("two effigies look alike: %s and %s" % [e.key, seen[look]])
+			seen[look] = e.key
+			var cast := EffigyArt.parts(e.key, r, 0).size()
+			var tempered := EffigyArt.parts(e.key, r, 1).size()
+			if cast == 0 or tempered <= cast or EffigyArt.parts(e.key, r, 2).size() <= tempered:
+				f.append("effigy art tiers %s" % e.key)
 	if shown.size() != EffigyArt.order().size():
 		f.append("art keys differ from the shown effigies")
-	for key in shown:
-		var c := EffigyArt.combo(key)
-		if looks.has(c):
-			f.append("two effigies look alike: %s and %s" % [key, looks[c]])
-		looks[c] = key
-		if EffigyArt.parts(key, 1, 0).is_empty() or EffigyArt.parts(key, 1, 2).size() <= EffigyArt.parts(key, 1, 0).size():
-			f.append("effigy art tiers %s" % key)
 	var colossus_seen := {}
 	for r in range(Gates.REGIONS.size()):
 		if EffigyArt.colossus_parts(r).is_empty():

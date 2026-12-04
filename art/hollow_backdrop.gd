@@ -38,6 +38,8 @@ var _time: float = 0.0
 var _since: float = 0.0
 var _still: bool = false
 
+const Hearthmark = preload("res://art/hearthmark.gd")
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	show_behind_parent = true
@@ -127,6 +129,7 @@ func _draw_masonry() -> void:
 	var course: float = style.course
 	var near := Subthemes.lean(floor_number)
 	var cut: float = style.cut
+	var marks := {}
 	for row in range(int(size.y / course) + 1):
 		var y := row * course + 4.0
 		var x: float = -(style.width * (0.5 if row % 2 else 0.0)) - Shapes.noise(401, row) * style.jitter
@@ -148,12 +151,15 @@ func _draw_masonry() -> void:
 				colour = Subthemes.PLACES[near.other].stone
 			var face := colour.darkened(0.1 + 0.22 * Shapes.noise(404 + row, block))
 			_shape(self, stone, face)
+			Hearthmark.add(marks, stone, Hearthmark.WALL, 0.55)
 			draw_polyline(PackedVector2Array([stone[7], stone[0], stone[1], stone[2]]), face.lightened(0.12), 1.5, true)
 			x += width
 			block += 1
+	Hearthmark.flush(self, marks)
 
 ## Basalt columns: their broken ends hang from the roof and stand on the floor.
 func _draw_columns() -> void:
+	var marks := {}
 	for end in [0, 1]:
 		var x := 0.0
 		var column := 0
@@ -165,11 +171,13 @@ func _draw_columns() -> void:
 			var way := 1.0 if end == 0 else -1.0
 			var tip := base + way * reach
 			_shape(self, PackedVector2Array([Vector2(x, base), Vector2(x + width - 2.0, base), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x, tip - tilt)]), _rock_face)
+			Hearthmark.add(marks, PackedVector2Array([Vector2(x, base), Vector2(x + width - 2.0, base), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x, tip - tilt)]), Hearthmark.WALL)
 			# The cut end catches a little light, and one long edge of the column.
 			_shape(self, PackedVector2Array([Vector2(x, tip - tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip - way * 3.0)]), _rock_top)
 			draw_line(Vector2(x + width * 0.62, base), Vector2(x + width * 0.62, tip - way * 3.0), _joint, 1.0)
 			x += width
 			column += 1
+	Hearthmark.flush(self, marks)
 
 func _build_walls() -> void:
 	_walls = []

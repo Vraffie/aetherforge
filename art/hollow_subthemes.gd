@@ -103,6 +103,7 @@ static func hint(canvas: CanvasItem, place: int, area: Vector2, seed_value: int,
 
 static func _poly(canvas: CanvasItem, points: PackedVector2Array, fill: Color) -> void:
 	canvas.draw_colored_polygon(points, fill)
+	preload("res://art/hearthmark.gd").draw(canvas, points, 1.0, preload("res://art/hearthmark.gd").FORGED, fill)
 	var outline := points.duplicate()
 	outline.append(points[0])
 	canvas.draw_polyline(outline, Palette.VOID, 2.0, true)

@@ -34,7 +34,12 @@ func _initialize() -> void:
 				_check(not silhouettes.has(outline),id+" has its own silhouette")
 				silhouettes[outline] = id
 			else:
-				_check(outline==var_to_str(Shapes.parts(id,0)[0].points),id+" keeps its identity between specimens")
+				_check(parts[0].fill==Shapes.parts(id,0)[0].fill,id+" keeps its stone between specimens")
+				_check(outline!=var_to_str(Shapes.parts(id,variant-1)[0].points),id+" neighbouring specimens differ in shape")
+		var forms := {}
+		for variant in range(20):
+			forms[var_to_str(Shapes.parts(id,variant)[0].points)] = true
+		_check(forms.size()==Shapes.OreShapes.FORMS.size()+1,id+" takes every shape")
 	# Exercise many identities past ten, without adding fictional game materials.
 	var studies := {}
 	for i in range(256):
@@ -59,6 +64,11 @@ func _initialize() -> void:
 	for floor_number in range(1,31):
 		mine.show_state(hp,50.0,floor_number)
 		for i in range(20):
+			hp.fill(50.0)
+			if i >= 10:
+				for k in range(10):
+					hp[k] = 0.0
+			mine.show_state(hp,50.0,floor_number)
 			_check(mine.rock_at(mine.rock_position(i))==i,"ore art preserves mining hit targets on floor %d" % floor_number)
 	mine.free()
 	for failure in failures.slice(0,20):

@@ -3,6 +3,7 @@ const Design = preload("res://ui/design.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Game = preload("res://simulation/game.gd")
 const Save = preload("res://persistence/excavation_save.gd")
+const ForgeBackdrop = preload("res://art/forge_backdrop.gd")
 const Palette = preload("res://art/palette.gd")
 const ArtTheme = preload("res://art/theme.gd")
 const Icon = preload("res://art/icon.gd")
@@ -1357,7 +1358,7 @@ func _finish_resume() -> void:
 	_refresh()
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Palette.BACKDROP)
+	ForgeBackdrop.draw(self, size)
 
 func _save() -> void:
 	# Half caught up, the file on disk stays as it was.
