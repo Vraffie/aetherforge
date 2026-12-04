@@ -83,9 +83,7 @@ func usable(context:Context, wanted: Dictionary) -> Dictionary:
 			var id: Variant = sockets[socket]
 			if id is String and _modules.has(id) and open.has(socket) and Content.module(id).socket == socket:
 				out.modules[socket] = id
-	var power: Variant = wanted.get("power", "")
-	if power is String and power_open(context, power):
-		out.power = power
+	Content.set_powers(out, Content.powers_of(wanted).filter(func(id: String) -> bool: return power_open(context, id)))
 	var helper: Variant = wanted.get("drone", "")
 	if helper is String and drone_ready(helper):
 		out.drone = helper
@@ -186,12 +184,15 @@ func act(context:Context, op: String, id: String) -> bool:
 		"research":
 			return buy(context, id)
 		"power":
-			if id != "" and _loadout.get("power", "") == id:
-				_loadout.power = ""
+			var carried: Array = Content.powers_of(_loadout)
+			if carried.has(id):
+				carried.erase(id)
+				Content.set_powers(_loadout, carried)
 				return true
-			if not power_open(context, id):
+			if not power_open(context, id) or carried.size() >= Content.POWER_SLOTS:
 				return false
-			_loadout.power = id
+			carried.append(id)
+			Content.set_powers(_loadout, carried)
 			return true
 		"perk":
 			return context.action("perk",id)
@@ -315,12 +316,12 @@ func view(context:Context) -> Dictionary:
 	rows = []
 	for entry in Content.POWERS:
 		var earned := power_open(context, entry.id)
-		var on: bool = now.power == entry.id
+		var on: bool = Content.powers_of(now).has(entry.id)
 		var text: String = entry.text % context.number("shock_crowd") if entry.text.contains("%d") else entry.text.replace("%%", "%")
 		if not earned:
 			text += " " + power_goal(entry) + "."
 		rows.append({"title": entry.title + ("" if earned else " · locked"), "text": text, "buttons": [_button("Remove" if on else "Carry", earned, "power", entry.id)]})
-	sections.append({"title": "Automatic powers", "note": "One is carried into each run and goes off by itself.", "rows": rows})
+	sections.append({"title": "Automatic powers", "note": "Up to %d are carried into each run; each goes off by itself on its own cooldown." % Content.POWER_SLOTS, "rows": rows})
 
 	rows = []
 	for entry in Content.DRONES:
@@ -376,8 +377,8 @@ func _describe(wanted: Dictionary) -> String:
 	for socket in Content.SOCKETS:
 		if sockets.has(socket):
 			parts.append(Content.module(sockets[socket]).get("title", sockets[socket]))
-	if wanted.get("power", "") != "":
-		parts.append(Content.power(wanted.power).get("title", ""))
+	for id in Content.powers_of(wanted):
+		parts.append(Content.power(id).get("title", ""))
 	if wanted.get("drone", "") != "":
 		parts.append(Content.drone(wanted.drone).get("title", ""))
 	if wanted.get("hound", 0):

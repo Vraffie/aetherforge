@@ -133,7 +133,7 @@ const CURVES: Dictionary = {
 }
 const NO_KIT: Dictionary = {"targeting": "closest", "effects": {}}
 # Run counters of automatic powers and helpers, with the most each may hold.
-const TIMERS: Dictionary = {"power": 600, "burst": 60, "stand": 740, "drone": 40, "hound": 240}
+const TIMERS: Dictionary = {"power": 600, "overdrive": 600, "deathwave": 600, "blackhole": 600, "burst": 60, "stand": 740, "drone": 40, "hound": 240}
 const DRONE_SHOT_TICKS: int = 30
 const DRONE_MEND_TICKS: int = 40
 const SHOCK_CROWD: int = 5 # Enemies within SHOCK_NEAR that set off a Shockwave.

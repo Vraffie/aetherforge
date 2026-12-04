@@ -178,6 +178,31 @@ static func perk(id: String) -> Dictionary:
 			return entry
 	return {}
 
+# Ultimate slots a loadout may fill.
+const POWER_SLOTS: int = 3
+
+# The known powers of a loadout, once each, within the slots: "power" is the
+# first slot and the optional "powers" holds the others.
+static func powers_of(loadout: Dictionary) -> Array:
+	var wanted: Array = []
+	if loadout.get("power") is String:
+		wanted.append(loadout.power)
+	if loadout.get("powers") is Array:
+		wanted.append_array(loadout.powers)
+	var out: Array = []
+	for id in wanted:
+		if id is String and not power(id).is_empty() and not out.has(id) and out.size() < POWER_SLOTS:
+			out.append(id)
+	return out
+
+# Writes carried powers back as "power" plus, only when needed, "powers".
+static func set_powers(loadout: Dictionary, list: Array) -> void:
+	loadout.power = list[0] if not list.is_empty() else ""
+	if list.size() > 1:
+		loadout.powers = list.slice(1)
+	else:
+		loadout.erase("powers")
+
 static func power(id: String) -> Dictionary:
 	for entry in POWERS:
 		if entry.id == id:
@@ -229,8 +254,8 @@ static func kit_for(loadout: Dictionary, levels: Dictionary) -> Dictionary:
 	var sockets: Dictionary = loadout.get("modules", {})
 	for socket in sockets:
 		_add(effects, module(sockets[socket]).get("effects", {}))
-	if not power(loadout.get("power", "")).is_empty():
-		effects[loadout.power] = 1
+	for id in powers_of(loadout):
+		effects[id] = 1
 	var helper := drone(loadout.get("drone", ""))
 	if not helper.is_empty():
 		_add(effects, helper.effects)
@@ -320,8 +345,7 @@ static func _loadout(saved: Variant) -> Dictionary:
 			var id: Variant = sockets[socket]
 			if id is String and module(id).get("socket") == socket:
 				out.modules[socket] = id
-	if saved.get("power") is String and not power(saved.power).is_empty():
-		out.power = saved.power
+	set_powers(out, powers_of(saved))
 	if saved.get("drone") is String and not drone(saved.drone).is_empty():
 		out.drone = saved.drone
 	if saved.get("hound") is int or saved.get("hound") is float:

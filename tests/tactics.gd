@@ -397,7 +397,12 @@ func _powers() -> void:
 	check(game.act("tactics", {"op": "power", "id": "shockwave"}).ok and s.tactics.kit(s).effects.get("shockwave") == 1, "then carried")
 	check(not game.act("tactics", {"op": "power", "id": "overdrive"}).ok, "Overdrive needs more waves")
 	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"cleared_waves":300})
-	check(game.act("tactics", {"op": "power", "id": "overdrive"}).ok and not s.tactics.kit(s).effects.has("shockwave"), "one power at a time")
+	check(game.act("tactics", {"op": "power", "id": "overdrive"}).ok and s.tactics.kit(s).effects.has("shockwave") and s.tactics.kit(s).effects.has("overdrive"), "powers share the slots")
+	preload("res://tests/component_fixture.gd").bastion(s.bastion,{"cleared_waves":600})
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],40)
+	check(game.act("tactics", {"op": "power", "id": "deathwave"}).ok and not game.act("tactics", {"op": "power", "id": "goldcore"}).ok, "three slots, no more")
+	check(game.act("tactics", {"op": "power", "id": "shockwave"}).ok and game.act("tactics", {"op": "power", "id": "goldcore"}).ok, "a freed slot takes another")
+	check(Content.powers_of({"power": "shockwave"}) == ["shockwave"], "a save from before slots still loads")
 	var crowd := []
 	for i in range(Bastion.SHOCK_CROWD):
 		crowd.append(["normal", 1000, 200 + i * 10])
@@ -417,7 +422,7 @@ func _powers() -> void:
 	check(b.reload_rate() == rate, "for a while")
 	b = field({"deathwave": 1}, [["normal", 1000, 500], ["normal", 1000, 700]])
 	preload("res://tests/component_fixture.gd").bastion_phase(b,"_powers",[])
-	check(b.enemies().size() == 2 and b.enemies()[0].hp < b.enemies()[0].max_hp and b.timers().power == Bastion.TIMERS.power, "a Death wave hurts everything")
+	check(b.enemies().size() == 2 and b.enemies()[0].hp < b.enemies()[0].max_hp and b.timers().deathwave == Bastion.TIMERS.deathwave, "a Death wave hurts everything")
 	b = field({"blackhole": 1}, [["normal", 1000, 500], ["normal", 1000, 700]])
 	preload("res://tests/component_fixture.gd").bastion_phase(b,"_powers",[])
 	check(b.enemies()[0].distance == 600 and b.enemies()[1].distance == 600, "a Black hole packs the field")
