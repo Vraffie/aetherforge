@@ -204,7 +204,7 @@ func show_state(s) -> void:
 		chooser.select(row)
 	previous_button.disabled = shown == 0
 	next_button.disabled = shown == Roster.COUNT - 1
-	number_label.text = "Guardian %d of %d · floor %d" % [shown + 1, Roster.COUNT, entry.floor]
+	number_label.text = "Guardian %d · floor %d" % [shown + 1, entry.floor]
 	var rank: int = guardians.target_rank() if next else (guardians.rank_of(shown) if built else 0)
 	title_label.text = entry.name if rank <= 1 else "%s, rank %d" % [entry.name, rank]
 	kind_label.text = entry.kind

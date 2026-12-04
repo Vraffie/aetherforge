@@ -5,6 +5,7 @@ extends VBoxContainer
 signal sell_requested(tier: int, percent: int)
 signal gear_requested(id: String)
 signal contract_requested
+const Design = preload("res://ui/design.gd")
 const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Market = preload("res://domains/market/market.gd")
 const Materials = preload("res://content/materials.gd")
@@ -139,18 +140,18 @@ func show_state(s) -> void:
 		any = true
 		var offer: Array[int] = market.quote(s, tier, portion)
 		total += offer[1]
-		sale_labels[tier].text = "%s ore: %d\n%d Gold each" % [Materials.ORES[tier], held, ProgressionBalance.market_prices[tier]]
-		sale_buttons[tier].text = "Sell %d for %d Gold" % [offer[0], offer[1]]
+		sale_labels[tier].text = "%s ore: %s\n%d Gold each" % [Materials.ORES[tier], Design.full(held), ProgressionBalance.market_prices[tier]]
+		sale_buttons[tier].text = "Sell %s for %s Gold" % [Design.full(offer[0]), Design.full(offer[1])]
 		sale_buttons[tier].disabled = offer[0] == 0
 	none_label.visible = not any
 	if total == 0:
 		armed = false
 	all_button.visible = any
 	all_button.disabled = total == 0
-	all_button.text = "Tap again to sell every ore" if armed else "Sell from every ore for %d Gold" % total
+	all_button.text = "Tap again to sell every ore" if armed else "Sell from every ore for %s Gold" % Design.full(total)
 	for id in ProgressionBalance.market_gear:
 		var level: int = market.state_view().gear[id]
 		gear_labels[id].text = gear_text(id, level)
 		var cost: int = market.price(id)
-		gear_buttons[id].text = "Full" if cost == 0 else "Buy for %d Gold" % cost
+		gear_buttons[id].text = "Full" if cost == 0 else "Buy for %s Gold" % Design.full(cost)
 		gear_buttons[id].disabled = cost == 0 or market.balance() < cost

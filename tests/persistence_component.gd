@@ -15,7 +15,7 @@ func _initialize()->void:
 		"restore":func(saved):return {"version":7,"saved_at":int(saved.saved_at),"payload":marker},
 		"restore_clock":func(_record,total,away):state.ticks=total;state.away=away;return true,
 		"record_ticks":func(_record):return state.ticks,
-		"clock":func():return {"ready":true,"ticks":state.ticks,"away":state.away,"limit":state.limit},
+		"clock":func():return {"ready":true,"ticks":state.ticks,"away":state.away,"limit":state.limit,"percent":75},
 		"away":func(on):state.away_on=on,
 		"advance":func(ticks):state.ticks+=ticks,
 		"credit_away":func(ticks):state.away+=ticks,
@@ -26,14 +26,14 @@ func _initialize()->void:
 	var loaded:Dictionary=owner.decode_file(ctx,Envelope.pack(raw,3,50,20))
 	check(loaded.payload==marker and loaded.revision==3 and state.ticks==50 and state.away==20,"clock restoration through supplied capability only")
 	var job:Dictionary=owner.start_catch_up(ctx,100,200)
-	check(job.seconds==60 and state.away_on and owner.accounted_until()==200,"initial offline cap and consumed UTC cursor")
+	check(job.seconds==45 and job.ticks==900 and job.away==100 and job.counted==60 and job.percent==75 and state.away_on and owner.accounted_until()==200,"initial offline cap and consumed UTC cursor")
 	state.limit=600
 	owner.step_catch_up(ctx,job,137)
-	check(job.left==463 and state.ticks==187 and state.away==20,"partial catch-up does not credit away yet")
+	check(job.left==763 and state.ticks==187 and state.away==20,"partial catch-up does not credit away yet")
 	while not owner.step_catch_up(ctx,job,137):pass
-	check(state.ticks==650 and state.away==620 and not state.away_on,"budget stays fixed and away credits only at completion")
+	check(state.ticks==950 and state.away==920 and not state.away_on,"budget stays fixed and away credits only at completion")
 	owner.step_catch_up(ctx,job,600)
-	check(state.away==620 and owner.catch_up(ctx,100,200)==0,"completion and cursor idempotence")
+	check(state.away==920 and owner.catch_up(ctx,100,200)==0,"completion and cursor idempotence")
 	var meta:Dictionary=owner.metadata()
 	var restored=World.create_persistence()
 	check(restored.restore_metadata(meta) and restored.metadata()==meta,"own metadata round trip")

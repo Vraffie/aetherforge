@@ -127,6 +127,11 @@ func stop() -> void:
 # First-defeat rewards for one guardian. No bonus changes them.
 static func reward(index: int) -> Dictionary:
 	return Content.reward(index)
+# Counts down a cooldown by `ticks` at once, for the catch-up after time away.
+# A running fight is always played tick by tick.
+func skip(ticks: int) -> void:
+	if _fight == 0 and ticks > 0:
+		_cooldown = maxi(0, _cooldown - ticks)
 func advance_tick(frame:Dictionary) -> int:
 	if not Frame.ready(frame):return -1
 	if _cooldown > 0:

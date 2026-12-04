@@ -1,4 +1,5 @@
 extends SceneTree
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 # The venture engine: finds, slots, shards, bonuses, saving and its screens.
 const Session = preload("res://domains/excavation_session.gd")
 const Codec = preload("res://persistence/excavation_save.gd")
@@ -209,7 +210,8 @@ func _stocks() -> void:
 	check(jobs.state_view().left.has("parcel"), "it fills again")
 	var away = Session.new()
 	preload("res://tests/component_fixture.gd").statistics(away, "best_floor", 4)
-	Codec.new().catch_up(away, 100, 100 + 3600)
+	# Seconds away that play as 36000 ticks (2400 at 75%).
+	Codec.new().catch_up(away, 100, 100 + 180000 / ProgressionBalance.offline_percent)
 	check(away.ventures.jobs.state_view().ready.get("parcel", 0) == 2, "parcels fill while away")
 
 func _machines() -> void:

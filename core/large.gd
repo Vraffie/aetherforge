@@ -7,16 +7,23 @@ const EXACT: float = 9007199254740992.0 # 2^53
 const _LOW: int = 4503599627370496 # 2^52: the smallest long-form mantissa.
 const _HIGH: int = 9007199254740992 # 2^53
 const _MAX_POWER: int = 971 # The largest that still gives a finite number.
+# Everything stops here, far past any floor in reach, so that a product with one of
+# the multipliers is still finite. Never infinity, never "not a number".
+const MOST: float = 1e300
+
+static func bounded(value: float) -> float:
+	return 0.0 if is_nan(value) else clampf(value, 0.0, MOST)
 
 # `value` times `top` over `bottom`, rounded up or down.
 static func up(value: float, top: int, bottom: int = 100) -> float:
-	return ceil(value * top / bottom)
+	return bounded(ceil(bounded(value) * top / bottom))
 
 static func down(value: float, top: int, bottom: int = 100) -> float:
-	return floor(value * top / bottom)
+	return bounded(floor(bounded(value) * top / bottom))
 
 # The next whole number under `value`, which must be a whole number above zero.
 static func below(value: float) -> float:
+	value = bounded(value)
 	var step := 1.0
 	while value - step >= value: # A step this small is lost at this size.
 		step *= 2.0
@@ -26,6 +33,7 @@ static func below(value: float) -> float:
 # plain digits. Above, it is "<mantissa>p<power>", meaning mantissa × 2^power.
 # Only for whole numbers that are zero or more.
 static func to_text(value: float) -> String:
+	value = bounded(value)
 	if value < EXACT:
 		return str(int(value))
 	var power := 0

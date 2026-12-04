@@ -8,7 +8,7 @@
 				{
 					"damage": 6.0,
 					"label": "loaded",
-					"points": 11,
+					"points": 11.0,
 					"sha256": "e71ae26b58a043ad788d5fc4322711b8b3d5d40a34d332e0b6f9aa92dfd245f1",
 					"tree": [
 						"spark"
@@ -17,7 +17,7 @@
 				{
 					"damage": 8.0,
 					"label": "bought",
-					"points": 1,
+					"points": 1.0,
 					"sha256": "b9e5981c397e893660574e9b64bc421df50d3b915b97f839b1942425db8e49fd",
 					"tree": [
 						"spark",
@@ -29,7 +29,7 @@
 				{
 					"damage": 8.0,
 					"label": "production",
-					"points": 1,
+					"points": 1.0,
 					"sha256": "88d62686a633f1a20f051b5e8f8c1c6cd445a369efe5cde86e2026719749150d",
 					"tree": [
 						"spark",
@@ -41,7 +41,7 @@
 				{
 					"damage": 8.0,
 					"label": "reforged",
-					"points": 1,
+					"points": 1.0,
 					"sha256": "73883d0a607ba3a527745b86e1caa35b712ac37a7d07e575a840787382e787dc",
 					"tree": [
 						"spark",
@@ -53,8 +53,8 @@
 				{
 					"damage": 8.0,
 					"label": "away",
-					"points": 1,
-					"sha256": "572ca05f5b4c583f2fbd0eaa34a0b8d93a0d7438d4be91435050b08623c84b63",
+					"points": 1.0,
+					"sha256": "ce54946ba8e54a570a58ba0e0724ee0e9699c2636ef5247a23bc63934c146a25",
 					"tree": [
 						"spark",
 						"quiet",
@@ -71,14 +71,14 @@
 				{
 					"damage": 5.0,
 					"label": "loaded",
-					"points": 12,
+					"points": 12.0,
 					"sha256": "3b46beee5fbbb995e37e4a60ecbdb9c3f37d14695f652254a37a5648c44fb237",
 					"tree": []
 				},
 				{
 					"damage": 8.0,
 					"label": "bought",
-					"points": 1,
+					"points": 1.0,
 					"sha256": "b9e5981c397e893660574e9b64bc421df50d3b915b97f839b1942425db8e49fd",
 					"tree": [
 						"spark",
@@ -90,7 +90,7 @@
 				{
 					"damage": 8.0,
 					"label": "production",
-					"points": 1,
+					"points": 1.0,
 					"sha256": "88d62686a633f1a20f051b5e8f8c1c6cd445a369efe5cde86e2026719749150d",
 					"tree": [
 						"spark",
@@ -102,7 +102,7 @@
 				{
 					"damage": 8.0,
 					"label": "reforged",
-					"points": 1,
+					"points": 1.0,
 					"sha256": "73883d0a607ba3a527745b86e1caa35b712ac37a7d07e575a840787382e787dc",
 					"tree": [
 						"spark",
@@ -114,8 +114,8 @@
 				{
 					"damage": 8.0,
 					"label": "away",
-					"points": 1,
-					"sha256": "572ca05f5b4c583f2fbd0eaa34a0b8d93a0d7438d4be91435050b08623c84b63",
+					"points": 1.0,
+					"sha256": "ce54946ba8e54a570a58ba0e0724ee0e9699c2636ef5247a23bc63934c146a25",
 					"tree": [
 						"spark",
 						"quiet",
@@ -159,7 +159,7 @@
 				{
 					"damage": 8.0,
 					"label": "loaded",
-					"points": 1,
+					"points": 1.0,
 					"sha256": "b9e5981c397e893660574e9b64bc421df50d3b915b97f839b1942425db8e49fd",
 					"tree": [
 						"spark",
@@ -171,7 +171,7 @@
 				{
 					"damage": 8.0,
 					"label": "bought",
-					"points": 1,
+					"points": 1.0,
 					"sha256": "b9e5981c397e893660574e9b64bc421df50d3b915b97f839b1942425db8e49fd",
 					"tree": [
 						"spark",
@@ -183,7 +183,7 @@
 				{
 					"damage": 8.0,
 					"label": "production",
-					"points": 1,
+					"points": 1.0,
 					"sha256": "88d62686a633f1a20f051b5e8f8c1c6cd445a369efe5cde86e2026719749150d",
 					"tree": [
 						"spark",
@@ -195,7 +195,7 @@
 				{
 					"damage": 8.0,
 					"label": "reforged",
-					"points": 1,
+					"points": 1.0,
 					"sha256": "73883d0a607ba3a527745b86e1caa35b712ac37a7d07e575a840787382e787dc",
 					"tree": [
 						"spark",
@@ -207,8 +207,8 @@
 				{
 					"damage": 8.0,
 					"label": "away",
-					"points": 1,
-					"sha256": "572ca05f5b4c583f2fbd0eaa34a0b8d93a0d7438d4be91435050b08623c84b63",
+					"points": 1.0,
+					"sha256": "ce54946ba8e54a570a58ba0e0724ee0e9699c2636ef5247a23bc63934c146a25",
 					"tree": [
 						"spark",
 						"quiet",
@@ -225,7 +225,7 @@
 				{
 					"damage": 7.0,
 					"label": "loaded",
-					"points": 9,
+					"points": 9.0,
 					"sha256": "780f5ef93afd50cacca517651e1c30355e9dc8beafd9fc7ce0076a89d3064d83",
 					"tree": [
 						"quiet",
@@ -235,7 +235,7 @@
 				{
 					"damage": 8.0,
 					"label": "bought",
-					"points": 1,
+					"points": 1.0,
 					"sha256": "4de55f35a2b4cca666de941bc3aaba9f09965791a3fc6a88f03496ef3713089b",
 					"tree": [
 						"quiet",
@@ -247,7 +247,7 @@
 				{
 					"damage": 8.0,
 					"label": "production",
-					"points": 1,
+					"points": 1.0,
 					"sha256": "6d1d8a079501d6a8d174ee1c9aa3515004ce5666b70b53768f88acf825e50889",
 					"tree": [
 						"quiet",
@@ -259,7 +259,7 @@
 				{
 					"damage": 8.0,
 					"label": "reforged",
-					"points": 1,
+					"points": 1.0,
 					"sha256": "df6f457b8b92afbb090999273caecd55ab260e36853b45f55cb0342050309ff9",
 					"tree": [
 						"quiet",
@@ -271,8 +271,8 @@
 				{
 					"damage": 8.0,
 					"label": "away",
-					"points": 1,
-					"sha256": "e854dcb9cf9b9608078ab200a319747405c9820d6c1fa4d01f09bd89f845ea3f",
+					"points": 1.0,
+					"sha256": "3fbe07bfbe51d4fafbe7b32676b65892c47624a52a728e456c544666124722cf",
 					"tree": [
 						"quiet",
 						"spark",

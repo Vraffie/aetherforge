@@ -5,8 +5,9 @@ extends RefCounted
 # The floor a run is measured to.
 static var target_floor := 30
 # Minutes the first run should take. Judged for every policy named below.
-static var first_run_min := 10.0
-static var first_run_max := 15.0
+# The calendar in tools/pacing.gd is the source: first Reforge in the second hour at the latest.
+static var first_run_min := 45.0
+static var first_run_max := 90.0
 static var first_run_policies: Array[String] = ["active", "handoff"]
 # Each later run, as a share of the one before it.
 static var next_run_min := 0.75

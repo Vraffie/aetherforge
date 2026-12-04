@@ -22,7 +22,7 @@ var _seasons: Dictionary = {} # Season id to events claimed for it.
 var _honours: Array[String] = [] # Season rewards claimed.
 var _contracts: int = 0 # Filled ones; the Market forgets them at a Reforge.
 var _logged_run: int = 0 # The last Bastion run written to the history.
-var _runs: Array[String] = [] # Run history, oldest first.
+var _runs: Array[String] = [] # The Chronicle: runs, trials, Reforges and time away, oldest first.
 var _totals: Dictionary = {} # Effect to total, worked out from the above.
 var _currency: Currency
 var _note_callback: Callable
@@ -300,6 +300,12 @@ func unlocked(access: bool = false) -> bool:
 	return access
 func actions() -> Array[String]:
 	return ["trial_start","trial_stop","goal_claim"]
+# Ticks that can pass in one go before a running trial runs out.
+func quiet_ticks() -> int:
+	return 1 << 40 if _run.is_empty() else maxi(0, int(_run.left) - 1)
+func skip(ticks: int) -> void:
+	if not _run.is_empty() and ticks > 0:
+		_run.left -= mini(ticks, quiet_ticks())
 func advance(ticks: int, facts: Dictionary = {}, _away: bool = false) -> bool:
 	if ticks<0: return false
 	for tick in range(ticks): advance_tick(facts)

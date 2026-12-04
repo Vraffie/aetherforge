@@ -480,6 +480,29 @@ func refresh() -> void:
 	_recount()
 func actions() -> Array[String]:
 	return ["farm_plant","farm_harvest","farm_replant","farm_uproot","provision_craft","provision_cancel","provision_use","provision_away"]
+# Ticks that can pass in one go with nothing crafted and no working item used
+# up. Fights are never skipped, so the fight clock is not counted.
+func quiet_ticks() -> int:
+	var most: int = 1 << 40
+	if not _queue.is_empty():
+		most = mini(most, _queue[0].left - 1)
+	for slot in _slots:
+		if working(slot) and _recipe(_slots[slot].id).clock == "play":
+			most = mini(most, _slots[slot].left - 1)
+	return maxi(0, most)
+# The same as `ticks` quiet calls of advance_tick, in one step.
+func skip(context: Context, ticks: int) -> void:
+	var step := mini(ticks, quiet_ticks())
+	if step <= 0:
+		return
+	for plot in _plots:
+		if not plot.is_empty() and plot.left > 0:
+			plot.left = maxi(0, plot.left - growth(context) * step)
+	if not _queue.is_empty():
+		_queue[0].left -= step
+	for slot in _slots:
+		if working(slot) and _recipe(_slots[slot].id).clock == "play":
+			_slots[slot].left -= step
 func advance(ticks: int, context: Context, fought: bool = false) -> bool:
 	if ticks<0: return false
 	for tick in range(ticks): advance_tick(context,fought)

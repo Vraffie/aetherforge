@@ -41,3 +41,6 @@ func _draw(canvas: RID, rect: Rect2) -> void:
 	_fill(canvas, top, face.lightened(0.16), radius - 2)
 	_fill(canvas, top.grow_side(SIDE_TOP, -2), face, radius - 2)
 	Plate.draw(canvas, top, radius - 2, ember, detail)
+	if ember and top.size.x > 24.0 and top.size.y > 12.0:
+		# A solid bar along the foot of the face, so a chosen piece reads as lit, not cracked.
+		RenderingServer.canvas_item_add_rect(canvas, Rect2(top.position.x + 8.0, top.end.y - 4.0, top.size.x - 16.0, 3.0), Palette.AMBER)

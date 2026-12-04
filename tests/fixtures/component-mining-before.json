@@ -7,68 +7,68 @@
 			"trace": [
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "loaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "8742bd09fa8487df9b648af3412f275050cf4b3946fee13e79d8792caa94d0de"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "mined",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "781e67ebca9cae4b6fe4d16a07a965af93ef790e0f854ed58a9e07e6e1d0a941"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reloaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "8898997047573fbfd31eb64bdfa495cfe631ba9662462f82b3a0f0fa9b25bc63"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reforged",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "9d21ae8535565fe1a2c3568c2336665aac2638a53553e1efeda0ee7e97cffd49"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "away",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
-					"sha256": "ca7d872723933428efa91e4f9e531c073fc106fe79b6a70421638f9608e850b5"
+					"respawn": 20.0,
+					"sha256": "8a770ab6540bc7ad4da31c000f904a95137a45412ba62a0b6008f799322438d2"
 				}
 			]
 		},
@@ -78,68 +78,68 @@
 			"trace": [
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "loaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "f8c12de1fbb5adea0bdfa4e990288da786ef6929ac831650b67c98ff2440d9a7"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "mined",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "b0ac1fba6b8e6c50b90000cb83fc3f4344d7ea2f47537a0c76aa1e389c3dd825"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reloaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "6c0b3c76b994e846586ba37c02bcfe1665ee00acc4cba85866183f665c148288"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reforged",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "9807c2602e4dbbbb07dc1e8df93746ce3aa397b27fef0addb45443cfbbecca42"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "away",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
-					"sha256": "1d256c7e7fea814148d4f22720b3bb1adb1d32bd6cfe7ae1e82ccd1dd47405bf"
+					"respawn": 20.0,
+					"sha256": "2931015f3ef2949eba1fc247c766dc6b68b27483f8f2452c31f1a99f224ee9d0"
 				}
 			]
 		},
@@ -149,68 +149,68 @@
 			"trace": [
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "loaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "fe184d161c234b77c49c7c0a965eb0b9c71a1f728ff1df21965e068e0af2776f"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "mined",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "50ea46b027fa083aa136e6d4cb15e98c0ec9bda908a58aac6a1fd5f3caa46dfc"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reloaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "225efaf8c4fb3b7a9d11c0b3c691de63b156043b15226467ae8e380f466e1a34"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reforged",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "f153b93d214c4ce19cc9ec65fcf444bbef9e824272002d19865067d180dd80c6"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "away",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
-					"sha256": "941cdcda6c9d663e10e9fe971c45987e3c7b9533dacc73e10f5f24b38f33fc25"
+					"respawn": 20.0,
+					"sha256": "6d75bc73e3546a8f11439cbff48a8b3e54da6a559314aefa22085caca267b72a"
 				}
 			]
 		},
@@ -220,68 +220,68 @@
 			"trace": [
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "loaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "1db463eeaf4d6d96a4920f48df4cc2ee56af43e819d529cecf5f507a9e0d81a4"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "mined",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "1ae9e69c659e0f31798d8d7dde209880c7bd8ae54580c0166bb0889117a1c3ad"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reloaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "95b2478f1cb78528e29576b2b626f000361a50253dabf38482769d507d805979"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reforged",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "4b1c5d3cd2101a79ae8da6f2f38e5d27b57ae45459f6201c60a68ae7009eedd8"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "away",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
-					"sha256": "235b7d0f44263f290d468820c287b618c348f9cacbb016c6295094d9ed5716f9"
+					"respawn": 20.0,
+					"sha256": "7a5dffd64bdb88ec97088192f05f2d4d4ff7accd7f67bfb8c13cffff3138f77c"
 				}
 			]
 		},
@@ -291,68 +291,68 @@
 			"trace": [
 				{
 					"damage": "10989.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "loaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "de0a8bddd539d70e146c56e9b2ddcc18f17cf620fa8a1e351f0f854d0a73240c"
 				},
 				{
 					"damage": "10989.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "mined",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "0c7a5a115bc1855721bf56b46f2cbbe4d129d05164b4485ed783be8d83aebe5e"
 				},
 				{
 					"damage": "10989.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reloaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "f72d04784b23d7cce59819fe60a6fd59a2c4423e45b834758b71f04461b967fa"
 				},
 				{
 					"damage": "11.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reforged",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "5a76012fc650ab84f6e36f33ad12d697cc5ce8cb355b53536e95be4a3088e8d9"
 				},
 				{
 					"damage": "11.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "away",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
-					"sha256": "6795f7890bc411ba10cd8a1ec4a874f978f9a4b0d083cece9d2d4f626e731977"
+					"respawn": 20.0,
+					"sha256": "41d9efb45ab98c4f185028486e974e02503b2d508543f0dc3b7961488a7677a5"
 				}
 			]
 		},
@@ -380,68 +380,68 @@
 			"trace": [
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "loaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "1215c6d601c8cffcfa5ed6967ef99370585c64d0024d2f6eb71deebc8ac2758b"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "mined",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "b3968d12b645b917d44c9be44266460e38bbbb9600d84f6ee748187fe6a29f92"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reloaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "51ffa11a2a6e72dd73620942d908510940ec49a2d9ea66fdefced2e5c2ac974f"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reforged",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "2ba555c48672a0603474208956871c95bc2df280727921b3528ddc84c76e07a3"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "away",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
-					"sha256": "2028524a99a66c88abc00db469a366ad532ded81e94ab7136a803f49a0dbf9cf"
+					"respawn": 20.0,
+					"sha256": "76b66671e4dc2fdd01a2dea3ffc47bfef23f37b32253277cad536bad61a5bb43"
 				}
 			]
 		},
@@ -451,68 +451,68 @@
 			"trace": [
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "loaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "67869f50fff0b934a5e2dd2625d15f79bcdd8a2e6f2d857213121e9c21e42c6d"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "mined",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "735ede7d060565a6c18b2b430af57b49c37f0e2403393bcaea992dfc1a002353"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reloaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "b28ddb1dc31514d95511ba18fccb35bdc8a8b2f3e312b222868843682bcec480"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reforged",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "9d21ae8535565fe1a2c3568c2336665aac2638a53553e1efeda0ee7e97cffd49"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "away",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
-					"sha256": "ca7d872723933428efa91e4f9e531c073fc106fe79b6a70421638f9608e850b5"
+					"respawn": 20.0,
+					"sha256": "8a770ab6540bc7ad4da31c000f904a95137a45412ba62a0b6008f799322438d2"
 				}
 			]
 		},
@@ -522,68 +522,68 @@
 			"trace": [
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "loaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "8742bd09fa8487df9b648af3412f275050cf4b3946fee13e79d8792caa94d0de"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "mined",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "781e67ebca9cae4b6fe4d16a07a965af93ef790e0f854ed58a9e07e6e1d0a941"
 				},
 				{
 					"damage": "40.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reloaded",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "8898997047573fbfd31eb64bdfa495cfe631ba9662462f82b3a0f0fa9b25bc63"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "reforged",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
+					"respawn": 20.0,
 					"sha256": "9d21ae8535565fe1a2c3568c2336665aac2638a53553e1efeda0ee7e97cffd49"
 				},
 				{
 					"damage": "1.0",
-					"interval": 10,
+					"interval": 10.0,
 					"label": "away",
 					"plan": {
 						"cost": {
 
 						},
-						"count": 0
+						"count": 0.0
 					},
-					"respawn": 20,
-					"sha256": "ca7d872723933428efa91e4f9e531c073fc106fe79b6a70421638f9608e850b5"
+					"respawn": 20.0,
+					"sha256": "8a770ab6540bc7ad4da31c000f904a95137a45412ba62a0b6008f799322438d2"
 				}
 			]
 		}

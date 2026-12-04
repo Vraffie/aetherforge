@@ -8,6 +8,7 @@ const Chance = preload("res://core/chance.gd")
 const Materials = preload("res://content/materials.gd")
 const Palette = preload("res://art/palette.gd")
 const Icon = preload("res://art/icon.gd")
+const ContentCard = preload("res://ui/content_card.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const COLORS: Array[Color] = [Palette.TEXT, Palette.TEAL, Palette.AMBER]
 var waiting_label: Label
@@ -37,25 +38,28 @@ func _init() -> void:
 	open_all_button.pressed.connect(func(): open_all_requested.emit())
 	add_child(open_all_button)
 	result_label = _line(14, Palette.AMBER)
-	_line(16, Palette.TEAL, "Finding one")
-	_line(14, Palette.TEXT, "Each broken rock has a %d%% chance. The %dth rock without a geode always holds one. On average that is one geode in %d rocks." % [DropBalance.geode_find_percent, DropBalance.geode_find_limit, roundi(Chance.average_wait(DropBalance.geode_find_percent, DropBalance.geode_find_limit))])
-	find_left = _line(14, Palette.TEXT_DIM)
-	_line(16, Palette.TEAL, "What is inside")
+	var finding := ContentCard.add(self, "Finding one", Palette.TEAL)
+	_line_in(finding, 14, Palette.TEXT, "Each broken rock has a %d%% chance. The %dth rock without a geode always holds one. On average that is one geode in %d rocks." % [DropBalance.geode_find_percent, DropBalance.geode_find_limit, roundi(Chance.average_wait(DropBalance.geode_find_percent, DropBalance.geode_find_limit))])
+	find_left = _line_in(finding, 14, Palette.TEXT_DIM)
+	var inside := ContentCard.add(self, "What is inside", Palette.AMBER)
 	for grade in range(DropBalance.geode_grades.size()):
-		grade_rows.append(_line(14, COLORS[grade]))
+		grade_rows.append(_line_in(inside, 14, COLORS[grade]))
 	var best: Dictionary = DropBalance.geode_grades[-1]
-	_line(14, Palette.TEXT, "A geode holds one of the three rewards, each equally likely. The %dth geode without a %s one is always %s." % [DropBalance.geode_best_limit, best.title, best.title])
-	best_left = _line(14, Palette.TEXT_DIM)
+	_line_in(inside, 14, Palette.TEXT, "A geode holds one of the three rewards, each equally likely. The %dth geode without a %s one is always %s." % [DropBalance.geode_best_limit, best.title, best.title])
+	best_left = _line_in(inside, 14, Palette.TEXT_DIM)
 	_line(12, Palette.TEXT_DIM, "Rewards grow with your deepest floor, and are set when you open the geode. Geodes only come from mining and cannot be bought.")
 
 func _line(font_size: int, color: Color, words: String = "") -> Label:
+	return _line_in(self, font_size, color, words)
+
+func _line_in(parent: Control, font_size: int, color: Color, words: String = "") -> Label:
 	var label := Label.new()
 	label.text = words
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
-	add_child(label)
+	parent.add_child(label)
 	return label
 
 static func many(count: int, word: String) -> String:

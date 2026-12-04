@@ -19,7 +19,7 @@ const VIOLET := Color("#8770b5")
 const VIOLET_DIM := Color("#5d4c82") # Shaded side of VIOLET.
 const DANGER := Color("#a64b42")
 const TEXT := Color("#e6e1d8")
-const TEXT_DIM := Color("#8e877d")
+const TEXT_DIM := Color("#a8a094") # 5.9:1 on STONE; the old #8e877d gave 4.3:1.
 
 # One colour per material, in the order of content/materials.gd. Colour is never the
 # only cue: floors, costs and the Forge page always name the material too.

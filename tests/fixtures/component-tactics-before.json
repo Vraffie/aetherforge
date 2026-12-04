@@ -16,9 +16,7 @@
 							"cards": 0.0,
 							"modules": 0.0
 						},
-						"history": [
-
-						],
+						"history": [],
 						"hound": "0",
 						"loadout": {
 							"cards": [
@@ -46,9 +44,7 @@
 
 							}
 						],
-						"research": [
-
-						],
+						"research": [],
 						"rolls": {
 							"cards": "0",
 							"modules": "0"
@@ -109,9 +105,7 @@
 										"title": "Targeting: Closest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "-5% damage, 70% of carapace ignored",
 										"title": "Next run"
 									}
@@ -1010,37 +1004,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -1069,9 +1053,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -1086,9 +1068,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -1167,9 +1147,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -1966,9 +1944,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -2059,37 +2035,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -2098,9 +2064,7 @@
 							},
 							{
 								"note": "Found Hammer rounds (level 1)\nFound the Salvager module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -2125,9 +2089,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -2142,9 +2104,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -2223,9 +2183,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -3022,9 +2980,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -3115,37 +3071,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -3154,9 +3100,7 @@
 							},
 							{
 								"note": "Found Hammer rounds (level 1)\nFound the Salvager module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -3164,7 +3108,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "b56546f6d91204d0bb8cb3b5e248939e4d140cd69d695eeabb8a5a0c7490193b",
+					"sha256": "5f725916882f0de49d400fac582f1021ca986e6aafd6f332e53e6c85f2e9f47e",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,
@@ -3181,9 +3125,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -3198,9 +3140,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -3279,9 +3219,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -4078,9 +4016,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -4171,37 +4107,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -4210,9 +4136,7 @@
 							},
 							{
 								"note": "Found Hammer rounds (level 1)\nFound the Salvager module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -4235,14 +4159,10 @@
 							"cards": 0.0,
 							"modules": 0.0
 						},
-						"history": [
-
-						],
+						"history": [],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -4251,9 +4171,7 @@
 							"power": "",
 							"targeting": "closest"
 						},
-						"modules": [
-
-						],
+						"modules": [],
 						"presets": [
 							{
 
@@ -4265,9 +4183,7 @@
 
 							}
 						],
-						"research": [
-
-						],
+						"research": [],
 						"rolls": {
 							"cards": "0",
 							"modules": "0"
@@ -4328,9 +4244,7 @@
 										"title": "Targeting: Closest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -5229,37 +5143,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -5287,9 +5191,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -5303,9 +5205,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -5384,9 +5284,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -6183,9 +6081,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -6276,37 +6172,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -6315,9 +6201,7 @@
 							},
 							{
 								"note": "Found Long watch (level 1)\nFound the Regulator module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -6341,9 +6225,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -6357,9 +6239,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -6438,9 +6318,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -7237,9 +7115,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -7330,37 +7206,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -7369,9 +7235,7 @@
 							},
 							{
 								"note": "Found Long watch (level 1)\nFound the Regulator module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -7379,7 +7243,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "50209f51f5acc52f06bfabd40b35960d20ab671f40e29125cf0bbb7274da5a57",
+					"sha256": "508c53fb0e9a008df1db1fa88da9f3e2a24328c0eaf34b90bb94c88f6cfe3145",
 					"tactics": {
 						"cards": {
 							"longwatch": 1.0
@@ -7395,9 +7259,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -7411,9 +7273,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -7492,9 +7352,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -8291,9 +8149,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -8384,37 +8240,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -8423,9 +8269,7 @@
 							},
 							{
 								"note": "Found Long watch (level 1)\nFound the Regulator module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -8448,14 +8292,10 @@
 							"cards": 19.0,
 							"modules": 0.0
 						},
-						"history": [
-
-						],
+						"history": [],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -8478,9 +8318,7 @@
 
 							}
 						],
-						"research": [
-
-						],
+						"research": [],
 						"rolls": {
 							"cards": "0",
 							"modules": "0"
@@ -8541,9 +8379,7 @@
 										"title": "Targeting: Closest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -9442,37 +9278,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -9601,9 +9427,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "-5% damage, 70% of carapace ignored",
 										"title": "Next run"
 									}
@@ -10400,9 +10224,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -10493,37 +10315,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -10532,9 +10344,7 @@
 							},
 							{
 								"note": "Found Bulwark (level 1)\nFound Barbed plating (level 1)\nFound the Salvager module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -10659,9 +10469,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "-5% damage, 70% of carapace ignored",
 										"title": "Next run"
 									}
@@ -11458,9 +11266,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -11551,37 +11357,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -11590,9 +11386,7 @@
 							},
 							{
 								"note": "Found Bulwark (level 1)\nFound Barbed plating (level 1)\nFound the Salvager module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -11600,7 +11394,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "592e8f09ec862139e4770973a3c9598115ac66fabc88ef6929f081a5da7fcf2d",
+					"sha256": "f1e9baad618b66b982bebec94300a1c835fd10eb28e20bb6153861ab0e2efb36",
 					"tactics": {
 						"cards": {
 							"barbed": 1.0,
@@ -11717,9 +11511,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "-5% damage, 70% of carapace ignored",
 										"title": "Next run"
 									}
@@ -12516,9 +12308,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -12609,37 +12399,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -12648,9 +12428,7 @@
 							},
 							{
 								"note": "Found Bulwark (level 1)\nFound Barbed plating (level 1)\nFound the Salvager module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -12673,9 +12451,7 @@
 							"cards": 0.0,
 							"modules": 0.0
 						},
-						"history": [
-
-						],
+						"history": [],
 						"hound": "0",
 						"loadout": {
 							"cards": [
@@ -12754,9 +12530,7 @@
 
 							}
 						],
-						"research": [
-
-						],
+						"research": [],
 						"rolls": {
 							"cards": "0",
 							"modules": "0"
@@ -12817,9 +12591,7 @@
 										"title": "Targeting: Closest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "-5% damage, 100% of carapace ignored",
 										"title": "Next run"
 									}
@@ -13718,37 +13490,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -13777,9 +13539,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -13794,9 +13554,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -13926,9 +13684,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -14725,9 +14481,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -14818,37 +14572,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -14857,9 +14601,7 @@
 							},
 							{
 								"note": "Found Hammer rounds (level 1)\nFound the Salvager module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -14884,9 +14626,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -14901,9 +14641,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -15033,9 +14771,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -15832,9 +15568,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -15925,37 +15659,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -15964,9 +15688,7 @@
 							},
 							{
 								"note": "Found Hammer rounds (level 1)\nFound the Salvager module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -15974,7 +15696,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "2f0c309e340603faa1eaebdc15e2b0ef8236c870bee443679b224f3aae66a3d5",
+					"sha256": "811a11d8acba674104f7ad004ce69c9214ba9fbe3f0cf644c2d1f53b9a18f820",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,
@@ -15991,9 +15713,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -16008,9 +15728,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -16140,9 +15858,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -16939,9 +16655,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -17032,37 +16746,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -17071,9 +16775,7 @@
 							},
 							{
 								"note": "Found Hammer rounds (level 1)\nFound the Salvager module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -17102,9 +16804,7 @@
 							"cards": 0.0,
 							"modules": 0.0
 						},
-						"history": [
-
-						],
+						"history": [],
 						"hound": "0",
 						"loadout": {
 							"cards": [
@@ -17139,9 +16839,7 @@
 
 							}
 						],
-						"research": [
-
-						],
+						"research": [],
 						"rolls": {
 							"cards": "0",
 							"modules": "0"
@@ -17202,9 +16900,7 @@
 										"title": "Targeting: Closest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "-5% damage, 100% of carapace ignored",
 										"title": "Next run"
 									}
@@ -18103,37 +17799,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -18168,9 +17854,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -18192,9 +17876,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -18273,9 +17955,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -19072,9 +18752,7 @@
 								"note": "9223372036854775707 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -19165,37 +18843,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -19204,9 +18872,7 @@
 							},
 							{
 								"note": "Found Patch kit (level 1)\nFound the Rangefinder module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -19237,9 +18903,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -19261,9 +18925,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -19342,9 +19004,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -20141,9 +19801,7 @@
 								"note": "9223372036854775707 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -20234,37 +19892,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -20273,9 +19921,7 @@
 							},
 							{
 								"note": "Found Patch kit (level 1)\nFound the Rangefinder module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -20283,7 +19929,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "e4aa125ddf4d9942b0c5da999d07aa4e31f1c27080efc7bc0fe5554eb5006660",
+					"sha256": "d806412344e3268a7c256cad8a1b616ff25b594372e21156fc254d3d6de3255f",
 					"tactics": {
 						"cards": {
 							"entrench": 3.0,
@@ -20306,9 +19952,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -20330,9 +19974,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -20411,9 +20053,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -21210,9 +20850,7 @@
 								"note": "9223372036854775707 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -21303,37 +20941,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -21342,9 +20970,7 @@
 							},
 							{
 								"note": "Found Patch kit (level 1)\nFound the Rangefinder module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -21398,9 +21024,7 @@
 
 							}
 						],
-						"research": [
-
-						],
+						"research": [],
 						"rolls": {
 							"cards": "0",
 							"modules": "0"
@@ -21461,9 +21085,7 @@
 										"title": "Targeting: Closest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "-5% damage, 70% of carapace ignored",
 										"title": "Next run"
 									}
@@ -22362,37 +21984,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -22401,9 +22013,7 @@
 							},
 							{
 								"note": "\nKept note",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -22430,9 +22040,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -22447,9 +22055,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -22528,9 +22134,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -23327,9 +22931,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -23420,37 +23022,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -23459,9 +23051,7 @@
 							},
 							{
 								"note": "\nKept note\nFound Hammer rounds (level 1)\nFound the Salvager module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -23488,9 +23078,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -23505,9 +23093,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -23586,9 +23172,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -24385,9 +23969,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -24478,37 +24060,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -24517,9 +24089,7 @@
 							},
 							{
 								"note": "\nKept note\nFound Hammer rounds (level 1)\nFound the Salvager module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]
@@ -24527,7 +24097,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "896ad2b9697cf11224ae96941c1ce0f77410d0d20d2b62bf4fb9f3fdd42fe443",
+					"sha256": "e38dc6ea658a9e36bc4a538ab1e45a9e2535dd0bdfe3c1b14e707c092c1d5304",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,
@@ -24546,9 +24116,7 @@
 						],
 						"hound": "0",
 						"loadout": {
-							"cards": [
-
-							],
+							"cards": [],
 							"drone": "",
 							"hound": 0.0,
 							"modules": {
@@ -24563,9 +24131,7 @@
 						],
 						"presets": [
 							{
-								"cards": [
-
-								],
+								"cards": [],
 								"drone": "",
 								"hound": 0.0,
 								"modules": {
@@ -24644,9 +24210,7 @@
 										"title": "Targeting: Weakest"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "No effect",
 										"title": "Next run"
 									}
@@ -25443,9 +25007,7 @@
 								"note": "900 Marks. Paid once, kept through a Reforge.",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Done",
 										"title": "Second tactic slot"
 									},
@@ -25536,37 +25098,27 @@
 								"note": "",
 								"rows": [
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting. From wave 11.",
 										"title": "Skitter"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots. From wave 16.",
 										"title": "Carapace"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range. From wave 21.",
 										"title": "Veiler"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting. From wave 26.",
 										"title": "Brood"
 									},
 									{
-										"buttons": [
-
-										],
+										"buttons": [],
 										"text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).",
 										"title": "Titan and Siege engine"
 									}
@@ -25575,9 +25127,7 @@
 							},
 							{
 								"note": "\nKept note\nFound Hammer rounds (level 1)\nFound the Salvager module\nRaid on tier 1 won: 50 Marks",
-								"rows": [
-
-								],
+								"rows": [],
 								"title": "Recent finds"
 							}
 						]

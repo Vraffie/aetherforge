@@ -6,16 +6,16 @@ const TICKS_PER_MINUTE: int = 1200
 const PROJECTS: Array[Dictionary] = [
 	{"id": "survey", "title": "Rock survey", "needs": [], "bars": {0: 20}, "marks": 0, "minutes": 5, "effect": "ore", "amount": 10},
 	{"id": "flues", "title": "Furnace notes", "needs": [], "bars": {1: 20}, "marks": 0, "minutes": 10, "effect": "refine", "amount": 10},
-	{"id": "shift", "title": "Night shift", "needs": ["survey"], "bars": {1: 30}, "marks": 10, "minutes": 20, "effect": "offline", "amount": 1},
+	{"id": "shift", "title": "Night shift", "needs": ["survey"], "bars": {1: 30}, "marks": 10, "minutes": 20, "effect": "offline", "amount": 2},
 	{"id": "tips", "title": "Hardened tips", "needs": ["survey"], "bars": {2: 30}, "marks": 0, "minutes": 30, "effect": "damage", "amount": 10},
 	{"id": "lodes", "title": "Lode reading", "needs": ["survey"], "bars": {2: 30}, "marks": 0, "minutes": 30, "effect": "lodes", "amount": 8},
 	{"id": "tallies", "title": "Tally boards", "needs": ["flues"], "bars": {2: 40}, "marks": 0, "minutes": 30, "effect": "xp", "amount": 10},
 	{"id": "gears", "title": "Gear charts", "needs": ["flues"], "bars": {3: 30}, "marks": 20, "minutes": 45, "effect": "cogs", "amount": 15},
-	{"id": "lamps", "title": "Lamp relays", "needs": ["shift"], "bars": {4: 40}, "marks": 30, "minutes": 60, "effect": "offline", "amount": 1},
+	{"id": "lamps", "title": "Lamp relays", "needs": ["shift"], "bars": {4: 40}, "marks": 30, "minutes": 60, "effect": "offline", "amount": 2},
 	{"id": "strata", "title": "Strata maps", "needs": ["tips", "tallies"], "bars": {5: 40}, "marks": 0, "minutes": 90, "effect": "ore", "amount": 15},
 	{"id": "draught", "title": "Forge draught", "needs": ["tallies"], "bars": {10: 20}, "marks": 0, "minutes": 90, "effect": "refine", "amount": 10},
 	{"id": "bits", "title": "Bit geometry", "needs": ["tips", "gears"], "bars": {6: 40}, "marks": 40, "minutes": 120, "effect": "damage", "amount": 15},
-	{"id": "watch", "title": "Long watch", "needs": ["lamps", "strata"], "bars": {11: 20}, "marks": 60, "minutes": 180, "effect": "offline", "amount": 1},
+	{"id": "watch", "title": "Long watch", "needs": ["lamps", "strata"], "bars": {11: 20}, "marks": 60, "minutes": 180, "effect": "offline", "amount": 3},
 	{"id": "atlas", "title": "Hollow atlas", "needs": ["strata", "draught", "bits"], "bars": {13: 15}, "marks": 100, "minutes": 240, "effect": "ore", "amount": 20},
 ]
 const EFFECT_TEXT: Dictionary = {

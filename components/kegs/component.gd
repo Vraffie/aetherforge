@@ -83,6 +83,19 @@ func can_throw(best_floor: int, targets_remain: bool, permitted: bool = true) ->
 	return unlocked(best_floor) and _stored>0 and targets_remain and permitted
 func actions() -> Array[String]:
 	return ["throw_keg"]
+# The same as `ticks` calls of advance_tick, in one step.
+func skip(ticks: int, effects: Dictionary = {}) -> void:
+	if ticks <= 0:
+		return
+	var room := capacity(effects) - _stored
+	if room <= 0:
+		_progress = 0
+		return
+	var per := refill_ticks(effects)
+	var total := _progress + ticks
+	var made := mini(total / per, room)
+	_stored += made
+	_progress = 0 if made == room else total - made * per
 func advance(ticks: int, effects: Dictionary = {}, _away: bool = false) -> bool:
 	if ticks<0: return false
 	for tick in range(ticks): advance_tick(effects)

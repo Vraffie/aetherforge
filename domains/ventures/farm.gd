@@ -154,6 +154,12 @@ func ore_percent(floor_number: int) -> int:
 func spend(s, clock: String) -> void:
 	_provider.spend(s.farm_context(),clock)
 
+func quiet_ticks() -> int:
+	return _provider.quiet_ticks()
+
+func skip(s, ticks: int) -> void:
+	_provider.skip(s.farm_context(),ticks)
+
 func advance_tick(s, fought: bool) -> void:
 	_provider.advance_tick(s.farm_context(),fought)
 

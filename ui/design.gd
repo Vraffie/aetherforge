@@ -1,6 +1,7 @@
 extends RefCounted
 # Shared presentation API. See docs/UI_DESIGN.md before adding a screen.
 const Palette = preload("res://art/palette.gd")
+const Fx = preload("res://art/fx.gd")
 const AdaptiveGrid = preload("res://ui/adaptive_grid.gd")
 const SPACE: int = 12
 const TOUCH: int = 48
@@ -41,8 +42,18 @@ static func button(parent: Node, words: String, action: Callable, role: String =
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	control.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	control.pressed.connect(action)
+	control.button_down.connect(func(): press_pop(control))
 	parent.add_child(control)
 	return control
+
+# A quick dip and return when a button goes down, so a tap is felt. Reduced motion skips it.
+static func press_pop(control: Button) -> void:
+	if Fx.reduced or not control.is_inside_tree() or control.disabled:
+		return
+	control.pivot_offset = control.size * 0.5
+	var tween := control.create_tween()
+	control.scale = Vector2(0.96, 0.96)
+	tween.tween_property(control, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 # How large numbers are written, as chosen in Settings. Anything unknown reads as
 # standard. Stock, health and damage all come through here.

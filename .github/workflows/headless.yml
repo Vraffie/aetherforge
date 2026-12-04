@@ -8,9 +8,12 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    container: barichello/godot-ci:4.4.1
+    container: barichello/godot-ci:4.7.2
     steps:
       - uses: actions/checkout@v4
+      # The 4.7 image lacks fontconfig, and Godot prints ERROR lines without it.
+      - name: System fonts library
+        run: apt-get update -qq && apt-get install -y -qq fontconfig
       - run: godot --version
       - name: Import project
         run: |
@@ -20,7 +23,7 @@ jobs:
       - name: Run smoke suites
         run: |
           set -e
-          for suite in component_composition persistence_component completion_component preferences_component smoke core_smoke replay_smoke registry_scheduler_smoke amount_extended streams_powers mining_content excavation_slice persistence_smoke bastion_slice art_geometry region_gates region_pacing lit_shading fx mine_floor_input bastion_view chests core_loop excavation_upgrades materials reforge skills automata dev_speed guided_start screen_actions actions save_file screens statistics player_level geodes research market guardians lodes veins bench ui_design workshop_design bastion_runs away_report settings ventures tactics goals farm completion guardian_encounter workshop_scaling floor_baseline large_numbers swing balance_report retuned_save balance_layer ore_art automata_walk resource_map level_reforge statistics_component chests_component geodes_component lodes_component kegs_component veins_component wallet_component finds_component ranks_component goals_component jobs_component farm_component market_component research_component level_component skills_component guide_component navigation_component automata_component forge_component bastion_component tactics_component guardians_component guardian_ranks reforge_curve opened_screens mining_component bench_component prestige_component clock_component resource_ledger resource_recipes chain_mossbinder chain_jackets chain_banked chain_combustion component_architecture component_equivalence; do
+          for suite in component_composition persistence_component catch_up completion_component preferences_component smoke core_smoke replay_smoke registry_scheduler_smoke amount_extended streams_powers mining_content excavation_slice persistence_smoke bastion_slice art_geometry region_gates region_pacing lit_shading fx mine_floor_input bastion_view chests core_loop excavation_upgrades materials reforge skills automata dev_speed guided_start screen_actions actions save_file screens statistics player_level geodes research market guardians lodes veins bench ui_design workshop_design bastion_runs away_report settings ventures tactics goals farm completion guardian_encounter workshop_scaling floor_baseline large_numbers swing balance_report retuned_save balance_layer ore_art automata_walk resource_map level_reforge statistics_component chests_component geodes_component lodes_component kegs_component veins_component wallet_component finds_component ranks_component goals_component jobs_component farm_component market_component research_component level_component skills_component guide_component navigation_component automata_component forge_component bastion_component tactics_component guardians_component guardian_ranks reforge_curve opened_screens mining_component bench_component prestige_component clock_component resource_ledger resource_recipes chain_mossbinder chain_jackets chain_banked chain_combustion component_architecture component_equivalence; do
             timeout 60 godot --headless --fixed-fps 1000 --path . --script "res://tests/$suite.gd" > suite.log 2>&1 || { cat suite.log; exit 1; }
             cat suite.log
             if grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:' suite.log; then exit 1; fi
@@ -33,7 +36,7 @@ jobs:
           if grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:' startup.log; then exit 1; fi
       - name: Shader compile
         run: |
-          apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1
+          apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libxcursor1 libxi6 libxinerama1 libxrandr2 libxrender1
           xvfb-run -a timeout 90 godot --rendering-driver opengl3 --path . --script res://tests/fx_compile.gd > shaders.log 2>&1 || { cat shaders.log; exit 1; }
           cat shaders.log
           if grep -E 'SHADER ERROR|SCRIPT ERROR|Shader compilation failed' shaders.log; then exit 1; fi

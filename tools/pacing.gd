@@ -653,7 +653,7 @@ func _offline(options: Dictionary) -> void:
 			_decide(99, false)
 			if noticed.size() == had:
 				break
-		print(JSON.stringify({"mode": "offline", "automated": true, "played_minutes": played, "away_seconds": away, "counted_seconds": counted, "catch_up_ms": took, "before": before, "after": after, "purchases_on_return": noticed.size()}))
+		print(JSON.stringify({"mode": "offline", "automated": true, "played_minutes": played, "away_seconds": away, "credited_seconds": counted, "offline_percent": ProgressionBalance.offline_percent, "catch_up_ms": took, "before": before, "after": after, "purchases_on_return": noticed.size()}))
 
 func _holdings(state) -> Dictionary:
 	var ore := 0

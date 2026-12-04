@@ -1,6 +1,6 @@
 extends RefCounted
-## Every Effigy of every world, with all its effects. Data and pure rules; nothing reads it yet and
-## every number is a placeholder. The rules (tiers, order, price) are in content/region_gates.gd
+## Every Effigy of every world, with all its effects. Data and pure rules; only the Effigies screen
+## reads it so far, and every number is a placeholder. The rules (tiers, order, price) are in content/region_gates.gd
 ## and docs/REGION_GATES.md.
 ##
 ## Each Effigy has a main effect (a percent that grows with the world and the tier) and a second

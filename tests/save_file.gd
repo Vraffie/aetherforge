@@ -41,10 +41,12 @@ func _clock() -> void:
 	check(s.clock.total() == 0 and s.clock.away() == 0, "a new game starts at zero")
 	check(s.advance(300) and s.clock.total() == 300 and s.clock.away() == 0, "ticks are counted")
 	check(not s.advance(-1) and not s.advance(1201) and s.clock.total() == 300, "refused ticks are not counted")
-	# Time away runs at ten ticks a second, half the rate while playing.
-	check(codec.catch_up(s, 1000, 1600) == 600 and s.clock.total() == 6300 and s.clock.away() == 6000, "time away is counted apart")
-	check(codec.catch_up(s, 1600, 1000) == 0 and s.clock.total() == 6300, "a clock set back adds nothing")
-	check(codec.catch_up(s, 0, 100000) == ProgressionBalance.offline_seconds and s.clock.away() == 6000 + ProgressionBalance.offline_seconds * 10, "time away is capped")
+	# Time away plays at twenty ticks a second like play, but only
+	# offline_percent of it: at 75, 600 seconds play as 450.
+	var p: int = ProgressionBalance.offline_percent
+	check(codec.catch_up(s, 1000, 1600) == 600 * p / 100 and s.clock.total() == 300 + 12000 * p / 100 and s.clock.away() == 12000 * p / 100, "time away is counted apart")
+	check(codec.catch_up(s, 1600, 1000) == 0 and s.clock.total() == 300 + 12000 * p / 100, "a clock set back adds nothing")
+	check(codec.catch_up(s, 0, 100000) == ProgressionBalance.offline_seconds * p / 100 and s.clock.away() == 12000 * p / 100 + ProgressionBalance.offline_seconds * 20 * p / 100, "time away is capped")
 	var before: int = s.clock.total()
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
@@ -72,15 +74,18 @@ func _stepped() -> void:
 	var raw: String = Save.new().encode(start, 0)
 	var whole = Save.new().decode(raw).session
 	var cut = Save.new().decode(raw).session
-	check(Save.new().catch_up(whole, 0, 2000) == 2000, "all at once")
+	var p: int = ProgressionBalance.offline_percent
+	check(Save.new().catch_up(whole, 0, 2000) == 2000 * p / 100, "all at once")
 	var codec = Save.new()
 	var job: Dictionary = codec.start_catch_up(cut, 0, 2000)
 	var steps := 0
 	while not codec.step_catch_up(cut, job, 137):
 		steps += 1
 		check(cut.clock.away() == 0, "not counted until finished")
-	check(steps > 100 and job.left == 0, "it took many steps")
-	check(codec.step_catch_up(cut, job, 137) and cut.clock.away() == 20000, "a finished job adds nothing more")
+	# The coarse engine may run past a step, so there are fewer steps than
+	# the ticks / 137, but still several.
+	check(steps > 1 and job.left == 0, "it took several steps: %d" % steps)
+	check(codec.step_catch_up(cut, job, 137) and cut.clock.away() == 40000 * p / 100, "a finished job adds nothing more")
 	check(codec.encode(cut, 0) == codec.encode(whole, 0), "stepped and whole give the same state")
 
 func _envelope() -> void:
@@ -92,7 +97,7 @@ func _envelope() -> void:
 	s.advance(1200)
 	check(codec.save_slot(SLOT, s, 200) and codec.revision() == 1, "the first save is number one")
 	var loaded: Dictionary = codec.read_valid(SLOT)
-	check(loaded.revision == 1 and loaded.session.clock.total() == 1800 and loaded.session.clock.away() == 600 and loaded.session.bastion.marks() == 41, "the envelope reads back")
+	check(loaded.revision == 1 and loaded.session.clock.total() == 1200 + 1200 * ProgressionBalance.offline_percent / 100 and loaded.session.clock.away() == 1200 * ProgressionBalance.offline_percent / 100 and loaded.session.bastion.marks() == 41, "the envelope reads back")
 	check(codec.encode(loaded.session, 200) == codec.encode(s, 200), "the state is unchanged")
 	var good := _fields(SLOT)
 	var changes := {

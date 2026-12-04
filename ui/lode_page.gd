@@ -7,6 +7,7 @@ const Chance = preload("res://core/chance.gd")
 const GuardianPanel = preload("res://ui/guardian_panel.gd")
 const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Palette = preload("res://art/palette.gd")
+const ContentCard = preload("res://ui/content_card.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 var held_label: Label
 var kegs_label: Label
@@ -17,12 +18,13 @@ var rows: Dictionary = {} # Upgrade id to {"words": Label, "button": Button}.
 func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", 5)
+	add_theme_constant_override("separation", 10)
 	held_label = _line(self, 20, Palette.AMBER)
+	var upgrades := ContentCard.add(self, "Upgrades", Palette.AMBER)
 	for id in DropBalance.lode_upgrades:
 		var row := AdaptiveRow.new()
 		row.add_theme_constant_override("separation", 8)
-		add_child(row)
+		upgrades.add_child(row)
 		var words := _line(row, 14, Palette.TEXT)
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -31,16 +33,16 @@ func _init() -> void:
 		button.pressed.connect(func(): upgrade_requested.emit(id))
 		row.add_child(button)
 		rows[id] = {"words": words, "button": button}
-	_line(self, 16, Palette.TEAL, "Blast kegs")
-	kegs_label = _line(self, 14, Palette.TEXT)
-	_line(self, 16, Palette.TEAL, "Finding Lode")
-	chance_label = _line(self, 14, Palette.TEXT)
+	var kegs := ContentCard.add(self, "Blast kegs", Palette.EMBER)
+	kegs_label = _line(kegs, 14, Palette.TEXT)
+	var finding := ContentCard.add(self, "Finding Lode", Palette.TEAL)
+	chance_label = _line(finding, 14, Palette.TEXT)
 	var grades: Array[String] = []
 	for grade in DropBalance.lode_grades:
 		grades.append("%s %d%%, pays %d" % [grade.title, grade.percent, grade.yield])
-	_line(self, 14, Palette.TEXT, "  ·  ".join(grades))
-	_line(self, 14, Palette.TEXT, "The %dth rock without Lode always pays some. The %dth Lode rock without a pure one is pure." % [DropBalance.lode_find_limit, DropBalance.lode_best_limit])
-	certain_label = _line(self, 14, Palette.TEXT_DIM)
+	_line(finding, 14, Palette.TEXT, "  ·  ".join(grades))
+	_line(finding, 14, Palette.TEXT, "The %dth rock without Lode always pays some. The %dth Lode rock without a pure one is pure." % [DropBalance.lode_find_limit, DropBalance.lode_best_limit])
+	certain_label = _line(finding, 14, Palette.TEXT_DIM)
 	_line(self, 12, Palette.TEXT_DIM, "Marked rocks show their grade with one, two or three crystals. Ore bonuses do not change what Lode pays. Lode only comes from mining and is kept through a Reforge.")
 
 func _line(parent: Control, font_size: int, color: Color, words: String = "") -> Label:

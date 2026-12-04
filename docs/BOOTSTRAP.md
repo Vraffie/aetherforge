@@ -1,6 +1,6 @@
 # Running Aetherforge
 
-The project uses Godot 4 with the compatibility renderer. Use Godot 4.4.1 to match the CI container. From the repository root:
+The project uses Godot 4 with the compatibility renderer. Use Godot 4.7.2 to match the CI container. From the repository root:
 
 ```sh
 godot --headless --path . --editor --import

@@ -42,7 +42,7 @@ const SUPPORT: Dictionary={
 	"components/prestige/testing.gd":[],"contracts/prestige_context.gd":[],"content/heirlooms.gd":["core/saved.gd","content/balance/prestige.gd"],"content/reforge.gd":["content/level.gd","content/heirlooms.gd","content/bench.gd","content/balance/automata.gd","content/balance/prestige.gd"],
 	"components/bench/testing.gd":[],"content/bench.gd":["content/balance/prestige.gd","content/level.gd"],
 	"components/mining/testing.gd":[],"content/mining_upgrades.gd":["content/materials.gd","content/balance/upgrades.gd"],"content/mining_swing.gd":["core/chance.gd","content/balance/mine.gd"],"contracts/mining_context.gd":[],
-	"content/mine.gd":["content/balance/mine.gd","content/farm.gd"],"content/guardians.gd":["content/mine.gd","content/materials.gd","content/balance/guardians.gd"],"contracts/guardian_frame.gd":[],
+	"content/mine.gd":["content/balance/mine.gd","content/farm.gd","core/large.gd"],"content/guardians.gd":["content/mine.gd","content/materials.gd","content/balance/guardians.gd","core/large.gd"],"contracts/guardian_frame.gd":[],
 	"content/tactics.gd":[],"contracts/tactics_context.gd":["content/bastion.gd"],
 	"components/bastion/model.gd":["content/bastion.gd"],"components/bastion/run_codec.gd":["content/bastion_run.gd","components/bastion/model.gd","content/tactics.gd"],"components/bastion/testing.gd":[],
 	"content/bastion.gd":["content/tactics.gd"],"content/bastion_run.gd":[],

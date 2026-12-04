@@ -47,7 +47,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "e091c95ba5e3fb22dcf1a57599348d74700f4a0a503bc78299ecd0f4a8278569",
+					"sha256": "c2b77e5d4fa4307c0265a4004ca556e341515347471bac0aad3a443276f4c1d6",
 					"wallet": {
 						"fragments": "4",
 						"fuel": "9",
@@ -93,7 +93,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "53b176b5a368625455cf4c46466b49649cfc532f8b48a59cde031a35f930e8e4",
+					"sha256": "6d26a47aae9723156dc6b2aada6ad4cbb719688c31e2ff64cc8d35e3e5978c1a",
 					"wallet": {
 						"fuel": "3",
 						"scrip": "1"
@@ -137,7 +137,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "53b176b5a368625455cf4c46466b49649cfc532f8b48a59cde031a35f930e8e4",
+					"sha256": "6d26a47aae9723156dc6b2aada6ad4cbb719688c31e2ff64cc8d35e3e5978c1a",
 					"wallet": {
 						"fuel": "3",
 						"scrip": "1"
@@ -191,7 +191,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "e091c95ba5e3fb22dcf1a57599348d74700f4a0a503bc78299ecd0f4a8278569",
+					"sha256": "c2b77e5d4fa4307c0265a4004ca556e341515347471bac0aad3a443276f4c1d6",
 					"wallet": {
 						"fragments": "4",
 						"fuel": "9",

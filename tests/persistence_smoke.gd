@@ -1,4 +1,5 @@
 extends SceneTree
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Session = preload("res://domains/excavation_session.gd")
 var failures: Array[String] = []
@@ -109,7 +110,7 @@ func _rollback() -> void:
 	loaded = codec.open_slots(SLOT, OLDER, 7200).loaded
 	s = loaded.session
 	check(loaded.saved_at == 7200 and codec.catch_up(s, loaded.saved_at, 7200) == 0, "rolled-back hour stays consumed across restart")
-	check(s.chests.count("rocks") == 0 and codec.catch_up(s, loaded.saved_at, 7260) == 60 and s.chests.count("rocks") > 0, "only new time produces ore")
+	check(s.chests.count("rocks") == 0 and codec.catch_up(s, loaded.saved_at, 7260) == 60 * ProgressionBalance.offline_percent / 100 and s.chests.count("rocks") > 0, "only new time produces ore")
 	check(codec.catch_up(s, loaded.saved_at, 7260) == 0, "duplicate resume earns nothing")
 	_clear()
 
@@ -128,7 +129,7 @@ func _initialize() -> void:
 	if not decoded.is_empty():
 		var restored = decoded.session
 		ok = ok and codec.encode(restored,100) == raw
-		ok = ok and codec.catch_up(restored,100,106) == 6 and restored.refinery.stock()[0] == 2
+		ok = ok and codec.catch_up(restored,100,106) == 6 * ProgressionBalance.offline_percent / 100 and restored.refinery.stock()[0] == 2
 		ok = ok and codec.catch_up(restored,106,102) == 0
 	_countdown()
 	_slots()

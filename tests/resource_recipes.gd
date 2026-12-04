@@ -1,4 +1,5 @@
 extends SceneTree
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 # Recipes with several inputs in a real session. Ore tiers, bars, wallet money, Cogs,
 # crops and stocked items are paid and returned together through the shared ledger:
 # once, all or nothing, from the receipt. The ledger on its own is in resource_ledger.
@@ -222,7 +223,7 @@ func _away() -> void:
 	var start := kept(s)
 	check(s.provision_craft("gatebreaker"), "crafting before time away")
 	var again = reload(s)
-	check(again != null and codec.catch_up(again, 0, 20) == 20, "twenty seconds away")
+	check(again != null and codec.catch_up(again, 0, 20) == 20 * ProgressionBalance.offline_percent / 100, "twenty seconds away")
 	check(queue(again).size() == 1 and queue(again)[0].has("paid") and queue(again)[0].left < 2400, "the work is partway, its receipt kept")
 	check(again.provision_cancel(0) and kept(again) == start, "and still cancels in full")
 	var long = stage(mixed())

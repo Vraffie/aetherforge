@@ -52,6 +52,12 @@ func cancel(s, id: String) -> int:
 func advance_tick() -> String:
 	return _provider.advance_tick()
 
+func quiet_ticks() -> int:
+	return _provider.quiet_ticks()
+
+func skip(ticks: int) -> void:
+	_provider.skip(ticks)
+
 func encode() -> Dictionary:
 	return _provider.encode()
 

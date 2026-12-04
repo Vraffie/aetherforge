@@ -174,7 +174,7 @@ const STEP_TICKS: int = 100
 const FRAME_MS: int = 30
 var catching: Dictionary = {} # While stepping: {job, view, then, again}.
 var away_before: Dictionary = {} # What the player held before the time away, for the report.
-var away_seconds: int = 0
+var away_total: Dictionary = {} # Time away, counted and credited, summed over the catch-up jobs.
 
 func _ready() -> void:
 	var opened: Dictionary = codec.open_slots(SLOT, LEGACY_SLOTS, int(Time.get_unix_time_from_system()))
@@ -207,7 +207,7 @@ func _credit_away(since: int, then: Callable) -> void:
 	var job: Dictionary = codec.start_catch_up(session, since, int(Time.get_unix_time_from_system()))
 	if away_before.is_empty():
 		away_before = AwayView.snapshot(session)
-	away_seconds += job.seconds
+	AwayView.add_job(away_total, job)
 	if job.seconds <= STEPPED_SECONDS:
 		codec.step_catch_up(session, job, job.left)
 		_after_away(then)
@@ -244,11 +244,11 @@ func _after_away(then: Callable) -> void:
 # Lists everything the time away added, once the game is on screen again.
 func _report_away() -> void:
 	var lines: Array[String] = AwayView.gains(away_before, AwayView.snapshot(session))
-	var seconds: int = away_seconds
+	var total: Dictionary = away_total
 	away_before = {}
-	away_seconds = 0
-	if seconds >= AwayView.MIN_SECONDS and not lines.is_empty():
-		add_child(AwayView.new(seconds, lines))
+	away_total = {}
+	if int(total.get("seconds", 0)) >= AwayView.MIN_SECONDS and not lines.is_empty():
+		add_child(AwayView.new(total, lines))
 
 # Nothing runs and nothing is written until the player has chosen.
 func _ask_recovery(recovery: Dictionary) -> void:
@@ -880,6 +880,10 @@ func _build_bastion(page: VBoxContainer) -> void:
 	bastion_view = BastionView.new()
 	bastion_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(bastion_view)
+	# The arena is the point of this page: at least 40% of the window's height.
+	var fit := func() -> void: bastion_view.custom_minimum_size.y = maxf(BastionView.MIN_HEIGHT, 0.4 * get_viewport_rect().size.y)
+	fit.call()
+	get_viewport().size_changed.connect(fit)
 	var stats := _row(page)
 	var core := _column(_panel(stats))
 	core_label = Label.new()
@@ -1085,13 +1089,14 @@ func _chip(parent: Control, key: String, title: String) -> void:
 func _refresh_context() -> void:
 	var current := _current_screen()
 	status.text = Screens.title(current)
+	status.add_theme_color_override("font_color", MenuPage.accent_of(current))
 	var tier: int = session.mining.tier()
 	var captions := {"excavation": "Floor %d · %s · %.1f ore per rock" % [session.mining.floor_number(), Materials.ORES[tier], session.mining.ore_percent() / 100.0],
 		"bastion": "Defend the forge · mining continues in the Hollow",
-		"forge": "Materials & alloys", "guardians": "%d of %d beaten" % [session.guardians.beaten(), Guardians.COUNT], "market": "%d Gold · sell ore and improve your tools" % session.market.balance(),
-		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs(),
+		"forge": "Materials & alloys", "guardians": "%d of %d beaten" % [session.guardians.beaten(), Guardians.COUNT], "market": "%s Gold · sell ore and improve your tools" % Design.full(session.market.balance()),
+		"research": "Permanent discoveries · one active project", "automatons": "%s Cogs · your mining crew" % Design.full(session.automata.cogs()),
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
-		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.prestige.temper(),
+		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%s Temper · start stronger" % Design.full(session.prestige.temper()),
 		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout().targeting, "settings": "Display, saving & help", "effigies": "Iron figures and the great works of each world", "": "Discoveries & navigation",
 		"tools": "Equipment, the guardian and getting started", "finds": "Caches, coffers and geodes", "crew": "Your mining crew"}
 	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))

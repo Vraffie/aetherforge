@@ -295,6 +295,36 @@ func unlocked(context: Context, screen: String) -> bool:
 	return bool(context.value("screen",screen))
 func actions() -> Array[String]:
 	return ["venture_start","venture_collect","venture_trade","venture_repeat"]
+# Ticks that can pass in one go with no job finishing or cooling down, for the
+# catch-up after time away. None when the next tick would start or collect
+# something, as `_wake` does.
+func quiet_ticks(context: Context = null) -> int:
+	if context != null and _would_wake(context):
+		return 0
+	var most: int = 1 << 40
+	for id in _left:
+		most = mini(most, _left[id] - 1)
+	for id in _cooling:
+		most = mini(most, _cooling[id] - 1)
+	return maxi(0, most)
+func _would_wake(context: Context) -> bool:
+	for entry in _stocks:
+		if entry.has("auto") and _ready.get(entry.id, 0) > 0 and context.value("bonus",entry.auto) > 0:
+			return true
+		if not _left.has(entry.id) and available(context, entry) and _ready.get(entry.id, 0) < store(context, entry):
+			return true
+	for id in _repeating:
+		if not _left.has(id) and can_start(context, id):
+			return true
+	return false
+func skip(ticks: int) -> void:
+	var step := mini(ticks, quiet_ticks())
+	if step <= 0:
+		return
+	for id in _left:
+		_left[id] -= step
+	for id in _cooling:
+		_cooling[id] -= step
 func advance(ticks: int, context: Context, _away: bool = false) -> bool:
 	if ticks<0: return false
 	for tick in range(ticks): advance_tick(context)

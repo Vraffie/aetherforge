@@ -3,7 +3,6 @@ extends RefCounted
 const Guardians=preload("res://domains/mining/guardians.gd")
 const Content=preload("res://content/ladder.gd")
 const RUNGS=Content.RUNGS
-const SECOND_REWARD=Content.SECOND_REWARD
 static func rung_of(id:String)->int:return Content.rung_of(id)
 static func screen_of(id:String)->String:return Content.screen_of(id)
 static func title(index:int)->String:return Content.title(index)

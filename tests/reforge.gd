@@ -345,12 +345,12 @@ func _great() -> void:
 	var vein: int = s.veins.threshold(0)
 	check(s.buy_great_heirloom("wedge") and s.prestige.temper() == 984 and s.guardians.armour() == armour - 2, "the Wedge cuts armour")
 	check(s.buy_great_heirloom("dowser") and s.prestige.temper() == 972 and vein == 666 and s.veins.threshold(0) == 733, "the Dowser raises the vein chance")
-	check(Save.offline_limit(s) == ProgressionBalance.offline_seconds, "four hours without the Lantern")
+	check(Save.offline_limit(s) == ProgressionBalance.offline_seconds, "the base without the Lantern")
 	check(s.buy_great_heirloom("lantern") and Save.offline_limit(s) == ProgressionBalance.offline_seconds + 1800, "half an hour more")
 	check(s.buy_great_heirloom("lantern") and not s.buy_great_heirloom("lantern") and s.prestige.temper() == 972 - 50 and Save.offline_limit(s) == ProgressionBalance.offline_seconds + 3600, "an hour at the top")
 	for project in ["shift", "lamps", "watch"]:
 		preload("res://tests/component_fixture.gd").research_done(s.research,[project])
-	check(Save.offline_limit(s) == 8 * 3600 and ProgressionBalance.offline_seconds_most == 8 * 3600, "research and the Lantern reach eight hours")
+	check(Save.offline_limit(s) == 16 * 3600 and ProgressionBalance.offline_seconds_most == 16 * 3600, "research and the Lantern reach sixteen hours")
 	var before: int = Reforge.temper_for(24, s.prestige.heirlooms(), s.prestige.great_heirlooms())
 	check(s.buy_great_heirloom("anvil") and Reforge.temper_for(24, s.prestige.heirlooms(), s.prestige.great_heirlooms()) > before, "the Anvil raises Temper pay")
 	check(Heirlooms.great_spent(s.prestige.great_heirlooms()) == 1000 - s.prestige.temper() and Heirlooms.spent(s.prestige.heirlooms()) == 0, "spent matches what was paid")
@@ -429,7 +429,7 @@ func _honest_preview() -> void:
 	page.show_state(s)
 	var asked: Array[String] = []
 	page.great_requested.connect(func(id: String): asked.append(id))
-	check(not page.great_rows.anvil.buy.disabled and page.great_rows.anvil.buy.text.contains("24 Temper") and page.great_rows.lantern.effect.text.contains("4 h 0 min"), "open once beaten")
+	check(not page.great_rows.anvil.buy.disabled and page.great_rows.anvil.buy.text.contains("24 Temper") and page.great_rows.lantern.effect.text.contains("%d h 0 min" % (ProgressionBalance.offline_seconds / 3600)), "open once beaten")
 	page.great_rows.anvil.buy.pressed.emit()
 	check(asked == (["anvil"] as Array[String]), "asks for it")
 	page.free()

@@ -171,7 +171,7 @@ func announce(message: String) -> void:
 # The size the floor is laid out for; single rocks vary a little around it.
 func rock_radius() -> float:
 	var cell := _cell()
-	return clampf(minf(cell.x, cell.y) * 0.34, 8.0, LARGEST_ROCK)
+	return clampf(minf(cell.x, cell.y) * 0.4, 8.0, LARGEST_ROCK)
 
 func rock_size(index: int) -> float:
 	return rock_radius() * (0.86 + 0.26 * Shapes.noise(floor_number * 100 + index, 5))

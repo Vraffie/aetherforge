@@ -42,6 +42,12 @@ func can_start(s, id: String) -> bool:
 func start(s, id: String) -> bool:
 	return _provider.start(s.jobs_context(),id) if _provider!=null else false
 
+func quiet_ticks(s) -> int:
+	return _provider.quiet_ticks(s.jobs_context()) if _provider!=null else 1 << 40
+
+func skip(ticks: int) -> void:
+	if _provider!=null: _provider.skip(ticks)
+
 func advance_tick(s) -> void:
 	if _provider!=null: _provider.advance_tick(s.jobs_context())
 

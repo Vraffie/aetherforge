@@ -11,19 +11,13 @@
 
 						},
 						"contracts": "0",
-						"feats": [
-
-						],
+						"feats": [],
 						"filled": {
 							"event_rush": 0.0
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 							"event_rush": 300.0
 						},
@@ -32,9 +26,7 @@
 							"left": 50.0,
 							"rocks": 59.0
 						},
-						"runs": [
-
-						],
+						"runs": [],
 						"seasons": {
 
 						},
@@ -60,13 +52,9 @@
 						"filled": {
 							"event_rush": 0.0
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 
 						},
@@ -75,9 +63,7 @@
 							"left": 50.0,
 							"rocks": 59.0
 						},
-						"runs": [
-
-						],
+						"runs": [],
 						"seasons": {
 							"season_ember": "1"
 						},
@@ -103,9 +89,7 @@
 						"filled": {
 							"event_rush": 0.0
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
 						"passed": [
 							"trial_hands"
@@ -144,9 +128,7 @@
 						"filled": {
 							"event_rush": 0.0
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
 						"passed": [
 							"trial_hands"
@@ -186,9 +168,7 @@
 						"filled": {
 							"event_rush": 0.0
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
 						"passed": [
 							"trial_hands"
@@ -201,7 +181,8 @@
 						},
 						"runs": [
 							"Trial Bare Hands: passed with 0:03 left",
-							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00"
+							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00",
+							"Away 0h01, 0h00 credited at 75%: nothing gained"
 						],
 						"seasons": {
 							"season_ember": "1"
@@ -214,7 +195,7 @@
 						}
 					},
 					"label": "away",
-					"sha256": "aa400fd91c5b0a177185cee00c628977fcebc337a7493392b9b765fa09ab8ef8"
+					"sha256": "35937f3c5e41df8cc58c8bb0518430bc6d4120f6bf32ba0a3609222e7f1770eb"
 				}
 			]
 		},
@@ -228,28 +209,20 @@
 
 						},
 						"contracts": "0",
-						"feats": [
-
-						],
+						"feats": [],
 						"filled": {
 
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 
 						},
 						"run": {
 
 						},
-						"runs": [
-
-						],
+						"runs": [],
 						"seasons": {
 
 						},
@@ -275,22 +248,16 @@
 						"filled": {
 
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 
 						},
 						"run": {
 
 						},
-						"runs": [
-
-						],
+						"runs": [],
 						"seasons": {
 
 						},
@@ -316,22 +283,16 @@
 						"filled": {
 
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 							"event_rush": 20.0
 						},
 						"run": {
 
 						},
-						"runs": [
-
-						],
+						"runs": [],
 						"seasons": {
 
 						},
@@ -357,13 +318,9 @@
 						"filled": {
 
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 							"event_rush": 20.0
 						},
@@ -398,13 +355,9 @@
 						"filled": {
 
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 							"event_rush": 20.0
 						},
@@ -412,7 +365,8 @@
 
 						},
 						"runs": [
-							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00"
+							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00",
+							"Away 0h01, 0h00 credited at 75%: nothing gained"
 						],
 						"seasons": {
 
@@ -425,7 +379,7 @@
 						}
 					},
 					"label": "away",
-					"sha256": "585aa50a1f2e957dc5c4a1662f080b9987d85d7f1003365f3f0e66e0c005a7d6"
+					"sha256": "cf722957e3284134170211988deffcda6d11e0cd944edd1a8fd8860fcd414550"
 				}
 			]
 		},
@@ -439,28 +393,20 @@
 
 						},
 						"contracts": "0",
-						"feats": [
-
-						],
+						"feats": [],
 						"filled": {
 
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 
 						},
 						"run": {
 
 						},
-						"runs": [
-
-						],
+						"runs": [],
 						"seasons": {
 
 						},
@@ -486,22 +432,16 @@
 						"filled": {
 
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 
 						},
 						"run": {
 
 						},
-						"runs": [
-
-						],
+						"runs": [],
 						"seasons": {
 
 						},
@@ -527,22 +467,16 @@
 						"filled": {
 
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 							"event_rush": 20.0
 						},
 						"run": {
 
 						},
-						"runs": [
-
-						],
+						"runs": [],
 						"seasons": {
 
 						},
@@ -568,13 +502,9 @@
 						"filled": {
 
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 							"event_rush": 20.0
 						},
@@ -609,13 +539,9 @@
 						"filled": {
 
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 							"event_rush": 20.0
 						},
@@ -623,7 +549,8 @@
 
 						},
 						"runs": [
-							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00"
+							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00",
+							"Away 0h01, 0h00 credited at 75%: nothing gained"
 						],
 						"seasons": {
 
@@ -636,7 +563,7 @@
 						}
 					},
 					"label": "away",
-					"sha256": "585aa50a1f2e957dc5c4a1662f080b9987d85d7f1003365f3f0e66e0c005a7d6"
+					"sha256": "cf722957e3284134170211988deffcda6d11e0cd944edd1a8fd8860fcd414550"
 				}
 			]
 		},
@@ -650,19 +577,13 @@
 
 						},
 						"contracts": "0",
-						"feats": [
-
-						],
+						"feats": [],
 						"filled": {
 							"event_rush": 0.0
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 							"event_rush": 300.0
 						},
@@ -671,9 +592,7 @@
 							"left": 50.0,
 							"rocks": 59.0
 						},
-						"runs": [
-
-						],
+						"runs": [],
 						"seasons": {
 
 						},
@@ -699,13 +618,9 @@
 						"filled": {
 							"event_rush": 0.0
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
-						"passed": [
-
-						],
+						"passed": [],
 						"progress": {
 
 						},
@@ -714,9 +629,7 @@
 							"left": 50.0,
 							"rocks": 59.0
 						},
-						"runs": [
-
-						],
+						"runs": [],
 						"seasons": {
 							"season_ember": "1"
 						},
@@ -742,9 +655,7 @@
 						"filled": {
 							"event_rush": 0.0
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
 						"passed": [
 							"trial_hands"
@@ -783,9 +694,7 @@
 						"filled": {
 							"event_rush": 0.0
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
 						"passed": [
 							"trial_hands"
@@ -825,9 +734,7 @@
 						"filled": {
 							"event_rush": 0.0
 						},
-						"honours": [
-
-						],
+						"honours": [],
 						"logged_run": "0",
 						"passed": [
 							"trial_hands"
@@ -840,7 +747,8 @@
 						},
 						"runs": [
 							"Trial Bare Hands: passed with 0:03 left",
-							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00"
+							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00",
+							"Away 0h01, 0h00 credited at 75%: nothing gained"
 						],
 						"seasons": {
 							"season_ember": "1"
@@ -853,7 +761,7 @@
 						}
 					},
 					"label": "away",
-					"sha256": "0c719405f337a5552837f5a6a2e0fcc2a90c8f3d55b398916ad96ade28f0ed4c"
+					"sha256": "48e03e806f5f4d48ce388a2687d726894a7d3eb014b757ab1c53ec0a3becd189"
 				}
 			]
 		}

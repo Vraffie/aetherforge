@@ -77,5 +77,13 @@ func _init() -> void:
 	for id in UnlockContent.FIRST_RUNGS:
 		check(Ladder.rung_of(id) == UnlockContent.FIRST_RUNGS[id], "rung of " + id)
 
+	# A screen nobody listed is closed, and every closed one says what opens it.
+	var start = reached(1, 0)
+	check(not Unlocks.open(start, "nothing"), "an unknown id stays closed")
+	check(not Unlocks.open(start, "effigies") and Unlocks.goal(start, "effigies").contains("floor 30"), "Effigies waits for the last guardian: " + Unlocks.goal(start, "effigies"))
+	check(Unlocks.open(reached(30, 10), "effigies"), "and opens with it")
+	for id in preload("res://content/screens.gd").IDS:
+		check(Unlocks.open(start, id) or Unlocks.goal(start, id) != "", id + " says what opens it")
+
 	print(JSON.stringify({"suite": "opened_screens", "passed": failures == 0}))
 	quit(1 if failures > 0 else 0)

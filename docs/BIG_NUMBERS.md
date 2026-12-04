@@ -13,7 +13,8 @@ Screens show large values in short or scientific form.
 
 No custom mantissa-and-exponent type for now. At 16% a floor, a decimal holds rock
 health to about floor 4,769 and guardian health to about floor 4,751 (computed,
-not simulated). A custom type becomes worth its cost only if the game gets near
+not simulated). Update 2026-12-04: rocks now grow 25% a floor, so that limit is
+near floor 3,160; see "The cap" below. A custom type becomes worth its cost only if the game gets near
 there. This replaces the big-number recommendation in the 2026-11-30 section of
 [WORLD_DESIGN_500.md](WORLD_DESIGN_500.md). The test-only integer type in
 `core/amount.gd` from [NUMERICS.md](NUMERICS.md) is not needed for this.
@@ -143,6 +144,13 @@ campaigns up to floors 15 and 30 gave the same results before and after, and the
 new rounding matches the old whole-number rounding in the tested range.
 
 Not checked: Godot 4.4.1, other platforms (including `pow` past floor 30), offline
-catch-up and screen cost on a phone. There is no separate guard against infinity
-after the damage multipliers. The 30-floor limit keeps values far from it, and it
-should be added before that limit rises.
+catch-up and screen cost on a phone.
+
+### The cap
+
+Health and damage stop at `Large.MOST` (10^300). The two roundings, `below`, the
+text form and the rock and guardian health curves all go through `Large.bounded`,
+which also turns "not a number" into zero. So no value that is saved can be
+infinite, and the largest multiplier still gives a finite product. Without the cap,
+rock health would have become infinite near floor 3,160. Floors 1–30 are
+unchanged. An unreadable saved total is still refused (rule 6).

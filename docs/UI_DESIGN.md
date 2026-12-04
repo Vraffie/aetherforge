@@ -14,6 +14,10 @@ burnished bronze and restrained mineral light. Keep chrome matte, architectural
 and quiet. Atmosphere belongs inside the world viewport. No raster textures,
 blur, gradients, shadows, bevels or decorative glow behind readouts. References
 are layout/art direction, never runtime backgrounds or invented gameplay data.
+
+Later sections replace part of this: bevels came back with the forged interface, and
+shading in the world view, art and icons with "2026-12-03: Lighting". The ban on blur
+and on glow behind readouts stands.
 The reference specification and web token mapping live in `docs/design-kit/`.
 
 ## Semantic tokens
@@ -86,8 +90,8 @@ action/save controller, screens and confirmation flows. `ui/workshop_shell.gd`
 is presentation only. Do not mutate progression when resizing, switching tabs
 or calculating previews. Do not rename saved screen IDs.
 
-Desktop at 1000 logical px and above: 40 px HUD, 56 px icon-only rail, fluid world and
-35% inspector (360–480 px). The seven pillars are Mine, Forge, Bastion, Research, Garden,
+Desktop at 1000 logical px and above: 40 px HUD, 76 px rail with icon and label, fluid world and
+35% inspector (360–480 px). Pages keep a 900 px column, centred. The seven pillars are Mine, Forge, Bastion, Research, Garden,
 Archive and Reforge. Garden stays disabled until a real cultivation screen is
 implemented. Archive exposes secondary screens and Settings. Status dots
 indicate actual work/encounters and retain text/tooltips explaining state.

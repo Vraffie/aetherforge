@@ -1,4 +1,5 @@
 extends SceneTree
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 const World=preload("res://simulation/world.gd")
 var failures:Array[String]=[]
 func check(ok:bool,label:String)->void:
@@ -37,8 +38,9 @@ func _initialize()->void:
 	session.clock=clock
 	var job:Dictionary=codec.start_catch_up(session,100,160)
 	check(not codec.step_catch_up(session,job,137) and session.clock.total()==137 and session.clock.away()==0,"partial catch-up does not credit away yet")
-	check(codec.step_catch_up(session,job,1000) and session.clock.total()==600 and session.clock.away()==600,"completion credits original amount once")
-	check(codec.step_catch_up(session,job,1000) and session.clock.away()==600,"finished job cannot double-credit")
+	var ticks:int=60*20*ProgressionBalance.offline_percent/100
+	check(codec.step_catch_up(session,job,1000) and session.clock.total()==ticks and session.clock.away()==ticks,"completion credits original amount once")
+	check(codec.step_catch_up(session,job,1000) and session.clock.away()==ticks,"finished job cannot double-credit")
 	for failure in failures:printerr(failure)
 	print(JSON.stringify({"suite":"clock_component","passed":failures.is_empty(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

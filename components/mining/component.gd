@@ -305,6 +305,21 @@ func advance_refill(context:Context)->void:
 			_respawn_ticks=0
 			if respawn():context.notify("respawn",{})
 	else:_respawn_ticks=0
+# The same as `advance_refill` called `ticks` times, without the calls that
+# only count the wait.
+func skip_refill(context:Context,ticks:int)->void:
+	if not context.ready():return
+	while ticks>0:
+		if not cleared():
+			_respawn_ticks=0
+			return
+		var wait:int=maxi(0,respawn_delay(context)-1-_respawn_ticks)
+		if ticks<=wait:
+			_respawn_ticks+=ticks
+			return
+		_respawn_ticks+=wait
+		ticks-=wait+1
+		advance_refill(context)
 func advance_auto(context:Context)->void:
 	if not context.ready():return
 	if _auto_enabled and _automation_unlocked and context.fact("auto_allowed")==true:
