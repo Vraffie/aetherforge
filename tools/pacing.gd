@@ -7,11 +7,16 @@ extends SceneTree
 #     policy=active|handoff|casual|bursts  seeds=77,1  hours=3  cycles=4  target=15  stall=300
 #   Any mode also takes set=file.name:value,... to change balance numbers for the run.
 #   godot --headless --path . --script res://tools/pacing.gd -- tiers
-#   godot --headless --path . --script res://tools/pacing.gd -- days [days= sessions= minutes= policy= target=101 stall=600]; offline [minutes=20,60] [away=8]
+#   godot --headless --path . --script res://tools/pacing.gd -- days [days= sessions= minutes= policy= target=101 stall=600 fast=1]; offline [minutes=20,60] [away=8]
+#   godot --headless --path . --script res://tools/pacing.gd -- fastcheck [days=2 ...]
+# fast=10 plays in blocks of 10 s: one decision, the block's taps, then the coarse
+# engine of time away (a Bastion run's own ticks are still all played).
+# fastcheck plays both ways and fails if an unlock differs by more than half.
 #
 # The same file runs against older builds: actions and fields they do not have are
 # skipped, so before and after use one policy.
 const World=preload("res://simulation/world.gd")
+const CatchUp = preload("res://simulation/catch_up.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Game = preload("res://simulation/game.gd")
@@ -71,7 +76,10 @@ func _run() -> void:
 		"tiers": _tiers(options)
 		"ladder": _ladder(options)
 		"offline": _offline(options)
-		"days": _days(options)
+		"days": print(JSON.stringify(_days(options)))
+		"fastcheck":
+			quit(0 if _fastcheck(options) else 1)
+			return
 		_: print("unknown mode: " + mode)
 	quit()
 
@@ -543,7 +551,7 @@ const SCREENS := ["supplies", "exploration", "cultivation", "provisions", "arcan
 
 # `per_day` sessions of `minutes` each, evenly spread, with the time between them
 # caught up as time away. Options: days, sessions, minutes, policy, seed, target.
-func _days(options: Dictionary) -> void:
+func _days(options: Dictionary) -> Dictionary:
 	var days: int = int(options.get("days", "30"))
 	var per_day: int = maxi(1, int(options.get("sessions", "3")))
 	var length: int = int(float(options.get("minutes", "20")) * 60)
@@ -564,6 +572,7 @@ func _days(options: Dictionary) -> void:
 	var reforges := 0
 	var saved_at := 0
 	var codec := Save.new()
+	var block: int = maxi(0, int(options.get("fast", "0")))
 	for day in range(days):
 		for number in range(per_day):
 			var wall: int = day * 86400 + number * (86400 / per_day)
@@ -573,21 +582,28 @@ func _days(options: Dictionary) -> void:
 				s = codec.decode(text).session
 				game = Game.new(s)
 				codec.catch_up(s, saved_at, wall)
-			for second in range(length):
-				clock += 1
-				if clock % int(policy.think) == 0:
+			var engine := {}
+			var played := 0
+			while played < length:
+				var seconds: int = mini(maxi(1, block), length - played)
+				played += seconds
+				clock += seconds
+				if block > 0 or clock % int(policy.think) == 0:
 					_decide(target, clock - deepest_at >= stall_after)
 				if s.prestige.reforges() > reforges:
 					reforges = s.prestige.reforges()
 					deepest = 0
 					deepest_at = clock
-				_tap(int(policy.auto_taps if s.mining.automation_unlocked() else policy.taps))
-				game.step(20, 1)
+				_tap(seconds * int(policy.auto_taps if s.mining.automation_unlocked() else policy.taps))
+				if block == 0:
+					game.step(20, 1)
+				else:
+					_coarse(seconds * 20, engine)
 				var moved: int = s.mining.deepest() * 1000000 + s.player_level() * 1000 + s.guardians.beaten() * 10 + s.guardians.rank()
 				if moved > deepest:
 					deepest = moved
 					deepest_at = clock
-				if clock % 10 == 0:
+				if block > 0 or clock % 10 == 0:
 					_marks(milestones)
 					for screen in SCREENS:
 						_mark(milestones, "opens " + screen, Unlocks.open(s, screen))
@@ -606,7 +622,8 @@ func _days(options: Dictionary) -> void:
 		# large ratio means nothing is left worth buying.
 		var paid: int = int(last_reset.get("gain", 0))
 		ends.append({"day": day + 1, "idle_temper_reforges": snappedf(s.prestige.temper() / float(maxi(1, paid)), 0.1), "level": s.player_level(), "guardians": s.guardians.beaten(), "rank": s.guardians.rank(), "temper": s.prestige.temper(), "reforges": s.prestige.reforges(), "bastion_tier": s.bastion.unlocked_tier()})
-		print(JSON.stringify({"mode": "days", "end_of": ends[-1]}))
+		if not options.has("quiet"):
+			print(JSON.stringify({"mode": "days", "end_of": ends[-1]}))
 	var rows: Array = []
 	var starred: Array[int] = []
 	for id in CALENDAR:
@@ -628,7 +645,46 @@ func _days(options: Dictionary) -> void:
 			gap = maxi(gap, day - last)
 			last = day
 	gap = maxi(gap, mini(28, days) - last)
-	print(JSON.stringify({"mode": "days", "automated": true, "policy": name, "days": days, "sessions": per_day, "session_minutes": length / 60.0, "rows": rows, "longest_gap_days": gap, "unlocks": when}))
+	return {"mode": "days", "automated": true, "fast": block, "policy": name, "days": days, "sessions": per_day, "session_minutes": length / 60.0, "rows": rows, "longest_gap_days": gap, "unlocks": when, "end": ends[-1] if not ends.is_empty() else {}}
+
+func _coarse(ticks: int, engine: Dictionary) -> void:
+	# A Bastion run is not part of the coarse engine: its ticks are all played, and
+	# the rest of the session is worked out beside it.
+	for tick in range(ticks):
+		if not s.bastion.running():
+			break
+		s.advance_bastion_tick(1)
+	CatchUp.advance(World, s, ticks, ticks, engine)
+
+# The fast run is only worth using while it agrees with the detailed one: every
+# unlock reached by either must be reached by both, within half of the played time.
+# Unlocks near the very start are given ten minutes of slack, as one block is long
+# against them.
+func _fastcheck(options: Dictionary) -> bool:
+	var days: Dictionary = options.duplicate()
+	days.merge({"days": "2", "quiet": "1"})
+	var took := {}
+	var found := {}
+	for kind in ["detailed", "fast"]:
+		days["fast"] = "0" if kind == "detailed" else str(options.get("fast", "10"))
+		var from := Time.get_ticks_msec()
+		found[kind] = _days(days)
+		took[kind] = snappedf((Time.get_ticks_msec() - from) / 1000.0, 0.1)
+	var slow: Dictionary = found.detailed.unlocks
+	var quick: Dictionary = found.fast.unlocks
+	var apart: Array = []
+	var compared := 0
+	for id in slow.keys() + quick.keys().filter(func(key) -> bool: return not slow.has(key)):
+		compared += 1
+		if not slow.has(id) or not quick.has(id):
+			apart.append({"unlock": id, "detailed": slow.get(id), "fast": quick.get(id)})
+			continue
+		var a: float = slow[id].hours
+		var b: float = quick[id].hours
+		if absf(a - b) > maxf(a * 0.5, 0.17):
+			apart.append({"unlock": id, "detailed": a, "fast": b})
+	print(JSON.stringify({"mode": "fastcheck", "passed": apart.is_empty(), "compared": compared, "apart": apart, "seconds": took, "end": {"detailed": found.detailed.end, "fast": found.fast.end}}))
+	return apart.is_empty()
 
 # --- time away ----------------------------------------------------------------
 
