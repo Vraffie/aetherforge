@@ -58,6 +58,10 @@ func decode_file(ctx:Context,raw: String) -> Dictionary:
 
 # Before version 4 there was one ore and one bar; both become the first material.
 
+# Catch-up ticks played one by one at most; a longer absence uses the coarse
+# engine when the context has one.
+const FINE_TICKS: int = 12000
+
 # Marks the last finished catch-up paid for the closed-app time.
 var idle_marks_last: int = 0
 
@@ -76,15 +80,27 @@ func start_catch_up(ctx:Context, saved_at: int, now: int) -> Dictionary:
 	var seconds := clampi(_accounted_until - start, 0, int(ctx.clock().get("limit",0)))
 	# Provisions rest while away unless meals are allowed to work then.
 	ctx.away(true)
-	return {"seconds": seconds, "left": seconds*10, "done": false}
+	var job := {"seconds": seconds, "left": seconds*10, "done": false}
+	# Short absences are played tick by tick; longer ones in coarse steps.
+	if job.left > FINE_TICKS:
+		job.engine = {}
+	return job
 
-# Works through up to `ticks` more. The result is the same however it is cut up.
+# Works through up to `ticks` more. Without the coarse engine the result is the
+# same however it is cut up; with it, nearly the same.
 
 func step_catch_up(ctx:Context, job: Dictionary, ticks: int) -> bool:
 	if job.done:
 		return true
 	if not ctx.ready():return false
 	var wanted := mini(ticks, job.left)
+	# The coarse engine when there is one: it may run past `wanted`, never past
+	# what is left.
+	if job.has("engine") and ctx.has("advance_away"):
+		while wanted > 0:
+			var moved := clampi(ctx.advance_away(wanted, job.left, job.engine), 1, job.left)
+			wanted -= moved
+			job.left -= moved
 	while wanted > 0:
 		var batch := mini(wanted,1200)
 		ctx.advance(batch)

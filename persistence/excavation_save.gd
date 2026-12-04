@@ -20,6 +20,7 @@ const RunCodec = preload("res://domains/bastion/run_codec.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const ProgressionBalance = preload("res://content/balance/progression.gd")
 const World=preload("res://simulation/world.gd")
+const CatchUp=preload("res://simulation/catch_up.gd")
 const Content=preload("res://content/persistence.gd")
 const MAX_BYTES=Content.MAX_BYTES
 const NEWER_BYTES=Content.NEWER_BYTES
@@ -36,7 +37,7 @@ func provider():return _provider
 func revision()->int:return _provider.revision()
 func accounted_until()->int:return _provider.accounted_until()
 func account_until(timestamp:int)->void:_provider.account_until(timestamp)
-func _context(source=null):return World.save_context(func():return Session.new(),source,copy_file,move_file)
+func _context(source=null):return World.save_context(func():return Session.new(),source,copy_file,move_file,func(s,wanted,most,engine):return CatchUp.advance(World,s,wanted,most,engine))
 
 func encode(s, timestamp: int) -> String:
 	return _provider.encode(_context(s),timestamp)

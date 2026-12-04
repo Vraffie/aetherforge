@@ -300,6 +300,12 @@ func unlocked(access: bool = false) -> bool:
 	return access
 func actions() -> Array[String]:
 	return ["trial_start","trial_stop","goal_claim"]
+# Ticks that can pass in one go before a running trial runs out.
+func quiet_ticks() -> int:
+	return 1 << 40 if _run.is_empty() else maxi(0, int(_run.left) - 1)
+func skip(ticks: int) -> void:
+	if not _run.is_empty() and ticks > 0:
+		_run.left -= mini(ticks, quiet_ticks())
 func advance(ticks: int, facts: Dictionary = {}, _away: bool = false) -> bool:
 	if ticks<0: return false
 	for tick in range(ticks): advance_tick(facts)

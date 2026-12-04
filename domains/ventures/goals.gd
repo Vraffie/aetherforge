@@ -36,12 +36,21 @@ func start_trial(s, id: String) -> bool:
 	return s.clock!=null and _provider!=null and _provider.start_trial(s.goals_progress_frame(),id)
 func stop_trial(_s) -> bool:
 	return _provider!=null and _provider.stop_trial()
+func quiet_ticks() -> int:
+	return _provider.quiet_ticks() if _provider!=null else 1 << 40
+func skip(ticks: int) -> void:
+	if _provider!=null: _provider.skip(ticks)
 func advance_tick(s) -> void:
 	if s.clock!=null and _provider!=null: _provider.advance_tick(s.goals_clock_frame())
 func record_reforge(s, temper: int) -> void:
 	if s.clock!=null and _provider!=null: _provider.record_reforge(s.goals_progress_frame(),temper)
 func event(s, name: String) -> void:
 	if s.clock!=null and _provider!=null: _provider.event(s.goals_clock_frame(),name)
+# The same event `count` times at one moment.
+func events(s, name: String, count: int) -> void:
+	if s.clock==null or _provider==null: return
+	var frame: Dictionary = s.goals_clock_frame()
+	for i in range(count): _provider.event(frame,name)
 func measure(s, metric: String) -> int:
 	return _provider.measure(s.goals_progress_frame(),metric) if _provider!=null else 0
 func task_progress(s, task: Dictionary) -> int:

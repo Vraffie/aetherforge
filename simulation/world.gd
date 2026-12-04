@@ -552,10 +552,36 @@ static func mining_notify(s,kind:String,event:Dictionary)->void:
 	s.geodes.record_rock(s.prestige.heirloom_seed())
 	s.lodes.collect(s.prestige.heirloom_seed(),event.index,s.lode_percent())
 	s.veins.collect(s.prestige.heirloom_seed(),tier)
-	var gained:int=ProgressionBalance.rock_xp[tier]*(PlayerLevel.POINT+10*event.study)*s._research_percent("xp")/100*(100+s.market.bonus("xp"))/100*(100+s.bench.bonus("lessons"))/100*(100+s.veins.bonus("xp"))/100*s.prestige.tier_percent("xp")/100
-	s.gain_xp(gained*(100+s.ventures.bonus("xp"))/100*(100+s.ventures.farm.effect("xp"))/100*event.xp_bonus/100)
+	s.gain_xp(rock_xp(s,tier,event.study,event.xp_bonus))
 	s.stats.add("ore",event.ore)
 	s.ventures.event(s,"rock")
+# XP hundredths for one broken rock.
+static func rock_xp(s,tier:int,study:int,xp_bonus:int)->int:
+	var gained:int=ProgressionBalance.rock_xp[tier]*(PlayerLevel.POINT+10*study)*s._research_percent("xp")/100*(100+s.market.bonus("xp"))/100*(100+s.bench.bonus("lessons"))/100*(100+s.veins.bonus("xp"))/100*s.prestige.tier_percent("xp")/100
+	return gained*(100+s.ventures.bonus("xp"))/100*(100+s.ventures.farm.effect("xp"))/100*xp_bonus/100
+# What `mining_notify` does for many rocks of one tier broken at once, for the
+# catch-up after time away: every rock still has its own chest, geode, lode, vein
+# and find chances; XP, ore and the rock count are paid together. `xp_counts`
+# maps an XP bonus percent to the rocks broken with it.
+static func mining_notify_rocks(s,tier:int,indices:Array,ore:int,xp_counts:Dictionary)->void:
+	if indices.is_empty():return
+	var seed_value:int=s.prestige.heirloom_seed()
+	var lode_percent:int=s.lode_percent()
+	for index in indices:
+		s.chests.record_rock()
+		s.geodes.record_rock(seed_value)
+		s.lodes.collect(seed_value,index,lode_percent)
+		s.veins.collect(seed_value,tier)
+	var study:int=s.mining.levels().study
+	var xp:int=0
+	for bonus in xp_counts:
+		xp+=rock_xp(s,tier,study,bonus)*xp_counts[bonus]
+	s.gain_xp(xp)
+	s.stats.add("ore",ore)
+	s.ventures.goals.events(s,"rock",indices.size())
+	var finds=s.ventures.source("finds")
+	if finds!=null:
+		finds.events("rock",seed_value,indices.size())
 static func mining_context(s):
 	if s==null or s.prestige==null:return MiningContext.new()
 	return MiningContext.new(func(key):return mining_fact(s,key),
@@ -800,7 +826,9 @@ static func save_offline_limit(s) -> int:
 # All of it at once.
 
 static func create_persistence()->Persistence:return Persistence.new()
-static func save_context(factory:Callable,source=null,copy:Callable=Callable(),move:Callable=Callable())->SaveContext:
+# `away` works through time away in coarse steps: (session, wanted, most,
+# engine) -> ticks advanced.
+static func save_context(factory:Callable,source=null,copy:Callable=Callable(),move:Callable=Callable(),away:Callable=Callable())->SaveContext:
 	var ports:Dictionary={
 		"restore":func(state):return save_restore_state(state,factory),
 		"restore_clock":func(record,total,away):return record.session.clock.restore_counts(total,away),
@@ -812,6 +840,7 @@ static func save_context(factory:Callable,source=null,copy:Callable=Callable(),m
 		ports["clock"]=func():return {"ready":save_ready(source),"ticks":source.clock.total() if source.clock!=null else 0,"away":source.clock.away() if source.clock!=null else 0,"limit":save_offline_limit(source) if save_ready(source) else 0}
 		ports["away"]=func(on):source.ventures.farm.set_away(source,on)
 		ports["advance"]=func(ticks):source.advance(ticks)
+		if away.is_valid():ports["advance_away"]=func(wanted,most,engine):return away.call(source,wanted,most,engine)
 		ports["credit_away"]=func(ticks):source.clock.credit_away(ticks)
 		ports["idle"]=func(seconds):
 			var paid:int=source.bastion.idle_gain(seconds)
@@ -848,6 +877,7 @@ const CoordGuardianBalance=preload("res://content/balance/guardians.gd")
 const CoordDropBalance=preload("res://content/balance/drops.gd")
 const CoordProgressionBalance=preload("res://content/balance/progression.gd")
 const CoordSession=preload("res://content/session.gd")
+const CoordAutomataContent=preload("res://content/automata.gd")
 
 static func session_completion_areas(s)->Array[Dictionary]:
 	return completion_areas(s)
@@ -1096,7 +1126,7 @@ static func session__advance_automata(s) -> void:
 	var effort: int = 1 + s.ventures.farm.extra("speed", "crew")
 	s.automata.advance_clock(effort,s.automaton_interval())
 	var reach: int = s.automata.rocks_per_swing() + s.ventures.farm.effect("reach")
-	var cog_percent: int = CoordSkillTree.pick(s.skills, "harvest", CoordSkillTree.HARVEST_PERCENT, 100) * s._heirloom_percent("ledger") * (100 + 10 * s.mining.levels().salvage) * s._research_percent("cogs") / 1000000 * (100 + s.veins.bonus("cogs")) / 100 * (100 + s.ventures.bonus("cogs")) / 100
+	var cog_percent: int = session_automaton_cog_percent(s)
 	for unit in range(s.automata.count()):
 		var target: int = s.automata.work(unit,s.mining.nodes(),s.prestige.heirloom_seed(),s.automaton_interval(),effort)
 		if target < 0:
@@ -1112,19 +1142,32 @@ static func session__advance_automata(s) -> void:
 			var db := CoordSwarm.rock_point(b).distance_squared_to(CoordSwarm.rock_point(target))
 			return a < b if da == db else da < db)
 		var amount:float = s.automaton_damage(unit)
-		var worn: String = s.automata.worn()[unit]
-		var ore_bonus: int = CoordAutomataBalance.hauler_percent + s.ventures.bonus("hauler") if worn == "hauler" else 100
-		var xp_bonus: int = CoordAutomataBalance.scholar_percent + s.ventures.bonus("scholar") if worn == "scholar" else 100
-		var tinker: int = CoordAutomataBalance.tinker_percent + s.ventures.bonus("tinker") if worn == "tinker" else 100
+		var bonus: Dictionary = automaton_bonuses(s, unit)
 		var hit: Array[int] = []
 		for index in alive.slice(0,mini(reach,alive.size())):
-			if s._hit(index, amount, ore_bonus, xp_bonus):
+			if s._hit(index, amount, bonus.ore, bonus.xp):
 				hit.append(index)
 				if s.mining.nodes()[index] == 0:
 					var cogs_before: int = s.automata.cogs()
-					s.automata.earn(s.mining.floor_number(), cog_percent * tinker / 100)
+					s.automata.earn(s.mining.floor_number(), cog_percent * bonus.tinker / 100)
 					s.stats.add("cogs", s.automata.cogs() - cogs_before)
 		s.automata.record_hits(unit,hit)
+
+# Percent of a rock's cogs an automaton break pays, before its shell.
+static func session_automaton_cog_percent(s) -> int:
+	return CoordSkillTree.pick(s.skills, "harvest", CoordSkillTree.HARVEST_PERCENT, 100) * s._heirloom_percent("ledger") * (100 + 10 * s.mining.levels().salvage) * s._research_percent("cogs") / 1000000 * (100 + s.veins.bonus("cogs")) / 100 * (100 + s.ventures.bonus("cogs")) / 100
+
+# What one automaton's shell adds to the ore, XP and cogs of its breaks.
+static func automaton_bonuses(s, unit: int) -> Dictionary:
+	var worn: String = s.automata.worn()[unit]
+	return {
+		"ore": CoordAutomataBalance.hauler_percent + s.ventures.bonus("hauler") if worn == "hauler" else 100,
+		"xp": CoordAutomataBalance.scholar_percent + s.ventures.bonus("scholar") if worn == "scholar" else 100,
+		"tinker": CoordAutomataBalance.tinker_percent + s.ventures.bonus("tinker") if worn == "tinker" else 100}
+
+# Cogs in one rock on a floor, before any percent.
+static func rock_cogs(floor_number: int) -> int:
+	return CoordAutomataContent.rock_cogs(floor_number)
 
 static func session_automaton_interval(s) -> int:
 	return maxi(1, (CoordAutomataBalance.swing_ticks - CoordAutomataBalance.swing_step * s.automata.speed()) * CoordSkillTree.pick(s.skills, "springs", CoordSkillTree.SPRINGS_PERCENT, 100) / 100)

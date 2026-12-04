@@ -131,6 +131,13 @@ func actions() -> Array[String]:
 	return ["start_research","cancel_research"]
 func unlocked(context: Context, id: String) -> bool:
 	return context.unlocked(id)
+# Ticks that can pass in one go before the running project finishes, for the
+# catch-up after time away. skip() moves through no more than that.
+func quiet_ticks() -> int:
+	return 1 << 40 if _queue.is_empty() else maxi(0, Content.ticks_for(_queue[0].id) - _progress - 1)
+func skip(ticks: int) -> void:
+	if not _queue.is_empty() and ticks > 0:
+		_progress += mini(ticks, quiet_ticks())
 func advance(ticks: int, _away: bool = false) -> bool:
 	if ticks<0: return false
 	for tick in range(ticks): advance_tick()

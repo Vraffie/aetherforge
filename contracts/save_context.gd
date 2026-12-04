@@ -14,6 +14,9 @@ func away(on:bool)->void:
 	if has("away"):_ports.away.call(on)
 func advance(ticks:int)->void:
 	if has("advance"):_ports.advance.call(ticks)
+# Time away in coarse steps: at least `wanted`, at most `most` ticks. Returns the
+# ticks advanced, 0 when the port is missing.
+func advance_away(wanted:int,most:int,engine:Dictionary)->int:return int(_ports.advance_away.call(wanted,most,engine)) if has("advance_away") else 0
 func credit_away(ticks:int)->void:
 	if has("credit_away"):_ports.credit_away.call(ticks)
 func idle(seconds:int)->int:return int(_ports.idle.call(seconds)) if has("idle") else 0

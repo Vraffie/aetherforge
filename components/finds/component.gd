@@ -66,8 +66,17 @@ func _refresh_totals() -> void:
 			_totals[entry.effect] = _totals.get(entry.effect, 0) + entry.step * level(entry.id)
 
 func event(name: String, seed_value: int) -> void:
+	events(name, seed_value, 1)
+
+# The same event `times` times in a row, as one call each would give.
+func events(name: String, seed_value: int, times: int) -> void:
+	var listening: Array = Content._listening(name)
+	for i in range(times):
+		_event(name, seed_value, listening)
+
+func _event(name: String, seed_value: int, listening: Array) -> void:
 	_counts[name] = count(name) + mini(1, LIMIT - count(name))
-	for group in Content._listening(name):
+	for group in listening:
 		if group.has("grows") and group.grows.event == name:
 			_grow(group)
 		if group.sources.has(name):
