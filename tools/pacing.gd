@@ -468,7 +468,7 @@ func _tiers(options: Dictionary) -> void:
 	if not table.is_empty():
 		builds = [""] + table.keys() # An empty loadout first.
 	for build in builds:
-		for tier in range(1, Bastion.OPEN_TIERS + 1):
+		for tier in range(1, Bastion.MAX_TIER + 1):
 			if probe.has_method("workshop_max_for"):
 				most = probe.workshop_max_for(tier)
 			var row := {"mode": "tier", "automated": true, "build": build, "tier": tier, "power": power, "ward": ward, "most_workshop": most}
@@ -493,8 +493,11 @@ func _tiers(options: Dictionary) -> void:
 
 # From a new Bastion, paid for by nothing but the Marks its own runs earn: run the
 # highest open tier until the wall, then spend on the cheapest workshop level.
+# rank= is the guardian rank that sets how many tiers are open (0 keeps ten).
 func _ladder(options: Dictionary) -> void:
 	var b = World.create_bastion()
+	b.configure_rank(int(options.get("rank", "0")))
+	var top: int = b.open_tiers() - 1
 	b.restore_wallet({"marks":str(b.marks()),"power":int(options.get("power","1"))})
 	var runs := 0
 	var seconds := 0
@@ -511,10 +514,10 @@ func _ladder(options: Dictionary) -> void:
 		seconds += ticks
 		b.retire()
 		_cheapest(b)
-		if b.unlocked_tier() > opened or b.best()[Bastion.OPEN_TIERS - 1] >= 25:
+		if b.unlocked_tier() > opened or b.best()[top] >= 25:
 			opened = b.unlocked_tier()
 			print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best(), "workshop": b.workshop()["force"], "marks": b.marks()}))
-			if b.best()[Bastion.OPEN_TIERS - 1] >= 25:
+			if b.best()[top] >= 25:
 				return
 	print(JSON.stringify({"mode": "ladder", "automated": true, "run": runs, "combat_seconds": seconds, "tier_open": opened, "best": b.best(), "stopped": true}))
 
@@ -546,6 +549,8 @@ const CALENDAR := {
 	# Rank 1 is won with the tenth guardian, so it has no row of its own.
 	"guardian rank 2": ["day", 10], "tier heirloom": ["day", 10], "guardian rank 3": ["day", 15],
 	"guardian rank 4": ["day", 20], "guardian rank 5": ["day", 25], "guardian rank 6": ["day", 30],
+	# Tiers past ten open with guardian ranks, two per rank.
+	"bastion tier 11": ["day", 7], "bastion tier 15": ["day", 21], "bastion tier 20": ["day", 30],
 }
 const SCREENS := ["supplies", "exploration", "cultivation", "provisions", "arcanum", "research", "market", "veins", "lodes", "tactics", "challenges", "mastery", "collections", "companions"]
 

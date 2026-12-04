@@ -293,6 +293,10 @@ func credit_raid_marks(amount:int)->int:
 	if not _model.summary.is_empty():_model.summary.marks=_model.run_marks
 	return paid
 func configure_ward(value:int)->void:_model.ward=value
+# The guardian rank decides how many tiers may open.
+func configure_rank(rank:int)->void:_model.open_tiers=Content.open_tiers_for(rank)
+func open_tiers()->int:return _model.open_tiers
+static func milestone_pay(milestone:Array,tier_number:int)->int:return Content.milestone_pay(milestone,tier_number)
 func configure_draught(value:int)->void:_model.draught=value
 func configure_loadout(value:Dictionary)->void:_model.loadout=value.duplicate(true)
 func clear_pending_bars()->void:_model.pending_bars=0

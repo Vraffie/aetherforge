@@ -4,9 +4,9 @@ const Bastion = preload("res://domains/bastion/prototype.gd")
 const Shapes = preload("res://art/shapes.gd")
 const Palette = preload("res://art/palette.gd")
 const Lit = preload("res://art/lit.gd")
-const ENEMY_SIZE: Dictionary = {"normal": 13.0, "elite": 19.0, "boss": 28.0, "skitter": 9.0, "carapace": 15.0, "veiler": 14.0, "brood": 16.0, "gunner": 12.0, "vampire": 14.0, "ray": 13.0, "titan": 28.0, "siege": 30.0}
+const ENEMY_SIZE: Dictionary = {"normal": 13.0, "elite": 19.0, "boss": 28.0, "skitter": 9.0, "carapace": 15.0, "veiler": 14.0, "brood": 16.0, "gunner": 12.0, "vampire": 14.0, "ray": 13.0, "marksman": 12.0, "titan": 28.0, "siege": 30.0}
 # Each kind wears its own body colour, so a wave reads at a glance; multiplied into the shared wraith.
-const KIND_TINT: Dictionary = {"skitter": Color("ffd08a"), "carapace": Color("b9c0cc"), "veiler": Color("c7a8ff"), "brood": Color("a8e6c8"), "titan": Color("e0b8a0"), "siege": Color("ff9a8a"), "gunner": Color("9fd0ff"), "vampire": Color("ff8fb8"), "ray": Color("f4ff9a")}
+const KIND_TINT: Dictionary = {"skitter": Color("ffd08a"), "carapace": Color("b9c0cc"), "veiler": Color("c7a8ff"), "brood": Color("a8e6c8"), "titan": Color("e0b8a0"), "siege": Color("ff9a8a"), "gunner": Color("9fd0ff"), "vampire": Color("ff8fb8"), "ray": Color("f4ff9a"), "marksman": Color("ffb36b")}
 const BEAM_TICKS: int = 4
 var reduced_motion: bool = false:
 	set(value):
@@ -109,7 +109,7 @@ func _draw_enemy(at: Vector2, enemy: Dictionary) -> void:
 		draw_line(at, at - Vector2.from_angle(enemy.angle) * 60.0, Color(Palette.AMBER, 0.6), 1.5, true)
 	if enemy.kind == "vampire": # A vampire: a red core ring.
 		draw_arc(at, radius * 0.5, 0, TAU, 16, Palette.AMBER, 2.5, true)
-	if enemy.kind == "gunner": # A gunner: a bar along its line of fire.
+	if enemy.kind == "gunner" or enemy.kind == "marksman": # A gunner or marksman: a bar along its line of fire.
 		draw_line(at, at - Vector2.from_angle(enemy.angle) * (radius + 9), Palette.AMBER, 2.0, true)
 	if enemy.kind == "veiler": # A veil: a wide faint ring.
 		draw_arc(at, radius + 12, 0, TAU, 32, Color(Palette.VIOLET, 0.5), 1.5, true)

@@ -37,6 +37,7 @@ func _initialize() -> void:
 	_bosses()
 	_raids()
 	_builds()
+	_upper_tiers()
 	_table_sanity()
 	for failure in failures:
 		push_error(failure)
@@ -73,8 +74,29 @@ func _threats() -> void:
 	var full: int = g.health()
 	preload("res://tests/component_fixture.gd").bastion_phase(g,"_move_and_strike",[])
 	check(g.health() + g.shield() < full + g.max_shield() and g.enemies()[0].distance == Bastion.KINDS.gunner.stand, "and shoots from there")
+	# A marksman joins from tier 11 only, so tiers 1-10 roll exactly as before.
+	var marksmen := 0
+	for tier in range(1, Bastion.MAX_TIER + 1):
+		for wave in [12, 30, 60, 120]:
+			for index in range(Bastion.enemy_count(wave)):
+				if Bastion.enemy_kind(wave, index, tier, "f6") == "marksman":
+					check(tier >= 11, "a marksman on tier %d" % tier)
+					marksmen += 1
+	check(marksmen > 0, "marksmen join on tiers 11-20")
+	var m := field({}, [["marksman", 1000, Bastion.KINDS.marksman.stand + 3]])
+	preload("res://tests/component_fixture.gd").bastion_phase(m,"_move_and_strike",[])
+	check(m.enemies()[0].distance == Bastion.KINDS.marksman.stand and Bastion.KINDS.marksman.stand < Bastion.RANGE, "a marksman stops inside the starting range")
+	full = m.health() + m.shield()
+	preload("res://tests/component_fixture.gd").bastion_phase(m,"_move_and_strike",[])
+	check(m.health() + m.shield() < full and m.enemies()[0].cooldown == Bastion.KINDS.marksman.rate - 1, "and fires a slow shot from there")
+	var k := field({"knock": 25}, [["marksman", 100000, Bastion.KINDS.marksman.stand]])
+	shot(k)
+	check(k.enemies()[0].distance > Bastion.KINDS.marksman.stand, "knockback pushes a marksman off its post")
+	full = k.health() + k.shield()
+	preload("res://tests/component_fixture.gd").bastion_phase(k,"_move_and_strike",[])
+	check(k.health() + k.shield() == full, "and it walks back before it can fire")
 	check(Bastion.enemy_kind(25, Bastion.enemy_count(25) - 1, 1, "f3") == "boss", "boss waves keep their boss")
-	for threat in Bastion.THREATS:
+	for threat in Bastion.THREATS + Bastion.THREATS_F6:
 		check(Bastion.KINDS.has(threat[0]), "%s is a kind" % threat[0])
 
 # A run with one wave of hand-placed enemies and nothing else arriving.
@@ -364,6 +386,40 @@ func _builds() -> void:
 	check(low.economy.marks > low[""].marks and low.economy.marks > low.damage.marks and low.economy.marks > low.survival.marks, "economy earns the most Marks: " + text)
 	check(low.survival.wave > low.damage.wave and low.survival.wave > low[""].wave and low.survival.wave > low.economy.wave, "survival lasts longest in a long run: " + text)
 	check(high.damage.wave > high.survival.wave and high.damage.wave > high[""].wave and high.damage.wave > high.economy.wave, "damage breaks a boss wall: " + text)
+
+# Tiers 11-20 at their workshop cap: a run until wave 25 or a loss, with optional effects.
+func upper_probe(tier: int, effects: Dictionary, power: int) -> Dictionary:
+	var b := preload("res://simulation/world.gd").create_bastion()
+	var fixture = preload("res://tests/component_fixture.gd")
+	fixture.bastion(b,{"tier":tier})
+	fixture.bastion(b,{"power":power})
+	for stat in b.STATS:
+		fixture.bastion_path(b,"workshop",[stat],Bastion.workshop_max_for(tier))
+	if not effects.is_empty():
+		fixture.bastion(b,{"loadout":{"targeting": "farthest", "effects": effects}})
+	b.start(77, 0)
+	for second in range(3000):
+		if not b.running() or b.paid_wave() >= Bastion.TIER_UNLOCK_WAVE:
+			break
+		for round_number in range(100):
+			var best := ""
+			for stat in b.STATS:
+				if b.can_upgrade(stat) and (best == "" or b.run_cost(stat) < b.run_cost(best)):
+					best = stat
+			if best == "":
+				break
+			b.upgrade(best)
+		b.advance(20)
+	return {"wave": b.paid_wave(), "harm": b.report().get("taken.marksman", 0)}
+
+# Tier 11 has a counter to its marksmen, and each tier 11-20 has a path to wave 25.
+func _upper_tiers() -> void:
+	var plain := upper_probe(11, {}, 1)
+	var counter := upper_probe(11, {"knock": 25, "range": 200}, 1)
+	check(counter.wave >= Bastion.TIER_UNLOCK_WAVE and counter.harm < plain.harm, "range and knockback clear tier 11 wave 25 and blunt the marksmen: %s / %s" % [counter, plain])
+	for tier in range(11, Bastion.MAX_TIER + 1):
+		var top := upper_probe(tier, {}, preload("res://content/balance/mine.gd").power_max)
+		check(top.wave >= Bastion.TIER_UNLOCK_WAVE, "a maximum-stat probe clears wave 25 on tier %d: %s" % [tier, top])
 
 # A run that reaches wave 11 of tier 1 with ease.
 func strong() -> Session:

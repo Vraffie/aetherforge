@@ -20,10 +20,10 @@ const STAT_EFFECTS: Dictionary = {"precision": ["crit", 1, 60], "split": ["scatt
 # Permanent workshop levels: a base cap, raised by every tier that opens.
 const WORKSHOP_BASE_MAX: int = 20
 const WORKSHOP_PER_TIER: int = 3
-const WORKSHOP_TOP: int = WORKSHOP_BASE_MAX + WORKSHOP_PER_TIER * (OPEN_TIERS - 1)
 const RUN_MAX: int = 40
 const MAX_TIER: int = 20 # Tiers built: their rules, saves and records exist.
-const OPEN_TIERS: int = 10 # Tiers a player can reach. Raise it to open the next ones.
+const OPEN_TIERS: int = 10 # Tiers open before any guardian rank. Ranks open the rest, see open_tiers_for.
+const WORKSHOP_TOP: int = WORKSHOP_BASE_MAX + WORKSHOP_PER_TIER * (MAX_TIER - 1)
 const MAX_BEST: int = 1000000000 # Bounds what a save may hold; waves have no end.
 # [wave cleared, resource, amount per tier]. Each is paid once per tier. After
 # the last one, REPEAT is paid every MILESTONE_STEP waves, without end.
@@ -63,6 +63,9 @@ const KINDS: Dictionary = {
 	# Rules from "f6": a ray stops at `stand` and burns the core with a small hit every `rate` ticks.
 	"ray": {"hp": 0.8, "damage": 0.1, "speed": 4, "charge": 8, "stand": 400, "rate": 5},
 	"gunner": {"hp": 0.7, "damage": 0.4, "speed": 5, "charge": 7, "stand": 740},
+	# From tier 11: a marksman stops at `stand`, inside the starting range, and fires a heavy
+	# shot every `rate` ticks. Range kills it on the way in; knockback pushes it off its post.
+	"marksman": {"hp": 0.9, "damage": 1.6, "speed": 5, "charge": 9, "stand": 600, "rate": 40},
 	# Bosses of the "f3" rules take turns with the first: a Titan wears a carapace,
 	# a Siege engine's strikes go past the shield.
 	"titan": {"hp": 10.0, "damage": 4.0, "speed": 3, "charge": 60, "guard": 50, "boss": true},
@@ -73,7 +76,9 @@ const BOSSES: Array[String] = ["siege", "boss", "titan"] # By (wave / 25) % 3.
 const VEIL: int = 15
 # Waves from which each threat joins, and its share of a wave in percent.
 const THREATS: Array = [["skitter", 11, 15], ["carapace", 16, 10], ["veiler", 21, 5], ["brood", 26, 5]]
-const THREATS_F6: Array = [["skitter", 11, 15], ["carapace", 16, 10], ["gunner", 18, 3], ["vampire", 23, 3], ["veiler", 21, 5], ["brood", 26, 5], ["ray", 28, 3]]
+# A fourth entry is the first tier a threat joins on; it comes last, so the rolls of
+# the earlier tiers do not change.
+const THREATS_F6: Array = [["skitter", 11, 15], ["carapace", 16, 10], ["gunner", 18, 3], ["vampire", 23, 3], ["veiler", 21, 5], ["brood", 26, 5], ["ray", 28, 3], ["marksman", 12, 4, 11]]
 const Tactics = preload("res://content/tactics.gd")
 # Example loadouts the pacing probe can try; see equip_build.
 const BUILDS: Dictionary = Tactics.BUILDS
@@ -157,7 +162,7 @@ static func _levels() -> Dictionary:
 
 static func _no_best() -> Array[int]:
 	var out: Array[int] = []
-	out.resize(OPEN_TIERS)
+	out.resize(MAX_TIER)
 	out.fill(0)
 	return out
 
@@ -198,7 +203,7 @@ static func enemy_kind(wave_number: int, index: int, tier_number: int = 1, rules
 	if _threats(ruleset):
 		var roll := spawn_step(tier_number, wave_number, index + 7919) % 100
 		for threat in (THREATS_F6 if ruleset == "f6" else THREATS):
-			if wave_number >= threat[1] and roll < threat[2]:
+			if wave_number >= threat[1] and roll < threat[2] and (threat.size() < 4 or tier_number >= threat[3]):
 				return threat[0]
 			roll -= threat[2]
 	return "normal"
@@ -237,6 +242,20 @@ static func milestones_between(record: int, reached: int) -> Array:
 	for at in range(_repeat_after(record), reached + 1, MILESTONE_STEP):
 		out.append([at, REPEAT[0], REPEAT[1]])
 	return out
+
+# Tiers a guardian rank opens: two more per rank after the first, never under the
+# base ten. Each still needs wave TIER_UNLOCK_WAVE on the tier below.
+static func open_tiers_for(rank: int) -> int:
+	return clampi(9 + 2 * rank, OPEN_TIERS, MAX_TIER)
+
+# What a milestone pays on a tier. Past the base tiers the wave 10 and 50 Marks
+# grow by a fifth of the tier on top, so each new tier pays more than the last.
+# Bars and the repeating Marks stay at amount x tier.
+static func milestone_pay(milestone: Array, tier_number: int) -> int:
+	var amount: int = milestone[2] * tier_number
+	if tier_number > OPEN_TIERS and milestone[1] == "marks" and MILESTONES.any(func(m: Array) -> bool: return m[0] == milestone[0] and m[1] == "marks"):
+		return amount * (5 + tier_number) / 5
+	return amount
 
 # The first repeating milestone above a record.
 

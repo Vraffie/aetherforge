@@ -71,6 +71,7 @@ const PERK_CHOICES=Content.PERK_CHOICES
 var marks: int = 0
 var power: int = 1
 var ward: int = 0 # Bonus power from sigils.
+var open_tiers: int = OPEN_TIERS # Tiers the guardian rank opens. Set by the session, never saved.
 var draught: int = 0 # Percent less damage taken from a provision. Set by the session, never saved.
 var tier: int = 1
 var workshop: Dictionary = _levels()
@@ -210,7 +211,7 @@ func stat_text(stat: String) -> String:
 
 func unlocked_tier() -> int:
 	var out := 1
-	while out < OPEN_TIERS and best[out - 1] >= TIER_UNLOCK_WAVE:
+	while out < mini(open_tiers, best.size()) and best[out - 1] >= TIER_UNLOCK_WAVE:
 		out += 1
 	return out
 
@@ -361,7 +362,7 @@ func start(player_seed: int = 0, now: int = 0) -> bool:
 
 # A raid on a tier whose record is past its waves.
 func start_raid(player_seed: int, now: int, tier_number: int) -> bool:
-	if has_active_run() or tier_number < 1 or tier_number > OPEN_TIERS or best[tier_number - 1] < RAID_LAST:
+	if has_active_run() or tier_number < 1 or tier_number > open_tiers or tier_number > best.size() or best[tier_number - 1] < RAID_LAST:
 		return false
 	tier = tier_number
 	if not start(player_seed, now):
@@ -800,11 +801,11 @@ func _clear_wave() -> void:
 	if wave > best[tier - 1]:
 		for milestone in milestones_between(best[tier - 1], wave):
 			if milestone[1] == "bars":
-				var bars: int = milestone[2] * tier
+				var bars: int = Content.milestone_pay(milestone, tier)
 				pending_bars += bars
 				run_bars += bars
 			else:
-				_pay_marks(milestone[2] * tier)
+				_pay_marks(Content.milestone_pay(milestone, tier))
 		best[tier - 1] = mini(wave, MAX_BEST)
 	paid_wave = wave
 	if mode == "raid" and wave >= RAID_LAST:
