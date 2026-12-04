@@ -49,11 +49,40 @@ const JOBS: Array = [
 	{"id": "cast", "section": "water", "title": "Cast a line", "kind": "work", "ticks": 1800, "reward": {"ore": 20}, "events": {"catch": 1}, "queue": 3, "repeat": true},
 ]
 
+# Chain jobs read their numbers from content/balance/chains.gd, so they are built
+# on demand. They open only once the chain gate is open (a Reforge, Great
+# Heirlooms and an owned crew). `later` is the clock of every run after the first.
+static func chain_jobs() -> Array:
+	return [
+		{"id": "jackets", "section": "machines", "title": "Vent jacket install", "kind": "work", "chain": true,
+			"ticks": Chains.jacket_first_ticks, "later": Chains.jacket_later_ticks, "queue": 1,
+			"inputs": [{"id": "item:mossbinder", "amount": Chains.jacket_binder}, {"id": "cogs", "amount": Chains.jacket_cogs}],
+			"reward": {"jackets": Chains.jacket_yield}},
+		{"id": "banked", "section": "fuel", "title": "Banked fuel", "kind": "work", "chain": true,
+			"ticks": Chains.banked_ticks, "queue": 1, "tank": "banked",
+			"inputs": [{"id": "fuel", "amount": Chains.banked_fuel}, {"id": "item:mossbinder", "amount": Chains.banked_binder}, {"id": "jackets", "amount": Chains.banked_jackets}],
+			"reward": {"banked": Chains.banked_yield}},
+		{"id": "combustion", "section": "machines", "title": "Combustion tuning", "kind": "work", "chain": true,
+			"ticks": Chains.combustion_first_ticks, "later": Chains.combustion_later_ticks, "queue": 0,
+			"tank": "combustion", "scaled": "combustion", "reward": {"combustion": 1}},
+	]
+
+# What starting this job costs with `level` already built: the list in the entry, or for a
+# scaled job the price of the next level.
+static func inputs_at(entry: Dictionary, level: int) -> Variant:
+	if entry.has("scaled"):
+		return Chains.combustion_inputs(level + 1)
+	return entry.inputs if entry.has("inputs") else entry.get("cost", {})
+
+static func all_jobs() -> Array:
+	return JOBS + chain_jobs()
+
 const ID: String="jobs"
 const SAVE_KEY: String="ventures.jobs"
 const LIMIT: int=9223372036854775807
 const RUNS_MAX: int=1000000
 const RankTable=preload("res://content/ranks.gd")
+const Chains=preload("res://content/balance/chains.gd")
 static var _by_id: Dictionary={}
 static var _screens: Dictionary={}
 
@@ -61,7 +90,12 @@ static func job(id: String) -> Dictionary:
 	if _by_id.is_empty():
 		for entry in JOBS:
 			_by_id[entry.id] = entry
-	return _by_id.get(id, {})
+	if _by_id.has(id):
+		return _by_id[id]
+	for entry in chain_jobs(): # Built fresh: tools may change a number.
+		if entry.id == id:
+			return entry
+	return {}
 
 static func screen_of(entry: Dictionary) -> String:
 	if _screens.is_empty():

@@ -334,7 +334,7 @@ cost rows. World binds legacy Forge public methods; Forge validates a full set
 before debiting, and Veins mutates its own stock only after success. Missing or
 refusing providers disable the tie. Ports are transient and unsaved; fresh binding
 uses the current Forge after Reforge. This is the existing survey tie only; generic
-resource IDs, multi-input recipes and receipts remain Stage 3.
+resource IDs, multi-input recipes and receipts are the Stage 3 resource contract below.
 
 Legacy Session still schedules collection and effects; UI queries detached
 projections and affordability. The architecture manifest now covers six owners
@@ -415,7 +415,8 @@ dependencies and recognized Goals state bypasses, plus production import cycles.
 for its unchanged historical restore ceiling. JobContext imports JobCosts and
 JobRewards only. JobRewards imports no implementation and preflights reward IDs
 and event IDs before the caller mutates stock/payment, then guarantees ordered
-synchronous grant/notification calls. General resource transactions stay Stage 3.
+synchronous grant/notification calls. General resource transactions are the Stage 3
+resource contract below; Jobs use it for atomic payment of Array or extended costs.
 
 World alone imports/constructs Jobs. It supplies live primitive fact queries,
 existing payments and reward routing to current providers. Missing sources return
@@ -423,7 +424,8 @@ closed/zero facts or reject delivery before mutation. Effects retain the origina
 venture-refresh → Session-bonus point. No owner holds Session or sibling state.
 The legacy Jobs file is a stateless projection/action and old-payment adapter;
 Farm calls public work-shortening/spell-rest operations instead of raw timers.
-Its remaining shared payment helpers await the Farm/resource-contract migration.
+Dictionary costs keep their legacy payment helpers; Array or extended costs use the
+shared resource ledger.
 UI reads detached projections. All six saved keys and merge restore are preserved.
 The architecture manifest covers eleven owners and support modules, rejects
 recognized raw/reflective/aliased Jobs state access and production import cycles.
@@ -441,8 +443,8 @@ Exact private snapshots handle rollback; tolerant restore is not a transaction.
 World alone constructs Farm and its legacy stateless presentation/action adapter.
 It binds current providers, the existing cost dictionary, original-tier refunds
 and existing Forge/Kegs/Jobs actions. The shared cost preflight now rejects absent
-Mining/Forge/wallet dependencies. No generic resource transaction/receipt system
-or new production recipe is introduced. Signals forwarded by the facade preserve
+Mining/Forge/wallet dependencies. Stage 3 later adds the shared resource ledger for
+multi-input recipes and receipts; no new production recipe is introduced. Signals forwarded by the facade preserve
 combined venture refresh for use/pies and direct Session bonus refresh for expiry/
 away mode; preference changes and restore emit no additional signal. All ten
 saved fields retain their old locations and restore rules; away mode stays transient.
@@ -486,8 +488,8 @@ Session completion-ID/bonus point and all three saved keys/restore semantics sta
 unchanged; no prestige or Bastion rules move. UI/completion/pacing use detached
 views. Fixture setup uses public composition/serializers with valid prerequisites.
 The manifest now covers fourteen owners/support modules, recognized Research state
-bypasses and all production import cycles. Generic resource receipts/currency
-separation and new content remain separate work.
+bypasses and all production import cycles. Currency separation and new content
+remain separate work; generic resource receipts are the Stage 3 contract below.
 [Compatibility evidence](development/COMPONENT-RESEARCH-2026-12-02.md).
 
 ## 2026-12-02: Level numeric provider
@@ -902,7 +904,7 @@ alongside this owner list; dated boundary sections above describe those contract
 | `components/level/component.gd` | `content/level.gd`, `core/saved.gd` |
 | `components/research/component.gd` | `content/research.gd`, `core/saved.gd`, `contracts/research_context.gd` |
 | `components/market/component.gd` | `content/market.gd`, `content/materials.gd`, `core/saved.gd`, `content/balance/progression.gd`, `contracts/market_context.gd` |
-| `components/farm/component.gd` | `content/farm.gd`, `core/chance.gd`, `content/materials.gd`, `core/saved.gd`, `contracts/farm_context.gd` |
+| `components/farm/component.gd` | `content/farm.gd`, `core/chance.gd`, `content/materials.gd`, `core/saved.gd`, `contracts/farm_context.gd`, `contracts/resource_ledger.gd`, `contracts/resource_lane.gd` |
 | `components/jobs/component.gd` | `content/jobs.gd`, `core/saved.gd`, `contracts/job_context.gd` |
 | `components/goals/component.gd` | `content/goals.gd`, `core/saved.gd`, `core/large.gd`, `contracts/goals_frame.gd`, `contracts/currency_port.gd` |
 | `components/statistics/component.gd` | `core/saved.gd`, `content/statistics.gd`, `contracts/statistics_frame.gd` |
@@ -940,3 +942,24 @@ The navigation owner also holds the kept list of opened screen and ladder ids,
 with a tolerant restore that drops unknown and repeated ids. World reads it in
 `screen_open`, `ladder_has` and `venture_unlocked`, and writes the optional
 `opened` key. Its dependencies are unchanged.
+
+## Stage 3 resource contract
+
+`contracts/resource_ledger.gd` is the single payment engine for Jobs and the Farm
+bench; it works over narrow `contracts/resource_lane.gd` ports and owns no stock,
+recipe, price or clock. World builds the lanes from the existing owners (Mining ore,
+Forge bars/alloys, Wallet currencies, Automata Cogs, Farm crops and stocked items)
+and injects the ledger; components never reach each other through Session, and the
+Forge stays the only ore-to-bar action. Ids are `ore`, `ore:N`, `barN`, `cogs`,
+`crop:ID`, `item:ID` or a wallet currency name. Payment aggregates repeated ids,
+checks every line, then takes with rollback; a refused call changes nothing.
+
+The Farm queue entry may carry an optional `paid` receipt (ids, amounts, epoch and
+per-input retention, amounts as canonical strings). Refunds read the receipt, not
+current prices: kept inputs return once, inputs a Reforge reset never return, and a
+refund that cannot be paid in full changes nothing and keeps the receipt. Legacy
+entries without `paid` keep the old refund. No saved key, version (7), envelope (1)
+or content (15) changes. A missing or damaged receipt cancels as plain work, and a
+tampered save can inflate its amounts; both are accepted trade-offs recorded in the
+report. Currency separation and the Bastion bridge are untouched.
+[Stage 3 report](development/COMPONENT-STAGE3-2026-12-02.md).

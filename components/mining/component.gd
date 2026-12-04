@@ -277,6 +277,9 @@ func credit_ore(tier_number:int,amount:int)->int:
 	var paid:int=mini(amount,Content.LIMIT-_ores[tier_number])
 	_ores[tier_number]+=paid
 	return paid
+# How much more of this tier fits before credit_ore would clamp; 0 for no such tier.
+func ore_room(tier_number:int)->int:
+	return Content.LIMIT-_ores[tier_number] if tier_number>=0 and tier_number<_ores.size() else 0
 func _ore_costs(costs:Array)->Dictionary:
 	var total:Dictionary={}
 	for row in costs:
