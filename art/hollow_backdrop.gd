@@ -101,6 +101,36 @@ func _shape(canvas: CanvasItem, points: PackedVector2Array, fill: Color, edge :=
 		outline.append(points[0])
 		canvas.draw_polyline(outline, edge, 1.0, true)
 
+## Adds a filled polygon to a batch, which Hearthmark.flush() draws in one call.
+static func fill_into(batch: Dictionary, points: PackedVector2Array, color: Color) -> void:
+	if batch.is_empty():
+		batch.merge({"points": PackedVector2Array(), "colors": PackedColorArray(), "indices": PackedInt32Array()})
+	var base: int = batch.points.size()
+	batch.points.append_array(points)
+	for i in points.size():
+		batch.colors.append(color)
+	for index in Geometry2D.triangulate_polygon(points):
+		batch.indices.append(base + index)
+
+## Adds a soft-edged line to a batch: each segment fades out over a pixel.
+static func line_into(batch: Dictionary, points: PackedVector2Array, color: Color, width: float) -> void:
+	var clear := Color(color, 0.0)
+	for i in range(points.size() - 1):
+		var from := points[i]
+		var to := points[i + 1]
+		var side := from.direction_to(to).orthogonal()
+		if side == Vector2.ZERO:
+			continue
+		var core := side * maxf(width - 1.0, 0.0) * 0.5
+		var rim := side * (width + 1.0) * 0.5
+		for band in [[core, -core, color, color], [rim, core, clear, color], [-core, -rim, color, clear]]:
+			fill_into(batch, PackedVector2Array([from + band[0], to + band[0], to + band[1], from + band[1]]), color)
+			var last: int = batch.colors.size() - 4
+			batch.colors[last] = band[2]
+			batch.colors[last + 1] = band[2]
+			batch.colors[last + 2] = band[3]
+			batch.colors[last + 3] = band[3]
+
 func _grown(points: PackedVector2Array, fill: Color, edge := Color.TRANSPARENT) -> void:
 	_shape(self, Organic.soften(points), fill, edge)
 
@@ -129,6 +159,8 @@ func _draw_masonry() -> void:
 	var course: float = style.course
 	var near := Subthemes.lean(floor_number)
 	var cut: float = style.cut
+	# Stones, then their marks: two draw calls for the whole wall.
+	var stones := {}
 	var marks := {}
 	for row in range(int(size.y / course) + 1):
 		var y := row * course + 4.0
@@ -145,20 +177,22 @@ func _draw_masonry() -> void:
 			var under := stone.duplicate()
 			for i in under.size():
 				under[i] += Vector2(1, 3)
-			_shape(self, under, _joint.darkened(0.5))
+			fill_into(stones, under, _joint.darkened(0.5))
 			var colour := _rock_top
 			if near.other >= 0 and Shapes.noise(405 + row, block) < near.share:
 				colour = Subthemes.PLACES[near.other].stone
 			var face := colour.darkened(0.1 + 0.22 * Shapes.noise(404 + row, block))
-			_shape(self, stone, face)
+			fill_into(stones, stone, face)
 			Hearthmark.add(marks, stone, Hearthmark.WALL, 0.55)
-			draw_polyline(PackedVector2Array([stone[7], stone[0], stone[1], stone[2]]), face.lightened(0.12), 1.5, true)
+			line_into(stones, PackedVector2Array([stone[7], stone[0], stone[1], stone[2]]), face.lightened(0.12), 1.5)
 			x += width
 			block += 1
+	Hearthmark.flush(self, stones)
 	Hearthmark.flush(self, marks)
 
 ## Basalt columns: their broken ends hang from the roof and stand on the floor.
 func _draw_columns() -> void:
+	var stones := {}
 	var marks := {}
 	for end in [0, 1]:
 		var x := 0.0
@@ -170,13 +204,14 @@ func _draw_columns() -> void:
 			var base := 0.0 if end == 0 else size.y
 			var way := 1.0 if end == 0 else -1.0
 			var tip := base + way * reach
-			_shape(self, PackedVector2Array([Vector2(x, base), Vector2(x + width - 2.0, base), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x, tip - tilt)]), _rock_face)
+			fill_into(stones, PackedVector2Array([Vector2(x, base), Vector2(x + width - 2.0, base), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x, tip - tilt)]), _rock_face)
 			Hearthmark.add(marks, PackedVector2Array([Vector2(x, base), Vector2(x + width - 2.0, base), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x, tip - tilt)]), Hearthmark.WALL)
 			# The cut end catches a little light, and one long edge of the column.
-			_shape(self, PackedVector2Array([Vector2(x, tip - tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip - way * 3.0)]), _rock_top)
-			draw_line(Vector2(x + width * 0.62, base), Vector2(x + width * 0.62, tip - way * 3.0), _joint, 1.0)
+			fill_into(stones, PackedVector2Array([Vector2(x, tip - tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip - way * 3.0)]), _rock_top)
+			line_into(stones, PackedVector2Array([Vector2(x + width * 0.62, base), Vector2(x + width * 0.62, tip - way * 3.0)]), _joint, 1.0)
 			x += width
 			column += 1
+	Hearthmark.flush(self, stones)
 	Hearthmark.flush(self, marks)
 
 func _build_walls() -> void:
@@ -202,6 +237,7 @@ func _wall_x(side: int, y: float) -> float:
 	return lerpf(points[int(at)].x, points[int(at) + 1].x, at - int(at))
 
 func _draw_side_walls() -> void:
+	var stones := {}
 	for side in [0, 1]:
 		var origin := 0.0 if side == 0 else size.x
 		var inward := 1.0 if side == 0 else -1.0
@@ -213,13 +249,14 @@ func _draw_side_walls() -> void:
 		var cast := inner.duplicate()
 		for i in cast.size():
 			cast[i].x += inward * 5.0
-		draw_polyline(cast, Color(0, 0, 0, 0.55), 11.0, true)
-		_shape(self, wall, _rock_top.lightened(0.04))
+		line_into(stones, cast, Color(0, 0, 0, 0.55), 11.0)
+		fill_into(stones, wall, _rock_top.lightened(0.04))
 		for step in range(8):
-			_shape(self, PackedVector2Array([Vector2(origin, inner[step].y), inner[step], inner[step + 1]]), _rock_face.lightened(0.03) if step % 2 else _rock_top)
-			draw_line(Vector2(origin, inner[step].y), inner[step], _joint.darkened(0.45), 2.0, true)
-			draw_line(Vector2(origin, inner[step].y + 2.0), inner[step] + Vector2(0, 2), _rock_top.lightened(0.14), 1.0, true)
-		draw_polyline(inner, _rock_top.lightened(0.22), 2.0, true)
+			fill_into(stones, PackedVector2Array([Vector2(origin, inner[step].y), inner[step], inner[step + 1]]), _rock_face.lightened(0.03) if step % 2 else _rock_top)
+			line_into(stones, PackedVector2Array([Vector2(origin, inner[step].y), inner[step]]), _joint.darkened(0.45), 2.0)
+			line_into(stones, PackedVector2Array([Vector2(origin, inner[step].y + 2.0), inner[step] + Vector2(0, 2)]), _rock_top.lightened(0.14), 1.0)
+		line_into(stones, inner, _rock_top.lightened(0.22), 2.0)
+	Hearthmark.flush(self, stones)
 
 ## Soot-stained iron straps bolted over the walls, and a lintel under the roof.
 func _draw_ironwork() -> void:
