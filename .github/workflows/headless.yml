@@ -56,7 +56,7 @@ jobs:
           keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
           godot --headless --quit >/dev/null 2>&1 || true
           mkdir -p ~/.config/godot
-          printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/debug_keystore="%s/debug.keystore"\nexport/android/debug_keystore_user="androiddebugkey"\nexport/android/debug_keystore_pass="android"\nexport/android/java_sdk_path="/usr/lib/jvm/java-17-openjdk-amd64"\nexport/android/android_sdk_path="/usr/lib/android/sdk"\n' "$PWD" > ~/.config/godot/editor_settings-4.7.tres
+          printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/debug_keystore="%s/debug.keystore"\nexport/android/debug_keystore_user="androiddebugkey"\nexport/android/debug_keystore_pass="android"\nexport/android/java_sdk_path="/usr/lib/jvm/java-17-openjdk-amd64"\nexport/android/android_sdk_path="/usr/lib/android-sdk"\n' "$PWD" > ~/.config/godot/editor_settings-4.7.tres
       - name: Templates
         run: mkdir -p ~/.local/share/godot/export_templates && mv /root/.local/share/godot/export_templates/* ~/.local/share/godot/export_templates/ 2>/dev/null || true
       - name: Export
