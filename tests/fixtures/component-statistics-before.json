@@ -58,7 +58,7 @@
 				{
 					"away": 300.0,
 					"label": "combat",
-					"sha256": "bf0e689fbda2340d13de8d501f3193c4b54d017f53d56594ab06e867ec7a5fa3",
+					"sha256": "c7e94d4624cf376ed794f85d17553a80bd60dda5ab51fe31895d1059f7c19aa8",
 					"stats": {
 						"bars": "100",
 						"best_floor": 12.0,
@@ -83,7 +83,7 @@
 				{
 					"away": 300.0,
 					"label": "reforged",
-					"sha256": "1fb530996566b4d6604848fe4ba3f893887bfd7d05c13f9e13c1e1b0496bf9d1",
+					"sha256": "b7212592b7304ec75c73a375036be8d24e0724cb24671fbc248ef4be208560d9",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,
@@ -108,7 +108,7 @@
 				{
 					"away": 900.0,
 					"label": "away",
-					"sha256": "8dd4498d0358328e8c208a821c7a5732c33dff1bf667737198361f6ac38843e7",
+					"sha256": "93042076ea328bfe578afc4ace34a38f619d9a210b31e398ca244c929ce561c7",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,
@@ -189,7 +189,7 @@
 				{
 					"away": 300.0,
 					"label": "combat",
-					"sha256": "47ed1f589e0b608cbb51380cd9ded591e004dd55e06a160f907518d30239cabd",
+					"sha256": "e14269961f16525b6ba76051a32a80f6cbe5e7bfe03d855c41e84306b1fba7d0",
 					"stats": {
 						"bars": "100",
 						"best_floor": 12.0,
@@ -214,7 +214,7 @@
 				{
 					"away": 300.0,
 					"label": "reforged",
-					"sha256": "7f105fd26c3d9247f5b3df4a2aadf0111df36b9faeb322371758b08b02adacfc",
+					"sha256": "3269a5ad1ef549f583196a589af2c058532fab495b54601ff11701ef8c0f301d",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,
@@ -239,7 +239,7 @@
 				{
 					"away": 900.0,
 					"label": "away",
-					"sha256": "b1b5f5c203134dc1add13b7c037bb7b49f19759a41ac06bec66195c25fad5291",
+					"sha256": "f42f41de8ccc1029249b5b48efa9ab2672ee8c4d874c3da0dd7ec7d1933d8bef",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,

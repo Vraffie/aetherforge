@@ -582,9 +582,10 @@ func _move_and_strike() -> void:
 	for enemy in enemies:
 		# A Veiler hangs back through its own wave, then closes in like the rest.
 		var stop: int = KINDS[enemy.kind].get("hold", CORE_DISTANCE) if enemy.wave == wave else CORE_DISTANCE
+		stop = maxi(stop, KINDS[enemy.kind].get("stand", 0)) # A gunner never closes in.
 		if enemy.distance > stop:
 			enemy.distance = maxi(stop, enemy.distance - KINDS[enemy.kind].speed)
-		elif stop > CORE_DISTANCE:
+		elif stop > CORE_DISTANCE and not KINDS[enemy.kind].has("stand"):
 			continue # Holding back, it only veils the others.
 		elif enemy.cooldown > 0:
 			enemy.cooldown -= 1

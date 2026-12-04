@@ -56,6 +56,13 @@ func _threats() -> void:
 	for kind in ["skitter", "carapace", "veiler", "normal"]:
 		check(late.get(kind, 0) > 0, "%s appear by wave 60" % kind)
 	check(kinds_of(61, "f2").keys() == ["normal"], "runs under the older rules meet none")
+	check(kinds_of(60, "f6").get("gunner", 0) > 0 and kinds_of(60, "f5").get("gunner", 0) == 0, "gunners join under the f6 rules only")
+	var g := field({}, [["gunner", 1000, 745]])
+	preload("res://tests/component_fixture.gd").bastion_phase(g,"_move_and_strike",[])
+	check(g.enemies()[0].distance == Bastion.KINDS.gunner.stand, "a gunner stops at its stand")
+	var full: int = g.health()
+	preload("res://tests/component_fixture.gd").bastion_phase(g,"_move_and_strike",[])
+	check(g.health() + g.shield() < full + g.max_shield() and g.enemies()[0].distance == Bastion.KINDS.gunner.stand, "and shoots from there")
 	check(Bastion.enemy_kind(25, Bastion.enemy_count(25) - 1, 1, "f3") == "boss", "boss waves keep their boss")
 	for threat in Bastion.THREATS:
 		check(Bastion.KINDS.has(threat[0]), "%s is a kind" % threat[0])

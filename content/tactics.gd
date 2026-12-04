@@ -258,6 +258,7 @@ const THREAT_TEXT: Dictionary = {
 	"skitter": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting.",
 	"carapace": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots.",
 	"brood": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting.",
+	"gunner": "Stops beyond your starting range and shoots from there. Counter: Range, farthest-first targeting.",
 	"veiler": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range.",
 }
 

@@ -234,14 +234,14 @@ func spoil(path: String, s: Session, revision: int) -> String:
 # and each opened tier raises the workshop cap.
 func _tier_rules() -> void:
 	var s := sturdy()
-	check(s.start_run() and s.bastion.rules() == Bastion.RULES and Bastion.RULES == "f5", "a new run uses the current rules")
+	check(s.start_run() and s.bastion.rules() == Bastion.RULES and Bastion.RULES == "f6", "a new run uses the current rules")
 	play(s, 100)
 	var state := state_of(s)
 	state.bastion_runtime.run.rules = "f1"
 	var old: Session = Save.new().decode(JSON.stringify(state)).session
 	check(old.bastion.rules() == "f1" and old.bastion.status() == Bastion.PAUSED, "a run saved under the first rules resumes under them")
 	check(reload(old).bastion.rules() == "f1", "and stays so through another save")
-	check(old.bastion.retire() and old.start_run() and old.bastion.rules() == "f5", "the next run uses the current rules")
+	check(old.bastion.retire() and old.start_run() and old.bastion.rules() == "f6", "the next run uses the current rules")
 	check(Bastion.enemy_health(1, 10, "normal", "f1") > 20 * Bastion.enemy_health(1, 10), "upper tiers are far weaker than before")
 	check(Bastion.enemy_health(20, 1) > Bastion.enemy_health(20, 1, "normal", "f3") and Bastion.enemy_damage(20, 1) > Bastion.enemy_damage(20, 1, "normal", "f3"), "the current rules start harder than f3")
 	check(Bastion.enemy_health(100, 1) < Bastion.enemy_health(100, 1, "normal", "f3"), "and ease past the late waves so the last milestone stays in reach")
