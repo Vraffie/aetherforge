@@ -590,7 +590,7 @@ func _move_and_strike() -> void:
 		elif enemy.cooldown > 0:
 			enemy.cooldown -= 1
 		else:
-			enemy.cooldown = STRIKE_INTERVAL - 1
+			enemy.cooldown = KINDS[enemy.kind].get("rate", STRIKE_INTERVAL) - 1
 			var hit := damage_taken(enemy.damage)
 			if fx("hound") > 0 and timers.get("hound", 0) == 0:
 				timers.hound = 20 * (12 - fx("hound")) # The hound catches this one.

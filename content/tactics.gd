@@ -259,6 +259,7 @@ const THREAT_TEXT: Dictionary = {
 	"carapace": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots.",
 	"brood": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting.",
 	"vampire": "Heals a fifth of its health with every strike on the core. Counter: heavy single shots, Barbs, Piercing rounds.",
+	"ray": "Stops at 400 and burns the core with a small hit every few ticks. Counter: Plating (every hit is reduced), shield, range.",
 	"gunner": "Stops beyond your starting range and shoots from there. Counter: Range, farthest-first targeting.",
 	"veiler": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range.",
 }
