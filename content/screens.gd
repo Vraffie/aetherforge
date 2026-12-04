@@ -54,5 +54,14 @@ static func id_at(page: int) -> String:
 		return IDS[page]
 	return MINE[page - IDS.size() - 1] if page > IDS.size() and page - IDS.size() - 1 < MINE.size() else ""
 
+const BACK_WINDOW_MS := 2000
+
+# What the Android Back button does: "menu" leaves a screen for the main menu, "leave" quits
+# (a second press within the window), "again" asks for that second press.
+static func back_action(id: String, last_back_ms: int, now_ms: int) -> String:
+	if id != "" and not MINE.has(id):
+		return "menu"
+	return "leave" if last_back_ms >= 0 and now_ms - last_back_ms <= BACK_WINDOW_MS else "again"
+
 static func title(id: String) -> String:
 	return TITLES.get(id, MINE_TITLES.get(id, "More"))

@@ -1365,6 +1365,20 @@ func _finish_resume() -> void:
 func _draw() -> void:
 	ForgeBackdrop.draw(self, size)
 
+var last_back_ms := -1
+
+# Android Back: close the screen, then ask twice on the main pages before quitting.
+func _go_back() -> void:
+	var now := Time.get_ticks_msec()
+	match Screens.back_action(_current_screen(), last_back_ms, now):
+		"menu":
+			tabs.current_tab = Screens.IDS.size()
+		"leave":
+			_save()
+			get_tree().quit()
+		_:
+			last_back_ms = now
+
 func _save() -> void:
 	# Half caught up, the file on disk stays as it was.
 	if not can_save or not catching.is_empty():
@@ -1377,6 +1391,9 @@ func _save() -> void:
 	_refresh_settings()
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and is_node_ready() and game != null:
+		_go_back()
+		return
 	if not is_node_ready() or game == null:
 		return
 	if not catching.is_empty():

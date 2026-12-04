@@ -151,6 +151,8 @@ func report_lines()->Array[String]:
 	out.append("Charge earned %s: kills %s, wave bounty %s, interest %s." % [_short(charge / 100), _short(counts.get("charge.kills", 0) / 100), _short(counts.get("charge.bounty", 0) / 100), _short(counts.get("charge.interest", 0) / 100)])
 	if counts.get("defense.hound", 0) > 0:
 		out.append("The hound caught %d strikes." % counts["defense.hound"])
+	if counts.get("defense.wall", 0) > 0:
+		out.append("The wall blocked %d strikes." % counts["defense.wall"])
 	return out
 func run_marks()->int:return _model.run_marks
 func elapsed()->int:return _model.elapsed

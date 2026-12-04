@@ -4,9 +4,9 @@ const Bastion = preload("res://domains/bastion/prototype.gd")
 const Shapes = preload("res://art/shapes.gd")
 const Palette = preload("res://art/palette.gd")
 const Lit = preload("res://art/lit.gd")
-const ENEMY_SIZE: Dictionary = {"normal": 13.0, "elite": 19.0, "boss": 28.0, "skitter": 9.0, "carapace": 15.0, "veiler": 14.0, "brood": 16.0, "titan": 28.0, "siege": 30.0}
+const ENEMY_SIZE: Dictionary = {"normal": 13.0, "elite": 19.0, "boss": 28.0, "skitter": 9.0, "carapace": 15.0, "veiler": 14.0, "brood": 16.0, "gunner": 12.0, "vampire": 14.0, "ray": 13.0, "titan": 28.0, "siege": 30.0}
 # Each kind wears its own body colour, so a wave reads at a glance; multiplied into the shared wraith.
-const KIND_TINT: Dictionary = {"skitter": Color("ffd08a"), "carapace": Color("b9c0cc"), "veiler": Color("c7a8ff"), "brood": Color("a8e6c8"), "titan": Color("e0b8a0"), "siege": Color("ff9a8a")}
+const KIND_TINT: Dictionary = {"skitter": Color("ffd08a"), "carapace": Color("b9c0cc"), "veiler": Color("c7a8ff"), "brood": Color("a8e6c8"), "titan": Color("e0b8a0"), "siege": Color("ff9a8a"), "gunner": Color("9fd0ff"), "vampire": Color("ff8fb8"), "ray": Color("f4ff9a")}
 const BEAM_TICKS: int = 4
 var reduced_motion: bool = false:
 	set(value):
@@ -62,6 +62,8 @@ func _draw() -> void:
 				var age: float = float(bastion.clock() - dead.tick) / Bastion.EFFECT_TICKS
 				if age < 1.0:
 					_draw_burst(center + Vector2.from_angle(dead.angle) * ring_radius(dead.distance, core, reach), age, ENEMY_SIZE[dead.kind] * unit / 13.0)
+	if bastion.has_active_run():
+		_draw_helpers(center, core)
 	Shapes.draw(self, "bastion.turret", center, core * 0.6, 0, bastion.aim() if bastion.has_active_run() else -PI / 2)
 	# Core integrity and shield: arc length carries the value, colour is secondary.
 	var fraction := clampf(float(bastion.health()) / bastion.max_health(), 0.0, 1.0)
@@ -70,6 +72,23 @@ func _draw() -> void:
 		draw_arc(center, core + 6, -PI / 2, -PI / 2 + TAU * fraction, 72, Palette.TEAL if fraction > 0.35 else Palette.DANGER, 5.0, true)
 	if bastion.has_active_run() and bastion.shield() > 0:
 		draw_arc(center, core + 12, -PI / 2, -PI / 2 + TAU * bastion.shield() / maxf(1.0, bastion.max_shield()), 72, Palette.VIOLET, 2.0, true)
+
+# Orbs circle the core; the wall is a ring of segments, one for each strike it can still take.
+func _draw_helpers(center: Vector2, core: float) -> void:
+	var effects: Dictionary = bastion.kit().get("effects", {})
+	var spin: float = 0.0 if reduced_motion else bastion.clock() * 0.08
+	if effects.get("orbs", 0) > 0:
+		for i in range(3):
+			var at := center + Vector2.from_angle(spin + TAU * i / 3.0) * (core + 24)
+			draw_circle(at, 4.0, Palette.TEAL)
+			draw_arc(at, 6.0, 0, TAU, 16, Color(Palette.TEAL, 0.5), 1.0, true)
+	var blocks: int = effects.get("wall", 0)
+	if blocks > 0:
+		var left: int = blocks - bastion.timers().get("wall", 0)
+		for i in range(blocks):
+			var from := -PI / 2 + TAU * i / blocks + 0.05
+			var color: Color = Palette.SLATE if i >= left else Palette.EDGE
+			draw_arc(center, core + 18, from, from + TAU / blocks - 0.1, 12, color, 3.0, true)
 
 # Elites and bosses differ by size and by one or two rings, not only colour.
 func _draw_enemy(at: Vector2, enemy: Dictionary) -> void:
@@ -86,6 +105,12 @@ func _draw_enemy(at: Vector2, enemy: Dictionary) -> void:
 	if enemy.kind == "brood": # A brood carrier: two small rings, its young.
 		draw_arc(at + Vector2(-radius * 0.4, 0), radius * 0.3, 0, TAU, 16, Palette.AMBER, 1.5, true)
 		draw_arc(at + Vector2(radius * 0.4, 0), radius * 0.3, 0, TAU, 16, Palette.AMBER, 1.5, true)
+	if enemy.kind == "ray": # A ray: a beam toward the core.
+		draw_line(at, at - Vector2.from_angle(enemy.angle) * 60.0, Color(Palette.AMBER, 0.6), 1.5, true)
+	if enemy.kind == "vampire": # A vampire: a red core ring.
+		draw_arc(at, radius * 0.5, 0, TAU, 16, Palette.AMBER, 2.5, true)
+	if enemy.kind == "gunner": # A gunner: a bar along its line of fire.
+		draw_line(at, at - Vector2.from_angle(enemy.angle) * (radius + 9), Palette.AMBER, 2.0, true)
 	if enemy.kind == "veiler": # A veil: a wide faint ring.
 		draw_arc(at, radius + 12, 0, TAU, 32, Color(Palette.VIOLET, 0.5), 1.5, true)
 	if enemy.hp < enemy.max_hp:

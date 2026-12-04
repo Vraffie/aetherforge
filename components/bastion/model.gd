@@ -379,28 +379,59 @@ static func checked_kit(wanted: Variant) -> Dictionary:
 func _powers() -> void:
 	if timers.get("burst", 0) > 0:
 		timers.burst -= 1
-	if fx("shockwave") == 0 and fx("overdrive") == 0:
-		return
-	if timers.get("power", 0) > 0:
-		timers.power -= 1
-		return
-	if fx("overdrive") > 0:
+	# Each carried power keeps its own cooldown (Shockwave keeps the first save key, "power").
+	if fx("overdrive") > 0 and _ready("overdrive"):
 		timers.burst = TIMERS.burst
-		timers.power = TIMERS.power
-	elif enemies.filter(func(e: Dictionary) -> bool: return e.distance <= SHOCK_NEAR).size() >= SHOCK_CROWD:
+		timers.overdrive = TIMERS.overdrive
+	if fx("shockwave") > 0 and _ready("power") and enemies.filter(func(e: Dictionary) -> bool: return e.distance <= SHOCK_NEAR).size() >= SHOCK_CROWD:
 		for enemy in enemies:
 			if enemy.distance <= SHOCK_REACH:
 				enemy.distance = SHOCK_BACK
 		timers.power = TIMERS.power
+	if fx("deathwave") > 0 and _ready("deathwave") and not enemies.is_empty():
+		var veiled := _veiled()
+		for enemy in enemies.duplicate():
+			_hit(enemy, maxi(1, enemy.max_hp / (20 if KINDS[enemy.kind].get("boss", false) else 5)), veiled, "power")
+		for i in range(enemies.size() - 1, -1, -1):
+			if enemies[i].hp <= 0:
+				enemies.remove_at(i)
+		timers.deathwave = TIMERS.deathwave
+	if fx("blackhole") > 0 and _ready("blackhole") and enemies.size() > 1:
+		var total := 0
+		for enemy in enemies:
+			total += enemy.distance
+		var middle := total / enemies.size()
+		for enemy in enemies:
+			if not KINDS[enemy.kind].get("boss", false):
+				enemy.distance = middle
+		timers.blackhole = TIMERS.blackhole
+
+# Counts a power's cooldown down; true on the tick it is ready.
+func _ready(key: String) -> bool:
+	if timers.get(key, 0) > 0:
+		timers[key] -= 1
+		return false
+	return true
 
 # A drone that shoots or repairs, and the hound that waits to catch a strike.
 func _helpers() -> void:
 	if timers.get("hound", 0) > 0:
 		timers.hound -= 1
-	if fx("drone_shot") == 0 and fx("drone_mend") == 0:
+	if fx("drone_shot") == 0 and fx("drone_mend") == 0 and fx("orbs") == 0:
 		return
 	if timers.get("drone", 0) > 0:
 		timers.drone -= 1
+		return
+	if fx("orbs") > 0:
+		var near := -1
+		for i in range(enemies.size()):
+			if enemies[i].distance <= Content.ORB_REACH and (near < 0 or enemies[i].distance < enemies[near].distance):
+				near = i
+		if near < 0:
+			return
+		if _hit(enemies[near], maxi(1, weapon_damage() * fx("orbs") / 100), _veiled(), "drone"):
+			enemies.remove_at(near)
+		timers.drone = Content.ORB_TICKS
 		return
 	if fx("drone_mend") > 0:
 		health = mini(max_health(), health + maxi(1, max_health() * fx("drone_mend") / 100))
@@ -537,6 +568,7 @@ func _begin_wave() -> void:
 	spawned = 0
 	shield = max_shield()
 	timers.erase("stand")
+	timers.erase("wall")
 
 func _tick() -> void:
 	clock += 1
@@ -582,14 +614,19 @@ func _move_and_strike() -> void:
 	for enemy in enemies:
 		# A Veiler hangs back through its own wave, then closes in like the rest.
 		var stop: int = KINDS[enemy.kind].get("hold", CORE_DISTANCE) if enemy.wave == wave else CORE_DISTANCE
+		stop = maxi(stop, KINDS[enemy.kind].get("stand", 0)) # A gunner never closes in.
 		if enemy.distance > stop:
 			enemy.distance = maxi(stop, enemy.distance - KINDS[enemy.kind].speed)
-		elif stop > CORE_DISTANCE:
+		elif stop > CORE_DISTANCE and not KINDS[enemy.kind].has("stand"):
 			continue # Holding back, it only veils the others.
 		elif enemy.cooldown > 0:
 			enemy.cooldown -= 1
 		else:
-			enemy.cooldown = STRIKE_INTERVAL - 1
+			enemy.cooldown = KINDS[enemy.kind].get("rate", STRIKE_INTERVAL) - 1
+			if fx("wall") > timers.get("wall", 0) and not KINDS[enemy.kind].get("breach", false):
+				timers.wall = timers.get("wall", 0) + 1 # The wall takes this one.
+				_tally("defense.wall", 1)
+				continue
 			var hit := damage_taken(enemy.damage)
 			if fx("hound") > 0 and timers.get("hound", 0) == 0:
 				timers.hound = 20 * (12 - fx("hound")) # The hound catches this one.
@@ -601,6 +638,8 @@ func _move_and_strike() -> void:
 			shield -= absorbed
 			health -= hit - absorbed
 			struck.append(enemy)
+			if KINDS[enemy.kind].has("leech"):
+				enemy.hp = mini(enemy.max_hp, enemy.hp + maxi(1, enemy.max_hp * KINDS[enemy.kind].leech / 100))
 			if fx("laststand") > 0 and health > 0 and health * 100 < max_health() * 30 and timers.get("stand", 0) == 0:
 				timers.stand = 1 # Last stand: once a wave, a shield of a quarter of the core.
 				shield = max_shield() + max_health() / 4
@@ -757,7 +796,7 @@ func _clear_wave() -> void:
 	_pay_wave_charge()
 	if mode == "tier" and wave > best[tier - 1]:
 		cinders += mini(Content.cinder_reward(wave, tier), LIMIT - cinders)
-	_pay_marks(wave_reward(wave, tier) * maxi(0, 100 + fx("marks")) / 100)
+	_pay_marks(wave_reward(wave, tier) * maxi(0, 100 + fx("marks") + 50 * fx("goldcore")) / 100)
 	if wave > best[tier - 1]:
 		for milestone in milestones_between(best[tier - 1], wave):
 			if milestone[1] == "bars":

@@ -960,7 +960,7 @@
 								"dealt.shots": "187",
 								"slain.normal": "18"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 0.0,
@@ -1001,7 +1001,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "114dc5259a63969a010ee6ba73072fee523fd6edc66c5613ec8bc6d9ff11bdfc"
+					"sha256": "207ae11b3903e884de0b71497121a9a7076cb01c62f6565fb74bc631d61aece5"
 				},
 				{
 					"defense": {
@@ -1067,7 +1067,7 @@
 								"dealt.shots": "201",
 								"slain.normal": "19"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1108,7 +1108,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "3ab0b01e8b9e6b339190e593c34327a57042c15dd2fcc6ee7147eaf84793184c"
+					"sha256": "c383fe23c8ecd549b8fdf6c1db7b7cb88ca6b0b1d7e776d6f0e2af804366f694"
 				},
 				{
 					"defense": {
@@ -1174,7 +1174,7 @@
 								"dealt.shots": "201",
 								"slain.normal": "19"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1215,7 +1215,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "60279daf382b65c612b3a450081bb82e9519ea77103365104aa5f97a4927df60"
+					"sha256": "d04f0635a577289cd447ad41293fe3888c25ab3db91aa16968e8030352def12b"
 				},
 				{
 					"defense": {
@@ -1281,7 +1281,7 @@
 								"dealt.shots": "201",
 								"slain.normal": "19"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1322,7 +1322,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "b2d960c4a2627c7326321a86ec5497912c7343076373a960afca844b13696f53"
+					"sha256": "08c40dce4cd4075b74b1a14b82683db2d529bbb7abc1949e17abf4f106f3f5cc"
 				}
 			]
 		},
@@ -1429,7 +1429,7 @@
 								"dealt.shots": "187",
 								"slain.normal": "18"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "342366451409620087",
 							"shield": 20.0,
 							"spawned": 0.0,
@@ -1446,7 +1446,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "a429f3e5cd93b50fd88dac5f892f7460e60ec01e77ed75f4714a55b717248bc9"
+					"sha256": "d14109ca72508121068ec40fff97906f4dc9dc6ba07aa370bc20b4e4717ef196"
 				},
 				{
 					"defense": {
@@ -1512,7 +1512,7 @@
 								"dealt.shots": "201",
 								"slain.normal": "19"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "342366451409620087",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1529,7 +1529,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "9649e4f64d962adcbbcc02f2d9f8399dc33908ff42f0e3a71648ff62a007ebc2"
+					"sha256": "67c2564a0bb409277004e5865c88cbb1484c5ad00d2f3cfca1760d83a6878175"
 				},
 				{
 					"defense": {
@@ -1595,7 +1595,7 @@
 								"dealt.shots": "201",
 								"slain.normal": "19"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "342366451409620087",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1612,7 +1612,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "068ef210b3c0f3859e0cb36f03ca97b1d0fd2f9a7a229f89e4bbdefb7ffe24d8"
+					"sha256": "f8212b9894fe313d52fb6bfb7eff2ba418f4370956248cc7a141d66d03de099c"
 				},
 				{
 					"defense": {
@@ -1678,7 +1678,7 @@
 								"dealt.shots": "201",
 								"slain.normal": "19"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "342366451409620087",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1695,7 +1695,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "4b12e75de8a5df3e05763bb8df444226d372cac72c5e3ca9540fd28915bc6b8a"
+					"sha256": "57ae2cf5b33b294ca4bc9fcc97ff0a9a7dabbaa6589560717e64ac6d9dc815bf"
 				}
 			]
 		},
@@ -1802,7 +1802,7 @@
 								"dealt.shots": "187",
 								"slain.normal": "18"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 0.0,
@@ -1819,7 +1819,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "55eec16dc00c386297d0eb482adaa64c0e36442aba846b06c8e61ceccf07282d"
+					"sha256": "d284c3e27f12e779b559b65c76e07974957272a8cd6a715445b0ec1bb8cf27f6"
 				},
 				{
 					"defense": {
@@ -1885,7 +1885,7 @@
 								"dealt.shots": "201",
 								"slain.normal": "19"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1902,7 +1902,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "a451d30fc817d0f4b9da5d139e203c15c30435b3ee550a283984ae881b465bd7"
+					"sha256": "6cfd68e29deb8378d6e2d03f473e7de53f4721f2e94a63d8aad614e636f9f006"
 				},
 				{
 					"defense": {
@@ -1968,7 +1968,7 @@
 								"dealt.shots": "201",
 								"slain.normal": "19"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -1985,7 +1985,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "b85ba68aad6b7bfe1ba3a47312fffff9bc83d3b189705a2bd968b5f1939b31fb"
+					"sha256": "f5bdd83cf317082d3f04958db391d6b45564c6207553b4ec8c4a42b5f8c157a3"
 				},
 				{
 					"defense": {
@@ -2051,7 +2051,7 @@
 								"dealt.shots": "201",
 								"slain.normal": "19"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -2068,7 +2068,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "47488b2e4034458d11901153d82f992b36752aac89c7adf8580004b92f86b43b"
+					"sha256": "7ae5f511397500ab5e0b0441ddc4be0b3ad457b7e4e5b2845a08bc9fcbcd2b64"
 				}
 			]
 		},
@@ -2175,7 +2175,7 @@
 								"dealt.shots": "187",
 								"slain.normal": "18"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 0.0,
@@ -2192,7 +2192,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "55eec16dc00c386297d0eb482adaa64c0e36442aba846b06c8e61ceccf07282d"
+					"sha256": "d284c3e27f12e779b559b65c76e07974957272a8cd6a715445b0ec1bb8cf27f6"
 				},
 				{
 					"defense": {
@@ -2258,7 +2258,7 @@
 								"dealt.shots": "201",
 								"slain.normal": "19"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -2275,7 +2275,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "a451d30fc817d0f4b9da5d139e203c15c30435b3ee550a283984ae881b465bd7"
+					"sha256": "6cfd68e29deb8378d6e2d03f473e7de53f4721f2e94a63d8aad614e636f9f006"
 				},
 				{
 					"defense": {
@@ -2341,7 +2341,7 @@
 								"dealt.shots": "201",
 								"slain.normal": "19"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -2358,7 +2358,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "b85ba68aad6b7bfe1ba3a47312fffff9bc83d3b189705a2bd968b5f1939b31fb"
+					"sha256": "f5bdd83cf317082d3f04958db391d6b45564c6207553b4ec8c4a42b5f8c157a3"
 				},
 				{
 					"defense": {
@@ -2424,7 +2424,7 @@
 								"dealt.shots": "201",
 								"slain.normal": "19"
 							},
-							"rules": "f5",
+							"rules": "f6",
 							"seed": "265642731545593223",
 							"shield": 20.0,
 							"spawned": 1.0,
@@ -2441,7 +2441,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "47488b2e4034458d11901153d82f992b36752aac89c7adf8580004b92f86b43b"
+					"sha256": "7ae5f511397500ab5e0b0441ddc4be0b3ad457b7e4e5b2845a08bc9fcbcd2b64"
 				}
 			]
 		},

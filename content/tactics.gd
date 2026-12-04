@@ -32,7 +32,12 @@ const EFFECTS: Dictionary = {
 	"shockwave": {"text": "Shockwave", "low": 0, "high": 1},
 	"laststand": {"text": "Last stand", "low": 0, "high": 1},
 	"overdrive": {"text": "Overdrive", "low": 0, "high": 1},
+	"deathwave": {"text": "Death wave", "low": 0, "high": 1},
+	"blackhole": {"text": "Black hole", "low": 0, "high": 1},
+	"goldcore": {"text": "Golden core", "low": 0, "high": 1},
 	"drone_shot": {"text": "Spark drone: a shot of %d%% damage every 1.5 s", "low": 0, "high": 400},
+	"orbs": {"text": "Orbs: a ring of orbs hits the nearest close enemy for %d%% damage every 0.5 s", "low": 0, "high": 400},
+	"wall": {"text": "Wall: blocks the first %d strikes of every wave", "low": 0, "high": 12},
 	"drone_mend": {"text": "Tender drone: repairs %d%% of the core every 2 s", "low": 0, "high": 100},
 	"hound": {"text": "Ember hound, level %d", "low": 0, "high": 10},
 }
@@ -42,6 +47,8 @@ const EFFECTS: Dictionary = {
 const DRONES: Array = [
 	{"id": "spark", "title": "Spark drone", "effects": {"drone_shot": 40}, "tuned": {"drone_shot": 20}, "text": "Shoots the weakest enemy in range."},
 	{"id": "tender", "title": "Tender drone", "effects": {"drone_mend": 2}, "tuned": {"drone_mend": 1}, "text": "Repairs the core."},
+	{"id": "orbs", "title": "Orbit ring", "effects": {"orbs": 25}, "tuned": {"orbs": 15}, "text": "Orbs circle the core and hit the nearest close enemy."},
+	{"id": "wall", "title": "Ring wall", "effects": {"wall": 4}, "tuned": {"wall": 2}, "text": "A wall around the core blocks the first strikes of every wave."},
 ]
 # The defense companion: earned with the first beaten boss, it levels with every
 # wave cleared while it is carried, and catches a strike meant for the core.
@@ -77,6 +84,9 @@ const POWERS: Array = [
 	{"id": "shockwave", "title": "Shockwave", "text": "When %d enemies crowd the core, throws them back. Every 30 s at most.", "unlock": ["best", 25]},
 	{"id": "laststand", "title": "Last stand", "text": "Once a wave, below 30%% core, raises a shield of a quarter of the core.", "unlock": ["tier", 3]},
 	{"id": "overdrive", "title": "Overdrive", "text": "Doubles the fire rate for 3 s in every 30.", "unlock": ["cleared", 300]},
+	{"id": "deathwave", "title": "Death wave", "text": "Every 30 s a wave hits every enemy for a fifth of its health (a twentieth for bosses).", "unlock": ["best", 40]},
+	{"id": "blackhole", "title": "Black hole", "text": "Every 30 s drags every enemy except bosses to the middle of the field, into a tight pack.", "unlock": ["tier", 5]},
+	{"id": "goldcore", "title": "Golden core", "text": "Wave Marks are half again as large. No cooldown.", "unlock": ["cleared", 600]},
 ]
 
 # Tactic cards. A level adds `gain` once more; `cost` is paid once, whatever the level.
@@ -145,7 +155,18 @@ const RESEARCH: Array = [
 	{"id": "bay", "title": "Drone bay", "marks": 300, "tier": 2},
 	{"id": "spark", "title": "Spark drone", "marks": 200, "tier": 2},
 	{"id": "tender", "title": "Tender drone", "marks": 200, "tier": 2},
+	{"id": "orbs", "title": "Orbit ring", "marks": 400, "tier": 3},
+	{"id": "wall", "title": "Ring wall", "marks": 400, "tier": 3},
 	{"id": "tuning", "title": "Drone tuning", "marks": 800, "tier": 4},
+]
+# Lab studies: bought with Marks like research, but they take time and wait in a queue of
+# LAB_QUEUE; one runs at a time, also while the app is closed. Each gives a lasting effect.
+const LAB_QUEUE: int = 3
+const LAB: Array = [
+	{"id": "lab_hull", "title": "Hull study", "marks": 300, "tier": 2, "ticks": 2400, "effects": {"health": 10}},
+	{"id": "lab_ledger", "title": "Ledger study", "marks": 500, "tier": 3, "ticks": 4800, "effects": {"marks": 10}},
+	{"id": "lab_optics", "title": "Optics study", "marks": 800, "tier": 4, "ticks": 7200, "effects": {"range": 20}},
+	{"id": "lab_plating", "title": "Plating study", "marks": 1500, "tier": 5, "ticks": 12000, "effects": {"health": 15, "shield": 5}},
 ]
 const BASE_SLOTS: int = 1
 # Local raids: a seal for every RAID_WAVES cleared waves, at most RAID_SEALS kept.
@@ -171,6 +192,31 @@ static func perk(id: String) -> Dictionary:
 		if entry.id == id:
 			return entry
 	return {}
+
+# Ultimate slots a loadout may fill.
+const POWER_SLOTS: int = 3
+
+# The known powers of a loadout, once each, within the slots: "power" is the
+# first slot and the optional "powers" holds the others.
+static func powers_of(loadout: Dictionary) -> Array:
+	var wanted: Array = []
+	if loadout.get("power") is String:
+		wanted.append(loadout.power)
+	if loadout.get("powers") is Array:
+		wanted.append_array(loadout.powers)
+	var out: Array = []
+	for id in wanted:
+		if id is String and not power(id).is_empty() and not out.has(id) and out.size() < POWER_SLOTS:
+			out.append(id)
+	return out
+
+# Writes carried powers back as "power" plus, only when needed, "powers".
+static func set_powers(loadout: Dictionary, list: Array) -> void:
+	loadout.power = list[0] if not list.is_empty() else ""
+	if list.size() > 1:
+		loadout.powers = list.slice(1)
+	else:
+		loadout.erase("powers")
 
 static func power(id: String) -> Dictionary:
 	for entry in POWERS:
@@ -200,7 +246,13 @@ static func research(id: String) -> Dictionary:
 	for entry in RESEARCH:
 		if entry.id == id:
 			return entry
+	for entry in LAB:
+		if entry.id == id:
+			return entry
 	return {}
+
+static func is_lab(id: String) -> bool:
+	return id.begins_with("lab_") and not research(id).is_empty()
 
 # What one card gives at a level, as effects.
 static func card_effects(id: String, level: int) -> Dictionary:
@@ -223,8 +275,11 @@ static func kit_for(loadout: Dictionary, levels: Dictionary) -> Dictionary:
 	var sockets: Dictionary = loadout.get("modules", {})
 	for socket in sockets:
 		_add(effects, module(sockets[socket]).get("effects", {}))
-	if not power(loadout.get("power", "")).is_empty():
-		effects[loadout.power] = 1
+	for id in loadout.get("lab", []):
+		if is_lab(id):
+			_add(effects, research(id).effects)
+	for id in powers_of(loadout):
+		effects[id] = 1
 	var helper := drone(loadout.get("drone", ""))
 	if not helper.is_empty():
 		_add(effects, helper.effects)
@@ -258,6 +313,9 @@ const THREAT_TEXT: Dictionary = {
 	"skitter": "Fast and frail, in numbers. Counter: Scatter shot, fire rate, weakest-first targeting.",
 	"carapace": "Its shell stops half of every hit. Counter: Piercing rounds, heavy single shots.",
 	"brood": "Breaks into two skitters when it falls. Counter: Scatter shot, farthest-first targeting.",
+	"vampire": "Heals a fifth of its health with every strike on the core. Counter: heavy single shots, Barbs, Piercing rounds.",
+	"ray": "Stops at 400 and burns the core with a small hit every few ticks. Counter: Plating (every hit is reduced), shield, range.",
+	"gunner": "Stops beyond your starting range and shoots from there. Counter: Range, farthest-first targeting.",
 	"veiler": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range.",
 }
 
@@ -311,8 +369,7 @@ static func _loadout(saved: Variant) -> Dictionary:
 			var id: Variant = sockets[socket]
 			if id is String and module(id).get("socket") == socket:
 				out.modules[socket] = id
-	if saved.get("power") is String and not power(saved.power).is_empty():
-		out.power = saved.power
+	set_powers(out, powers_of(saved))
 	if saved.get("drone") is String and not drone(saved.drone).is_empty():
 		out.drone = saved.drone
 	if saved.get("hound") is int or saved.get("hound") is float:

@@ -21,6 +21,7 @@ func check(ok: bool, what: String) -> void:
 func _initialize() -> void:
 	_clock()
 	_stepped()
+	_lab_while_closed()
 	_envelope()
 	_older_files()
 	_largest()
@@ -67,6 +68,17 @@ func _fields(path: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 # Cutting the catch-up into steps changes nothing about its result.
+# A study queued before the app was killed keeps running through the time away.
+func _lab_while_closed() -> void:
+	var start = Session.new()
+	preload("res://tests/component_fixture.gd").bastion(start.bastion, {"marks": 5000, "best": [25, 25, 25, 25, 25, 25, 25, 25, 25, 25]})
+	check(preload("res://simulation/game.gd").new(start).act("tactics", {"op": "research", "id": "lab_hull"}).ok, "lab: queued")
+	var codec = Save.new()
+	var back = codec.decode(codec.encode(start, 1000)).session
+	check(back.tactics.encode().lab.queue == ["lab_hull"], "lab: the queue survives a kill")
+	codec.catch_up(back, 1000, 1300)
+	check(back.tactics.research() == ["lab_hull"], "lab: finished while the app was closed")
+
 func _stepped() -> void:
 	var start = Session.new()
 	preload("res://tests/component_fixture.gd").mining(start.mining,{"damage":20})

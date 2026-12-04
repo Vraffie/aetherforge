@@ -36,9 +36,9 @@ const CLEANUP_TICKS: int = 300
 # Ticks one wave lasts when waves overlap (spawns still run over SPAWN_TICKS).
 const OVERLAP_TICKS: int = 750
 # The battle report: counters of a run, by where damage, Charge and harm came from.
-const REPORT_DEALT: Array[String] = ["shots", "crits", "scatter", "thorns", "drone"]
+const REPORT_DEALT: Array[String] = ["shots", "crits", "scatter", "thorns", "drone", "power"]
 const REPORT_CHARGE: Array[String] = ["kills", "bounty", "interest"]
-const REPORT_DEFENSE: Array[String] = ["shield", "hound"]
+const REPORT_DEFENSE: Array[String] = ["shield", "hound", "wall"]
 const SPAWN_DISTANCE: int = 1000
 const ANGLE_STEPS: int = 3600
 const RANGE: int = 700
@@ -57,6 +57,12 @@ const KINDS: Dictionary = {
 	"veiler": {"hp": 0.8, "damage": 1.0, "speed": 4, "charge": 8, "hold": 600},
 	# Breaks into `brood` skitters when it falls.
 	"brood": {"hp": 0.6, "damage": 0.6, "speed": 4, "charge": 4, "brood": 2},
+	# Rules from "f6": a gunner stops at `stand`, past the starting range, and shoots from there.
+	# Rules from "f6": a vampire heals `leech` percent of its health with every strike.
+	"vampire": {"hp": 0.9, "damage": 0.7, "speed": 4, "charge": 8, "leech": 20},
+	# Rules from "f6": a ray stops at `stand` and burns the core with a small hit every `rate` ticks.
+	"ray": {"hp": 0.8, "damage": 0.1, "speed": 4, "charge": 8, "stand": 400, "rate": 5},
+	"gunner": {"hp": 0.7, "damage": 0.4, "speed": 5, "charge": 7, "stand": 740},
 	# Bosses of the "f3" rules take turns with the first: a Titan wears a carapace,
 	# a Siege engine's strikes go past the shield.
 	"titan": {"hp": 10.0, "damage": 4.0, "speed": 3, "charge": 60, "guard": 50, "boss": true},
@@ -67,6 +73,7 @@ const BOSSES: Array[String] = ["siege", "boss", "titan"] # By (wave / 25) % 3.
 const VEIL: int = 15
 # Waves from which each threat joins, and its share of a wave in percent.
 const THREATS: Array = [["skitter", 11, 15], ["carapace", 16, 10], ["veiler", 21, 5], ["brood", 26, 5]]
+const THREATS_F6: Array = [["skitter", 11, 15], ["carapace", 16, 10], ["gunner", 18, 3], ["vampire", 23, 3], ["veiler", 21, 5], ["brood", 26, 5], ["ray", 28, 3]]
 const Tactics = preload("res://content/tactics.gd")
 # Example loadouts the pacing probe can try; see equip_build.
 const BUILDS: Dictionary = Tactics.BUILDS
@@ -105,7 +112,7 @@ static func cinder_reward(wave_number: int, tier_number: int) -> int:
 	return tier_number * (wave_number / 10) if wave_number % 10 == 0 else 0
 const MAX_ENEMIES: int = 256 # Further spawns wait until there is room.
 # Spawn and stat rules a run was started with. A saved run keeps them.
-const RULES: String = "f5"
+const RULES: String = "f6"
 # Enemy growth by rules: per wave up to LATE_WAVE, per wave after it, and per
 # tier. "f1" is kept for runs saved under it: its upper tiers could not be cleared.
 const LATE_WAVE: int = 25
@@ -121,12 +128,16 @@ const CURVES: Dictionary = {
 	# The "f4" curves with waves that overlap: the next wave starts on its timer
 	# whether or not the field is clear.
 	"f5": {"health": [1.135, 1.05, 1.30], "damage": [1.10, 1.035, 1.20]},
+	# The "f5" curves with the gunner among the threats.
+	"f6": {"health": [1.135, 1.05, 1.30], "damage": [1.10, 1.035, 1.20]},
 }
 const NO_KIT: Dictionary = {"targeting": "closest", "effects": {}}
 # Run counters of automatic powers and helpers, with the most each may hold.
-const TIMERS: Dictionary = {"power": 600, "burst": 60, "stand": 1, "drone": 40, "hound": 240}
+const TIMERS: Dictionary = {"power": 600, "overdrive": 600, "deathwave": 600, "blackhole": 600, "burst": 60, "stand": 740, "drone": 40, "wall": 12, "hound": 240}
 const DRONE_SHOT_TICKS: int = 30
 const DRONE_MEND_TICKS: int = 40
+const ORB_TICKS: int = 10 # Between orb hits.
+const ORB_REACH: int = 200 # How far from the core an orb strikes.
 const SHOCK_CROWD: int = 5 # Enemies within SHOCK_NEAR that set off a Shockwave.
 const SHOCK_NEAR: int = 300
 const SHOCK_REACH: int = 400
@@ -170,7 +181,7 @@ static func _growth(curve: Array, wave_number: int, tier_number: int) -> float:
 
 # Rules from "f5" on start each wave on a timer, whatever is left on the field.
 static func overlaps(ruleset: String) -> bool:
-	return ruleset == "f5"
+	return ruleset == "f5" or ruleset == "f6"
 
 
 # Rules from "f3" on bring the threats, bosses and perks.
@@ -186,7 +197,7 @@ static func enemy_kind(wave_number: int, index: int, tier_number: int = 1, rules
 			return "elite"
 	if _threats(ruleset):
 		var roll := spawn_step(tier_number, wave_number, index + 7919) % 100
-		for threat in THREATS:
+		for threat in (THREATS_F6 if ruleset == "f6" else THREATS):
 			if wave_number >= threat[1] and roll < threat[2]:
 				return threat[0]
 			roll -= threat[2]

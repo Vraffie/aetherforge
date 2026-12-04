@@ -993,6 +993,7 @@ static func session__world_late(s) -> void:
 static func session__world_early(s) -> void:
 	if s.research.advance_tick() != "":
 		s.apply_bonuses()
+	s.tactics.advance(1)
 	s.kegs.advance_tick(s.keg_effects())
 	for step in range(s.ventures.farm.extra("keg")):
 		s.kegs.advance_tick(s.keg_effects())
