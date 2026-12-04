@@ -107,10 +107,89 @@ static func parts(id: String, specimen: int = 0) -> Array:
 			_face(out, [-0.95,-0.12,-0.7,-0.66,-0.14,-0.8,0.64,-0.57,0.96,0.13,0.6,0.68,-0.1,0.84,-0.79,0.51], Color("504437"), edge)
 			_face(out, [-0.72,-0.5,-0.58,-0.56,-0.1,-0.13,0.32,-0.59,0.46,-0.5,0.12,-0.04,0.78,0.15,0.72,0.31,0.05,0.15,-0.08,0.69,-0.25,0.66,-0.19,0.12,-0.73,0.31,-0.78,0.14,-0.29,-0.04], c, c.lightened(0.15))
 			out.append(_part(_ring(Vector2(0.46,0.46), Vector2(0.2,0.13), 5), c))
+	_detail(out, tier, c, specimen)
+	for part in out:
+		for i in range(part.points.size()):
+			if part.points[i].length() > 1.15:
+				part.points[i] = part.points[i].normalized() * 1.15
+		part.loop = part.points.duplicate()
+		part.loop.append(part.points[0])
 	# Small stable facet chips vary the specimen without replacing its identity.
 	var chip := _ring(Vector2(-0.37 + _noise(specimen,1)*0.2,0.45), Vector2(0.07,0.04), 3, _noise(specimen,2))
 	out.append(_part(chip, c.lightened(0.2)))
 	return out
+
+static func _bar(a: Vector2, b: Vector2, width: float, fill: Color) -> Dictionary:
+	var across := (b - a).orthogonal().normalized() * width * 0.5
+	return _part(PackedVector2Array([a - across, b - across, b + across, a + across]), fill)
+
+static func _spark(at: Vector2, size: float, fill: Color) -> Dictionary:
+	return _part(PackedVector2Array([at + Vector2(0, -size), at + Vector2(size * 0.35, 0), at + Vector2(0, size), at + Vector2(-size * 0.35, 0)]), fill)
+
+## A second layer of detail over every ore: a ground shadow, a bright rim along the lit edge, hairline
+## cracks and glints placed by the specimen, and a few marks that belong to that mineral alone.
+static func _detail(out: Array, tier: int, c: Color, specimen: int) -> void:
+	var dark := Color(0, 0, 0, 0.35)
+	var n := func(i: int) -> float: return _noise(specimen, 10 + i)
+	# Ground shadow and gravel chips along the base.
+	out.insert(1, _part(_ring(Vector2(0.0, 0.84), Vector2(0.92, 0.1), 9), dark))
+	for i in range(4):
+		var x: float = -0.8 + 1.6 * n.call(i)
+		out.append(_part(_poly([x - 0.05, 0.86, x + 0.05, 0.86, x + 0.02, 0.8, x - 0.03, 0.81]), Palette.STONE_LIGHT.darkened(0.15 * i)))
+	# Rim light down the upper left of the stone.
+	out.append(_bar(Vector2(-0.9, 0.1), Vector2(-0.62, -0.6), 0.035, Palette.STONE_LIGHT.lightened(0.35)))
+	out.append(_bar(Vector2(-0.62, -0.6), Vector2(-0.1, -0.78), 0.03, Palette.STONE_LIGHT.lightened(0.25)))
+	# Hairline cracks.
+	for i in range(5):
+		var at := Vector2(-0.7 + 1.4 * n.call(i + 4), -0.5 + 1.0 * n.call(i + 9))
+		out.append(_bar(at, at + Vector2.from_angle(TAU * n.call(i + 14)) * (0.1 + 0.1 * n.call(i + 19)), 0.018, Color(0, 0, 0, 0.45)))
+	match tier:
+		0: # Embers: glowing seams, a few floating sparks and ash flecks.
+			for i in range(3):
+				var at := Vector2(-0.4 + 0.4 * i, -0.2 + 0.2 * n.call(i + 24))
+				out.append(_bar(at, at + Vector2(0.14, 0.2), 0.03, c.lightened(0.3)))
+			for i in range(4):
+				out.append(_spark(Vector2(-0.7 + 1.4 * n.call(i + 28), -0.95 + 0.35 * n.call(i + 32)), 0.05, c.lightened(0.45)))
+		1: # Moss: tufts and fine hairs on the scales.
+			for i in range(6):
+				var at := Vector2(-0.7 + 1.4 * n.call(i + 24), -0.55 + 0.4 * n.call(i + 30))
+				for k in range(3):
+					out.append(_bar(at, at + Vector2(-0.04 + 0.04 * k, -0.1), 0.015, c.lightened(0.2)))
+		2: # Copper: rivet dots on each plate and a green patina streak.
+			for i in range(3):
+				for x in [-0.6, 0.55 - i * 0.1]:
+					out.append(_part(_ring(Vector2(x, -0.43 + i * 0.33 + 0.03), Vector2(0.03, 0.03), 5), c.lightened(0.35)))
+			out.append(_bar(Vector2(0.3, -0.5), Vector2(0.38, 0.5), 0.05, Color("4f8f78")))
+		3: # Silver: a bright line along each blade and tiny star glints.
+			for i in range(3):
+				out.append(_bar(Vector2(-0.42 + i * 0.4, 0.5), Vector2(-0.42 + i * 0.4 + (i - 1) * 0.1, -0.2 - (0.1 if i == 1 else 0.0)), 0.02, Color.WHITE.darkened(0.15)))
+			out.append(_spark(Vector2(0.1, -0.45), 0.09, Color.WHITE))
+		4: # Rust: flaking scale, a dripping stain and branching hairlines.
+			for i in range(4):
+				var x := -0.55 + i * 0.3
+				out.append(_part(_poly([x, 0.5, x + 0.12, 0.5, x + 0.06, 0.5 + 0.08 + 0.1 * n.call(i + 24)]), c.darkened(0.3)))
+			out.append(_bar(Vector2(0.4, -0.2), Vector2(0.44, 0.35), 0.04, c.darkened(0.45)))
+		5: # Cobalt: glints on each nodule and a fine blue frost along the base.
+			for i in range(4):
+				out.append(_spark(Vector2(-0.55 + (i % 2) * 0.8, -0.33 + (i / 2) * 0.69), 0.05, c.lightened(0.55)))
+			out.append(_bar(Vector2(-0.8, 0.62), Vector2(0.75, 0.66), 0.03, c.darkened(0.2)))
+		6: # Boneglass: fine growth lines across each fan and a white core flash.
+			for i in range(5):
+				out.append(_bar(Vector2(-0.6 + i * 0.3, 0.5), Vector2(-0.55 + i * 0.28, -0.5), 0.012, Color("fff8e5")))
+			out.append(_spark(Vector2(0.0, -0.1), 0.12, Color.WHITE))
+		7: # Emberquartz: internal glow at each point and a warm haze at the base.
+			out.append(_part(_ring(Vector2(0.0, 0.3), Vector2(0.55, 0.14), 8), c.darkened(0.5).lerp(Color(1, 0.5, 0.3), 0.2)))
+			for x in [-0.45, 0.0, 0.5]:
+				out.append(_spark(Vector2(x, -0.05), 0.07, c.lightened(0.6)))
+		8: # Voidtin: a pale lip round each cavity and drifting motes inside.
+			for i in range(3):
+				var at := Vector2(-0.43 + i * 0.42, -0.16 + (0.38 if i == 1 else 0.0))
+				out.append(_bar(at + Vector2(-0.14, -0.2), at + Vector2(0.14, -0.2), 0.02, c.lightened(0.5)))
+				out.append(_spark(at, 0.04, c.lightened(0.4)))
+		9: # Hollowgold: tiny gold leaf flecks off the web and a warm shine.
+			for i in range(7):
+				out.append(_spark(Vector2(-0.8 + 1.6 * n.call(i + 24), -0.7 + 1.3 * n.call(i + 30)), 0.045, c.lightened(0.45)))
+			out.append(_bar(Vector2(-0.55, -0.5), Vector2(0.2, -0.62), 0.03, c.lightened(0.5)))
 
 static func _noise(key: int, salt: int) -> float:
 	var n := ((key * 374761393 + salt * 668265263) & 0x7fffffff)

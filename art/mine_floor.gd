@@ -374,6 +374,22 @@ func _draw_cave() -> void:
 	for i in range(220):
 		var at := Vector2(Shapes.noise(11, i) * size.x, Shapes.noise(12, i) * size.y)
 		draw_circle(at, 1.0 + 2.0 * Shapes.noise(13, i), Color(Palette.EDGE, 0.25 + 0.2 * Shapes.noise(14, i)))
+	# Floor detail: cracks, pebble clusters, faint ore glints and a lit pool.
+	for i in range(26):
+		var start := Vector2(Shapes.noise(21, i) * size.x, Shapes.noise(22, i) * size.y)
+		var path := PackedVector2Array([start])
+		for k in range(1, 4):
+			path.append(path[k - 1] + Vector2.from_angle(TAU * Shapes.noise(23, i * 4 + k)) * (14.0 + 18.0 * Shapes.noise(24, i * 4 + k)))
+		draw_polyline(path, Color(Palette.VOID, 0.45), 1.5, true)
+	for i in range(14):
+		var at := Vector2(Shapes.noise(25, i) * size.x, Shapes.noise(26, i) * size.y)
+		for k in range(3):
+			draw_circle(at + Vector2(k * 6.0, 3.0 * Shapes.noise(27, i * 3 + k)), 2.5 + 2.0 * Shapes.noise(28, i * 3 + k), Color(Palette.EDGE, 0.5))
+		draw_circle(at + Vector2(-2, -2), 1.5, Color(Palette.TEXT, 0.22))
+	for i in range(6):
+		var glow := Vector2(Shapes.noise(29, i) * size.x, Shapes.noise(30, i) * size.y)
+		draw_circle(glow, 36.0 + 20.0 * Shapes.noise(31, i), Color(Palette.TEAL, 0.035))
+		draw_circle(glow, 4.0, Color(Palette.TEAL, 0.5))
 	# Boulder wall around the edge.
 	var step := 26.0
 	var index := 0

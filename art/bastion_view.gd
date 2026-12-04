@@ -36,6 +36,14 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.VOID)
 	for i in range(1, 4):
 		draw_arc(center, reach * i / 3.0, 0, TAU, 72, Color(Palette.EDGE, 0.3), 1.0, true)
+	# Fine detail: ring ticks, faint spokes and a dim halo around the platform.
+	for i in range(24):
+		var dir := Vector2.from_angle(TAU * i / 24.0)
+		draw_line(center + dir * (core + 4), center + dir * reach, Color(Palette.EDGE, 0.1), 1.0)
+		for ring in range(1, 4):
+			var r := reach * ring / 3.0
+			draw_line(center + dir * (r - 3), center + dir * (r + 3), Color(Palette.EDGE, 0.45), 1.0)
+	Lit.halo(self, center, core * 2.2, Palette.TEAL, 0.12)
 	# Weapon range.
 	draw_arc(center, ring_radius(Bastion.RANGE, core, reach), 0, TAU, 72, Color(Palette.TEAL_DIM, 0.7), 1.5, true)
 	Shapes.draw(self, "bastion.platform", center, core)
