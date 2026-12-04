@@ -282,9 +282,9 @@ static func _summary(saved: Variant, serial: int) -> Dictionary:
 		return {}
 	if out.run < 1 or out.run > serial or out.health > out.max_health:
 		return {}
-	if not (_whole(saved.get("tier"), 1, Bastion.OPEN_TIERS) and _whole(saved.get("wave"), 1, Bastion.MAX_BEST) and _whole(saved.get("cleared"), 0, int(saved.get("wave")))):
+	if not (_whole(saved.get("tier"), 1, Bastion.MAX_TIER) and _whole(saved.get("wave"), 1, Bastion.MAX_BEST) and _whole(saved.get("cleared"), 0, int(saved.get("wave")))):
 		return {}
-	var stats := _levels(saved.get("stats"), Bastion.WORKSHOP_TOP + Bastion.RUN_MAX)
+	var stats := _levels(saved.get("stats"), Bastion.workshop_max_for(Bastion.MAX_TIER) + Bastion.RUN_MAX)
 	if stats.is_empty():
 		return {}
 	var report := _report(saved.get("report"))

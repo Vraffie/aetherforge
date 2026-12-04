@@ -351,7 +351,7 @@ func restore_defense(saved:Variant)->bool:
 		if not Saved.level(saved.workshop.get(stat)):
 			return false
 		_model.workshop[stat] = int(saved.workshop[stat])
-	if not Saved.whole(saved.get("tier"),1,mini(_model.best.size(),OPEN_TIERS)):
+	if not Saved.whole(saved.get("tier"),1,mini(_model.best.size(),Content.MAX_TIER)):
 		return false
 	_model.tier = int(saved.tier)
 	return _restore_cinders(saved.get("cinders"))

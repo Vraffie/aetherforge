@@ -35,6 +35,7 @@ func _initialize() -> void:
 	_tier_rules()
 	_every_tier_in_reach()
 	_closed_tiers()
+	_high_tier_loads()
 	_idle_gain()
 	_idle_through_catch_up()
 	_milestones_to_2000()
@@ -809,6 +810,23 @@ func _report_checks() -> void:
 	state.bastion_runtime.summary.report = {"taken.ghost": "1"}
 	check(Save.new().decode(JSON.stringify(state)).get("run_problem") == RunCodec.DAMAGED, "a damaged summary report is damaged")
 
+# A save from a game with more tiers open keeps its tier, its run and its levels.
+func _high_tier_loads() -> void:
+	var fixture = preload("res://tests/component_fixture.gd")
+	var s := sturdy()
+	var b = s.bastion
+	fixture.bastion_edit(b, "best", "resize", [14])
+	fixture.bastion_edit(b, "best", "fill", [Bastion.TIER_UNLOCK_WAVE])
+	fixture.bastion(b, {"tier": 14})
+	fixture.bastion_path(b, "workshop", ["force"], Bastion.workshop_max_for(14))
+	check(b.start(77, 0), "a run starts on tier 14")
+	var copy := reload(s)
+	# A loaded run comes back paused, so it is active but not running.
+	check(copy.bastion.tier() == 14 and copy.bastion.has_active_run() and copy.bastion.status() == Bastion.PAUSED and copy.bastion.wave() == b.wave(), "a run on tier 14 loads")
+	b.retire()
+	copy = reload(s)
+	check(copy.bastion.tier() == 14 and copy.bastion.summary().tier == 14, "a finished run on tier 14 loads")
+
 # Tiers 11 to 20 are built but closed: no path may reach them.
 func _closed_tiers() -> void:
 	check(Bastion.MAX_TIER == 20 and Bastion.OPEN_TIERS == 10, "twenty tiers built, ten open")
@@ -822,8 +840,10 @@ func _closed_tiers() -> void:
 	check(Bastion.workshop_max_for(Bastion.OPEN_TIERS + 1) > Bastion.WORKSHOP_TOP, "closed tiers have rules")
 	var saved: Dictionary = b.encode_defense()
 	saved["best"] = range(Bastion.MAX_TIER).map(func(_i): return 5)
+	saved["tier"] = Bastion.MAX_TIER + 1
+	check(not Session.new().bastion.restore_defense(saved), "a save past the last built tier is refused")
 	saved["tier"] = Bastion.OPEN_TIERS + 1
-	check(not Session.new().bastion.restore_defense(saved), "a save on a closed tier is refused")
+	check(Session.new().bastion.restore_defense(saved), "a save from a game with tier 11 open keeps it")
 	saved["tier"] = Bastion.OPEN_TIERS
 	check(Session.new().bastion.restore_defense(saved), "the same save on an open tier loads")
 
