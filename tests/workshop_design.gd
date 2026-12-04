@@ -56,6 +56,7 @@ func _run() -> void:
 				check(shell.mobile_hud.is_visible_in_tree() and not shell.hud.is_visible_in_tree() and shell.mobile_hud.size.y <= 80,context+" / compact phone HUD %s" % shell.mobile_hud.size)
 			else:
 				check(shell.hud.size.y == 40 and not shell.mobile_hud.is_visible_in_tree(),context+" / slim HUD")
+				check(shell.cap.text.ends_with("%d%%" % preload("res://content/balance/progression.gd").offline_percent),context+" / the away cap states the offline rate: "+shell.cap.text)
 			check(shell.mobile == (extent.x < 1000),context+" / layout breakpoint")
 			check(shell.rail.visible != shell.mobile and shell.bottom.visible == shell.mobile,context+" / one navigation")
 			if shell.mobile:
