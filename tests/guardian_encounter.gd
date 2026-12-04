@@ -160,6 +160,14 @@ func _run() -> void:
 	view._look(89)
 	view.challenge_button.pressed.emit()
 	check(s.guardians.fight() == 0,"even a synthetic future challenge cannot target the current boss")
+	# The hall is its own layer behind the guardian, so breathing does not redraw it.
+	var art: Control = view.art
+	var hall: Control = art.get_child(0)
+	check(hall.show_behind_parent and hall.mouse_filter == Control.MOUSE_FILTER_IGNORE,"the hall covers the guardian or takes its touches")
+	art.show_guardian(0,true)
+	check(hall.defeated and hall.accent == Element.accent(0),"the hall's fires go out with a beaten guardian")
+	art.show_guardian(9,false)
+	check(not hall.defeated and hall.accent == Element.accent(9),"the hall takes the shown guardian's element")
 	main.free()
 	for failure in failures.slice(0,40):
 		push_error(failure)
