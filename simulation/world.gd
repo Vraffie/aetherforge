@@ -1132,7 +1132,9 @@ static func session__reward_guardian(s,index: int) -> void:
 	s.ventures.event(s, "guardian")
 	s.automata.credit_cogs(s.guardian_cogs(index))
 	s.mining.configure_ceiling(s.guardians.ceiling())
-	s.navigation.mark_openings(CoordLadder.RUNGS[index].opens)
+	# Only the first win opens anything; a rank win re-fights a beaten guardian.
+	if s.guardians.rank_of(index) <= 1:
+		s.navigation.mark_openings(CoordLadder.RUNGS[index].opens)
 
 static func session_guardian_cogs(s,index: int) -> int:
 	return CoordGuardianBalance.reward_cog_rocks * CoordSwarm.rock_cogs(CoordGuardians.floor_of(index))
