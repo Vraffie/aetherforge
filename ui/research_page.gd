@@ -10,6 +10,7 @@ const Research = preload("res://domains/research/research.gd")
 const Materials = preload("res://content/materials.gd")
 const Palette = preload("res://art/palette.gd")
 const Save = preload("res://persistence/excavation_save.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 const TICKS_PER_SECOND: int = 20
 var queue_title: Label
 var queue_rows: Array[BoxContainer] = []
@@ -109,7 +110,7 @@ static func title_list(ids: Array) -> String:
 
 func show_state(s) -> void:
 	var limit: int = Save.offline_limit(s)
-	away_label.text = "Research survives a Reforge. Time away counts at half pace, up to %d h %d min." % [limit / 3600, limit / 60 % 60]
+	away_label.text = "Research survives a Reforge. Time away counts at %d%%, up to %d h %d min away." % [ProgressionBalance.offline_percent, limit / 3600, limit / 60 % 60]
 	var research = s.research
 	queued_ids.clear()
 	for entry in research.state_view().queue:
