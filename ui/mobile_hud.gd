@@ -112,13 +112,31 @@ func _pill(parent: Node, id: String, ink: Color) -> void:
 	if id == "temper":
 		temper_icon = icon
 
+# Five chips share a 360 px phone, so a long amount steps its size down until it fits.
+# 38 px is the room a number has there, and stands in until the first layout.
+func _fit(label: Label, text: String) -> void:
+	label.text = text
+	var font: Font = label.get_theme_font("font")
+	var room := maxf(38.0, label.size.x)
+	for pixels in [14, 12, 11, 10, 9]:
+		label.add_theme_font_size_override("font_size", pixels)
+		if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x <= room + 1.0:
+			return
+
+# Scientific and engineering print one decimal more than a chip has room for. The
+# tooltip keeps the whole amount.
+func _short(value: int) -> String:
+	var text := Design.amount(value)
+	var e := text.find("e")
+	if e > 0 and text.left(e).contains("."):
+		return text.left(e - 1).trim_suffix(".") + text.substr(e)
+	return text
+
 func show_state(model) -> void:
 	var tier: int = model.mining.tier()
 	var amounts := {"ore": model.mining.ores()[tier], "bar": model.refinery.stock()[tier], "gold": model.market.balance(), "marks": model.bastion.marks()}
 	for id in amounts:
-		values[id].text = Design.amount(amounts[id])
-		# A five-character amount such as 9.2Qn steps down so it never clips on a 360 px phone.
-		values[id].add_theme_font_size_override("font_size", 14 if values[id].text.length() <= 4 else 12)
+		_fit(values[id], _short(amounts[id]))
 		pills[id].tooltip_text = str(amounts[id])
 	for id in ["ore", "bar"]:
 		pills[id].tooltip_text = "%s %s · %d" % [Materials.ORES[tier], "ore" if id == "ore" else "bars", amounts[id]]
@@ -129,7 +147,7 @@ func show_state(model) -> void:
 	if Reforge.defense_ready(model):
 		gain = Reforge.temper_for(model.player_level(), model.prestige.heirlooms(), model.prestige.great_heirlooms(), model.prestige.reforges() == 0)
 	pills.temper.visible = model.prestige.temper() > 0 or model.prestige.reforges() > 0 or gain > 0
-	values.temper.text = Design.amount(model.prestige.temper()) + (" ▲" if gain > 0 else "")
+	_fit(values.temper, _short(model.prestige.temper()) + ("▲" if gain > 0 else ""))
 	temper_icon.dot = Palette.EMBER if gain > 0 else Color(0, 0, 0, 0)
 	temper_icon.queue_redraw()
 	pills.temper.tooltip_text = "Temper held · %d more from a Reforge now" % gain if gain > 0 else "Temper held"

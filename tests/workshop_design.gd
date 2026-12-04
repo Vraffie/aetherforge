@@ -8,6 +8,7 @@ const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 class MemorySave extends "res://persistence/excavation_save.gd":
 	func open_slots(_slot: String, _older: Array[String], _time: int) -> Dictionary:
 		return {"loaded": {}, "can_save": false, "notice": ""}
+const Design = preload("res://ui/design.gd")
 var failures: Array[String] = []
 var main
 func check(ok: bool, message: String) -> void:
@@ -123,6 +124,7 @@ func _run() -> void:
 		check(hidden.is_empty(),"a game update leaves the bottom bar in place %s" % [hidden])
 		var garden_open: bool = main.session.ventures.screen_open(main.session,"cultivation")
 		check(shell.rail_buttons.cultivation.button.disabled != garden_open,"Garden opens only with cultivation")
+	await _held_amounts()
 	main.save_notice = "Newer save · writes are disabled"
 	main._refresh()
 	check(shell.warning.visible and shell.warning.text == main.save_notice,"save warning survives new shell")
@@ -156,6 +158,31 @@ func _run() -> void:
 		push_error(failure)
 	print(JSON.stringify({"suite":"workshop_design","passed":failures.is_empty(),"failures":failures.size()}))
 	quit(0 if failures.is_empty() else 1)
+# The longest amounts in every phone chip, with the Reforge cue on Temper.
+func _held_amounts() -> void:
+	root.size = Vector2i(360,800)
+	main.size = Vector2(360,800)
+	var held: String = Design.notation
+	for notation in ["standard","scientific","engineering"]:
+		for amount in [850000,999000000000]:
+			Design.notation = notation
+			var s = fixture(true)
+			var F = preload("res://tests/component_fixture.gd")
+			F.prestige(s.prestige,{"temper":amount})
+			F.market(s.market,{"gold":amount})
+			F.bastion(s.bastion,{"marks":amount})
+			s.xp.restore(preload("res://domains/player_level.gd").total_for(60))
+			main.session = s
+			main._refresh()
+			main._workshop_screen("excavation")
+			await settle()
+			main._refresh()
+			await settle()
+			var hud = main.workshop.mobile_hud
+			check(hud.values.temper.text.ends_with("▲"),"a Reforge is on offer in the held amounts case")
+			layout("360x800 / held amounts %s %d" % [notation,amount])
+	Design.notation = held
+
 # Garden opens at its floor, and what is working is named in both layouts.
 func _garden() -> void:
 	var shell = main.workshop
