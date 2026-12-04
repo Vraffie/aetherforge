@@ -7,6 +7,7 @@ const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Materials = preload("res://content/materials.gd")
 const StatisticsPage = preload("res://ui/statistics_page.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 const LIMIT: int = 9223372036854775807
 
 var failures: Array[String] = []
@@ -128,7 +129,7 @@ func _screen() -> void:
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[1],4)
 	preload("res://tests/component_fixture.gd").statistics(s, "ore", 123)
 	page.show_state(s)
-	check(page.values.played.text == "1 min 0 s" and page.values.away.text == "10 min 0 s", "played and away are apart: %s, %s" % [page.values.played.text, page.values.away.text])
+	check(page.values.played.text == "1 min 0 s" and page.values.away.text == StatisticsPage.span(600 * ProgressionBalance.offline_percent / 100), "played and away are apart: %s, %s" % [page.values.played.text, page.values.away.text])
 	check(page.values.wave.text == "Tier 2, wave 4" and page.values.ore.text == "123", "shows the highest tier reached")
 	var before: String = codec.encode(s, 1)
 	page.show_state(s)

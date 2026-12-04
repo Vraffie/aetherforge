@@ -106,9 +106,9 @@
 					"ticks": 3267.0
 				},
 				{
-					"away": 900.0,
+					"away": 1200.0,
 					"label": "away",
-					"sha256": "ffb5d4b38741e7f27e996c7737bff2330dfaa37eb62d8ed7673c9cbf7a133edf",
+					"sha256": "e9b10baafdebec19dfd5b1331e2f2f65c8fa29c5f75bee5a658e1b92eed1ea65",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,
@@ -128,7 +128,7 @@
 						"ore": "42",
 						"temper": "32"
 					},
-					"ticks": 3867.0
+					"ticks": 4167.0
 				}
 			]
 		},
@@ -237,9 +237,9 @@
 					"ticks": 3267.0
 				},
 				{
-					"away": 900.0,
+					"away": 1200.0,
 					"label": "away",
-					"sha256": "d9c58227c39c8c69b6ed75be8eb2a2a513cf9c227a90151018deb6096b0661ec",
+					"sha256": "ee735ac4ab82bfaa6a2961652d263078d0ce537424e5fbebf5c606d92ad1b6e0",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,
@@ -259,7 +259,7 @@
 						"ore": "42",
 						"temper": "32"
 					},
-					"ticks": 3867.0
+					"ticks": 4167.0
 				}
 			]
 		}

@@ -818,7 +818,8 @@ static func save_decode_defense(saved:Variant,bastion)->bool:
 	return bastion.restore_defense(saved)
 
 # Research raises it by whole hours and the Night Lantern by minutes, up to the
-# cap. What finishes while away counts from the next time away.
+# cap. What finishes while away counts from the next time away. Only
+# offline_percent of the counted time is played out.
 
 static func save_offline_limit(s) -> int:
 	return mini(ProgressionBalance.offline_seconds_most, ProgressionBalance.offline_seconds + 3600 * s.research.bonus("offline") + 60 * Heirlooms.great_bonus(s.prestige.great_heirlooms(), "lantern"))
@@ -837,7 +838,7 @@ static func save_context(factory:Callable,source=null,copy:Callable=Callable(),m
 	if move.is_valid():ports["move"]=move
 	if source!=null:
 		ports["snapshot"]=func(timestamp):return save_snapshot(source,timestamp) if save_ready(source) else {}
-		ports["clock"]=func():return {"ready":save_ready(source),"ticks":source.clock.total() if source.clock!=null else 0,"away":source.clock.away() if source.clock!=null else 0,"limit":save_offline_limit(source) if save_ready(source) else 0}
+		ports["clock"]=func():return {"ready":save_ready(source),"ticks":source.clock.total() if source.clock!=null else 0,"away":source.clock.away() if source.clock!=null else 0,"limit":save_offline_limit(source) if save_ready(source) else 0,"percent":clampi(ProgressionBalance.offline_percent,1,100)}
 		ports["away"]=func(on):source.ventures.farm.set_away(source,on)
 		ports["advance"]=func(ticks):source.advance(ticks)
 		if away.is_valid():ports["advance_away"]=func(wanted,most,engine):return away.call(source,wanted,most,engine)

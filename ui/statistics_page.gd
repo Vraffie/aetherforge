@@ -13,7 +13,7 @@ const Goals = preload("res://content/goals.gd")
 const Palette = preload("res://art/palette.gd")
 const Design = preload("res://ui/design.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
-const TICKS_PER_SECOND: int = 20 # The clock. Time away is credited at ten.
+const TICKS_PER_SECOND: int = 20 # The clock, also for the time away credited.
 const ROWS: Dictionary = {
 	"This Reforge cycle": [["cycle_time", "Time played"], ["cycle_floor", "Floor now"], ["cycle_deepest", "Deepest floor"], ["cycle_level", "Player level"], ["cycle_rocks", "Rocks broken"], ["cycle_ore", "Ore mined"], ["cycle_bars", "Bars and alloys made"], ["cycle_temper", "Temper a Reforge pays now"]],
 	"Time": [["played", "Time played *"], ["away", "Time away counted *"]],
@@ -159,8 +159,8 @@ func show_state(s) -> void:
 	var statistics: Dictionary = s.statistics_view()
 	var shown := _cycle(s)
 	shown.merge({
-		# The clock runs at twenty ticks a second. Time away is credited at ten.
-		"played": span((s.clock.total() - s.clock.away()) / TICKS_PER_SECOND), "away": span(s.clock.away() / 10),
+		# The clock runs at twenty ticks a second; time away is credited in the same ticks.
+		"played": span((s.clock.total() - s.clock.away()) / TICKS_PER_SECOND), "away": span(s.clock.away() / TICKS_PER_SECOND),
 		"floor": of(s.best_floor(), Grid.MAX_FLOOR), "level": str(s.best_level()), "guardians": of(s.guardians.beaten(), Guardians.COUNT),
 		"rocks": str(s.chests.count("rocks")), "ore": str(statistics.ore), "bars": str(statistics.bars), "veins": str(s.veins.count("found")), "kegs": str(s.kegs.count("thrown")),
 		"caches": str(s.chests.count("caches")), "coffers": str(s.chests.count("coffers")), "geodes": "%d, %d opened" % [s.geodes.count("found"), s.geodes.count("opened")],

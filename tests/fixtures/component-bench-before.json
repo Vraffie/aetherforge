@@ -7,76 +7,76 @@
 			"trace": [
 				{
 					"bench": {
-						"floor": 20,
-						"level": 20,
+						"floor": 20.0,
+						"level": 20.0,
 						"levels": {
 
 						},
 						"on": false,
 						"since": "0",
-						"wait": 15
+						"wait": 15.0
 					},
 					"due": false,
 					"label": "loaded",
 					"sha256": "7fb0549cbd60754a45e627cf8ab7482c9b5386adb36ad116d67c539ca134056d",
-					"waiting": 18000
+					"waiting": 18000.0
 				},
 				{
 					"bench": {
-						"floor": 20,
-						"level": 20,
+						"floor": 20.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 1
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 1.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "bought",
 					"sha256": "35f61c963e1a09a39388a2f0abc20f0008ab8749cb375019557b637e575f75dd",
-					"waiting": 5939
+					"waiting": 5939.0
 				},
 				{
 					"bench": {
-						"floor": 20,
-						"level": 20,
+						"floor": 20.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 1
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 1.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "reforged",
 					"sha256": "4f20b1512e329e83be7584916f6d19c23994624bc80fe1ab7a332c704f56ec36",
-					"waiting": 6000
+					"waiting": 6000.0
 				},
 				{
 					"bench": {
-						"floor": 20,
-						"level": 20,
+						"floor": 20.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 1
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 1.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "away",
 					"sha256": "4f20b1512e329e83be7584916f6d19c23994624bc80fe1ab7a332c704f56ec36",
-					"waiting": 5400
+					"waiting": 5100.0
 				}
 			]
 		},
@@ -86,76 +86,76 @@
 			"trace": [
 				{
 					"bench": {
-						"floor": 25,
-						"level": 40,
+						"floor": 25.0,
+						"level": 40.0,
 						"levels": {
-							"clockwork": 1
+							"clockwork": 1.0
 						},
 						"on": true,
 						"since": "1",
-						"wait": 30
+						"wait": 30.0
 					},
 					"due": false,
 					"label": "loaded",
 					"sha256": "65a1e0be65e198fa500e9208263b5a3fe45f3fb7ad702a2c65f7aa7a76973079",
-					"waiting": 36000
+					"waiting": 36000.0
 				},
 				{
 					"bench": {
-						"floor": 25,
-						"level": 20,
+						"floor": 25.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 1
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 1.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "bought",
 					"sha256": "f82ffad10ffa98432b8fdfc0b5339489dbcbf342e7e8cea12181488dc99df2a0",
-					"waiting": 5939
+					"waiting": 5939.0
 				},
 				{
 					"bench": {
-						"floor": 25,
-						"level": 20,
+						"floor": 25.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 1
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 1.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "reforged",
 					"sha256": "281d0a268e312b1f33bcdbf78b59d07f88a347caec93bb052f989aa4d5196acb",
-					"waiting": 6000
+					"waiting": 6000.0
 				},
 				{
 					"bench": {
-						"floor": 25,
-						"level": 20,
+						"floor": 25.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 1
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 1.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "away",
 					"sha256": "281d0a268e312b1f33bcdbf78b59d07f88a347caec93bb052f989aa4d5196acb",
-					"waiting": 5400
+					"waiting": 5100.0
 				}
 			]
 		},
@@ -165,76 +165,76 @@
 			"trace": [
 				{
 					"bench": {
-						"floor": 25,
-						"level": 25,
+						"floor": 25.0,
+						"level": 25.0,
 						"levels": {
-							"clockwork": 1
+							"clockwork": 1.0
 						},
 						"on": true,
 						"since": "1",
-						"wait": 30
+						"wait": 30.0
 					},
 					"due": false,
 					"label": "loaded",
 					"sha256": "9b910b460eb507824bb164d327f6cfd67bc1ce257b3aa6fd826f1d3519e5c176",
-					"waiting": 36000
+					"waiting": 36000.0
 				},
 				{
 					"bench": {
-						"floor": 25,
-						"level": 20,
+						"floor": 25.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 1
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 1.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "bought",
 					"sha256": "f82ffad10ffa98432b8fdfc0b5339489dbcbf342e7e8cea12181488dc99df2a0",
-					"waiting": 5939
+					"waiting": 5939.0
 				},
 				{
 					"bench": {
-						"floor": 25,
-						"level": 20,
+						"floor": 25.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 1
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 1.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "reforged",
 					"sha256": "281d0a268e312b1f33bcdbf78b59d07f88a347caec93bb052f989aa4d5196acb",
-					"waiting": 6000
+					"waiting": 6000.0
 				},
 				{
 					"bench": {
-						"floor": 25,
-						"level": 20,
+						"floor": 25.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 1
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 1.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "away",
 					"sha256": "281d0a268e312b1f33bcdbf78b59d07f88a347caec93bb052f989aa4d5196acb",
-					"waiting": 5400
+					"waiting": 5100.0
 				}
 			]
 		},
@@ -244,77 +244,77 @@
 			"trace": [
 				{
 					"bench": {
-						"floor": 30,
-						"level": 30,
+						"floor": 30.0,
+						"level": 30.0,
 						"levels": {
-							"breaker": 20,
-							"lessons": 50
+							"breaker": 20.0,
+							"lessons": 50.0
 						},
 						"on": false,
 						"since": "10",
-						"wait": 60
+						"wait": 60.0
 					},
 					"due": false,
 					"label": "loaded",
 					"sha256": "81d8a33ab3c48656fbba8475fb66f385f5cfb91accaa9a3506d786b829b05aed",
-					"waiting": 72000
+					"waiting": 72000.0
 				},
 				{
 					"bench": {
-						"floor": 30,
-						"level": 20,
+						"floor": 30.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 20,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 50
+							"breaker": 20.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 50.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "bought",
 					"sha256": "2407e91a36f6a1958ab718fdbca20c66db881e3f19240f89d2778b90c73928cf",
-					"waiting": 5939
+					"waiting": 5939.0
 				},
 				{
 					"bench": {
-						"floor": 30,
-						"level": 20,
+						"floor": 30.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 20,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 50
+							"breaker": 20.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 50.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "reforged",
 					"sha256": "abd3cd92c839aaa860653c16064faca0f03bc1cb27ea004cd5e4c48716be099f",
-					"waiting": 6000
+					"waiting": 6000.0
 				},
 				{
 					"bench": {
-						"floor": 30,
-						"level": 20,
+						"floor": 30.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 20,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 50
+							"breaker": 20.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 50.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "away",
 					"sha256": "abd3cd92c839aaa860653c16064faca0f03bc1cb27ea004cd5e4c48716be099f",
-					"waiting": 5400
+					"waiting": 5100.0
 				}
 			]
 		},
@@ -324,76 +324,76 @@
 			"trace": [
 				{
 					"bench": {
-						"floor": 20,
-						"level": 20,
+						"floor": 20.0,
+						"level": 20.0,
 						"levels": {
-							"lessons": 2
+							"lessons": 2.0
 						},
 						"on": false,
 						"since": "0",
-						"wait": 15
+						"wait": 15.0
 					},
 					"due": false,
 					"label": "loaded",
 					"sha256": "08d1ad1feed08cc54a6585185804e1eae29e67ea12f7f71c4ce3a7a66972af5e",
-					"waiting": 18000
+					"waiting": 18000.0
 				},
 				{
 					"bench": {
-						"floor": 20,
-						"level": 20,
+						"floor": 20.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 3
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 3.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "bought",
 					"sha256": "c830328a81b46d3fadf23d5d9629d2f8f88b1927f80850bd72da8716c98e2e47",
-					"waiting": 5939
+					"waiting": 5939.0
 				},
 				{
 					"bench": {
-						"floor": 20,
-						"level": 20,
+						"floor": 20.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 3
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 3.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "reforged",
 					"sha256": "37dbcc7a869f2dcb22a56dc196ad504977d9e0204dff936c141b77f7e45b8a61",
-					"waiting": 6000
+					"waiting": 6000.0
 				},
 				{
 					"bench": {
-						"floor": 20,
-						"level": 20,
+						"floor": 20.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 3
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 3.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "away",
 					"sha256": "37dbcc7a869f2dcb22a56dc196ad504977d9e0204dff936c141b77f7e45b8a61",
-					"waiting": 5400
+					"waiting": 5100.0
 				}
 			]
 		},
@@ -403,76 +403,76 @@
 			"trace": [
 				{
 					"bench": {
-						"floor": 20,
-						"level": 20,
+						"floor": 20.0,
+						"level": 20.0,
 						"levels": {
 
 						},
 						"on": false,
 						"since": "0",
-						"wait": 15
+						"wait": 15.0
 					},
 					"due": false,
 					"label": "loaded",
 					"sha256": "7fb0549cbd60754a45e627cf8ab7482c9b5386adb36ad116d67c539ca134056d",
-					"waiting": 18000
+					"waiting": 18000.0
 				},
 				{
 					"bench": {
-						"floor": 20,
-						"level": 20,
+						"floor": 20.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 1
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 1.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "bought",
 					"sha256": "35f61c963e1a09a39388a2f0abc20f0008ab8749cb375019557b637e575f75dd",
-					"waiting": 5939
+					"waiting": 5939.0
 				},
 				{
 					"bench": {
-						"floor": 20,
-						"level": 20,
+						"floor": 20.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 1
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 1.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "reforged",
 					"sha256": "4f20b1512e329e83be7584916f6d19c23994624bc80fe1ab7a332c704f56ec36",
-					"waiting": 6000
+					"waiting": 6000.0
 				},
 				{
 					"bench": {
-						"floor": 20,
-						"level": 20,
+						"floor": 20.0,
+						"level": 20.0,
 						"levels": {
-							"breaker": 1,
-							"clockwork": 1,
-							"edge": 1,
-							"lessons": 1
+							"breaker": 1.0,
+							"clockwork": 1.0,
+							"edge": 1.0,
+							"lessons": 1.0
 						},
 						"on": true,
 						"since": "0",
-						"wait": 5
+						"wait": 5.0
 					},
 					"due": false,
 					"label": "away",
 					"sha256": "4f20b1512e329e83be7584916f6d19c23994624bc80fe1ab7a332c704f56ec36",
-					"waiting": 5400
+					"waiting": 5100.0
 				}
 			]
 		}

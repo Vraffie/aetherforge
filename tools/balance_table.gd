@@ -239,3 +239,4 @@ func _progression() -> void:
 	_numbers("progression", "skills", SkillTree.SKILLS)
 	_row("progression", "offline_seconds", ProgressionBalance.offline_seconds)
 	_row("progression", "offline_seconds_most", ProgressionBalance.offline_seconds_most)
+	_row("progression", "offline_percent", ProgressionBalance.offline_percent)

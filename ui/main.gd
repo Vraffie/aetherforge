@@ -174,7 +174,7 @@ const STEP_TICKS: int = 100
 const FRAME_MS: int = 30
 var catching: Dictionary = {} # While stepping: {job, view, then, again}.
 var away_before: Dictionary = {} # What the player held before the time away, for the report.
-var away_seconds: int = 0
+var away_total: Dictionary = {} # Time away, counted and credited, summed over the catch-up jobs.
 
 func _ready() -> void:
 	var opened: Dictionary = codec.open_slots(SLOT, LEGACY_SLOTS, int(Time.get_unix_time_from_system()))
@@ -207,7 +207,7 @@ func _credit_away(since: int, then: Callable) -> void:
 	var job: Dictionary = codec.start_catch_up(session, since, int(Time.get_unix_time_from_system()))
 	if away_before.is_empty():
 		away_before = AwayView.snapshot(session)
-	away_seconds += job.seconds
+	AwayView.add_job(away_total, job)
 	if job.seconds <= STEPPED_SECONDS:
 		codec.step_catch_up(session, job, job.left)
 		_after_away(then)
@@ -244,11 +244,11 @@ func _after_away(then: Callable) -> void:
 # Lists everything the time away added, once the game is on screen again.
 func _report_away() -> void:
 	var lines: Array[String] = AwayView.gains(away_before, AwayView.snapshot(session))
-	var seconds: int = away_seconds
+	var total: Dictionary = away_total
 	away_before = {}
-	away_seconds = 0
-	if seconds >= AwayView.MIN_SECONDS and not lines.is_empty():
-		add_child(AwayView.new(seconds, lines))
+	away_total = {}
+	if int(total.get("seconds", 0)) >= AwayView.MIN_SECONDS and not lines.is_empty():
+		add_child(AwayView.new(total, lines))
 
 # Nothing runs and nothing is written until the player has chosen.
 func _ask_recovery(recovery: Dictionary) -> void:

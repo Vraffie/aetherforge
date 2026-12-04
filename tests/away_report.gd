@@ -23,7 +23,10 @@ func _initialize() -> void:
 	var worse: Dictionary = AwayView.snapshot(s)
 	worse["Gold"] = int(worse["Gold"]) - 5
 	check(not AwayView.gains(AwayView.snapshot(s), worse).any(func(line): return line.ends_with("Gold")), "a loss is not listed")
-	var view := AwayView.new(3 * 3600 + 120, lines)
+	var total: Dictionary = AwayView.add_job({}, {"away": 20 * 3600, "counted": 16 * 3600, "seconds": 12 * 3600, "percent": 75})
+	check(AwayView.describe(total) == "20 h 00 min away, 12 h 00 min credited (75% of the first 16 h 00 min).", "the cap is named: " + AwayView.describe(total))
+	check(AwayView.describe(AwayView.add_job({}, {"away": 3600, "counted": 3600, "seconds": 2700, "percent": 75})) == "1 h 00 min away, 0 h 45 min credited (75%).", "time away and credited")
+	var view := AwayView.new(total, lines)
 	root.add_child(view)
 	check(view.get_child_count() > 0, "the report builds")
 	for failure in failures:

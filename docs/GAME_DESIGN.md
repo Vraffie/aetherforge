@@ -300,22 +300,22 @@ Research is the timed job system the earlier sections ask for: a graph with visi
 |---|---|---|---:|---:|---|
 | Rock survey | | 20 Cinderite | | 5 | +10% ore |
 | Furnace notes | | 20 Mossiron | | 10 | Refining takes 10% less time |
-| Night shift | Rock survey | 30 Mossiron | 10 | 20 | +1 h of time away |
+| Night shift | Rock survey | 30 Mossiron | 10 | 20 | +2 h of time away |
 | Hardened tips | Rock survey | 30 Palecopper | | 30 | +10% pickaxe damage |
 | Tally boards | Furnace notes | 40 Palecopper | | 30 | +10% XP |
 | Gear charts | Furnace notes | 30 Gloomsilver | 20 | 45 | +15% Cogs |
-| Lamp relays | Night shift | 40 Rustvein | 30 | 60 | +1 h of time away |
+| Lamp relays | Night shift | 40 Rustvein | 30 | 60 | +2 h of time away |
 | Strata maps | Hardened tips, Tally boards | 40 Duskcobalt | | 90 | +15% ore |
 | Forge draught | Tally boards | 20 Kilnsteel | | 90 | Refining takes 10% less time |
 | Bit geometry | Hardened tips, Gear charts | 40 Starquartz | 40 | 120 | +15% pickaxe damage |
-| Long watch | Lamp relays, Strata maps | 20 Gravebrass | 60 | 180 | +1 h of time away |
+| Long watch | Lamp relays, Strata maps | 20 Gravebrass | 60 | 180 | +3 h of time away |
 | Hollow atlas | Strata maps, Forge draught, Bit geometry | 15 Crownmetal | 100 | 240 | +20% ore |
 
 - **Opening:** the Research screen opens at floor 4, or after a Reforge, and stays open.
 - **Queue:** up to three projects. Only the first makes progress. A queued project may need one queued ahead of it. A finished project's bonus applies at once.
 - **Price:** taken when a project joins the queue.
-- **Time:** follows the game's clock at twenty ticks a second, never the device clock. Time away counts at half pace, like the rest of the game, so a project takes twice as long away.
-- **Time away:** four hours count to begin with. Each of the three projects that raise it adds an hour, and Heirlooms can raise it further, to at most eight (`content/balance/progression.gd`). A project finished while away raises the limit from the next time away.
+- **Time:** follows the game's clock at twenty ticks a second, never the device clock. Time away is played at three quarters of its length, like the rest of the game, so a project takes a third longer away.
+- **Time away:** eight hours count to begin with, and fifteen with all three projects that raise it (sixteen with the Night Lantern). A project finished while away raises the limit from the next time away.
 - **Cancelling:** takes a second tap. Progress is lost, queued projects that need the cancelled one are cancelled too, and the price returns. A price paid before the last Reforge does not return, so bars cannot be carried through a Reforge in the queue.
 - **Reforge:** keeps finished research, the queue and progress.
 - **Speed-ups:** none are sold or offered.
@@ -1440,3 +1440,23 @@ hours=4`: the hands-off player reaches floor 30 in 67.7 minutes and the active
 player in 50.4, both inside the target. Under the default 10 minute stall limit
 every seed gives up at floor 27, mostly at a guardian, so the report shows the
 run as out. These runs are one continuous sitting, not a day of short sessions.
+
+## 2026-12-04: Sixteen hours away
+
+This replaces the time-away numbers in "2026-11-30: longer time away" above.
+
+- **Limit:** eight hours count from the start. Night shift and Lamp relays add
+  two hours each, Long watch three and the Night Lantern one, for sixteen hours
+  at most. All of it is earned in play; nothing is sold.
+- **Pace:** 75% of the counted time is played out, at the game's normal twenty
+  ticks a second (was half pace). Eight hours away play as six, sixteen as
+  twelve. Being away pays well, playing pays more. Idle Bastion Marks follow
+  the same credited time.
+- **Report:** the return screen shows the time away, the time credited and the
+  percent, and names the limit when it cut the absence short.
+- **Catch-up:** absences of more than ten minutes of play are worked out in
+  coarse steps: mining runs at a measured rate and the other systems skip to
+  their next event. Sixteen hours take a few seconds; the result stays within a
+  few percent of tick-by-tick play.
+- The cap (`offline_seconds`, `offline_seconds_most`) and the 75%
+  (`offline_percent`) are balance constants in `content/balance/progression.gd`.

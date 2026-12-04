@@ -309,9 +309,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 							"crit": "3",
 							"rich": "2"
@@ -319,14 +317,14 @@
 						"slots": {
 							"meal": {
 								"id": "hearth_pie",
-								"left": 1800.0
+								"left": 300.0
 							}
 						},
 						"use_away": true
 					},
 					"label": "away",
-					"sha256": "da821397ada39f1531bbd5621da14e565ebc15cb3f01d4ecc484aa50347b21c5",
-					"view_sha256": "aec8c9cd3e44aab547dcfb71001e7062afb84ffcc1959c8d0f165b1c0dbbcba8"
+					"sha256": "e8ad4a8e328768372a3d3a3c78f3749b6b15e7ebb831bdec217ab51ed81d5ea9",
+					"view_sha256": "2b11637fc7dec33a6892ff868d1736a20c45e93b74aea5b9a9cbeebf41e55fdc"
 				}
 			]
 		},
@@ -361,9 +359,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 
 						},
@@ -403,9 +399,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 
 						},
@@ -445,9 +439,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 
 						},
@@ -487,9 +479,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 
 						},
@@ -529,9 +519,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 
 						},
@@ -541,7 +529,7 @@
 						"use_away": true
 					},
 					"label": "away",
-					"sha256": "183a9bac614a8162738c904c72c5bce6681f02c869758175ea8253c048fc3c50",
+					"sha256": "88a79238167e472218676adc2e76d089d24a246850b3fe95fa0cfe5ac419fb43",
 					"view_sha256": "4e4170bc2743b7277d59df0bd5735ced0fcec1afbd6bcf84ac982f6bc16e1ba3"
 				}
 			]
@@ -577,9 +565,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 
 						},
@@ -619,9 +605,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 
 						},
@@ -661,9 +645,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 
 						},
@@ -703,9 +685,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 
 						},
@@ -745,9 +725,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 
 						},
@@ -757,7 +735,7 @@
 						"use_away": true
 					},
 					"label": "away",
-					"sha256": "183a9bac614a8162738c904c72c5bce6681f02c869758175ea8253c048fc3c50",
+					"sha256": "88a79238167e472218676adc2e76d089d24a246850b3fe95fa0cfe5ac419fb43",
 					"view_sha256": "4e4170bc2743b7277d59df0bd5735ced0fcec1afbd6bcf84ac982f6bc16e1ba3"
 				}
 			]
@@ -1076,9 +1054,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 							"crit": "3",
 							"rich": "2"
@@ -1086,14 +1062,14 @@
 						"slots": {
 							"meal": {
 								"id": "hearth_pie",
-								"left": 1800.0
+								"left": 300.0
 							}
 						},
 						"use_away": true
 					},
 					"label": "away",
-					"sha256": "cd658c8d087f58504dbeed0424cfbfa978a19e181049424df97c309614f9cd2b",
-					"view_sha256": "f4e245229b49d189a0bb43318e79741a76dcaf3051c61d2607801ea9318dc7e0"
+					"sha256": "08502210fccaceb0422e2b20e2f7804407b3a65f1203181a884f445f4fa1058c",
+					"view_sha256": "5e16ca96756047f905f3b082f91b63bc487e169cb10e5acda35f48dd6908e518"
 				}
 			]
 		},
@@ -1405,9 +1381,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 							"crit": "3",
 							"rich": "2"
@@ -1415,14 +1389,14 @@
 						"slots": {
 							"meal": {
 								"id": "hearth_pie",
-								"left": 1800.0
+								"left": 300.0
 							}
 						},
 						"use_away": true
 					},
 					"label": "away",
-					"sha256": "da821397ada39f1531bbd5621da14e565ebc15cb3f01d4ecc484aa50347b21c5",
-					"view_sha256": "aec8c9cd3e44aab547dcfb71001e7062afb84ffcc1959c8d0f165b1c0dbbcba8"
+					"sha256": "e8ad4a8e328768372a3d3a3c78f3749b6b15e7ebb831bdec217ab51ed81d5ea9",
+					"view_sha256": "2b11637fc7dec33a6892ff868d1736a20c45e93b74aea5b9a9cbeebf41e55fdc"
 				}
 			]
 		},
@@ -1734,9 +1708,7 @@
 
 							}
 						],
-						"queue": [
-
-						],
+						"queue": [],
 						"rolls": {
 							"crit": "3",
 							"rich": "2"
@@ -1744,14 +1716,14 @@
 						"slots": {
 							"meal": {
 								"id": "hearth_pie",
-								"left": 1800.0
+								"left": 300.0
 							}
 						},
 						"use_away": true
 					},
 					"label": "away",
-					"sha256": "da821397ada39f1531bbd5621da14e565ebc15cb3f01d4ecc484aa50347b21c5",
-					"view_sha256": "aec8c9cd3e44aab547dcfb71001e7062afb84ffcc1959c8d0f165b1c0dbbcba8"
+					"sha256": "e8ad4a8e328768372a3d3a3c78f3749b6b15e7ebb831bdec217ab51ed81d5ea9",
+					"view_sha256": "2b11637fc7dec33a6892ff868d1736a20c45e93b74aea5b9a9cbeebf41e55fdc"
 				}
 			]
 		}

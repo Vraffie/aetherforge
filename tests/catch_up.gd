@@ -33,7 +33,7 @@ func _gain(s, before: Dictionary) -> Dictionary:
 	return gain
 
 func _job(ticks: int) -> Dictionary:
-	return {"seconds": ticks / 20, "left": ticks, "done": false, "engine": {}}
+	return {"seconds": ticks / 20, "ticks": ticks, "away": ticks / 20, "counted": ticks / 20, "percent": 100, "left": ticks, "done": false, "engine": {}}
 
 func _initialize() -> void:
 	var codec := Save.new()

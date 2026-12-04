@@ -1,4 +1,5 @@
 extends SceneTree
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 # Bastion runs: their states, saving and resuming them exactly, saves whose run
 # cannot be used, payouts, the enemy limit and the order of time.
 const Game = preload("res://simulation/game.gd")
@@ -859,7 +860,9 @@ func _idle_through_catch_up() -> void:
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],100)
 	var codec = preload("res://persistence/excavation_save.gd").new()
 	var seconds: int = codec.catch_up(s, 1000, 1000 + 3600)
-	check(seconds == 3600 and s.bastion.marks() == Bastion.idle_marks(3600, 100, 1), "an hour away pays the idle Marks (%d)" % s.bastion.marks())
+	# Idle Marks follow the credited time: offline_percent of the hour.
+	var credited: int = 3600 * ProgressionBalance.offline_percent / 100
+	check(seconds == credited and s.bastion.marks() == Bastion.idle_marks(credited, 100, 1), "an hour away pays the idle Marks (%d)" % s.bastion.marks())
 	var after: int = s.bastion.marks()
 	codec.catch_up(s, 1000, 1000 + 3600)
 	check(s.bastion.marks() == after, "the same time away is paid once")

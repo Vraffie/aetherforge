@@ -64,6 +64,7 @@ const FINE_TICKS: int = 12000
 
 # Marks the last finished catch-up paid for the closed-app time.
 var idle_marks_last: int = 0
+const TICKS_PER_SECOND: int = 20
 
 func catch_up(ctx:Context, saved_at: int, now: int) -> int:
 	var job := start_catch_up(ctx, saved_at, now)
@@ -74,13 +75,19 @@ func catch_up(ctx:Context, saved_at: int, now: int) -> int:
 # caught up in between, so it must not be saved or played until then.
 
 func start_catch_up(ctx:Context, saved_at: int, now: int) -> Dictionary:
-	if not ctx.ready():return {"seconds":0,"left":0,"done":true}
+	if not ctx.ready():return {"seconds":0,"ticks":0,"away":0,"counted":0,"percent":100,"left":0,"done":true}
 	var start := maxi(_accounted_until, saved_at)
 	_accounted_until = maxi(start, now)
-	var seconds := clampi(_accounted_until - start, 0, int(ctx.clock().get("limit",0)))
+	var away := _accounted_until - start
+	var reading: Dictionary = ctx.clock()
+	var counted := clampi(away, 0, int(reading.get("limit",0)))
+	var percent := clampi(int(reading.get("percent",100)), 1, 100)
+	# Only part of the counted time is played out, at the game's twenty ticks a
+	# second: "seconds" is the play time credited, "ticks" the same in ticks.
+	var ticks := counted * TICKS_PER_SECOND * percent / 100
 	# Provisions rest while away unless meals are allowed to work then.
 	ctx.away(true)
-	var job := {"seconds": seconds, "left": seconds*10, "done": false}
+	var job := {"seconds": ticks / TICKS_PER_SECOND, "ticks": ticks, "away": away, "counted": counted, "percent": percent, "left": ticks, "done": false}
 	# Short absences are played tick by tick; longer ones in coarse steps.
 	if job.left > FINE_TICKS:
 		job.engine = {}
@@ -108,7 +115,7 @@ func step_catch_up(ctx:Context, job: Dictionary, ticks: int) -> bool:
 		job.left -= batch
 	if job.left == 0:
 		ctx.away(false)
-		ctx.credit_away(job.seconds*10)
+		ctx.credit_away(job.ticks)
 		idle_marks_last = ctx.idle(job.seconds)
 		job.done = true
 	return job.done

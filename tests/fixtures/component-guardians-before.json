@@ -6,7 +6,7 @@
 			"name": "ready",
 			"trace": [
 				{
-					"ceiling": 9,
+					"ceiling": 9.0,
 					"guardians": {
 						"beaten": 2.0,
 						"cooldown": 0.0,
@@ -20,7 +20,7 @@
 					"sha256": "5f9c5f4942f7a37c444b47ec180df890319a084b039783f63fbb762a512a825d"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -34,7 +34,7 @@
 					"sha256": "49cea62d36f8455d8c947246fb633a57f4959598d39e4ba6d7c4a500210e0384"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -48,7 +48,7 @@
 					"sha256": "60c84bed4268719d50191e81729020df9bf106c95fbfba125ec8d1ed7fc5bad7"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -62,7 +62,7 @@
 					"sha256": "93882b483da688edb20da24aadaecc0bee31ade9d2754c4325860937a102f54c"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -73,7 +73,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "867681cfdf3c20edc81a84636fd8844260d59b7f486a49c992106e973dbabca2"
+					"sha256": "b8d2aac33b11ba58767fb85e5a5412c917d19116a58def25904381750a181e52"
 				}
 			]
 		},
@@ -82,7 +82,7 @@
 			"name": "fighting",
 			"trace": [
 				{
-					"ceiling": 9,
+					"ceiling": 9.0,
 					"guardians": {
 						"beaten": 2.0,
 						"cooldown": 0.0,
@@ -96,7 +96,7 @@
 					"sha256": "79b5b44d5b762828fc17b96d4bb7ec6e3e0bc6e72c5ce1467c5c0e3527c03f19"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -110,7 +110,7 @@
 					"sha256": "49cea62d36f8455d8c947246fb633a57f4959598d39e4ba6d7c4a500210e0384"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -124,7 +124,7 @@
 					"sha256": "60c84bed4268719d50191e81729020df9bf106c95fbfba125ec8d1ed7fc5bad7"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -138,7 +138,7 @@
 					"sha256": "93882b483da688edb20da24aadaecc0bee31ade9d2754c4325860937a102f54c"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -149,7 +149,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "867681cfdf3c20edc81a84636fd8844260d59b7f486a49c992106e973dbabca2"
+					"sha256": "b8d2aac33b11ba58767fb85e5a5412c917d19116a58def25904381750a181e52"
 				}
 			]
 		},
@@ -158,7 +158,7 @@
 			"name": "cooldown",
 			"trace": [
 				{
-					"ceiling": 9,
+					"ceiling": 9.0,
 					"guardians": {
 						"beaten": 2.0,
 						"cooldown": 10.0,
@@ -172,7 +172,7 @@
 					"sha256": "14208e41caece6ba7dea0769c8dc35c3e68808c01ca45d6752d8bf18eb833c9a"
 				},
 				{
-					"ceiling": 9,
+					"ceiling": 9.0,
 					"guardians": {
 						"beaten": 2.0,
 						"cooldown": 0.0,
@@ -186,7 +186,7 @@
 					"sha256": "7ea3bec3435caedcd3f629d775a6feca01b32bb28fc60d9ea425cb996bb201f9"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -200,7 +200,7 @@
 					"sha256": "60c84bed4268719d50191e81729020df9bf106c95fbfba125ec8d1ed7fc5bad7"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -214,7 +214,7 @@
 					"sha256": "93882b483da688edb20da24aadaecc0bee31ade9d2754c4325860937a102f54c"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -225,7 +225,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "867681cfdf3c20edc81a84636fd8844260d59b7f486a49c992106e973dbabca2"
+					"sha256": "b8d2aac33b11ba58767fb85e5a5412c917d19116a58def25904381750a181e52"
 				}
 			]
 		},
@@ -234,7 +234,7 @@
 			"name": "missing",
 			"trace": [
 				{
-					"ceiling": 9,
+					"ceiling": 9.0,
 					"guardians": {
 						"beaten": 2.0,
 						"cooldown": 0.0,
@@ -248,7 +248,7 @@
 					"sha256": "5f9c5f4942f7a37c444b47ec180df890319a084b039783f63fbb762a512a825d"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -262,7 +262,7 @@
 					"sha256": "49cea62d36f8455d8c947246fb633a57f4959598d39e4ba6d7c4a500210e0384"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -276,7 +276,7 @@
 					"sha256": "60c84bed4268719d50191e81729020df9bf106c95fbfba125ec8d1ed7fc5bad7"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -290,7 +290,7 @@
 					"sha256": "93882b483da688edb20da24aadaecc0bee31ade9d2754c4325860937a102f54c"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -301,7 +301,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "867681cfdf3c20edc81a84636fd8844260d59b7f486a49c992106e973dbabca2"
+					"sha256": "b8d2aac33b11ba58767fb85e5a5412c917d19116a58def25904381750a181e52"
 				}
 			]
 		},
@@ -328,7 +328,7 @@
 			"name": "all-beaten",
 			"trace": [
 				{
-					"ceiling": 30,
+					"ceiling": 30.0,
 					"guardians": {
 						"beaten": 10.0,
 						"cooldown": 0.0,
@@ -342,7 +342,7 @@
 					"sha256": "67bb22ed1083fcb95223baf6014173e7536cb7235ae1da50cc0a2cf375d2e084"
 				},
 				{
-					"ceiling": 30,
+					"ceiling": 30.0,
 					"guardians": {
 						"beaten": 10.0,
 						"cooldown": 0.0,
@@ -357,7 +357,7 @@
 					"sha256": "bb43de9c3c835db07c189631c9a84cf2c0fd178ae55396951caba6140793a045"
 				},
 				{
-					"ceiling": 30,
+					"ceiling": 30.0,
 					"guardians": {
 						"beaten": 10.0,
 						"cooldown": 0.0,
@@ -372,7 +372,7 @@
 					"sha256": "3c45f98a027278338620f0599e8b4c52ae1ff347affe35a79b86c5684e836953"
 				},
 				{
-					"ceiling": 30,
+					"ceiling": 30.0,
 					"guardians": {
 						"beaten": 10.0,
 						"cooldown": 0.0,
@@ -387,7 +387,7 @@
 					"sha256": "dfc5aeb3dbe93034cb67beb72d277ca6a541034487baa30a7d825a5a919d62c0"
 				},
 				{
-					"ceiling": 30,
+					"ceiling": 30.0,
 					"guardians": {
 						"beaten": 10.0,
 						"cooldown": 0.0,
@@ -399,7 +399,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "1620.0",
-					"sha256": "853a5da541061198133443909942226020e17853cc6f27cb2c87a08c0630387c"
+					"sha256": "0b8c06616e33ce75ff4ee8bc5fefb6aea7c89899ac6898bb24273f9e00593fc8"
 				}
 			]
 		},
@@ -408,7 +408,7 @@
 			"name": "legacy-pass",
 			"trace": [
 				{
-					"ceiling": 21,
+					"ceiling": 21.0,
 					"guardians": {
 						"beaten": 6.0,
 						"cooldown": 0.0,
@@ -422,7 +422,7 @@
 					"sha256": "fee5242e1ac06547e3840024ac1870b9b4bb096f53d93030aaec7ee48b6f4d89"
 				},
 				{
-					"ceiling": 21,
+					"ceiling": 21.0,
 					"guardians": {
 						"beaten": 6.0,
 						"cooldown": 0.0,
@@ -436,7 +436,7 @@
 					"sha256": "758b5f59bab99325d1e02312aedd95c6bb943b6a99983f65f1ad049d692c2ec2"
 				},
 				{
-					"ceiling": 21,
+					"ceiling": 21.0,
 					"guardians": {
 						"beaten": 6.0,
 						"cooldown": 0.0,
@@ -450,7 +450,7 @@
 					"sha256": "f79428180d7c23e97e26ebd788430a4ed8d6dcda017a06d98e7512ea232262cc"
 				},
 				{
-					"ceiling": 21,
+					"ceiling": 21.0,
 					"guardians": {
 						"beaten": 6.0,
 						"cooldown": 0.0,
@@ -464,7 +464,7 @@
 					"sha256": "b0646db758578b92688be28e2ffa708555cbaa8a1747d35e1459f8e9c370b2c0"
 				},
 				{
-					"ceiling": 21,
+					"ceiling": 21.0,
 					"guardians": {
 						"beaten": 6.0,
 						"cooldown": 0.0,
@@ -475,7 +475,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "2340.0",
-					"sha256": "8dc41befe1a4ae1e96d39cf7ead19277321f47f5c4c99ecab37407b35e6d5653"
+					"sha256": "0eee49dead5e860a42a73fe76371885ec892ea7421d3bf7544f5f861f10caab4"
 				}
 			]
 		}

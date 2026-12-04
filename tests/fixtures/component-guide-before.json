@@ -56,7 +56,7 @@
 					},
 					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
 					"label": "away",
-					"sha256": "b18f8121258ef86392355c1125a6b8b0c5f44855cff8d248dacb50129ee6da08"
+					"sha256": "cb531341ac872fa733641584babcd3d08bffe167e335d4e86a9131e44470a9cf"
 				}
 			]
 		},
@@ -115,7 +115,7 @@
 					},
 					"instruction": "",
 					"label": "away",
-					"sha256": "9683e45bce31d7c074e11413500fca553c6a262e097256640c3c807ac8ed9447"
+					"sha256": "53f30a3517863b7b594c435447cf7441ebe96774463c98debf8d0a5afc3b6b87"
 				}
 			]
 		},
@@ -174,7 +174,7 @@
 					},
 					"instruction": "",
 					"label": "away",
-					"sha256": "9683e45bce31d7c074e11413500fca553c6a262e097256640c3c807ac8ed9447"
+					"sha256": "53f30a3517863b7b594c435447cf7441ebe96774463c98debf8d0a5afc3b6b87"
 				}
 			]
 		},
@@ -233,7 +233,7 @@
 					},
 					"instruction": "",
 					"label": "away",
-					"sha256": "9683e45bce31d7c074e11413500fca553c6a262e097256640c3c807ac8ed9447"
+					"sha256": "53f30a3517863b7b594c435447cf7441ebe96774463c98debf8d0a5afc3b6b87"
 				}
 			]
 		},
@@ -292,7 +292,7 @@
 					},
 					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
 					"label": "away",
-					"sha256": "b18f8121258ef86392355c1125a6b8b0c5f44855cff8d248dacb50129ee6da08"
+					"sha256": "cb531341ac872fa733641584babcd3d08bffe167e335d4e86a9131e44470a9cf"
 				}
 			]
 		},
@@ -351,7 +351,7 @@
 					},
 					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
 					"label": "away",
-					"sha256": "b18f8121258ef86392355c1125a6b8b0c5f44855cff8d248dacb50129ee6da08"
+					"sha256": "cb531341ac872fa733641584babcd3d08bffe167e335d4e86a9131e44470a9cf"
 				}
 			]
 		},
@@ -410,7 +410,7 @@
 					},
 					"instruction": "",
 					"label": "away",
-					"sha256": "9683e45bce31d7c074e11413500fca553c6a262e097256640c3c807ac8ed9447"
+					"sha256": "53f30a3517863b7b594c435447cf7441ebe96774463c98debf8d0a5afc3b6b87"
 				}
 			]
 		}
