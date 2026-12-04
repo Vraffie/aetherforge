@@ -108,7 +108,7 @@
 				{
 					"away": 1200.0,
 					"label": "away",
-					"sha256": "e9b10baafdebec19dfd5b1331e2f2f65c8fa29c5f75bee5a658e1b92eed1ea65",
+					"sha256": "b14e5a538bfcba0557f7cd4ed7b9814c9a1e2c701536359647c9bfe498ee6309",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,
@@ -239,7 +239,7 @@
 				{
 					"away": 1200.0,
 					"label": "away",
-					"sha256": "ee735ac4ab82bfaa6a2961652d263078d0ce537424e5fbebf5c606d92ad1b6e0",
+					"sha256": "5f19938c7f00247cbe676b69df7d3da508fa478f3e40b19374e3b20414dc72bb",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,

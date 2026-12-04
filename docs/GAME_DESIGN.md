@@ -631,7 +631,7 @@ inside the optional `ventures` field.
 |---|---|---|
 | Challenges | first guardian | Trials, task board, events, seasons |
 | Mastery | third guardian | World 1 mastery |
-| Records | first guardian | Completion checklist, achievements, milestones, run history, acquisition log |
+| Records | first guardian | Completion checklist, achievements, milestones, Chronicle (run history and time away), acquisition log |
 
 - **Trials**: five restricted runs, one at a time. A trial opens once its floor
   has been reached, counts only rocks broken on that floor or deeper, and has a
@@ -1460,3 +1460,8 @@ This replaces the time-away numbers in "2026-11-30: longer time away" above.
   few percent of tick-by-tick play.
 - The cap (`offline_seconds`, `offline_seconds_most`) and the 75%
   (`offline_percent`) are balance constants in `content/balance/progression.gd`.
+- **Chronicle:** every absence of a minute or more adds one line to the
+  Chronicle (the Records log that was called Run history): time away, time
+  credited, the percent and the main gains, for example "Away 16h00, 12h00
+  credited at 75%: +1.2m ore, +3.4k bars, +340 Cogs". Nothing is refined or
+  crafted for the player while away beyond what already runs on its own.

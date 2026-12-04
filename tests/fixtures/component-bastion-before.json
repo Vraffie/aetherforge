@@ -413,7 +413,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "9bf9fa5df2fa4f8b024475d22b04f2138dcd472ba40a131438507d8dc5db35be"
+					"sha256": "86c0d026db8a8d3a48dcb12fe434bcb2141aa761d9b22d6b974d02fbef38e421"
 				}
 			]
 		},
@@ -829,7 +829,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "9bf9fa5df2fa4f8b024475d22b04f2138dcd472ba40a131438507d8dc5db35be"
+					"sha256": "86c0d026db8a8d3a48dcb12fe434bcb2141aa761d9b22d6b974d02fbef38e421"
 				}
 			]
 		},
@@ -1322,7 +1322,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "c0d09791a71602d918108e0d64d9511971ddacbda54cabd9c9f05cb0df8ddbaf"
+					"sha256": "b2d960c4a2627c7326321a86ec5497912c7343076373a960afca844b13696f53"
 				}
 			]
 		},
@@ -1695,7 +1695,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "b0887b48392bd2b8d24afd02329fffec2201dc04d5105ff566e3e9ad69b8c4b9"
+					"sha256": "4b12e75de8a5df3e05763bb8df444226d372cac72c5e3ca9540fd28915bc6b8a"
 				}
 			]
 		},
@@ -2068,7 +2068,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "b2c1a4027dd4c436b34ad3542e8b4a8dce2088aeabf451b3692843e05d0c253b"
+					"sha256": "47488b2e4034458d11901153d82f992b36752aac89c7adf8580004b92f86b43b"
 				}
 			]
 		},
@@ -2441,7 +2441,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "b2c1a4027dd4c436b34ad3542e8b4a8dce2088aeabf451b3692843e05d0c253b"
+					"sha256": "47488b2e4034458d11901153d82f992b36752aac89c7adf8580004b92f86b43b"
 				}
 			]
 		},
@@ -2857,7 +2857,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "f470dcae6ff151f1136277f14a0e3bed395b0d5a754265b37d86fbc701be3c61"
+					"sha256": "e25b2e45fadc5b79c470c23ca6567d03e1f54ff2aa01ece45115c2c02f6c8c52"
 				}
 			]
 		},

@@ -22,7 +22,7 @@ var _seasons: Dictionary = {} # Season id to events claimed for it.
 var _honours: Array[String] = [] # Season rewards claimed.
 var _contracts: int = 0 # Filled ones; the Market forgets them at a Reforge.
 var _logged_run: int = 0 # The last Bastion run written to the history.
-var _runs: Array[String] = [] # Run history, oldest first.
+var _runs: Array[String] = [] # The Chronicle: runs, trials, Reforges and time away, oldest first.
 var _totals: Dictionary = {} # Effect to total, worked out from the above.
 var _currency: Currency
 var _note_callback: Callable

@@ -20,5 +20,10 @@ func advance_away(wanted:int,most:int,engine:Dictionary)->int:return int(_ports.
 func credit_away(ticks:int)->void:
 	if has("credit_away"):_ports.credit_away.call(ticks)
 func idle(seconds:int)->int:return int(_ports.idle.call(seconds)) if has("idle") else 0
+# The main holdings, to compare before and after time away. Empty without the port.
+func holdings()->Dictionary:return _ports.holdings.call() if has("holdings") else {}
+# Records a finished absence in the Chronicle.
+func chronicle(job:Dictionary)->void:
+	if has("chronicle"):_ports.chronicle.call(job)
 func copy_file(from:String,to:String)->bool:return has("copy") and _ports.copy.call(from,to)==true
 func move_file(from:String,to:String)->bool:return has("move") and _ports.move.call(from,to)==true

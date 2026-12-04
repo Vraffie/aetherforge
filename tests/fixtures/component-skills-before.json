@@ -54,7 +54,7 @@
 					"damage": 8.0,
 					"label": "away",
 					"points": 1.0,
-					"sha256": "1f13bb1880c8e40eb59d863c6e9f0631cd30430fa01a06297064bf5e159d1a21",
+					"sha256": "ce54946ba8e54a570a58ba0e0724ee0e9699c2636ef5247a23bc63934c146a25",
 					"tree": [
 						"spark",
 						"quiet",
@@ -115,7 +115,7 @@
 					"damage": 8.0,
 					"label": "away",
 					"points": 1.0,
-					"sha256": "1f13bb1880c8e40eb59d863c6e9f0631cd30430fa01a06297064bf5e159d1a21",
+					"sha256": "ce54946ba8e54a570a58ba0e0724ee0e9699c2636ef5247a23bc63934c146a25",
 					"tree": [
 						"spark",
 						"quiet",
@@ -208,7 +208,7 @@
 					"damage": 8.0,
 					"label": "away",
 					"points": 1.0,
-					"sha256": "1f13bb1880c8e40eb59d863c6e9f0631cd30430fa01a06297064bf5e159d1a21",
+					"sha256": "ce54946ba8e54a570a58ba0e0724ee0e9699c2636ef5247a23bc63934c146a25",
 					"tree": [
 						"spark",
 						"quiet",
@@ -272,7 +272,7 @@
 					"damage": 8.0,
 					"label": "away",
 					"points": 1.0,
-					"sha256": "922403e5df77a53eb4e6803545d64864fed48c8388b5eef3b0f19c455482acaa",
+					"sha256": "3fbe07bfbe51d4fafbe7b32676b65892c47624a52a728e456c544666124722cf",
 					"tree": [
 						"quiet",
 						"spark",

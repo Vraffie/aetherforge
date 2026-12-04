@@ -847,7 +847,52 @@ static func save_context(factory:Callable,source=null,copy:Callable=Callable(),m
 			var paid:int=source.bastion.idle_gain(seconds)
 			source.stats.add("marks",paid)
 			return paid
+		ports["holdings"]=func():return away_holdings(source)
+		ports["chronicle"]=func(job):
+			if int(job.get("away",0))>=AWAY_CHRONICLE_SECONDS and job.get("before") is Dictionary:
+				source.ventures.goals.record_run(away_line(job,job.before,away_holdings(source)))
 	return SaveContext.new(ports)
+
+# Time away shorter than this leaves no Chronicle entry.
+const AWAY_CHRONICLE_SECONDS:int=60
+const AWAY_LINE_LIMIT:int=80
+
+# The main things time away adds, before and after it is played out.
+static func away_holdings(source)->Dictionary:
+	var ore:float=0.0
+	for amount in source.mining.ores():ore+=float(amount)
+	var bars:float=0.0
+	for amount in source.refinery.stock():bars+=float(amount)
+	return {"ore":ore,"bars":bars,"cogs":float(source.automata.cogs()),"marks":float(source.bastion.marks()),"deepest":float(source.mining.deepest())}
+
+# The Chronicle line for one absence, at most AWAY_LINE_LIMIT characters:
+# "Away 16h00, 12h00 credited at 75%: +1.2m ore, +3.4k bars, +340 Cogs".
+# Gains that do not fit are left out whole.
+static func away_line(job:Dictionary,before:Dictionary,after:Dictionary)->String:
+	var line:String="Away %s, %s credited at %d%%" % [_away_clock(int(job.get("away",0))),_away_clock(int(job.get("seconds",0))),int(job.get("percent",100))]
+	var parts:Array[String]=[]
+	for entry in [["ore","ore"],["bars","bars"],["cogs","Cogs"],["marks","Marks"],["deepest","floors deeper"]]:
+		var gained:float=float(after.get(entry[0],0.0))-float(before.get(entry[0],0.0))
+		if gained>=1.0:parts.append("+%s %s" % [_away_amount(gained),entry[1]])
+	if parts.is_empty():return (line+": nothing gained").left(AWAY_LINE_LIMIT)
+	var text:String=line+": "+parts[0]
+	for index in range(1,parts.size()):
+		if (text+", "+parts[index]).length()>AWAY_LINE_LIMIT:break
+		text+=", "+parts[index]
+	return text.left(AWAY_LINE_LIMIT)
+
+static func _away_clock(seconds:int)->String:
+	var minutes:int=maxi(seconds,0)/60
+	return "%dh%02d" % [minutes/60,minutes%60]
+
+static func _away_amount(value:float)->String:
+	if value<1000.0:return "%d" % int(value)
+	for entry in [[1e12,"t"],[1e9,"b"],[1e6,"m"],[1e3,"k"]]:
+		if value>=entry[0]:
+			var scaled:float=value/entry[0]
+			if scaled>=1000.0:return "%.1e" % value
+			return "%d%s" % [int(scaled),entry[1]] if scaled>=100.0 else "%.1f%s" % [scaled,entry[1]]
+	return "%d" % int(value)
 
 static func save_ready(source)->bool:
 	if source==null:return false

@@ -73,7 +73,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "b8d2aac33b11ba58767fb85e5a5412c917d19116a58def25904381750a181e52"
+					"sha256": "7c91e4d4e5fd36e03cc35a2a3a5e498e70699694b8e5e260b232af815a59679a"
 				}
 			]
 		},
@@ -149,7 +149,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "b8d2aac33b11ba58767fb85e5a5412c917d19116a58def25904381750a181e52"
+					"sha256": "7c91e4d4e5fd36e03cc35a2a3a5e498e70699694b8e5e260b232af815a59679a"
 				}
 			]
 		},
@@ -225,7 +225,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "b8d2aac33b11ba58767fb85e5a5412c917d19116a58def25904381750a181e52"
+					"sha256": "7c91e4d4e5fd36e03cc35a2a3a5e498e70699694b8e5e260b232af815a59679a"
 				}
 			]
 		},
@@ -301,7 +301,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "b8d2aac33b11ba58767fb85e5a5412c917d19116a58def25904381750a181e52"
+					"sha256": "7c91e4d4e5fd36e03cc35a2a3a5e498e70699694b8e5e260b232af815a59679a"
 				}
 			]
 		},
@@ -399,7 +399,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "1620.0",
-					"sha256": "0b8c06616e33ce75ff4ee8bc5fefb6aea7c89899ac6898bb24273f9e00593fc8"
+					"sha256": "af8bdce14b5ecedab477746ce9c5ffbceff8827e4d650bc6454dca2a29cd4f79"
 				}
 			]
 		},
@@ -475,7 +475,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "2340.0",
-					"sha256": "0eee49dead5e860a42a73fe76371885ec892ea7421d3bf7544f5f861f10caab4"
+					"sha256": "cc717252b24542ee33d51e06f21bab4e3294a2ebb35be82f10d49b137571c380"
 				}
 			]
 		}

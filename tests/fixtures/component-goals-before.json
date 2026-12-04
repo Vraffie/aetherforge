@@ -181,7 +181,8 @@
 						},
 						"runs": [
 							"Trial Bare Hands: passed with 0:03 left",
-							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00"
+							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00",
+							"Away 0h01, 0h00 credited at 75%: nothing gained"
 						],
 						"seasons": {
 							"season_ember": "1"
@@ -194,7 +195,7 @@
 						}
 					},
 					"label": "away",
-					"sha256": "389fe065fe2b0b7967f9bb024ff32200a4d4821a03f91ed095e31ec97f8c2a82"
+					"sha256": "35937f3c5e41df8cc58c8bb0518430bc6d4120f6bf32ba0a3609222e7f1770eb"
 				}
 			]
 		},
@@ -364,7 +365,8 @@
 
 						},
 						"runs": [
-							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00"
+							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00",
+							"Away 0h01, 0h00 credited at 75%: nothing gained"
 						],
 						"seasons": {
 
@@ -377,7 +379,7 @@
 						}
 					},
 					"label": "away",
-					"sha256": "73703b489830bdb20b82ed394a5de8d86d808c9b02ebaec6614c74f3f63438eb"
+					"sha256": "cf722957e3284134170211988deffcda6d11e0cd944edd1a8fd8860fcd414550"
 				}
 			]
 		},
@@ -547,7 +549,8 @@
 
 						},
 						"runs": [
-							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00"
+							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00",
+							"Away 0h01, 0h00 credited at 75%: nothing gained"
 						],
 						"seasons": {
 
@@ -560,7 +563,7 @@
 						}
 					},
 					"label": "away",
-					"sha256": "73703b489830bdb20b82ed394a5de8d86d808c9b02ebaec6614c74f3f63438eb"
+					"sha256": "cf722957e3284134170211988deffcda6d11e0cd944edd1a8fd8860fcd414550"
 				}
 			]
 		},
@@ -744,7 +747,8 @@
 						},
 						"runs": [
 							"Trial Bare Hands: passed with 0:03 left",
-							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00"
+							"Reforge 1: floor 30, level 30, +16 Temper, after 1:00",
+							"Away 0h01, 0h00 credited at 75%: nothing gained"
 						],
 						"seasons": {
 							"season_ember": "1"
@@ -757,7 +761,7 @@
 						}
 					},
 					"label": "away",
-					"sha256": "5bdd6cbd1759a4e76febc2031a209f7e6e8c3bc508ec6ec824ed541ad3ae8d8e"
+					"sha256": "48e03e806f5f4d48ce388a2687d726894a7d3eb014b757ab1c53ec0a3becd189"
 				}
 			]
 		}

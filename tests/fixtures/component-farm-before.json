@@ -323,7 +323,7 @@
 						"use_away": true
 					},
 					"label": "away",
-					"sha256": "e8ad4a8e328768372a3d3a3c78f3749b6b15e7ebb831bdec217ab51ed81d5ea9",
+					"sha256": "7d01165b20aa33a720148a7cec7e6d186cb2fa4e4eb7b2cab3390a0598aa6e90",
 					"view_sha256": "2b11637fc7dec33a6892ff868d1736a20c45e93b74aea5b9a9cbeebf41e55fdc"
 				}
 			]
@@ -529,7 +529,7 @@
 						"use_away": true
 					},
 					"label": "away",
-					"sha256": "88a79238167e472218676adc2e76d089d24a246850b3fe95fa0cfe5ac419fb43",
+					"sha256": "569be742063908114a9daec6d553bb2ba376f348a3e6f3d7001b0461701ce219",
 					"view_sha256": "4e4170bc2743b7277d59df0bd5735ced0fcec1afbd6bcf84ac982f6bc16e1ba3"
 				}
 			]
@@ -735,7 +735,7 @@
 						"use_away": true
 					},
 					"label": "away",
-					"sha256": "88a79238167e472218676adc2e76d089d24a246850b3fe95fa0cfe5ac419fb43",
+					"sha256": "569be742063908114a9daec6d553bb2ba376f348a3e6f3d7001b0461701ce219",
 					"view_sha256": "4e4170bc2743b7277d59df0bd5735ced0fcec1afbd6bcf84ac982f6bc16e1ba3"
 				}
 			]
@@ -1068,7 +1068,7 @@
 						"use_away": true
 					},
 					"label": "away",
-					"sha256": "08502210fccaceb0422e2b20e2f7804407b3a65f1203181a884f445f4fa1058c",
+					"sha256": "215f4dbe8eb14bea3e18afeb4b0c74544da90ddf3590a5f2a5bb16ddeb214d03",
 					"view_sha256": "5e16ca96756047f905f3b082f91b63bc487e169cb10e5acda35f48dd6908e518"
 				}
 			]
@@ -1395,7 +1395,7 @@
 						"use_away": true
 					},
 					"label": "away",
-					"sha256": "e8ad4a8e328768372a3d3a3c78f3749b6b15e7ebb831bdec217ab51ed81d5ea9",
+					"sha256": "7d01165b20aa33a720148a7cec7e6d186cb2fa4e4eb7b2cab3390a0598aa6e90",
 					"view_sha256": "2b11637fc7dec33a6892ff868d1736a20c45e93b74aea5b9a9cbeebf41e55fdc"
 				}
 			]
@@ -1722,7 +1722,7 @@
 						"use_away": true
 					},
 					"label": "away",
-					"sha256": "e8ad4a8e328768372a3d3a3c78f3749b6b15e7ebb831bdec217ab51ed81d5ea9",
+					"sha256": "7d01165b20aa33a720148a7cec7e6d186cb2fa4e4eb7b2cab3390a0598aa6e90",
 					"view_sha256": "2b11637fc7dec33a6892ff868d1736a20c45e93b74aea5b9a9cbeebf41e55fdc"
 				}
 			]

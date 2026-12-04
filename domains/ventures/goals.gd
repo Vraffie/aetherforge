@@ -236,6 +236,6 @@ static func _latest(lines: Array, empty: String) -> String:
 func _logs(s) -> Dictionary:
 	var _goal_state: Dictionary=state_view()
 	return _section("Logs", "Newest first.", [
-		_row("Run history", _latest(_goal_state.runs, "Finished Bastion runs, trials and Reforges are listed here.")),
+		_row("Chronicle", _latest(_goal_state.runs, "Finished Bastion runs, trials, Reforges and time away are listed here.")),
 		_row("Acquisition log", _latest(s.ventures.finds_view().history, "Finds and claimed rewards are listed here.")),
 	])

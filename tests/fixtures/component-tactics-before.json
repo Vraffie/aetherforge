@@ -3108,7 +3108,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "5d35ef167fc5fe5b3134ee851c9886447eb05fe8734048c856ad7e1f3ea7628b",
+					"sha256": "5f725916882f0de49d400fac582f1021ca986e6aafd6f332e53e6c85f2e9f47e",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,
@@ -7243,7 +7243,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "5a2984b1d09f65f0b9700d8de0ce430d5560f5478f1175dd7db1cac8ecf41c55",
+					"sha256": "508c53fb0e9a008df1db1fa88da9f3e2a24328c0eaf34b90bb94c88f6cfe3145",
 					"tactics": {
 						"cards": {
 							"longwatch": 1.0
@@ -11394,7 +11394,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "8f8bcb9c74c267ce12bfd4d38053bc2e020fcaa88a37faa80515110fdf3cd7ef",
+					"sha256": "f1e9baad618b66b982bebec94300a1c835fd10eb28e20bb6153861ab0e2efb36",
 					"tactics": {
 						"cards": {
 							"barbed": 1.0,
@@ -15696,7 +15696,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "2e56ec82e3d86b88041f29e8c4949417e62b4360bbf4fe42667686da175c08ec",
+					"sha256": "811a11d8acba674104f7ad004ce69c9214ba9fbe3f0cf644c2d1f53b9a18f820",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,
@@ -19929,7 +19929,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "9c928ee32b41c21bf6346415cdfb060c2885b59183f2bb5b7bfb5c4ae7b99370",
+					"sha256": "d806412344e3268a7c256cad8a1b616ff25b594372e21156fc254d3d6de3255f",
 					"tactics": {
 						"cards": {
 							"entrench": 3.0,
@@ -24097,7 +24097,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "26eee7d4c04dd2781edf693db4f44eafaf645ac994c847468687caa586188fc9",
+					"sha256": "e38dc6ea658a9e36bc4a538ab1e45a9e2535dd0bdfe3c1b14e707c092c1d5304",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,

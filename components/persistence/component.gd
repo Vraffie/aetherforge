@@ -88,6 +88,9 @@ func start_catch_up(ctx:Context, saved_at: int, now: int) -> Dictionary:
 	# Provisions rest while away unless meals are allowed to work then.
 	ctx.away(true)
 	var job := {"seconds": ticks / TICKS_PER_SECOND, "ticks": ticks, "away": away, "counted": counted, "percent": percent, "left": ticks, "done": false}
+	# What is held now, for the Chronicle entry when the absence is played out.
+	if ctx.has("holdings"):
+		job.before = ctx.holdings()
 	# Short absences are played tick by tick; longer ones in coarse steps.
 	if job.left > FINE_TICKS:
 		job.engine = {}
@@ -117,6 +120,7 @@ func step_catch_up(ctx:Context, job: Dictionary, ticks: int) -> bool:
 		ctx.away(false)
 		ctx.credit_away(job.ticks)
 		idle_marks_last = ctx.idle(job.seconds)
+		ctx.chronicle(job)
 		job.done = true
 	return job.done
 

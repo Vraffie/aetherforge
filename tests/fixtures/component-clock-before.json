@@ -20,6 +20,13 @@
 					"envelope": "f4b88d196bef4a0c093733c3b004cf7671dd0e304fa74a8e2887da58248ad3de",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": false,
 						"left": 763.0,
@@ -36,6 +43,13 @@
 					"envelope": "f4b88d196bef4a0c093733c3b004cf7671dd0e304fa74a8e2887da58248ad3de",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": false,
 						"left": 763.0,
@@ -49,9 +63,16 @@
 				},
 				{
 					"away": "900",
-					"envelope": "5586ffea38f9f0189c0a7e7454beb196cba31a1c732d39aaa3d2f2b279ece8ff",
+					"envelope": "3318aa38e483737db23e44c308c315fde9cd5bf99cf996dc5dd31f34cab88edf",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": true,
 						"left": 0.0,
@@ -60,27 +81,27 @@
 						"ticks": 900.0
 					},
 					"label": "finished",
-					"sha256": "7fb0549cbd60754a45e627cf8ab7482c9b5386adb36ad116d67c539ca134056d",
+					"sha256": "14acb2e04f3165b09e3ccb7c302db45675a55389936d8f9e327556cbd6c545d3",
 					"ticks": "961"
 				},
 				{
 					"away": "900",
-					"envelope": "67e72350e881be1f1286d343e81d8428bbe63d50b6d1b2d81d8aaa997ffaa9e0",
+					"envelope": "06ca97909927a0dcef39e0a049b511f2ec6f4b3f6c5bf40f1705362d4acedfb4",
 					"job": {
 
 					},
 					"label": "reforged",
-					"sha256": "3f59d177e412bd3067ca30534dbc301142dac216306a2913764ea9d2fa635e97",
+					"sha256": "5c66775d0575b18604df6cb21e052ad7898142385e5310cbdc609a5b8fe7f748",
 					"ticks": "961"
 				},
 				{
 					"away": "900",
-					"envelope": "67e72350e881be1f1286d343e81d8428bbe63d50b6d1b2d81d8aaa997ffaa9e0",
+					"envelope": "06ca97909927a0dcef39e0a049b511f2ec6f4b3f6c5bf40f1705362d4acedfb4",
 					"job": {
 
 					},
 					"label": "cursor-noop",
-					"sha256": "3f59d177e412bd3067ca30534dbc301142dac216306a2913764ea9d2fa635e97",
+					"sha256": "5c66775d0575b18604df6cb21e052ad7898142385e5310cbdc609a5b8fe7f748",
 					"ticks": "961"
 				}
 			]
@@ -104,6 +125,13 @@
 					"envelope": "063907e5fcbe77f0ac6541b9c0ce40bfda585045b248f0a3fc545cf9bca60f39",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": false,
 						"left": 763.0,
@@ -120,6 +148,13 @@
 					"envelope": "063907e5fcbe77f0ac6541b9c0ce40bfda585045b248f0a3fc545cf9bca60f39",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": false,
 						"left": 763.0,
@@ -133,9 +168,16 @@
 				},
 				{
 					"away": "3900",
-					"envelope": "9fb731da679d3bd9ccc65579977a948eead704ffbb530e93e2c10170d8ccf362",
+					"envelope": "c7948ecb684fef4365b6070693f8cf1ea7ec6e6af241595af6ba093487399355",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": true,
 						"left": 0.0,
@@ -144,27 +186,27 @@
 						"ticks": 900.0
 					},
 					"label": "finished",
-					"sha256": "7fb0549cbd60754a45e627cf8ab7482c9b5386adb36ad116d67c539ca134056d",
+					"sha256": "14acb2e04f3165b09e3ccb7c302db45675a55389936d8f9e327556cbd6c545d3",
 					"ticks": "12961"
 				},
 				{
 					"away": "3900",
-					"envelope": "8a60f1e91f84d6d18be52edc0fc4302264171a58e7617345f49641866e63d4fb",
+					"envelope": "57e895a34ca87d7da6e116608d599c01a425ca8a422c058d4ec56df86fa3813a",
 					"job": {
 
 					},
 					"label": "reforged",
-					"sha256": "028f5703653b46c146ebb80ff6aa6f5f0eda230ff29d52df1d80efaeaaeb89e6",
+					"sha256": "2346b745af4f333e966c8875212dc9c2c3c6e18229879bd676b823f41b7620da",
 					"ticks": "12961"
 				},
 				{
 					"away": "3900",
-					"envelope": "8a60f1e91f84d6d18be52edc0fc4302264171a58e7617345f49641866e63d4fb",
+					"envelope": "57e895a34ca87d7da6e116608d599c01a425ca8a422c058d4ec56df86fa3813a",
 					"job": {
 
 					},
 					"label": "cursor-noop",
-					"sha256": "028f5703653b46c146ebb80ff6aa6f5f0eda230ff29d52df1d80efaeaaeb89e6",
+					"sha256": "2346b745af4f333e966c8875212dc9c2c3c6e18229879bd676b823f41b7620da",
 					"ticks": "12961"
 				}
 			]
@@ -188,6 +230,13 @@
 					"envelope": "063907e5fcbe77f0ac6541b9c0ce40bfda585045b248f0a3fc545cf9bca60f39",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": false,
 						"left": 763.0,
@@ -204,6 +253,13 @@
 					"envelope": "063907e5fcbe77f0ac6541b9c0ce40bfda585045b248f0a3fc545cf9bca60f39",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": false,
 						"left": 763.0,
@@ -217,9 +273,16 @@
 				},
 				{
 					"away": "3900",
-					"envelope": "9fb731da679d3bd9ccc65579977a948eead704ffbb530e93e2c10170d8ccf362",
+					"envelope": "c7948ecb684fef4365b6070693f8cf1ea7ec6e6af241595af6ba093487399355",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": true,
 						"left": 0.0,
@@ -228,27 +291,27 @@
 						"ticks": 900.0
 					},
 					"label": "finished",
-					"sha256": "7fb0549cbd60754a45e627cf8ab7482c9b5386adb36ad116d67c539ca134056d",
+					"sha256": "14acb2e04f3165b09e3ccb7c302db45675a55389936d8f9e327556cbd6c545d3",
 					"ticks": "12961"
 				},
 				{
 					"away": "3900",
-					"envelope": "8a60f1e91f84d6d18be52edc0fc4302264171a58e7617345f49641866e63d4fb",
+					"envelope": "57e895a34ca87d7da6e116608d599c01a425ca8a422c058d4ec56df86fa3813a",
 					"job": {
 
 					},
 					"label": "reforged",
-					"sha256": "028f5703653b46c146ebb80ff6aa6f5f0eda230ff29d52df1d80efaeaaeb89e6",
+					"sha256": "2346b745af4f333e966c8875212dc9c2c3c6e18229879bd676b823f41b7620da",
 					"ticks": "12961"
 				},
 				{
 					"away": "3900",
-					"envelope": "8a60f1e91f84d6d18be52edc0fc4302264171a58e7617345f49641866e63d4fb",
+					"envelope": "57e895a34ca87d7da6e116608d599c01a425ca8a422c058d4ec56df86fa3813a",
 					"job": {
 
 					},
 					"label": "cursor-noop",
-					"sha256": "028f5703653b46c146ebb80ff6aa6f5f0eda230ff29d52df1d80efaeaaeb89e6",
+					"sha256": "2346b745af4f333e966c8875212dc9c2c3c6e18229879bd676b823f41b7620da",
 					"ticks": "12961"
 				}
 			]
@@ -272,6 +335,13 @@
 					"envelope": "d7f5c2f7697ed296bb08d68c89353ab5502ac883bc60aa38a5008f2c89b23b5f",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": false,
 						"left": 763.0,
@@ -288,6 +358,13 @@
 					"envelope": "d7f5c2f7697ed296bb08d68c89353ab5502ac883bc60aa38a5008f2c89b23b5f",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": false,
 						"left": 763.0,
@@ -301,9 +378,16 @@
 				},
 				{
 					"away": "1900",
-					"envelope": "5af68320efe79c17b91987fa40dda9365e53d1ce5364c7bbe3bcb1ea943fd163",
+					"envelope": "4e2d0f3a0d9b8e371105d94722600403432e56dd00e99ff49f9e353ebf823a75",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": true,
 						"left": 0.0,
@@ -312,27 +396,27 @@
 						"ticks": 900.0
 					},
 					"label": "finished",
-					"sha256": "7fb0549cbd60754a45e627cf8ab7482c9b5386adb36ad116d67c539ca134056d",
+					"sha256": "14acb2e04f3165b09e3ccb7c302db45675a55389936d8f9e327556cbd6c545d3",
 					"ticks": "1000000000000961"
 				},
 				{
 					"away": "1900",
-					"envelope": "eff50a5e9eebb6542d6e1e4a027712f99f7b1ca29693d3870bab361dc4f851c8",
+					"envelope": "21871c58b8de64b429554378f96b3103bca51d681ec9f398ff2a213d95902426",
 					"job": {
 
 					},
 					"label": "reforged",
-					"sha256": "bab9aa454bcd6858b7be067f7fa235e54da260007061847a696dbefb09766bb5",
+					"sha256": "30e08227df30c5f170877c2eebd5cd1c2082a5ba05acaae78f2d5385dfcde3cf",
 					"ticks": "1000000000000961"
 				},
 				{
 					"away": "1900",
-					"envelope": "eff50a5e9eebb6542d6e1e4a027712f99f7b1ca29693d3870bab361dc4f851c8",
+					"envelope": "21871c58b8de64b429554378f96b3103bca51d681ec9f398ff2a213d95902426",
 					"job": {
 
 					},
 					"label": "cursor-noop",
-					"sha256": "bab9aa454bcd6858b7be067f7fa235e54da260007061847a696dbefb09766bb5",
+					"sha256": "30e08227df30c5f170877c2eebd5cd1c2082a5ba05acaae78f2d5385dfcde3cf",
 					"ticks": "1000000000000961"
 				}
 			]
@@ -356,6 +440,13 @@
 					"envelope": "950a272e44acd7861d8966f72238c5a0ae23da60d045a5be2555d529e7c6cbf3",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": false,
 						"left": 763.0,
@@ -372,6 +463,13 @@
 					"envelope": "950a272e44acd7861d8966f72238c5a0ae23da60d045a5be2555d529e7c6cbf3",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": false,
 						"left": 763.0,
@@ -385,9 +483,16 @@
 				},
 				{
 					"away": "900",
-					"envelope": "130853bd22e3d75642d135aeea8f0441d61a8a1b44078cbcdb76cd6c26e745ef",
+					"envelope": "b7d70ba7d178ad8b7dd17f3e1e9234c74209ddea3c86c498f80df2a629f04a2d",
 					"job": {
 						"away": 60.0,
+						"before": {
+							"bars": 0.0,
+							"cogs": 0.0,
+							"deepest": 1.0,
+							"marks": 0.0,
+							"ore": 0.0
+						},
 						"counted": 60.0,
 						"done": true,
 						"left": 0.0,
@@ -396,27 +501,27 @@
 						"ticks": 900.0
 					},
 					"label": "finished",
-					"sha256": "7fb0549cbd60754a45e627cf8ab7482c9b5386adb36ad116d67c539ca134056d",
+					"sha256": "14acb2e04f3165b09e3ccb7c302db45675a55389936d8f9e327556cbd6c545d3",
 					"ticks": "1098"
 				},
 				{
 					"away": "900",
-					"envelope": "7bdf117f9abb50f61eda8ed24ee76743ba7e8e4669a20bc1489c25a2546938ec",
+					"envelope": "0a2c957d108210f18c28563643efc0ba8144b53f96360a34b870fe3460cb50ec",
 					"job": {
 
 					},
 					"label": "reforged",
-					"sha256": "43bd132dcb38e11a67c6cf1f1c34f248c43246d52863be5dd242de4cd5d48dc0",
+					"sha256": "af810d8ed8f1f6e0a08485d4d894488c6ca8e7d7a8a6da23ad5cf645affb96e6",
 					"ticks": "1098"
 				},
 				{
 					"away": "900",
-					"envelope": "7bdf117f9abb50f61eda8ed24ee76743ba7e8e4669a20bc1489c25a2546938ec",
+					"envelope": "0a2c957d108210f18c28563643efc0ba8144b53f96360a34b870fe3460cb50ec",
 					"job": {
 
 					},
 					"label": "cursor-noop",
-					"sha256": "43bd132dcb38e11a67c6cf1f1c34f248c43246d52863be5dd242de4cd5d48dc0",
+					"sha256": "af810d8ed8f1f6e0a08485d4d894488c6ca8e7d7a8a6da23ad5cf645affb96e6",
 					"ticks": "1098"
 				}
 			]
