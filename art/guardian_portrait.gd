@@ -23,6 +23,7 @@ var reduced_motion: bool = false:
 		reduced_motion = value
 		queue_redraw()
 var clock: float = 0.0
+var flash: float = 0.0 # 1 right after a hit, fades out. Reduced motion fades slower.
 var _since_frame: float = 0.0
 
 func _init() -> void:
@@ -34,6 +35,9 @@ func moving() -> bool:
 	return not reduced_motion and not defeated and is_visible_in_tree()
 
 func _process(delta: float) -> void:
+	if flash > 0.0:
+		flash = maxf(0.0, flash - delta / (0.9 if reduced_motion else 0.45))
+		queue_redraw()
 	if not moving():
 		return
 	clock = fmod(clock + delta, 3600.0)
@@ -45,6 +49,8 @@ func _process(delta: float) -> void:
 func show_guardian(index: int, cleared: bool = false, damage: float = 0.0) -> void:
 	if guardian == index and defeated == cleared and is_equal_approx(injury, damage):
 		return
+	if not cleared and index == guardian and damage > injury + 0.0001:
+		flash = 1.0
 	guardian = clampi(index, 0, Roster.COUNT-1)
 	defeated = cleared
 	injury = clampf(damage, 0, 1)
@@ -241,6 +247,7 @@ func _crack(path: Array[Vector2], center: Vector2, extent: float) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),P.VOID)
+	_arena()
 	var extent := minf(size.x*0.40,size.y*0.44)
 	var center := Vector2(size.x*0.5,size.y*0.51)
 	var colors: Array[Color] = [P.STONE,P.STONE_LIGHT,P.EMBER]
@@ -301,3 +308,18 @@ func _draw() -> void:
 		_crack(CRACK,center,extent)
 		if injury > 0.5:
 			_crack(DEEP_CRACK,center,extent)
+
+# The fighting ground: a back wall, a stone floor with a rim and, while a hit lands, a
+# warm flash over the whole pit.
+func _arena() -> void:
+	var horizon := size.y * 0.58
+	draw_rect(Rect2(0.0, 0.0, size.x, horizon), P.NAVY.lerp(P.VOID, 0.5))
+	draw_rect(Rect2(0.0, horizon - 2.0, size.x, 2.0), P.EDGE)
+	draw_rect(Rect2(0.0, horizon, size.x, size.y - horizon), P.STONE.darkened(0.55) if not defeated else P.NAVY)
+	draw_set_transform(Vector2(size.x * 0.5, size.y * 0.75), 0.0, Vector2(1.0, 0.26))
+	var wide := minf(size.x * 0.46, size.y * 1.1)
+	draw_circle(Vector2.ZERO, wide, P.STONE.darkened(0.35))
+	draw_arc(Vector2.ZERO, wide, 0.0, TAU, 48, P.EDGE, 4.0)
+	draw_set_transform(Vector2.ZERO)
+	if flash > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(P.EMBER.r, P.EMBER.g, P.EMBER.b, 0.28 * flash))
