@@ -4,10 +4,8 @@ extends RefCounted
 # guardian opens what is in domains/mining/ladder.gd. The game only reads these.
 # Tools may change single numbers for one run: set=unlocks.name:value. Change a
 # table by editing it here.
-#
-# NOT YET SAFE TO RAISE in a released game: every number here. A save does not
-# keep which screens it has opened, so a higher number can close an open screen
-# again. That ends when saves keep that list.
+# A higher number never closes a screen a save already opened: the save keeps
+# that list (see content/unlocks.gd).
 
 # --- tunable ------------------------------------------------------------------
 

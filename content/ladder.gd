@@ -36,6 +36,10 @@ static func screen_of(id: String) -> String:
 static func title(index: int) -> String:
 	return RUNGS[index].name
 
+# The name with its rank, from the second rank on.
+static func ranked_title(index: int, rank: int) -> String:
+	return title(index) if rank <= 1 else "%s, rank %d" % [title(index), rank]
+
 # A saved list with unknown and repeated ids left out.
 static func restore(saved: Variant) -> Array[String]:
 	var ids: Array[String] = []

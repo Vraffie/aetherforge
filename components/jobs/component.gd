@@ -25,6 +25,14 @@ func _recipe(id: String) -> Dictionary:
 static func _cost(source: Dictionary) -> Variant:
 	return source.inputs if source.has("inputs") else source.get("cost",{})
 
+# What a start costs now. A scaled job asks the price of its next level, counting runs that
+# are running or waiting to be collected.
+func price(context: Context, entry: Dictionary) -> Variant:
+	if not entry.has("scaled"):
+		return _cost(entry)
+	var pending: int = (1 if _left.has(entry.id) else 0) + _queued.get(entry.id, 0) + _ready.get(entry.id, 0)
+	return Content.inputs_at(entry, context.value("held", entry.scaled) + pending)
+
 func running_bonus(effect: String) -> int:
 	var total := 0
 	for id in _left:
@@ -35,6 +43,8 @@ func running_bonus(effect: String) -> int:
 
 func available(context: Context, entry: Dictionary) -> bool:
 	if entry.has("rank") and context.value("rank",entry.rank[0]) < entry.rank[1]:
+		return false
+	if entry.get("chain", false) and context.value("chain") == 0:
 		return false
 	var companions: int = entry.get("companions", 0)
 	return bool(context.value("screen",Content.screen_of(entry))) and (companions == 0 or context.value("companions") >= companions)
@@ -47,9 +57,17 @@ func _pool_busy(entry: Dictionary) -> bool:
 			return true
 	return false
 
+# A run for a tanked stock starts only if everything it and the runs before it will make
+# still fits in the tank.
+func _tank_fits(context: Context, entry: Dictionary) -> bool:
+	var pending: int = (1 if _left.has(entry.id) else 0) + _queued.get(entry.id, 0) + _ready.get(entry.id, 0)
+	return (pending + 1) * int(entry.reward.get(entry.tank, 0)) <= context.value("tank_room", entry.tank)
+
 func can_start(context: Context, id: String) -> bool:
 	var entry := _recipe(id)
-	if entry.is_empty() or entry.kind != "work" or _cooling.has(id) or not available(context, entry) or not context.costs.can_pay(_cost(entry)):
+	if entry.is_empty() or entry.kind != "work" or _cooling.has(id) or not available(context, entry) or not context.costs.can_pay(price(context, entry)):
+		return false
+	if entry.has("tank") and not _tank_fits(context, entry):
 		return false
 	if _left.has(id):
 		return _queued.get(id, 0) < entry.get("queue", 0)
@@ -61,7 +79,7 @@ func start(context: Context, id: String) -> bool:
 	if not can_start(context, id):
 		return false
 	var entry := _recipe(id)
-	if not context.costs.pay(_cost(entry)): return false
+	if not context.costs.pay(price(context, entry)): return false
 	if _left.has(id):
 		_queued[id] = _queued.get(id, 0) + 1
 	else:
@@ -75,7 +93,9 @@ func _begin(context: Context, entry: Dictionary) -> void:
 
 # Spells last longer with a trained arcanist.
 
-static func duration(context: Context, entry: Dictionary) -> int:
+func duration(context: Context, entry: Dictionary) -> int:
+	if entry.has("later") and _runs.get(entry.id, 0) > 0:
+		return entry.later # Every install after the first.
 	if entry.get("pool", "") != "spell":
 		return entry.ticks
 	return entry.ticks * (100 + context.value("bonus","arcane")) / 100
@@ -233,7 +253,7 @@ static func _whole(value: Variant, low: int, high: int) -> bool:
 func restore(saved: Variant) -> void:
 	if not saved is Dictionary:
 		return
-	for entry in Content.JOBS:
+	for entry in Content.all_jobs():
 		var work: bool = entry.kind == "work"
 		# The most a rank can add; the ranks themselves may not be what filled it.
 		var longest: int = entry.ticks * (100 + Content._most("arcane")) / 100 if entry.get("pool", "") == "spell" else entry.ticks

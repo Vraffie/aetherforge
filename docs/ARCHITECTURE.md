@@ -936,6 +936,13 @@ limits. Stage 3 and the separately queued currency/bridge feature remain gated
 behind this Stage 2 handoff. No feature work is included here.
 [Final report](development/COMPONENT-STAGE2-2026-12-02.md).
 
+## 2026-12-04: Kept openings
+
+The navigation owner also holds the kept list of opened screen and ladder ids,
+with a tolerant restore that drops unknown and repeated ids. World reads it in
+`screen_open`, `ladder_has` and `venture_unlocked`, and writes the optional
+`opened` key. Its dependencies are unchanged.
+
 ## Stage 3 resource contract
 
 `contracts/resource_ledger.gd` is the single payment engine for Jobs and the Farm

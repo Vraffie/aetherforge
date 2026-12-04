@@ -21,6 +21,8 @@ Ten guardian gates per region. First session targets mining, refinery, automatio
 ## Mining and industry
 5×4 node grid, 500 ms base strike, base damage 1, HP ceil(8×1.16^(floor−1)), twenty cleared nodes per floor, one-second respawn. Active targeting bonus capped at 25%. Fixed resource composition per floor; seeded rare discovery rolls and hidden conditions are separate from composition. Refining 5 ore to 1 bar in 3 seconds. Recipes reserve inputs, release unused reservations on cancellation, use unlimited resource inventory. Machines provide straightforward throughput upgrades; heat and power complexity deferred unless playtesting demonstrates value. Material sources, eligibility, discovery and ownership are separate. Every required recipe must have reachable inputs.
 
+Update 2026-12-04 (owner: "less ores per screen, bigger, more unique shapes"): the twenty nodes of a floor now show as two faces of ten, replacing the 5×4 view. Taps, swings and automatons reach only the face on screen.
+
 ## Bastion
 Central forge with three defense rings, core/weapon/shield/utility sockets. Seeded waves, 30 seconds spawning plus up to 15 seconds cleanup, elite every tenth wave, boss every 25th. Endless waves until core destruction or optional retirement (retirement rules provisional). Earned permanent resources retained; performance bonus granted once. Core HP 100, shield 20, damage 5, attack interval 0.8 s. Candidate enemy HP 8×1.12^(wave−1)×2.2^(tier−1), damage 2×1.09^(wave−1)×1.8^(tier−1), spawn count min(120,4+floor(wave/3)). Armor factor 100/(100+armor). Stable target tie-breaking, capped proc depth, explicit status stacking. Run charge buys temporary upgrades; alloys and defense tokens buy permanent engineering. Modules have fixed IDs, ranks and affixes with earned rerolls and deterministic alternatives. Milestone rewards idempotent. Offline defense exact simulation only if benchmark feasible; otherwise separately labeled patrol.
 
@@ -1374,3 +1376,52 @@ through Game.act; away retains its old cap and production rules. No chain, sink,
 new currency, bridge bonus, screen or queue behavior has been added. The old
 Bastion bar payout and jobs that already pay bars remain unchanged for the later
 separately scoped work. Stage 3 recipes remain a later approval boundary.
+
+## 2026-12-04: Guardian ranks
+
+Once all ten guardians are down they can be fought again in the same order, as
+ranks 2 to 6. Each rank has four times the health and one and a half times the
+armour of the one before, and each win pays the guardian's usual bars. Clearing a
+rank of all ten raises the player level limit by 10, to at most 100. Ranks are
+kept through a Reforge and never close a floor. A save without a rank loads as it
+did before. All rank numbers are placeholders.
+
+## 2026-12-04: Temper curve and Heirloom tiers
+
+Above the Reforge level gate, Temper pay now doubles every 10 player levels
+instead of rising in a straight line: 8 at level 15, 22 at 30, 128 at 55 and
+2,896 at 100. This replaces the straight line described earlier in this file.
+Temper already earned and the saved Temper numbers are unchanged. Unspent Temper
+is cut at 1,000,000,000,000 and never refuses a save.
+
+Three further Heirloom tiers (second, third and fourth casting) of five
+Heirlooms each open after guardian ranks 2, 4 and 6, for 500, 4,000 and 30,000
+Temper. Their levels multiply pickaxe damage, ore from rocks, XP from rocks,
+automaton damage or Cogs, each tier on its own, so later tiers do not shrink
+earlier ones. Opened tiers are kept through a Reforge. All curve and tier
+numbers are placeholders.
+
+## 2026-12-04: Opened screens stay open
+
+Raising the number that opens a screen or a ladder entry never closes it for a
+save that already opened it. New games follow the new number. A save carries an
+`opened` list only when it differs from what the first numbers would give; a save
+without the list is read by those first numbers, which are frozen in
+`content/unlocks.gd`.
+
+## 2026-12-04: Difficulty curve
+
+Rock health now grows 25% a floor instead of 16%, so floor 30 rocks and
+guardians are about nine times tougher than before. In a paced run of one hour a
+day, the ten guardians now take about two days instead of under half an hour.
+Guardian armour is one point for every 2,400 health (was 340), which keeps the
+first guardians unarmoured and the tenth at 32 armour. Each guardian rank now has
+100 times the health of the one before (was four times); this replaces the
+number in "Guardian ranks" above. Measured in a one-hour-a-day run: rank 2 on
+day 4, rank 3 not yet by day 10. The planned calendar (rank 2 on day 10, one rank
+every five days) is not reached by these numbers alone: rank 2 comes early and
+later ranks come slower. Raising the level limit per rank was tried and does not
+change the calendar. All numbers are placeholders, set from pacing runs with one
+seed and one play style. At 25% a floor, a decimal holds rock and guardian
+health to about floor 3,160 instead of the 4,750 given in docs/BIG_NUMBERS.md,
+still far past the planned 250 floors.

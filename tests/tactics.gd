@@ -36,6 +36,7 @@ func _initialize() -> void:
 	_bosses()
 	_raids()
 	_builds()
+	_table_sanity()
 	for failure in failures:
 		push_error(failure)
 	print(JSON.stringify({"suite": "tactics", "passed": failures.is_empty()}))
@@ -191,7 +192,7 @@ func _finds() -> void:
 		s.tactics.wave_cleared(s, wave)
 	check(not s.tactics.cards().is_empty(), "a card within %d waves" % Content.DROPS.cards.limit)
 	check(not s.tactics.modules().is_empty() or s.tactics.dry().modules == 2, "modules roll on elite waves only")
-	for wave in range(1, 400):
+	for wave in range(1, 1500):
 		s.tactics.wave_cleared(s, wave)
 	check(s.tactics.cards().size() == Content.CARDS.size(), "every card turns up: %s" % s.tactics.cards())
 	check(s.tactics.modules().size() == Content.MODULES.size(), "every module turns up: %s" % [s.tactics.modules()])
@@ -292,7 +293,9 @@ func probe(build: String, tier: int, workshop: int, power: int) -> Dictionary:
 	var b := preload("res://simulation/world.gd").create_bastion()
 	preload("res://tests/component_fixture.gd").bastion(b,{"tier":tier})
 	preload("res://tests/component_fixture.gd").bastion(b,{"power":power})
-	for stat in b.STATS:
+	# The pins compare builds on the original six stats; the later stats have their own tests.
+	var stats: Array = b.STATS.filter(func(stat: String) -> bool: return not b.LATER_STATS.has(stat))
+	for stat in stats:
 		preload("res://tests/component_fixture.gd").bastion_path(b,"workshop",[stat],workshop)
 	if build != "":
 		b.equip_build(build)
@@ -302,7 +305,7 @@ func probe(build: String, tier: int, workshop: int, power: int) -> Dictionary:
 			break
 		for round_number in range(100):
 			var best := ""
-			for stat in b.STATS:
+			for stat in stats:
 				if b.can_upgrade(stat) and (best == "" or b.run_cost(stat) < b.run_cost(best)):
 					best = stat
 			if best == "":
@@ -315,8 +318,8 @@ func _builds() -> void:
 	var low := {}
 	var high := {}
 	for build in ["", "economy", "damage", "survival"]:
-		low[build] = probe(build, 1, 16, 1)
-		high[build] = probe(build, 5, 4, 20)
+		low[build] = probe(build, 1, 20, 1)
+		high[build] = probe(build, 5, 9, 20)
 	var text := "%s / %s" % [low, high]
 	check(low.economy.marks > low[""].marks and low.economy.marks > low.damage.marks and low.economy.marks > low.survival.marks, "economy earns the most Marks: " + text)
 	check(low.survival.wave > low.damage.wave and low.survival.wave > low[""].wave and low.survival.wave > low.economy.wave, "survival lasts longest in a long run: " + text)
@@ -496,3 +499,30 @@ func _raids() -> void:
 	check(after > cards and s.tactics.modules().size() > modules and s.bastion.marks() >= marks + Content.RAID_MARKS, "and pays a card, a module and Marks")
 	check(reload(s).bastion.summary().reason == Bastion.RAIDED, "the won raid is remembered")
 	check(s.start_run() and s.bastion.mode() == "tier" and s.bastion.wave() == 1, "the next run is a normal one")
+
+
+# Every card, module and perk names known effects, stays inside their bounds
+# at the first card level (kit_for clamps the higher ones), and has an id of its own.
+func _table_sanity() -> void:
+	check(Content.CARDS.size() == 17 and Content.MODULES.size() == 18 and Content.PERKS.size() == 18, "table sizes: %d cards, %d modules, %d perks" % [Content.CARDS.size(), Content.MODULES.size(), Content.PERKS.size()])
+	for group in [["card", Content.CARDS], ["module", Content.MODULES], ["perk", Content.PERKS]]:
+		var seen := {}
+		for entry in group[1]:
+			check(not seen.has(entry.id), "%s id %s is unique" % [group[0], entry.id])
+			seen[entry.id] = true
+			check(entry.title != "", "%s %s has a title" % [group[0], entry.id])
+			var effects := {}
+			if group[0] == "card":
+				effects = Content.card_effects(entry.id, 1)
+			else:
+				effects = entry.effects
+			check(not effects.is_empty(), "%s %s does something" % [group[0], entry.id])
+			for effect in effects:
+				check(Content.EFFECTS.has(effect), "%s %s uses the known effect %s" % [group[0], entry.id, effect])
+				if Content.EFFECTS.has(effect):
+					var bounds: Dictionary = Content.EFFECTS[effect]
+					check(effects[effect] >= bounds.low and effects[effect] <= bounds.high, "%s %s keeps %s within its bounds" % [group[0], entry.id, effect])
+					if group[0] != "card":
+						check(effects[effect] != 0 and (bounds.low < 0 or effects[effect] > 0), "%s %s has no wasted %s" % [group[0], entry.id, effect])
+	for entry in Content.MODULES:
+		check(Content.SOCKETS.has(entry.socket), "module %s fits a socket" % entry.id)

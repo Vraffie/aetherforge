@@ -558,10 +558,10 @@ func _guardian_panel() -> void:
 	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"floor_number":30})
 	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"deepest":30})
 	main._refresh()
-	check(panel.state_label.text.begins_with("Armour 26"), panel.state_label.text)
+	check(panel.state_label.text.begins_with("Armour 32"), panel.state_label.text)
 	panel.open_button.pressed.emit()
 	check(main.guardian_screen.title_label.text == "Heart of the Hollow" and not main.guardian_screen.next_button.disabled, "the tenth is the last one that can be fought")
-	check(main.guardian_screen.challenge_button.disabled and main.guardian_screen.state_label.text.begins_with("Armour 26"), main.guardian_screen.state_label.text)
+	check(main.guardian_screen.challenge_button.disabled and main.guardian_screen.state_label.text.begins_with("Armour 32"), main.guardian_screen.state_label.text)
 	main.guardian_screen.close()
 	main.session = shown
 	main.game.session = shown
@@ -1001,7 +1001,7 @@ func _levels() -> void:
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 	s.xp.restore(PlayerLevel.total_for(s.level_limit()))
 	main._refresh()
-	check(main.level_label.text == "Level 55  ·  Top level", "the last limit: %s" % main.level_label.text)
+	check(main.level_label.text == "Level 55  ·  Limit: clear rank 2", "after the tenth: %s" % main.level_label.text)
 	main.upgrades_archive.button_pressed = true
 	var listed: Array = []
 	for title in Upgrades.MENUS:

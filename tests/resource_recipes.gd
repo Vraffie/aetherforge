@@ -115,6 +115,7 @@ func _initialize() -> void:
 	_room()
 	_damaged()
 	_legacy()
+	_review()
 	_jobs()
 	for message in failures:
 		printerr(message)
@@ -307,6 +308,46 @@ func _damaged() -> void:
 		check(not s.provision_cancel(0) and queue(s).size() == 1 and lanes(s) == paid, "%s: cancel is refused and changes nothing" % mode)
 		var farm = s.ventures.farm
 		check(not farm.refunds(s, 0), "%s: the warning does not promise a refund" % mode)
+
+func warning(s, index: int) -> Dictionary:
+	return s.ventures.farm._bench_section(s).rows[index].buttons[0]
+
+# Findings from the Stage 3 review.
+func _review() -> void:
+	var WalletContent = load("res://content/wallet.gd")
+	for currency in WalletContent.CURRENCIES:
+		var w = stage(null)
+		w.ventures.give(currency, 7)
+		var base: int = w.ventures.held(currency)
+		var ledger = World.resource_ledger(w)
+		var receipt: Dictionary = ledger.pay(rows([[currency, 5]]), tier())
+		check(not receipt.is_empty() and w.ventures.held(currency) == base - 5, "%s is paid from the wallet" % currency)
+		check(not ledger.refund(receipt, 0).is_empty() and w.ventures.held(currency) == base, "%s returns to the wallet" % currency)
+	var crop = stage(rows([["crop:ironroot", 2], ["shards", 5]]))
+	check(crop.provision_craft("gatebreaker"), "a crop recipe starts")
+	var saved: Dictionary = crop.ventures.farm.encode()
+	saved["crops"] = {"ironroot": Content.CROP_LIMIT + 9}
+	bind_farm(crop, saved)
+	check(crop.provision_cancel(0) and crop.ventures.farm.crop_held("ironroot") == Content.CROP_LIMIT + 11, "a crop stock above its limit still gets the refund")
+	var own = stage(rows([["item:gatebreaker", 1], ["shards", 5]]), {})
+	saved = own.ventures.farm.encode()
+	saved["held"] = {"gatebreaker": 18}
+	bind_farm(own, saved)
+	check(own.provision_craft("gatebreaker"), "a recipe that eats its own output starts")
+	saved = own.ventures.farm.encode()
+	saved["held"] = {"gatebreaker": Content.ITEM_LIMIT - 1}
+	bind_farm(own, saved)
+	check(own.provision_cancel(0) and own.ventures.farm.item_held("gatebreaker") == Content.ITEM_LIMIT, "the queued output does not take the room its own refund needs")
+	var old = stage(mixed())
+	check(old.provision_craft("gatebreaker"), "work to be saved by an older build")
+	check(warning(old, 0).confirm.begins_with("Cancel? Back: ") and warning(old, 0).confirm.contains("5 shards") and warning(old, 0).enabled, "the warning lists what the receipt returns")
+	saved = old.ventures.farm.encode()
+	for work in saved.queue: work.erase("paid")
+	bind_farm(old, saved)
+	var stripped := everything(old)
+	check(queue(old).size() == 1 and not queue(old)[0].has("paid"), "an older build's save has no receipt")
+	check(not old.provision_cancel(0) and everything(old) == stripped, "so the cancel is refused and nothing moves")
+	check(warning(old, 0).confirm.contains("lost its receipt") and not warning(old, 0).enabled, "and the bench says so instead of promising a refund")
 
 func _legacy() -> void:
 	var s = stage(null)

@@ -8,7 +8,7 @@
         {
           "label": "loaded",
           "news": [],
-          "sha256": "d957fe7d451c0e65a679bf2ee8ed93fe8b38deb31549e28c35c38599f3239cc8",
+          "sha256": "109e029988aefe6e396fd738fc6dc40f0032812225cd5bd53e3181daaf3d13a2",
           "veins": {
             "carved": [
               2.0,
@@ -121,7 +121,7 @@
         {
           "label": "surveyed-carved",
           "news": [],
-          "sha256": "3386edc098ee145880454b2f6d03744531af50e22bb812d6409cbd7fb2977de3",
+          "sha256": "061520f176509fc10627a28ce5b877781fcfded127e5d9d8fc8e05d98e0f9609",
           "veins": {
             "carved": [
               3.0,
@@ -239,7 +239,7 @@
             505,
             true
           ],
-          "sha256": "23f583be167b2325fd8b1d1ba4c73f310c1273683b9c3381c6e7b2204caa008c",
+          "sha256": "5014d3f337ac6ce0583c90a2afadb835c85f2fa915030565b6ef9ab3d585d247",
           "veins": {
             "carved": [
               3.0,
@@ -352,7 +352,7 @@
         {
           "label": "reforged",
           "news": [],
-          "sha256": "626d2919a84bc4f665d79923a7c1b7c0a08692614228079e86f5901747fde347",
+          "sha256": "4dfd3560cb66254cfc8c9f37caeb9e8f46a52564e253b05681e70efa0048c1e9",
           "veins": {
             "carved": [
               3.0,
@@ -465,7 +465,7 @@
         {
           "label": "away",
           "news": [],
-          "sha256": "ba190e89bc35b3c7c2cca506ff41e4b7603f00b9ed5bdc1367b2ba19286879c0",
+          "sha256": "7fcca66098c645f3640a17cb6286be873eb0d9b516ca9eba3a826f49996144eb",
           "veins": {
             "carved": [
               3.0,
@@ -584,7 +584,7 @@
         {
           "label": "loaded",
           "news": [],
-          "sha256": "e90f1f34fad0586c2fc16f58be9886590d50b43e665ed87854000380d98205ea",
+          "sha256": "8b6f376f1a0ca764c2c828e584aabea5e43c18a03342c118fb809c4c108ab856",
           "veins": {
             "carved": [
               0.0,
@@ -697,7 +697,7 @@
         {
           "label": "surveyed-carved",
           "news": [],
-          "sha256": "e90f1f34fad0586c2fc16f58be9886590d50b43e665ed87854000380d98205ea",
+          "sha256": "8b6f376f1a0ca764c2c828e584aabea5e43c18a03342c118fb809c4c108ab856",
           "veins": {
             "carved": [
               0.0,
@@ -810,7 +810,7 @@
         {
           "label": "production",
           "news": [],
-          "sha256": "748351a794dda114c31610ea12c93a1f14971904745a8f04b5d755121e7a9f3e",
+          "sha256": "63749210f2ffa8eff975becbb65e3b2df2cce04fd15bd65c5d63eef1d5dfe5ea",
           "veins": {
             "carved": [
               0.0,
@@ -923,7 +923,7 @@
         {
           "label": "reforged",
           "news": [],
-          "sha256": "df1237991330ed123b0f5222c54ad9f8b5073f957e5fa1347d81aafeffcac252",
+          "sha256": "c74344905b0344e72f8940fca96958f5058f9b01e7ddb8e66c27a401f3ac435c",
           "veins": {
             "carved": [
               0.0,
@@ -1036,7 +1036,7 @@
         {
           "label": "away",
           "news": [],
-          "sha256": "bf8941221263b8dc6fea2b09755f20304cfae47518b07dd81c3273cb86cc2459",
+          "sha256": "a6ace122f84895e55d5ee91e899b0f920f9258eb8932f652f43b860ce1a6f13e",
           "veins": {
             "carved": [
               0.0,
@@ -1155,7 +1155,7 @@
         {
           "label": "loaded",
           "news": [],
-          "sha256": "ed33b939a566731ae5173be0a1878e089632730536bc7a9d1cef8cd2cb33e069",
+          "sha256": "8a63075c77cf35debf295e281485d436cc54a9f60b468567efec7fecd2355b26",
           "veins": {
             "carved": [
               2.0,
@@ -1268,7 +1268,7 @@
         {
           "label": "surveyed-carved",
           "news": [],
-          "sha256": "ed33b939a566731ae5173be0a1878e089632730536bc7a9d1cef8cd2cb33e069",
+          "sha256": "8a63075c77cf35debf295e281485d436cc54a9f60b468567efec7fecd2355b26",
           "veins": {
             "carved": [
               2.0,
@@ -1386,7 +1386,7 @@
             505,
             true
           ],
-          "sha256": "283b307d90cd11e49e2d68fe7745e6079a1fd38343ae0d50f090022deae2e33e",
+          "sha256": "c5078ef6f31f0a916ac88b9d492d8fb8216fe29502b3b5cfdd0d812b9d6da3c7",
           "veins": {
             "carved": [
               2.0,
@@ -1499,7 +1499,7 @@
         {
           "label": "reforged",
           "news": [],
-          "sha256": "02d35dda8983dcb3341b649a78f9527bc7da3fc4ff23cacc3359c2171c1fcaec",
+          "sha256": "dba68125098b858bcbf4e5060819e68dcaaced557dc4c6b466ee2b0043197f5f",
           "veins": {
             "carved": [
               2.0,
@@ -1612,7 +1612,7 @@
         {
           "label": "away",
           "news": [],
-          "sha256": "28589c68f96778a4f0f0b61f9f12cc66f5c2b05325866ff73b0b0fab60930d50",
+          "sha256": "97f8326bd3a0d1c8825f44c67f7fcb7983e1d9be8f7cbf7ca61d49b4b4bc2bb6",
           "veins": {
             "carved": [
               2.0,
@@ -1731,7 +1731,7 @@
         {
           "label": "loaded",
           "news": [],
-          "sha256": "dcb3b81b0377be5334e45196d6c47efbb55a73692f13acee090389c0a2cc1cfa",
+          "sha256": "b1a084a9a5419ac2c3943d7dee38bfe8ed5cbe3e89dff5988f407b2f376f2d4e",
           "veins": {
             "carved": [
               1000.0,
@@ -1844,7 +1844,7 @@
         {
           "label": "surveyed-carved",
           "news": [],
-          "sha256": "d57c8a0a1574c7eaca0e32ec52a0a75b3b8ad0c392ae985e44388da2c1b0503e",
+          "sha256": "adf983a2bc748902e21f765f2823e26e520ac22441f0767707c4e2d6e6d2c439",
           "veins": {
             "carved": [
               1000.0,
@@ -1962,7 +1962,7 @@
             505,
             true
           ],
-          "sha256": "38d38c90ff3b6bdf41f7a261cf9b0a92e638634e54bfd29aa3392165d0570950",
+          "sha256": "684c7ca5da360d24e1c1669975782a145d4b7671022c1093b699e15c3fd96569",
           "veins": {
             "carved": [
               1000.0,
@@ -2075,7 +2075,7 @@
         {
           "label": "reforged",
           "news": [],
-          "sha256": "3123cec101723d3a7acdb4e9dde35cc6e5e7ad6e6ccba79fd7103150296f986b",
+          "sha256": "f48da0eca991646a44cb3e7937dd97d71371c92d0915eb7d47448208ae604e19",
           "veins": {
             "carved": [
               1000.0,
@@ -2188,7 +2188,7 @@
         {
           "label": "away",
           "news": [],
-          "sha256": "890283f17db2deb7ffd67ad23a48fe63968452f47c8e27c1024f7e714c4a563f",
+          "sha256": "c7f381e7e243f2f7f9dfc12f0c5967600525bc28fe52383920065296515a21df",
           "veins": {
             "carved": [
               1000.0,

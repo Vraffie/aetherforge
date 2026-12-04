@@ -27,8 +27,9 @@ func _init() -> void:
 
 func _text() -> void:
 	var values: Array[float] = [0.0, 1.0, 123456789.0, Large.EXACT - 1.0, Large.EXACT, Large.EXACT + 2.0, Large.EXACT * 3.0, 1e300]
-	# Rock health far below anything playable yet.
-	for floor_number in [31, 250, 500, 1000, 4000]:
+	# Rock health far below anything playable yet. At 25% a floor, floor 3,200 and
+	# beyond is past the largest float, so stop at 2,000.
+	for floor_number in [31, 250, 500, 1000, 2000]:
 		values.append(Grid.health_for(floor_number))
 	for value in values:
 		var text: String = Large.to_text(value)

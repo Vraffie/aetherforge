@@ -12,7 +12,7 @@ func _initialize()->void:
 	var values:Dictionary={"reduced_motion":true,"notation":"future notation","extra":{"kept":true}}
 	check(JSON.parse_string(device.encode(values))==values,"writing preserves unknown keys")
 	var view:Dictionary=device.restore(device.encode(values))
-	check(view=={"reduced_motion":true,"notation":"future notation"},"reading accepts same types and filters unknown fields")
+	check(view=={"reduced_motion":true,"notation":"future notation","effects":"low"},"reading accepts same types and filters unknown fields")
 	view.reduced_motion=false
 	check(device.restore(device.encode(values)).reduced_motion and not Content.DEFAULTS.reduced_motion,"detached views and defaults")
 	var path:String="user://preferences_component.json"

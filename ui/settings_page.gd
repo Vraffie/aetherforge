@@ -3,12 +3,15 @@ extends VBoxContainer
 # screen does the work.
 signal reduced_motion_changed(on: bool)
 signal notation_changed(notation: String)
+signal effects_changed(mode: String)
 signal guide_requested
 signal save_requested
 signal speed_changed(on: bool)
 const Design = preload("res://ui/design.gd")
+const Fx = preload("res://art/fx.gd")
 var motion_toggle: CheckButton
 var notation_pick: OptionButton
+var effects_pick: OptionButton
 var guide_toggle: Button
 var save_label: Label
 var save_button: Button
@@ -31,12 +34,23 @@ func _init() -> void:
 	notation_pick.item_selected.connect(func(index: int): notation_changed.emit(Design.NOTATIONS[index]))
 	add_child(notation_pick)
 	Design.line(self, "How large numbers are written. Short changes to powers of ten from 1e21. Kept on this device.", "detail")
+	effects_pick = OptionButton.new()
+	effects_pick.custom_minimum_size.y = Design.TOUCH
+	# In the order of Fx.MODES.
+	for words in ["Effects: off", "Effects: low", "Effects: high"]:
+		effects_pick.add_item(words)
+	effects_pick.item_selected.connect(func(index: int): effects_changed.emit(Fx.MODES[index]))
+	add_child(effects_pick)
+	Design.line(self, "Fog and embers in the mine. Turn them down if the game runs warm. Reduced motion holds them still. Kept on this device.", "detail")
 	Design.line(self, "Saving", "section")
 	save_label = Design.line(self, "", "detail")
 	save_button = Design.button(self, "Save now", func(): save_requested.emit())
 	Design.line(self, "The game also saves every 30 seconds, when you leave it and after important choices.", "detail")
 	Design.line(self, "Help", "section")
 	guide_toggle = Design.button(self, "", func(): guide_requested.emit(), "QuietButton")
+
+func show_effects(mode: String) -> void:
+	effects_pick.select(maxi(0, Fx.MODES.find(mode)))
 
 func show_notation(notation: String) -> void:
 	notation_pick.select(maxi(0, Design.NOTATIONS.find(notation)))

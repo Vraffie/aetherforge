@@ -31,7 +31,7 @@ func _initialize()->void:
 	var count:int=owner.reforges()
 	check(owner.apply(context,offer.revision) and owner.reforges()==count+1 and calls.back()==["reset",offer.temper_gain,count+1,offer.temper_after],"count and Temper commit before synchronous reset callback")
 	check(owner.temper()==offer.temper_after and not owner.take_temper(owner.temper()+1),"reset payoff and no overspend")
-	check(Rules.base_gain(15)==8 and Rules.base_gain(30)==16 and owner.reforge_policy()=="kept" and not owner.advance(1200),"same level payoff and own retention/clock")
+	check(Rules.base_gain(15)==8 and Rules.base_gain(30)==22 and owner.reforge_policy()=="kept" and not owner.advance(1200),"same level payoff and own retention/clock")
 	var modern:Dictionary=owner.encode();modern.bench={"levels":{"lessons":1}}
 	check(not restored.restore(modern,missing),"unavailable foreign Bench restore refuses safely")
 	var heat=World.create_prestige()

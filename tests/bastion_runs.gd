@@ -21,13 +21,22 @@ func _initialize() -> void:
 	_states()
 	_resuming()
 	_unusable_runs()
+	_report_checks()
 	_recovery()
 	_payouts()
 	_enemy_limit()
+	_stable_targets()
+	_new_effects()
+	_cinders()
 	_largest_save()
 	_order_of_time()
+	_reforge_leaves_bastion()
 	_tier_rules()
 	_every_tier_in_reach()
+	_closed_tiers()
+	_idle_gain()
+	_idle_through_catch_up()
+	_milestones_to_2000()
 	_notices()
 	_wipe()
 	for failure in failures:
@@ -83,6 +92,9 @@ func _states() -> void:
 	var marks: int = b.marks()
 	check(game.act("upgrade_defense", {"stat": "force"}).ok and b.run_levels().force == 1 and b.workshop().force == 8 and b.marks() == marks, "paused purchases cost Charge")
 	check(b.level("force") == 9, "run levels still count while paused")
+	_preview_checks(b, game)
+	_later_stat_checks(b)
+	_economy_stat_checks(b)
 	check(not game.act("set_bastion_speed", {"speed": 3}).ok and not game.act("set_bastion_speed", {"speed": 1}).ok, "unknown or unchanged speed")
 	check(game.act("set_bastion_speed", {"speed": 4}).ok and b.speed() == 4, "speed is chosen")
 	check(game.act("resume_run").ok and b.running(), "resume")
@@ -222,16 +234,17 @@ func spoil(path: String, s: Session, revision: int) -> String:
 # and each opened tier raises the workshop cap.
 func _tier_rules() -> void:
 	var s := sturdy()
-	check(s.start_run() and s.bastion.rules() == Bastion.RULES and Bastion.RULES == "f3", "a new run uses the current rules")
+	check(s.start_run() and s.bastion.rules() == Bastion.RULES and Bastion.RULES == "f5", "a new run uses the current rules")
 	play(s, 100)
 	var state := state_of(s)
 	state.bastion_runtime.run.rules = "f1"
 	var old: Session = Save.new().decode(JSON.stringify(state)).session
 	check(old.bastion.rules() == "f1" and old.bastion.status() == Bastion.PAUSED, "a run saved under the first rules resumes under them")
 	check(reload(old).bastion.rules() == "f1", "and stays so through another save")
-	check(old.bastion.retire() and old.start_run() and old.bastion.rules() == "f3", "the next run uses the current rules")
+	check(old.bastion.retire() and old.start_run() and old.bastion.rules() == "f5", "the next run uses the current rules")
 	check(Bastion.enemy_health(1, 10, "normal", "f1") > 20 * Bastion.enemy_health(1, 10), "upper tiers are far weaker than before")
-	check(Bastion.enemy_health(25, 1, "normal", "f1") == Bastion.enemy_health(25, 1), "tier 1 is unchanged up to the late waves")
+	check(Bastion.enemy_health(20, 1) > Bastion.enemy_health(20, 1, "normal", "f3") and Bastion.enemy_damage(20, 1) > Bastion.enemy_damage(20, 1, "normal", "f3"), "the current rules start harder than f3")
+	check(Bastion.enemy_health(100, 1) < Bastion.enemy_health(100, 1, "normal", "f3"), "and ease past the late waves so the last milestone stays in reach")
 	check(Bastion.enemy_health(50, 1) < Bastion.enemy_health(50, 1, "normal", "f1"), "late waves climb more gently")
 
 	var b = Session.new().bastion
@@ -262,8 +275,8 @@ func _tier_rules() -> void:
 func _every_tier_in_reach() -> void:
 	var b = preload("res://simulation/world.gd").create_bastion()
 	preload("res://tests/component_fixture.gd").bastion_edit(b,"best","fill",[Bastion.TIER_UNLOCK_WAVE])
-	preload("res://tests/component_fixture.gd").bastion_path(b,"best",[Bastion.MAX_TIER - 1],0)
-	preload("res://tests/component_fixture.gd").bastion(b,{"tier":Bastion.MAX_TIER})
+	preload("res://tests/component_fixture.gd").bastion_path(b,"best",[Bastion.OPEN_TIERS - 1],0)
+	preload("res://tests/component_fixture.gd").bastion(b,{"tier":Bastion.OPEN_TIERS})
 	preload("res://tests/component_fixture.gd").bastion(b,{"power":MineBalance.power_max})
 	preload("res://tests/component_fixture.gd").bastion(b,{"ward":3})
 	for stat in Bastion.STATS:
@@ -271,7 +284,7 @@ func _every_tier_in_reach() -> void:
 	var goal: int = Bastion.MILESTONES[-1][0]
 	b.start(77, 0)
 	var seconds := 0
-	while b.running() and seconds < 3600 and b.best()[Bastion.MAX_TIER - 1] < goal:
+	while b.running() and seconds < 3600 and b.best()[Bastion.OPEN_TIERS - 1] < goal:
 		for round_number in range(100):
 			var best := ""
 			for stat in Bastion.STATS:
@@ -282,7 +295,7 @@ func _every_tier_in_reach() -> void:
 			b.upgrade(best)
 		b.advance(20)
 		seconds += 1
-	check(b.best()[Bastion.MAX_TIER - 1] >= goal, "the last milestone of the last tier is reachable (wave %d)" % b.best()[Bastion.MAX_TIER - 1])
+	check(b.best()[Bastion.OPEN_TIERS - 1] >= goal, "the last milestone of the last tier is reachable (wave %d)" % b.best()[Bastion.OPEN_TIERS - 1])
 
 func _wipe() -> void:
 	DirAccess.make_dir_recursive_absolute(FOLDER)
@@ -416,6 +429,137 @@ func _enemy_limit() -> void:
 	preload("res://tests/component_fixture.gd").bastion_phase(b,"_spawn",[])
 	check(b.spawned() == 1 and b.enemies().size() == Bastion.MAX_ENEMIES, "a held spawn arrives when there is room")
 
+# Equal enemies are shot in id order whatever order the list holds, in every mode.
+func _stable_targets() -> void:
+	var fixture = preload("res://tests/component_fixture.gd")
+	for mode in ["closest", "farthest", "weakest", "toughest"]:
+		var b = Session.new().bastion
+		b.start()
+		b.set_targeting(mode)
+		fixture.bastion_edit(b, "enemies", "clear", [])
+		for id in [7, 3, 5]:
+			fixture.bastion_edit(b, "enemies", "append", [{"id": id, "kind": "normal", "hp": 1000000, "max_hp": 1000000, "damage": 1, "distance": 300, "step": 0, "angle": 0.0, "cooldown": 0, "wave": 1, "index": 0}])
+		fixture.bastion(b, {"next_id": 8, "reload": Bastion.CHARGE_UNIT})
+		fixture.bastion_phase(b, "_fire", [])
+		var hit := []
+		for enemy in b.enemies():
+			if enemy.hp < enemy.max_hp:
+				hit.append(enemy.id)
+		check(hit == [3], "a tie in %s goes to the lowest id, hit %s" % [mode, hit])
+
+# Crit, knockback and retaliation: bounded, seeded and without a side effect on the list.
+func _cinders() -> void:
+	var fixture = preload("res://tests/component_fixture.gd")
+	var Content = preload("res://content/bastion.gd")
+	check(Content.cinder_reward(9, 1) == 0 and Content.cinder_reward(10, 1) == 1 and Content.cinder_reward(30, 2) == 6, "cinders come at tenth waves, times the tier")
+	# Earned once, the first time a tenth wave is cleared past the record.
+	var b = Session.new().bastion
+	b.start()
+	fixture.bastion(b, {"wave": 10})
+	fixture.bastion_phase(b, "_clear_wave")
+	check(b.cinders() == 1 and b.best()[0] == 10, "the first clear of wave 10 pays a Cinder")
+	fixture.bastion(b, {"wave": 10, "status": Bastion.RUNNING})
+	fixture.bastion_phase(b, "_clear_wave")
+	check(b.cinders() == 1, "clearing wave 10 again pays none")
+	# Buying: costs rise by level, the top stops, a short purse refuses.
+	check(not b.buy_cinder("tempo") and b.cinder_cost("tempo") == 5, "a Cinder short of the price buys nothing")
+	fixture.bastion(b, {"cinders": 100})
+	check(b.buy_cinder("tempo") and b.cinders() == 95 and not b.buy_cinder("tempo") and b.cinder_cost("tempo") == -1, "Tempo is bought once")
+	check(b.buy_cinder("skips") and b.buy_cinder("skips") and b.cinders() == 95 - 6 - 12 and not b.buy_cinder("nothing"), "skips cost 6 a level; unknown ids refuse")
+	check(b.speeds().has(8) and b.set_speed(8) and not Session.new().bastion.set_speed(8), "×8 needs Tempo")
+	# Saving: absent until earned, exact round trip afterwards.
+	var fresh := Session.new()
+	check(not fresh.bastion.encode_defense().has("cinders"), "an unchanged save has no Cinder block")
+	var s := Session.new()
+	fixture.bastion(s.bastion, {"cinders": 7, "cinder_ups": {"headstart": 2}})
+	var back := reload(s)
+	check(back.bastion.cinders() == 7 and back.bastion.cinder_level("headstart") == 2, "Cinders and upgrades survive a save")
+	check(JSON.stringify(back.bastion.encode_defense()) == JSON.stringify(s.bastion.encode_defense()), "the Cinder block round trips exactly")
+	for bad in [{"owned": 3, "ups": {}}, {"owned": "-1", "ups": {}}, {"owned": "1", "ups": {"tempo": 2}}, {"owned": "1", "ups": {"made_up": 1}}, {"owned": "1"}]:
+		var saved: Dictionary = fresh.bastion.encode_defense().duplicate(true)
+		saved["cinders"] = bad
+		check(not Session.new().bastion.restore_defense(saved), "a damaged Cinder block is refused: %s" % JSON.stringify(bad))
+	# Head start and skips.
+	var run = Session.new().bastion
+	fixture.bastion_path(run, "best", [0], 30)
+	fixture.bastion(run, {"cinder_ups": {"headstart": 2, "skips": 1}})
+	run.start()
+	check(run.wave() == 9 and run.skips() == 1, "a head start of two begins at wave 9 with one skip")
+	check(run.skip_wave() and run.wave() == 10 and run.skips() == 0 and not run.skip_wave(), "a skip clears the wave and is used up")
+	var past = Session.new().bastion
+	fixture.bastion_path(past, "best", [0], 3)
+	fixture.bastion(past, {"cinder_ups": {"headstart": 4, "skips": 4}})
+	past.start()
+	check(past.wave() == 4, "a head start never passes the record")
+	check(not past.skip_wave(), "a skip works only up to the record")
+	var kept := Session.new()
+	fixture.bastion_path(kept.bastion, "best", [0], 30)
+	fixture.bastion(kept.bastion, {"cinder_ups": {"headstart": 1, "skips": 2}, "cleared_waves": 30})
+	check(Game.new(kept).act("start_run").ok and kept.bastion.skips() == 2 and kept.bastion.wave() == 5, "a run starts with its skips and head start")
+	var resumed := reload(kept)
+	check(resumed.bastion.has_active_run() and resumed.bastion.skips() == 2 and resumed.bastion.wave() == 5 and resumed.bastion.cinder_level("skips") == 2, "a saved run keeps its skips and wave")
+
+func _lone(kind: String, hp: int, distance: int, cooldown: int = 0):
+	var fixture = preload("res://tests/component_fixture.gd")
+	var b = Session.new().bastion
+	b.start()
+	fixture.bastion_edit(b, "enemies", "clear", [])
+	fixture.bastion_edit(b, "enemies", "append", [{"id": 1, "kind": kind, "hp": hp, "max_hp": hp, "damage": 1, "distance": distance, "step": 0, "angle": 0.0, "cooldown": cooldown, "wave": 1, "index": 0}])
+	fixture.bastion(b, {"next_id": 2, "reload": Bastion.CHARGE_UNIT})
+	return b
+
+func _new_effects() -> void:
+	var fixture = preload("res://tests/component_fixture.gd")
+	var b = _lone("normal", 1000000, 300)
+	var plain: int = b.weapon_damage()
+	fixture.bastion_path(b, "kit", ["effects", "crit"], 100)
+	fixture.bastion_phase(b, "_fire", [])
+	check(1000000 - b.enemies()[0].hp == plain * 2, "a sure crit hits for double")
+	var rolls := 0
+	for clock in range(1000):
+		var c = _lone("normal", 1000000, 300)
+		fixture.bastion_path(c, "kit", ["effects", "crit"], 30)
+		fixture.bastion(c, {"clock": clock})
+		fixture.bastion_phase(c, "_fire", [])
+		if 1000000 - c.enemies()[0].hp == c.weapon_damage() * 2:
+			rolls += 1
+	check(rolls > 230 and rolls < 370, "a 30%% crit lands about 30%% of the time, got %d in 1000" % rolls)
+	var again = _lone("normal", 1000000, 300)
+	fixture.bastion_path(again, "kit", ["effects", "crit"], 30)
+	fixture.bastion(again, {"clock": 17})
+	fixture.bastion_phase(again, "_fire", [])
+	var twin = _lone("normal", 1000000, 300)
+	fixture.bastion_path(twin, "kit", ["effects", "crit"], 30)
+	fixture.bastion(twin, {"clock": 17})
+	fixture.bastion_phase(twin, "_fire", [])
+	check(again.enemies()[0].hp == twin.enemies()[0].hp, "the same tick rolls the same crit")
+	var back = _lone("normal", 1000000, 300)
+	fixture.bastion_path(back, "kit", ["effects", "knock"], 120)
+	fixture.bastion_phase(back, "_fire", [])
+	check(back.enemies()[0].distance == 420, "a hit pushes the enemy back")
+	var edge = _lone("normal", 1000000, Bastion.SPAWN_DISTANCE - 10)
+	fixture.bastion_path(edge, "kit", ["effects", "knock"], 300)
+	fixture.bastion(edge, {"enemies": edge.enemies()})
+	fixture.bastion_phase(edge, "_fire", [])
+	check(edge.enemies().is_empty() or edge.enemies()[0].distance <= Bastion.SPAWN_DISTANCE, "a push never goes past the spawn ring")
+	var boss = _lone("titan", 1000000, 300)
+	fixture.bastion_path(boss, "kit", ["effects", "knock"], 120)
+	fixture.bastion_phase(boss, "_fire", [])
+	check(boss.enemies()[0].distance == 300, "a boss is not pushed")
+	var thorny = _lone("normal", 1000000, Bastion.CORE_DISTANCE)
+	fixture.bastion_path(thorny, "kit", ["effects", "thorns"], 200)
+	var shot: int = thorny.weapon_damage()
+	fixture.bastion_phase(thorny, "_move_and_strike", [])
+	check(1000000 - thorny.enemies()[0].hp == shot * 2, "a striker takes thorns damage")
+	var fragile = _lone("normal", 1, Bastion.CORE_DISTANCE)
+	fixture.bastion_path(fragile, "kit", ["effects", "thorns"], 100)
+	fixture.bastion_phase(fragile, "_move_and_strike", [])
+	check(fragile.enemies().is_empty() and fragile.kills() == 1, "thorns can kill, and the kill counts")
+	var quiet = _lone("normal", 1000000, Bastion.CORE_DISTANCE, 5)
+	fixture.bastion_path(quiet, "kit", ["effects", "thorns"], 200)
+	fixture.bastion_phase(quiet, "_move_and_strike", [])
+	check(quiet.enemies()[0].hp == 1000000, "no strike, no thorns")
+
 # The largest run the rules allow still fits the file limit.
 func _largest_save() -> void:
 	_wipe()
@@ -426,7 +570,7 @@ func _largest_save() -> void:
 	preload("res://tests/component_fixture.gd").bastion(b,{"marks":Bastion.LIMIT})
 	for stat in Bastion.STATS:
 		preload("res://tests/component_fixture.gd").bastion_path(b,"workshop",[stat],Bastion.WORKSHOP_TOP)
-	preload("res://tests/component_fixture.gd").bastion(b,{"tier":Bastion.MAX_TIER})
+	preload("res://tests/component_fixture.gd").bastion(b,{"tier":Bastion.OPEN_TIERS})
 	preload("res://tests/component_fixture.gd").bastion(b,{"run_serial":Bastion.LIMIT - 2})
 	b.start(s.prestige.heirloom_seed(), Bastion.LIMIT)
 	b.retire()
@@ -486,6 +630,28 @@ func due_soon() -> Session:
 	s.start_run()
 	return s
 
+# A Reforge keeps what the Bastion has earned: workshop levels, open tiers, best
+# waves, its loadout and the running run itself.
+func _reforge_leaves_bastion() -> void:
+	var s := due_soon()
+	var b = s.bastion
+	var kept := {}
+	for stat in Bastion.STATS:
+		kept[stat] = b.level(stat)
+	var tiers: int = b.unlocked_tier()
+	var game = Game.new(s)
+	game.step(499, 2)
+	var best_before: Array = RunCodec.encode(b).get("best", [])
+	var loadout_before: Variant = RunCodec.encode(b).get("loadout", {})
+	game.step(701, 2)
+	check(s.prestige.reforges() == 41, "the Reforge happened")
+	var levels_after := {}
+	for stat in Bastion.STATS:
+		levels_after[stat] = b.level(stat)
+	check(levels_after == kept and b.unlocked_tier() >= tiers, "a Reforge keeps workshop levels and open tiers")
+	check(RunCodec.encode(b).get("loadout", {}) == loadout_before, "a Reforge keeps the loadout")
+	check(best_before.size() <= RunCodec.encode(b).get("best", []).size() and b.running(), "a Reforge keeps best waves and the run")
+
 func _order_of_time() -> void:
 	var results: Array[String] = []
 	for parts in [[1200], [499, 1, 700], [500, 700], [7, 600, 593]]:
@@ -539,3 +705,161 @@ func _notices() -> void:
 			game.step(1200)
 	check(s.bastion.status() == Bastion.FINISHED and heard.filter(func(e): return e.kind == "finished").size() == 1, "the end is reported once")
 	check(game.take_save_request(), "and saved")
+
+
+# The 1/10/max preview matches what repeated purchases really cost, and changes nothing.
+func _preview_checks(b, game) -> void:
+	var before: String = JSON.stringify(RunCodec.encode(b))
+	var one: Dictionary = b.upgrade_preview("tempo", 1)
+	var ten: Dictionary = b.upgrade_preview("tempo", 10)
+	var most: Dictionary = b.upgrade_preview("tempo", 0)
+	check(JSON.stringify(RunCodec.encode(b)) == before, "a preview changes nothing")
+	check(one.count == 1 and one.cost == b.run_cost("tempo") and one.level == b.run_levels().tempo + 1, "preview of one level")
+	check(ten.count == 10 and ten.cost > one.cost * 10 and ten.level == b.run_levels().tempo + 10, "preview of ten levels")
+	check(most.count >= ten.count and most.cost <= b.charge() / 100 and most.level <= b.RUN_MAX, "max stays within Charge and the run cap")
+	var paid: int = b.charge()
+	var bought := 0
+	for i in range(ten.count):
+		if game.act("upgrade_defense", {"stat": "tempo"}).ok:
+			bought += 1
+	check(bought == ten.count and paid - b.charge() == ten.cost * 100, "buying a previewed amount costs exactly the preview")
+	check(b.upgrade_preview("tempo", 0).count >= 0 and b.upgrade_preview("tempo", 1000).level <= b.RUN_MAX, "an oversized amount stops at the cap")
+
+
+
+# Precision, split and barbs feed crit, scatter and thorns, within the effect bounds, and
+# an older saved run or workshop without them loads with zero.
+func _later_stat_checks(b) -> void:
+	check(Bastion.STAT_EFFECTS.keys().all(func(stat): return Bastion.LATER_STATS.has(stat)), "only later stats feed effects")
+	var crit: int = b.fx("crit")
+	preload("res://tests/component_fixture.gd").bastion_path(b, "run_levels", ["precision"], 7)
+	check(b.fx("crit") == crit + 7 and b.fx("crit") <= 100, "precision adds crit")
+	preload("res://tests/component_fixture.gd").bastion_path(b, "run_levels", ["precision"], 5000)
+	check(b.fx("crit") <= 100, "crit stays within its bound")
+	preload("res://tests/component_fixture.gd").bastion_path(b, "run_levels", ["precision"], 0)
+	preload("res://tests/component_fixture.gd").bastion_path(b, "run_levels", ["barbs"], 4)
+	check(b.fx("thorns") >= 8 and b.stat_text("barbs").begins_with("8%"), "barbs add thorns")
+	preload("res://tests/component_fixture.gd").bastion_path(b, "run_levels", ["barbs"], 0)
+	var older: Dictionary = RunCodec.encode(b)
+	for stat in Bastion.LATER_STATS:
+		older.run.levels.erase(stat)
+	check(RunCodec.restore(older, b) == "" and b.run_levels().precision == 0 and b.has_active_run(), "a saved run without the later stats still loads")
+
+
+# Bounty and interest pay Charge when a wave is cleared; luck makes some purchases free.
+func _economy_stat_checks(b) -> void:
+	var fixture := preload("res://tests/component_fixture.gd")
+	fixture.bastion_path(b, "run_levels", ["bounty"], 0)
+	fixture.bastion_path(b, "run_levels", ["interest"], 0)
+	fixture.bastion_path(b, "run_levels", ["luck"], 0)
+	fixture.bastion(b, {"charge": 100000})
+	var plain: int = b.charge()
+	fixture.bastion_phase(b, "_clear_wave")
+	check(b.charge() == plain, "no bounty or interest pays nothing")
+	fixture.bastion(b, {"charge": 100000})
+	fixture.bastion_path(b, "run_levels", ["bounty"], 3)
+	fixture.bastion_path(b, "run_levels", ["interest"], 10)
+	var wave_now: int = b.wave()
+	fixture.bastion_phase(b, "_clear_wave")
+	check(b.charge() >= 100000 + 3 * (100 + 10 * wave_now) + 100000 * 10 / 200, "bounty and interest pay on a cleared wave")
+	fixture.bastion_path(b, "run_levels", ["interest"], 5000)
+	fixture.bastion(b, {"charge": 100000})
+	fixture.bastion_phase(b, "_clear_wave")
+	check(b.charge() <= 100000 + 3 * (100 + 10 * (wave_now + 1)) + 100000 * 30 / 200, "interest stops at its cap")
+	fixture.bastion_path(b, "run_levels", ["interest"], 0)
+	fixture.bastion_path(b, "run_levels", ["bounty"], 0)
+	fixture.bastion_path(b, "run_levels", ["luck"], 25)
+	fixture.bastion(b, {"charge": 100000000})
+	var free := 0
+	for i in range(40):
+		var before: int = b.charge()
+		if b.upgrade("tempo") and b.charge() == before:
+			free += 1
+	check(free > 5 and free < 35, "luck makes about half of the purchases free: %d of 40" % free)
+	fixture.bastion_path(b, "run_levels", ["luck"], 0)
+
+# The battle report counts where damage, Charge and harm came from, and is saved with the run.
+func _report_checks() -> void:
+	var s := midway()
+	var b = s.bastion
+	var report: Dictionary = b.report()
+	var slain := 0
+	for kind in Bastion.KINDS:
+		slain += report["slain." + kind]
+	check(b.kills() > 0 and slain == b.kills(), "every kill is counted by kind: %d of %d" % [slain, b.kills()])
+	check(report["dealt.shots"] + report["dealt.crits"] > 0 and report["charge.kills"] > 0, "shots and salvage are counted")
+	check(b.report_lines().size() >= 3, "a running battle has a report")
+	var copy := reload(s)
+	check(copy.bastion.report() == report, "a saved run keeps its report")
+	var state := state_of(s)
+	state.bastion_runtime.run.erase("report")
+	var old: Dictionary = Save.new().decode(JSON.stringify(state))
+	check(not old.has("run_problem") and old.session.bastion.report().values().all(func(v: int) -> bool: return v == 0), "a run saved without one starts at nothing")
+	for bad in [{"dealt.nothing": "5"}, {"dealt.shots": "-1"}, {"dealt.shots": 5}, "x"]:
+		state = state_of(s)
+		state.bastion_runtime.run.report = bad
+		check(Save.new().decode(JSON.stringify(state)).get("run_problem") == RunCodec.DAMAGED, "a damaged report is damaged: %s" % [bad])
+	check(b.retire(), "the run ends")
+	var summary: Dictionary = b.summary()
+	check(summary.report == report, "the summary keeps the report")
+	copy = reload(s)
+	check(copy.bastion.summary().report == report and copy.bastion.report_lines() == b.report_lines(), "a finished run keeps its report")
+	state = state_of(s)
+	state.bastion_runtime.summary.report = {"taken.ghost": "1"}
+	check(Save.new().decode(JSON.stringify(state)).get("run_problem") == RunCodec.DAMAGED, "a damaged summary report is damaged")
+
+# Tiers 11 to 20 are built but closed: no path may reach them.
+func _closed_tiers() -> void:
+	check(Bastion.MAX_TIER == 20 and Bastion.OPEN_TIERS == 10, "twenty tiers built, ten open")
+	var s := Session.new()
+	var b = s.bastion
+	var fixture = preload("res://tests/component_fixture.gd")
+	fixture.bastion_edit(b,"best","fill",[Bastion.RAID_LAST])
+	check(b.best().size() >= Bastion.OPEN_TIERS and b.unlocked_tier() == Bastion.OPEN_TIERS, "every record open opens only ten tiers")
+	check(not b.select_tier(Bastion.OPEN_TIERS + 1), "tier 11 cannot be selected")
+	check(not b.start_raid(1, 0, Bastion.OPEN_TIERS + 1) and not b.has_active_run(), "tier 11 cannot be raided")
+	check(Bastion.workshop_max_for(Bastion.OPEN_TIERS + 1) > Bastion.WORKSHOP_TOP, "closed tiers have rules")
+	var saved: Dictionary = b.encode_defense()
+	saved["best"] = range(Bastion.MAX_TIER).map(func(_i): return 5)
+	saved["tier"] = Bastion.OPEN_TIERS + 1
+	check(not Session.new().bastion.restore_defense(saved), "a save on a closed tier is refused")
+	saved["tier"] = Bastion.OPEN_TIERS
+	check(Session.new().bastion.restore_defense(saved), "the same save on an open tier loads")
+
+# Milestones repeat without end: each wave pays once, in order, however a record is split.
+func _milestones_to_2000() -> void:
+	var whole: Array = Bastion.milestones_between(0, 2000)
+	var waves: Array = whole.map(func(m): return m[0])
+	var sorted := waves.duplicate()
+	sorted.sort()
+	check(waves == sorted and waves.size() == (Array(waves).duplicate() as Array).filter(func(w): return waves.count(w) == 1).size(), "milestones to wave 2000 are ordered and unique")
+	check(waves.back() <= 2000 and waves.back() > 1900, "milestones reach the end of the range (wave %d)" % waves.back())
+	for cut in [49, 50, 51, 74, 75, 125, 1000, 1999]:
+		check(Bastion.milestones_between(0, cut).size() + Bastion.milestones_between(cut, 2000).size() == whole.size(), "splitting at record %d pays each milestone once" % cut)
+
+# Closed-app gain: Marks only, from the record, capped, and nothing else moves.
+func _idle_gain() -> void:
+	var b = Session.new().bastion
+	var fixture = preload("res://tests/component_fixture.gd")
+	check(b.idle_gain(36000) == 0 and b.marks() == 0, "no record, no idle gain")
+	fixture.bastion_path(b,"best",[0],100)
+	var cinders: int = b.cinders()
+	var hour: int = Bastion.idle_marks(3600, 100, 1)
+	check(hour == 40 * Bastion.wave_reward(50, 1) * 25 / 100 and hour > 0, "an hour pays %d Marks" % hour)
+	check(Bastion.idle_marks(89, 100, 1) == 0, "less than one idle wave pays nothing")
+	check(Bastion.idle_marks(7200, 100, 1) == 2 * hour, "idle gain is linear in time")
+	check(b.idle_gain(3600) == hour and b.marks() == hour, "the Marks are paid")
+	check(b.best()[0] == 100 and b.cinders() == cinders and not b.has_active_run(), "records, Cinders and runs do not move")
+	fixture.bastion(b,{"marks":Bastion.LIMIT - 1})
+	check(b.idle_gain(3600) == 1 and b.marks() == Bastion.LIMIT, "gain stops at the Marks limit")
+
+# The same gain through a real catch-up, once per stretch of time away.
+func _idle_through_catch_up() -> void:
+	var s := Session.new()
+	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],100)
+	var codec = preload("res://persistence/excavation_save.gd").new()
+	var seconds: int = codec.catch_up(s, 1000, 1000 + 3600)
+	check(seconds == 3600 and s.bastion.marks() == Bastion.idle_marks(3600, 100, 1), "an hour away pays the idle Marks (%d)" % s.bastion.marks())
+	var after: int = s.bastion.marks()
+	codec.catch_up(s, 1000, 1000 + 3600)
+	check(s.bastion.marks() == after, "the same time away is paid once")

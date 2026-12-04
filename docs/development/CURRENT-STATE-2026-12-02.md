@@ -1,5 +1,8 @@
 # Current state and staged plan — 2026-12-02
 
+> Snapshot of 2026-12-02, kept for reference. It is out of date: Stage 3 and Stage 4
+> were merged on 2026-12-04 (#48, #56), and later work is not covered here.
+
 This replaces the old next-AI handoff. It is the one place that says what is done,
 what is queued and what rules still apply. History stays in the stage reports and in
 [the component reports](COMPONENTS-2026-12-02.md). Nothing here authorizes new work:

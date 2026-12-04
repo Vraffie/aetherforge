@@ -74,6 +74,9 @@ var tools_view: VBoxContainer
 var finds_view: VBoxContainer
 var crew_view: VBoxContainer
 var drawer_buttons: Dictionary = {}
+var tabs_row: HBoxContainer
+var drawer_stack: VBoxContainer
+var screen_hosts: Dictionary = {} # Screen id to the page that holds that view on a phone.
 var guide_button: Button
 var equipment_buttons: Dictionary = {}
 var equipment_category: String = "Upgrades"
@@ -156,13 +159,18 @@ func _frame(parent: Node, fill: Color = P.NAVY, padding: int = 12) -> PanelConta
 	parent.add_child(panel)
 	return panel
 
+# A forged slab that meets the screen edge: square corners and no lip.
+func _slab(padding: int) -> StyleBox:
+	var box := Bevel.new(P.NAVY, 0.0)
+	box.radius = 0
+	box.set_content_margin_all(padding)
+	return box
+
 func _track(parent: Node, color: Color = P.TEAL) -> ProgressBar:
 	var track := ProgressBar.new()
 	track.custom_minimum_size.y = 2
 	track.show_percentage = false
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	track.add_theme_stylebox_override("fill", fill)
+	track.add_theme_stylebox_override("fill", preload("res://art/forged_bar.gd").new(color))
 	parent.add_child(track)
 	return track
 
@@ -182,9 +190,7 @@ func _build() -> void:
 	var top := _frame(root_column, P.NAVY, 0)
 	top_frame = top
 	top.custom_minimum_size.y = 40
-	var top_box := top.get_theme_stylebox("panel") as StyleBoxFlat
-	top_box.border_color = P.EDGE
-	top_box.border_width_bottom = 1
+	top.add_theme_stylebox_override("panel", _slab(0))
 	hud = _row(top, 0)
 	var monogram := _label(hud, "AF", 14, P.TEXT_DIM)
 	monogram.custom_minimum_size.x = 56
@@ -194,8 +200,8 @@ func _build() -> void:
 	hud_items.brand = monogram
 	for item in [["ore","ORE"],["bar","BARS"],["gold","GOLD"],["marks","MARKS"],["temper","TEMPER"],["floor","FLOOR"]]:
 		var panel := _frame(hud, P.NAVY, 6)
-		var hud_box := panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-		hud_box.set_corner_radius_all(0)
+		var hud_box := StyleBoxEmpty.new() # The top bar's own surface shows through.
+		hud_box.set_content_margin_all(6)
 		panel.add_theme_stylebox_override("panel",hud_box)
 		var row := _row(panel, 5)
 		var icon := IconArt.new(item[0], 14)
@@ -410,11 +416,10 @@ func _build_floating() -> void:
 
 func _build_inspector() -> void:
 	inspector = _frame(work_area,P.NAVY,16)
-	var inspector_box := inspector.get_theme_stylebox("panel") as StyleBoxFlat
-	inspector_box.border_color = P.EDGE
-	inspector_box.border_width_left = 1
+	inspector.add_theme_stylebox_override("panel", _slab(16))
 	var inspector_column := _column(inspector,12)
-	var tabs_row := _row(inspector_column,0)
+	# Beside the mine the panel keeps its tabs. On a phone each section is its own screen.
+	tabs_row = _row(inspector_column,0)
 	for title in ["Tools","Finds","Crew"]:
 		var button := _button(tabs_row,title,_show_drawer.bind(title),"TabButton")
 		button.toggle_mode = true
@@ -426,6 +431,7 @@ func _build_inspector() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	inspector_column.add_child(scroll)
 	var stack := _column(scroll,16)
+	drawer_stack = stack
 	event_note = _label(stack,"",12,P.TEXT_DIM)
 	event_note.hide()
 	tools_view = _column(stack,4)
@@ -485,6 +491,9 @@ func _show_equipment(category: String) -> void:
 
 # Shows the panel over the mine on a phone. Elsewhere it is always beside it.
 func open_panel(title: String) -> void:
+	if stacked and screen_hosts.has(title.to_lower()):
+		screen_requested.emit(title.to_lower())
+		return
 	panel_open = true
 	_show_drawer(title)
 	_place_sheet()
@@ -499,11 +508,28 @@ func panel_shown() -> bool:
 
 func _show_drawer(title: String) -> void:
 	_tab = title
-	tools_view.visible = title == "Tools"
-	finds_view.visible = title == "Finds"
-	crew_view.visible = title == "Crew"
+	_place_views()
 	for id in drawer_buttons:
 		drawer_buttons[id].set_pressed_no_signal(id == title)
+
+# `hosts` maps each section's screen id to the page that holds it on a phone.
+func set_screen_hosts(hosts: Dictionary) -> void:
+	screen_hosts = hosts
+	_place_views()
+
+# Beside the mine the three sections share the panel and one shows at a time. On a
+# phone each lives on its own screen and the panel is not used.
+func _place_views() -> void:
+	if not _built or screen_hosts.is_empty():
+		return
+	tabs_row.visible = not stacked
+	var views := {"Tools": tools_view, "Finds": finds_view, "Crew": crew_view}
+	for title in views:
+		var view: VBoxContainer = views[title]
+		var host: Control = screen_hosts[title.to_lower()] if stacked else drawer_stack
+		if view.get_parent() != host:
+			view.reparent(host, false)
+		view.visible = stacked or title == _tab
 
 # A turned phone can leave the frame at the taller size it needed for a moment.
 func _refit() -> void:
@@ -565,10 +591,7 @@ func _float_controls() -> void:
 			box.set_content_margin_all(10)
 			box.content_margin_bottom = 14
 		else:
-			box = preload("res://art/theme.gd")._box(P.NAVY)
-			box.set_content_margin_all(16)
-			box.border_color = P.EDGE
-			box.border_width_left = 1
+			box = _slab(16)
 		inspector.add_theme_stylebox_override("panel", box)
 		if not stacked:
 			inspector.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -579,6 +602,7 @@ func _float_controls() -> void:
 		if not stacked:
 			floor_row.move_child(previous_button, 0)
 		world_column.move_child(floor_row, 1 if stacked else 2)
+	_place_views()
 	_place_sheet()
 
 # Each is set once to its final value: this runs on every game update.

@@ -74,6 +74,8 @@ func unlock_heirloom() -> String:
 func upgrade_heirloom(id: String) -> bool:
 	return World.session_upgrade_heirloom(self,id)
 
+func buy_tier_heirloom(id: String) -> bool:
+	return World.session_buy_tier_heirloom(self,id)
 func buy_great_heirloom(id: String) -> bool:
 	return World.session_buy_great_heirloom(self,id)
 
@@ -408,7 +410,7 @@ func completion_areas()->Array[Dictionary]:
 	return World.session_completion_areas(self)
 
 
-func legacy_job_items_text( values: Dictionary) -> String:
+func legacy_job_items_text( values: Variant) -> String:
 	return World.legacy_job_items_text(self,values)
 
 func legacy_job_pay( cost: Dictionary) -> void:

@@ -37,7 +37,7 @@ func run_ticks(s: Session, ticks: int) -> void:
 func _initialize() -> void:
 	check(Guardians.floor_of(0) == 3 and Guardians.floor_of(Guardians.COUNT - 1) == Grid.MAX_FLOOR, "ten guardians, the last on the last floor")
 	var armour := range(Guardians.COUNT).map(func(k): return int(Guardians.armour_of(k)))
-	check(armour == [0, 1, 1, 2, 3, 4, 7, 11, 17, 26], "armour follows health: %s" % str(armour))
+	check(armour == [0, 0, 0, 1, 1, 2, 4, 8, 17, 32], "armour follows health: %s" % str(armour))
 	var beatable := true
 	for k in range(Guardians.COUNT):
 		beatable = beatable and Guardians.armour_of(k) < 41 and (k == 0 or Guardians.health(k) > Guardians.health(k - 1))
@@ -101,7 +101,7 @@ func _initialize() -> void:
 	last.challenge_guardian()
 	preload("res://tests/component_fixture.gd").guardians(last.guardians,{"dealt":Guardians.health(9) - 1})
 	run_ticks(last, last.strike_interval())
-	check(last.guardians.all_beaten() and last.guardians.refusal(last) == "done" and last.mining.ceiling() == Grid.MAX_FLOOR, "after the tenth there is nothing left to fight")
+	check(last.guardians.all_beaten() and last.guardians.target() == 0 and last.guardians.target_rank() == 2 and last.mining.ceiling() == Grid.MAX_FLOOR, "after the tenth the rank fights open")
 
 	# Saves.
 	var codec := Save.new()

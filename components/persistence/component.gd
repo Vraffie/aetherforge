@@ -58,6 +58,9 @@ func decode_file(ctx:Context,raw: String) -> Dictionary:
 
 # Before version 4 there was one ore and one bar; both become the first material.
 
+# Marks the last finished catch-up paid for the closed-app time.
+var idle_marks_last: int = 0
+
 func catch_up(ctx:Context, saved_at: int, now: int) -> int:
 	var job := start_catch_up(ctx, saved_at, now)
 	step_catch_up(ctx, job, job.left)
@@ -90,6 +93,7 @@ func step_catch_up(ctx:Context, job: Dictionary, ticks: int) -> bool:
 	if job.left == 0:
 		ctx.away(false)
 		ctx.credit_away(job.seconds*10)
+		idle_marks_last = ctx.idle(job.seconds)
 		job.done = true
 	return job.done
 

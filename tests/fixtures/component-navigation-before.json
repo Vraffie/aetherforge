@@ -14,7 +14,7 @@
 						"bastion",
 						"forge"
 					],
-					"sha256": "075bfb969544d329cec0b5beb742ab375999421a58924329f2a1010be1c580b9"
+					"sha256": "d425e2574e9fbe53ae5f66549c005b14f7f81fd74febc04601ce94d58ffc7e1e"
 				},
 				{
 					"access": [],
@@ -28,7 +28,7 @@
 						"bastion",
 						"forge"
 					],
-					"sha256": "d7592dc31ca9b4cbbd129db56c6c1afb9fa46ec3f40afe3df28eb14dc0de56af"
+					"sha256": "bd88f90709b31adff6da4673e345d6ac8fa3d653f9a15484858b73e8b7f79b64"
 				},
 				{
 					"access": [],
@@ -40,7 +40,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "fb57d350e0a54b7ccfc37b4b730db40ddc72d37db7cf0e8af071adf3042864a4"
+					"sha256": "d83d49d08fa0322c2dd76ad63cd9c6cd2b579a54840cc27d342112b48ea4b3ed"
 				},
 				{
 					"access": [],
@@ -52,7 +52,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "d056f5631eff5d61028b21f3d304ba1325c194443641a2a4c29f1a313d856ffd"
+					"sha256": "f4e16d1bfc41be6a499bc71df8067a65e9cfd167134f1f5b153bbce90cd73376"
 				},
 				{
 					"access": [],
@@ -64,7 +64,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "49c24248797898374e212b5bcea8f9e3d1c642506b8eaf3ef9f21a9873cea056"
+					"sha256": "f3ea834fd4467d54e73c22d2ad9a9cd8931b23e0a94f7d031363a7e45f29861d"
 				}
 			]
 		},
@@ -77,7 +77,7 @@
 					"fresh": [],
 					"label": "loaded",
 					"pins": [],
-					"sha256": "ce7dfa366a05d5d5019c728c8cd3567c24fb5a626f99e600cdf9c2cdbac55509"
+					"sha256": "a2c42ca1362d619a2cc1448b45004368de7260a446010f67362f7b4196f292b8"
 				},
 				{
 					"access": [],
@@ -87,7 +87,7 @@
 					],
 					"label": "openings",
 					"pins": [],
-					"sha256": "a89c92bc4fec05be234314f5219a5a7590f758ca5bf00c22aa7b1f1d887851b9"
+					"sha256": "37eef3d2c4226c1065dbfdffe55a4c6466a7e92f15de55182c35e8832a0bbe49"
 				},
 				{
 					"access": [],
@@ -99,7 +99,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "fb57d350e0a54b7ccfc37b4b730db40ddc72d37db7cf0e8af071adf3042864a4"
+					"sha256": "d83d49d08fa0322c2dd76ad63cd9c6cd2b579a54840cc27d342112b48ea4b3ed"
 				},
 				{
 					"access": [],
@@ -111,7 +111,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "d056f5631eff5d61028b21f3d304ba1325c194443641a2a4c29f1a313d856ffd"
+					"sha256": "f4e16d1bfc41be6a499bc71df8067a65e9cfd167134f1f5b153bbce90cd73376"
 				},
 				{
 					"access": [],
@@ -123,7 +123,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "49c24248797898374e212b5bcea8f9e3d1c642506b8eaf3ef9f21a9873cea056"
+					"sha256": "f3ea834fd4467d54e73c22d2ad9a9cd8931b23e0a94f7d031363a7e45f29861d"
 				}
 			]
 		},
@@ -149,7 +149,7 @@
 						"bastion",
 						"forge"
 					],
-					"sha256": "25b7ec0cdba53483009fcd4e1c4fecf3baca87ed548eba250891efd061bf34ab"
+					"sha256": "ce978e27e7dc07408849e55a0337a4f86a5d699db3c44ba67c12e0f14c284233"
 				},
 				{
 					"access": [
@@ -172,7 +172,7 @@
 						"bastion",
 						"forge"
 					],
-					"sha256": "4c5909ee54433eba2eb23cead2faf588f8d1e993a399a47765f5bf3b314b7d52"
+					"sha256": "48440a7699f51368bbcc065235a2166e78c3ec008eb60b90c0bb889c1861f937"
 				},
 				{
 					"access": [
@@ -193,7 +193,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "d3c9f074577a8acadc88fb96c898b28d68f4e3a5e32cdb69c73556d83659e60a"
+					"sha256": "3a00ebb25c4d0dbb883a903710707a8f7b0865a71dc8c2244ac38756e1f87123"
 				},
 				{
 					"access": [
@@ -214,7 +214,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "983d32bf9d532e8438b5c552548dd4bac0321d3d45e4817ed2ec9412e8d108e0"
+					"sha256": "585f1883139fdb2b18e8f1264301132de9b122fef75f509aac91cb9b46f4b834"
 				},
 				{
 					"access": [
@@ -235,7 +235,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "1e1ffdf864d0f35f4d0149e45c6081c4e4dd1519852fe9281ea91b5ec2b60f94"
+					"sha256": "3d22d01637e4ba0bace71bebb8ea91f0a637eeb3d96a787d76bb296beb2160c9"
 				}
 			]
 		},
@@ -254,7 +254,7 @@
 						"bastion",
 						"forge"
 					],
-					"sha256": "4add50b8ec19eb7f8bc164b90259500af72b92af859a5a80e26192dfc505006f"
+					"sha256": "1615474230cf88ff2fdabc3845000662a5892eb443ce31ab9d2f32c21b82659d"
 				},
 				{
 					"access": [],
@@ -269,7 +269,7 @@
 						"bastion",
 						"forge"
 					],
-					"sha256": "6d4ffdc3b1792873b3e5893f7c7b3b781488c0b25f22d59462253d37623e0487"
+					"sha256": "a9314d59681433aed20b7b1d74a0784b400281fb879526ca9462b13fff16f8e6"
 				},
 				{
 					"access": [],
@@ -282,7 +282,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "fcd27865e203e0092f9edb7e6b0354ea91ad69db822759d4eabb1a807c37aa9b"
+					"sha256": "1e6df95797815d21c99e65269864ea84644cefd85d6a487e6ec51d7a982e0d1a"
 				},
 				{
 					"access": [],
@@ -295,7 +295,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "c7ace81deab7502d431f8501f4435ed77071313d5ef4b4c6ef7e24a03a2dc252"
+					"sha256": "76325221f7b92bed13a6eda0aac39748af2c4f54bc7df21e48809ba8eb44eb44"
 				},
 				{
 					"access": [],
@@ -308,7 +308,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "eb9cc5c8c73b4d9c844d8991af136be30280bb6f8f5411b6976c29090bf5b760"
+					"sha256": "9f511d4053868a5be7a939f5e9d997ebd79e5798b2e88aaf9d07e9c91cce73d6"
 				}
 			]
 		},
@@ -328,7 +328,7 @@
 						"bastion",
 						"forge"
 					],
-					"sha256": "e4f7abc3166130cde52d310a36476f2c1164abb923509aa2fdc3b74018148c91"
+					"sha256": "81fd933d622e8920f4293c69d8bcf716ddaa33150f7b3e66f9c88d927a995840"
 				},
 				{
 					"access": [
@@ -344,7 +344,7 @@
 						"bastion",
 						"forge"
 					],
-					"sha256": "f8c67214d44d6954f81e3309d31e63a42dc9a2647d812df9a5c761464a7c1632"
+					"sha256": "2ef6ad523144a6bd983374583b85c4ec85a6a9fa88870a29980775ec5b286f6b"
 				},
 				{
 					"access": [
@@ -357,7 +357,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "78961bcf4f803abe4df3338eb7395001d0f65d4fecadfdbc0242349f63f34c73"
+					"sha256": "4a19c13559c6a5fea0ec61c1b359e046b01ab7a9fd5411863a1ff2ef19b65e41"
 				},
 				{
 					"access": [
@@ -370,7 +370,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "0840a6bbc9f348e512c012a6edfd135257c72907cd8769381ce8dfb0a204a4f2"
+					"sha256": "289628ab8c26a1939dcd51fe6ecda6bda4cfa5b23a9781947d9f92e893568b5f"
 				},
 				{
 					"access": [
@@ -383,7 +383,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "3bdd8c12f07794301e83d945e3743562d2bf69d1d5df3c40e6210ec638f75107"
+					"sha256": "f1237f269aab79dc6dd8a80c6b03fb4bc38573e74f1f671bfc9ea6df0f64f3f1"
 				}
 			]
 		},
@@ -406,7 +406,7 @@
 						"bastion",
 						"forge"
 					],
-					"sha256": "21859558aa42af884e71a026c483316fd0abcbf54550c9e1caed930d70eab622"
+					"sha256": "e182c8ca3cbfb81d2621eab806bdb712a6d03a1a3c143e1d43224b8d9d44ef6d"
 				},
 				{
 					"access": [],
@@ -423,7 +423,7 @@
 						"bastion",
 						"forge"
 					],
-					"sha256": "437f917c9cf541c8c313377c4e5e6de1cf873659308db00e38d19bf92cd3828f"
+					"sha256": "2d8b2adbf3f98b9da8b5aee174c2b3f492d00de99671129b08e714c270c9dbb6"
 				},
 				{
 					"access": [],
@@ -438,7 +438,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "19a5243edf2f53c224d5d8345f697e75f192f6ed3823f61608db5fdbfd9a6516"
+					"sha256": "13156562e93fcd89c9319533d7d7c15b0b313fa0627c2040b797054a1629d710"
 				},
 				{
 					"access": [],
@@ -453,7 +453,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "f3f9a95ce8492e2ec9caacfa482f6f941177d0d815adad1cde20e3fcfbe8af70"
+					"sha256": "63830b4c12dc11632b98da663d2db00c49f92725d78df16659762490659bf4e6"
 				},
 				{
 					"access": [],
@@ -468,7 +468,7 @@
 						"reforge",
 						"skills"
 					],
-					"sha256": "bff7622f440971273ab5d8123be0101b68027ac5060ca24831ddbc6db9e1ad85"
+					"sha256": "dad6bcf7f488ae0e2d97f4ae0558161925452c76203c1e75e24462092b463810"
 				}
 			]
 		}

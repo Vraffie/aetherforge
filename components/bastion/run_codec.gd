@@ -22,7 +22,7 @@ static func encode(b) -> Dictionary:
 			"id": str(b.run_serial), "rules": b.rules, "mode": b.mode, "tier": b.tier, "seed": str(b.run_seed),
 			"start": str(b.start_tick), "base_ticks": str(b.base_ticks), "ticks": str(b.clock),
 			"wave": b.wave, "elapsed": str(b.elapsed), "spawned": b.spawned, "next_id": str(b.next_id), "paid": b.paid_wave,
-			"health": str(b.health), "shield": b.shield, "levels": b.run_levels.duplicate(), "reload": b.reload, "mend": b.mend_progress,
+			"health": str(b.health), "shield": b.shield, "levels": Bastion.without_unused(b.run_levels), "reload": b.reload, "mend": b.mend_progress,
 			"charge": str(b.charge), "kills": str(b.kills), "marks": str(b.run_marks), "bars": str(b.run_bars),
 			"enemies": enemies,
 		}
@@ -30,7 +30,11 @@ static func encode(b) -> Dictionary:
 			out.run["kit"] = {"targeting": b.kit.targeting, "effects": b.kit.effects.duplicate()}
 			out.run["timers"] = b.timers.duplicate()
 			out.run["perks"] = b.perks.duplicate()
+			if b.skips > 0:
+				out.run["skips"] = b.skips
 			out.run["offer"] = b.offer.duplicate()
+			if _has_report(b.report):
+				out.run["report"] = _encode_report(b.report)
 	return out
 
 # Fills a Bastion whose permanent upgrades, tier and records are already loaded.
@@ -45,7 +49,7 @@ static func restore(saved: Variant, b) -> String:
 	if int(saved.schema) != SCHEMA:
 		return UNSUPPORTED
 	var speed: Variant = saved.get("speed")
-	if not (_counter(saved.get("serial")) and _counter(saved.get("cleared")) and _whole(speed, 1, 4) and Bastion.SPEEDS.has(int(speed))):
+	if not (_counter(saved.get("serial")) and _counter(saved.get("cleared")) and _whole(speed, 1, Bastion.FAST_SPEED) and b.speeds().has(int(speed))):
 		return DAMAGED
 	b.run_serial = saved.serial.to_int()
 	b.cleared_waves = saved.cleared.to_int()
@@ -68,6 +72,7 @@ static func restore(saved: Variant, b) -> String:
 		b.health = summary.health
 		b.clock = summary.combat_ticks
 		b.kills = summary.kills
+		b.report = summary.report
 		b.run_marks = summary.marks
 		b.run_bars = summary.bars
 		return ""
@@ -92,7 +97,7 @@ static func _restore_run(run: Variant, b) -> String:
 	for key in ["id", "seed", "start", "base_ticks", "ticks", "elapsed", "next_id", "health", "charge", "kills", "marks", "bars"]:
 		if not _counter(run.get(key)):
 			return DAMAGED
-	if run.id.to_int() != b.run_serial or b.run_serial < 1 or not (run.get("mode") == MODE or (run.get("mode") == RAID and run.rules == "f3")):
+	if run.id.to_int() != b.run_serial or b.run_serial < 1 or not (run.get("mode") == MODE or (run.get("mode") == RAID and run.rules != "f1" and run.rules != "f2")):
 		return DAMAGED
 	if not _whole(run.get("tier"), b.tier, b.tier) or not _whole(run.get("wave"), 1, Bastion.MAX_BEST):
 		return DAMAGED
@@ -116,10 +121,13 @@ static func _restore_run(run: Variant, b) -> String:
 	var timers := _timers(run.get("timers", {}))
 	var perks := _perks(run.get("perks", []))
 	var offer := _perks(run.get("offer", []))
-	if timers.has("") or perks.has("") or offer.has(""):
+	var report := _report(run.get("report"))
+	if timers.has("") or perks.has("") or offer.has("") or report.has(""):
 		return DAMAGED
 	var top_health := Bastion.health_cap(b.workshop.bulwark + (run.levels.get("bulwark", 0) if run.get("levels") is Dictionary and _whole(run.levels.get("bulwark"), 0, Bastion.RUN_MAX) else 0), kit.effects.get("health", 0))
 	var top_shield := Bastion.shield_cap(kit.effects.get("shield", 0)) + (top_health / 4 if kit.effects.has("laststand") else 0)
+	if not _whole(run.get("skips", 0), 0, Bastion.CINDER_UPGRADES.skips.max):
+		return DAMAGED
 	if not (_whole(run.get("shield"), 0, top_shield) and _whole(run.get("reload"), 0, Bastion.CHARGE_UNIT) and _whole(run.get("mend"), 0, 19)):
 		return DAMAGED
 	var levels := _levels(run.get("levels"), Bastion.RUN_MAX)
@@ -160,8 +168,10 @@ static func _restore_run(run: Variant, b) -> String:
 	b.run_levels = levels
 	b.reload = int(run.reload)
 	b.mend_progress = int(run.mend)
+	b.skips = int(run.get("skips", 0))
 	b.charge = run.charge.to_int()
 	b.kills = run.kills.to_int()
+	b.report = report
 	b.run_marks = run.marks.to_int()
 	b.run_bars = run.bars.to_int()
 	b.enemies = enemies
@@ -224,6 +234,37 @@ static func _encode_summary(summary: Dictionary) -> Dictionary:
 	var out := summary.duplicate(true)
 	for key in SUMMARY_COUNTS:
 		out[key] = str(summary[key])
+	out["stats"] = Bastion.without_unused(summary.stats)
+	out.erase("report")
+	if _has_report(summary.get("report", {})):
+		out["report"] = _encode_report(summary.report)
+	return out
+
+# The battle report is optional in a save: a build without it, or a run with nothing to tell, leaves it out.
+static func _has_report(report: Dictionary) -> bool:
+	for key in report:
+		if report[key] != 0:
+			return true
+	return false
+
+static func _encode_report(report: Dictionary) -> Dictionary:
+	var out := {}
+	for key in report:
+		if report[key] != 0:
+			out[key] = str(report[key])
+	return out
+
+# The counters of a saved report, every missing one 0; {"": 0} when a key is unknown or a counter is not one.
+static func _report(saved: Variant) -> Dictionary:
+	var out: Dictionary = Bastion.empty_report()
+	if saved == null:
+		return out
+	if not saved is Dictionary:
+		return {"": 0}
+	for key in saved:
+		if not out.has(key) or not _counter(saved[key]):
+			return {"": 0}
+		out[key] = saved[key].to_int()
 	return out
 
 # The record of the last run that ended, or nothing when it cannot be read.
@@ -241,12 +282,15 @@ static func _summary(saved: Variant, serial: int) -> Dictionary:
 		return {}
 	if out.run < 1 or out.run > serial or out.health > out.max_health:
 		return {}
-	if not (_whole(saved.get("tier"), 1, Bastion.MAX_TIER) and _whole(saved.get("wave"), 1, Bastion.MAX_BEST) and _whole(saved.get("cleared"), 0, int(saved.get("wave")))):
+	if not (_whole(saved.get("tier"), 1, Bastion.OPEN_TIERS) and _whole(saved.get("wave"), 1, Bastion.MAX_BEST) and _whole(saved.get("cleared"), 0, int(saved.get("wave")))):
 		return {}
 	var stats := _levels(saved.get("stats"), Bastion.WORKSHOP_TOP + Bastion.RUN_MAX)
 	if stats.is_empty():
 		return {}
-	out.merge({"reason": reason, "source": source, "tier": int(saved.tier), "wave": int(saved.wave), "cleared": int(saved.cleared), "stats": stats})
+	var report := _report(saved.get("report"))
+	if report.has(""):
+		return {}
+	out.merge({"report": report, "reason": reason, "source": source, "tier": int(saved.tier), "wave": int(saved.wave), "cleared": int(saved.cleared), "stats": stats})
 	return out
 
 static func _levels(saved: Variant, high: int) -> Dictionary:
@@ -254,6 +298,9 @@ static func _levels(saved: Variant, high: int) -> Dictionary:
 		return {}
 	var out := {}
 	for stat in Bastion.STATS:
+		if Bastion.LATER_STATS.has(stat) and not saved.has(stat):
+			out[stat] = 0 # From a build without it.
+			continue
 		if not _whole(saved.get(stat), 0, high):
 			return {}
 		out[stat] = int(saved[stat])

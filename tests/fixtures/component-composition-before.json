@@ -153,6 +153,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -228,7 +232,7 @@
           },
           "label": "loaded",
           "old_access": [],
-          "state": "0c8d0561de342b718b3c493afc5c30c3d860cb38df025720b4129f47411004b8",
+          "state": "d91283e9820d1846435c04411283186899521e9cee510fcd598b718f860f1231",
           "temporary_ore": 0
         },
         {
@@ -376,6 +380,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -454,7 +462,7 @@
           },
           "label": "advanced",
           "old_access": [],
-          "state": "4d6231a53664f8da31f424051dc330764cbbdd724ed902099ae8fd0cc1f69122",
+          "state": "a75b54d7312b5f5639c0f7279d7cb01e7bbe749f497cb2e90dbc7839d4bda9e1",
           "temporary_ore": 0
         },
         {
@@ -602,6 +610,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -680,7 +692,7 @@
           },
           "label": "effects-rebuilt",
           "old_access": [],
-          "state": "4d6231a53664f8da31f424051dc330764cbbdd724ed902099ae8fd0cc1f69122",
+          "state": "a75b54d7312b5f5639c0f7279d7cb01e7bbe749f497cb2e90dbc7839d4bda9e1",
           "temporary_ore": 0
         },
         {
@@ -828,6 +840,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -906,7 +922,7 @@
           },
           "label": "actions",
           "old_access": [],
-          "state": "b462cec1d6aaefbd0ab9df5cc0fb58cfcbc4e5bb5767ccd7408e4548a155717e",
+          "state": "9ebd45bcda213ea365e7d7d8f4c42e6dd4b8b527c6d09e618ce91f40cee21bc7",
           "temporary_ore": 0
         },
         {
@@ -1057,6 +1073,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -1132,7 +1152,7 @@
           },
           "label": "away",
           "old_access": [],
-          "state": "fd2aae09a58d732770652fbd12971a0dcf2ef9ca597585ac0c77efb0c595cad7",
+          "state": "8dcd1a4474c236e1328b3c1b74a2ce6f388b68b2e11ee3a8ed3e2e1bde48623e",
           "temporary_ore": 0
         },
         {
@@ -1280,6 +1300,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -1358,7 +1382,7 @@
           },
           "label": "reforged",
           "old_access": [],
-          "state": "0d73a1376359dddda4e92e7dbfab2f78e9ef3a65844b8c800b39203278056921",
+          "state": "7266c27397f319ce67de10dbf5ae987e656a82c977aa1aba14869ff8f20ed4ea",
           "temporary_ore": 0
         },
         {
@@ -1509,6 +1533,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -1584,7 +1612,7 @@
           },
           "label": "reloaded",
           "old_access": [],
-          "state": "7fb6d4d9086f9cdcaa5f4a0bce024094c8a4ec0b0a7eee6b145607295c7ea2e5",
+          "state": "60c48f84f10935ebbcf54862bef8128c44ce16055a981ea169be88e49bd2fdae",
           "temporary_ore": 0
         }
       ]
@@ -1741,6 +1769,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -1816,7 +1848,7 @@
           },
           "label": "loaded",
           "old_access": [],
-          "state": "0095c5172b5442e65b8164e1e160c81dc78b16dbd99622701ff2a5adc11c4544",
+          "state": "3c785c0b653ac1cd4ae4c31955e9a110a5280c66ecc8d253ec6d58ac7e82a36e",
           "temporary_ore": 0
         },
         {
@@ -1964,6 +1996,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -2042,7 +2078,7 @@
           },
           "label": "advanced",
           "old_access": [],
-          "state": "66233a617e07c50f8a590da671361e02d8e45f0728e8eda8070bf88cc483168b",
+          "state": "826ca5f054c4febcf7ead69b0a0c4df763786f3bf6f0a609c21183ed3e0db1ae",
           "temporary_ore": 0
         },
         {
@@ -2190,6 +2226,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -2268,7 +2308,7 @@
           },
           "label": "effects-rebuilt",
           "old_access": [],
-          "state": "66233a617e07c50f8a590da671361e02d8e45f0728e8eda8070bf88cc483168b",
+          "state": "826ca5f054c4febcf7ead69b0a0c4df763786f3bf6f0a609c21183ed3e0db1ae",
           "temporary_ore": 0
         },
         {
@@ -2416,6 +2456,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -2494,7 +2538,7 @@
           },
           "label": "actions",
           "old_access": [],
-          "state": "f1d5fc19e7a5dcebefe08f08a4d9f509b71dd8435903b885c01422dc5ae520d0",
+          "state": "ce8239ff67db774c7dc1d4bd85b12d36a6090c01c39a7c80fe326ee7f27fcb0e",
           "temporary_ore": 0
         },
         {
@@ -2645,6 +2689,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -2720,7 +2768,7 @@
           },
           "label": "away",
           "old_access": [],
-          "state": "420810f65016c04394a30b8f02f9a3b042a7793a70f6329d955701d1c6686e4f",
+          "state": "0ce3e61838399796a9aefcd78b5912e63d8cd692789d611786461db7f9d03197",
           "temporary_ore": 0
         },
         {
@@ -2868,6 +2916,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -2946,7 +2998,7 @@
           },
           "label": "reforged",
           "old_access": [],
-          "state": "987077f765696922b0479acfc02752868ab7c68ac1beaab74aa3073b201c20ec",
+          "state": "a07b19de1b67c1c8753b9385918866a3181bc1e096f6259127bd2749bc5bef78",
           "temporary_ore": 0
         },
         {
@@ -3097,6 +3149,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -3172,7 +3228,7 @@
           },
           "label": "reloaded",
           "old_access": [],
-          "state": "2897cbc942cf179dc19db8a0cf2e0b2e375962230697e724e2ad67bcc2d842e8",
+          "state": "25f4f90185329925aeea637fe87b693d0d1f02fa230023b5b0b1cc514c3f0340",
           "temporary_ore": 0
         }
       ]
@@ -3329,6 +3385,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -3404,7 +3464,7 @@
           },
           "label": "loaded",
           "old_access": [],
-          "state": "e3cf64c421db308e4d67f79ec38493ee3bc0c83e0b546bb656bcaaa451a20a7e",
+          "state": "dfa6ff0c922301906a68ae1b96fcda7778b24f4a736f6a81c4c8201783fc863e",
           "temporary_ore": 0
         },
         {
@@ -3552,6 +3612,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -3630,7 +3694,7 @@
           },
           "label": "advanced",
           "old_access": [],
-          "state": "4792561a05905edabc48f44aac6b688fcdb3d58a16578e8a280e940cc4bb9aab",
+          "state": "04422adb82ed4bd97ca06ace9edf9975a5089272a0cfde7c86e74893a96065c9",
           "temporary_ore": 0
         },
         {
@@ -3778,6 +3842,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -3856,7 +3924,7 @@
           },
           "label": "effects-rebuilt",
           "old_access": [],
-          "state": "4792561a05905edabc48f44aac6b688fcdb3d58a16578e8a280e940cc4bb9aab",
+          "state": "04422adb82ed4bd97ca06ace9edf9975a5089272a0cfde7c86e74893a96065c9",
           "temporary_ore": 0
         },
         {
@@ -4004,6 +4072,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -4082,7 +4154,7 @@
           },
           "label": "actions",
           "old_access": [],
-          "state": "7f90225cc9aecee5b5ece4a893e9cd2ce7270187f2c09363577cd7c282a73316",
+          "state": "0154ca5c3e992ad9dd183d77d326d720b63fce77f353a2a6920ebaa969fea878",
           "temporary_ore": 0
         },
         {
@@ -4233,6 +4305,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -4308,7 +4384,7 @@
           },
           "label": "away",
           "old_access": [],
-          "state": "721b96b7eb128b2da043d9ecbfeb86029f3ed587c2c4577d4290831135b0b8d7",
+          "state": "63ed23040cbc869a33d1ce63387ee5eba4b5f34b08108eda122b9e0dfd473a13",
           "temporary_ore": 0
         },
         {
@@ -4456,6 +4532,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -4534,7 +4614,7 @@
           },
           "label": "reforged",
           "old_access": [],
-          "state": "b8074661cb18c5f552b51b6c4159df838b11918ee0be7bba216ebc5484d44306",
+          "state": "963dfa1831c5d824b76903016627f898cd9ff3753788b9a96fea310e08f170bf",
           "temporary_ore": 0
         },
         {
@@ -4685,6 +4765,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -4760,7 +4844,7 @@
           },
           "label": "reloaded",
           "old_access": [],
-          "state": "115e65cb2de01296672957febdfb0545d0f82305e5fe74104e81196a88b1bd97",
+          "state": "621392af49568de4a4a188231b8fd7b16cb0386d401dc6088fdc34939eed45ea",
           "temporary_ore": 0
         }
       ]
@@ -4917,6 +5001,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -4992,7 +5080,7 @@
           },
           "label": "loaded",
           "old_access": [],
-          "state": "1c8e663742d3f3d38accfe34880f42da21ce3b7d96e125faedd4c4b4ca482d87",
+          "state": "5c86e01b46a223433e03226496a71c0c2843bc517e0cc46431c0d0b718b67425",
           "temporary_ore": 0
         },
         {
@@ -5140,6 +5228,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -5218,7 +5310,7 @@
           },
           "label": "advanced",
           "old_access": [],
-          "state": "4960bba25fcfc5e563f732c14ba2ef9ccbb4fb59df8414f27aabb216a298f37d",
+          "state": "b8cb008189dfc8555276acbcb1d61d23dd9bc5aa286563fa71f57932c8469e7e",
           "temporary_ore": 0
         },
         {
@@ -5366,6 +5458,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -5444,7 +5540,7 @@
           },
           "label": "effects-rebuilt",
           "old_access": [],
-          "state": "4960bba25fcfc5e563f732c14ba2ef9ccbb4fb59df8414f27aabb216a298f37d",
+          "state": "b8cb008189dfc8555276acbcb1d61d23dd9bc5aa286563fa71f57932c8469e7e",
           "temporary_ore": 0
         },
         {
@@ -5592,6 +5688,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -5670,7 +5770,7 @@
           },
           "label": "actions",
           "old_access": [],
-          "state": "19e4c336e32a2c93e794449fcecd7e3585adec2f678d36ec6ea791264bb998d1",
+          "state": "5b827ac014911a0bcfafac0b35cda6ffc948d056be6252587cc8370c2942364c",
           "temporary_ore": 0
         },
         {
@@ -5821,6 +5921,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -5896,7 +6000,7 @@
           },
           "label": "away",
           "old_access": [],
-          "state": "813e2ee29433462145b3a8228714ca322980685af98641a2ac70001ce2bb6329",
+          "state": "5a4e2328fd16512f70e5dea736612f6826ccbc9f6a29ac02b49ad148d78e0dd7",
           "temporary_ore": 0
         },
         {
@@ -6044,6 +6148,10 @@
               ""
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -6122,7 +6230,7 @@
           },
           "label": "reforged",
           "old_access": [],
-          "state": "c27420f63febf66e864f7fe5d85bb9bede748b806c6a7c69b1a0658ef6446c8e",
+          "state": "2811bc56bfe1409026ab73c673d082a274a6b64d5c3791eb3dbaf9bf43e50088",
           "temporary_ore": 0
         },
         {
@@ -6273,6 +6381,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -6348,7 +6460,7 @@
           },
           "label": "reloaded",
           "old_access": [],
-          "state": "7069061f4b96e4ca3a46e74acf97a5f56c7e4ff80b5acb8a269d3558f111f4e2",
+          "state": "0b956e685a7e45b869a5b2e1d7fe288ea6132b0945e5ec3fb1eb93acd7fe2225",
           "temporary_ore": 0
         }
       ]
@@ -6505,6 +6617,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -6580,7 +6696,7 @@
           },
           "label": "loaded",
           "old_access": [],
-          "state": "38af149a4ac2f353f8111d2cf2c7b8d11c938be752b8744b9963d02c38074890",
+          "state": "8742bd09fa8487df9b648af3412f275050cf4b3946fee13e79d8792caa94d0de",
           "temporary_ore": 0
         },
         {
@@ -6728,6 +6844,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -6806,7 +6926,7 @@
           },
           "label": "advanced",
           "old_access": [],
-          "state": "6c5db054034971504fa581166d8d58906962c303ab990ae4102f98822033ff04",
+          "state": "93b63e132c85d9ce5c3bc9cc2af72df3b50e16bccb303e493345bb59940caf50",
           "temporary_ore": 0
         },
         {
@@ -6957,6 +7077,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -7032,7 +7156,7 @@
           },
           "label": "effects-rebuilt",
           "old_access": [],
-          "state": "6c5db054034971504fa581166d8d58906962c303ab990ae4102f98822033ff04",
+          "state": "93b63e132c85d9ce5c3bc9cc2af72df3b50e16bccb303e493345bb59940caf50",
           "temporary_ore": 0
         },
         {
@@ -7180,6 +7304,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -7258,7 +7386,7 @@
           },
           "label": "actions",
           "old_access": [],
-          "state": "f6a8f80924e5cc6facd64e956ff5b4a18971af3b7862472478b915bff1d38bf3",
+          "state": "eaae42a678282d00471f2e8892ea00d6eb085a8455629909411fb203fdffe60f",
           "temporary_ore": 0
         },
         {
@@ -7409,6 +7537,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -7484,7 +7616,7 @@
           },
           "label": "away",
           "old_access": [],
-          "state": "e6f5ad30bb17174f5f25e99ac00c027d09744a42a572ec670f45380d4f5ca2a8",
+          "state": "914b7289f1da1683bf63bf7feca089e8ef9c876d8bfccdff5efbb03460e1e8a2",
           "temporary_ore": 0
         },
         {
@@ -7632,6 +7764,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -7710,7 +7846,7 @@
           },
           "label": "reforged",
           "old_access": [],
-          "state": "832d203b9a58385c7b6ea767903f0ce5aff0bcbece3beaf900a5607877744f17",
+          "state": "28cf4e0e6adf927938edd55e9033714b20b57f707fb8c077dca770e565574671",
           "temporary_ore": 0
         },
         {
@@ -7861,6 +7997,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -7936,7 +8076,7 @@
           },
           "label": "reloaded",
           "old_access": [],
-          "state": "376c8aa892088d9a8e100227efc10be2af9fd685a18d7e41ec4361bec29f5416",
+          "state": "760dcba455bec99c925bf0cf6052cff89a04e47f65ee820d473f7ab4a081543f",
           "temporary_ore": 0
         }
       ]
@@ -8093,6 +8233,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -8168,7 +8312,7 @@
           },
           "label": "loaded",
           "old_access": [],
-          "state": "bd1bece9e9b3025b0d2569d6e2eeb4ef6f7120c7ac98d09c49f5d286ad4acb06",
+          "state": "f8c12de1fbb5adea0bdfa4e990288da786ef6929ac831650b67c98ff2440d9a7",
           "temporary_ore": 0
         },
         {
@@ -8316,6 +8460,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -8394,7 +8542,7 @@
           },
           "label": "advanced",
           "old_access": [],
-          "state": "c2720d7ffedaa4a18cd3bc53982cbbd7505be299f0a27cadd63875b8a7e4e45a",
+          "state": "624eed0aed6a16cd8788400f4241c9e9c55de2e96e1d208bc74559b343c354d7",
           "temporary_ore": 0
         },
         {
@@ -8545,6 +8693,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -8620,7 +8772,7 @@
           },
           "label": "effects-rebuilt",
           "old_access": [],
-          "state": "c2720d7ffedaa4a18cd3bc53982cbbd7505be299f0a27cadd63875b8a7e4e45a",
+          "state": "624eed0aed6a16cd8788400f4241c9e9c55de2e96e1d208bc74559b343c354d7",
           "temporary_ore": 0
         },
         {
@@ -8768,6 +8920,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -8846,7 +9002,7 @@
           },
           "label": "actions",
           "old_access": [],
-          "state": "93882e1d28f8da8cbb4da269718192c3b9166d9e694b4ca0639ef30a2d7a7144",
+          "state": "116505a1add049a12a117babae7ae3f9af9f35d27b72ece21a1be367edc74c87",
           "temporary_ore": 0
         },
         {
@@ -8997,6 +9153,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -9072,7 +9232,7 @@
           },
           "label": "away",
           "old_access": [],
-          "state": "fda67da931e11c5acb25cb4af0145a54887139190227cab85a5ac692bf029fb6",
+          "state": "c4843621793135e64cbc031dd1d69565def9aa7a86ada0529e04a8237061769c",
           "temporary_ore": 0
         },
         {
@@ -9220,6 +9380,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -9298,7 +9462,7 @@
           },
           "label": "reforged",
           "old_access": [],
-          "state": "ee217d6a82e2c40565f0a4030c0b4c5a35f899486fcbdd69b829647354e62813",
+          "state": "85604154cc4cc910c26fe6a5159b26d6b0fc2222cbbbb4f2566fa27772d1eb23",
           "temporary_ore": 0
         },
         {
@@ -9449,6 +9613,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -9524,7 +9692,7 @@
           },
           "label": "reloaded",
           "old_access": [],
-          "state": "6aa243a97a9552549348d2883b48fb41136129f71d9fb2318fdb16816c298eec",
+          "state": "6131d72c4aea0ff80c75f48dc0595144c38e1e16fb3e5685aae484f00ee105a2",
           "temporary_ore": 0
         }
       ]
@@ -9681,6 +9849,10 @@
               false,
               "Beat the guardian on floor 6"
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -9756,7 +9928,7 @@
           },
           "label": "loaded",
           "old_access": [],
-          "state": "c1c2b7a3be92a38c7ace2eeb53394754d8751f9d93c3a1b05048b6ccee79d30d",
+          "state": "ae100137ff5f2840273d72341cdacb34af7fc22dd992c5f9eeb00569e42746c1",
           "temporary_ore": 0
         },
         {
@@ -9906,6 +10078,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -9982,7 +10158,7 @@
           },
           "label": "advanced",
           "old_access": [],
-          "state": "c1c2b7a3be92a38c7ace2eeb53394754d8751f9d93c3a1b05048b6ccee79d30d",
+          "state": "ae100137ff5f2840273d72341cdacb34af7fc22dd992c5f9eeb00569e42746c1",
           "temporary_ore": 0
         },
         {
@@ -10132,6 +10308,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -10208,7 +10388,7 @@
           },
           "label": "effects-rebuilt",
           "old_access": [],
-          "state": "c1c2b7a3be92a38c7ace2eeb53394754d8751f9d93c3a1b05048b6ccee79d30d",
+          "state": "ae100137ff5f2840273d72341cdacb34af7fc22dd992c5f9eeb00569e42746c1",
           "temporary_ore": 0
         },
         {
@@ -10358,6 +10538,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -10434,7 +10618,7 @@
           },
           "label": "actions",
           "old_access": [],
-          "state": "c1c2b7a3be92a38c7ace2eeb53394754d8751f9d93c3a1b05048b6ccee79d30d",
+          "state": "ae100137ff5f2840273d72341cdacb34af7fc22dd992c5f9eeb00569e42746c1",
           "temporary_ore": 0
         },
         {
@@ -10584,6 +10768,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -10660,7 +10848,7 @@
           },
           "label": "away",
           "old_access": [],
-          "state": "c1c2b7a3be92a38c7ace2eeb53394754d8751f9d93c3a1b05048b6ccee79d30d",
+          "state": "ae100137ff5f2840273d72341cdacb34af7fc22dd992c5f9eeb00569e42746c1",
           "temporary_ore": 0
         },
         {
@@ -10810,6 +10998,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -10886,7 +11078,7 @@
           },
           "label": "reforged",
           "old_access": [],
-          "state": "8827af8966ef7aa4b5bef12405b7e015c9b337a2f5070a91d9a2f8c30c6fe823",
+          "state": "74d94f0fedb5eb3d0839bcd17d803231b94f285e29f9de01b7778210fc6f6e1b",
           "temporary_ore": 0
         },
         {
@@ -11037,6 +11229,10 @@
               false,
               "Beat the guardian on floor 6"
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -11112,7 +11308,7 @@
           },
           "label": "reloaded",
           "old_access": [],
-          "state": "8827af8966ef7aa4b5bef12405b7e015c9b337a2f5070a91d9a2f8c30c6fe823",
+          "state": "74d94f0fedb5eb3d0839bcd17d803231b94f285e29f9de01b7778210fc6f6e1b",
           "temporary_ore": 0
         }
       ]
@@ -11269,6 +11465,10 @@
               false,
               "Beat the guardian on floor 6"
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -11344,7 +11544,7 @@
           },
           "label": "loaded",
           "old_access": [],
-          "state": "7cd6b1e60d996cfc9667fd9cf0d86e53cf33c75d5512c08353b38ff63498df62",
+          "state": "7e478ed84e65abfc3b3f4ff5af8116f363bc99b46e3d51d8bf1851e6e57de7a8",
           "temporary_ore": 0
         },
         {
@@ -11494,6 +11694,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -11570,7 +11774,7 @@
           },
           "label": "advanced",
           "old_access": [],
-          "state": "7cd6b1e60d996cfc9667fd9cf0d86e53cf33c75d5512c08353b38ff63498df62",
+          "state": "7e478ed84e65abfc3b3f4ff5af8116f363bc99b46e3d51d8bf1851e6e57de7a8",
           "temporary_ore": 0
         },
         {
@@ -11720,6 +11924,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -11796,7 +12004,7 @@
           },
           "label": "effects-rebuilt",
           "old_access": [],
-          "state": "7cd6b1e60d996cfc9667fd9cf0d86e53cf33c75d5512c08353b38ff63498df62",
+          "state": "7e478ed84e65abfc3b3f4ff5af8116f363bc99b46e3d51d8bf1851e6e57de7a8",
           "temporary_ore": 0
         },
         {
@@ -11946,6 +12154,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -12022,7 +12234,7 @@
           },
           "label": "actions",
           "old_access": [],
-          "state": "7cd6b1e60d996cfc9667fd9cf0d86e53cf33c75d5512c08353b38ff63498df62",
+          "state": "7e478ed84e65abfc3b3f4ff5af8116f363bc99b46e3d51d8bf1851e6e57de7a8",
           "temporary_ore": 0
         },
         {
@@ -12173,6 +12385,10 @@
               false,
               "Beat the guardian on floor 6"
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -12248,7 +12464,7 @@
           },
           "label": "away",
           "old_access": [],
-          "state": "7cd6b1e60d996cfc9667fd9cf0d86e53cf33c75d5512c08353b38ff63498df62",
+          "state": "7e478ed84e65abfc3b3f4ff5af8116f363bc99b46e3d51d8bf1851e6e57de7a8",
           "temporary_ore": 0
         },
         {
@@ -12398,6 +12614,10 @@
             "cultivation": [
               false,
               "Beat the guardian on floor 6"
+            ],
+            "effigies": [
+              true,
+              ""
             ],
             "excavation": [
               true,
@@ -12474,7 +12694,7 @@
           },
           "label": "reforged",
           "old_access": [],
-          "state": "9dd2db528be05309b1ccde0cfe18558e6e000540f96416bd07d07d5a47dff373",
+          "state": "9c16f7da963a49e590d621c42d8fcec17d2bba6af3dc577ab956ee582b2ee7cd",
           "temporary_ore": 0
         },
         {
@@ -12625,6 +12845,10 @@
               false,
               "Beat the guardian on floor 6"
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -12700,7 +12924,7 @@
           },
           "label": "reloaded",
           "old_access": [],
-          "state": "9dd2db528be05309b1ccde0cfe18558e6e000540f96416bd07d07d5a47dff373",
+          "state": "9c16f7da963a49e590d621c42d8fcec17d2bba6af3dc577ab956ee582b2ee7cd",
           "temporary_ore": 0
         }
       ]
@@ -12857,6 +13081,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -12932,7 +13160,7 @@
           },
           "label": "loaded",
           "old_access": [],
-          "state": "72e52da9042b63cf9f54d8f727cb43ae846823a3b64061f074cc9701eb961659",
+          "state": "d049cd878c07df1005f614cea76d63fbe92ce706ec17de213d0d1b47807d3e6b",
           "temporary_ore": 0
         },
         {
@@ -13080,6 +13308,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -13158,7 +13390,7 @@
           },
           "label": "advanced",
           "old_access": [],
-          "state": "abeeb18a596f33ed14272087b1fc15db9c343185462f79fcd2ba4c4f3ee638c2",
+          "state": "2fcadaf65e7db639fc171c435732e71e87e04bf176d0a806be96ae4f5d4de00c",
           "temporary_ore": 0
         },
         {
@@ -13306,6 +13538,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -13384,7 +13620,7 @@
           },
           "label": "effects-rebuilt",
           "old_access": [],
-          "state": "abeeb18a596f33ed14272087b1fc15db9c343185462f79fcd2ba4c4f3ee638c2",
+          "state": "2fcadaf65e7db639fc171c435732e71e87e04bf176d0a806be96ae4f5d4de00c",
           "temporary_ore": 0
         },
         {
@@ -13532,6 +13768,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -13610,7 +13850,7 @@
           },
           "label": "actions",
           "old_access": [],
-          "state": "abeeb18a596f33ed14272087b1fc15db9c343185462f79fcd2ba4c4f3ee638c2",
+          "state": "2fcadaf65e7db639fc171c435732e71e87e04bf176d0a806be96ae4f5d4de00c",
           "temporary_ore": 0
         },
         {
@@ -13761,6 +14001,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -13836,7 +14080,7 @@
           },
           "label": "away",
           "old_access": [],
-          "state": "0e3459c041fef921018cba116646f0f7939b806a93a8a32205873ca9d9c73852",
+          "state": "4c2b1c46461e12289f26265c292ab9c715d5a2a42e330c435b153f5b06341596",
           "temporary_ore": 0
         },
         {
@@ -13984,6 +14228,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -14062,7 +14310,7 @@
           },
           "label": "reforged",
           "old_access": [],
-          "state": "c05ebbd5151f89e5c813c31327972eddd4081b9d7480494bf946802349796d52",
+          "state": "6623826377652a91e97f4b19ce1392c2d60083d87ac5b0127b3c1490e9f7d31d",
           "temporary_ore": 0
         },
         {
@@ -14213,6 +14461,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -14288,7 +14540,7 @@
           },
           "label": "reloaded",
           "old_access": [],
-          "state": "c05ebbd5151f89e5c813c31327972eddd4081b9d7480494bf946802349796d52",
+          "state": "6623826377652a91e97f4b19ce1392c2d60083d87ac5b0127b3c1490e9f7d31d",
           "temporary_ore": 0
         }
       ]
@@ -14445,6 +14697,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -14520,7 +14776,7 @@
           },
           "label": "loaded",
           "old_access": [],
-          "state": "62f6659dad0220b80e9657617635062feff45b9a91b7f31b23246fc7d47629f9",
+          "state": "4edbcec04c2ead77969ed84edc96900d24c232bc4b9a88b6ebf50e1fa1a56e14",
           "temporary_ore": 0
         },
         {
@@ -14668,6 +14924,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -14746,7 +15006,7 @@
           },
           "label": "advanced",
           "old_access": [],
-          "state": "0d07a93ed490cada4b1d676eef8c84e6837c26960691259ed3bc4fe94eea3236",
+          "state": "35cce7f9e48233ce4078306a11e423c4be5e42f2969ec9be288c6f60378a3136",
           "temporary_ore": 0
         },
         {
@@ -14894,6 +15154,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -14972,7 +15236,7 @@
           },
           "label": "effects-rebuilt",
           "old_access": [],
-          "state": "0d07a93ed490cada4b1d676eef8c84e6837c26960691259ed3bc4fe94eea3236",
+          "state": "35cce7f9e48233ce4078306a11e423c4be5e42f2969ec9be288c6f60378a3136",
           "temporary_ore": 0
         },
         {
@@ -15120,6 +15384,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -15198,7 +15466,7 @@
           },
           "label": "actions",
           "old_access": [],
-          "state": "0d07a93ed490cada4b1d676eef8c84e6837c26960691259ed3bc4fe94eea3236",
+          "state": "35cce7f9e48233ce4078306a11e423c4be5e42f2969ec9be288c6f60378a3136",
           "temporary_ore": 0
         },
         {
@@ -15349,6 +15617,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -15424,7 +15696,7 @@
           },
           "label": "away",
           "old_access": [],
-          "state": "5645d7528eb5c504497d3611e07952b3f2035f9cad2d84ce455ef5611a631b02",
+          "state": "b746bb322d38eeab15a1c7a1753fb8fea12f1e4caef9ef8521dc426a0f8f68a4",
           "temporary_ore": 0
         },
         {
@@ -15572,6 +15844,10 @@
               "Find a companion by breaking rocks"
             ],
             "cultivation": [
+              true,
+              ""
+            ],
+            "effigies": [
               true,
               ""
             ],
@@ -15650,7 +15926,7 @@
           },
           "label": "reforged",
           "old_access": [],
-          "state": "8fd3da761f9f52e11696795c33b2c41efdfc7f4d935d182be538005f0de4d7ed",
+          "state": "a73cd329f94410ba433055db6fd9be8136ad5e0bead0fb7c6ae05fa79fa8ada7",
           "temporary_ore": 0
         },
         {
@@ -15801,6 +16077,10 @@
               true,
               ""
             ],
+            "effigies": [
+              true,
+              ""
+            ],
             "excavation": [
               true,
               ""
@@ -15876,7 +16156,7 @@
           },
           "label": "reloaded",
           "old_access": [],
-          "state": "8fd3da761f9f52e11696795c33b2c41efdfc7f4d935d182be538005f0de4d7ed",
+          "state": "a73cd329f94410ba433055db6fd9be8136ad5e0bead0fb7c6ae05fa79fa8ada7",
           "temporary_ore": 0
         }
       ]

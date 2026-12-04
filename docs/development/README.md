@@ -1,6 +1,6 @@
 # Development documents
 
-Start with [Current state and staged plan](CURRENT-STATE-2026-12-02.md).
+[Current state and staged plan](CURRENT-STATE-2026-12-02.md) is a snapshot of 2026-12-02.
 
 ## Current
 - [Current state and staged plan](CURRENT-STATE-2026-12-02.md): stage table, queued work, traps, checks.
@@ -15,6 +15,7 @@ Start with [Current state and staged plan](CURRENT-STATE-2026-12-02.md).
 - Stage 1: [chain proposal](COMPONENT-CHAIN-DESIGN-2026-12-01.md), including Stages 4-6.
 - Stage 2: [final report](COMPONENT-STAGE2-2026-12-02.md) and [per-component reports](COMPONENTS-2026-12-02.md).
 - Stage 3: [atomic resource ledger](COMPONENT-STAGE3-2026-12-02.md).
+- Stage 4: [chain and banked fuel](COMPONENT-STAGE4-2026-12-02.md).
 
 ## Earlier checkpoints and prototypes
 - [World 1 integration](INTEGRATION-2026-12-01.md).

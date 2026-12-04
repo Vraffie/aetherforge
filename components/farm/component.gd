@@ -34,6 +34,9 @@ func _init(recipes: Dictionary = {}) -> void:
 	for i in range(PLOT_MAX):
 		_plots.append({})
 
+func _yield(entry: Dictionary) -> int:
+	return maxi(1, int(entry.get("yields", 1)))
+
 func _recipe(id: String) -> Dictionary:
 	return _recipes[id] if _recipes.has(id) else Content.item(id)
 
@@ -58,7 +61,11 @@ func growth(context: Context) -> int:
 # Plots.
 
 func known(context: Context, entry: Dictionary) -> bool:
-	return not entry.is_empty() and open(context) and context.value("best_floor") >= entry.floor
+	return not entry.is_empty() and open(context) and context.value("best_floor") >= entry.floor and (not entry.get("chain", false) or chain_open(context))
+
+# The common gate of the supply chains: a Reforge, Great Heirlooms and an owned crew.
+func chain_open(context: Context) -> bool:
+	return context.value("chain") == 1
 
 func can_plant(context: Context, plot: int, id: String) -> bool:
 	var entry := Content.crop(id)
@@ -124,7 +131,7 @@ func has_crops(entry: Dictionary) -> bool:
 
 func can_craft(context: Context, id: String) -> bool:
 	var entry := _recipe(id)
-	if not (known(context, entry) and _queue.size() < bench_room(context) and item_held(id) + queued(id) < Content.ITEM_LIMIT):
+	if not (known(context, entry) and _queue.size() < bench_room(context) and item_held(id) + queued(id) * _yield(entry) + _yield(entry) <= Content.ITEM_LIMIT):
 		return false
 	if entry.has("inputs"):
 		return _ledger(context).can_pay(entry.inputs, context.value("tier"))
@@ -146,8 +153,10 @@ func _lane(kind: String) -> Lane:
 # The stock port the ledger uses (kind "crop" or "item"): whole amounts, never below zero,
 # never past the limit. Items waiting on the bench count against their own limit.
 func stock_room(kind: String, id: String) -> int:
-	if kind=="crop": return Content.CROP_LIMIT-crop_held(id) if not Content.crop(id).is_empty() else 0
-	if kind=="item": return Content.ITEM_LIMIT-item_held(id)-queued(id) if not _recipe(id).is_empty() else 0
+	# A crop stock may already sit above the limit (an older save or a retune), and a refund
+	# must still return exactly what was taken, so the crop room is only bounded by overflow.
+	if kind=="crop": return 9223372036854775807-crop_held(id) if not Content.crop(id).is_empty() else 0
+	if kind=="item": return maxi(0, Content.ITEM_LIMIT-item_held(id)-queued(id)*_yield(_recipe(id))) if not _recipe(id).is_empty() else 0
 	return 0
 
 func stock_take(kind: String, id: String, amount: int) -> bool:
@@ -194,6 +203,21 @@ func refunds(context: Context, index: int) -> bool:
 		return false
 	return _queue[index].cycle == context.value("epoch")
 
+# Whether this work is paid by receipt and has none left that can be read.
+func lost_receipt(index: int) -> bool:
+	return index>=0 and index<_queue.size() and _recipe(_queue[index].id).has("inputs") and Ledger.decode(_queue[index].get("paid"), _queue[index].id).is_empty()
+
+# What cancelling would return, as [{id, amount}], read from the receipt; null when the
+# work has no receipt (the shipped recipes, which refund by price) or it cannot be read.
+func refund_lines(context: Context, index: int) -> Variant:
+	if index<0 or index>=_queue.size() or not _recipe(_queue[index].id).has("inputs"): return null
+	var receipt: Dictionary=Ledger.decode(_queue[index].get("paid"), _queue[index].id)
+	if receipt.is_empty(): return null
+	var out: Array=[]
+	for line in receipt.lines:
+		if line.keep or receipt.epoch==context.value("epoch"): out.append({"id": line.id, "amount": line.amount})
+	return out
+
 func cancel(context: Context, index: int) -> bool:
 	if not context.has_facts() or index < 0 or index >= _queue.size():
 		return false
@@ -204,9 +228,13 @@ func cancel(context: Context, index: int) -> bool:
 		# full changes nothing and keeps the work and its receipt. A missing or damaged
 		# receipt cannot be refunded safely, so the cancel is refused and the work finishes.
 		var receipt: Dictionary=Ledger.decode(work.get("paid"), work.id)
-		if receipt.is_empty() or _ledger(context).refund(receipt, context.value("epoch")).is_empty():
-			return false
+		if receipt.is_empty(): return false
+		# The work leaves the bench first, so its own queued output no longer takes up room
+		# when it is also one of its inputs. It goes back where it was if the refund fails.
 		_queue.remove_at(index)
+		if _ledger(context).refund(receipt, context.value("epoch")).is_empty():
+			_queue.insert(index,work)
+			return false
 		return true
 	if refunds(context,index) and not context.can_refund(entry.cost,work.tier): return false
 	for name in entry.crops:
@@ -234,6 +262,8 @@ func use_refusal(context: Context, id: String) -> String:
 	var entry := _recipe(id)
 	if entry.is_empty() or not open(context) or item_held(id) == 0:
 		return "None held"
+	if entry.slot == "material":
+		return "Not usable alone"
 	if entry.slot == "flask":
 		return "" if _flask(context, entry, false) else "Nothing for it to do"
 	if _slots.has(entry.slot) and _slots[entry.slot].id == id and _slots[entry.slot].left > entry.ticks:
@@ -354,7 +384,7 @@ func advance_tick(context: Context, fought: bool) -> void:
 	if not _queue.is_empty():
 		_queue[0].left -= 1
 		if _queue[0].left <= 0:
-			_held[_queue[0].id] = item_held(_queue[0].id) + 1
+			_held[_queue[0].id] = mini(maxi(item_held(_queue[0].id), Content.ITEM_LIMIT), item_held(_queue[0].id) + _yield(_recipe(_queue[0].id)))
 			_queue.pop_front()
 	if not _slots.is_empty():
 		spend(context, "play")
@@ -396,7 +426,7 @@ func restore(saved: Variant) -> void:
 					_plots[index] = {"crop": plot.crop, "left": growing}
 	# Stores above today's room were gathered and stay.
 	_crops = _amounts(saved.get("crops"), Content.CROPS, Saved.HELD_MAX)
-	_held = _amounts(saved.get("held"), Content.ITEMS + _recipes.values(), Saved.HELD_MAX)
+	_held = _amounts(saved.get("held"), Content.ITEMS + Content.materials() + _recipes.values(), Saved.HELD_MAX)
 	var line: Variant = saved.get("queue")
 	if line is Array:
 		for work in line:

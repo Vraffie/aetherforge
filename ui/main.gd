@@ -3,6 +3,7 @@ const Design = preload("res://ui/design.gd")
 const Session = preload("res://domains/excavation_session.gd")
 const Game = preload("res://simulation/game.gd")
 const Save = preload("res://persistence/excavation_save.gd")
+const ForgeBackdrop = preload("res://art/forge_backdrop.gd")
 const Palette = preload("res://art/palette.gd")
 const ArtTheme = preload("res://art/theme.gd")
 const Icon = preload("res://art/icon.gd")
@@ -36,10 +37,12 @@ const AutomataPage = preload("res://ui/automata_page.gd")
 const Screens = preload("res://domains/screens.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const StatisticsPage = preload("res://ui/statistics_page.gd")
+const EffigyPage = preload("res://ui/effigy_page.gd")
 const NavBar = preload("res://ui/nav_bar.gd")
 const MenuPage = preload("res://ui/menu_page.gd")
 const SettingsPage = preload("res://ui/settings_page.gd")
 const Preferences = preload("res://persistence/preferences.gd")
+const Fx = preload("res://art/fx.gd")
 var page_context: Label
 var working_note: Label # Meals and tonics that matter on the screen being shown.
 var resource_strip: GridContainer
@@ -55,6 +58,8 @@ var mine_toolbar: VBoxContainer
 var meter_controls: BoxContainer
 var floor_controls: BoxContainer
 var bastion_grid: GridContainer
+var buy_amount: int = 1 # Levels a Bastion upgrade button buys: 1, 10, or 0 for as many as can be paid.
+var amount_buttons: Dictionary = {}
 var compact: bool = false
 var nav_bar: NavBar
 var menu_page: MenuPage
@@ -65,6 +70,7 @@ var reforge_page: ReforgePage
 var research_page: ResearchPage
 var market_page: MarketPage
 var statistics_page: StatisticsPage
+var effigy_page: EffigyPage
 var skill_page: SkillPage
 var automata_page: AutomataPage
 var chip_titles: Dictionary = {}
@@ -85,7 +91,11 @@ var category: String = "Attack"
 var tier_label: Label
 var tier_down: Button
 var tier_up: Button
+const CINDER_NAMES := {"tempo": "Tempo ×8", "skips": "Wave skips", "headstart": "Head start"}
 var speed_button: Button
+var skip_button: Button
+var cinder_label: Label
+var cinder_buttons: Dictionary = {}
 var category_buttons: Dictionary = {}
 var cards: Dictionary = {}
 var bastion_view: BastionView
@@ -99,6 +109,7 @@ var defense_status: Label
 var defense_start: Button
 var retire_button: Button
 var run_note: Label
+var report_note: Label
 var recovery_panel: Control # Shown instead of the game until the player has chosen.
 var defense_upgrade: Button
 const SLOT = "user://excavation_save.json"
@@ -127,7 +138,7 @@ var lodes_seen: int = 0 # Lode held at the last redraw.
 var guardians_page: GuardiansPage
 var guardian_panel: GuardianPanel
 var guardian_screen: GuardianScreen
-var guardians_seen: int = 0 # Beaten ones already announced.
+var guardians_seen: int = 0 # Guardian fights won and already announced.
 var status: Label
 var can_save: bool = true # False when a file in the slot must not be written over.
 var save_notice: String = ""
@@ -153,6 +164,7 @@ const DEV_SPEED: int = 10
 var dev_speed: int = 1
 var dev_button: Button
 const CatchUpView = preload("res://ui/catch_up_view.gd")
+const AwayView = preload("res://ui/away_view.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
@@ -161,6 +173,8 @@ const STEPPED_SECONDS: int = 900
 const STEP_TICKS: int = 100
 const FRAME_MS: int = 30
 var catching: Dictionary = {} # While stepping: {job, view, then, again}.
+var away_before: Dictionary = {} # What the player held before the time away, for the report.
+var away_seconds: int = 0
 
 func _ready() -> void:
 	var opened: Dictionary = codec.open_slots(SLOT, LEGACY_SLOTS, int(Time.get_unix_time_from_system()))
@@ -175,7 +189,7 @@ func _start(opened: Dictionary) -> void:
 	var loaded: Dictionary = opened.loaded
 	if not loaded.is_empty():
 		session = loaded.session
-		guardians_seen = session.guardians.beaten()
+		guardians_seen = session.guardians.wins()
 		_credit_away(loaded.saved_at, _finish_start)
 	else:
 		_finish_start()
@@ -191,6 +205,9 @@ func _finish_start() -> void:
 # Credits the time since `since`, then calls `then`.
 func _credit_away(since: int, then: Callable) -> void:
 	var job: Dictionary = codec.start_catch_up(session, since, int(Time.get_unix_time_from_system()))
+	if away_before.is_empty():
+		away_before = AwayView.snapshot(session)
+	away_seconds += job.seconds
 	if job.seconds <= STEPPED_SECONDS:
 		codec.step_catch_up(session, job, job.left)
 		_after_away(then)
@@ -222,6 +239,16 @@ func _after_away(then: Callable) -> void:
 	lodes_seen = session.lodes.count("held") # Lode mined while away is no single find.
 	session.veins.take_news()
 	then.call()
+	_report_away()
+
+# Lists everything the time away added, once the game is on screen again.
+func _report_away() -> void:
+	var lines: Array[String] = AwayView.gains(away_before, AwayView.snapshot(session))
+	var seconds: int = away_seconds
+	away_before = {}
+	away_seconds = 0
+	if seconds >= AwayView.MIN_SECONDS and not lines.is_empty():
+		add_child(AwayView.new(seconds, lines))
 
 # Nothing runs and nothing is written until the player has chosen.
 func _ask_recovery(recovery: Dictionary) -> void:
@@ -304,7 +331,7 @@ func _build_ui() -> void:
 	guardian_screen = GuardianScreen.new()
 	guardian_screen.challenge_requested.connect(func():
 		# Looking at another guardian must never redirect a challenge to the next one.
-		if guardian_screen.shown == session.guardians.beaten():
+		if guardian_screen.shown == session.guardians.target():
 			_do("challenge_guardian"))
 	add_child(guardian_screen)
 	market_page = MarketPage.new()
@@ -342,6 +369,7 @@ func _build_ui() -> void:
 	reforge_page.unlock_requested.connect(_unlock_heirloom)
 	reforge_page.upgrade_requested.connect(func(id: String): _do("upgrade_heirloom", {"id": id}))
 	reforge_page.great_requested.connect(func(id: String): _do("buy_great_heirloom", {"id": id}))
+	reforge_page.tier_requested.connect(func(id: String): _do("buy_tier_heirloom", {"id": id}))
 	reforge_page.bench_requested.connect(func(id: String): _do("buy_bench", {"id": id}))
 	reforge_page.auto_requested.connect(func(on: bool, player_level: int, minutes: int): _do("set_auto_reforge", {"on": on, "level": player_level, "minutes": minutes}))
 	for id in ["collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records"]:
@@ -353,6 +381,8 @@ func _build_ui() -> void:
 	statistics_page = StatisticsPage.new()
 	_tab(tabs, "Statistics").add_child(statistics_page)
 	_build_settings(_tab(tabs, "Settings"))
+	effigy_page = EffigyPage.new()
+	_tab(tabs, Screens.TITLES["effigies"]).add_child(effigy_page)
 	menu_page = MenuPage.new()
 	_tab(tabs, "More").add_child(menu_page)
 	root.add_child(mining_footer)
@@ -386,6 +416,11 @@ func _build_settings(parent: Control) -> void:
 	settings_page.reduced_motion_changed.connect(func(on: bool):
 		_apply_motion(on)
 		_keep_preference("reduced_motion", on))
+	Fx.set_quality(preferences.effects)
+	settings_page.show_effects(Fx.quality)
+	settings_page.effects_changed.connect(func(mode: String):
+		Fx.set_quality(mode)
+		_keep_preference("effects", mode))
 	Design.notation = preferences.notation
 	settings_page.show_notation(preferences.notation)
 	settings_page.notation_changed.connect(func(notation: String):
@@ -405,6 +440,7 @@ func _keep_preference(key: String, value: Variant) -> void:
 		push_warning("Preferences were not saved")
 
 func _apply_motion(reduced: bool) -> void:
+	Fx.set_reduced(reduced)
 	mine_floor.reduced_motion = reduced
 	bastion_view.reduced_motion = reduced
 	guardian_screen.art.reduced_motion = reduced
@@ -506,13 +542,17 @@ func _build_navigation(parent: Control) -> void:
 		_refresh_navigation())
 
 func _open_screen(id: String) -> void:
+	if Screens.MINE.has(id):
+		if Screens.page_of(id) < tabs.get_tab_count():
+			tabs.current_tab = Screens.page_of(id)
+		return
 	if not Unlocks.open(session, id):
 		return
 	tabs.current_tab = Screens.IDS.find(id)
 
 # The id of the screen being shown, or "" on the main menu.
 func _current_screen() -> String:
-	return Screens.IDS[tabs.current_tab] if tabs.current_tab < Screens.IDS.size() else ""
+	return Screens.id_at(tabs.current_tab)
 
 func _refresh_navigation() -> void:
 	nav_bar.show_state(session, _current_screen())
@@ -588,9 +628,18 @@ func _refresh_level() -> void:
 	if level >= session.level_limit():
 		level_bar.value = level_bar.max_value
 		var beaten: int = session.guardians.beaten()
-		var top: bool = level >= PlayerLevel.MAX_LEVEL or session.guardians.all_beaten()
-		level_label.text = "Level %d  ·  %s" % [level, "Top level" if top else "Limit: beat %s" % Ladder.title(beaten)]
-		level_bar.tooltip_text = "" if top else "Beat the %s to raise the level limit to %d" % [Ladder.title(beaten), PlayerLevel.limit(beaten + 1)]
+		var top: bool = level >= PlayerLevel.MAX_LEVEL or session.guardians.done()
+		var next := ""
+		var hint := ""
+		if not top and session.guardians.all_beaten():
+			var rank: int = session.guardians.rank() + 1
+			next = "Limit: clear rank %d" % rank
+			hint = "Beat all ten guardians at rank %d to raise the level limit to %d" % [rank, PlayerLevel.limit(beaten, rank)]
+		elif not top:
+			next = "Limit: beat %s" % Ladder.title(beaten)
+			hint = "Beat the %s to raise the level limit to %d" % [Ladder.title(beaten), PlayerLevel.limit(beaten + 1)]
+		level_label.text = "Level %d  ·  %s" % [level, "Top level" if top else next]
+		level_bar.tooltip_text = hint
 		return
 	var into: int = session.xp.total() - PlayerLevel.total_for(level)
 	var need: int = PlayerLevel.cost(level)
@@ -810,13 +859,16 @@ func _refresh_guardian() -> void:
 	guardian_screen.show_state(session)
 	# Guardian information never consumes the mine's interaction area.
 	mine_floor.bottom_lane = 0.0
-	if session.guardians.beaten() > guardians_seen:
-		var index: int = session.guardians.beaten() - 1
+	var wins: int = session.guardians.wins()
+	if wins > guardians_seen:
+		# The first ten wins beat each guardian once; the rest are rank fights.
+		var index: int = (wins - 1) % Guardians.COUNT
+		var rank: int = 1 + (wins - 1) / Guardians.COUNT
 		var reward: Dictionary = Guardians.reward(index)
 		var opens: Array = Ladder.RUNGS[index].opens
-		var gained := "" if opens.all(func(id): return session.navigation.access().has(id)) else "\nOpened: %s" % Ladder.RUNGS[index].gives
-		mine_floor.announce("%s beaten!\n+%d %s, +%d Cogs\nLevel limit %d%s" % [Ladder.title(index), reward.bars, Materials.item_name(reward.item, reward.bars), session.guardian_cogs(index), session.level_limit(), gained])
-	guardians_seen = session.guardians.beaten()
+		var gained := "" if rank > 1 or opens.all(func(id): return session.navigation.access().has(id)) else "\nOpened: %s" % Ladder.RUNGS[index].gives
+		mine_floor.announce("%s beaten!\n+%d %s, +%d Cogs\nLevel limit %d%s" % [Ladder.ranked_title(index, rank), reward.bars, Materials.item_name(reward.item, reward.bars), session.guardian_cogs(index), session.level_limit(), gained])
+	guardians_seen = wins
 
 func _floor_control(parent: Control, text_value: String, hint: String, action: Callable) -> Button:
 	var button := _button(parent, text_value, action)
@@ -840,6 +892,7 @@ func _build_bastion(page: VBoxContainer) -> void:
 	waves.add_child(wave_label)
 	wave_bar = _bar(waves)
 	run_note = Design.line(page, "", "detail")
+	report_note = Design.line(page, "", "detail")
 	var controls := _row(page)
 	defense_start = _button(controls, "", _toggle_run)
 	defense_start.theme_type_variation = "PrimaryButton"
@@ -857,6 +910,28 @@ func _build_bastion(page: VBoxContainer) -> void:
 	tiers.add_child(tier_label)
 	tier_up = _small_button(tiers, "▶", "Higher tier", func(): _do("select_tier", {"tier": session.bastion.tier() + 1}))
 	speed_button = _small_button(tiers, "×1", "Run speed", _cycle_speed)
+	skip_button = _small_button(tiers, "⏭", "Skip this wave (a cleared stretch only)", func(): _do("skip_wave"))
+	var amounts := _row(page)
+	var amount_group := ButtonGroup.new()
+	for option in [["×1", 1], ["×10", 10], ["Max", 0]]:
+		var pick := _button(amounts, "Buy " + option[0], func():
+			buy_amount = option[1]
+			_refresh())
+		pick.custom_minimum_size.y = Design.TOUCH
+		pick.theme_type_variation = "TabButton"
+		pick.toggle_mode = true
+		pick.button_group = amount_group
+		pick.set_pressed_no_signal(option[1] == buy_amount)
+		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		amount_buttons[option[1]] = pick
+	var cinder_box := _column(_panel(page))
+	cinder_label = _heading(cinder_box)
+	var cinder_row := _row(cinder_box)
+	for id in session.bastion.CINDER_ORDER:
+		var buy := _button(cinder_row, id, func(): _do("buy_cinder_upgrade", {"id": id}))
+		buy.custom_minimum_size.y = Design.TOUCH
+		buy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cinder_buttons[id] = buy
 	var upgrades := _column(_panel(page))
 	defense_status = _heading(upgrades)
 	_build_categories(upgrades)
@@ -888,9 +963,18 @@ func _stat_card(parent: Control, group: String, stat: String) -> void:
 	var card := _column(_panel(parent))
 	var title := Label.new()
 	title.add_theme_font_size_override("font_size", 14)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card.add_child(title)
-	var buy := _button(card, "", func(): _do("upgrade_defense", {"stat": stat}))
+	var buy := _button(card, "", func(): _buy_upgrades(stat))
 	cards[stat] = {"group": group, "panel": card.get_parent(), "title": title, "buy": buy}
+
+# Buys up to the chosen amount of levels, one action each, so every purchase is the
+# ordinary one. A button never buys more than the preview showed.
+func _buy_upgrades(stat: String) -> void:
+	var count: int = session.bastion.upgrade_preview(stat, buy_amount).count
+	for i in range(maxi(1, count)):
+		if not _do("upgrade_defense", {"stat": stat}).ok:
+			break
 
 func _show_category(title: String) -> void:
 	category = title
@@ -907,7 +991,8 @@ func _small_button(parent: Control, text_value: String, hint: String, action: Ca
 
 func _cycle_speed() -> void:
 	var bastion = session.bastion
-	_do("set_bastion_speed", {"speed": bastion.SPEEDS[(bastion.SPEEDS.find(bastion.speed()) + 1) % bastion.SPEEDS.size()]})
+	var speeds: Array[int] = bastion.speeds()
+	_do("set_bastion_speed", {"speed": speeds[(speeds.find(bastion.speed()) + 1) % speeds.size()]})
 
 func _toggle_run() -> void:
 	var bastion = session.bastion
@@ -999,7 +1084,7 @@ func _chip(parent: Control, key: String, title: String) -> void:
 
 func _refresh_context() -> void:
 	var current := _current_screen()
-	status.text = Screens.TITLES[current] if current != "" else "More"
+	status.text = Screens.title(current)
 	var tier: int = session.mining.tier()
 	var captions := {"excavation": "Floor %d · %s · %.1f ore per rock" % [session.mining.floor_number(), Materials.ORES[tier], session.mining.ore_percent() / 100.0],
 		"bastion": "Defend the forge · mining continues in the Hollow",
@@ -1007,7 +1092,8 @@ func _refresh_context() -> void:
 		"research": "Permanent discoveries · one active project", "automatons": "%d Cogs · your mining crew" % session.automata.cogs(),
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
 		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%d Temper · start stronger" % session.prestige.temper(),
-		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout().targeting, "settings": "Display, saving & help", "": "Discoveries & navigation"}
+		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout().targeting, "settings": "Display, saving & help", "effigies": "Iron figures and the great works of each world", "": "Discoveries & navigation",
+		"tools": "Equipment, the guardian and getting started", "finds": "Caches, coffers and geodes", "crew": "Your mining crew"}
 	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))
 	if current == "excavation" and not session.ventures.goals.state_view().run.is_empty():
 		page_context.text = session.ventures.goals.banner()
@@ -1160,6 +1246,7 @@ func _refresh() -> void:
 	skill_page.show_state(session)
 	automata_page.show_state(session)
 	statistics_page.show_state(session)
+	effigy_page.show_state(session)
 	guardians_page.show_state(session)
 	research_page.show_state(session)
 	market_page.show_state(session)
@@ -1192,6 +1279,8 @@ func _refresh_bastion() -> void:
 	if active:
 		core_label.text = "Core %d / %d  ·  Shield %d" % [bastion.health(), bastion.max_health(), bastion.shield()]
 		wave_label.text = "%s %d  ·  %d destroyed" % ["Paused at wave" if paused else "Wave", bastion.wave(), bastion.kills()]
+		if bastion.left_over() > 0:
+			wave_label.text += "  ·  %d left over" % bastion.left_over()
 		if paused:
 			note = "The run waits for you. The Bastion does not fight while the game is closed."
 		elif bastion.spawns_waiting():
@@ -1209,18 +1298,30 @@ func _refresh_bastion() -> void:
 			note = "Last run, tier %d: %d waves cleared, %d destroyed, +%d Marks, +%d %s." % [result.tier, result.cleared, result.kills, result.marks, result.bars, Materials.item_name(0, result.bars)]
 	run_note.text = note
 	run_note.visible = note != ""
+	var report: Array[String] = bastion.report_lines()
+	report_note.text = "Battle report\n" + "\n".join(report)
+	report_note.visible = not report.is_empty()
 	core_bar.max_value = bastion.max_health()
 	core_bar.value = bastion.health() if active else bastion.max_health()
-	wave_bar.max_value = bastion.SPAWN_TICKS + bastion.CLEANUP_TICKS
+	wave_bar.max_value = bastion.wave_ticks()
 	wave_bar.value = bastion.elapsed() if active else 0
 	var goal: Array = bastion.next_milestone()
 	var reward := "wave %d: %d %s" % [goal[0], goal[2] * bastion.tier(), Materials.item_name(0, goal[2] * bastion.tier()) if goal[1] == "bars" else "Marks"]
-	if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier() == bastion.unlocked_tier() and bastion.tier() < bastion.MAX_TIER:
+	if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier() == bastion.unlocked_tier() and bastion.tier() < bastion.OPEN_TIERS:
 		reward += " + tier %d" % (bastion.tier() + 1)
 	tier_label.text = "Tier %d  ·  best wave %d\nNext %s" % [bastion.tier(), bastion.best()[bastion.tier() - 1], reward]
 	tier_down.disabled = active or bastion.tier() <= 1
 	tier_up.disabled = active or bastion.tier() >= bastion.unlocked_tier()
 	speed_button.text = "×%d" % bastion.speed()
+	skip_button.text = "⏭ %d" % bastion.skips()
+	skip_button.disabled = bastion.skips() < 1 or not active
+	cinder_label.text = "Cinders  ·  %d" % bastion.cinders()
+	for id in cinder_buttons:
+		var cost: int = bastion.cinder_cost(id)
+		cinder_buttons[id].text = "%s %d/%d\n%s" % [CINDER_NAMES[id], bastion.cinder_level(id), bastion.CINDER_UPGRADES[id].max, "maxed" if cost < 0 else "%d Cinders" % cost]
+		cinder_buttons[id].disabled = cost < 0 or bastion.cinders() < cost
+	for option in amount_buttons:
+		amount_buttons[option].set_pressed_no_signal(option == buy_amount)
 	defense_status.text = "Run upgrades  ·  %d Charge" % (bastion.charge() / 100) if active else "Workshop  ·  permanent, costs Marks"
 	for stat in bastion.STATS:
 		var card: Dictionary = cards[stat]
@@ -1231,7 +1332,12 @@ func _refresh_bastion() -> void:
 			var more: bool = not active and bastion.workshop_max() < bastion.WORKSHOP_TOP
 			card.buy.text = "Maxed until tier %d" % (bastion.unlocked_tier() + 1) if more else "Maxed"
 		else:
-			card.buy.text = "%d %s" % [bastion.run_cost(stat) if active else bastion.workshop_cost(stat), "Charge" if active else "Marks"]
+			var plan: Dictionary = bastion.upgrade_preview(stat, buy_amount)
+			var unit := "Charge" if active else "Marks"
+			if plan.count > 1:
+				card.buy.text = "+%d → %d · %d %s" % [plan.count, plan.level, plan.cost, unit]
+			else:
+				card.buy.text = "%d %s" % [bastion.run_cost(stat) if active else bastion.workshop_cost(stat), unit]
 		card.buy.disabled = not bastion.can_upgrade(stat)
 	power_value.text = "Power %d / %d\n+%d%% damage" % [bastion.power(), MineBalance.power_max, 10 * (bastion.power() + bastion.ward() - 1)]
 	if bastion.ward() > 0:
@@ -1252,7 +1358,7 @@ func _finish_resume() -> void:
 	_refresh()
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Palette.BACKDROP)
+	ForgeBackdrop.draw(self, size)
 
 func _save() -> void:
 	# Half caught up, the file on disk stays as it was.

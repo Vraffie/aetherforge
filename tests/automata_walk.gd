@@ -21,16 +21,16 @@ func _initialize() -> void:
 		var sample = fixture(seed_value)
 		sample.advance(1)
 		destinations[sample.automata.routes()[0].target] = true
-	check(destinations.size() == 20,"random targeting can reach every rock, not a nearest/far-end subset")
+	check(destinations.size() == 10 and destinations.keys().max() < 10,"random targeting can reach every rock of the face, not a nearest/far-end subset")
 	# Reach must not become a remote attack when only separated rocks remain.
 	var isolated = fixture()
 	preload("res://tests/component_fixture.gd").automata(isolated.automata,{"reach":3})
 	preload("res://tests/component_fixture.gd").mining_edit(isolated.mining,"nodes","fill",[0])
 	preload("res://tests/component_fixture.gd").mining_path(isolated.mining,"nodes",[0],1000000)
-	preload("res://tests/component_fixture.gd").mining_path(isolated.mining,"nodes",[19],1000000)
+	preload("res://tests/component_fixture.gd").mining_path(isolated.mining,"nodes",[9],1000000)
 	isolated.advance(1)
 	var destination: int = isolated.automata.routes()[0].target
-	var remote: int = 19 if destination == 0 else 0
+	var remote: int = 9 if destination == 0 else 0
 	for tick in range(200):
 		if isolated.automata.swings() > 0:
 			break

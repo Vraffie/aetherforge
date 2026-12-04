@@ -103,6 +103,7 @@ static func hint(canvas: CanvasItem, place: int, area: Vector2, seed_value: int,
 
 static func _poly(canvas: CanvasItem, points: PackedVector2Array, fill: Color) -> void:
 	canvas.draw_colored_polygon(points, fill)
+	preload("res://art/hearthmark.gd").draw(canvas, points, 1.0, preload("res://art/hearthmark.gd").FORGED, fill)
 	var outline := points.duplicate()
 	outline.append(points[0])
 	canvas.draw_polyline(outline, Palette.VOID, 2.0, true)
@@ -173,6 +174,64 @@ static func draw(canvas: CanvasItem, place: int, area: Vector2, seed_value: int)
 				_bar(canvas, Vector2(x - 24, 12), Vector2(x + 24, 12), 5.0, IRON)
 				_poly(canvas, PackedVector2Array([Vector2(x - 19, 15), Vector2(x + 19, 15), Vector2(x + 19, h * 0.34), Vector2(x + 8, h * 0.29), Vector2(x, h * 0.37), Vector2(x - 9, h * 0.30), Vector2(x - 19, h * 0.33)]), Palette.VIOLET.darkened(0.55))
 				canvas.draw_line(Vector2(x, 24), Vector2(x, h * 0.24), Palette.AMBER.darkened(0.35), 3.0)
+	_detail(canvas, place, area, seed_value)
+
+# A second layer over each scene: wear, fixings and small props, so no wall is bare.
+static func _detail(canvas: CanvasItem, place: int, area: Vector2, seed_value: int) -> void:
+	var w := area.x
+	var h := area.y
+	var worn := Color(0, 0, 0, 0.28)
+	match place:
+		0: # Nails, chalk tallies and a dropped pick.
+			for i in range(5):
+				canvas.draw_circle(Vector2(w * (0.09 + 0.2 * i), 22 + 3 * i), 2.0, Palette.TEXT_DIM, true, -1.0, true)
+			for t in range(5):
+				var x := w * 0.62 + t * 7.0
+				canvas.draw_line(Vector2(x, h * 0.5), Vector2(x - 1, h * 0.5 + 16), Palette.TEXT_DIM, 1.5)
+			canvas.draw_line(Vector2(w * 0.62 - 3, h * 0.5 + 12), Vector2(w * 0.62 + 32, h * 0.5 + 4), Palette.TEXT_DIM, 1.5)
+			_bar(canvas, Vector2(w * 0.4, h - 6), Vector2(w * 0.47, h - 20), 4.0, TIMBER)
+			_bar(canvas, Vector2(w * 0.43, h - 24), Vector2(w * 0.51, h - 16), 4.0, IRON)
+		1: # Pale fungus, leaf litter and a pooled drip on the floor.
+			for i in range(8):
+				var at := Vector2(w * (0.08 + 0.12 * i), h - 6 - 4 * Shapes.noise(seed_value, i))
+				canvas.draw_circle(at, 4.0 + 3.0 * Shapes.noise(seed_value + 9, i), ROOT.lightened(0.2), true, -1.0, true)
+				canvas.draw_line(at, at + Vector2(0, 8), ROOT.darkened(0.2), 2.0)
+			for i in range(9):
+				canvas.draw_circle(Vector2(w * Shapes.noise(seed_value + 5, i), h * (0.35 + 0.5 * Shapes.noise(seed_value + 6, i))), 1.5, Palette.TEAL.darkened(0.3), true, -1.0, true)
+		2: # Mineral crust, a valve wheel and drip stains.
+			var y := h * 0.14
+			canvas.draw_arc(Vector2(w * 0.5, y), 12.0, 0, TAU, 20, Palette.VOID, 5.0, true)
+			canvas.draw_arc(Vector2(w * 0.5, y), 12.0, 0, TAU, 20, IRON.lightened(0.1), 3.0, true)
+			canvas.draw_line(Vector2(w * 0.5 - 12, y), Vector2(w * 0.5 + 12, y), IRON.lightened(0.1), 2.0)
+			canvas.draw_line(Vector2(w * 0.5, y - 12), Vector2(w * 0.5, y + 12), IRON.lightened(0.1), 2.0)
+			for side in [0.2, 0.8]:
+				canvas.draw_line(Vector2(w * side + 4, y + 9), Vector2(w * side + 7, y + 64), Color(Palette.TEAL, 0.25), 3.0)
+			for i in range(10):
+				canvas.draw_rect(Rect2(w * (0.04 + 0.1 * i), h - 3.0, 10, 2.0), Color(Palette.TEAL, 0.3))
+		3: # Rock dust piles, a lantern hook and a coil of rope.
+			for i in range(4):
+				_poly(canvas, PackedVector2Array([Vector2(w * (0.1 + 0.22 * i) - 18, h - 3), Vector2(w * (0.1 + 0.22 * i), h - 14 - 4 * i % 3), Vector2(w * (0.1 + 0.22 * i) + 18, h - 3)]), Color("#3a2f22"))
+			for k in range(3):
+				canvas.draw_arc(Vector2(w * 0.12, h - 20), 8.0 + k * 3.0, 0, TAU, 14, Color("#7a6746"), 2.0, true)
+			canvas.draw_arc(Vector2(w * 0.5, 16), 8.0, 0, PI, 10, IRON, 3.0, true)
+		4: # Cinders, scorch marks and a stoker's shovel.
+			for i in range(12):
+				var at := Vector2(w * Shapes.noise(seed_value + 3, i), h * (0.5 + 0.48 * Shapes.noise(seed_value + 4, i)))
+				canvas.draw_circle(at, 1.8 + Shapes.noise(seed_value + 8, i), Palette.AMBER.darkened(0.2 + 0.4 * Shapes.noise(seed_value + 7, i)), true, -1.0, true)
+			for side in [0.17, 0.83]:
+				canvas.draw_rect(Rect2(w * side - 52, h * 0.3, 104, 6), worn)
+			_bar(canvas, Vector2(w * 0.5, h - 4), Vector2(w * 0.56, h * 0.52), 4.0, TIMBER)
+			_poly(canvas, PackedVector2Array([Vector2(w * 0.5 - 8, h - 4), Vector2(w * 0.5 + 8, h - 4), Vector2(w * 0.5 + 6, h - 16), Vector2(w * 0.5 - 6, h - 16)]), IRON)
+		5: # Cracks across the dais, braziers and runes on the plinths.
+			for side in [0.4, 0.6]:
+				_bar(canvas, Vector2(w * side, h - 4), Vector2(w * side, h - 22), 5.0, IRON)
+				canvas.draw_circle(Vector2(w * side, h - 27), 5.0, Palette.AMBER.darkened(0.2), true, -1.0, true)
+			for i in range(5):
+				var x := w * (0.2 + 0.15 * i)
+				canvas.draw_line(Vector2(x, h - 3), Vector2(x + 8 * Shapes.noise(seed_value, i) - 4, h - 12), Palette.VOID, 1.5)
+			for side in [0.13, 0.87]:
+				canvas.draw_line(Vector2(w * side - 6, h * 0.5), Vector2(w * side + 6, h * 0.5), Palette.AMBER.darkened(0.35), 2.0)
+				canvas.draw_line(Vector2(w * side, h * 0.5 - 6), Vector2(w * side, h * 0.5 + 6), Palette.AMBER.darkened(0.35), 2.0)
 
 # The moving part. `time` stays at zero under Reduced motion.
 static func animate(canvas: CanvasItem, place: int, area: Vector2, time: float) -> void:
