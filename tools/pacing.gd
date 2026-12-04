@@ -534,9 +534,10 @@ const CALENDAR := {
 	"opens supplies": ["hours", 1], "opens exploration": ["hours", 1], "opens research": ["hours", 1], "opens market": ["hours", 1],
 	"first reforge": ["hours", 2], "opens arcanum": ["hours", 2], "opens veins": ["hours", 2],
 	"first heirloom": ["day", 1], "opens lodes": ["day", 1], "opens tactics": ["day", 1], "guardian 7": ["day", 1],
-	"guardian 8": ["day", 3], "guardian 10": ["day", 4],
-	"guardian rank 1": ["day", 7], "tier heirloom": ["day", 7], "guardian rank 2": ["day", 12],
-	"guardian rank 3": ["day", 18], "guardian rank 4": ["day", 25], "guardian rank 6": ["day", 30],
+	"guardian 8": ["day", 3], "guardian 10": ["day", 5],
+	# Rank 1 is won with the tenth guardian, so it has no row of its own.
+	"guardian rank 2": ["day", 10], "tier heirloom": ["day", 10], "guardian rank 3": ["day", 15],
+	"guardian rank 4": ["day", 20], "guardian rank 5": ["day", 25], "guardian rank 6": ["day", 30],
 }
 const SCREENS := ["supplies", "exploration", "cultivation", "provisions", "arcanum", "research", "market", "veins", "lodes", "tactics", "challenges", "mastery", "collections", "companions"]
 
@@ -601,7 +602,10 @@ func _days(options: Dictionary) -> void:
 						if not when.has(id):
 							when[id] = {"day": day + 1, "session": number + 1, "hours": snappedf(clock / 3600.0, 0.01)}
 			saved_at = wall + length
-		ends.append({"day": day + 1, "level": s.player_level(), "guardians": s.guardians.beaten(), "rank": s.guardians.rank(), "temper": s.prestige.temper(), "reforges": s.prestige.reforges(), "bastion_tier": s.bastion.unlocked_tier()})
+		# Temper held at the end of a day, against what the last Reforge paid: a
+		# large ratio means nothing is left worth buying.
+		var paid: int = int(last_reset.get("gain", 0))
+		ends.append({"day": day + 1, "idle_temper_reforges": snappedf(s.prestige.temper() / float(maxi(1, paid)), 0.1), "level": s.player_level(), "guardians": s.guardians.beaten(), "rank": s.guardians.rank(), "temper": s.prestige.temper(), "reforges": s.prestige.reforges(), "bastion_tier": s.bastion.unlocked_tier()})
 		print(JSON.stringify({"mode": "days", "end_of": ends[-1]}))
 	var rows: Array = []
 	var starred: Array[int] = []
