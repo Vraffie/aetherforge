@@ -14,7 +14,6 @@ class Figure extends Control:
 	var region: int
 	var tier: int
 	var dim: bool
-	var plinth_name: String = ""
 
 	func _init(k: String, r: int, t: int, size_px: float, greyed: bool = false) -> void:
 		key = k
@@ -33,14 +32,6 @@ class Figure extends Control:
 			EffigyArt.draw_colossus(self, region, c, radius)
 		else:
 			EffigyArt.draw(self, key, region, tier, c, radius)
-		if plinth_name != "":
-			# The name sits in the plinth's slot, shrunk until it fits.
-			var font := get_theme_default_font()
-			var width := radius * 1.28
-			var points := int(radius * 0.19)
-			while points > 6 and font.get_string_size(plinth_name, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > width:
-				points -= 1
-			draw_string(font, c + Vector2(-width / 2.0, radius * 0.83 + points * 0.36), plinth_name, HORIZONTAL_ALIGNMENT_CENTER, width, points, Palette.TEXT)
 		if dim:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(0.07, 0.07, 0.09, 0.62))
 
@@ -149,14 +140,13 @@ func _effigy_card(effigy: Dictionary, region: int, nth: int, open: bool) -> Cont
 	column.add_theme_constant_override("separation", 2)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var figure := Figure.new(effigy.key, region, tier, 96.0, not open)
-	figure.plinth_name = effigy.name
 	column.add_child(figure)
 	var words: Array[String] = ["%s, %s" % [effigy.name, Gates.EFFIGY_TIERS[tier].key]]
 	words.append_array(Effigies.effects(region, nth, tier))
 	for i in range(words.size()):
 		var label := Design.line(column, words[i], "detail")
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", 12)
+		label.add_theme_font_size_override("font_size", 14 if i == 0 else 13)
 		if i == 0:
 			label.add_theme_color_override("font_color", Palette.TEXT)
 	# A press is a release close to where it started, so dragging to scroll opens nothing.

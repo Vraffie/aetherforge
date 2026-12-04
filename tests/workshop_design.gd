@@ -63,7 +63,7 @@ func _run() -> void:
 				check(shell.work_area.vertical == not (extent.x >= 600 and extent.y < 600),context+" / compact landscape layout")
 				check(main.get_global_rect().encloses(shell.bottom.get_global_rect()),context+" / fixed bar remains visible")
 			else:
-				check(shell.rail.size.x == 56 and absf(shell.inspector.size.x - clampf((extent.x - 56) * 0.35, 360, 480)) < 1,context+" / rail and inspector dimensions")
+				check(shell.rail.size.x == 76 and absf(shell.inspector.size.x - clampf((extent.x - 76) * 0.35, 360, 480)) < 1,context+" / rail and inspector dimensions")
 			check(main.get_global_rect().encloses(shell.world_frame.get_global_rect()),context+" / mine fits screen")
 			check(main.get_global_rect().encloses(shell.inspector.get_global_rect()),context+" / inspector fits screen")
 			check(shell.inspector.is_visible_in_tree() != shell.stacked,context+" / only a phone keeps the panel off the mine")

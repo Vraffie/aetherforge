@@ -226,7 +226,7 @@ func _build() -> void:
 	body = _row(root_column, 0)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rail = _frame(body, P.NAVY, 0)
-	rail.custom_minimum_size.x = 56
+	rail.custom_minimum_size.x = 76
 	rail.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var rail_column := _column(rail, 0)
 	for item in PILLARS:
@@ -252,6 +252,7 @@ func _build() -> void:
 	var page_gutter := _gutter(content)
 	page_gutter.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pages_host = _column(page_gutter)
+	content.resized.connect(func(): _cap_page_width(page_gutter))
 	pages_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	bottom = _row(root_column, 0)
 	_build_bar()
@@ -325,7 +326,7 @@ func _refresh_bar(model, current: String) -> void:
 
 func _nav_button(parent: Node, id: String, icon_name: String, caption: String, desktop: bool) -> Dictionary:
 	var button := _button(parent, "", func(): screen_requested.emit(id), "NavButton")
-	button.custom_minimum_size = Vector2(48,56 if desktop else 64)
+	button.custom_minimum_size = Vector2(72 if desktop else 48, 64)
 	button.toggle_mode = true
 	var column := _column(button, 4)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -334,13 +335,20 @@ func _nav_button(parent: Node, id: String, icon_name: String, caption: String, d
 	var icon := IconArt.new(icon_name, 24)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(icon)
-	var label := _label(column, caption.to_upper() if desktop else caption, 10 if desktop else 11, P.TEXT_DIM)
+	var label := _label(column, caption, 11, P.TEXT_DIM)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.visible = not desktop
 	button.tooltip_text = caption
 	button.set_meta("caption", caption)
 	return {"button":button,"icon":icon,"label":label}
+
+# On a wide desktop a page keeps a readable column and sits in the middle.
+const PAGE_MAX_WIDTH: float = 900.0
+func _cap_page_width(page_gutter: MarginContainer) -> void:
+	var side: int = PAGE_GUTTER if page_gutter.get_meta("phone", false) else maxi(0, int((content.size.x - PAGE_MAX_WIDTH) / 2.0))
+	for edge in ["left", "right"]:
+		if page_gutter.get_theme_constant("margin_" + edge) != side:
+			page_gutter.add_theme_constant_override("margin_" + edge, side)
 
 func _gutter(parent: Node) -> MarginContainer:
 	var gutter := MarginContainer.new()
@@ -559,6 +567,8 @@ func _arrange() -> void:
 	for gutter in gutters:
 		for edge in ["left", "right"]:
 			gutter.add_theme_constant_override("margin_" + edge, PAGE_GUTTER if mobile else 0)
+		gutter.set_meta("phone", mobile)
+	_cap_page_width(pages_host.get_parent())
 	work_area.vertical = stacked
 	for key in hud_items:
 		if hud_items[key].has_meta("caption"):
@@ -575,7 +585,7 @@ func _arrange() -> void:
 		world_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	else:
 		# Allocate whole pixels before the HBox lays out its remaining space (4.4 rounds fractional minima).
-		inspector.custom_minimum_size.x = roundf(clampf(size.x * 0.42, 300, 360) if mobile else clampf((size.x - 56) * 0.35, 360, 480))
+		inspector.custom_minimum_size.x = roundf(clampf(size.x * 0.42, 300, 360) if mobile else clampf((size.x - 76) * 0.35, 360, 480))
 		inspector.size_flags_horizontal = Control.SIZE_FILL
 		inspector.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		world_frame.custom_minimum_size.y = 0
