@@ -9,7 +9,7 @@ extends RefCounted
 # Raise: every rock and guardian is tougher.
 static var rock_base: float = 8.0
 # Raise: deeper floors get tougher faster than shallow ones.
-static var rock_growth: float = 1.16
+static var rock_growth: float = 1.25
 # Raise: every run gets longer. Guardians are not changed.
 static var rock_percent: int = 220
 # Health set by hand for single floors, {floor: health}. Empty = formula only.

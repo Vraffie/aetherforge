@@ -1406,3 +1406,20 @@ save that already opened it. New games follow the new number. A save carries an
 `opened` list only when it differs from what the first numbers would give; a save
 without the list is read by those first numbers, which are frozen in
 `content/unlocks.gd`.
+
+## 2026-12-04: Difficulty curve
+
+Rock health now grows 25% a floor instead of 16%, so floor 30 rocks and
+guardians are about nine times tougher than before. In a paced run of one hour a
+day, the ten guardians now take about two days instead of under half an hour.
+Guardian armour is one point for every 2,400 health (was 340), which keeps the
+first guardians unarmoured and the tenth at 32 armour. Each guardian rank now has
+100 times the health of the one before (was four times); this replaces the
+number in "Guardian ranks" above. Measured in a one-hour-a-day run: rank 2 on
+day 4, rank 3 not yet by day 10. The planned calendar (rank 2 on day 10, one rank
+every five days) is not reached by these numbers alone: rank 2 comes early and
+later ranks come slower. Raising the level limit per rank was tried and does not
+change the calendar. All numbers are placeholders, set from pacing runs with one
+seed and one play style. At 25% a floor, a decimal holds rock and guardian
+health to about floor 3,160 instead of the 4,750 given in docs/BIG_NUMBERS.md,
+still far past the planned 250 floors.
