@@ -18,6 +18,8 @@ static var level_cost_curve: int = 1
 static var level_first_limit: int = 5
 # Levels each beaten guardian adds to that limit. Raise: guardians open more.
 static var level_limit_step: int = 5
+# Raises the limit for each guardian rank cleared after the first.
+static var rank_level_step: int = 10
 # XP points for one rock, by the material of its floor.
 static var rock_xp: Array[int] = [1, 2, 3, 4, 6, 8, 11, 15, 20, 27]
 

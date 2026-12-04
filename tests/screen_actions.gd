@@ -1001,7 +1001,7 @@ func _levels() -> void:
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 	s.xp.restore(PlayerLevel.total_for(s.level_limit()))
 	main._refresh()
-	check(main.level_label.text == "Level 55  ·  Top level", "the last limit: %s" % main.level_label.text)
+	check(main.level_label.text == "Level 55  ·  Limit: clear rank 2", "after the tenth: %s" % main.level_label.text)
 	main.upgrades_archive.button_pressed = true
 	var listed: Array = []
 	for title in Upgrades.MENUS:

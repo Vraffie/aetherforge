@@ -1211,7 +1211,7 @@ static func session_gain_xp(s,hundredths: int) -> int:
 	return s.xp.gain(hundredths, s.level_limit())
 
 static func session_level_limit(s) -> int:
-	return CoordPlayerLevel.limit(s.guardians.beaten())
+	return CoordPlayerLevel.limit(s.guardians.beaten(), s.guardians.rank())
 
 static func session_player_level(s) -> int:
 	return s.xp.level()

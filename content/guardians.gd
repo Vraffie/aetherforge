@@ -19,6 +19,13 @@ static func health(index: int) -> float:
 static func armour_of(index: int) -> float:
 	return round(health(index) / GuardianBalance.armour_share)
 
+# The same guardian fought again. Rank 1 is the first time.
+static func health_at(index: int, rank: int) -> float:
+	return health(index) * pow(GuardianBalance.rank_health_growth, rank - 1)
+
+static func armour_at(index: int, rank: int) -> float:
+	return round(armour_of(index) * pow(GuardianBalance.rank_armour_percent / 100.0, rank - 1))
+
 # How many guardians stand on floors above this one.
 
 static func passed_by(floor_number: int) -> int:

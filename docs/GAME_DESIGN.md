@@ -1374,3 +1374,12 @@ through Game.act; away retains its old cap and production rules. No chain, sink,
 new currency, bridge bonus, screen or queue behavior has been added. The old
 Bastion bar payout and jobs that already pay bars remain unchanged for the later
 separately scoped work. Stage 3 recipes remain a later approval boundary.
+
+## 2026-12-04: Guardian ranks
+
+Once all ten guardians are down they can be fought again in the same order, as
+ranks 2 to 6. Each rank has four times the health and one and a half times the
+armour of the one before, and each win pays the guardian's usual bars. Clearing a
+rank of all ten raises the player level limit by 10, to at most 100. Ranks are
+kept through a Reforge and never close a floor. A save without a rank loads as it
+did before. All rank numbers are placeholders.

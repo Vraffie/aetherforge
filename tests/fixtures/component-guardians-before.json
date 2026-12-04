@@ -337,8 +337,8 @@
 						"swing": 0.0
 					},
 					"label": "loaded",
-					"refusal": "done",
-					"remaining": "0.0",
+					"refusal": "",
+					"remaining": "660.0",
 					"sha256": "67bb22ed1083fcb95223baf6014173e7536cb7235ae1da50cc0a2cf375d2e084"
 				},
 				{
@@ -348,12 +348,13 @@
 						"cooldown": 0.0,
 						"dealt": "0",
 						"fight": 0.0,
+						"ranked": 1.0,
 						"swing": 0.0
 					},
 					"label": "fought",
-					"refusal": "done",
-					"remaining": "0.0",
-					"sha256": "77eb4b4ee791f7b54bfe972f0385e41f2812ae4ee0811453a349e73d26b9fc10"
+					"refusal": "",
+					"remaining": "1020.0",
+					"sha256": "9031dcda3d265f1c0063270713f89dd5044cff3482e7b5f5dc4695143891fafa"
 				},
 				{
 					"ceiling": 30,
@@ -362,12 +363,13 @@
 						"cooldown": 0.0,
 						"dealt": "0",
 						"fight": 0.0,
+						"ranked": 2.0,
 						"swing": 0.0
 					},
 					"label": "reloaded",
-					"refusal": "done",
-					"remaining": "0.0",
-					"sha256": "3972a8315690d3f0a47850be7bd88f060eea94282eb1445e4c127e39d71d3aba"
+					"refusal": "",
+					"remaining": "1620.0",
+					"sha256": "cd9cabd61c891604fe2f262d7cc625b1226f73d7d2cd14c46e9b0d59ed6800f1"
 				},
 				{
 					"ceiling": 30,
@@ -376,12 +378,13 @@
 						"cooldown": 0.0,
 						"dealt": "0",
 						"fight": 0.0,
+						"ranked": 2.0,
 						"swing": 0.0
 					},
 					"label": "reforged",
-					"refusal": "done",
-					"remaining": "0.0",
-					"sha256": "58dfc05c2ca82d17572f2589a58eb8cd15f93dca33beb550722d39cac83b1886"
+					"refusal": "depth",
+					"remaining": "1620.0",
+					"sha256": "af76ec3acd512848d48d9ed51e014ea752b5e1160f81e54c7bcb5fb8351248ba"
 				},
 				{
 					"ceiling": 30,
@@ -390,12 +393,13 @@
 						"cooldown": 0.0,
 						"dealt": "0",
 						"fight": 0.0,
+						"ranked": 2.0,
 						"swing": 0.0
 					},
 					"label": "away",
-					"refusal": "done",
-					"remaining": "0.0",
-					"sha256": "7ece1e3f25ddba093438cf105282383338e499089ac565bf9870f9f8f866f126"
+					"refusal": "depth",
+					"remaining": "1620.0",
+					"sha256": "a89cdd1e4c25262ebf042ad0500dcdb4eb584375020d8b6b95540c2805eaf140"
 				}
 			]
 		},

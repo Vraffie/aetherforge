@@ -4,6 +4,7 @@ const Content=preload("res://content/guardians.gd")
 const Frame=preload("res://contracts/guardian_frame.gd")
 const SPACING=Content.SPACING
 const COUNT=Content.COUNT
+const RANK_MAX=Content.GuardianBalance.RANK_MAX
 var _provider
 func attach_provider(provider)->void:_provider=provider
 func _frame(s)->Dictionary:return Frame.make() if s==null else s.guardian_frame()
@@ -15,10 +16,28 @@ static func armour_of(index: int) -> float:
 	return Content.armour_of(index)
 static func passed_by(floor_number: int) -> int:
 	return Content.passed_by(floor_number)
+static func health_at(index: int, rank: int) -> float:
+	return Content.health_at(index, rank)
+func rank_of(index: int) -> int:
+	return _provider.rank_of(index)
 func ceiling() -> int:
 	return _provider.ceiling()
 func all_beaten() -> bool:
 	return _provider.all_beaten()
+func done() -> bool:
+	return _provider.done()
+func target() -> int:
+	return _provider.target()
+func target_rank() -> int:
+	return _provider.target_rank()
+func rank() -> int:
+	return _provider.rank()
+func wins() -> int:
+	return _provider.wins()
+func target_health() -> float:
+	return _provider.target_health()
+func target_armour() -> float:
+	return _provider.target_armour()
 func armour() -> float:
 	return _provider.armour()
 func remaining() -> float:
@@ -48,6 +67,7 @@ func restore(saved: Variant, deepest: int) -> bool:
 	return _provider.restore(saved,deepest)
 
 func beaten()->int:return _provider.beaten()
+func ranked()->int:return _provider.ranked()
 func dealt()->float:return _provider.dealt()
 func fight()->int:return _provider.fight()
 func cooldown()->int:return _provider.cooldown()
