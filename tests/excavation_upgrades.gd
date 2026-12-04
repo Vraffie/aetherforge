@@ -112,7 +112,7 @@ func _effects() -> void:
 	check(s.mining.ores()[0] == 24 and s.mining.ore_fraction() == 20, "ore fractions carry over")
 	s.buy("bellows")
 	check(s.refinery.duration() == 58, "bellows shorten refining")
-	check(s.mining.health_for(1) == 18 and s.mining.health_for(2) == 22 and s.mining.health_for(30) == 1305, "rock health curve")
+	check(s.mining.health_for(1) == 18 and s.mining.health_for(2) == 22 and s.mining.health_for(30) == 11374, "rock health curve")
 
 func _saves() -> void:
 	var codec = Save.new()

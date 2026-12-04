@@ -10,7 +10,7 @@ static var health_rocks: int = 15
 # Health set by hand for single guardians, {floor: health}. Empty = formula only.
 static var health_overrides: Dictionary = {}
 # Health for each point of armour, so both grow alike. Lower: more armour. Above 0.
-static var armour_share: int = 340
+static var armour_share: int = 2400
 # Raise: more time to deal damage in one fight.
 static var fight_ticks: int = 600
 # Wait after a fight that did not finish it. Raise: longer between tries.
@@ -24,7 +24,7 @@ static var reward_cog_rocks: int = 20
 # Guardian ranks. After all ten are beaten they can be fought again, one rank at
 # a time, in the same order.
 # Raise: each rank has far more health than the one before.
-static var rank_health_growth: int = 4
+static var rank_health_growth: int = 100
 # Percent armour is multiplied by at each rank. Raise: ranks need a stronger hit.
 static var rank_armour_percent: int = 150
 

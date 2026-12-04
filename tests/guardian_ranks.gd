@@ -34,7 +34,7 @@ func _init() -> void:
 	check(s.level_limit() == 50, "limit with nine: %d" % s.level_limit())
 	check(fell(s) == 9 and s.guardians.rank() == 1 and s.level_limit() == 55, "the first clear is rank 1")
 	check(s.guardians.target() == 0 and s.guardians.target_rank() == 2 and not s.guardians.done(), "ranks open")
-	check(s.guardians.target_health() == Guardians.health(0) * 4 and s.guardians.remaining() == s.guardians.target_health(), "four times the health")
+	check(s.guardians.target_health() == Guardians.health(0) * preload("res://content/balance/guardians.gd").rank_health_growth and s.guardians.remaining() == s.guardians.target_health(), "rank health grows")
 	check(s.guardians.rank_of(0) == 1 and s.guardians.rank_of(9) == 1, "all at rank 1")
 	check(fell(s) == 0 and s.guardians.rank_of(0) == 2 and s.guardians.rank_of(1) == 1 and s.guardians.target() == 1, "rank fights go in order")
 	check(s.guardians.beaten() == 10, "beaten stays ten")

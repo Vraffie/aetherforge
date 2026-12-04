@@ -102,6 +102,11 @@ func _ladder() -> void:
 	var loaded = codec.decode(codec.encode(s, 1)).session
 	check(loaded.navigation.fresh() == s.navigation.fresh() and loaded.navigation.access().is_empty(), "the marks survive a reload")
 	check(s.see_screen("research") and not s.see_screen("research") and s.navigation.fresh() == ["reforge"], "a mark goes once")
+	# A rank win re-fights a beaten guardian; what it opened was marked on the first win.
+	var ranked = Session.new()
+	preload("res://tests/component_fixture.gd").guardians(ranked.guardians,{"beaten":10,"ranked":2})
+	ranked._reward_guardian(1)
+	check(ranked.guardians.rank_of(1) == 2 and ranked.navigation.fresh().is_empty(), "a rank win marks nothing")
 	# A save from before the ladder keeps what it could already use.
 	var old = Session.new()
 	preload("res://tests/component_fixture.gd").mining(old.mining,{"deepest":4})
