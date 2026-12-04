@@ -4,6 +4,7 @@ const Bastion = preload("res://domains/bastion/prototype.gd")
 const Shapes = preload("res://art/shapes.gd")
 const Palette = preload("res://art/palette.gd")
 const Lit = preload("res://art/lit.gd")
+const Ground = preload("res://art/bastion_ground.gd")
 const ENEMY_SIZE: Dictionary = {"normal": 13.0, "elite": 19.0, "boss": 28.0, "skitter": 9.0, "carapace": 15.0, "veiler": 14.0, "brood": 16.0, "gunner": 12.0, "vampire": 14.0, "ray": 13.0, "marksman": 12.0, "titan": 28.0, "siege": 30.0}
 # Each kind wears its own body colour, so a wave reads at a glance; multiplied into the shared wraith.
 const KIND_TINT: Dictionary = {"skitter": Color("ffd08a"), "carapace": Color("b9c0cc"), "veiler": Color("c7a8ff"), "brood": Color("a8e6c8"), "titan": Color("e0b8a0"), "siege": Color("ff9a8a"), "gunner": Color("9fd0ff"), "vampire": Color("ff8fb8"), "ray": Color("f4ff9a"), "marksman": Color("ffb36b")}
@@ -19,6 +20,7 @@ const MIN_HEIGHT: float = 140.0
 func _init() -> void:
 	custom_minimum_size = Vector2(0, MIN_HEIGHT)
 	clip_contents = true
+	add_child(Ground.new())
 
 func show_state(state) -> void:
 	bastion = state
@@ -36,19 +38,14 @@ func _draw() -> void:
 		return
 	var core := reach * 0.24
 	unit = clampf(reach / 150.0, 1.0, 1.7)
-	draw_rect(Rect2(Vector2.ZERO, size), Palette.VOID)
-	# The ground: a worn stone disc inside a raised rim, so the field reads as an arena.
-	draw_circle(center, reach + 4, Palette.SLATE.darkened(0.3))
-	draw_arc(center, reach + 4, 0, TAU, 96, Palette.STONE_LIGHT, 3.0, true)
+	# Range steps over the floor, with ticks to judge distance by.
 	for i in range(1, 4):
-		draw_arc(center, reach * i / 3.0, 0, TAU, 72, Color(Palette.EDGE, 0.3), 1.0, true)
-	# Fine detail: ring ticks, faint spokes and a dim halo around the platform.
+		draw_arc(center, reach * i / 3.0, 0, TAU, 72, Color(Palette.STONE_LIGHT, 0.35), 1.0, true)
 	for i in range(24):
 		var dir := Vector2.from_angle(TAU * i / 24.0)
-		draw_line(center + dir * (core + 4), center + dir * reach, Color(Palette.EDGE, 0.1), 1.0)
-		for ring in range(1, 4):
+		for ring in range(1, 3):
 			var r := reach * ring / 3.0
-			draw_line(center + dir * (r - 3), center + dir * (r + 3), Color(Palette.EDGE, 0.45), 1.0)
+			draw_line(center + dir * (r - 3), center + dir * (r + 3), Color(Palette.STONE_LIGHT, 0.4), 1.0)
 	Lit.halo(self, center, core * 2.2, Palette.TEAL, 0.12)
 	# Weapon range.
 	draw_arc(center, ring_radius(Bastion.RANGE, core, reach), 0, TAU, 72, Color(Palette.TEAL_DIM, 0.7), 1.5, true)
