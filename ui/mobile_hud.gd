@@ -127,7 +127,7 @@ func show_state(model) -> void:
 	if Reforge.defense_ready(model):
 		gain = Reforge.temper_for(model.player_level(), model.prestige.heirlooms(), model.prestige.great_heirlooms(), model.prestige.reforges() == 0)
 	pills.temper.visible = model.prestige.temper() > 0 or model.prestige.reforges() > 0 or gain > 0
-	values.temper.text = Design.amount(model.prestige.temper())
+	values.temper.text = Design.amount(model.prestige.temper()) + (" ▲" if gain > 0 else "")
 	temper_icon.dot = Palette.EMBER if gain > 0 else Color(0, 0, 0, 0)
 	temper_icon.queue_redraw()
 	pills.temper.tooltip_text = "Temper held · %d more from a Reforge now" % gain if gain > 0 else "Temper held"

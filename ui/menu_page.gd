@@ -32,6 +32,16 @@ var planned: Array[Button] = [] # One greyed entry for each feature not built ye
 static func section_of(id: String) -> String:
 	return "reforge" if THIS_REFORGE.has(id) else ("other" if OTHER.has(id) else "permanent")
 
+# The one accent a system wears on its page title: the colour of its menu section.
+static func accent_of(id: String) -> Color:
+	if id == "" or id == "excavation":
+		return Palette.TEXT
+	var section := section_of(id)
+	for entry in SECTIONS:
+		if entry[0] == section:
+			return Palette.TEXT.lerp(entry[2], 0.6)
+	return Palette.TEXT
+
 func _init() -> void:
 	add_theme_constant_override("separation", Design.SPACE)
 	_build_panels()

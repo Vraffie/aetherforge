@@ -1085,6 +1085,7 @@ func _chip(parent: Control, key: String, title: String) -> void:
 func _refresh_context() -> void:
 	var current := _current_screen()
 	status.text = Screens.title(current)
+	status.add_theme_color_override("font_color", MenuPage.accent_of(current))
 	var tier: int = session.mining.tier()
 	var captions := {"excavation": "Floor %d · %s · %.1f ore per rock" % [session.mining.floor_number(), Materials.ORES[tier], session.mining.ore_percent() / 100.0],
 		"bastion": "Defend the forge · mining continues in the Hollow",
