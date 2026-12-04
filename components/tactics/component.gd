@@ -24,6 +24,8 @@ var _history: Array[String] = []
 var _hound_waves: int = 0 # Waves cleared with the hound along.
 var _seals: int = 0 # Raid seals held.
 var _seal_waves: int = 0 # Waves cleared toward the next seal.
+var _lab: Array[String] = [] # Studies waiting; the first one is running.
+var _lab_left: int = 0 # Ticks the running study still needs.
 
 func _init() -> void:
 	for i in range(Content.PRESETS):
@@ -95,6 +97,7 @@ func usable(context:Context, wanted: Dictionary) -> Dictionary:
 func kit(context:Context) -> Dictionary:
 	var parts := usable(context, _loadout)
 	parts["tuned"] = _research.has("tuning")
+	parts["lab"] = _research.filter(func(id): return Content.is_lab(id))
 	return Content.kit_for(parts, _cards)
 
 # Called once for each wave a run clears.
@@ -237,12 +240,19 @@ func _preset(id: String) -> int:
 
 func can_buy(context:Context, id: String) -> bool:
 	var entry := Content.research(id)
+	if Content.is_lab(id) and (_lab.has(id) or _lab.size() >= Content.LAB_QUEUE):
+		return false
 	return not entry.is_empty() and not _research.has(id) and context.number("open_tier") >= entry.tier and context.number("marks") >= entry.marks
 
 func buy(context:Context, id: String) -> bool:
 	if not can_buy(context, id):
 		return false
 	if not context.pay_marks(Content.research(id).marks):return false
+	if Content.is_lab(id):
+		_lab.append(id)
+		if _lab.size() == 1:
+			_lab_left = Content.research(id).ticks
+		return true
 	_research.append(id)
 	return true
 
@@ -360,6 +370,21 @@ func view(context:Context) -> Dictionary:
 	sections.append({"title": "Research", "note": "%d Marks. Paid once, kept through a Reforge." % context.number("marks"), "rows": rows})
 
 	rows = []
+	for entry in Content.LAB:
+		var done := _research.has(entry.id)
+		var at := _lab.find(entry.id)
+		var text := "Done"
+		if not done:
+			if at == 0:
+				text = "Running: %d s left" % ceili(_lab_left / 20.0)
+			elif at > 0:
+				text = "Queued, place %d" % (at + 1)
+			else:
+				text = "%d Marks, %d min. %s" % [entry.marks, entry.ticks / 1200, Content.effects_text(entry.effects)] if context.number("open_tier") >= entry.tier else "Open tier %d first" % entry.tier
+		rows.append({"title": entry.title, "text": text, "buttons": [] if done or at >= 0 else [_button("Queue", can_buy(context, entry.id), "research", entry.id)]})
+	sections.append({"title": "Lab", "note": "%d of %d places used. One study runs at a time, also while you are away." % [_lab.size(), Content.LAB_QUEUE], "rows": rows})
+
+	rows = []
 	for threat in context.list("threats"):
 		rows.append({"title": threat[0].capitalize(), "text": THREAT_TEXT[threat[0]] + " From wave %d." % threat[1], "buttons": []})
 	rows.append({"title": "Titan and Siege engine", "text": "Bosses that take turns with the first from wave 50. A Titan wears a carapace (Piercing rounds); a Siege engine strikes past the shield (core health, the hound).", "buttons": []})
@@ -389,7 +414,7 @@ func _describe(wanted: Dictionary) -> String:
 
 func encode() -> Dictionary:
 	return {"cards": _cards.duplicate(), "modules": _modules.duplicate(), "research": _research.duplicate(), "loadout": _loadout.duplicate(true), "presets": _presets.duplicate(true),
-		"rolls": {"cards": str(_rolls.cards), "modules": str(_rolls.modules)}, "dry": _dry.duplicate(), "history": _history.duplicate(), "hound": str(_hound_waves), "seals": _seals, "seal_waves": _seal_waves}
+		"rolls": {"cards": str(_rolls.cards), "modules": str(_rolls.modules)}, "dry": _dry.duplicate(), "history": _history.duplicate(), "hound": str(_hound_waves), "seals": _seals, "seal_waves": _seal_waves}.merged({"lab": {"queue": _lab.duplicate(), "left": _lab_left}} if not _lab.is_empty() else {})
 
 static func _whole(value: Variant, low: int, high: int) -> bool:
 	return Content._whole(value,low,high)
@@ -404,6 +429,14 @@ func restore(saved: Variant) -> void:
 			# A card above today's top level was found and stays.
 			if id is String and not Content.card(id).is_empty() and Saved.level(found[id], 1):
 				_cards[id] = int(found[id])
+	var lab: Variant = saved.get("lab")
+	if lab is Dictionary and lab.get("queue") is Array:
+		for id in lab.queue:
+			if id is String and Content.is_lab(id) and not _lab.has(id) and _lab.size() < Content.LAB_QUEUE:
+				_lab.append(id)
+		var left: Variant = lab.get("left")
+		if not _lab.is_empty():
+			_lab_left = clampi(int(left) if (left is int or left is float) else 0, 1, Content.research(_lab[0]).ticks)
 	for key in ["modules", "research"]:
 		var list: Variant = saved.get(key)
 		if list is Array:
@@ -469,4 +502,13 @@ func seal_waves()->int:return _seal_waves
 func unlocked(context:Context)->bool:
 	return context.number("waves")>=UnlocksBalance.tactics_waves or not _cards.is_empty() or not _modules.is_empty()
 func reforge_policy()->String:return "kept"
-func advance(_ticks:int)->bool:return false
+func advance(ticks:int)->bool:
+	if _lab.is_empty() or ticks <= 0:
+		return false
+	_lab_left -= ticks
+	while _lab_left <= 0 and not _lab.is_empty():
+		var carry := -_lab_left
+		_research.append(_lab.pop_front())
+		_lab_left = 0 if _lab.is_empty() else Content.research(_lab[0]).ticks - carry
+		_note("Study finished")
+	return true

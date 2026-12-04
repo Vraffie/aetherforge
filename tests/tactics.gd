@@ -31,6 +31,7 @@ func _initialize() -> void:
 	_saving()
 	_screen()
 	_perks()
+	_lab()
 	_powers()
 	_helpers()
 	_bosses()
@@ -233,6 +234,29 @@ func _finds() -> void:
 	for i in range(30):
 		played.advance_bastion(1200)
 	check(played.bastion.paid_wave() >= 10 and (played.tactics.rolls().cards == played.bastion.paid_wave()), "each cleared wave rolls once (%d waves)" % played.bastion.paid_wave())
+
+func _lab() -> void:
+	var s := Session.new()
+	var game = Game.new(s)
+	preload("res://tests/component_fixture.gd").bastion(s.bastion, {"marks": 5000, "best": [25, 25, 25, 25, 25, 25, 25, 25, 25, 25]})
+	check(game.act("tactics", {"op": "research", "id": "lab_hull"}).ok and s.bastion.marks() == 5000 - Content.research("lab_hull").marks, "a study costs Marks")
+	check(s.tactics.research().is_empty(), "and is not done at once")
+	check(not game.act("tactics", {"op": "research", "id": "lab_hull"}).ok, "a queued study is not queued twice")
+	check(game.act("tactics", {"op": "research", "id": "lab_ledger"}).ok, "a second waits in the queue")
+	var saved: Dictionary = s.tactics.encode()
+	check(saved.lab.queue == ["lab_hull", "lab_ledger"] and saved.lab.left == Content.research("lab_hull").ticks, "the queue is saved")
+	var again := Session.new()
+	again.tactics.restore(saved)
+	check(again.tactics.encode().lab == saved.lab, "and restored")
+	s.advance(1200)
+	check(s.tactics.encode().lab.left == Content.research("lab_hull").ticks - 1200 and s.tactics.research().is_empty(), "time runs the first study")
+	for i in range(2):
+		s.advance(1200)
+	check(s.tactics.research() == ["lab_hull"] and s.tactics.encode().lab.queue == ["lab_ledger"], "it finishes and the next starts")
+	check(s.tactics.kit(s).effects.get("health", 0) == 10, "a finished study gives its effect")
+	for i in range(5):
+		s.advance(1200)
+	check(s.tactics.research() == ["lab_hull", "lab_ledger"] and not s.tactics.encode().has("lab"), "both finish and the queue empties")
 
 func _choices() -> void:
 	var s := Session.new()

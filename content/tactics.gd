@@ -159,6 +159,15 @@ const RESEARCH: Array = [
 	{"id": "wall", "title": "Ring wall", "marks": 400, "tier": 3},
 	{"id": "tuning", "title": "Drone tuning", "marks": 800, "tier": 4},
 ]
+# Lab studies: bought with Marks like research, but they take time and wait in a queue of
+# LAB_QUEUE; one runs at a time, also while the app is closed. Each gives a lasting effect.
+const LAB_QUEUE: int = 3
+const LAB: Array = [
+	{"id": "lab_hull", "title": "Hull study", "marks": 300, "tier": 2, "ticks": 2400, "effects": {"health": 10}},
+	{"id": "lab_ledger", "title": "Ledger study", "marks": 500, "tier": 3, "ticks": 4800, "effects": {"marks": 10}},
+	{"id": "lab_optics", "title": "Optics study", "marks": 800, "tier": 4, "ticks": 7200, "effects": {"range": 20}},
+	{"id": "lab_plating", "title": "Plating study", "marks": 1500, "tier": 5, "ticks": 12000, "effects": {"health": 15, "shield": 5}},
+]
 const BASE_SLOTS: int = 1
 # Local raids: a seal for every RAID_WAVES cleared waves, at most RAID_SEALS kept.
 # One opens a raid; winning it brings a certain card, a certain module and
@@ -237,7 +246,13 @@ static func research(id: String) -> Dictionary:
 	for entry in RESEARCH:
 		if entry.id == id:
 			return entry
+	for entry in LAB:
+		if entry.id == id:
+			return entry
 	return {}
+
+static func is_lab(id: String) -> bool:
+	return id.begins_with("lab_") and not research(id).is_empty()
 
 # What one card gives at a level, as effects.
 static func card_effects(id: String, level: int) -> Dictionary:
@@ -260,6 +275,9 @@ static func kit_for(loadout: Dictionary, levels: Dictionary) -> Dictionary:
 	var sockets: Dictionary = loadout.get("modules", {})
 	for socket in sockets:
 		_add(effects, module(sockets[socket]).get("effects", {}))
+	for id in loadout.get("lab", []):
+		if is_lab(id):
+			_add(effects, research(id).effects)
 	for id in powers_of(loadout):
 		effects[id] = 1
 	var helper := drone(loadout.get("drone", ""))
