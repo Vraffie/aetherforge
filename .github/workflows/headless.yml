@@ -11,6 +11,9 @@ jobs:
     container: barichello/godot-ci:4.7.2
     steps:
       - uses: actions/checkout@v4
+      # The 4.7 image lacks fontconfig, and Godot prints ERROR lines without it.
+      - name: System fonts library
+        run: apt-get update -qq && apt-get install -y -qq fontconfig
       - run: godot --version
       - name: Import project
         run: |
