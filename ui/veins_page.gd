@@ -8,6 +8,7 @@ const Veins = preload("res://content/veins.gd")
 const Materials = preload("res://content/materials.gd")
 const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Palette = preload("res://art/palette.gd")
+const ContentCard = preload("res://ui/content_card.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 var held_label: Label
 var bonus_label: Label
@@ -17,17 +18,18 @@ var rows: Array = [] # Per kind: {"words": Label, "button": Button}.
 func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", 5)
+	add_theme_constant_override("separation", 10)
 	held_label = _line(self, 20, Palette.AMBER)
 	bonus_label = _line(self, 14, Palette.TEXT)
+	var group: VBoxContainer = self
 	for kind in range(DropBalance.vein_kinds.size()):
 		if kind == 0:
-			_line(self, 16, Palette.TEAL, "Ore veins")
+			group = ContentCard.add(self, "Ore veins", Palette.TEAL)
 		elif kind == Materials.BARS:
-			_line(self, 16, Palette.TEAL, "Alloy veins")
+			group = ContentCard.add(self, "Alloy veins", Palette.AMBER)
 		var row := AdaptiveRow.new()
 		row.add_theme_constant_override("separation", 8)
-		add_child(row)
+		group.add_child(row)
 		var words := _line(row, 14, Palette.TEXT)
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var button := Button.new()
@@ -35,12 +37,12 @@ func _init() -> void:
 		button.pressed.connect(_pressed.bind(kind))
 		row.add_child(button)
 		rows.append({"words": words, "button": button, "surveyed": false})
-	_line(self, 16, Palette.TEAL, "Forms")
+	var forms := ContentCard.add(self, "Forms", Palette.VIOLET)
 	for form in DropBalance.vein_forms:
 		var limit := ", this or better within %d veins" % form.limit if form.limit > 0 else ""
 		var chance: String = "%d" % (form.permille / 10) if form.permille % 10 == 0 else "%.1f" % (form.permille / 10.0)
-		_line(self, 14, Palette.TEXT, "%s %s%%, pays %d%s" % [form.title, chance, form.pays, limit])
-	limits_label = _line(self, 14, Palette.TEXT_DIM)
+		_line(forms, 14, Palette.TEXT, "%s %s%%, pays %d%s" % [form.title, chance, form.pays, limit])
+	limits_label = _line(forms, 14, Palette.TEXT_DIM)
 	_line(self, 12, Palette.TEXT_DIM, "A vein turns up when a rock breaks on its floors. Each of the %d versions you have found adds 1%% to what every vein pays. Veins only come from mining and are kept through a Reforge." % Veins.versions())
 
 func _line(parent: Control, font_size: int, color: Color, words: String = "") -> Label:

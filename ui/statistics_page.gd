@@ -12,6 +12,7 @@ const Swarm = preload("res://domains/automata/swarm.gd")
 const Goals = preload("res://content/goals.gd")
 const Palette = preload("res://art/palette.gd")
 const Design = preload("res://ui/design.gd")
+const ContentCard = preload("res://ui/content_card.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
 const TICKS_PER_SECOND: int = 20 # The clock, also for the time away credited.
 const ROWS: Dictionary = {
@@ -36,36 +37,29 @@ var _area_count: int = -1
 
 func _init() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", 4)
-	_section(self, "World 1 completion")
-	total_label = Design.line(self, "", "title")
+	add_theme_constant_override("separation", 10)
+	var whole := ContentCard.add(self, "World 1 completion", Palette.AMBER)
+	total_label = Design.line(whole, "", "title")
 	total_label.theme_type_variation = &"" # A figure, not a heading: no rule under it.
 	total_bar = ProgressBar.new()
 	total_bar.show_percentage = false
 	total_bar.custom_minimum_size.y = 14
 	total_bar.max_value = 1000
-	add_child(total_bar)
-	explanation = Design.line(self, "", "detail")
-	areas_button = Design.button(self, "", _toggle_areas, "QuietButton")
+	whole.add_child(total_bar)
+	explanation = Design.line(whole, "", "detail")
+	areas_button = Design.button(whole, "", _toggle_areas, "QuietButton")
 	areas_box = VBoxContainer.new()
 	areas_box.add_theme_constant_override("separation", 0)
 	areas_box.visible = false
-	add_child(areas_box)
+	whole.add_child(areas_box)
 	for section in ROWS:
-		_section(self, section)
+		var card := ContentCard.add(self, section, Palette.AMBER if section == "This Reforge cycle" else Palette.TEAL)
 		if section == "This Reforge cycle":
-			cycle_note = Design.line(self, "This cycle is counted from when this save was first loaded with cycle records. The next Reforge starts a full one.", "detail")
+			cycle_note = Design.line(card, "This cycle is counted from when this save was first loaded with cycle records. The next Reforge starts a full one.", "detail")
 			cycle_note.visible = false
 		for entry in ROWS[section]:
-			values[entry[0]] = _row(self, entry[1])
+			values[entry[0]] = _row(card, entry[1])
 	Design.line(self, "* Counted from when the game began recording it. Earlier play is not included.", "detail")
-
-func _section(parent: Control, words: String) -> void:
-	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 8
-	parent.add_child(spacer)
-	var label := Design.line(parent, words, "section")
-	label.add_theme_color_override("font_color", Palette.TEAL)
 
 # A name on the left and its value on the right, both wrapping when narrow.
 func _row(parent: Control, words: String) -> Label:
