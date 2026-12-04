@@ -231,7 +231,23 @@ static func _latest(lines: Array, empty: String) -> String:
 		return empty
 	var shown := lines.slice(-SHOWN_LINES)
 	shown.reverse()
-	return "\n".join(shown)
+	return "\n".join(shown.map(_short_away))
+
+# The saved away line writes every time as hours and minutes; on screen, a time
+# under an hour is written in minutes, so it never reads as "0h01".
+static func _short_away(line: String) -> String:
+	if not line.begins_with("Away "):
+		return line
+	var parts := line.split(":", true, 1)
+	var words := parts[0].split(" ")
+	for index in range(words.size()):
+		var word := words[index].trim_suffix(",")
+		if word.length() == 4 and word.begins_with("0h"):
+			var minutes := word.substr(2).to_int()
+			var shown := "%d min" % minutes if minutes > 0 else "under 1 min"
+			words[index] = words[index].replace(word, shown)
+	parts[0] = " ".join(words)
+	return ":".join(parts)
 
 func _logs(s) -> Dictionary:
 	var _goal_state: Dictionary=state_view()
