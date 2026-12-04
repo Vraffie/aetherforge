@@ -24,6 +24,7 @@ const Save = preload("res://persistence/excavation_save.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 const MobileHud = preload("res://ui/mobile_hud.gd")
 const ScreenButton = preload("res://ui/screen_button.gd")
 const Bevel = preload("res://art/bevel.gd")
@@ -694,7 +695,7 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	var working_now: int = model.ventures.farm.state_view().slots.size()
 	buff.text = "" if working_now == 0 else "%d active preparation%s" % [working_now, "" if working_now == 1 else "s"]
 	buff.tooltip_text = "Meals and tonics are made and used in Provisions"
-	cap.text = "Away cap  %d h · 50%%" % (Save.offline_limit(model)/3600)
+	cap.text = "Away cap  %d h · %d%%" % [Save.offline_limit(model)/3600, ProgressionBalance.offline_percent]
 	hud_items.floor.tooltip_text = cap.text
 	mobile_hud.show_state(model)
 	_refresh_bar(model, current)

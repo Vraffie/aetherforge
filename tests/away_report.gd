@@ -59,4 +59,6 @@ func _chronicle() -> void:
 	check(long.begins_with("Away 16h00, 12h00 credited at 75%: +1.2m ore, +3.4k bars, +340 Cogs"), long)
 	check(long.length() <= World.AWAY_LINE_LIMIT and not long.ends_with(","), "gains that do not fit are left out whole: " + long)
 	check(World.away_line(job, big, big) == "Away 16h00, 12h00 credited at 75%: nothing gained", "nothing gained")
+	var short: String = World.away_line({"away": 80, "seconds": 45, "percent": 75}, big, big)
+	check(short == "Away 1 min, 45 s credited at 75%: nothing gained", "a short absence is written in minutes and seconds: " + short)
 

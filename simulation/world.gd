@@ -881,8 +881,11 @@ static func away_line(job:Dictionary,before:Dictionary,after:Dictionary)->String
 		text+=", "+parts[index]
 	return text.left(AWAY_LINE_LIMIT)
 
+# "45 s", "12 min" or "2h05": under an hour never reads as "0h12".
 static func _away_clock(seconds:int)->String:
 	var minutes:int=maxi(seconds,0)/60
+	if minutes<1:return "%d s" % maxi(seconds,0)
+	if minutes<60:return "%d min" % minutes
 	return "%dh%02d" % [minutes/60,minutes%60]
 
 static func _away_amount(value:float)->String:
