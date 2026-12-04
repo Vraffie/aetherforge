@@ -1,7 +1,8 @@
 extends VBoxContainer
 # The Effigies and Colossi screen: two menus, one for each. Read-only for now (nothing is bought
-# here yet). Each region has one grid of its Effigies, three across; an Effigy that is cast, tempered
-# or hallowed changes its own figure and lines. Pressing a card shows its costs.
+# here yet). Each region has one grid of its Effigies, three across, or one to a line on a narrow
+# page; an Effigy that is cast, tempered or hallowed changes its own figure and lines. Pressing a
+# card shows its costs.
 const Gates = preload("res://content/region_gates.gd")
 const EffigyArt = preload("res://art/effigy_art.gd")
 const Effigies = preload("res://content/region_effigies.gd")
@@ -35,6 +36,12 @@ class Figure extends Control:
 		if dim:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(0.07, 0.07, 0.09, 0.62))
 
+## Below this width three cards across leave no room for words, so each card lies down: figure on
+## the left, words on the right.
+const NARROW: float = 480.0
+
+var narrow: bool = false
+var across: int = 3
 var deepest_region: int = 0
 var menu: String = "effigies"
 var tabs: Dictionary = {}
@@ -58,7 +65,15 @@ func _init() -> void:
 		tabs[id].toggle_mode = true
 	body = Design.stack(self)
 	visibility_changed.connect(_refresh)
+	resized.connect(_arrange)
 	_select("effigies")
+
+func _arrange() -> void:
+	var now := size.x > 0.0 and size.x < NARROW
+	if now != narrow:
+		narrow = now
+		dirty = true
+		_refresh()
 
 func show_state(s) -> void:
 	var region := clampi(Gates.region_index_of_floor(s.mining.deepest()), 0, Gates.MARKS.size() - 1)
@@ -109,23 +124,24 @@ static func _region_name(region: int) -> String:
 
 func _effigies() -> void:
 	costs = {}
+	across = 1 if narrow else 3
 	Design.line(body, "Each world holds its own Effigies. Cast, tempered, then hallowed: every tier needs the whole world's set in the one before. Press one to see its costs.", "detail")
 	for region in range(Gates.MARKS.size()):
 		var open := Gates.effigies_open(region, deepest_region)
 		_region_header(region, "" if open else "Reach %s to open its Effigies." % _region_name(region))
-		# One grid to a row of three, so the costs of a pressed card open right under it.
+		# One grid to a row, so the costs of a pressed card open right under it.
 		var list := Effigies.effigies(region)
 		var grid: GridContainer
 		for nth in range(list.size()):
-			if nth % 3 == 0:
+			if nth % across == 0:
 				grid = GridContainer.new()
-				grid.columns = 3
+				grid.columns = across
 				grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				grid.add_theme_constant_override("h_separation", 6)
 				body.add_child(grid)
 				var detail := Design.line(body, "", "detail")
 				detail.visible = false
-				costs[Vector2i(region, nth / 3)] = detail
+				costs[Vector2i(region, nth / across)] = detail
 			grid.add_child(_effigy_card(list[nth], region, nth, open))
 		for nth in range(list.size()):
 			if list[nth].key == chosen:
@@ -136,16 +152,25 @@ func _effigy_card(effigy: Dictionary, region: int, nth: int, open: bool) -> Cont
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
-	var column := Design.stack(card)
-	column.add_theme_constant_override("separation", 2)
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var split := BoxContainer.new()
+	split.vertical = not narrow
+	split.add_theme_constant_override("separation", Design.SPACE if narrow else 2)
+	split.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_child(split)
 	var figure := Figure.new(effigy.key, region, tier, 96.0, not open)
-	column.add_child(figure)
+	if narrow:
+		figure.custom_minimum_size = Vector2(96.0, 96.0)
+		figure.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	split.add_child(figure)
+	var column := Design.stack(split)
+	column.add_theme_constant_override("separation", 2)
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var words: Array[String] = ["%s, %s" % [effigy.name, Gates.EFFIGY_TIERS[tier].key]]
 	words.append_array(Effigies.effects(region, nth, tier))
 	for i in range(words.size()):
 		var label := Design.line(column, words[i], "detail")
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if narrow else HORIZONTAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size", 14 if i == 0 else 13)
 		if i == 0:
 			label.add_theme_color_override("font_color", Palette.TEXT)
@@ -171,7 +196,7 @@ func _show_costs(effigy: Dictionary, region: int, nth: int) -> void:
 	var steps: Array[String] = []
 	for tier in range(Gates.EFFIGY_TIERS.size()):
 		steps.append("%s %s ore" % [Gates.EFFIGY_TIERS[tier].key.capitalize(), Gates.short_number(Gates.effigy_cost(region, tier, nth))])
-	var detail: Label = costs[Vector2i(region, nth / 3)]
+	var detail: Label = costs[Vector2i(region, nth / across)]
 	detail.text = "%s: %s" % [effigy.name, ", ".join(steps)]
 	detail.visible = true
 
