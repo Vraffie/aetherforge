@@ -1398,3 +1398,11 @@ Temper. Their levels multiply pickaxe damage, ore from rocks, XP from rocks,
 automaton damage or Cogs, each tier on its own, so later tiers do not shrink
 earlier ones. Opened tiers are kept through a Reforge. All curve and tier
 numbers are placeholders.
+
+## 2026-12-04: Opened screens stay open
+
+Raising the number that opens a screen or a ladder entry never closes it for a
+save that already opened it. New games follow the new number. A save carries an
+`opened` list only when it differs from what the first numbers would give; a save
+without the list is read by those first numbers, which are frozen in
+`content/unlocks.gd`.

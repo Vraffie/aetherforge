@@ -581,6 +581,13 @@ static func _save_extras(s,saved:Dictionary)->Dictionary:
 	var later:Dictionary = s.prestige.tier_heirlooms()
 	if not later.is_empty():
 		saved["tier_heirlooms"] = later
+	var kept: Array[String] = UnlockContent.now_open(s.best_floor(), s.guardians.beaten(), s.bastion.cleared_waves())
+	for id in s.navigation.opened():
+		if not kept.has(id):
+			kept.append(id)
+	kept.sort()
+	if kept != UnlockContent.first_open(s.best_floor(), s.guardians.beaten(), s.bastion.cleared_waves()):
+		saved["opened"] = kept
 	return saved
 
 static func save_restore_state(d:Dictionary,factory:Callable)->Dictionary:
@@ -642,6 +649,8 @@ static func save_restore_state(d:Dictionary,factory:Callable)->Dictionary:
 	# reads what the save reached.
 	s.navigation.restore_access(d.access if d.has("access") else Ladder.earned_before(s))
 	s.navigation.restore_fresh(d.get("fresh"))
+	# A save without the list kept to the first numbers, so it is read by them.
+	s.navigation.restore_opened(d.opened if d.get("opened") is Array else UnlockContent.first_open(s.best_floor(), s.guardians.beaten(), s.bastion.cleared_waves()))
 	s.apply_bonuses()
 	s.stats.settle(s.statistics_frame())
 	var out := {"version":int(d.version),"session":s,"saved_at":d.saved_at.to_int()}
@@ -1355,7 +1364,9 @@ static func venture_restore(ventures,totals:Dictionary,saved:Variant)->void:
 	if goals!=null:goals.restore(saved.get("goals"))
 static func venture_unlocked(source,ventures,screen:String)->bool:
 	var finds=ventures.source("finds")
-	return finds!=null and source!=null and source.stats!=null and source.mining!=null and finds.unlocked(source.best_floor(),screen)
+	if finds==null or source==null or source.stats==null or source.mining==null:return false
+	var kept=source.get("navigation")
+	return (kept!=null and kept.is_opened(screen)) or finds.unlocked(source.best_floor(),screen)
 
 static func legacy_job_items_text(s, values: Dictionary) -> String:
 	var tier: int = CoordMaterials.tier_of(s.mining.deepest())
@@ -1435,7 +1446,7 @@ static func ladder_goal(s, id: String) -> String:
 	return "Beat the %s on floor %d" % [Ladder.title(index), LegacyGuardians.floor_of(index)]
 
 static func ladder_has(s, id: String) -> bool:
-	return s.guardians.beaten() >= Ladder.rung_of(id) or s.navigation.has_access(id)
+	return s.guardians.beaten() >= Ladder.rung_of(id) or s.navigation.has_access(id) or s.navigation.is_opened(id)
 const UnlockContent=preload("res://content/unlocks.gd")
 
 static func screen_goal(s, id: String) -> String:
@@ -1456,6 +1467,8 @@ static func screen_goal(s, id: String) -> String:
 	return ""
 
 static func screen_open(s, id: String) -> bool:
+	if s.navigation != null and s.navigation.is_opened(id):
+		return true
 	match id:
 		# Reforge resets the pickaxe and the deepest floor, so it counts too.
 		"collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum": return s.ventures.screen_open(s, id)
