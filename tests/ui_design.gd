@@ -73,6 +73,11 @@ func _run() -> void:
 					for label in main.find_children("*", "Label", true, false):
 						found = found or (label.is_visible_in_tree() and label.text.begins_with("Queued, place 2"))
 					check(found, "%s / the Lab queue is on the Tactics page" % extent)
+				if progressed and main._current_screen() == "effigies":
+					var shared := false
+					for grid in main.effigy_page.body.find_children("*", "GridContainer", true, false):
+						shared = shared or grid.columns > 1
+					check(shared == (extent.x >= 720), "%s / Effigies lie one to a line only on a narrow page" % extent)
 			main.tabs.current_tab = Screens.IDS.find("reforge")
 			for view_button in [main.reforge_page.heirloom_tab, main.reforge_page.bench_tab, main.reforge_page.reforge_tab]:
 				view_button.pressed.emit()
