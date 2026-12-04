@@ -36,6 +36,8 @@ const EFFECTS: Dictionary = {
 	"blackhole": {"text": "Black hole", "low": 0, "high": 1},
 	"goldcore": {"text": "Golden core", "low": 0, "high": 1},
 	"drone_shot": {"text": "Spark drone: a shot of %d%% damage every 1.5 s", "low": 0, "high": 400},
+	"orbs": {"text": "Orbs: a ring of orbs hits the nearest close enemy for %d%% damage every 0.5 s", "low": 0, "high": 400},
+	"wall": {"text": "Wall: blocks the first %d strikes of every wave", "low": 0, "high": 12},
 	"drone_mend": {"text": "Tender drone: repairs %d%% of the core every 2 s", "low": 0, "high": 100},
 	"hound": {"text": "Ember hound, level %d", "low": 0, "high": 10},
 }
@@ -45,6 +47,8 @@ const EFFECTS: Dictionary = {
 const DRONES: Array = [
 	{"id": "spark", "title": "Spark drone", "effects": {"drone_shot": 40}, "tuned": {"drone_shot": 20}, "text": "Shoots the weakest enemy in range."},
 	{"id": "tender", "title": "Tender drone", "effects": {"drone_mend": 2}, "tuned": {"drone_mend": 1}, "text": "Repairs the core."},
+	{"id": "orbs", "title": "Orbit ring", "effects": {"orbs": 25}, "tuned": {"orbs": 15}, "text": "Orbs circle the core and hit the nearest close enemy."},
+	{"id": "wall", "title": "Ring wall", "effects": {"wall": 4}, "tuned": {"wall": 2}, "text": "A wall around the core blocks the first strikes of every wave."},
 ]
 # The defense companion: earned with the first beaten boss, it levels with every
 # wave cleared while it is carried, and catches a strike meant for the core.
@@ -151,6 +155,8 @@ const RESEARCH: Array = [
 	{"id": "bay", "title": "Drone bay", "marks": 300, "tier": 2},
 	{"id": "spark", "title": "Spark drone", "marks": 200, "tier": 2},
 	{"id": "tender", "title": "Tender drone", "marks": 200, "tier": 2},
+	{"id": "orbs", "title": "Orbit ring", "marks": 400, "tier": 3},
+	{"id": "wall", "title": "Ring wall", "marks": 400, "tier": 3},
 	{"id": "tuning", "title": "Drone tuning", "marks": 800, "tier": 4},
 ]
 const BASE_SLOTS: int = 1

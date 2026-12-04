@@ -38,7 +38,7 @@ const OVERLAP_TICKS: int = 750
 # The battle report: counters of a run, by where damage, Charge and harm came from.
 const REPORT_DEALT: Array[String] = ["shots", "crits", "scatter", "thorns", "drone", "power"]
 const REPORT_CHARGE: Array[String] = ["kills", "bounty", "interest"]
-const REPORT_DEFENSE: Array[String] = ["shield", "hound"]
+const REPORT_DEFENSE: Array[String] = ["shield", "hound", "wall"]
 const SPAWN_DISTANCE: int = 1000
 const ANGLE_STEPS: int = 3600
 const RANGE: int = 700
@@ -133,9 +133,11 @@ const CURVES: Dictionary = {
 }
 const NO_KIT: Dictionary = {"targeting": "closest", "effects": {}}
 # Run counters of automatic powers and helpers, with the most each may hold.
-const TIMERS: Dictionary = {"power": 600, "overdrive": 600, "deathwave": 600, "blackhole": 600, "burst": 60, "stand": 740, "drone": 40, "hound": 240}
+const TIMERS: Dictionary = {"power": 600, "overdrive": 600, "deathwave": 600, "blackhole": 600, "burst": 60, "stand": 740, "drone": 40, "wall": 12, "hound": 240}
 const DRONE_SHOT_TICKS: int = 30
 const DRONE_MEND_TICKS: int = 40
+const ORB_TICKS: int = 10 # Between orb hits.
+const ORB_REACH: int = 200 # How far from the core an orb strikes.
 const SHOCK_CROWD: int = 5 # Enemies within SHOCK_NEAR that set off a Shockwave.
 const SHOCK_NEAR: int = 300
 const SHOCK_REACH: int = 400

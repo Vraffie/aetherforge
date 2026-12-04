@@ -417,10 +417,21 @@ func _ready(key: String) -> bool:
 func _helpers() -> void:
 	if timers.get("hound", 0) > 0:
 		timers.hound -= 1
-	if fx("drone_shot") == 0 and fx("drone_mend") == 0:
+	if fx("drone_shot") == 0 and fx("drone_mend") == 0 and fx("orbs") == 0:
 		return
 	if timers.get("drone", 0) > 0:
 		timers.drone -= 1
+		return
+	if fx("orbs") > 0:
+		var near := -1
+		for i in range(enemies.size()):
+			if enemies[i].distance <= Content.ORB_REACH and (near < 0 or enemies[i].distance < enemies[near].distance):
+				near = i
+		if near < 0:
+			return
+		if _hit(enemies[near], maxi(1, weapon_damage() * fx("orbs") / 100), _veiled(), "drone"):
+			enemies.remove_at(near)
+		timers.drone = Content.ORB_TICKS
 		return
 	if fx("drone_mend") > 0:
 		health = mini(max_health(), health + maxi(1, max_health() * fx("drone_mend") / 100))
@@ -557,6 +568,7 @@ func _begin_wave() -> void:
 	spawned = 0
 	shield = max_shield()
 	timers.erase("stand")
+	timers.erase("wall")
 
 func _tick() -> void:
 	clock += 1
@@ -611,6 +623,10 @@ func _move_and_strike() -> void:
 			enemy.cooldown -= 1
 		else:
 			enemy.cooldown = KINDS[enemy.kind].get("rate", STRIKE_INTERVAL) - 1
+			if fx("wall") > timers.get("wall", 0) and not KINDS[enemy.kind].get("breach", false):
+				timers.wall = timers.get("wall", 0) + 1 # The wall takes this one.
+				_tally("defense.wall", 1)
+				continue
 			var hit := damage_taken(enemy.damage)
 			if fx("hound") > 0 and timers.get("hound", 0) == 0:
 				timers.hound = 20 * (12 - fx("hound")) # The hound catches this one.

@@ -910,6 +910,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -1028,6 +1060,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -2000,6 +2064,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -2107,6 +2203,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -3084,6 +3212,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -3191,6 +3351,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -4168,6 +4360,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -4275,6 +4499,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -5241,6 +5497,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -5359,6 +5647,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -6329,6 +6649,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -6436,6 +6788,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -7411,6 +7795,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -7518,6 +7934,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -8493,6 +8941,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -8600,6 +9080,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -9568,6 +10080,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -9686,6 +10230,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -10664,6 +11240,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -10771,6 +11379,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -11754,6 +12394,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -11861,6 +12533,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -12844,6 +13548,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -12951,6 +13687,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -13972,6 +14740,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -14090,6 +14890,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -15113,6 +15945,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -15220,6 +16084,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -16248,6 +17144,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -16355,6 +17283,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -17383,6 +18343,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -17490,6 +18482,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -18473,6 +19497,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -18591,6 +19647,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -19576,6 +20664,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -19683,6 +20803,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -20673,6 +21825,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -20780,6 +21964,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -21770,6 +22986,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -21877,6 +23125,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -22850,6 +24130,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -22968,6 +24280,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -23947,6 +25291,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -24054,6 +25430,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -25033,6 +26441,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -25140,6 +26580,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
@@ -26119,6 +27591,38 @@
 											{
 												"action": "tactics",
 												"args": {
+													"id": "orbs",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "Orbs circle the core and hit the nearest close enemy. Orbs: a ring of orbs hits the nearest close enemy for 25% damage every 0.5 s. Research the Drone bay and the Orbit ring first.",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "drone"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Launch"
+											}
+										],
+										"text": "A wall around the core blocks the first strikes of every wave. Wall: blocks the first 4 strikes of every wave. Research the Drone bay and the Ring wall first.",
+										"title": "Ring wall"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
 													"id": "hound",
 													"op": "hound"
 												},
@@ -26226,6 +27730,38 @@
 										],
 										"text": "200 Marks",
 										"title": "Tender drone"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "orbs",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Orbit ring"
+									},
+									{
+										"buttons": [
+											{
+												"action": "tactics",
+												"args": {
+													"id": "wall",
+													"op": "research"
+												},
+												"enabled": false,
+												"selected": false,
+												"text": "Research"
+											}
+										],
+										"text": "Open tier 3 first",
+										"title": "Ring wall"
 									},
 									{
 										"buttons": [
