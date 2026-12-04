@@ -13,6 +13,8 @@ static func line(parent: Node, words: String = "", role: String = "body") -> Lab
 	label.text = words
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if role == "title" or role == "section":
+		label.theme_type_variation = &"TitleLabel" if role == "title" else &"SectionLabel"
 	var sizes := {"title": TITLE, "section": 18, "body": BODY, "detail": DETAIL}
 	label.add_theme_font_size_override("font_size", sizes.get(role, BODY))
 	label.add_theme_color_override("font_color", Palette.TEXT_DIM if role == "detail" else Palette.TEXT)

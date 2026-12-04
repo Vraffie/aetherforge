@@ -41,9 +41,10 @@ static func draw(canvas: CanvasItem, id: String, center: Vector2, radius: float,
 			canvas.draw_polyline(part.loop, (accent.lightened(0.4) if recolor else part.line) * tint, 1.5 / radius)
 	canvas.draw_set_transform(Vector2.ZERO)
 
-# Icons stay flat so they read at a glance; shadows are not surfaces.
+# Interface icons are forged like the rest; Hearthmark gives small parts less, so they
+# still read at a glance. Shadows are not surfaces.
 static func _surface(id: String) -> int:
-	if id.begins_with("icon.") or id.begins_with("nav.") or id == "ore.shadow":
+	if id == "ore.shadow":
 		return -1
 	return Hearthmark.ROCK if id.begins_with("ore.") or id.begins_with("cave.") else Hearthmark.FORGED
 

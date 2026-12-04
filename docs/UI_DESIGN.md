@@ -68,8 +68,8 @@ colors must not be the sole means of reading an instruction or requirement.
 - `ui/design.gd` supplies buttons, text, amounts and safe-area conversion.
   Spacing uses 4/8/12/16/24. Body text is normally 16 px; costs 14 px, contextual
   labels 12 px. Only short HUD captions and rail labels may use 9–11 px.
-- `art/workshop_icon.gd` supplies named 16/24 px monoline icons, 1.5 px strokes,
-  sharp joins and optional 5 px status dots. Pair icons with labels/tooltips.
+- `art/workshop_icon.gd` supplies named 16/24 px filled icons (see Forged interface)
+  with optional 5 px status dots. Pair icons with labels/tooltips.
 - Use containers and existing adaptive primitives. Reserve absolute geometry
   for world art and tactical overlays; never manually position page text.
 
@@ -344,6 +344,20 @@ floor depth or lifetime best. Show the next higher paying level and disclose the
 current XP cap when it is beyond it. Existing reset/retention disclosure and
 confirmation remain. No new screen or component style. The real 1206×2622 scaled
 portrait path covers unavailable/available level-based states and 48px targets.
+
+## 2026-12-04: Forged interface
+
+The owner asked for the surface style across the whole interface. This replaces the
+earlier plain faces and monoline icons; layout, palette, type and 48 px targets stay.
+
+- Blocks have cut corners, a hammered face, a chiselled groove, rivets and the maker's
+  mark (`art/forged_plate.gd`, drawn by `art/bevel.gd`). Wide cards are quieter, and
+  disabled ones quieter still. A chosen or selected button carries the ember seam.
+- Titles and section headings sit on a chiselled rule (`art/forged_rule.gd`). Progress
+  bars are a channel of molten metal (`art/forged_bar.gd`). Menu pages stand on riveted
+  iron sheets with a low ember glow (`art/forge_backdrop.gd`).
+- Icons are filled two-tone silhouettes (`art/workshop_icon.gd`).
+- Still no blur, and no glow behind text or numbers.
 
 ## 2026-12-03: Lighting
 
