@@ -18,6 +18,7 @@ func check(ok: bool, what: String) -> void:
 func _init() -> void:
 	_text()
 	_rounding()
+	_extremes()
 	_old_saves()
 	_notation()
 	for failure in failures.slice(0, 10):
@@ -38,6 +39,23 @@ func _text() -> void:
 	check(Large.to_text(Large.EXACT) == "4503599627370496p1", "mantissa and power from 2^53")
 	for bad in ["", "-1", "1.5", "01", " 1", "1e5", "p3", "1p", "123p1", "4503599627370496p0", "4503599627370496p972", "4503599627370496p1p1", "9007199254740992", "99999999999999999999", "9007199254740992p1", 5, 5.0, null, []]:
 		check(Large.from_text(bad) == -1.0, "refuses %s" % str(bad))
+
+# Past anything playable, values stop at Large.MOST: no infinity, no "not a
+# number", and no call that never returns.
+func _extremes() -> void:
+	for value in [INF, NAN, 1.7e308, Large.MOST]:
+		var kept: float = Large.bounded(value)
+		check(is_finite(kept) and Large.from_text(Large.to_text(value)) == kept, "saves %s as a number that reads back" % str(value))
+		check(is_finite(Large.below(value)), "has a number under %s" % str(value))
+	check(Large.below(INF) < Large.MOST, "under the cap is under it")
+	check(Large.up(Large.MOST, 100000000) == Large.MOST and Large.down(Large.MOST, 100000000) == Large.MOST, "the largest multiplier stops at the cap")
+	check(Large.up(NAN, 100) == 0.0 and Large.bounded(-INF) == 0.0, "nothing below zero")
+	for floor_number in [3160, 5000, 100000]:
+		check(Grid.health_for(floor_number) == Large.MOST, "rock health stops at floor %d" % floor_number)
+	check(Design.amount(Large.MOST) == "1.00e300", "the cap can be shown: " + Design.amount(Large.MOST))
+	for rank in [1, 6, 5000]:
+		var health: float = Guardians.health_at(3, rank)
+		check(is_finite(health) and health > 0.0 and health <= Large.MOST, "guardian health at rank %d" % rank)
 
 # Below 2^53 the decimal rounding gives what the whole-number arithmetic gave.
 func _rounding() -> void:
