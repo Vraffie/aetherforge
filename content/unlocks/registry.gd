@@ -61,6 +61,14 @@ static func points(list: Array[Dictionary], live_only: bool = false) -> int:
 			total += int(row.max)
 	return total
 
+# Points held, from owned levels keyed by row id. A level past a row's max, or
+# below 0, counts as the nearest end, so a stale or odd save cannot overcount.
+static func owned(list: Array[Dictionary], levels: Dictionary) -> int:
+	var total := 0
+	for row in list:
+		total += clampi(int(levels.get(row.id, 0)), 0, int(row.max))
+	return total
+
 # Points per family, for the completion filters.
 static func by_family(list: Array[Dictionary]) -> Dictionary:
 	var out := {}
@@ -140,8 +148,6 @@ static func _goals(out: Array[Dictionary]) -> void:
 static func _tactics(out: Array[Dictionary]) -> void:
 	for entry in Tactics.CARDS:
 		_row(out, "tactics", "card_" + entry.id, "step", Tactics.CARD_MAX)
-	for entry in Tactics.PERKS:
-		_row(out, "tactics", "perk_" + entry.id, "step", 1)
 	for entry in Tactics.MODULES:
 		_row(out, "tactics", "module_" + entry.id, "item", 1)
 	for entry in Tactics.RESEARCH:

@@ -31,6 +31,7 @@ func _run() -> void:
 	_shape(rows)
 	_coverage(rows)
 	_stable(rows)
+	_owned(rows)
 	var families := Registry.by_family(rows)
 	print(JSON.stringify({"rows": rows.size(), "points": Registry.points(rows), "live": Registry.points(rows, true), "target": Registry.TARGET, "families": families}))
 	for failure in failures:
@@ -75,7 +76,7 @@ func _coverage(rows: Array[Dictionary]) -> void:
 	check(_count(rows, "bastion_tiers") == Bastion.MAX_TIER - 1, "every Bastion tier past the first is a row")
 	check(_count(rows, "automata") == 1 + AutomataBalance.tracks.size() + Automata.SHELLS.size(), "automaton count, tracks and shells are rows")
 	check(_count(rows, "goals") == Goals.TRIALS.size() + Goals.MASTERY.size() + Goals.ACHIEVEMENTS.size() + Goals.SEASONS.size(), "every goal is a row")
-	check(_count(rows, "tactics") == Tactics.CARDS.size() + Tactics.PERKS.size() + Tactics.MODULES.size() + Tactics.RESEARCH.size() + Tactics.POWERS.size() + Tactics.RINGS.size(), "every tactic is a row")
+	check(_count(rows, "tactics") == Tactics.CARDS.size() + Tactics.MODULES.size() + Tactics.RESEARCH.size() + Tactics.POWERS.size() + Tactics.RINGS.size(), "every tactic is a row")
 	check(_count(rows, "farm") == Farm.CROPS.size() + Farm.ITEMS.size(), "every crop and farm item is a row")
 	check(_count(rows, "research") == Research.PROJECTS.size(), "every research project is a row")
 	check(_count(rows, "skills") == Skills.SKILLS.size(), "every skill is a row")
@@ -83,6 +84,8 @@ func _coverage(rows: Array[Dictionary]) -> void:
 	check(_count(rows, "roles") == Gates.ROLES.size(), "every guardian role is a row")
 	check(_count(rows, "works") == Gates.WORKS.size(), "every Work is a row")
 	check(_count(rows, "effigies") == Effigies.effigies(0).size(), "every Hollow Effigy is a row")
+	# Run perks last until the run ends, so they are not kept unlocks.
+	check(rows.all(func(r): return not r.id.begins_with("hollow.tactics.perk_")), "run-only perks are not rows")
 	# Rows nothing plays yet are the region rows, and only those.
 	for row in rows:
 		check(row.live == not (row.family in ["roles", "works", "seal", "effigies", "colossi"]), "%s is live only if something plays it" % row.id)
@@ -100,3 +103,15 @@ func _stable(rows: Array[Dictionary]) -> void:
 	check(again.size() == rows.size(), "the registry is the same each time")
 	for i in range(mini(rows.size(), again.size())):
 		check(again[i].id == rows[i].id and again[i].max == rows[i].max, "row %d is the same each time" % i)
+
+# Owned points: levels are held between 0 and each row's max, and unknown ids count nothing.
+func _owned(rows: Array[Dictionary]) -> void:
+	check(Registry.owned(rows, {}) == 0, "nothing owned is 0 points")
+	var first: Dictionary = rows[0]
+	var second: Dictionary = rows[1]
+	check(Registry.owned(rows, {first.id: int(first.max) + 5}) == int(first.max), "a level past the max counts as the max")
+	check(Registry.owned(rows, {first.id: 1, second.id: -3, "hollow.nothing.here": 9}) == 1, "a negative level or an unknown id counts nothing")
+	var all := {}
+	for row in rows:
+		all[row.id] = row.max
+	check(Registry.owned(rows, all) == Registry.points(rows), "every row at its max is every point")

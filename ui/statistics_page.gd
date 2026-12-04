@@ -29,6 +29,7 @@ var values: Dictionary = {}
 var total_label: Label
 var total_bar: ProgressBar
 var explanation: Label
+var points_label: Label # Unlock points against the long-term target.
 var areas_button: Button
 var areas_box: VBoxContainer
 var area_rows: Dictionary = {} # Area id to its value label.
@@ -47,6 +48,7 @@ func _init() -> void:
 	total_bar.max_value = 1000
 	whole.add_child(total_bar)
 	explanation = Design.line(whole, "", "detail")
+	points_label = Design.line(whole, "", "detail")
 	areas_button = Design.button(whole, "", _toggle_areas, "QuietButton")
 	areas_box = VBoxContainer.new()
 	areas_box.add_theme_constant_override("separation", 0)
@@ -105,6 +107,8 @@ func _show_completion(s) -> void:
 	total_label.text = Completion.text(whole)
 	total_bar.value = whole
 	explanation.text = Completion.explanation(areas.size())
+	if not is_inside_tree() or is_visible_in_tree():
+		points_label.text = Completion.points_text(s.unlock_points())
 	if areas.size() != _area_count:
 		_area_count = areas.size()
 		for child in areas_box.get_children():

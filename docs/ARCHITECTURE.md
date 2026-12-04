@@ -991,3 +991,13 @@ plays yet are `live = false`: they count towards the target, not towards what
 can be had now. The registry reads only; it saves nothing and changes no rule.
 `tests/unlock_registry.gd` checks the row shape, gate kinds and ranges, and that
 every entry of every source table is a row.
+
+Owned points: `World.unlock_levels(s)` maps every row id to the level the
+session holds, read only from kept state (workshop, Lode, Bastion workshop and
+open tier, Heirlooms, bench, finds, ranks, automata, goals, tactics cards,
+modules, drills, earned powers and rings, farm entries the deepest floor has
+opened, research, skills, guardians). `Registry.owned(rows, levels)` sums them,
+holding each level between 0 and the row's max. `Session.unlock_points()` gives
+`{owned, live, total, target}`, and the completion screen shows it as "Unlock
+points: N of 10,000". Nothing new is saved, so old saves load unchanged and a
+Reforge never lowers the count. Run perks are left out: they last one run.

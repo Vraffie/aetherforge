@@ -409,6 +409,9 @@ func prestige_context():
 func completion_areas()->Array[Dictionary]:
 	return World.session_completion_areas(self)
 
+func unlock_points()->Dictionary:
+	return World.session_unlock_points(self)
+
 
 func legacy_job_items_text( values: Variant) -> String:
 	return World.legacy_job_items_text(self,values)
