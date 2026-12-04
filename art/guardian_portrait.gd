@@ -9,6 +9,7 @@ const Element = preload("res://art/guardian_element.gd")
 const Organic = preload("res://art/organic.gd")
 const Lit = preload("res://art/lit.gd")
 const Shapes = preload("res://art/shapes.gd")
+const Hearthmark = preload("res://art/hearthmark.gd")
 const FRAME: float = 1.0 / 30.0
 const STILL_TIME: float = 2.3 # The frame that Reduced motion holds.
 const BREATH_SECONDS: float = 4.5
@@ -279,6 +280,10 @@ func _draw() -> void:
 		draw_polygon(points,Lit.tones(fill,Lit.shade(points)))
 		if part.tone < 2:
 			_surface(points,fill,extent,guardian*37+part_index)
+			# Marked from the resting outline and stretched with the breath, so it is built once.
+			draw_set_transform(center-Vector2(0.0,feet*breath*extent),0.0,Vector2(extent,extent*(1.0+breath)))
+			Hearthmark.draw(self,PackedVector2Array(part.points),extent,Hearthmark.FORGED,fill)
+			draw_set_transform(Vector2.ZERO)
 		part_index += 1
 		points.append(points[0])
 		draw_polyline(points,P.TEXT_DIM if part.tone==1 else P.EDGE,1.0,true)

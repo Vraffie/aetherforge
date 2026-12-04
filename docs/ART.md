@@ -16,6 +16,9 @@ The view draws the simulated run: each wraith sits at its own distance and direc
 Rocks sit scattered on a walled cave floor. Tapping hits a rock once; holding hits two times a second and can be dragged between rocks. Arrow keys and accept work when the floor has focus. Floating controls sit on the right edge: up (previous floor; this also turns Repeat on), down (next floor), the Repeat switch and the automation switch. A cleared floor returns after one second: the next floor when Repeat is off, the same floor when it is on. Floating chest meters on the left show progress toward the next Salvage Cache and Sigil Coffer, and open them when ready; the crate and the pointed casket differ in shape as well as colour. Crafting sits in a panel under the floor. Each group of three floors yields one of the Hollow’s ten ores.
 - art/gallery.tscn: preview of every registered id. tests/art_geometry.gd: registry geometry checks.
 
+## Surface style
+`art/hearthmark.gd` gives Aetherforge's pieces their own surface, built on the "Forged" rule: hammered facets and a chamfered edge lit from the upper left; on forged work a chiselled line that follows the outline, rivets and a three-notch maker's mark; on rock, pits and fractures; and a forked ember seam (on the mine wall only on a few blocks, at lower strength so rocks stay in front). Detail depends on size: nothing under 14 px, so icons and silhouettes stay clean. It is drawn from code as one triangle list per piece (one for the whole wall), built once and cached, with no clock or RNG. Building a screenful of new wall takes about 33 ms on the development desktop; it has not been measured on a phone.
+
 ## Readability
 Resources and enemies differ by silhouette as well as colour. Rock damage shows as a number, a bar and cracks. Core integrity shows as a number and arc length. Reduced motion stops idle animation, rock shake and number movement, and holds enemies still; the setting is not yet saved.
 

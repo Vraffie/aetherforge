@@ -1,6 +1,7 @@
 extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
+const Hearthmark = preload("res://art/hearthmark.gd")
 const Palette = preload("res://art/palette.gd")
 const OreShapes = preload("res://art/ore_shapes.gd")
 const Lit = preload("res://art/lit.gd")
@@ -33,9 +34,18 @@ static func draw(canvas: CanvasItem, id: String, center: Vector2, radius: float,
 		if accent.a > 0.0 and part.fill == Palette.AMBER_DIM:
 			fill = accent.darkened(0.4)
 		canvas.draw_polygon(part.points, Lit.tones(fill * tint, part.shade))
+		var kind := _surface(id)
+		if kind >= 0:
+			Hearthmark.draw(canvas, part.points, radius, kind, fill, tint)
 		if part.line.a > 0.0:
 			canvas.draw_polyline(part.loop, (accent.lightened(0.4) if recolor else part.line) * tint, 1.5 / radius)
 	canvas.draw_set_transform(Vector2.ZERO)
+
+# Icons stay flat so they read at a glance; shadows are not surfaces.
+static func _surface(id: String) -> int:
+	if id.begins_with("icon.") or id.begins_with("nav.") or id == "ore.shadow":
+		return -1
+	return Hearthmark.ROCK if id.begins_with("ore.") or id.begins_with("cave.") else Hearthmark.FORGED
 
 static func _extra(id: String, variant: int) -> Array:
 	# Second detail layer drawn over the base silhouette: rivets, seams, glints.

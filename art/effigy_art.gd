@@ -2,6 +2,7 @@ extends RefCounted
 ## Effigies and Colossi: cast monuments on plinths. Unit-space polygons, no gameplay RNG. Every Effigy
 ## is one large object of its own. The tier shows in the finish: cast is plain iron, tempered adds the
 ## world's colour and lit studs, hallowed is gold with a halo, so colour is never the only cue.
+const Hearthmark = preload("res://art/hearthmark.gd")
 const Palette = preload("res://art/palette.gd")
 const Lit = preload("res://art/lit.gd")
 const Shapes = preload("res://art/shapes.gd")
@@ -439,6 +440,7 @@ static func _draw_parts(canvas: CanvasItem, list: Array, center: Vector2, radius
 	canvas.draw_set_transform(center, 0.0, Vector2(radius, radius))
 	for part in list:
 		canvas.draw_polygon(part.points, Lit.tones(part.fill, part.shade))
+		Hearthmark.draw(canvas, part.points, radius, Hearthmark.FORGED, part.fill)
 		if part.line.a > 0.0:
 			canvas.draw_polyline(part.loop, part.line, 1.5 / radius)
 	canvas.draw_set_transform(Vector2.ZERO)
