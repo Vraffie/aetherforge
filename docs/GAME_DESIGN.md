@@ -1427,3 +1427,16 @@ change the calendar. All numbers are placeholders, set from pacing runs with one
 seed and one play style. At 25% a floor, a decimal holds rock and guardian
 health to about floor 3,160 instead of the 4,750 given in docs/BIG_NUMBERS.md,
 still far past the planned 250 floors.
+
+## 2026-12-04: First run target
+
+`content/balance/targets.gd` now aims the first run at 45 to 90 minutes, in step
+with the pacing calendar in `tools/pacing.gd` and the owner brief of 2026-11-30.
+It replaces the 10 to 15 minute figure in the balance tools section of
+2026-12-01. No game number changed.
+
+Measured the same day with three seeds, one cycle, `basis=floor stall=7200
+hours=4`: the hands-off player reaches floor 30 in 67.7 minutes and the active
+player in 50.4, both inside the target. Under the default 10 minute stall limit
+every seed gives up at floor 27, mostly at a guardian, so the report shows the
+run as out. These runs are one continuous sitting, not a day of short sessions.
