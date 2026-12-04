@@ -8,8 +8,12 @@ const Palette = preload("res://art/palette.gd")
 const Materials = preload("res://content/materials.gd")
 const Swing = preload("res://domains/mining/swing.gd")
 const Swarm = preload("res://domains/automata/swarm.gd")
-# Rocks take a floor-seeded subset of a finer lattice, which leaves irregular gaps.
-const LATTICE := Vector2i(5, 6)
+const Mine = preload("res://content/mine.gd")
+# A face's rocks take a floor-seeded subset of a lattice, which leaves irregular gaps.
+const NARROW := Vector2i(3, 4)
+const WIDE := Vector2i(4, 3)
+const NARROW_BELOW: float = 600.0
+const LARGEST_ROCK: float = 60.0
 const MAX_POPUPS: int = 24
 const POPUP_LIFE: float = 0.7
 const LEFT_LANE: float = 52.0 # Kept clear for the floating meters.
@@ -52,8 +56,7 @@ var _swings: int = 0
 var automata_routes: Array = []
 var route_elapsed: float = 0.0
 var walk_clock: float = 0.0
-var _slots: Array[int] = []
-var _slot_key := Vector2i(-1, -1)
+var _slots := {} # Floor, face and lattice to the cells its rocks take.
 
 func _init() -> void:
 	custom_minimum_size = Vector2(0, 260) # Room for both chest meters.
@@ -76,7 +79,16 @@ func show_state(values: Array[float], maximum: float, floor_value: int) -> void:
 	nodes = values.duplicate()
 	max_hp = maxf(1.0, maximum)
 	floor_number = floor_value
+	if not nodes.is_empty() and cursor not in shown():
+		cursor = Mine.face_start(nodes)
 	queue_redraw()
+
+# The rocks on screen: one face of the floor at a time.
+func shown() -> Array[int]:
+	var first := Mine.face_start(nodes)
+	var face: Array[int] = []
+	face.assign(range(first, mini(nodes.size(), first + Mine.face_count)))
+	return face
 
 func show_automata(worn: Array[String], targets: Array, swings: int, routes: Array = []) -> void:
 	if routes != automata_routes:
@@ -143,7 +155,7 @@ func show_lodes(grades: Array[int]) -> void:
 
 # One, two or three crystals above the rock, so the grade does not rest on colour.
 func _draw_lode(at: Vector2, radius: float, grade: int) -> void:
-	var half := maxf(4.0, radius * 0.36)
+	var half := clampf(radius * 0.36, 4.0, 11.0)
 	for i in range(grade + 1):
 		var middle := at + Vector2((i - grade / 2.0) * half * 2.1, -radius * 0.95)
 		var points := PackedVector2Array([middle + Vector2(0, -half * 1.4), middle + Vector2(half, 0), middle + Vector2(0, half * 1.4), middle + Vector2(-half, 0)])
@@ -156,32 +168,46 @@ func announce(message: String) -> void:
 	notice_left = 3.0
 	queue_redraw()
 
+# The size the floor is laid out for; single rocks vary a little around it.
 func rock_radius() -> float:
 	var cell := _cell()
-	return maxf(8.0, minf(cell.x, cell.y) * 0.34)
+	return clampf(minf(cell.x, cell.y) * 0.34, 8.0, LARGEST_ROCK)
+
+func rock_size(index: int) -> float:
+	return rock_radius() * (0.86 + 0.26 * Shapes.noise(floor_number * 100 + index, 5))
+
+func lattice() -> Vector2i:
+	return NARROW if size.x < NARROW_BELOW else WIDE
 
 func _cell() -> Vector2:
-	return Vector2((size.x - 2 * WALL - (0.0 if compact else LEFT_LANE + RIGHT_LANE)) / LATTICE.x, (size.y - 2 * WALL - TOP - bottom_lane) / LATTICE.y)
+	var grid := lattice()
+	return Vector2((size.x - 2 * WALL - (0.0 if compact else LEFT_LANE + RIGHT_LANE)) / grid.x, (size.y - 2 * WALL - TOP - bottom_lane) / grid.y)
 
 func _slot(index: int) -> int:
-	var key := Vector2i(floor_number, nodes.size())
-	if key != _slot_key:
-		var order: Array = range(LATTICE.x * LATTICE.y)
-		order.sort_custom(func(a: int, b: int) -> bool: return Shapes.noise(floor_number + 300, a) < Shapes.noise(floor_number + 300, b))
-		_slots.assign(order.slice(0, nodes.size()))
-		_slots.sort() # Indices stay in reading order, matching automatic mining.
-		_slot_key = key
-	return _slots[index]
+	var grid := lattice()
+	var face := index / Mine.face_count
+	var key := Vector3i(floor_number, face, grid.x)
+	if not _slots.has(key):
+		if _slots.size() > 64:
+			_slots.clear()
+		var seed := floor_number * 7 + face + 300
+		var order: Array = range(grid.x * grid.y)
+		order.sort_custom(func(a: int, b: int) -> bool: return Shapes.noise(seed, a) < Shapes.noise(seed, b))
+		var taken := order.slice(0, Mine.face_count)
+		taken.sort() # Indices stay in reading order, matching automatic mining.
+		_slots[key] = taken
+	return _slots[key][index % Mine.face_count]
 
 # Stable scattered position for a rock, inside its own cell so rocks never overlap.
 func rock_position(index: int) -> Vector2:
 	var cell := _cell()
+	var columns := lattice().x
 	var slot := _slot(index)
-	var row := slot / LATTICE.x
+	var row := slot / columns
 	var key := floor_number * 100 + index
-	var jitter := Vector2(Shapes.noise(key, 1) - 0.5, Shapes.noise(key, 2) - 0.5) * 0.26
-	jitter.x += 0.12 if row % 2 == 1 else -0.12
-	return Vector2(WALL + (0.0 if compact else LEFT_LANE), WALL + TOP) + cell * (Vector2(slot % LATTICE.x, row) + Vector2(0.5, 0.5) + jitter)
+	var jitter := Vector2(Shapes.noise(key, 1) - 0.5, Shapes.noise(key, 2) - 0.5) * 0.14
+	jitter.x += 0.05 if row % 2 == 1 else -0.05
+	return Vector2(WALL + (0.0 if compact else LEFT_LANE), WALL + TOP) + cell * (Vector2(slot % columns, row) + Vector2(0.5, 0.5) + jitter)
 
 # The rocks a swing at this one also reaches, nearest first, as laid out here.
 func footprint(index: int) -> Array[int]:
@@ -189,9 +215,12 @@ func footprint(index: int) -> Array[int]:
 		return []
 	var cell := _cell()
 	var places: Array[Vector2] = []
+	var health: Array[float] = []
+	var face := shown()
 	for i in range(nodes.size()):
 		places.append(rock_position(i) / cell)
-	return Swing.around(places, nodes, index, width)
+		health.append(nodes[i] if i in face else 0.0)
+	return Swing.around(places, health, index, width)
 
 # The swing just shown was critical: say so over the rocks it hit.
 func mark_crit() -> void:
@@ -204,7 +233,7 @@ func mark_crit() -> void:
 func neighbor(from: int, direction: Vector2) -> int:
 	var best := from
 	var best_score := INF
-	for i in range(nodes.size()):
+	for i in shown():
 		var offset := rock_position(i) - rock_position(from)
 		var ahead := offset.dot(direction)
 		var score := ahead + 2.0 * absf(offset.cross(direction))
@@ -214,12 +243,12 @@ func neighbor(from: int, direction: Vector2) -> int:
 	return best
 
 func rock_at(point: Vector2) -> int:
-	var reach := maxf(24.0, rock_radius() * 1.15)
+	var nearest := INF
 	var found := -1
-	for i in range(nodes.size()):
+	for i in shown():
 		var distance := point.distance_to(rock_position(i))
-		if nodes[i] > 0 and distance <= reach:
-			reach = distance
+		if nodes[i] > 0 and distance <= maxf(24.0, rock_size(i) * 1.15) and distance < nearest:
+			nearest = distance
 			found = i
 	return found
 
@@ -311,11 +340,11 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	_draw_cave()
-	var radius := rock_radius()
 	var tier := Materials.tier_of(floor_number)
 	var font := get_theme_default_font()
 	var hovered := rock_at(pointer)
-	for i in range(nodes.size()):
+	for i in shown():
+		var radius := rock_size(i)
 		var at := rock_position(i)
 		var variant := floor_number * 100 + i
 		if nodes[i] <= 0:
@@ -340,6 +369,7 @@ func _draw() -> void:
 			draw_string(font, bar.position + Vector2(0, -4), Design.full(nodes[i]), HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 14, Palette.TEXT)
 	_draw_automata()
 	for popup in popups:
+		var radius := rock_size(popup.index)
 		var rise: float = 0.0 if reduced_motion else 28.0 * popup.age / POPUP_LIFE
 		var at := rock_position(popup.index) + Vector2(-radius, -radius - rise)
 		var alpha: float = 1.0 - popup.age / POPUP_LIFE

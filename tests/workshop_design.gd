@@ -85,7 +85,7 @@ func _run() -> void:
 			shell.close_panel()
 			main._workshop_screen("excavation")
 			await settle()
-			for i in range(20):
+			for i in main.mine_floor.shown():
 				var position: Vector2 = main.mine_floor.rock_position(i)
 				check(Rect2(Vector2.ZERO,main.mine_floor.size).has_point(position),context+" / rock reachable "+str(i))
 				check(main.mine_floor.rock_at(position) == i,context+" / correct target "+str(i))

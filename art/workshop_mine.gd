@@ -17,15 +17,16 @@ func _init() -> void:
 	super._init()
 	add_child(backdrop)
 func _cell() -> Vector2:
-	var columns := 5
-	var rows := 4 if size.x < 600 else 6
-	return Vector2((size.x - 24 - 2 * side_lane) / columns, (size.y - 28 - bottom_lane) / rows)
+	var grid := lattice()
+	return Vector2((size.x - 24 - 2 * side_lane) / grid.x, (size.y - 28 - bottom_lane) / grid.y)
 func rock_position(index: int) -> Vector2:
-	var columns := 5
-	var slot := index if size.x < 600 else _slot(index)
+	var columns := lattice().x
+	var slot := _slot(index)
+	var row := slot / columns
 	var key := floor_number * 100 + index
-	var jitter := Vector2(Shapes.noise(key,1)-0.5, Shapes.noise(key,2)-0.5) * 0.15
-	return Vector2(12 + side_lane, 14) + _cell() * (Vector2(slot % columns, slot / columns) + Vector2(0.5,0.5) + jitter)
+	var jitter := Vector2(Shapes.noise(key,1)-0.5, Shapes.noise(key,2)-0.5) * 0.14
+	jitter.x += 0.05 if row % 2 == 1 else -0.05
+	return Vector2(12 + side_lane, 14) + _cell() * (Vector2(slot % columns, row) + Vector2(0.5,0.5) + jitter)
 func _polygon(points: PackedVector2Array, fill: Color, edge: Color = Palette.EDGE) -> void:
 	draw_colored_polygon(points, fill)
 	var outline := points.duplicate()
@@ -36,14 +37,14 @@ func _draw_cave() -> void:
 	backdrop.show_floor(floor_number)
 func _draw() -> void:
 	_draw_cave()
-	var r := rock_radius()
 	var hovered := rock_at(pointer)
 	var aimed: int = cursor if keyboard and has_focus() else hovered
 	var reached: Array[int] = []
 	if aimed >= 0 and aimed < nodes.size() and nodes[aimed] > 0:
 		reached = footprint(aimed)
 	var font := preload("res://art/fonts/Numbers.ttf")
-	for i in range(nodes.size()):
+	for i in shown():
+		var r := rock_size(i)
 		var at := rock_position(i)
 		if nodes[i] <= 0:
 			Shapes.draw(self, "ore.rubble", at, r * 0.8, floor_number * 100 + i)
@@ -74,6 +75,7 @@ func _draw() -> void:
 		draw_multiline_string(words, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 14, -1, Palette.AMBER)
 	for popup in popups:
 		var rise: float = 0.0 if reduced_motion else 24.0*popup.age/POPUP_LIFE
+		var r := rock_size(popup.index)
 		var at := rock_position(popup.index)+Vector2(-r,-r-8-rise)
 		var alpha: float = 1.0-popup.age/POPUP_LIFE
 		var size_px: int = 18 if popup.crit else 14

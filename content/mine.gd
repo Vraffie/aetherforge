@@ -3,6 +3,16 @@ extends RefCounted
 const MineBalance=preload("res://content/balance/mine.gd")
 const MAX_FLOOR=MineBalance.MAX_FLOOR
 const NODE_COUNT=MineBalance.ROCKS_PER_SCREEN
+## A variable only so that traces recorded before faces can replay the whole floor at once.
+static var face_count: int=MineBalance.ROCKS_PER_FACE
+## The first rock of the face being worked: the one holding the first rock still standing.
+static func face_start(nodes: Array) -> int:
+	var first := maxi(0, nodes.size() - 1)
+	for i in range(nodes.size()):
+		if nodes[i] > 0:
+			first = i
+			break
+	return first / face_count * face_count
 static func base_health_for(value: int) -> float:
 	return ceil(MineBalance.rock_base * pow(MineBalance.rock_growth, value - 1))
 

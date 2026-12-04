@@ -44,4 +44,6 @@ static var swing_reach: float = 1.5
 
 # --- Structural: each change needs its own stage; the tools refuse these ----
 const ROCKS_PER_SCREEN: int = 20
+# How many of a floor's rocks are on screen at once; the next face shows when these break.
+const ROCKS_PER_FACE: int = 10
 const MAX_FLOOR: int = 30

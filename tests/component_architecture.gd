@@ -13,7 +13,7 @@ const OWNERS: Dictionary={
 	"components/tactics/component.gd":["content/tactics.gd","core/chance.gd","core/saved.gd","contracts/tactics_context.gd","content/balance/unlocks.gd"],
 	"components/bastion/component.gd":["components/bastion/model.gd","components/bastion/run_codec.gd","content/bastion.gd","core/saved.gd","content/balance/mine.gd"],
 	"components/forge/component.gd":["content/materials.gd","content/balance/progression.gd","content/forge.gd","core/saved.gd"],
-	"components/automata/component.gd":["content/automata.gd","content/balance/automata.gd","core/rng.gd","core/saved.gd"],
+	"components/automata/component.gd":["content/automata.gd","content/mine.gd","content/balance/automata.gd","core/rng.gd","core/saved.gd"],
 	"components/navigation/component.gd":["content/screens.gd","content/ladder.gd"],
 	"components/guide/component.gd":["content/guide.gd","core/saved.gd"],
 	"components/skills/component.gd":["content/skills.gd"],
