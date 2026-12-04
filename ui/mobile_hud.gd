@@ -117,11 +117,13 @@ func show_state(model) -> void:
 	var amounts := {"ore": model.mining.ores()[tier], "bar": model.refinery.stock()[tier], "gold": model.market.balance(), "marks": model.bastion.marks()}
 	for id in amounts:
 		values[id].text = Design.amount(amounts[id])
+		# A five-character amount such as 9.2Qn steps down so it never clips on a 360 px phone.
+		values[id].add_theme_font_size_override("font_size", 14 if values[id].text.length() <= 4 else 12)
 		pills[id].tooltip_text = str(amounts[id])
 	for id in ["ore", "bar"]:
 		pills[id].tooltip_text = "%s %s · %d" % [Materials.ORES[tier], "ore" if id == "ore" else "bars", amounts[id]]
-	pills.gold.tooltip_text = "Gold · %d" % amounts.gold
-	pills.marks.tooltip_text = "Marks · %d" % amounts.marks
+	pills.gold.tooltip_text = "Gold · %d" % amounts["gold"]
+	pills.marks.tooltip_text = "Marks · %d" % amounts["marks"]
 	# Held Temper, and in brackets what a Reforge would pay now.
 	var gain: int = 0
 	if Reforge.defense_ready(model):

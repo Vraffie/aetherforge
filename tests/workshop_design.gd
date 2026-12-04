@@ -202,6 +202,10 @@ func layout(context: String) -> void:
 			check(node.size.y <= 56.5, context+" / compact purchase row")
 		if node is Button:
 			check(node.size.x >= 47.5 and node.size.y >= 47.5,context+" / touch target "+node.text+str(node.size))
+		if (node is Label and node.autowrap_mode == TextServer.AUTOWRAP_OFF and node.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING) and not node.text.contains("\n"):
+			var font: Font = node.get_theme_font("font")
+			var wide := font.get_string_size(node.text,HORIZONTAL_ALIGNMENT_LEFT,-1,node.get_theme_font_size("font_size")).x
+			check(wide <= node.size.x+1.5 or node.clip_text == false and node.size.x >= wide-1.5,context+" / label text clips "+node.text+" "+str(node.size))
 		if node is Button or node is Label:
 			var rect: Rect2 = node.get_global_rect()
 			check(rect.position.x >= -0.5 and rect.end.x <= main.size.x+0.5,context+" / horizontal bounds "+str(node.get_path()))
