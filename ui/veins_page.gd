@@ -10,7 +10,6 @@ const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Palette = preload("res://art/palette.gd")
 const ContentCard = preload("res://ui/content_card.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
-var held_label: Label
 var bonus_label: Label
 var limits_label: Label
 var rows: Array = [] # Per kind: {"words": Label, "button": Button}.
@@ -19,7 +18,6 @@ func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 10)
-	held_label = _line(self, 20, Palette.AMBER)
 	bonus_label = _line(self, 14, Palette.TEXT)
 	var group: VBoxContainer = self
 	for kind in range(DropBalance.vein_kinds.size()):
@@ -95,7 +93,6 @@ func _found_forms(s, kind: int) -> String:
 
 func show_state(s) -> void:
 	var veins = s.veins
-	held_label.text = "%d of %d versions found" % [veins.found_versions(), Veins.versions()]
 	bonus_label.text = "%d vein%s found. Veins pay +%d%%." % [veins.count("found"), "" if veins.count("found") == 1 else "s", veins.yield_percent() - 100]
 	for kind in range(rows.size()):
 		var info: Dictionary = DropBalance.vein_kinds[kind]

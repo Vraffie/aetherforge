@@ -341,6 +341,8 @@ func _navigation() -> void:
 	preload("res://tests/component_fixture.gd").mining_path(s.mining,"ores",[0],held)
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,stock)
 	main._open_screen("research")
+	main._refresh()
+	check(main.research_page.away_label.text.contains("counts at 75%, up to"), "research states the offline rate: " + main.research_page.away_label.text)
 	var bars: int = s.refinery.stock()[0]
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,20)
 	main._refresh()
