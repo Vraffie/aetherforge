@@ -4,8 +4,8 @@ Read this, `AGENTS.md`, `docs/GAME_DESIGN.md` and `docs/ARCHITECTURE.md` before
 editing. Agent roles are in `.claude/agents/`. Update this file when a stage ends
 or when you stop partway.
 
-Next AI: read [the continuation handoff](development/NEXT-AI-HANDOFF-2026-12-02.md)
-for exact status, verification, pending stages and the separate bridge task.
+Next AI: read [the current state and staged plan](development/CURRENT-STATE-2026-12-02.md)
+for status, verification, queued stages and the separate bridge task.
 
 Current component work: 2026-12-02, `design/component-supply-chains`: Stage 2 is
 complete after final verification. Read the [final report](development/COMPONENT-STAGE2-2026-12-02.md).
@@ -501,7 +501,7 @@ Suggested answers are in brackets. None of them is approved.
 Local component branch includes level-based Reforge prerequisite `9640c55`.
 Statistics extraction retains saved keys and behavior; 61/61 official Godot 4.4.1
 checks pass, synthetic before/after save traces and seed-77 two-cycle pacing match.
-[Evidence and migration](development/COMPONENT-STATISTICS-2026-12-02.md).
+[Evidence and migration](development/COMPONENTS-2026-12-02.md#statistics-extraction).
 Next: Chests, then remaining approved owners, one checked commit each. Reforge/
 floor-limit migration remains last and requires permission. No Stage 3 features,
 push, PR or merge.
@@ -511,7 +511,7 @@ push, PR or merge.
 Statistics is local commit `d42da16`. Chests is extracted next with its original
 saved section and reward behavior. Official Godot 4.4.1 import, 60 suites and
 startup pass (62/62); pre-change save traces and same-seed pacing match.
-[Review and evidence](development/COMPONENT-CHESTS-2026-12-02.md). Phone-size Finds/
+[Review and evidence](development/COMPONENTS-2026-12-02.md#chests-and-sigils-extraction). Phone-size Finds/
 Statistics captures inspected outside repo. Next: Geodes, including moving its
 shared stateless draw out of the owner so other systems need not import it.
 Stage 2 remains incomplete; no new chain features or push/PR/merge.
@@ -521,7 +521,7 @@ Stage 2 remains incomplete; no new chain features or push/PR/merge.
 Chests is local commit `3e3a84d`. Geodes is extracted with shared draw/probability
 math moved unchanged into core. Official Godot 4.4.1 import, 61 suites and startup
 pass (63/63), eight historical whole-save traces match, and same-seed pacing is
-byte-identical. [Review and evidence](development/COMPONENT-GEODES-2026-12-02.md).
+byte-identical. [Review and evidence](development/COMPONENTS-2026-12-02.md#geodes-extraction).
 Phone Geodes capture inspected outside repo. Next: Lode, then Kegs and Veins.
 No new chains or push/PR/merge; final prestige/floor-limit move needs permission.
 
@@ -529,7 +529,7 @@ No new chains or push/PR/merge; final prestige/floor-limit move needs permission
 
 Geodes is local commit `e623291`. Lode is extracted with unchanged slot numbering,
 pity, effects and saved section. Four additional historical whole-save traces
-match; pacing remains byte-identical. [Migration and check evidence](development/COMPONENT-LODES-2026-12-02.md).
+match; pacing remains byte-identical. [Migration and check evidence](development/COMPONENTS-2026-12-02.md#lode-extraction).
 Phone Lode capture inspected outside repo. Interrupted full verification was
 restarted after server recovery; only the completed run may be counted. Next:
 Kegs, using primitive Lode-effect facts, then Veins. No new chains or push/PR/merge.
@@ -540,7 +540,7 @@ Final prestige/floor-limit migration remains last and needs permission.
 Lode is local commit `cc39eb4` (64/64 official Godot 4.4.1 checks). Kegs now owns
 stock/refill/throw state and consumes primitive effect facts. Original Farm fills,
 Jobs grants, saved types, RNG and scheduling remain. Four more pre-change traces
-and same-seed pacing match. [Review and verification](development/COMPONENT-KEGS-2026-12-02.md).
+and same-seed pacing match. [Review and verification](development/COMPONENTS-2026-12-02.md#kegs-extraction).
 Phone mine capture inspected outside repo. Next: Veins, including replacing its
 live Forge-stock mutation with a narrow public stock-payment port. This is
 existing survey behavior, not new recipes. No new chains or push/PR/merge.
@@ -551,7 +551,7 @@ Final prestige/floor-limit migration remains last and needs permission.
 Kegs is local commit `d143eb2` (65/65 official Godot 4.4.1 checks). Veins now owns
 all its state and uses a narrow existing-stock payment port for original surveys.
 Twenty historical whole-save traces/news match and pacing stays byte-identical.
-[Migration and evidence](development/COMPONENT-VEINS-2026-12-02.md). Phone Veins
+[Migration and evidence](development/COMPONENTS-2026-12-02.md#veins-extraction). Phone Veins
 capture inspected outside repo. Next: venture Wallet, then Finds, Ranks, Goals.
 No new chain content or push/PR/merge. Stage 2 is not complete; final prestige/
 floor-limit migration remains last and requires permission.
@@ -561,7 +561,7 @@ floor-limit migration remains last and requires permission.
 Veins is local commit `6475f49` (66/66 official Godot 4.4.1 checks). The venture
 Wallet is extracted with unchanged IDs and nested saved data. Twenty-four
 historical whole-save traces match and pacing stays byte-identical.
-[Migration and evidence](development/COMPONENT-WALLET-2026-12-02.md).
+[Migration and evidence](development/COMPONENTS-2026-12-02.md#venture-wallet-extraction).
 Next: Finds, then Ranks/Goals individually. No new chains or push/PR/merge.
 Stage 2 remains incomplete; final prestige/floor-limit migration needs permission.
 
@@ -571,7 +571,7 @@ Wallet is local commit `08b0300` (67/67 official Godot 4.4.1 checks). Finds now 
 its eight private fields and rules. Synchronous per-change signals preserve old
 combined effect timing and Goals-first order. Twenty-eight historical whole-save
 traces match and pacing remains byte-identical.
-[Migration and evidence](development/COMPONENT-FINDS-2026-12-02.md). Cards/Collections
+[Migration and evidence](development/COMPONENTS-2026-12-02.md#finds-extraction). Cards/Collections
 phone captures inspected outside repo. Next: Ranks, then Goals individually. No
 new chains or push/PR/merge; final prestige/floor-limit migration needs permission.
 
@@ -581,7 +581,7 @@ Finds is local commit `f1c512c` (68/68 official Godot 4.4.1 checks). Ranks now o
 its private level map, costs and prerequisite logic using detached facts and an
 adapter to existing job payments. Import, 67 suites and startup pass (69/69);
 thirty-two historical whole-save traces and same-seed pacing match.
-[Migration and evidence](development/COMPONENT-RANKS-2026-12-02.md). Phone rank rows
+[Migration and evidence](development/COMPONENTS-2026-12-02.md#permanent-venture-ranks-extraction). Phone rank rows
 inspected outside repo. Next: Goals, including its trials and logs. No new chain
 content or push/PR/merge. Final prestige/floor-limit migration needs permission.
 
@@ -593,7 +593,7 @@ binds primitive facts, currency/history capabilities and current-provider reset.
 Import, 68 suites and startup pass (70/70), with thirty-six historical whole-save
 traces and identical same-seed pacing. A monolithic check runner was interrupted;
 the completed grouped rerun supplies the recorded results.
-[Migration and evidence](development/COMPONENT-GOALS-2026-12-02.md). Challenges and
+[Migration and evidence](development/COMPONENTS-2026-12-02.md#goals-extraction). Challenges and
 Records phone/desktop projections inspected outside repo, fresh and progressed;
 fresh views are fixture-rendered below their unchanged normal navigation gates.
 Next: Jobs, then Farm, preserving wake/resume/pool and callback order. Stage 2 is
@@ -609,7 +609,7 @@ reward/event delivery. Farm provisions call public timer/rest operations.
 Import, 69 suites and startup pass (71/71); the resource-audit payout anchor was
 updated and its failed check rerun. Forty historical whole-save/UI traces match;
 seed-77 two-cycle handoff pacing remains byte-identical (15.2 and 7.0 minutes).
-[Migration and evidence](development/COMPONENT-JOBS-2026-12-02.md). Supplies and
+[Migration and evidence](development/COMPONENTS-2026-12-02.md#jobs-extraction). Supplies and
 Arcanum phone/desktop projections inspected outside repo, fresh and progressed.
 Existing crate/foundry/survey bar payouts remain unchanged; no new chains.
 Next: Farm. Stage 2 remains incomplete. No push, PR or merge; final prestige/
@@ -624,7 +624,7 @@ Separate direct/combined effect signals preserve original callback timing.
 Import, 70 suites and startup pass (72/72); one group's final suite was interrupted
 and rerun after retaining its completed check results. Forty-six historical
 whole-save/UI traces and seed-77 handoff pacing match (15.2 and 7.0 minutes).
-[Migration and evidence](development/COMPONENT-FARM-2026-12-02.md). Phone/desktop
+[Migration and evidence](development/COMPONENTS-2026-12-02.md#farm-extraction). Phone/desktop
 Cultivation and Provisions projections inspected outside repo, fresh/progressed.
 Fixtures use World/serializers; no production state setters. New chains and Stage 3
 remain deferred. Next: Market, then Research. Stage 2 remains incomplete. No push,
@@ -638,7 +638,7 @@ stock/effect facts and atomic debits; UI/Ledger use detached queries. The origin
 Reforge reset changes only its Market factory call and Gold projection, with no
 prestige rules moved. Import, 71 suites and startup pass (73/73); fifty-one
 historical whole-save/quote traces and seed-77 pacing remain identical.
-[Migration and evidence](development/COMPONENT-MARKET-2026-12-02.md). Fresh/progressed
+[Migration and evidence](development/COMPONENTS-2026-12-02.md#market-extraction). Fresh/progressed
 Market phone/desktop captures inspected outside repo. Next: Research; continue
 without routine confirmations. No new features or push/PR/merge. Stage 2 remains
 incomplete; prestige/floor-limit extraction stays last and requires permission.
@@ -650,7 +650,7 @@ and progress behind public projections and a World-bound payment/gate contract.
 No behavior, numbers, save keys or types changed. Full 74/74 checks passed on
 Godot 4.4.1; all 57 historical whole-save traces and seed-77 two-cycle pacing
 match. Phone/desktop fresh/progressed captures inspected outside the repository.
-See [Research report](development/COMPONENT-RESEARCH-2026-12-02.md).
+See [Research report](development/COMPONENTS-2026-12-02.md#research-extraction).
 Next: Level, Skills, Guide/navigation; Stage 2 remains incomplete. Prestige and
 floor-limit ownership move last, with explicit permission. Local commits only.
 
@@ -660,7 +660,7 @@ Fifteen existing systems extracted. Level owns numeric XP; guardian earning limi
 and prestige rules remain in place. All 75 required checks passed on Godot 4.4.1,
 66 historical whole-save traces match and seed-77 pacing is byte-identical.
 Fresh/progressed phone and desktop mine captures inspected outside the repository.
-See [Level report](development/COMPONENT-LEVEL-2026-12-02.md). Next: Skills,
+See [Level report](development/COMPONENTS-2026-12-02.md#level-extraction). Next: Skills,
 Guide/navigation. No new features; prestige/floor-limit extraction remains last.
 
 ## 2026-12-02 — Stage 2 Skills owner
@@ -669,7 +669,7 @@ Sixteen existing systems extracted. Skills owns the purchased tree; points remai
 derived. No behavior or saved-format changes. All 76 required checks passed on
 Godot 4.4.1; 73 historical whole-save traces and same-seed pacing match.
 Fresh/progressed phone and desktop Skills captures inspected outside the repo.
-See [Skills report](development/COMPONENT-SKILLS-2026-12-02.md).
+See [Skills report](development/COMPONENTS-2026-12-02.md#skills-extraction).
 Next: Guide, then navigation. Stage 2 remains incomplete; local commits only.
 
 ## 2026-12-02 — Stage 2 Guide owner
@@ -678,7 +678,7 @@ Seventeen owners extracted. Guide owns step/pause and observes primitive facts;
 its UI-triggered advancement and saved map remain unchanged. All 77 required
 checks passed on Godot 4.4.1; 80 whole-save traces and same-seed pacing match.
 Fresh/progressed phone/desktop guide captures inspected outside the repository.
-See [Guide report](development/COMPONENT-GUIDE-2026-12-02.md).
+See [Guide report](development/COMPONENTS-2026-12-02.md#guide-extraction).
 Next: navigation, then Automatons. Stage 2 remains incomplete; local commits only.
 
 ## 2026-12-02 — Stage 2 Navigation owner
@@ -688,7 +688,7 @@ rules and migration order remain identical. Reforge only updates classification
 metadata to name the retained owner. All 78 required checks passed on Godot 4.4.1;
 86 whole-save traces and same-seed pacing match. Fresh/progressed phone/desktop
 menu captures inspected outside the repo.
-See [Navigation report](development/COMPONENT-NAVIGATION-2026-12-02.md).
+See [Navigation report](development/COMPONENTS-2026-12-02.md#navigation-extraction).
 Next: Automatons. Stage 2 remains incomplete; prestige/floor-limit ownership last.
 
 ## 2026-12-02 — Stage 2 Automatons owner
@@ -698,7 +698,7 @@ movement clocks behind public methods. Saved sections, per-unit effect timing,
 prices and walking behavior remain unchanged. All 79 final required checks passed
 on Godot 4.4.1; 93 historical whole-save traces and same-seed pacing match.
 Fresh/progressed phone/desktop captures inspected outside the repository.
-See [Automatons report](development/COMPONENT-AUTOMATA-2026-12-02.md).
+See [Automatons report](development/COMPONENTS-2026-12-02.md#automatons-extraction).
 Next: Mining, Forge and Guardians. Stage 2 remains incomplete; prestige/floor-limit
 ownership stays last. Local commits only; no new features or supply chains.
 
@@ -709,7 +709,7 @@ ore port wraps current legacy Mining. Saved keys/types and manual production
 remain unchanged. All 80 required checks passed on Godot 4.4.1; 101 historical
 whole-save traces and same-seed pacing match. Fresh/progressed phone/desktop Forge
 captures inspected outside the repository.
-See [Forge report](development/COMPONENT-FORGE-2026-12-02.md).
+See [Forge report](development/COMPONENTS-2026-12-02.md#forge-extraction).
 Mining is pending because its state/policy overlaps the explicitly reserved final
 floor-limit checkpoint. Independent review recommends completing other owners
 first. Audit Guardians next for the same overlap, then Bastion/Tactics and aggregate
@@ -723,7 +723,7 @@ Production cannot import its test harness or private helpers; existing white-box
 scenarios use the package-owned test API. All 81 final checks passed on Godot 4.4.1;
 109 whole-save traces and seed-77 pacing match. Phone/desktop fresh/progressed
 Bastion captures inspected outside the repository.
-See [Bastion report](development/COMPONENT-BASTION-2026-12-02.md).
+See [Bastion report](development/COMPONENTS-2026-12-02.md#bastion-extraction).
 Next: Tactics and unblocked persistence work. Mining/Guardians and prestige/floor-
 limit ownership remain reserved for the explicit final checkpoint. Stage 2 is
 incomplete; no new features, pushes, PRs or merges.
@@ -735,7 +735,7 @@ payment, reward and action ports. Saves, drop streams and callback order remain
 unchanged. All 82 required checks passed on official Godot 4.4.1; 115 historical
 whole-save/action/view traces and seed-77 pacing match. Independent review approved;
 fresh/progressed phone/desktop captures inspected outside the repository.
-See [Tactics report](development/COMPONENT-TACTICS-2026-12-02.md).
+See [Tactics report](development/COMPONENTS-2026-12-02.md#tactics-extraction).
 Next: persistence audit and remaining Stage 2 ownership. No new features,
 pushes, PRs or merges. Stage 2 remains incomplete.
 
@@ -749,7 +749,7 @@ Mining and Prestige serializers rather than introducing a partial IO layer first
 All 83 required checks passed on official Godot 4.4.1; 123 historical traces and
 seed-77 pacing match. Independent review approved after a missing-provider fix.
 Fresh/progressed phone/desktop roster and encounter captures inspected externally.
-See [Guardians report](development/COMPONENT-GUARDIANS-2026-12-02.md).
+See [Guardians report](development/COMPONENTS-2026-12-02.md#guardians-extraction).
 Next: Mining, Prestige including Bench/Heirlooms, aggregate persistence and clock/
 away ownership audit. Stage 2 remains incomplete. No new chains, pushes or merges.
 
@@ -762,7 +762,7 @@ Reforge retention are unchanged. All 84 required checks passed on official Godot
 4.4.1; 133 historical traces and seed-77 pacing match. Independent review approved
 after completing missing-provider payment preflight. Fresh/progressed Mine/Forge
 phone/desktop captures inspected externally.
-See [Mining report](development/COMPONENT-MINING-2026-12-02.md).
+See [Mining report](development/COMPONENTS-2026-12-02.md#mining-extraction).
 Next: Prestige/Bench/Heirlooms and aggregate persistence/clock/away ownership audit.
 Stage 2 is incomplete; Stage 3 remains gated. No pushes, PRs or merges.
 
@@ -773,7 +773,7 @@ public payment/timing/save interfaces; Reforge pay remains level-based and all
 behavior stays unchanged. All 85 required checks passed on official Godot 4.4.1;
 139 historical traces and seed-77 pacing match. Independent review approved and
 fresh/progressed phone/desktop Bench captures inspected outside the repository.
-See [Bench report](development/COMPONENT-BENCH-2026-12-02.md).
+See [Bench report](development/COMPONENTS-2026-12-02.md#bench-extraction).
 Next: Temper/Heirlooms/Reforge, aggregate persistence/clock/away ownership, final
 architecture audit. Stage 2 is incomplete; no features, pushes, PRs or merges.
 
@@ -785,7 +785,7 @@ prices and reset order match. Missing epoch/seed providers safely disable depend
 ties. All 86 required checks passed on official Godot 4.4.1; 149 historical traces
 and seed-77 pacing match. Independent review approved and fresh/progressed phone/
 desktop Reforge/Heirloom captures inspected externally.
-See [Prestige report](development/COMPONENT-PRESTIGE-2026-12-02.md).
+See [Prestige report](development/COMPONENTS-2026-12-02.md#prestige-extraction).
 Next: monotonic clock, aggregate persistence/away composition and final ownership
 and dependency audit. Stage 2 is incomplete. No features, pushes, PRs or merges.
 
@@ -796,7 +796,7 @@ remain persistence. Saved bytes, completion credit and Reforge retention match.
 All 87 checks passed on official Godot 4.4.1; 157 historical traces and seed-77
 pacing match. Independent review approved; fresh/progressed Statistics/Bench
 phone/desktop captures inspected externally.
-See [Clock report](development/COMPONENT-CLOCK-2026-12-02.md).
+See [Clock report](development/COMPONENTS-2026-12-02.md#clock-extraction).
 Next: preferences, persistence, Completion projection, shared composition and final
 audit. Continue autonomously within Stage 2; stop before new features. No pushes,
 PRs or merges.
@@ -806,7 +806,7 @@ PRs or merges.
 Twenty-eight owners extracted. Device preferences have independent IO and tolerant
 JSON restoration, preserving defaults and their separate file. Independent review
 approved. Full check/pacing results are recorded in the linked report.
-See [Preferences report](development/COMPONENT-PREFERENCES-2026-12-02.md).
+See [Preferences report](development/COMPONENTS-2026-12-02.md#preferences-extraction).
 Continue with Completion projection, persistence and final shared composition;
 Stage 2 remains incomplete. No new features, pushes, PRs or merges.
 
@@ -815,7 +815,7 @@ Stage 2 remains incomplete. No new features, pushes, PRs or merges.
 Twenty-nine owners declared. Completion is a stateless projection of detached
 facts, shared by the existing Statistics/Records facades. Weighting, clamping and
 rounding match; no save section or screen added. Independent review approved.
-See [Completion report](development/COMPONENT-COMPLETION-2026-12-02.md).
+See [Completion report](development/COMPONENTS-2026-12-02.md#completion-extraction).
 Continue with aggregate persistence and final shared composition; Stage 2 remains
 incomplete. No new features, pushes, PRs or merges.
 
@@ -824,7 +824,7 @@ incomplete. No new features, pushes, PRs or merges.
 Thirty owners declared. Persistence owns IO/recovery/revision/UTC budgets; World
 owns unchanged flat dispatch through transient ports. No saved schema changes.
 Independent review approved after extending private/alias/opaque payload guards.
-See [Persistence report](development/COMPONENT-PERSISTENCE-2026-12-02.md).
+See [Persistence report](development/COMPONENTS-2026-12-02.md#persistence-extraction).
 Continue with final Session/venture effects/events/unlock composition audit.
 Stage 2 remains incomplete; no new features, pushes, PRs or merges.
 

@@ -270,7 +270,7 @@ Save (existing stats section and settle), UI (detached Session projection). They
 may call the public interface; none may access Statistics fields. Other legacy
 owners remain unchanged and are not claimed isolated. `tests/component_architecture.gd`
 enforces the extracted-owner manifest, constructor boundary, recognized forbidden
-state access and acyclic production imports. See [scope and limits](development/COMPONENT-STATISTICS-2026-12-02.md).
+state access and acyclic production imports. See [scope and limits](development/COMPONENTS-2026-12-02.md#statistics-extraction).
 
 ## 2026-12-02: enforced Chests boundary
 
@@ -282,7 +282,7 @@ Legacy Session grants returned rewards in the original order; Guide/Skills/Goals
 Unlocks/Save/UI use public queries or serialization pending their own moves.
 The architecture manifest now covers both extracted owners, forbids recognized
 raw/reflective/aliased chest access and still checks all production import cycles.
-[Compatibility details](development/COMPONENT-CHESTS-2026-12-02.md).
+[Compatibility details](development/COMPONENTS-2026-12-02.md#chests-and-sigils-extraction).
 
 ## 2026-12-02: enforced Geodes boundary and shared chance math
 
@@ -293,7 +293,7 @@ no owner. Legacy Kegs/Lode/Swing/Farm/Finds/Tactics share the stateless core dra
 without depending on Geodes. UI consumes content/core odds and public counts;
 Session still dispatches rock events and returned rewards pending migration.
 Saved types, RNG streams and pity restore are unchanged. Architecture coverage
-now includes all three extracted owners. [Details](development/COMPONENT-GEODES-2026-12-02.md).
+now includes all three extracted owners. [Details](development/COMPONENTS-2026-12-02.md#geodes-extraction).
 
 ## 2026-12-02: enforced Lode boundary
 
@@ -304,7 +304,7 @@ MineBalance, without importing Mining. Kegs' legacy concrete Lode type dependenc
 is removed; public bonus calls remain unchanged. Session uses public collection/
 effect methods; Completion/UI use detached views. The architecture manifest now
 covers four owners and recognized private/aliased/reflective Lode field access.
-[Compatibility and proof](development/COMPONENT-LODES-2026-12-02.md).
+[Compatibility and proof](development/COMPONENTS-2026-12-02.md#lode-extraction).
 
 ## 2026-12-02: Keg effects facts and owned refill state
 
@@ -320,7 +320,7 @@ after Lode and capacity setup; Farm/Jobs use fill/receive after their existing
 checks. UI only queries public values. These callers remain legacy pending their
 separate moves. The architecture test covers all five owners, constructor/import
 restrictions, recognized private access and production cycles.
-[Compatibility details](development/COMPONENT-KEGS-2026-12-02.md).
+[Compatibility details](development/COMPONENTS-2026-12-02.md#kegs-extraction).
 
 ## 2026-12-02: Veins and the existing-stock payment port
 
@@ -339,7 +339,7 @@ resource IDs, multi-input recipes and receipts are the Stage 3 resource contract
 Legacy Session still schedules collection and effects; UI queries detached
 projections and affordability. The architecture manifest now covers six owners
 and recognized private access plus all production import cycles.
-[Save and behavior evidence](development/COMPONENT-VEINS-2026-12-02.md).
+[Save and behavior evidence](development/COMPONENTS-2026-12-02.md#veins-extraction).
 
 ## 2026-12-02: enforced venture Wallet boundary
 
@@ -351,7 +351,7 @@ uses the existing facade until its own move. No sibling implementation is import
 by Wallet; projections are detached and its nested saved section remains unchanged.
 The architecture manifest covers seven owners and rejects raw venture-wallet
 bypasses, while recognizing the literal saved-key ID as data.
-[Compatibility details](development/COMPONENT-WALLET-2026-12-02.md).
+[Compatibility details](development/COMPONENTS-2026-12-02.md#venture-wallet-extraction).
 
 ## 2026-12-02: Finds, currency capabilities and synchronous effects
 
@@ -372,7 +372,7 @@ World and serializers, preserving the original restore contract.
 The architecture suite now restricts support content/contracts and shared chance
 imports as well as eight owner entry scripts; unknown contracts fail registration.
 It rejects recognized legacy Finds state bypasses and production cycles.
-[Ordering and compatibility evidence](development/COMPONENT-FINDS-2026-12-02.md).
+[Ordering and compatibility evidence](development/COMPONENTS-2026-12-02.md#finds-extraction).
 
 ## 2026-12-02: Rank facts and existing job-cost capabilities
 
@@ -387,7 +387,7 @@ detached rank map. New cost types/receipts remain Stage 3.
 Legacy Session/Ventures route facts and capabilities through World helpers. The
 architecture manifest now covers nine owners and support modules. State guards
 mask literals/comments before checking access; import checks use original source.
-[Compatibility and verification](development/COMPONENT-RANKS-2026-12-02.md).
+[Compatibility and verification](development/COMPONENTS-2026-12-02.md#permanent-venture-ranks-extraction).
 
 ## 2026-12-02: Goals facts and public action capabilities
 
@@ -406,7 +406,7 @@ UI consumes detached state projections. Signals preserve original synchronous
 bonus timing; restore emits none. Trial timers and Reforge history keep their
 original scheduling. The manifest now enforces ten owners, their allowed support
 dependencies and recognized Goals state bypasses, plus production import cycles.
-[Save and ordering details](development/COMPONENT-GOALS-2026-12-02.md).
+[Save and ordering details](development/COMPONENTS-2026-12-02.md#goals-extraction).
 
 ## 2026-12-02: live Job facts and ordered delivery capabilities
 
@@ -429,7 +429,7 @@ shared resource ledger.
 UI reads detached projections. All six saved keys and merge restore are preserved.
 The architecture manifest covers eleven owners and support modules, rejects
 recognized raw/reflective/aliased Jobs state access and production import cycles.
-[Ordering and compatibility evidence](development/COMPONENT-JOBS-2026-12-02.md).
+[Ordering and compatibility evidence](development/COMPONENTS-2026-12-02.md#jobs-extraction).
 
 ## 2026-12-02: Farm facts, refunds and two effect channels
 
@@ -453,7 +453,7 @@ Ventures and UI query detached state/permanent-ore accessors; fixtures rebind pu
 providers through World. The manifest now covers twelve owners and support modules,
 recognized raw/reflective/aliased Farm access and all production import cycles.
 Legacy adapters and the remaining Session/provider bridges continue to shrink;
-Stage 2 is not complete. [Save, ordering and verification](development/COMPONENT-FARM-2026-12-02.md).
+Stage 2 is not complete. [Save, ordering and verification](development/COMPONENTS-2026-12-02.md#farm-extraction).
 
 ## 2026-12-02: Market stock/effect facts and atomic debits
 
@@ -471,7 +471,7 @@ UI/Ledger use public balance/level/state queries. Normal action/event/bonus timi
 is unchanged; missing/refusing providers disable their tie before mutation.
 The manifest now enforces thirteen owners and their support imports, recognized
 Market state bypasses and all production import cycles.
-[Compatibility and evidence](development/COMPONENT-MARKET-2026-12-02.md).
+[Compatibility and evidence](development/COMPONENTS-2026-12-02.md#market-extraction).
 
 ## 2026-12-02: Research gates, known epochs and ordered refunds
 
@@ -490,7 +490,7 @@ views. Fixture setup uses public composition/serializers with valid prerequisite
 The manifest now covers fourteen owners/support modules, recognized Research state
 bypasses and all production import cycles. Currency separation and new content
 remain separate work; generic resource receipts are the Stage 3 contract below.
-[Compatibility evidence](development/COMPONENT-RESEARCH-2026-12-02.md).
+[Compatibility evidence](development/COMPONENTS-2026-12-02.md#research-extraction).
 
 ## 2026-12-02: Level numeric provider
 
@@ -504,7 +504,7 @@ UI and pacing read numeric totals. Aggregate persistence delegates the same nume
 `xp` field; the sole Reforge edit calls reset where XP was already cleared.
 The manifest covers fifteen owners, their allowed support imports, recognized
 raw/reflective/aliased XP access and production dependency cycles.
-[Evidence](development/COMPONENT-LEVEL-2026-12-02.md).
+[Evidence](development/COMPONENTS-2026-12-02.md#level-extraction).
 
 ## 2026-12-02: Skills entitlement as a primitive
 
@@ -517,7 +517,7 @@ facade reads existing entitlement and applies bonuses at the original purchase
 point; aggregate persistence delegates the unchanged `tree` key. Reforge does
 not change. UI and pacing consume public projections. The manifest covers sixteen
 owners, recognized Skills state/alias/reflection bypasses and production cycles.
-[Compatibility evidence](development/COMPONENT-SKILLS-2026-12-02.md).
+[Compatibility evidence](development/COMPONENTS-2026-12-02.md#skills-extraction).
 
 ## 2026-12-02: Guide primitive observations
 
@@ -533,7 +533,7 @@ routes the same actions through public methods. The saved `guided_start` map and
 Reforge behavior are unchanged. Seventeen owners are enforced by
 the manifest, with allowed support imports, recognized raw/alias/reflection state
 bypasses and production cycles. Navigation is a separate next extraction.
-[Evidence](development/COMPONENT-GUIDE-2026-12-02.md).
+[Evidence](development/COMPONENTS-2026-12-02.md#guide-extraction).
 
 ## 2026-12-02: Navigation lists and notifications
 
@@ -552,7 +552,7 @@ updates KEPT.session classification to that provider; pay/reset/floor rules rema
 untouched and prestige extraction is still deferred. UI uses public projections
 and unchanged Game actions. Eighteen owners/support imports, recognized state/
 alias/reflection/legacy bypasses and production cycles are enforced.
-[Compatibility evidence](development/COMPONENT-NAVIGATION-2026-12-02.md).
+[Compatibility evidence](development/COMPONENTS-2026-12-02.md#navigation-extraction).
 
 ## 2026-12-02: Automatons state and primitive work step
 
@@ -575,7 +575,7 @@ reads upgrade getters for existing loss text; reset/pay/floor logic stays put.
 The unchanged screen unlock query now takes primitive pickaxe damage/Reforges.
 Nineteen owners/support imports, recognized state/alias/reflection/legacy bypasses
 and production cycles are enforced.
-[Evidence](development/COMPONENT-AUTOMATA-2026-12-02.md).
+[Evidence](development/COMPONENTS-2026-12-02.md#automatons-extraction).
 
 ## 2026-12-02: Forge stock ownership and ore debit capability
 
@@ -600,7 +600,7 @@ boundary review recommends leaving Mining pending and doing Forge and other
 unblocked owners first. No Mining rules or floor-limit state moved. Stage 2 remains
 incomplete. Twenty owners/support imports, recognized private/legacy/reflection/
 alias bypasses and production cycles are enforced.
-[Compatibility evidence](development/COMPONENT-FORGE-2026-12-02.md).
+[Compatibility evidence](development/COMPONENTS-2026-12-02.md#forge-extraction).
 
 ## 2026-12-02: Bastion private combat package
 
@@ -634,7 +634,7 @@ mistaken for aliases to an owner.
 Guardians is deferred with Mining: its beaten/ceiling and legacy floor-migration
 authority belong to the reserved final checkpoint. Next: Tactics and aggregate
 persistence, then the explicit floor-limit/prestige checkpoint. Stage 2 remains
-incomplete. [Evidence](development/COMPONENT-BASTION-2026-12-02.md).
+incomplete. [Evidence](development/COMPONENTS-2026-12-02.md#bastion-extraction).
 
 ## 2026-12-02: Tactics primitive context
 
@@ -652,7 +652,7 @@ successful debit. All public collections are detached. Save restoration retains
 its existing merges, appends, oversized readable presets and grandfathered cards.
 Root fixtures restore a fresh owner and rebind its legacy adapter through World.
 Architecture checks cover 22 owners, private/raw access and alias bypasses.
-[Evidence](development/COMPONENT-TACTICS-2026-12-02.md).
+[Evidence](development/COMPONENTS-2026-12-02.md#tactics-extraction).
 
 ## 2026-12-02: Guardians and remaining migration authorization
 
@@ -679,7 +679,7 @@ replace production field access. Restore retains partial readable fields and
 legacy passed-by migration even when unreadable damage reports failure. Owner
 fixtures restore a fresh provider/rebind the legacy facade; no debug setter added.
 Architecture checks cover 23 owners, dependencies, private/raw access and aliases.
-[Evidence](development/COMPONENT-GUARDIANS-2026-12-02.md).
+[Evidence](development/COMPONENTS-2026-12-02.md#guardians-extraction).
 
 ## 2026-12-02: Mining ownership and live per-hit contracts
 
@@ -712,7 +712,7 @@ adapter skips snapshot construction only when both fight and cooldown are zero;
 that original tick has no mutation. Remaining Session state is Prestige/Bench/
 Heirlooms and monotonic simulation clocks; aggregate persistence/away composition
 remains pending. Stage 2 is incomplete.
-[Evidence](development/COMPONENT-MINING-2026-12-02.md).
+[Evidence](development/COMPONENTS-2026-12-02.md#mining-extraction).
 
 ## 2026-12-02: Bench separate from Prestige
 
@@ -733,7 +733,7 @@ only its since write to the public operation at the original point.
 
 Synthetic Bench setup stays in its package-owned test harness, forbidden to
 production. Architecture checks cover 25 owners and recognized alias/private
-bypasses. [Evidence](development/COMPONENT-BENCH-2026-12-02.md).
+bypasses. [Evidence](development/COMPONENTS-2026-12-02.md#bench-extraction).
 
 ## 2026-12-02: Prestige and ordered reset composition
 
@@ -765,7 +765,7 @@ Unavailable foreign Bench restoration refuses before touching seed. Flat keys,
 types and version stay identical. Pure RNG uses the same engine generator and
 seed formula. Production cannot import the package test harness; recognized
 private/raw/alias bypasses fail architecture checks across 26 owners.
-[Evidence](development/COMPONENT-PRESTIGE-2026-12-02.md).
+[Evidence](development/COMPONENTS-2026-12-02.md#prestige-extraction).
 
 ## 2026-12-02: Clock and missing time-provider boundaries
 
@@ -781,7 +781,7 @@ queries and saving/catch-up before consuming budgets or advancing UTC cursors.
 Read-only projections use safe empty time facts. Reforge keeps Clock. Package-only
 fixtures remain forbidden in production; architecture checks cover 27 owners.
 Completion projection, preferences, persistence and final shared coordination are
-still pending. [Evidence](development/COMPONENT-CLOCK-2026-12-02.md).
+still pending. [Evidence](development/COMPONENTS-2026-12-02.md#clock-extraction).
 
 ## 2026-12-02: Device preferences boundary
 
@@ -793,7 +793,7 @@ The legacy persistence path forwards through World. Reforge and game time have
 no operation on device state. Device display choices retain their existing UI
 path; gameplay actions still use Game.act. There are 28 declared owners.
 No UI source, saved screen ID or save-slot schema changes.
-[Evidence](development/COMPONENT-PREFERENCES-2026-12-02.md).
+[Evidence](development/COMPONENTS-2026-12-02.md#preferences-extraction).
 
 ## 2026-12-02: Completion as a pure projection
 
@@ -810,7 +810,7 @@ acyclic without caching a Session in the projection. The 17-area order, cap and
 integer averaging are unchanged. This derived owner has no persistent section,
 tick or Reforge mutation; encode is empty and optional restoration is ignored.
 There are 29 declared owners. Shared orchestration and aggregate persistence
-remain pending. [Evidence](development/COMPONENT-COMPLETION-2026-12-02.md).
+remain pending. [Evidence](development/COMPONENTS-2026-12-02.md#completion-extraction).
 
 ## 2026-12-02: Persistence and transient aggregate contracts
 
@@ -843,7 +843,7 @@ Architecture checks cover 30 owners, dependencies/cycles, production harness
 imports, private metadata/reflection/recognized aliases and opaque record access.
 Session phase/effects coordination, Ventures aggregation and shared unlock
 predicates still need final consolidation. Stage 2 remains incomplete.
-[Evidence](development/COMPONENT-PERSISTENCE-2026-12-02.md).
+[Evidence](development/COMPONENTS-2026-12-02.md#persistence-extraction).
 
 ## 2026-12-02: Stage 2 final composition and allowed dependencies
 
