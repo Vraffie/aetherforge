@@ -101,7 +101,7 @@ func _initialize() -> void:
 	last.challenge_guardian()
 	preload("res://tests/component_fixture.gd").guardians(last.guardians,{"dealt":Guardians.health(9) - 1})
 	run_ticks(last, last.strike_interval())
-	check(last.guardians.all_beaten() and last.guardians.refusal(last) == "done" and last.mining.ceiling() == Grid.MAX_FLOOR, "after the tenth there is nothing left to fight")
+	check(last.guardians.all_beaten() and last.guardians.target() == 0 and last.guardians.target_rank() == 2 and last.mining.ceiling() == Grid.MAX_FLOOR, "after the tenth the rank fights open")
 
 	# Saves.
 	var codec := Save.new()

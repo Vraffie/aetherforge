@@ -32,7 +32,7 @@
 						}
 					},
 					"label": "loaded",
-					"sha256": "e3cf64c421db308e4d67f79ec38493ee3bc0c83e0b546bb656bcaaa451a20a7e",
+					"sha256": "dfa6ff0c922301906a68ae1b96fcda7778b24f4a736f6a81c4c8201783fc863e",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -486,27 +486,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -533,13 +543,15 @@
 						"ready": {
 							"assembler": 5.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 3.0
 						}
 					},
 					"label": "actions",
-					"sha256": "71ce0c6d03b8661fe790c3e65aba505ec81ac134f66e7328bac6d6d02ed07bdb",
+					"sha256": "93b4cec0e5ccd96f8ca75dfc29f1ddf046a294ac5049843d654a21a4cf8f9666",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -993,27 +1005,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -1044,14 +1066,16 @@
 							"assembler": 5.0,
 							"kiln": 1.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 4.0,
 							"spell_edge": 1.0
 						}
 					},
 					"label": "timers-flasks",
-					"sha256": "c543424eae2bb139877469901b720cae0e7d1f0ce09c9c67ebaf9eb2c4b47b51",
+					"sha256": "668ff2266ea1d329df9ff3a488da7b04d222007d2aa2706be2bec6d8a717eba6",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -1505,27 +1529,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -1556,14 +1590,16 @@
 							"assembler": 5.0,
 							"kiln": 2.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 5.0,
 							"spell_edge": 1.0
 						}
 					},
 					"label": "reloaded-production",
-					"sha256": "359d745e8f7560f133bff1c923ff7ff71a7136d2e784b5cf1902b4a9dd05f7ed",
+					"sha256": "ee0c8813f92cf54a560e176bcda0a1bc642f0c0ec4175b9792e17d47e32b5b99",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -2017,27 +2053,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -2068,14 +2114,16 @@
 							"assembler": 5.0,
 							"kiln": 2.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 5.0,
 							"spell_edge": 1.0
 						}
 					},
 					"label": "reforged",
-					"sha256": "21d84eedc0cdc95a26450a8f13d6171a6dec62e6a423b3255a666e8364e6495e",
+					"sha256": "09d06d6809ad8b254956b8c002c4ed8172c190f357d911ecca83e7d92cbfa48d",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -2529,27 +2577,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -2580,14 +2638,16 @@
 							"assembler": 5.0,
 							"kiln": 2.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 5.0,
 							"spell_edge": 1.0
 						}
 					},
 					"label": "away",
-					"sha256": "a8ceff2ed9783c9b7573a48947283709097ed1d563a8dab7ee9d03560cc70828",
+					"sha256": "d7a1b5dcaa379a728455c81d47cc5108606ec06fac045a52d058600daacd77c6",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -3041,27 +3101,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -3092,13 +3162,15 @@
 						"ready": {
 
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 
 						}
 					},
 					"label": "loaded",
-					"sha256": "1c8e663742d3f3d38accfe34880f42da21ce3b7d96e125faedd4c4b4ca482d87",
+					"sha256": "5c86e01b46a223433e03226496a71c0c2843bc517e0cc46431c0d0b718b67425",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -3552,27 +3624,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -3599,13 +3681,15 @@
 						"ready": {
 
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 
 						}
 					},
 					"label": "actions",
-					"sha256": "4c505417e87487fd2b269ae3d247d64e83c2a181efa18dd09a532e3d8a982a79",
+					"sha256": "6563a14b76d1db4a50f29f4893cfbffd9090f849e653521dc3c11d35d3a2abdf",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 999 reagent, 1000 shards.",
@@ -4059,27 +4143,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -4110,13 +4204,15 @@
 						"ready": {
 
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 
 						}
 					},
 					"label": "timers-flasks",
-					"sha256": "5973c9bf512d24097e072caf44454035236606d08b10f68b41428220cb58733f",
+					"sha256": "86ddc6ff162d6336d174ba3d1826206d758c03afa7cdcc0528133224f48d3dde",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 999 reagent, 1000 shards.",
@@ -4570,27 +4666,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -4621,13 +4727,15 @@
 						"ready": {
 							"kiln": 1.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 1.0
 						}
 					},
 					"label": "reloaded-production",
-					"sha256": "cf486ede401a35e48dfdc6bd724689ce259111bc4f46588abaa2681be85df428",
+					"sha256": "468273f4fc8f84b96ccff0c3d917b9b67f34834418706632227b443e9cdb42a6",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 999 reagent, 1000 shards.",
@@ -5081,27 +5189,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -5132,13 +5250,15 @@
 						"ready": {
 							"kiln": 1.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 1.0
 						}
 					},
 					"label": "reforged",
-					"sha256": "6c5f89f836b9dbda379927898623c691bfda17b12e4a7dcefe8e489e4839bd3f",
+					"sha256": "1042fd4d224fbdea2b890e104862087775ffe98b7af92fbf9d0c955ad28386df",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 999 reagent, 1000 shards.",
@@ -5592,27 +5712,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -5643,13 +5773,15 @@
 						"ready": {
 							"kiln": 1.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 1.0
 						}
 					},
 					"label": "away",
-					"sha256": "9cb2e3119da3cd2161744330aa626dd92f8450baf49cd61ca4e92bd3505c126c",
+					"sha256": "305172f2df0567e6b51c421adbb5001e5704b9b3e3a35e0f7f5e77e17c3ac206",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 999 reagent, 1000 shards.",
@@ -6103,27 +6235,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -6154,13 +6296,15 @@
 						"ready": {
 
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 1.0
 						}
 					},
 					"label": "loaded",
-					"sha256": "62d94b2001f9a85131dd3fd5b33a6036965027c140f90f140e223c835615dfca",
+					"sha256": "1ae62d3927180ec781e797334e4adfa5e247d8c86da1953374a2def81af91320",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -6614,27 +6758,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -6661,13 +6815,15 @@
 						"ready": {
 
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 1.0
 						}
 					},
 					"label": "actions",
-					"sha256": "f2f71c9835b33a9a2d9eb4a37a0a273eb683403d20dd9e47d8d8567cb108370f",
+					"sha256": "ceae8993531cf53220522e350a318981a3ee1650f90f90d03c9386bcdc51e482",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 999 reagent, 1000 shards.",
@@ -7121,27 +7277,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -7172,13 +7338,15 @@
 						"ready": {
 
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 1.0
 						}
 					},
 					"label": "timers-flasks",
-					"sha256": "d439f03a526f1b8cabf175e681a9e52a3351fc2c62daa07ff57cc0248c601aa7",
+					"sha256": "0a5c25852183c59e2997c9cbc4044e1373723ed19922f6dea1d1ff451c5fc4c0",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 999 reagent, 1000 shards.",
@@ -7632,27 +7800,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -7683,13 +7861,15 @@
 						"ready": {
 							"kiln": 1.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 2.0
 						}
 					},
 					"label": "reloaded-production",
-					"sha256": "c52e8a7d0551f04ee1c8411d229caef9a95d8a1a26303a115c6e0d6249286bd4",
+					"sha256": "f5df4e80fbbe5d3fe428b22fcd56d9ef78e28c013883afdfe0ef346ac23216ba",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 999 reagent, 1000 shards.",
@@ -8143,27 +8323,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -8194,13 +8384,15 @@
 						"ready": {
 							"kiln": 1.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 2.0
 						}
 					},
 					"label": "reforged",
-					"sha256": "4c0bfb72faaeb74e655aec49564381f25251ad2f93ddb47ef04e48a37ae1bb5e",
+					"sha256": "839465e366fa95f540816f15c46a293270bcae5f69c993be5d7bcf09acaa3213",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 999 reagent, 1000 shards.",
@@ -8654,27 +8846,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -8705,13 +8907,15 @@
 						"ready": {
 							"kiln": 1.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 2.0
 						}
 					},
 					"label": "away",
-					"sha256": "cde6171e34414bc5b941e7d90bcb6492ef6e77815be21a15496a0f8df566fc42",
+					"sha256": "e49c0a71b6bc2ede1501d9d78b262ccc29d4586465d8c979aefe99b361bf4af6",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 999 reagent, 1000 shards.",
@@ -9165,27 +9369,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -9224,7 +9438,7 @@
 						}
 					},
 					"label": "loaded",
-					"sha256": "2de9ac2a493b8cb30e94a90edda9a5c2fc280667b1b23356cea3746ba89ec01b",
+					"sha256": "47772a63b8d76a335a380e50128ab3f4bf206f64735226c7ba483530920616b8",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -9678,27 +9892,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -9725,13 +9949,15 @@
 						"ready": {
 							"parcel": 500.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 3.0
 						}
 					},
 					"label": "actions",
-					"sha256": "33c6a5ccff7af69a15b0ed021a43903f9a18b44d2566b2f98a877d698c1c4a87",
+					"sha256": "a4c84e648d48be40cab780f3c123e25790c9e24f28215f16079f163ee8ff6457",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -10185,27 +10411,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -10235,13 +10471,15 @@
 						"ready": {
 							"parcel": 500.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 3.0
 						}
 					},
 					"label": "timers-flasks",
-					"sha256": "97aded9f3f090aeb44522427e406470aa14e5f864b65cd9a61b116485a55b0e8",
+					"sha256": "3ba6217e2329af7af1b659aa742e9d927f3ef5438d1c71c331c46e018cdeda53",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -10695,27 +10933,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -10746,13 +10994,15 @@
 							"kiln": 1.0,
 							"parcel": 500.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 4.0
 						}
 					},
 					"label": "reloaded-production",
-					"sha256": "a02cdff8a199c47a12791e340587adf53d8d8a355a0362af289e1e7cd5a8732f",
+					"sha256": "a0837c3361678526bd6c079a37141cd7abeb8c1c9d94b169caeb69dbd63cce8a",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -11206,27 +11456,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -11257,13 +11517,15 @@
 							"kiln": 1.0,
 							"parcel": 500.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 4.0
 						}
 					},
 					"label": "reforged",
-					"sha256": "40418001b55d1ba00e7b6564a88236b55ad8ffabc843a343d4659a9d5a96b46e",
+					"sha256": "b2874002882a264e08661f1c7835c1b6a43ace2d68b8fc527cc4871b6cef1934",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -11717,27 +11979,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}
@@ -11768,13 +12040,15 @@
 							"kiln": 1.0,
 							"parcel": 500.0
 						},
-						"repeating": [],
+						"repeating": [
+
+						],
 						"runs": {
 							"kiln": 4.0
 						}
 					},
 					"label": "away",
-					"sha256": "41dcbe128794bfeb21f28623700de39aabed6d8c7c1da673420308748621f565",
+					"sha256": "4bff8b30b60ac4168b4969aed91113df3e2e262f88a30c6dee66adc027c5260d",
 					"views": {
 						"arcanum": {
 							"intro": "Held: 1000 reagent, 1000 shards.",
@@ -12228,27 +12502,37 @@
 									"note": "20% from each keg thrown. Certain within 6 more.\nOnly equipped ones work: 0 of 1 slots used.",
 									"rows": [
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Rocks broken by a keg give 20% more ore.",
 											"title": "Grit filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 bar.",
 											"title": "Slag filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Each keg thrown gives 1 scrip.",
 											"title": "Coin filling"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: +25% keg damage.",
 											"title": "Heavy shot"
 										},
 										{
-											"buttons": [],
+											"buttons": [
+
+											],
 											"text": "Not found yet. Each level: Carry 1 more keg.",
 											"title": "Spare rack"
 										}

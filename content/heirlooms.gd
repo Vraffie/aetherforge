@@ -21,7 +21,9 @@ static func bonus(owned: Dictionary, id: String) -> int:
 	return PrestigeBalance.heirlooms[id].per * level(owned, id)
 
 static func item(id: String) -> Dictionary:
-	return PrestigeBalance.heirlooms[id] if PrestigeBalance.heirlooms.has(id) else PrestigeBalance.great_heirlooms[id]
+	if PrestigeBalance.heirlooms.has(id):
+		return PrestigeBalance.heirlooms[id]
+	return PrestigeBalance.great_heirlooms[id] if PrestigeBalance.great_heirlooms.has(id) else PrestigeBalance.tier_heirlooms[id]
 
 static func effect(id: String, at_level: int) -> String:
 	return item(id).effect % (item(id).per * at_level)
@@ -43,9 +45,9 @@ static func first_great_price(id: String) -> int:
 static func great_spent(great: Dictionary) -> int:
 	var total := 0
 	for id in great:
-		total += first_great_price(id)
+		total = mini(total + first_great_price(id), Saved.HELD_MAX)
 		for from in range(1, great[id]):
-			total += price_at(id, from)
+			total = mini(total + price_at(id, from), Saved.HELD_MAX)
 	return total
 
 # For loading: what can be kept of a saved set. Anything wrong is left out.
@@ -71,10 +73,71 @@ static func unlock_price(owned: Dictionary) -> int:
 
 # The price of going from this level to the next.
 static func price_at(id: String, from: int) -> int:
-	var scaled: int = item(id).base * 1000
+	# A later set has one base price for all its Heirlooms.
+	var scaled: int = (tier_of(id).base if PrestigeBalance.tier_heirlooms.has(id) else item(id).base) * 1000
+	var growth := PrestigeBalance.heirloom_level_growth
+	if PrestigeBalance.tier_heirlooms.has(id):
+		growth = tier_of(id).growth
 	for step in range(from - 1):
-		scaled = scaled * PrestigeBalance.heirloom_level_growth / 100
+		scaled = mini(scaled, Saved.HELD_MAX) * growth / 100 # No overflow at any level.
 	return scaled / 1000 * PrestigeBalance.heirloom_price_scale
+
+# The set a later Heirloom belongs to.
+static func tier_of(id: String) -> Dictionary:
+	return PrestigeBalance.heirloom_tiers[PrestigeBalance.tier_heirlooms[id].tier]
+
+static func tier_count(owned: Dictionary, tier: int) -> int:
+	var count := 0
+	for id in owned:
+		if PrestigeBalance.tier_heirlooms[id].tier == tier:
+			count += 1
+	return count
+
+static func _first_tier_price(tier: int, already: int) -> int:
+	return (PrestigeBalance.heirloom_tiers[tier].unlock << already) * PrestigeBalance.heirloom_price_scale
+
+# The unlock or the next level. -1 for an unknown or full one.
+static func tier_price(owned: Dictionary, id: String) -> int:
+	if not PrestigeBalance.tier_heirlooms.has(id):
+		return -1
+	var now := level(owned, id)
+	if now == 0:
+		var tier: int = PrestigeBalance.tier_heirlooms[id].tier
+		return _first_tier_price(tier, tier_count(owned, tier))
+	return price_at(id, now) if now < tier_of(id).max else -1
+
+static func tier_spent(owned: Dictionary) -> int:
+	var total := 0
+	for tier in PrestigeBalance.heirloom_tiers:
+		for already in range(tier_count(owned, tier)):
+			total = mini(total + _first_tier_price(tier, already), Saved.HELD_MAX)
+	for id in owned:
+		for from in range(1, owned[id]):
+			total = mini(total + price_at(id, from), Saved.HELD_MAX)
+	return total
+
+# What the later sets multiply one kind of effect by, as a percentage: levels add
+# up inside a set, and the sets multiply each other.
+static func tier_percent(owned: Dictionary, kind: String) -> int:
+	var out := 100
+	for tier in PrestigeBalance.heirloom_tiers:
+		var added := 0
+		for id in owned:
+			var entry: Dictionary = PrestigeBalance.tier_heirlooms[id]
+			if entry.tier == tier and entry.kind == kind:
+				added += entry.per * owned[id]
+		out = out * (100 + added) / 100
+	return out
+
+# For loading: what can be kept of the saved later sets. Anything wrong is left out.
+static func restore_tiers(saved: Variant) -> Dictionary:
+	var out := {}
+	if saved is Dictionary:
+		for id in PrestigeBalance.tier_heirlooms:
+			var value: Variant = saved.get(id)
+			if Saved.whole(value, 1, SAVED_LEVELS):
+				out[id] = int(value)
+	return out
 
 # -1 when locked or at the top level.
 static func upgrade_price(owned: Dictionary, id: String) -> int:
@@ -99,7 +162,7 @@ static func spent(owned: Dictionary) -> int:
 	var total := ((1 << owned.size()) - 1) * PrestigeBalance.heirloom_price_scale
 	for id in owned:
 		for from in range(1, owned[id]):
-			total += price_at(id, from)
+			total = mini(total + price_at(id, from), Saved.HELD_MAX)
 	return total
 
 # For loading: known ids with whole levels, and the first one first. A level above

@@ -28,7 +28,7 @@
 							]
 						]
 					},
-					"sha256": "e0183ff96e723dd4d2aedb490a1658539ca161d8ebb883a187ed138dbff75efb"
+					"sha256": "60ca9666ec9677bbbfce51030396989067e8f1f2aca4639a7e2b522bf147ce14"
 				},
 				{
 					"label": "cancel-complete",
@@ -46,7 +46,7 @@
 							]
 						]
 					},
-					"sha256": "50ed8280a6d457ff1ba9639d02e3117dc98a28898acb257a43079d50c1453e00"
+					"sha256": "6f019d42c8911b94c04fe29a67562c9f8429022c47c7d120bb2cf04bf902de4d"
 				},
 				{
 					"label": "production",
@@ -72,7 +72,7 @@
 							]
 						]
 					},
-					"sha256": "69ddd5bb2ad645dc584525af4812b4a4be645d62fcf851733881cace6479d1fb"
+					"sha256": "b9bab566225b93fe77cd3060ba2aa9049e6103d94f1bdd32c9262e7b17435ac9"
 				},
 				{
 					"label": "reforged-cancel",
@@ -90,7 +90,7 @@
 							]
 						]
 					},
-					"sha256": "02801f2a8f9a73660cccb3d70485b6bfc691285299d9af8e074bbab8929ef5bb"
+					"sha256": "26b17a230575776b03c8520c4f674c5ec56a9b6d1b78ff4cf5704983d505021c"
 				},
 				{
 					"label": "away",
@@ -108,7 +108,7 @@
 							]
 						]
 					},
-					"sha256": "341e6417e3e6a819a5d30d19dac7ff7fc561feb28be195564d1ae3cf697bed81"
+					"sha256": "2d4cee38256ac495ffc0bc1cd5309ce1fc58097c437ccabb943d484c8d2e0457"
 				}
 			]
 		},
@@ -124,7 +124,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "23a2442b4864256de84395706d56a110e22ccb805954531dd889e7c37b24bbbe"
+					"sha256": "ff5ce56a875ca1d7043248ba37f45b477dc90d4a5f772fbbdde1a6b7785b4ea4"
 				},
 				{
 					"label": "cancel-complete",
@@ -134,7 +134,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "008ea730c7398315197e7bfa702b03d96328413f3525436083531555e417e6d1"
+					"sha256": "b0b86186d97d8a707251a051d78cb213a3330439c049f4777d9b53ca41a17a97"
 				},
 				{
 					"label": "production",
@@ -144,7 +144,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "76bbb6e67b301946aff77b107d0e3ac6ce27eded9083a49526243d0c2cadce22"
+					"sha256": "5ebe4c24a064fb66bfff1385100dd2ddafa246d164a8f786d7968824a27155dc"
 				},
 				{
 					"label": "reforged-cancel",
@@ -154,7 +154,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "2824975be53418dbc08fd81e236c472a38e3eb276faf1db4f5d2f7d1eb99ad92"
+					"sha256": "d7f6136122ddcd96527bc67d55fd32658480d0d1955cea0d5e924817c952e21d"
 				},
 				{
 					"label": "away",
@@ -164,7 +164,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "48031a2cdff7f979585a179af5ee483c4b10a22e05c44a68dd812baaf47a4235"
+					"sha256": "a68696f4aaa6c2d26de27a2524cc8bf5716c2675f59d98da82e81f0ebc6ccf0d"
 				}
 			]
 		},
@@ -180,7 +180,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "23a2442b4864256de84395706d56a110e22ccb805954531dd889e7c37b24bbbe"
+					"sha256": "ff5ce56a875ca1d7043248ba37f45b477dc90d4a5f772fbbdde1a6b7785b4ea4"
 				},
 				{
 					"label": "cancel-complete",
@@ -190,7 +190,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "008ea730c7398315197e7bfa702b03d96328413f3525436083531555e417e6d1"
+					"sha256": "b0b86186d97d8a707251a051d78cb213a3330439c049f4777d9b53ca41a17a97"
 				},
 				{
 					"label": "production",
@@ -200,7 +200,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "76bbb6e67b301946aff77b107d0e3ac6ce27eded9083a49526243d0c2cadce22"
+					"sha256": "5ebe4c24a064fb66bfff1385100dd2ddafa246d164a8f786d7968824a27155dc"
 				},
 				{
 					"label": "reforged-cancel",
@@ -210,7 +210,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "2824975be53418dbc08fd81e236c472a38e3eb276faf1db4f5d2f7d1eb99ad92"
+					"sha256": "d7f6136122ddcd96527bc67d55fd32658480d0d1955cea0d5e924817c952e21d"
 				},
 				{
 					"label": "away",
@@ -220,7 +220,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "48031a2cdff7f979585a179af5ee483c4b10a22e05c44a68dd812baaf47a4235"
+					"sha256": "a68696f4aaa6c2d26de27a2524cc8bf5716c2675f59d98da82e81f0ebc6ccf0d"
 				}
 			]
 		},
@@ -236,7 +236,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "23a2442b4864256de84395706d56a110e22ccb805954531dd889e7c37b24bbbe"
+					"sha256": "ff5ce56a875ca1d7043248ba37f45b477dc90d4a5f772fbbdde1a6b7785b4ea4"
 				},
 				{
 					"label": "cancel-complete",
@@ -246,7 +246,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "008ea730c7398315197e7bfa702b03d96328413f3525436083531555e417e6d1"
+					"sha256": "b0b86186d97d8a707251a051d78cb213a3330439c049f4777d9b53ca41a17a97"
 				},
 				{
 					"label": "production",
@@ -256,7 +256,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "76bbb6e67b301946aff77b107d0e3ac6ce27eded9083a49526243d0c2cadce22"
+					"sha256": "5ebe4c24a064fb66bfff1385100dd2ddafa246d164a8f786d7968824a27155dc"
 				},
 				{
 					"label": "reforged-cancel",
@@ -266,7 +266,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "2824975be53418dbc08fd81e236c472a38e3eb276faf1db4f5d2f7d1eb99ad92"
+					"sha256": "d7f6136122ddcd96527bc67d55fd32658480d0d1955cea0d5e924817c952e21d"
 				},
 				{
 					"label": "away",
@@ -276,7 +276,7 @@
 						"progress": 0.0,
 						"queue": []
 					},
-					"sha256": "48031a2cdff7f979585a179af5ee483c4b10a22e05c44a68dd812baaf47a4235"
+					"sha256": "a68696f4aaa6c2d26de27a2524cc8bf5716c2675f59d98da82e81f0ebc6ccf0d"
 				}
 			]
 		},
@@ -343,7 +343,7 @@
 							]
 						]
 					},
-					"sha256": "83ab864331f378161258b81075306ca100276e0636f567f98acdc3be9ce2cc56"
+					"sha256": "10acbe90e086048f33fa127275fc0d6515e5fa1f00f8a46b2ae5a4f699f3ac41"
 				},
 				{
 					"label": "cancel-complete",
@@ -389,7 +389,7 @@
 							]
 						]
 					},
-					"sha256": "71cbe0c64e0506f7c7c2f59f0ceb38383da1d64e870918b6baad12748398d765"
+					"sha256": "252868a4209436f50194d7d776ca6b42464bd19581d0333388f059e182d89cf7"
 				},
 				{
 					"label": "production",
@@ -435,7 +435,7 @@
 							]
 						]
 					},
-					"sha256": "8fce643a3825d8de30727dbba4abe2b92831a153114053b5136755eafa8cf30c"
+					"sha256": "470191590395a132937c952758fc4736b899fc6b3e625372eb87f279f698520d"
 				},
 				{
 					"label": "reforged-cancel",
@@ -461,7 +461,7 @@
 							]
 						]
 					},
-					"sha256": "871aa8fc0d4a5f560a5dbae021dc176a82724d7c7dde33d0e6ff72299343984b"
+					"sha256": "fa27307e0e8e664bb2b2632db9801511b71a760349b13ff93d5f0ed0e23e4604"
 				},
 				{
 					"label": "away",
@@ -487,14 +487,120 @@
 							]
 						]
 					},
-					"sha256": "cd6a30f278029adf62123829e91d6089041af4c29d9d0674ca16ea14d2166cd9"
+					"sha256": "8265bda111aa6feb7804fecb1b359312ba1e44f77642d8c55aec32d51efbd006"
 				}
 			]
 		},
 		{
 			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":30.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"1000\",\"nodes\":[\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\",\"18\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"1\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[\"flues\"],\"progress\":5999.0,\"queue\":[[\"survey\",\"0\"],[\"shift\",\"0\"],[\"lamps\",\"0\"]]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\",\"1000\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{},\"equipped\":[],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{},\"ranks\":{},\"tries\":{},\"wallet\":{}},\"version\":7.0,\"xp\":1017900.0}",
 			"name": "prior-epoch",
-			"trace": []
+			"trace": [
+				{
+					"label": "loaded",
+					"offline_limit": 14400,
+					"research": {
+						"done": [
+							"flues"
+						],
+						"progress": 5999.0,
+						"queue": [
+							[
+								"survey",
+								"0"
+							],
+							[
+								"shift",
+								"0"
+							],
+							[
+								"lamps",
+								"0"
+							]
+						]
+					},
+					"sha256": "45539a094e89880975d42f33139d50be4477fed3d48d4287e0d8c420912432c3"
+				},
+				{
+					"label": "cancel-complete",
+					"offline_limit": 14400,
+					"research": {
+						"done": [
+							"flues",
+							"survey"
+						],
+						"progress": 0.0,
+						"queue": [
+							[
+								"tips",
+								"1"
+							]
+						]
+					},
+					"sha256": "d3565ff37ea814532bf63b29015ce489d95abf04319b38c808a1ca64f1b4425c"
+				},
+				{
+					"label": "production",
+					"offline_limit": 14400,
+					"research": {
+						"done": [
+							"flues",
+							"survey"
+						],
+						"progress": 1200.0,
+						"queue": [
+							[
+								"tips",
+								"1"
+							],
+							[
+								"lodes",
+								"1"
+							],
+							[
+								"tallies",
+								"1"
+							]
+						]
+					},
+					"sha256": "38b22ab9dad1868f31e4e7c37bf8e4caf427b24c947cc5983c9dac5e4df222fb"
+				},
+				{
+					"label": "reforged-cancel",
+					"offline_limit": 14400,
+					"research": {
+						"done": [
+							"flues",
+							"survey"
+						],
+						"progress": 0.0,
+						"queue": [
+							[
+								"tallies",
+								"1"
+							]
+						]
+					},
+					"sha256": "b8fdfa133ef0d5ae605cd27fc2439ad7a825e573208bb8e32b4398ef7abfe656"
+				},
+				{
+					"label": "away",
+					"offline_limit": 14400,
+					"research": {
+						"done": [
+							"flues",
+							"survey"
+						],
+						"progress": 600.0,
+						"queue": [
+							[
+								"tallies",
+								"1"
+							]
+						]
+					},
+					"sha256": "bd9cf406543ee70da7519afeed69ed51afa63b30ff7287faa0eebee1dc5e8132"
+				}
+			]
 		}
 	]
 }

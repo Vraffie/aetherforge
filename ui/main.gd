@@ -137,7 +137,7 @@ var lodes_seen: int = 0 # Lode held at the last redraw.
 var guardians_page: GuardiansPage
 var guardian_panel: GuardianPanel
 var guardian_screen: GuardianScreen
-var guardians_seen: int = 0 # Beaten ones already announced.
+var guardians_seen: int = 0 # Guardian fights won and already announced.
 var status: Label
 var can_save: bool = true # False when a file in the slot must not be written over.
 var save_notice: String = ""
@@ -188,7 +188,7 @@ func _start(opened: Dictionary) -> void:
 	var loaded: Dictionary = opened.loaded
 	if not loaded.is_empty():
 		session = loaded.session
-		guardians_seen = session.guardians.beaten()
+		guardians_seen = session.guardians.wins()
 		_credit_away(loaded.saved_at, _finish_start)
 	else:
 		_finish_start()
@@ -330,7 +330,7 @@ func _build_ui() -> void:
 	guardian_screen = GuardianScreen.new()
 	guardian_screen.challenge_requested.connect(func():
 		# Looking at another guardian must never redirect a challenge to the next one.
-		if guardian_screen.shown == session.guardians.beaten():
+		if guardian_screen.shown == session.guardians.target():
 			_do("challenge_guardian"))
 	add_child(guardian_screen)
 	market_page = MarketPage.new()
@@ -368,6 +368,7 @@ func _build_ui() -> void:
 	reforge_page.unlock_requested.connect(_unlock_heirloom)
 	reforge_page.upgrade_requested.connect(func(id: String): _do("upgrade_heirloom", {"id": id}))
 	reforge_page.great_requested.connect(func(id: String): _do("buy_great_heirloom", {"id": id}))
+	reforge_page.tier_requested.connect(func(id: String): _do("buy_tier_heirloom", {"id": id}))
 	reforge_page.bench_requested.connect(func(id: String): _do("buy_bench", {"id": id}))
 	reforge_page.auto_requested.connect(func(on: bool, player_level: int, minutes: int): _do("set_auto_reforge", {"on": on, "level": player_level, "minutes": minutes}))
 	for id in ["collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records"]:
@@ -626,9 +627,18 @@ func _refresh_level() -> void:
 	if level >= session.level_limit():
 		level_bar.value = level_bar.max_value
 		var beaten: int = session.guardians.beaten()
-		var top: bool = level >= PlayerLevel.MAX_LEVEL or session.guardians.all_beaten()
-		level_label.text = "Level %d  ·  %s" % [level, "Top level" if top else "Limit: beat %s" % Ladder.title(beaten)]
-		level_bar.tooltip_text = "" if top else "Beat the %s to raise the level limit to %d" % [Ladder.title(beaten), PlayerLevel.limit(beaten + 1)]
+		var top: bool = level >= PlayerLevel.MAX_LEVEL or session.guardians.done()
+		var next := ""
+		var hint := ""
+		if not top and session.guardians.all_beaten():
+			var rank: int = session.guardians.rank() + 1
+			next = "Limit: clear rank %d" % rank
+			hint = "Beat all ten guardians at rank %d to raise the level limit to %d" % [rank, PlayerLevel.limit(beaten, rank)]
+		elif not top:
+			next = "Limit: beat %s" % Ladder.title(beaten)
+			hint = "Beat the %s to raise the level limit to %d" % [Ladder.title(beaten), PlayerLevel.limit(beaten + 1)]
+		level_label.text = "Level %d  ·  %s" % [level, "Top level" if top else next]
+		level_bar.tooltip_text = hint
 		return
 	var into: int = session.xp.total() - PlayerLevel.total_for(level)
 	var need: int = PlayerLevel.cost(level)
@@ -848,13 +858,16 @@ func _refresh_guardian() -> void:
 	guardian_screen.show_state(session)
 	# Guardian information never consumes the mine's interaction area.
 	mine_floor.bottom_lane = 0.0
-	if session.guardians.beaten() > guardians_seen:
-		var index: int = session.guardians.beaten() - 1
+	var wins: int = session.guardians.wins()
+	if wins > guardians_seen:
+		# The first ten wins beat each guardian once; the rest are rank fights.
+		var index: int = (wins - 1) % Guardians.COUNT
+		var rank: int = 1 + (wins - 1) / Guardians.COUNT
 		var reward: Dictionary = Guardians.reward(index)
 		var opens: Array = Ladder.RUNGS[index].opens
-		var gained := "" if opens.all(func(id): return session.navigation.access().has(id)) else "\nOpened: %s" % Ladder.RUNGS[index].gives
-		mine_floor.announce("%s beaten!\n+%d %s, +%d Cogs\nLevel limit %d%s" % [Ladder.title(index), reward.bars, Materials.item_name(reward.item, reward.bars), session.guardian_cogs(index), session.level_limit(), gained])
-	guardians_seen = session.guardians.beaten()
+		var gained := "" if rank > 1 or opens.all(func(id): return session.navigation.access().has(id)) else "\nOpened: %s" % Ladder.RUNGS[index].gives
+		mine_floor.announce("%s beaten!\n+%d %s, +%d Cogs\nLevel limit %d%s" % [Ladder.ranked_title(index, rank), reward.bars, Materials.item_name(reward.item, reward.bars), session.guardian_cogs(index), session.level_limit(), gained])
+	guardians_seen = wins
 
 func _floor_control(parent: Control, text_value: String, hint: String, action: Callable) -> Button:
 	var button := _button(parent, text_value, action)
