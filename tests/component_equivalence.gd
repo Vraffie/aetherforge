@@ -8,6 +8,8 @@ func _initialize() -> void:
 	preload("res://content/balance/mine.gd").rock_growth=1.16
 	preload("res://content/balance/guardians.gd").armour_share=340
 	preload("res://content/balance/guardians.gd").rank_health_growth=4
+	# And when the Bastion had ten tiers; tests/completion.gd covers all twenty.
+	preload("res://content/completion.gd").bastion_tiers=10
 	# Likewise they were recorded when automatons could pick any rock of the floor.
 	# tests/automata_walk.gd covers the faces.
 	preload("res://content/mine.gd").face_count=preload("res://content/mine.gd").NODE_COUNT
