@@ -23,6 +23,8 @@ Ten guardian gates per region. First session targets mining, refinery, automatio
 
 Update 2026-12-04 (owner: "less ores per screen, bigger, more unique shapes"): the twenty nodes of a floor now show as two faces of ten, replacing the 5×4 view. Taps, swings and automatons reach only the face on screen.
 
+Update 2026-12-04 (current values): rock health now grows 1.25 a floor, not the 1.16 candidate used here and below (`content/balance/mine.gd`).
+
 ## Bastion
 Central forge with three defense rings, core/weapon/shield/utility sockets. Seeded waves, 30 seconds spawning plus up to 15 seconds cleanup, elite every tenth wave, boss every 25th. Endless waves until core destruction or optional retirement (retirement rules provisional). Earned permanent resources retained; performance bonus granted once. Core HP 100, shield 20, damage 5, attack interval 0.8 s. Candidate enemy HP 8×1.12^(wave−1)×2.2^(tier−1), damage 2×1.09^(wave−1)×1.8^(tier−1), spawn count min(120,4+floor(wave/3)). Armor factor 100/(100+armor). Stable target tie-breaking, capped proc depth, explicit status stacking. Run charge buys temporary upgrades; alloys and defense tokens buy permanent engineering. Modules have fixed IDs, ranks and affixes with earned rerolls and deterministic alternatives. Milestone rewards idempotent. Offline defense exact simulation only if benchmark feasible; otherwise separately labeled patrol.
 
@@ -313,7 +315,7 @@ Research is the timed job system the earlier sections ask for: a graph with visi
 - **Queue:** up to three projects. Only the first makes progress. A queued project may need one queued ahead of it. A finished project's bonus applies at once.
 - **Price:** taken when a project joins the queue.
 - **Time:** follows the game's clock at twenty ticks a second, never the device clock. Time away counts at half pace, like the rest of the game, so a project takes twice as long away.
-- **Time away:** one hour counts to begin with, and four with all three projects that raise it. A project finished while away raises the limit from the next time away.
+- **Time away:** four hours count to begin with. Each of the three projects that raise it adds an hour, and Heirlooms can raise it further, to at most eight (`content/balance/progression.gd`). A project finished while away raises the limit from the next time away.
 - **Cancelling:** takes a second tap. Progress is lost, queued projects that need the cancelled one are cancelled too, and the price returns. A price paid before the last Reforge does not return, so bars cannot be carried through a Reforge in the queue.
 - **Reforge:** keeps finished research, the queue and progress.
 - **Speed-ups:** none are sold or offered.

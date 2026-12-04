@@ -1,6 +1,6 @@
 extends RefCounted
-## How depth opens the game, floors 1 to 250. Data and pure rules; nothing reads it yet and
-## every number is a placeholder. The design and its reasons are in docs/REGION_GATES.md.
+## How depth opens the game, floors 1 to 250. Data and pure rules; only the Effigies screen
+## reads it so far, and every number is a placeholder. The design and its reasons are in docs/REGION_GATES.md.
 ## Replaces the flat one-reward-per-guardian table (content/unlock_track.gd).
 ##
 ## A region is thirty floors and ten guardians. It does five things: a Pressure that cuts the

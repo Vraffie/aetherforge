@@ -86,7 +86,7 @@ regions every ten and thirty floors. A subtheme changes only the look.
 
 ## 2026-12-03: how depth opens the game (floors 1 to 250)
 
-Status: data and a test only (`content/region_gates.gd`, `tests/region_gates.gd`).
+Status: data, a test and the Effigies screen (`content/region_gates.gd`, `tests/region_gates.gd`).
 Nothing reads it yet, and floors past 30 do not exist in the game. All numbers
 are placeholders. It replaces the first draft, a flat one-reward-per-guardian
 table. The design and its reasons are in [REGION_GATES.md](REGION_GATES.md).

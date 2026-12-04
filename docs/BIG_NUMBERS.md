@@ -13,7 +13,8 @@ Screens show large values in short or scientific form.
 
 No custom mantissa-and-exponent type for now. At 16% a floor, a decimal holds rock
 health to about floor 4,769 and guardian health to about floor 4,751 (computed,
-not simulated). A custom type becomes worth its cost only if the game gets near
+not simulated). Update 2026-12-04: rocks now grow 25% a floor, so that limit is
+near floor 3,160; see "The cap" below. A custom type becomes worth its cost only if the game gets near
 there. This replaces the big-number recommendation in the 2026-11-30 section of
 [WORLD_DESIGN_500.md](WORLD_DESIGN_500.md). The test-only integer type in
 `core/amount.gd` from [NUMERICS.md](NUMERICS.md) is not needed for this.

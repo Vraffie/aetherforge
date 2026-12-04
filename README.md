@@ -5,7 +5,7 @@ Primary genres: incremental, idle, tower defense. Secondary: strategy, automatio
 
 ## Play the current build
 
-Run `godot --path .` from the repository root. CI uses Godot 4.4.1. See [setup and headless checks](docs/BOOTSTRAP.md).
+Run `godot --path .` from the repository root. CI uses Godot 4.7.2. See [setup and headless checks](docs/BOOTSTRAP.md).
 
 New games open with an optional eight-step **Getting started** guide. Mine and refine your first bar, upgrade the pickaxe, claim an automaton, defend the Bastion, open a cache, research automatic mining and read the Reforge preview. Each objective advances when you do it, and the guide remembers your place when you close the game. Use **Pause getting started** in the Excavation Tools drawer to play freely and **Resume getting started** to return. Hover the current objective for instructions; its arrow opens the relevant screen or drawer. Older saves can opt in.
 

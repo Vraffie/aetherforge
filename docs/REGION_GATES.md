@@ -1,7 +1,7 @@
 # Region gates: how depth opens the game
 
 Status: **data and rules only**, in `content/region_gates.gd`, checked by
-`tests/region_gates.gd`. Nothing in the game reads it yet. Every number is a
+`tests/region_gates.gd`. Only the Effigies screen reads it, to show them. Every number is a
 placeholder to be tested. The Hollow (floors 1 to 30) keeps `content/ladder.gd`
 and is the first region to wire.
 

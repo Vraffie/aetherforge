@@ -14,6 +14,10 @@ burnished bronze and restrained mineral light. Keep chrome matte, architectural
 and quiet. Atmosphere belongs inside the world viewport. No raster textures,
 blur, gradients, shadows, bevels or decorative glow behind readouts. References
 are layout/art direction, never runtime backgrounds or invented gameplay data.
+
+Later sections replace part of this: bevels came back with the forged interface, and
+shading in the world view, art and icons with "2026-12-03: Lighting". The ban on blur
+and on glow behind readouts stands.
 The reference specification and web token mapping live in `docs/design-kit/`.
 
 ## Semantic tokens
