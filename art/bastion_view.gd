@@ -45,6 +45,8 @@ func _draw() -> void:
 				var age: float = float(bastion.clock() - dead.tick) / Bastion.EFFECT_TICKS
 				if age < 1.0:
 					_draw_burst(center + Vector2.from_angle(dead.angle) * ring_radius(dead.distance, core, reach), age, ENEMY_SIZE[dead.kind] / 13.0)
+	if bastion.has_active_run():
+		_draw_helpers(center, core)
 	Shapes.draw(self, "bastion.turret", center, core * 0.6, 0, bastion.aim() if bastion.has_active_run() else -PI / 2)
 	# Core integrity and shield: arc length carries the value, colour is secondary.
 	var fraction := clampf(float(bastion.health()) / bastion.max_health(), 0.0, 1.0)
@@ -53,6 +55,23 @@ func _draw() -> void:
 		draw_arc(center, core + 6, -PI / 2, -PI / 2 + TAU * fraction, 72, Palette.TEAL if fraction > 0.35 else Palette.DANGER, 5.0, true)
 	if bastion.has_active_run() and bastion.shield() > 0:
 		draw_arc(center, core + 12, -PI / 2, -PI / 2 + TAU * bastion.shield() / maxf(1.0, bastion.max_shield()), 72, Palette.VIOLET, 2.0, true)
+
+# Orbs circle the core; the wall is a ring of segments, one for each strike it can still take.
+func _draw_helpers(center: Vector2, core: float) -> void:
+	var effects: Dictionary = bastion.kit().get("effects", {})
+	var spin: float = 0.0 if reduced_motion else bastion.clock() * 0.08
+	if effects.get("orbs", 0) > 0:
+		for i in range(3):
+			var at := center + Vector2.from_angle(spin + TAU * i / 3.0) * (core + 24)
+			draw_circle(at, 4.0, Palette.TEAL)
+			draw_arc(at, 6.0, 0, TAU, 16, Color(Palette.TEAL, 0.5), 1.0, true)
+	var blocks: int = effects.get("wall", 0)
+	if blocks > 0:
+		var left: int = blocks - bastion.timers().get("wall", 0)
+		for i in range(blocks):
+			var from := -PI / 2 + TAU * i / blocks + 0.05
+			var color: Color = Palette.SLATE if i >= left else Palette.EDGE
+			draw_arc(center, core + 18, from, from + TAU / blocks - 0.1, 12, color, 3.0, true)
 
 # Elites and bosses differ by size and by one or two rings, not only colour.
 func _draw_enemy(at: Vector2, enemy: Dictionary) -> void:
