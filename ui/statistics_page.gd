@@ -103,7 +103,7 @@ static func span(seconds: int) -> String:
 	return "%d min %d s" % [seconds / 60, seconds % 60]
 
 static func of(done: int, total: int) -> String:
-	return "%d of %d · %s" % [done, total, Completion.text(Completion.tenths_of(done, total))]
+	return "%d of %d · %s" % [mini(done, total), total, Completion.text(Completion.tenths_of(done, total))]
 
 func _show_completion(s) -> void:
 	var areas := Completion.areas(s)

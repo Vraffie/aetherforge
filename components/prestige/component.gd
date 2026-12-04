@@ -63,7 +63,8 @@ func affordable(context:Context, held: int) -> Array[String]:
 
 # What this dig holds right now that a Reforge takes away.
 
-func losses(context:Context) -> String:
+# `write` writes the large amounts; the screen passes its short form.
+func losses(context:Context, write:Callable=func(value:int)->String: return str(value)) -> String:
 	var ore := 0
 	for amount in context.list("ores"):
 		ore += amount
@@ -73,7 +74,7 @@ func losses(context:Context) -> String:
 	var levels := 0
 	for id in RESET.levels:
 		levels += context.number("mining_level",id)
-	var text := "Right now: deepest floor %d back to 1, player level %d back to 1, pickaxe damage %d back to %d, %d ore, %d bars and alloys, %d Gold, %d Upgrade and Field kit levels." % [context.number("deepest"), context.number("player_level"), context.number("damage"), 1 + context.number("bench_bonus","edge"), ore, bars, context.number("gold"), levels]
+	var text := "Right now: deepest floor %d back to 1, player level %d back to 1, pickaxe damage %d back to %d, %s ore, %s bars and alloys, %s Gold, %d Upgrade and Field kit levels." % [context.number("deepest"), context.number("player_level"), context.number("damage"), 1 + context.number("bench_bonus","edge"), write.call(ore), write.call(bars), write.call(context.number("gold")), levels]
 	if AutomataBalance.levels_reset_on_reforge:
 		text += " Also %d automaton upgrade levels." % (context.number("crew_power") + context.number("crew_speed") + context.number("crew_reach"))
 	return text

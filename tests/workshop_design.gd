@@ -99,7 +99,7 @@ func _run() -> void:
 					await settle()
 					layout(context+" / "+id)
 					if id == "forge":
-						check(main.refine_button.is_visible_in_tree(),context+" / refining accessible in Forge")
+						check(main.forge_page.refine_button.is_visible_in_tree() and not main.refine_button.is_visible_in_tree(),context+" / one Refine all on Forge")
 			main._workshop_screen("")
 			await settle()
 			if progressed:
@@ -291,11 +291,11 @@ func _actions() -> void:
 	main.workshop.find_buttons.cache.pressed.emit()
 	check(main.session.chests.count("caches") == 1,"Finds opens the real cache")
 	main._workshop_screen("forge")
-	check(main.refine_button.get_parent() == main.forge_page,"refine moves to Forge")
+	check(main.forge_page.refine_button.is_visible_in_tree() and not main.refine_button.is_visible_in_tree(),"Forge shows one Refine all")
 	main._workshop_screen("excavation")
 	await settle()
 	check(main._current_screen() == "excavation" and main.workshop.world_frame.is_visible_in_tree(),"Forge → Mine navigation is stable")
-	check(main.refine_button.get_parent() == main.workshop.forge_actions,"refine returns to Tools")
+	check(main.refine_button.get_parent() == main.workshop.forge_actions,"refine stays in Tools")
 	var shell = main.workshop
 	check(shell.tabs_row.is_visible_in_tree() and shell.tools_view.get_parent() == shell.drawer_stack,"beside the mine the panel keeps its tabs")
 	shell.drawer_buttons.Crew.pressed.emit()

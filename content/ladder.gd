@@ -5,7 +5,6 @@ extends RefCounted
 # use. Names are placeholders.
 
 # Each guardian has room for a second reward. None gives anything yet.
-const SECOND_REWARD := "Second reward: not built yet"
 
 # From the first guardian down. `opens` holds ids that are saved, so keep them.
 const RUNGS: Array[Dictionary] = [

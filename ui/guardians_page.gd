@@ -15,7 +15,6 @@ var summary_label: Label
 var next_panel: PanelContainer
 var next_title: Label
 var next_opens: Label
-var next_second: Label
 var next_needs: Label
 var next_pays: Label
 var ahead_heading: Label
@@ -34,7 +33,6 @@ func _init() -> void:
 	next_title = Design.line(card, "", "section")
 	next_title.add_theme_color_override("font_color", Palette.AMBER)
 	next_opens = Design.line(card)
-	next_second = Design.line(card, Ladder.SECOND_REWARD, "detail")
 	next_needs = Design.line(card, "", "detail")
 	next_pays = Design.line(card, "", "detail")
 	open_button = Design.button(self, "Open guardian screen", func(): open_requested.emit(), "PrimaryButton")
@@ -76,7 +74,7 @@ func show_state(s) -> void:
 	for i in range(Guardians.COUNT):
 		var name_line := "%s · floor %d" % [Ladder.title(i), Guardians.floor_of(i)]
 		ahead[i].visible = i > beaten
-		ahead[i].text = "%s\nOpens: %s\nLevel limit %d\n%s" % [name_line, Ladder.RUNGS[i].gives, PlayerLevel.limit(i + 1), Ladder.SECOND_REWARD]
+		ahead[i].text = "%s\nOpens: %s\nLevel limit %d" % [name_line, Ladder.RUNGS[i].gives, PlayerLevel.limit(i + 1)]
 		behind[i].visible = i < beaten
 		behind[i].text = "%s\nOpened: %s" % [name_line, Ladder.RUNGS[i].gives]
 		if guardians.rank_of(i) > 1:

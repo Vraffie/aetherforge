@@ -9,6 +9,7 @@ signal great_requested(id: String)
 signal tier_requested(id: String)
 signal bench_requested(id: String)
 signal auto_requested(on: bool, player_level: int, minutes: int)
+const Design = preload("res://ui/design.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const GuardianPanel = preload("res://ui/guardian_panel.gd")
@@ -312,9 +313,9 @@ func show_state(session) -> void:
 	if armed != "" and armed != shown.revision:
 		disarm()
 		_notice("The offer changed. Check it and choose again.")
-	temper_label.text = "%d Temper unspent  ·  reforged %d %s\nTemper does nothing until you spend it on Heirlooms or the Bench." % [session.prestige.temper(), session.prestige.reforges(), "time" if session.prestige.reforges() == 1 else "times"]
+	temper_label.text = "%s Temper unspent  ·  reforged %d %s\nTemper does nothing until you spend it on Heirlooms or the Bench." % [Design.full(session.prestige.temper()), session.prestige.reforges(), "time" if session.prestige.reforges() == 1 else "times"]
 	if shown.available:
-		offer_label.text = "Reforge now: +%d Temper, for %d unspent.\n%s" % [shown.temper_gain, shown.temper_after, _pay_words(session)]
+		offer_label.text = "Reforge now: +%s Temper, for %s unspent.\n%s" % [Design.full(shown.temper_gain), Design.full(shown.temper_after), _pay_words(session)]
 	elif not Reforge.defense_ready(session):
 		offer_label.text = "First Reforge: reach player level %d (%d/%d) and clear Bastion tier 1, wave 1." % [PrestigeBalance.gate_level, mini(session.player_level(), PrestigeBalance.gate_level), PrestigeBalance.gate_level]
 	elif session.player_level() < PrestigeBalance.gate_level:
@@ -325,7 +326,7 @@ func show_state(session) -> void:
 		offer_label.text = "Spend some Temper to make room for more."
 	buys_label.visible = shown.available
 	buys_label.text = _buy_words()
-	losing_label.text = shown.losing
+	losing_label.text = Reforge.losses(session, Design.full)
 	start_button.disabled = not shown.available
 	start_button.text = "Reforge for +%d Temper…" % shown.temper_gain if shown.available else "Reforge"
 	confirm_button.text = "Confirm: reforge for +%d Temper" % shown.temper_gain
@@ -351,8 +352,8 @@ func _pay_words(session) -> String:
 func _buy_words() -> String:
 	var buys: Array = shown.buys
 	if buys.is_empty():
-		return "%d Temper buys nothing new yet. It is kept until you spend it." % shown.temper_after
-	var words := "With %d Temper you could pay for any one of these:" % shown.temper_after
+		return "%s Temper buys nothing new yet. It is kept until you spend it." % Design.full(shown.temper_after)
+	var words := "With %s Temper you could pay for any one of these:" % Design.full(shown.temper_after)
 	for line in buys.slice(0, BUYS_SHOWN):
 		words += "\n·  %s" % line
 	if buys.size() > BUYS_SHOWN:
@@ -415,8 +416,8 @@ func _show_great(session) -> void:
 func _show_heirlooms(session) -> void:
 	var owned: Dictionary = session.prestige.heirlooms()
 	heirloom_tab.text = "Heirlooms"
-	heirloom_tab.tooltip_text = "%d Temper" % session.prestige.temper()
-	held_label.text = "%d Temper to spend" % session.prestige.temper()
+	heirloom_tab.tooltip_text = "%s Temper" % Design.full(session.prestige.temper())
+	held_label.text = "%s Temper to spend" % Design.full(session.prestige.temper())
 	var price := Heirlooms.unlock_price(owned)
 	var left := Heirlooms.locked(owned)
 	unlock_button.disabled = price < 0 or session.prestige.temper() < price
@@ -453,7 +454,7 @@ func _show_row(row: Dictionary, id: String, session) -> void:
 
 func _show_bench(session) -> void:
 	var bench = session.bench
-	bench_label.text = "%d Temper to spend" % session.prestige.temper()
+	bench_label.text = "%s Temper to spend" % Design.full(session.prestige.temper())
 	for id in bench_rows:
 		var item: Dictionary = PrestigeBalance.bench[id]
 		var row: Dictionary = bench_rows[id]

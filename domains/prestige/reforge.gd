@@ -37,8 +37,8 @@ static func next_level(player_level: int, heirlooms: Dictionary, great: Dictiona
 	return Content.next_level(player_level,heirlooms,great,first)
 static func affordable(s, held: int) -> Array[String]:
 	return s.prestige.affordable(s.prestige_context(),held)
-static func losses(s) -> String:
-	return s.prestige.losses(s.prestige_context())
+static func losses(s, write: Callable = func(value: int) -> String: return str(value)) -> String:
+	return s.prestige.losses(s.prestige_context(), write)
 static func preview(s) -> Dictionary:
 	return s.prestige.preview(s.prestige_context())
 static func due(s) -> bool:

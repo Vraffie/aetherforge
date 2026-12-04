@@ -655,9 +655,9 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 		hud_values[key].text = D.amount(amounts[key])
 		hud_values[key].tooltip_text = str(amounts[key])
 		if key in ["ore","bar"]:
-			hud_items[key].tooltip_text = "%s %s · %d" % [Materials.ORES[tier], "ore" if key == "ore" else "bars", amounts[key]]
+			hud_items[key].tooltip_text = "%s %s · %s" % [Materials.ORES[tier], "ore" if key == "ore" else "bars", D.full(amounts[key])]
 	mine_title.text = "The Hollow  /  Floor %d" % model.mining.floor_number()
-	detail.text = "%s · %d / 30 floors reached" % [Materials.ORES[tier],model.mining.deepest()]
+	detail.text = "%s · %d / %d floors reached" % [Materials.ORES[tier],mini(model.mining.deepest(),MineBalance.MAX_FLOOR),MineBalance.MAX_FLOOR]
 	var broken: int = model.mining.nodes().filter(func(value):return value == 0).size()
 	milestone.text = "%02d / 20 cleared" % broken
 	clearance.value = broken * 5
@@ -672,7 +672,7 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	instruction.tooltip_text = model.guide.instruction(model) if guiding else "Hold a rock to mine · arrow keys to select · Space to strike"
 	guide_button.tooltip_text = instruction.tooltip_text
 	if model.guardians.reached(model):
-		instruction.text = "Guardian blocks descent · " + ("Menu → Tools" if stacked else "see Tools")
+		instruction.text = "Guardian blocks descent · press Guardian"
 	previous_button.disabled = model.mining.floor_number() <= 1
 	next_button.disabled = not model.mining.can_descend()
 	var working_now: int = model.ventures.farm.state_view().slots.size()
@@ -738,7 +738,7 @@ func _refresh_cards(model) -> void:
 		var can: bool = not full and model.plan(id,1).count > 0
 		card.buy.disabled = not can
 		card.buy.set_available(can, full)
-		card.buy.tooltip_text = "%s %d → %d\n%s\nCost: %d %s · %d held" % [UpgradeBalance.tracks[id].title,level,after,card.delta.text,price.amount,Materials.item_name(price.item,price.amount),held]
+		card.buy.tooltip_text = "%s %d → %d\n%s\nCost: %s %s · %s held" % [UpgradeBalance.tracks[id].title,level,after,card.delta.text,D.full(price.amount),Materials.item_name(price.item,price.amount),D.full(held)]
 		if not full and not can and held >= price.amount:
 			card.reason.text = "Level %d required" % Upgrades.unlock_level(id) if model.player_level() < Upgrades.unlock_level(id) else "Reach deeper floors"
 		if id in SWING_TIPS:
@@ -769,7 +769,7 @@ func _refresh_cards(model) -> void:
 	for kind in meter_bars:
 		meter_bars[kind].value = find_tracks[kind].value
 	find_tracks.geode.value = model.geodes.count("dry")*100.0/DropBalance.geode_find_limit
-	crew_note.text = "%d / %d automatons\n%d Cogs\n%s damage per automaton" % [model.automata.count(),model.automata.MAX_COUNT,model.automata.cogs(),D.full(model.automaton_damage(0))]
+	crew_note.text = "%d / %d automatons\n%s Cogs\n%s damage per automaton" % [model.automata.count(),model.automata.MAX_COUNT,D.full(model.automata.cogs()),D.full(model.automaton_damage(0))]
 	var price: int = model.automata.automaton_price()
 	claim_crew.text = "Claim free automaton" if model.automata.count() == 0 else "Recruit · %d Cogs" % price
 	claim_crew.visible = price >= 0
