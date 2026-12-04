@@ -74,6 +74,8 @@ func unlock_heirloom() -> String:
 func upgrade_heirloom(id: String) -> bool:
 	return World.session_upgrade_heirloom(self,id)
 
+func buy_tier_heirloom(id: String) -> bool:
+	return World.session_buy_tier_heirloom(self,id)
 func buy_great_heirloom(id: String) -> bool:
 	return World.session_buy_great_heirloom(self,id)
 

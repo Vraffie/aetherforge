@@ -17,6 +17,7 @@ var _paid:int=0
 var _reforges:int=0
 var _heirlooms:Dictionary={}
 var _great_heirlooms:Dictionary={}
+var _tier_heirlooms:Dictionary={} # The later sets, by id.
 var _heirloom_seed:int=0
 
 func defense_ready(context:Context) -> bool:
@@ -49,6 +50,11 @@ func affordable(context:Context, held: int) -> Array[String]:
 		if price >= 0 and price <= held:
 			var level := Heirlooms.level(_heirlooms, id)
 			out.append("%s level %d, %s (%d Temper)" % [PrestigeBalance.heirlooms[id].title, level + 1, Heirlooms.effect(id, level + 1), price])
+	for id in PrestigeBalance.tier_heirlooms:
+		var level := Heirlooms.level(_tier_heirlooms, id)
+		price = Heirlooms.tier_price(_tier_heirlooms, id)
+		if tier_needs(context, id) == 0 and price >= 0 and price <= held:
+			out.append("%s level %d, %s (%d Temper)" % [PrestigeBalance.tier_heirlooms[id].title, level + 1, Heirlooms.effect(id, level + 1), price])
 	for id in PrestigeBalance.bench:
 		price = context.number("bench_price",id,-1)
 		if price >= 0 and price <= held and context.gate("bench."+id):
@@ -107,6 +113,26 @@ func apply(context:Context,seen:String)->bool:
 	_temper=offer.temper_after
 	_reforges+=1
 	context.reset_world(offer.temper_gain)
+	return true
+
+# Why a later Heirloom cannot be touched yet: the rank its set needs, or 0.
+func tier_needs(context:Context, id: String) -> int:
+	if not PrestigeBalance.tier_heirlooms.has(id) or Heirlooms.level(_tier_heirlooms, id) > 0:
+		return 0
+	var rank: int = PrestigeBalance.heirloom_tiers[PrestigeBalance.tier_heirlooms[id].tier].gate_rank
+	return 0 if context.number("guardian_rank") >= rank else rank
+
+# Unlocks or raises one of a later set.
+func buy_tier(context:Context, id: String) -> bool:
+	if not context.effects_ready():return false
+	if tier_needs(context, id) > 0:return false
+	var price := Heirlooms.tier_price(_tier_heirlooms, id)
+	if price < 0 or _temper < price:
+		return false
+	_temper -= price
+	_record(price)
+	_tier_heirlooms[id] = Heirlooms.level(_tier_heirlooms, id) + 1
+	context.changed()
 	return true
 
 func buy_great(context:Context, id: String) -> bool:
@@ -179,9 +205,10 @@ func restore(saved_data:Variant,context:Context)->bool:
 		if not context.restore_bench(d.get("bench")):return false
 	# Optional. What cannot be read in it is left out, and refunded below.
 	var great := Heirlooms.restore_great(d.get("great_heirlooms") if int(d.version) > 5 else null)
+	var tiers := Heirlooms.restore_tiers(d.get("tier_heirlooms") if int(d.version) > 5 else null)
 	# Without the Bench its Temper cannot be told apart, so nothing is refunded.
 	var bench_cost: int = context.number("bench_spent", "", -1)
-	var cost: int = Heirlooms.spent(owned) + Heirlooms.great_spent(great) + maxi(0, bench_cost)
+	var cost: int = Heirlooms.spent(owned) + Heirlooms.great_spent(great) + Heirlooms.tier_spent(tiers) + maxi(0, bench_cost)
 	var refund: int = 0
 	var paid: int = cost # A save from before the record was kept paid today's prices.
 	if int(d.version) > 5 and Saved.whole(d.get("temper_paid"),0,Saved.HELD_MAX):
@@ -194,6 +221,7 @@ func restore(saved_data:Variant,context:Context)->bool:
 	_paid = paid
 	_heirlooms = owned
 	_great_heirlooms = great
+	_tier_heirlooms = tiers
 	return true
 
 static func _counter(value:Variant)->bool:
@@ -203,6 +231,8 @@ func paid()->int:return _paid
 func reforges()->int:return _reforges
 func heirlooms()->Dictionary:return _heirlooms.duplicate(true)
 func great_heirlooms()->Dictionary:return _great_heirlooms.duplicate(true)
+func tier_heirlooms()->Dictionary:return _tier_heirlooms.duplicate(true)
+func tier_percent(kind:String)->int:return Heirlooms.tier_percent(_tier_heirlooms,kind)
 func heirloom_seed()->int:return _heirloom_seed
 # For things bought for good outside this owner (the Bench).
 func take_temper(amount:int)->bool:
@@ -219,7 +249,10 @@ func set_seed(value:int)->bool:
 func bonus(id:String)->int:return Heirlooms.bonus(_heirlooms,id)
 func great_bonus(id:String)->int:return Heirlooms.great_bonus(_great_heirlooms,id)
 func encode()->Dictionary:
-	return {"temper":_temper,"temper_paid":_paid,"reforges":str(_reforges),"heirlooms":_heirlooms.duplicate(true),"great_heirlooms":_great_heirlooms.duplicate(true),"heirloom_seed":_heirloom_seed}
+	var saved := {"temper":_temper,"temper_paid":_paid,"reforges":str(_reforges),"heirlooms":_heirlooms.duplicate(true),"great_heirlooms":_great_heirlooms.duplicate(true),"heirloom_seed":_heirloom_seed}
+	if not _tier_heirlooms.is_empty():
+		saved["tier_heirlooms"] = _tier_heirlooms.duplicate(true)
+	return saved
 func unlocked(context:Context)->bool:
 	return context.flag("automation") or context.number("player_level")>=PrestigeBalance.gate_level or context.number("best_level")>=PrestigeBalance.gate_level or context.number("best_floor")>=UnlocksBalance.LEGACY_REFORGE_SCREEN_FLOOR or _reforges>0 or _temper>0 or not _heirlooms.is_empty()
 func advance(_ticks:int)->bool:return false

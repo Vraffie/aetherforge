@@ -1383,3 +1383,18 @@ armour of the one before, and each win pays the guardian's usual bars. Clearing 
 rank of all ten raises the player level limit by 10, to at most 100. Ranks are
 kept through a Reforge and never close a floor. A save without a rank loads as it
 did before. All rank numbers are placeholders.
+
+## 2026-12-04: Temper curve and Heirloom tiers
+
+Above the Reforge level gate, Temper pay now doubles every 10 player levels
+instead of rising in a straight line: 8 at level 15, 22 at 30, 128 at 55 and
+2,896 at 100. This replaces the straight line described earlier in this file.
+Temper already earned and the saved Temper numbers are unchanged. Unspent Temper
+is cut at 1,000,000,000,000 and never refuses a save.
+
+Three further Heirloom tiers (second, third and fourth casting) of five
+Heirlooms each open after guardian ranks 2, 4 and 6, for 500, 4,000 and 30,000
+Temper. Their levels multiply pickaxe damage, ore from rocks, XP from rocks,
+automaton damage or Cogs, each tier on its own, so later tiers do not shrink
+earlier ones. Opened tiers are kept through a Reforge. All curve and tier
+numbers are placeholders.

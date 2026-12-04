@@ -38,7 +38,7 @@ const POLICIES: Dictionary = {
 	"bursts": {"think": 5, "taps": 2, "auto_taps": 1, "every": 600, "burst": 120},
 }
 # Actions that count as a purchase or decision the player would notice.
-const NOTICED: Array[String] = ["buy_upgrade", "upgrade_defense", "buy_automaton", "upgrade_automata", "buy_shell", "buy_skill", "start_research", "survey_vein", "carve_vein", "buy_gear", "fill_contract", "buy_lode_upgrade", "buy_bench", "raise_power", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "reforge", "research_auto_mine", "challenge_guardian"]
+const NOTICED: Array[String] = ["buy_upgrade", "upgrade_defense", "buy_automaton", "upgrade_automata", "buy_shell", "buy_skill", "start_research", "survey_vein", "carve_vein", "buy_gear", "fill_contract", "buy_lode_upgrade", "buy_bench", "raise_power", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "buy_tier_heirloom", "reforge", "research_auto_mine", "challenge_guardian"]
 
 var game
 var s
@@ -218,6 +218,17 @@ func _spend_temper() -> void:
 		if cost >= 0 and (cheapest == "" or cost < price):
 			cheapest = id
 			price = cost
+	# A later Heirloom is bought when it costs no more than that.
+	var rules = load("res://domains/prestige/heirlooms.gd")
+	var later := ""
+	var later_price := -1
+	for id in PrestigeBalance.tier_heirlooms:
+		var cost: int = rules.tier_price(s.prestige.tier_heirlooms(), id)
+		if cost >= 0 and s.guardians.rank() >= PrestigeBalance.heirloom_tiers[PrestigeBalance.tier_heirlooms[id].tier].gate_rank and (later == "" or cost < later_price):
+			later = id
+			later_price = cost
+	if later != "" and (cheapest == "" or later_price <= price) and _act("buy_tier_heirloom", {"id": later}):
+		return
 	# A Great Heirloom is bought when it costs no more than that.
 	var great: Dictionary = PrestigeBalance.great_heirlooms
 	if Game.ACTIONS.has("buy_great_heirloom"):
@@ -400,7 +411,7 @@ func _mark(milestones: Dictionary, id: String, reached: bool) -> void:
 
 func _snapshot() -> Dictionary:
 	var great: Variant = s.prestige.great_heirlooms()
-	var out := {"deepest": s.mining.deepest(), "best_floor": s.best_floor(), "pickaxe": s.mining.damage(), "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count(), "guardians": s.guardians.beaten(), "reforges": s.prestige.reforges(), "temper": s.prestige.temper(), "heirlooms": s.prestige.heirlooms().duplicate(), "marks": s.bastion.marks(), "bastion_best": s.bastion.best().duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power(), "workshop": s.bastion.workshop().duplicate(), "research": s.research.state_view().done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power(), "speed": s.automata.speed(), "reach": s.automata.reach()}, "mining_levels": s.mining.levels().duplicate(), "cogs": s.automata.cogs(), "skills": s.skills.owned(), "bench": s.bench.levels().duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
+	var out := {"deepest": s.mining.deepest(), "best_floor": s.best_floor(), "pickaxe": s.mining.damage(), "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count(), "guardians": s.guardians.beaten(), "guardian_rank": s.guardians.rank(), "tier_heirlooms": s.prestige.tier_heirlooms(), "reforges": s.prestige.reforges(), "temper": s.prestige.temper(), "heirlooms": s.prestige.heirlooms().duplicate(), "marks": s.bastion.marks(), "bastion_best": s.bastion.best().duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power(), "workshop": s.bastion.workshop().duplicate(), "research": s.research.state_view().done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power(), "speed": s.automata.speed(), "reach": s.automata.reach()}, "mining_levels": s.mining.levels().duplicate(), "cogs": s.automata.cogs(), "skills": s.skills.owned(), "bench": s.bench.levels().duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
 	return out
 
 # --- Bastion tiers ------------------------------------------------------------

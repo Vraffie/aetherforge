@@ -169,10 +169,10 @@ func show_state(s) -> void:
 		"waves": str(s.bastion.cleared_waves()), "runs": str(s.bastion.run_serial()), "marks": str(statistics.marks),
 		"feats": of(goals.state_view().feats.size(), Goals.ACHIEVEMENTS.size()), "trials": of(goals.state_view().passed.size(), Goals.TRIALS.size()), "mastery": of(mastered, steps),
 		"tasks": str(goals.measure(s, "tasks")), "contracts": str(goals.state_view().contracts), "finds": of(finds, items),
-		"reforges": str(s.prestige.reforges()), "heirlooms": str(s.prestige.heirlooms().size() + s.prestige.great_heirlooms().size()),
+		"reforges": str(s.prestige.reforges()), "heirlooms": str(s.prestige.heirlooms().size() + s.prestige.great_heirlooms().size() + s.prestige.tier_heirlooms().size()),
 		"temper_earned": str(statistics.temper), "temper_best": "None yet" if statistics.best_temper == 0 else str(statistics.best_temper),
 		"fastest": "None yet" if statistics.fastest == 0 else span(statistics.fastest / TICKS_PER_SECOND),
-		"temper": str(Heirlooms.spent(s.prestige.heirlooms()) + Heirlooms.great_spent(s.prestige.great_heirlooms()) + s.bench.spent()),
+		"temper": str(Heirlooms.spent(s.prestige.heirlooms()) + Heirlooms.great_spent(s.prestige.great_heirlooms()) + Heirlooms.tier_spent(s.prestige.tier_heirlooms()) + s.bench.spent()),
 	})
 	for id in shown:
 		values[id].text = shown[id]

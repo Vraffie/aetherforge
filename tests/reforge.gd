@@ -90,13 +90,13 @@ func _gate() -> void:
 	check(not offer.available and offer.temper_gain == 0, "locked below player level 15")
 	var before: String = Save.new().encode(s, 1)
 	check(not Reforge.apply(s, offer.revision) and Save.new().encode(s, 1) == before, "locked apply changes nothing")
-	check(Reforge.temper_for(15, {}) == 8 and Reforge.temper_for(30, {}) == 16 and Reforge.temper_for(1, {}) == 0 and Reforge.temper_for(14, {}) == 0, "pay at the level gate and anchor")
+	check(Reforge.temper_for(15, {}) == 8 and Reforge.temper_for(30, {}) == 22 and Reforge.temper_for(1, {}) == 0 and Reforge.temper_for(14, {}) == 0, "pay at the level gate and anchor")
 	for deeper in range(16, 31):
 		check(Reforge.temper_for(deeper, {}) >= Reforge.temper_for(deeper - 1, {}), "level %d never pays less" % deeper)
-	check(Reforge.temper_for(15, {"quench": 1}) == 9 and Reforge.temper_for(24, {"quench": 1}) == 14 and Reforge.temper_for(30, {"quench": 10}) == 32 and Reforge.temper_for(14, {"quench": 10}) == 0, "Quench Stone raises the pay, rounded up")
-	check(Reforge.temper_for(30, {"quench": 10}, {"anvil": 5}) == 40 and Reforge.temper_for(15, {}, {"anvil": 1}) == 9, "the Anvil adds to it")
-	check(Reforge.most_per_reforge() == 133, "largest single payment")
-	check(Reforge.next_level(15, {}, {}) == 17 and Reforge.next_level(30, {}, {}) == 32 and Reforge.next_level(3, {}, {}) == 17, "the next player level that pays more")
+	check(Reforge.temper_for(15, {"quench": 1}) == 9 and Reforge.temper_for(24, {"quench": 1}) == 16 and Reforge.temper_for(30, {"quench": 10}) == 44 and Reforge.temper_for(14, {"quench": 10}) == 0, "Quench Stone raises the pay, rounded up")
+	check(Reforge.temper_for(30, {"quench": 10}, {"anvil": 5}) == 55 and Reforge.temper_for(15, {}, {"anvil": 1}) == 9, "the Anvil adds to it")
+	check(Reforge.most_per_reforge() == 7240, "largest single payment")
+	check(Reforge.next_level(15, {}, {}) == 17 and Reforge.next_level(30, {}, {}) == 31 and Reforge.next_level(3, {}, {}) == 17, "the next player level that pays more")
 
 # Exercise the same domain actions used by the UI from a fresh game.
 # With a fixed Heirloom seed, a repeat run must produce the same saved state.

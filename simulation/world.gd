@@ -466,7 +466,7 @@ static func mining_notify(s,kind:String,event:Dictionary)->void:
 	s.geodes.record_rock(s.prestige.heirloom_seed())
 	s.lodes.collect(s.prestige.heirloom_seed(),event.index,s.lode_percent())
 	s.veins.collect(s.prestige.heirloom_seed(),tier)
-	var gained:int=ProgressionBalance.rock_xp[tier]*(PlayerLevel.POINT+10*event.study)*s._research_percent("xp")/100*(100+s.market.bonus("xp"))/100*(100+s.bench.bonus("lessons"))/100*(100+s.veins.bonus("xp"))/100
+	var gained:int=ProgressionBalance.rock_xp[tier]*(PlayerLevel.POINT+10*event.study)*s._research_percent("xp")/100*(100+s.market.bonus("xp"))/100*(100+s.bench.bonus("lessons"))/100*(100+s.veins.bonus("xp"))/100*s.prestige.tier_percent("xp")/100
 	s.gain_xp(gained*(100+s.ventures.bonus("xp"))/100*(100+s.ventures.farm.effect("xp"))/100*event.xp_bonus/100)
 	s.stats.add("ore",event.ore)
 	s.ventures.event(s,"rock")
@@ -509,6 +509,7 @@ static func prestige_fact(s,key:String,id:String)->Variant:
 		"bench_price":return s.bench.price(id) if s.bench!=null else -1
 		"bench_level":return s.bench.level(id) if s.bench!=null else 0
 		"bench_ready":return s.bench!=null
+		"guardian_rank":return s.guardians.rank() if s.guardians!=null else 0
 		"bench_spent":return s.bench.spent() if s.bench!=null else 0
 		"bench_due":return s.clock!=null and s.bench!=null and s.xp!=null and s.bench.due(s.clock.total(),s.player_level())
 		"crew_power":return s.automata.power() if s.automata!=null else 0
@@ -573,7 +574,14 @@ static func completion_facts(s)->Dictionary:
 static func completion_areas(s)->Array[Dictionary]:return create_completion().areas(completion_facts(s))
 
 static func save_snapshot(s,timestamp:int)->Dictionary:
-	return {"version":SaveContent.VERSION,"crit":{"rolls":str(s.mining.crit().rolls),"dry":s.mining.crit().dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.prestige.temper(),"temper_paid":s.prestige.paid(),"heirlooms":s.prestige.heirlooms(),"great_heirlooms":s.prestige.great_heirlooms(),"heirloom_seed":s.prestige.heirloom_seed(),"reforges":str(s.prestige.reforges()),"tree":s.skills.encode(),"automata":save_encode_automata(s.automata),"levels":s.mining.levels().merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction(),"marks":str(s.bastion.marks()),"power":s.bastion.power(),"automation_unlocked":s.mining.automation_unlocked(),"saved_at":str(timestamp),"floor":s.mining.floor_number(),"nodes":s.mining.nodes().map(SaveLarge.to_text),"ores":SaveContent.counters(s.mining.ores()),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.mining.damage(),"auto":s.mining.auto_enabled(),"auto_ticks":s.mining.auto_ticks(),"chests":s.chests.encode(),"deepest":s.mining.deepest(),"repeat":s.mining.repeating(),"respawn_ticks":mini(s.mining.respawn_ticks(),s.respawn_delay()-1),"defense":s.bastion.encode_defense(),"bastion_runtime":SaveRunCodec.encode(s.bastion)}
+	return _save_extras(s,{"version":SaveContent.VERSION,"crit":{"rolls":str(s.mining.crit().rolls),"dry":s.mining.crit().dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.prestige.temper(),"temper_paid":s.prestige.paid(),"heirlooms":s.prestige.heirlooms(),"great_heirlooms":s.prestige.great_heirlooms(),"heirloom_seed":s.prestige.heirloom_seed(),"reforges":str(s.prestige.reforges()),"tree":s.skills.encode(),"automata":save_encode_automata(s.automata),"levels":s.mining.levels().merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction(),"marks":str(s.bastion.marks()),"power":s.bastion.power(),"automation_unlocked":s.mining.automation_unlocked(),"saved_at":str(timestamp),"floor":s.mining.floor_number(),"nodes":s.mining.nodes().map(SaveLarge.to_text),"ores":SaveContent.counters(s.mining.ores()),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.mining.damage(),"auto":s.mining.auto_enabled(),"auto_ticks":s.mining.auto_ticks(),"chests":s.chests.encode(),"deepest":s.mining.deepest(),"repeat":s.mining.repeating(),"respawn_ticks":mini(s.mining.respawn_ticks(),s.respawn_delay()-1),"defense":s.bastion.encode_defense(),"bastion_runtime":SaveRunCodec.encode(s.bastion)})
+
+# Keys that are only written once there is something to say.
+static func _save_extras(s,saved:Dictionary)->Dictionary:
+	var later:Dictionary = s.prestige.tier_heirlooms()
+	if not later.is_empty():
+		saved["tier_heirlooms"] = later
+	return saved
 
 static func save_restore_state(d:Dictionary,factory:Callable)->Dictionary:
 	# Versions 1 and 2 had ten floors, a pickaxe cap of 20 and softer deep rock.
@@ -1242,7 +1250,9 @@ static func session_extra_cap(s) -> int:
 	return CoordSkillTree.pick(s.skills, "patterns", CoordSkillTree.PATTERNS_LEVELS, 0)
 
 static func session__heirloom_percent(s,id: String) -> int:
-	return 100 + CoordHeirlooms.bonus(s.prestige.heirlooms(), id)
+	var kind: String = {"maul": "damage", "compass": "ore", "spring": "crew", "ledger": "cogs"}.get(id, "")
+	var percent: int = 100 + CoordHeirlooms.bonus(s.prestige.heirlooms(), id)
+	return percent if kind == "" else percent * s.prestige.tier_percent(kind) / 100
 
 static func session_set_auto_reforge(s,on: bool, player_level: int, minutes: int) -> bool:
 	if s.clock==null:return false
@@ -1250,6 +1260,9 @@ static func session_set_auto_reforge(s,on: bool, player_level: int, minutes: int
 
 static func session_buy_bench(s,id:String)->bool:
 	return s.bench.buy(id,bench_gate(s,id),bench_currency(s))
+
+static func session_buy_tier_heirloom(s,id: String) -> bool:
+	return CoordHeirlooms.buy_tier(s,id)
 
 static func session_buy_great_heirloom(s,id: String) -> bool:
 	return CoordHeirlooms.buy_great(s,id)

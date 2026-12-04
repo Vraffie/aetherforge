@@ -27,6 +27,16 @@ static func great_spent(great: Dictionary) -> int:
 	return Content.great_spent(great)
 static func restore_great(saved: Variant) -> Dictionary:
 	return Content.restore_great(saved)
+static func tier_price(owned: Dictionary, id: String) -> int:
+	return Content.tier_price(owned,id)
+static func tier_count(owned: Dictionary, tier: int) -> int:
+	return Content.tier_count(owned,tier)
+static func tier_spent(owned: Dictionary) -> int:
+	return Content.tier_spent(owned)
+static func tier_percent(owned: Dictionary, kind: String) -> int:
+	return Content.tier_percent(owned,kind)
+static func buy_tier(s, id: String) -> bool:
+	return s.prestige.buy_tier(s.prestige_context(),id)
 static func locked(owned: Dictionary) -> Array[String]:
 	return Content.locked(owned)
 static func unlock_price(owned: Dictionary) -> int:

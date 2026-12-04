@@ -1,6 +1,9 @@
 extends SceneTree
 const Probe=preload("res://tools/component_probe.gd")
 func _initialize() -> void:
+	# These traces compare behavior across the component split, so they keep the
+	# pay curve they were recorded with. tests/reforge_curve.gd covers today's.
+	preload("res://content/balance/prestige.gd").pay_curve="linear"
 	var fixture: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/component-statistics-before.json"))
 	var failures: Array[String]=[]
 	var chests_fixture: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/component-chests-before.json"))

@@ -12,8 +12,9 @@ func check(ok: bool, message: String) -> void:
 func at_level(s, value: int) -> void:
 	s.xp.restore(Level.total_for(value))
 func _initialize() -> void:
-	for pair in [[1,0],[14,0],[15,8],[20,10],[25,13],[30,16],[40,21],[55,29],[100,53]]:
-		check(Reforge.base_gain(pair[0])==pair[1] and Reforge.base_gain(pair[0],true)==pair[1],"approved pay at level %d" % pair[0])
+	# Level, a later Reforge, the first one.
+	for pair in [[1,0,0],[14,0,0],[15,8,8],[20,11,10],[25,16,13],[30,22,16],[40,45,32],[55,128,90],[100,2896,2048]]:
+		check(Reforge.base_gain(pair[0])==pair[1] and Reforge.base_gain(pair[0],true)==pair[2],"approved pay at level %d" % pair[0])
 	var s=Session.new()
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
@@ -37,13 +38,13 @@ func _initialize() -> void:
 	at_level(s,30)
 	var page=Page.new()
 	page.show_state(s)
-	check(page.offer_label.text.contains("player level, 30") and page.offer_label.text.contains("Level 32 would pay 17"),"preview explains level and next reward")
+	check(page.offer_label.text.contains("player level, 30") and page.offer_label.text.contains("Level 31 would pay 17"),"preview explains level and next reward")
 	at_level(s,55)
 	page.show_state(s)
 	check(page.offer_label.text.contains("Current level limit: 55"),"hypothetical next payout explains current level cap")
 	page.free()
-	check(Reforge.next_level(55,{}, {})==57 and Reforge.next_level(100,{}, {})==0,"next reward continues beyond current guardian cap")
-	check(Reforge.temper_for(55,{"quench":10},{"anvil":5})==73 and Reforge.most_per_reforge()==133,"bonuses and maximum saved-level payout")
+	check(Reforge.next_level(55,{}, {})==56 and Reforge.next_level(100,{}, {})==0,"next reward continues beyond current guardian cap")
+	check(Reforge.temper_for(55,{"quench":10},{"anvil":5})==320 and Reforge.most_per_reforge()==7240,"bonuses and maximum saved-level payout")
 	# A fixture captured with the unchanged floor-era implementation, not a real save.
 	var raw=FileAccess.get_file_as_string("res://tests/fixtures/reforge-floor-era.json")
 	var envelope: Dictionary=JSON.parse_string(raw)
@@ -79,7 +80,7 @@ func _initialize() -> void:
 	preload("res://tests/component_fixture.gd").guardians(high.guardians,{"beaten":10})
 	preload("res://tests/component_fixture.gd").bastion_path(high.bastion,"best",[0],1)
 	at_level(high,100)
-	check(Reforge.apply(high,Reforge.revision(high)) and high.prestige.temper()==53,"a retained level-100 run earns the new payout")
+	check(Reforge.apply(high,Reforge.revision(high)) and high.prestige.temper()==2048,"a retained level-100 run earns the new payout")
 	var high_raw: String=codec.encode(high,100)
 	var high_loaded: Dictionary=codec.decode(high_raw)
 	check(not high_loaded.is_empty() and codec.encode(high_loaded.session,100)==high_raw,"new earnings above the old save ceiling round-trip")
