@@ -11,6 +11,8 @@ var body: VBoxContainer
 var heading: Label
 
 func _init(title: String = "", color: Color = Palette.TEAL) -> void:
+	# A finger dragging on a card still scrolls the page behind it.
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	accent = color
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var slot := Bevel.new(Palette.SLATE.lerp(color, 0.1), 2.0)

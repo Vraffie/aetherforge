@@ -20,6 +20,7 @@ const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Palette = preload("res://art/palette.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
+const ContentCard = preload("res://ui/content_card.gd")
 const BUYS_SHOWN: int = 4 # Purchases named in the preview before "and more".
 var reforge_tab: Button
 var heirloom_tab: Button
@@ -100,16 +101,15 @@ func _build_reforge() -> void:
 	reforge_view = _view()
 	# The text scrolls if it must, so the buttons never push the tabs off screen.
 	var text := _scrolling_list(reforge_view, 8)
-	temper_label = _text(text, "", 14)
-	offer_label = _text(text, "", 16)
-	buys_label = _text(text, "", 14)
-	var lose := _text(text, "You lose", 16)
-	lose.add_theme_color_override("font_color", Palette.AMBER)
-	losing_label = _text(text, "", 14)
-	_list(text, Reforge.reset_text(), "–")
-	var keep := _text(text, "You keep", 16)
-	keep.add_theme_color_override("font_color", Palette.TEAL)
-	_list(text, Reforge.kept_text(), "+")
+	var offer := ContentCard.add(text, "This Reforge", Palette.EMBER)
+	temper_label = _text(offer, "", 14)
+	offer_label = _text(offer, "", 16)
+	buys_label = _text(offer, "", 14)
+	var lose := ContentCard.add(text, "You lose", Palette.AMBER)
+	losing_label = _text(lose, "", 14)
+	_list(lose, Reforge.reset_text(), "–")
+	var keep := ContentCard.add(text, "You keep", Palette.TEAL)
+	_list(keep, Reforge.kept_text(), "+")
 	notice_label = _text(text, "", 14)
 	notice_label.visible = false
 	start_button = _make_button(reforge_view, _arm)
@@ -137,21 +137,22 @@ func _build_heirlooms() -> void:
 	news_label.add_theme_color_override("font_color", Palette.TEAL)
 	news_label.visible = false
 	var list := _scrolling_list(heirloom_view, 6)
+	var plain := ContentCard.add(list, "Heirlooms", Palette.AMBER)
 	for id in PrestigeBalance.heirlooms:
-		rows[id] = _build_row(list, id, func(): upgrade_requested.emit(id))
-	_text(list, "Great Heirlooms", 16).add_theme_color_override("font_color", Palette.TEAL)
-	great_note = _text(list, "", 14)
+		rows[id] = _build_row(plain, id, func(): upgrade_requested.emit(id))
+	var great := ContentCard.add(list, "Great Heirlooms", Palette.VIOLET)
+	great_note = _text(great, "", 14)
 	great_note.add_theme_color_override("font_color", Palette.TEXT_DIM)
 	for id in PrestigeBalance.great_heirlooms:
-		great_rows[id] = _build_row(list, id, func(): great_requested.emit(id))
+		great_rows[id] = _build_row(great, id, func(): great_requested.emit(id))
 	for tier in PrestigeBalance.heirloom_tiers:
-		_text(list, PrestigeBalance.heirloom_tiers[tier].title, 16).add_theme_color_override("font_color", Palette.TEAL)
-		tier_notes[tier] = _text(list, "", 14)
+		var group := ContentCard.add(list, PrestigeBalance.heirloom_tiers[tier].title, Palette.TEAL)
+		tier_notes[tier] = _text(group, "", 14)
 		tier_notes[tier].add_theme_color_override("font_color", Palette.TEXT_DIM)
 		for id in PrestigeBalance.tier_heirlooms:
 			var entry: Dictionary = PrestigeBalance.tier_heirlooms[id]
 			if entry.tier == tier:
-				tier_rows[id] = _build_row(list, id, func(): tier_requested.emit(id), KIND_ICONS[entry.kind])
+				tier_rows[id] = _build_row(group, id, func(): tier_requested.emit(id), KIND_ICONS[entry.kind])
 
 func _build_bench() -> void:
 	bench_view = _view()
@@ -162,27 +163,27 @@ func _build_bench() -> void:
 	bench_label = _text(held, "", 18)
 	bench_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var list := _scrolling_list(bench_view, 6)
+	var tools := ContentCard.add(list, "Bench", Palette.AMBER)
 	for id in PrestigeBalance.bench:
-		_build_bench_row(list, id)
-	var heading := _text(list, "Automatic Reforge", 16)
-	heading.add_theme_color_override("font_color", Palette.TEAL)
-	auto_status = _text(list, "", 14)
+		_build_bench_row(tools, id)
+	var automatic := ContentCard.add(list, "Automatic Reforge", Palette.TEAL)
+	auto_status = _text(automatic, "", 14)
 	auto_toggle = CheckButton.new()
 	auto_toggle.text = "Reforge automatically"
 	auto_toggle.custom_minimum_size.y = 48
 	auto_toggle.mouse_filter = Control.MOUSE_FILTER_PASS
 	auto_toggle.toggled.connect(func(on: bool): auto_requested.emit(on, auto_level, auto_wait))
-	list.add_child(auto_toggle)
+	automatic.add_child(auto_toggle)
 	var floors := HBoxContainer.new()
 	floors.add_theme_constant_override("separation", 8)
-	list.add_child(floors)
+	automatic.add_child(floors)
 	lower_button = _setting_button(floors, "–", func(): auto_requested.emit(auto_toggle.button_pressed, auto_level - 1, auto_wait))
 	level_label = _text(floors, "", 14)
 	level_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	higher_button = _setting_button(floors, "+", func(): auto_requested.emit(auto_toggle.button_pressed, auto_level + 1, auto_wait))
-	wait_button = _setting_button(list, "", func(): auto_requested.emit(auto_toggle.button_pressed, auto_level, Bench.WAITS[(Bench.WAITS.find(auto_wait) + 1) % Bench.WAITS.size()]))
-	var note := _text(list, "It is the same Reforge as the button, so you lose and keep the same things, and it cannot be undone. It never runs while the game is closed. Switching it on or changing a setting restarts the wait.", 14)
+	wait_button = _setting_button(automatic, "", func(): auto_requested.emit(auto_toggle.button_pressed, auto_level, Bench.WAITS[(Bench.WAITS.find(auto_wait) + 1) % Bench.WAITS.size()]))
+	var note := _text(automatic, "It is the same Reforge as the button, so you lose and keep the same things, and it cannot be undone. It never runs while the game is closed. Switching it on or changing a setting restarts the wait.", 14)
 	note.add_theme_color_override("font_color", Palette.TEXT_DIM)
 
 func _setting_button(parent: Control, words: String, action: Callable) -> Button:
