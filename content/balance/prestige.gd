@@ -3,11 +3,8 @@ extends RefCounted
 # change single numbers for one run: set=prestige.name:value. Change a table by
 # editing it here. Changing a number never takes anything owned.
 #
-# NOT YET SAFE TO CHANGE in a released game: the pay numbers, every Heirloom and
-# Bench price, and a lower "max" on the Temper items. The save check adds up the
-# Temper a save has spent at today's prices and compares it with what its
-# Reforges could have paid at today's rates, so a change can reject a real save.
-# That ends when saves keep their own Temper record.
+# Prices and pay may change in a released game. A save keeps the Temper it paid:
+# a lower price refunds the difference, a higher price takes nothing back.
 
 # --- tunable: Reforge pay -----------------------------------------------------
 
@@ -65,9 +62,8 @@ static var bench: Dictionary = {
 }
 
 # --- Historical save bounds: frozen, not tunable ------------------------------
-# Floor-era saves could legitimately earn these amounts per Reforge.
+# What a version 5 save could earn per Reforge.
 const LEGACY_BASE_PAY_CEILING: int = 16
-const LEGACY_BONUSED_PAY_CEILING: int = 40
 # Initial target for level-based automatic Reforge; existing floor settings migrate numerically.
 const LEGACY_AUTO_FLOOR_LOW: int = 15
 const LEGACY_AUTO_FLOOR_HIGH: int = 30

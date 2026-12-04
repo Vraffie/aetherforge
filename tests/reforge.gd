@@ -291,10 +291,15 @@ func _saves() -> void:
 		check(back.prestige.temper() == 5 and back.prestige.heirlooms() == s.prestige.heirlooms() and back.prestige.heirloom_seed() == 11 and typeof(back.prestige.heirlooms().maul) == TYPE_INT, "Temper and Heirlooms restored")
 		check(back.strike_damage() == s.strike_damage() and back.mining.ore_percent() == s.mining.ore_percent() and back.refinery.duration() == s.refinery.duration(), "effects restored")
 	var data: Dictionary = JSON.parse_string(raw)
-	for broken in [["temper", -1], ["temper", Reforge.most_per_reforge()], ["temper", 1.5], ["temper", "1"], ["reforges", "0"], ["reforges", "11"], ["reforges", "-1"], ["reforges", 1], ["heirlooms", []], ["heirlooms", {"compass": 1}], ["heirlooms", {"maul": 21}], ["heirlooms", {"maul": 0}], ["heirlooms", {"maul": 1.5}], ["heirlooms", {"maul": 1, "nope": 1}], ["heirlooms", {"maul": 20}], ["heirloom_seed", -1], ["heirloom_seed", 1.5]]:
+	for broken in [["temper", -1], ["temper", 1.5], ["temper", "1"], ["reforges", "-1"], ["reforges", 1], ["heirlooms", []], ["heirlooms", {"compass": 1}], ["heirlooms", {"maul": 0}], ["heirlooms", {"maul": 1.5}], ["heirlooms", {"maul": 1, "nope": 1}], ["heirloom_seed", -1], ["heirloom_seed", 1.5]]:
 		var copy := data.duplicate(true)
 		copy[broken[0]] = broken[1]
 		check(codec.decode(JSON.stringify(copy)).is_empty(), "rejects bad %s %s" % broken)
+	# More than these Reforges could pay at today's rates is not damage.
+	for odd in [["temper", Reforge.most_per_reforge() * 5], ["reforges", "0"], ["heirlooms", {"maul": 21}]]:
+		var copy := data.duplicate(true)
+		copy[odd[0]] = odd[1]
+		check(not codec.decode(JSON.stringify(copy)).is_empty(), "loads %s %s" % odd)
 	for key in ["temper", "heirlooms", "heirloom_seed", "reforges"]:
 		var missing := data.duplicate(true)
 		missing.erase(key)
@@ -376,13 +381,14 @@ func _great_saves() -> void:
 	var data: Dictionary = JSON.parse_string(raw)
 	var older := data.duplicate(true)
 	older.erase("great_heirlooms")
+	older.erase("temper_paid")
 	var plain: Dictionary = codec.decode(JSON.stringify(older))
 	check(not plain.is_empty() and plain.session.prestige.great_heirlooms().is_empty() and plain.session.prestige.temper() == s.prestige.temper(), "a save without them loads")
-	for bad in [[], 7, "x", {"nope": 1}, {"anvil": 0}, {"anvil": 99}, {"anvil": 1.5}, {"anvil": "1"}]:
+	for bad in [[], 7, "x", {"nope": 1}, {"anvil": 0}, {"anvil": 1.5}, {"anvil": "1"}]:
 		var copy := data.duplicate(true)
 		copy.great_heirlooms = bad
 		var kept: Dictionary = codec.decode(JSON.stringify(copy))
-		check(not kept.is_empty() and kept.session.prestige.great_heirlooms().is_empty() and kept.session.prestige.temper() == s.prestige.temper(), "left out, not refused: %s" % [bad])
+		check(not kept.is_empty() and kept.session.prestige.great_heirlooms().is_empty() and kept.session.prestige.temper() == s.prestige.temper() + Heirlooms.great_spent(s.prestige.great_heirlooms()), "left out and refunded, not refused: %s" % [bad])
 	var mixed := data.duplicate(true)
 	mixed.great_heirlooms = {"anvil": 1, "wedge": -3}
 	var some: Dictionary = codec.decode(JSON.stringify(mixed))
@@ -391,15 +397,16 @@ func _great_saves() -> void:
 	rich.reforges = "1"
 	rich.great_heirlooms = {"anvil": 5, "wedge": 5, "dowser": 5, "lantern": 2}
 	var trimmed: Dictionary = codec.decode(JSON.stringify(rich))
-	check(not trimmed.is_empty() and trimmed.session.prestige.great_heirlooms().is_empty(), "more than the Reforges paid is left out")
+	check(not trimmed.is_empty() and trimmed.session.prestige.great_heirlooms() == {"anvil": 5, "wedge": 5, "dowser": 5, "lantern": 2}, "what is owned is kept, whatever the Reforges paid")
 	# A save made when a Reforge paid less keeps everything it holds.
 	var thrifty := data.duplicate(true)
 	thrifty.erase("great_heirlooms")
+	thrifty.erase("temper_paid")
 	thrifty.reforges = "40"
 	thrifty.temper = 3
 	thrifty.heirlooms = {"maul": 3, "compass": 2}
 	var kept_all: Dictionary = codec.decode(JSON.stringify(thrifty))
-	check(kept_all.is_empty(), "less Temper than one per Reforge is still refused")
+	check(not kept_all.is_empty() and kept_all.session.prestige.heirlooms() == {"maul": 3, "compass": 2}, "less Temper than one per Reforge loads too")
 	thrifty.reforges = "12"
 	kept_all = codec.decode(JSON.stringify(thrifty))
 	check(not kept_all.is_empty() and kept_all.session.prestige.temper() == 3 and kept_all.session.prestige.heirlooms() == {"maul": 3, "compass": 2}, "an older save keeps what it has")

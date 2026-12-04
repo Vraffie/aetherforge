@@ -12,6 +12,8 @@ const TEMPER_MAX=Rules.TEMPER_MAX
 const COUNT_MAX=Rules.COUNT_MAX
 const RESET=Rules.RESET
 var _temper:int=0
+# Temper that went into what is owned, at the prices it was bought for.
+var _paid:int=0
 var _reforges:int=0
 var _heirlooms:Dictionary={}
 var _great_heirlooms:Dictionary={}
@@ -114,6 +116,7 @@ func buy_great(context:Context, id: String) -> bool:
 	if price < 0 or _temper < price:
 		return false
 	_temper -= price
+	_record(price)
 	_great_heirlooms[id] = Heirlooms.level(_great_heirlooms, id) + 1
 	context.changed()
 	return true
@@ -127,6 +130,7 @@ func unlock(context:Context) -> String:
 		return ""
 	var id := Heirlooms.next_pick(_heirlooms, _heirloom_seed)
 	_temper -= price
+	_record(price)
 	_heirlooms[id] = 1
 	context.changed()
 	return id
@@ -139,11 +143,14 @@ func upgrade(context:Context, id: String) -> bool:
 	if price < 0 or _temper < price:
 		return false
 	_temper -= price
+	_record(price)
 	_heirlooms[id] += 1
 	context.changed()
 	return true
 
-# All Temper that went into what is owned.
+# A save is refused only for damage: wrong types, unknown ids, negative numbers.
+# Never for what things cost today. If what is owned now costs less than was paid
+# for it, the difference comes back as Temper. If it costs more, it is all kept.
 
 func restore(saved_data:Variant,context:Context)->bool:
 	if not saved_data is Dictionary:return false
@@ -155,36 +162,36 @@ func restore(saved_data:Variant,context:Context)->bool:
 	if count > Rules.COUNT_MAX:
 		return false
 	var held: Variant = d.get("temper")
-	var most: int = maxi(Rules.most_per_reforge(), PrestigeBalance.LEGACY_BONUSED_PAY_CEILING)
 	var owned: Dictionary = {}
 	if int(d.version) == 5:
+		# Version 5 paid Heat, within limits that are history and never change.
 		held = d.get("heat")
-		if not Saved.whole(held,0,Rules.HEAT_MAX):
+		if not Saved.whole(held,0,Rules.HEAT_MAX) or held < mini(count, Rules.HEAT_MAX) or held > count * PrestigeBalance.LEGACY_BASE_PAY_CEILING:
 			return false
-		most = PrestigeBalance.LEGACY_BASE_PAY_CEILING
 	else:
 		var saved: Variant = d.get("heirlooms")
-		if not Saved.whole(held,0,Rules.TEMPER_MAX) or not Heirlooms.valid(saved) or not Saved.whole(d.get("heirloom_seed"),0,Heirlooms.SEED_MAX):
+		if not Saved.whole(held,0,Saved.HELD_MAX) or not Heirlooms.valid(saved) or not Saved.whole(d.get("heirloom_seed"),0,Heirlooms.SEED_MAX):
 			return false
 		for id in saved:
 			owned[id] = int(saved[id])
 		if not context.can_restore_bench(d.get("bench")):return false
 		_heirloom_seed = int(d.heirloom_seed)
-		if not context.restore_bench(d.get("bench")):return false # Its Temper counts as spent.
-	var earned: int = int(held) + Heirlooms.spent(owned) + context.number("bench_spent")
-	# Optional. What is wrong in it, or could not have been paid for, is left out.
-	var saved_great: Variant = d.get("great_heirlooms", {}) if int(d.version) > 5 else {}
-	var great := Heirlooms.restore_great(saved_great)
-	var dropped: bool = not saved_great is Dictionary or great.size() != saved_great.size()
-	if earned + Heirlooms.great_spent(great) > count * most:
-		great = {}
-		dropped = true
-	earned += Heirlooms.great_spent(great)
-	# Temper that went into something left out cannot be counted.
-	if (earned < mini(count, Rules.HEAT_MAX) and not dropped) or earned > count * most:
-		return false
+		if not context.restore_bench(d.get("bench")):return false
+	# Optional. What cannot be read in it is left out, and refunded below.
+	var great := Heirlooms.restore_great(d.get("great_heirlooms") if int(d.version) > 5 else null)
+	# Without the Bench its Temper cannot be told apart, so nothing is refunded.
+	var bench_cost: int = context.number("bench_spent", "", -1)
+	var cost: int = Heirlooms.spent(owned) + Heirlooms.great_spent(great) + maxi(0, bench_cost)
+	var refund: int = 0
+	var paid: int = cost # A save from before the record was kept paid today's prices.
+	if int(d.version) > 5 and Saved.whole(d.get("temper_paid"),0,Saved.HELD_MAX):
+		paid = int(d.temper_paid)
+		if bench_cost >= 0 and paid > cost:
+			refund = paid - cost
+			paid = cost
 	_reforges = count
-	_temper = int(held)
+	_temper = mini(int(held) + refund, TEMPER_MAX)
+	_paid = paid
 	_heirlooms = owned
 	_great_heirlooms = great
 	return true
@@ -192,14 +199,19 @@ func restore(saved_data:Variant,context:Context)->bool:
 static func _counter(value:Variant)->bool:
 	return value is String and value.is_valid_int() and value.to_int()>=0 and str(value.to_int())==value
 func temper()->int:return _temper
+func paid()->int:return _paid
 func reforges()->int:return _reforges
 func heirlooms()->Dictionary:return _heirlooms.duplicate(true)
 func great_heirlooms()->Dictionary:return _great_heirlooms.duplicate(true)
 func heirloom_seed()->int:return _heirloom_seed
+# For things bought for good outside this owner (the Bench).
 func take_temper(amount:int)->bool:
 	if amount<0 or _temper<amount:return false
 	_temper-=amount
+	_record(amount)
 	return true
+func _record(amount:int)->void:
+	_paid=mini(_paid+amount,Saved.HELD_MAX)
 func set_seed(value:int)->bool:
 	if _heirloom_seed!=0 or value<1 or value>Heirlooms.SEED_MAX:return false
 	_heirloom_seed=value
@@ -207,7 +219,7 @@ func set_seed(value:int)->bool:
 func bonus(id:String)->int:return Heirlooms.bonus(_heirlooms,id)
 func great_bonus(id:String)->int:return Heirlooms.great_bonus(_great_heirlooms,id)
 func encode()->Dictionary:
-	return {"temper":_temper,"reforges":str(_reforges),"heirlooms":_heirlooms.duplicate(true),"great_heirlooms":_great_heirlooms.duplicate(true),"heirloom_seed":_heirloom_seed}
+	return {"temper":_temper,"temper_paid":_paid,"reforges":str(_reforges),"heirlooms":_heirlooms.duplicate(true),"great_heirlooms":_great_heirlooms.duplicate(true),"heirloom_seed":_heirloom_seed}
 func unlocked(context:Context)->bool:
 	return context.flag("automation") or context.number("player_level")>=PrestigeBalance.gate_level or context.number("best_level")>=PrestigeBalance.gate_level or context.number("best_floor")>=UnlocksBalance.LEGACY_REFORGE_SCREEN_FLOOR or _reforges>0 or _temper>0 or not _heirlooms.is_empty()
 func advance(_ticks:int)->bool:return false

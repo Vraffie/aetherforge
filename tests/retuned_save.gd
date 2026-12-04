@@ -13,6 +13,7 @@ const PlayerLevel = preload("res://domains/player_level.gd")
 const Refinery = preload("res://domains/industry/refinery.gd")
 const Chests = preload("res://components/chests/component.gd")
 const Geodes = preload("res://components/geodes/component.gd")
+const Rules = preload("res://content/reforge.gd")
 const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
@@ -52,6 +53,7 @@ func _initialize() -> void:
 	_forge_and_chests()
 	_skills_and_automata()
 	_prestige()
+	_reprice()
 	_bastion()
 	_gathering()
 	_market_and_research()
@@ -150,6 +152,44 @@ func _mine() -> void:
 	d.stats.best_floor = Grid.MAX_FLOOR + 4
 	d.stats.best_level = PlayerLevel.MAX_LEVEL + 4
 	_keeps(d, "best floor and level", func(s): return [s.stats.view({}).best_floor, s.stats.view({}).best_level], [Grid.MAX_FLOOR + 4, PlayerLevel.MAX_LEVEL + 4])
+
+# Heirlooms bought near the most their Reforges paid, then every price changed.
+func _reprice() -> void:
+	var held := {"maul": 10, "compass": 10, "spring": 10, "ledger": 10}
+	var cost: int = Heirlooms.spent(held)
+	var d := _state()
+	d.reforges = "2"
+	d.temper = 3
+	d.heirlooms = held
+	d.erase("temper_paid") # Saved before the record was kept.
+	var scale: int = PrestigeBalance.heirloom_price_scale
+	var growth: int = PrestigeBalance.heirloom_level_growth
+	var view := func(s): return [s.prestige.temper(), s.prestige.heirlooms(), s.prestige.paid()]
+	PrestigeBalance.heirloom_price_scale = 2
+	PrestigeBalance.heirloom_level_growth = 140
+	_keeps(d, "dearer prices take nothing", view, [3, held, Heirlooms.spent(held)])
+	d.temper_paid = cost
+	_keeps(d, "a recorded price survives a rise", view, [3, held, cost])
+	PrestigeBalance.heirloom_price_scale = scale
+	PrestigeBalance.heirloom_level_growth = growth
+	d.temper_paid = cost + 40
+	_keeps(d, "cheaper prices refund the difference once", view, [43, held, cost])
+	d.erase("temper_paid")
+	_keeps(d, "an old save records today's prices", view, [3, held, cost])
+	d.temper_paid = "lots"
+	_keeps(d, "an unreadable record is replaced", view, [3, held, cost])
+	d = _state()
+	d.reforges = "2"
+	d.temper = PrestigeBalance.bench.lessons.base * 3 + 5
+	d.heirlooms = {}
+	d.temper_paid = 0
+	var s = _read(d)
+	if s != null:
+		var before: int = s.prestige.temper()
+		check(s.prestige.take_temper(7) and s.prestige.paid() == 7 and s.prestige.temper() == before - 7, "a Bench buy is recorded")
+	d = _state()
+	d.temper = Rules.TEMPER_MAX + 9
+	_cuts(d, "Temper past the cap is cut to it", func(s2): return s2.prestige.temper(), Rules.TEMPER_MAX)
 
 func _forge_and_chests() -> void:
 	var d := _state()

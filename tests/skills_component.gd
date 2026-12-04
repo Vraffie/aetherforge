@@ -21,7 +21,9 @@ func _initialize()->void:
 	var before:Array=owner.encode()
 	for bad in [["unknown"],["spark","spark"],["quiet"],[1],{},null,"spark"]:
 		check(not owner.restore(bad,100) and owner.encode()==before,"invalid tree retained: "+str(bad))
-	check(owner.restore(Content.SKILLS.keys(),0) and owner.encode()==before,"overbudget is accepted without mutation")
+	check(owner.restore(["spark","crucible","quiet"],3) and owner.encode()==["spark","crucible"],"overbudget drops the newest buy")
+	check(owner.restore(["quiet","spark"],1) and owner.encode()==["spark"],"a skill another needs stays")
+	check(owner.restore(Content.SKILLS.keys(),0) and owner.is_empty(),"nothing earned keeps nothing")
 	check(owner.restore(["quiet","spark"],3) and owner.encode()==["quiet","spark"],"valid saved order preserved")
 	check(owner.unlocked(0),"owned skills keep unlocked")
 	check(not owner.advance(10000) and owner.reforge_policy()=="kept","no clock; retained at Reforge")

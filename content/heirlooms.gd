@@ -43,9 +43,9 @@ static func first_great_price(id: String) -> int:
 static func great_spent(great: Dictionary) -> int:
 	var total := 0
 	for id in great:
-		total += first_great_price(id)
+		total = mini(total + first_great_price(id), Saved.HELD_MAX)
 		for from in range(1, great[id]):
-			total += price_at(id, from)
+			total = mini(total + price_at(id, from), Saved.HELD_MAX)
 	return total
 
 # For loading: what can be kept of a saved set. Anything wrong is left out.
@@ -73,7 +73,7 @@ static func unlock_price(owned: Dictionary) -> int:
 static func price_at(id: String, from: int) -> int:
 	var scaled: int = item(id).base * 1000
 	for step in range(from - 1):
-		scaled = scaled * PrestigeBalance.heirloom_level_growth / 100
+		scaled = mini(scaled, Saved.HELD_MAX) * PrestigeBalance.heirloom_level_growth / 100 # No overflow at any level.
 	return scaled / 1000 * PrestigeBalance.heirloom_price_scale
 
 # -1 when locked or at the top level.
@@ -99,7 +99,7 @@ static func spent(owned: Dictionary) -> int:
 	var total := ((1 << owned.size()) - 1) * PrestigeBalance.heirloom_price_scale
 	for id in owned:
 		for from in range(1, owned[id]):
-			total += price_at(id, from)
+			total = mini(total + price_at(id, from), Saved.HELD_MAX)
 	return total
 
 # For loading: known ids with whole levels, and the first one first. A level above

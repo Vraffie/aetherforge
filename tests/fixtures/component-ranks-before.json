@@ -12,7 +12,7 @@
             "statue_porter": 5.0,
             "statue_reader": 1.0
           },
-          "sha256": "0f8ae6b50697bd903d9695bed4cbef96185432b5df878209f9a2fe4da317fa80"
+          "sha256": "3a2f3332f00cf91fcccb1f63074d3fd19af1ec6944ae6c052ff053982f121cde"
         },
         {
           "label": "raised",
@@ -24,7 +24,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "b3781688caefea239884dd96a93fc075464a9886e61b71552936fe75a30c0213"
+          "sha256": "c62b188040554f7afdb096f63335171de6b0ef0bcaafffa1d55faf4071866d8d"
         },
         {
           "label": "production",
@@ -36,7 +36,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "761046d19e20fe66fc58a4307e4d0cd260a94df30bb9797e6b3b7979e2a350fb"
+          "sha256": "005fcc83e0242e1f29850e98e6065465805ec075d874525d7183d466ce3b25a8"
         },
         {
           "label": "reforged",
@@ -48,7 +48,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "5f00f5aeb513e121208a7f101781ffed24705e856671e4417e41d9662e926660"
+          "sha256": "83b4b95ac176da48239f71a9f556449a8e3d61956ea08e2079047c2b0800f334"
         },
         {
           "label": "away",
@@ -60,7 +60,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "1baf369a1e5eef91aed104ae3689d4b49414580662cd3c6a5b3909bb53358fab"
+          "sha256": "e75cc011486b327ed5a6cbd70be63c8f4b40db550b9ca6a0fc8047a72173012e"
         }
       ]
     },
@@ -71,7 +71,7 @@
         {
           "label": "loaded",
           "ranks": {},
-          "sha256": "7740325fa808d27bdd5c20ddd46dae5747d59ecb12ca2f830ffa2e656b70b602"
+          "sha256": "04cf223892fbf1dbff5b6c0127ee76b6d57201f5e32f0d24d908051d8a5e7486"
         },
         {
           "label": "raised",
@@ -80,7 +80,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "24f5d54a243c3dd41a3250f6aa0de72feb6999668e9c2539bb79811a9faee833"
+          "sha256": "b9dc22855f0c76328c47fd72113251c687d31cd6c6dc49b1a110210fc69ff0f3"
         },
         {
           "label": "production",
@@ -89,7 +89,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "ebda2d37a8ace26e52d41365ce8fdf3b061b5d1e9dc06ee694bcac0768e6d456"
+          "sha256": "c6f58684b57d1f5901359cf7fbe72c9e6a13fb0ae7b075f570f8b81904f1366e"
         },
         {
           "label": "reforged",
@@ -98,7 +98,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "167d29aab5e95631158af5547403bbd0a387052133cd51c415efbf857cb2acc4"
+          "sha256": "ca406b05e9b010cbea209249a0f5dce823cb9f936ca83a4a1be2a2804992bbd3"
         },
         {
           "label": "away",
@@ -107,7 +107,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "20626bc0ae7d5fa5b9232c629843d167f7a8fea0826ccdba97093862fce44b87"
+          "sha256": "f92c0ffa2948da8bfa99ba4e6c53c22e7f9ad9f378942786f8dc0b6d84a5719a"
         }
       ]
     },
@@ -118,7 +118,7 @@
         {
           "label": "loaded",
           "ranks": {},
-          "sha256": "7740325fa808d27bdd5c20ddd46dae5747d59ecb12ca2f830ffa2e656b70b602"
+          "sha256": "04cf223892fbf1dbff5b6c0127ee76b6d57201f5e32f0d24d908051d8a5e7486"
         },
         {
           "label": "raised",
@@ -127,7 +127,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "24f5d54a243c3dd41a3250f6aa0de72feb6999668e9c2539bb79811a9faee833"
+          "sha256": "b9dc22855f0c76328c47fd72113251c687d31cd6c6dc49b1a110210fc69ff0f3"
         },
         {
           "label": "production",
@@ -136,7 +136,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "ebda2d37a8ace26e52d41365ce8fdf3b061b5d1e9dc06ee694bcac0768e6d456"
+          "sha256": "c6f58684b57d1f5901359cf7fbe72c9e6a13fb0ae7b075f570f8b81904f1366e"
         },
         {
           "label": "reforged",
@@ -145,7 +145,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "167d29aab5e95631158af5547403bbd0a387052133cd51c415efbf857cb2acc4"
+          "sha256": "ca406b05e9b010cbea209249a0f5dce823cb9f936ca83a4a1be2a2804992bbd3"
         },
         {
           "label": "away",
@@ -154,7 +154,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "20626bc0ae7d5fa5b9232c629843d167f7a8fea0826ccdba97093862fce44b87"
+          "sha256": "f92c0ffa2948da8bfa99ba4e6c53c22e7f9ad9f378942786f8dc0b6d84a5719a"
         }
       ]
     },
@@ -169,7 +169,7 @@
             "farm_plots": 10.0,
             "statue_miner": 100.0
           },
-          "sha256": "f102cf1ab5a54c8295eb1d16f4b654cef6d13edbce7eb27a28d8320404133a77"
+          "sha256": "c556fd48a7c99e6a9432feabce8e8ff7010ec5c15120f0044c02b72e47ec4d33"
         },
         {
           "label": "raised",
@@ -180,7 +180,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "8248ee6336c3152aada316e9da868497dbbee71e8191c690828c36510850e9e1"
+          "sha256": "77f0096694410c8360fe8e0ce73181650127624a6c923cdb6ee414f1e4ed86c5"
         },
         {
           "label": "production",
@@ -191,7 +191,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "fe5d59ab142b89c864008609f7743ab1b7dd5286371e44a4599c798c1db3931b"
+          "sha256": "ff24a71e8253b3cbbf8a95d3f1098b101233575d8c69fcfc5154e13f9bf66c08"
         },
         {
           "label": "reforged",
@@ -202,7 +202,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "e825ca7707fedbfe5e9f458f9959044cd3f0812b2ea0f533521cb6899380f22b"
+          "sha256": "9fc71e2ed279a52f8b405639db1c23cbd1a6d83f98041b00d47009513a3580d9"
         },
         {
           "label": "away",
@@ -213,7 +213,7 @@
             "tribute_tide": 1.0,
             "tune_breaker": 1.0
           },
-          "sha256": "69baecf016cdbb2e2e1ad3f1d237fbe54b50f8e9c73aec5fd3e7d3cc42bf26e8"
+          "sha256": "0e64ac01bcb664209cee59f8fe92ef3c0aada815872527830e569faf7aefb1f4"
         }
       ]
     }

@@ -38,7 +38,9 @@
 							"base_ticks": "0",
 							"charge": "0",
 							"elapsed": "0",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "0",
@@ -60,9 +62,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "0",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 0.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 0.0,
 							"rules": "f3",
 							"seed": "342366451409620087",
@@ -81,7 +87,7 @@
 						"speed": 1.0,
 						"status": "paused"
 					},
-					"sha256": "4c5891263f9f7941837b218850fd918d22a9e7c70872e2f8721704beaa2a8579"
+					"sha256": "9fbf3e30f804b56bff27841046630392062bfe8d7f777214f087093a66fca520"
 				},
 				{
 					"defense": {
@@ -116,7 +122,9 @@
 							"base_ticks": "2400",
 							"charge": "8100",
 							"elapsed": "0",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "18",
@@ -138,9 +146,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "18",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 1600.0,
 							"report": {
 								"charge.kills": "8100",
@@ -164,7 +176,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "a6536c9133a0527090dc5ef67f1d9fde4e3c7ddbf4e21923a63dc460051d030f"
+					"sha256": "419fab02b2c2e26a609871c0bcf339ec26d850368b2d7632819c10fc28c03b63"
 				},
 				{
 					"defense": {
@@ -199,7 +211,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "19",
@@ -221,9 +235,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -247,7 +265,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "6706d37881d11e4927f8d2ed30a4a5c1a7140229be30947fc4bd880565d03550"
+					"sha256": "9dced3a94040d2d41fa70c52e9e04b5a6a414fcd5e80af0b19a05960375636d3"
 				},
 				{
 					"defense": {
@@ -282,7 +300,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "19",
@@ -304,9 +324,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -330,7 +354,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "6260518b391e71857e8c5c5f78430d72e8d753eebe6ee0df07c959c1de155c94"
+					"sha256": "d520bdf45a6dc603de71fee9fc6e5fbc665ac8bfca65602122c8a1e99dcc2d16"
 				},
 				{
 					"defense": {
@@ -365,7 +389,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "19",
@@ -387,9 +413,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -413,7 +443,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "bbe8473da1c50e5871f5daebc644e435bc3d34906b32460538f3834f3ef814dd"
+					"sha256": "e48c76c412a34dab2f8b926c1d5b89c18d1b21a275e9b340ad6910b19ac25f61"
 				}
 			]
 		},
@@ -454,7 +484,9 @@
 							"base_ticks": "0",
 							"charge": "0",
 							"elapsed": "0",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "0",
@@ -476,9 +508,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "0",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 0.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 0.0,
 							"rules": "f3",
 							"seed": "342366451409620087",
@@ -497,7 +533,7 @@
 						"speed": 1.0,
 						"status": "paused"
 					},
-					"sha256": "4c5891263f9f7941837b218850fd918d22a9e7c70872e2f8721704beaa2a8579"
+					"sha256": "9fbf3e30f804b56bff27841046630392062bfe8d7f777214f087093a66fca520"
 				},
 				{
 					"defense": {
@@ -532,7 +568,9 @@
 							"base_ticks": "2400",
 							"charge": "8100",
 							"elapsed": "0",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "18",
@@ -554,9 +592,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "18",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 1600.0,
 							"report": {
 								"charge.kills": "8100",
@@ -580,7 +622,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "a6536c9133a0527090dc5ef67f1d9fde4e3c7ddbf4e21923a63dc460051d030f"
+					"sha256": "419fab02b2c2e26a609871c0bcf339ec26d850368b2d7632819c10fc28c03b63"
 				},
 				{
 					"defense": {
@@ -615,7 +657,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "19",
@@ -637,9 +681,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -663,7 +711,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "6706d37881d11e4927f8d2ed30a4a5c1a7140229be30947fc4bd880565d03550"
+					"sha256": "9dced3a94040d2d41fa70c52e9e04b5a6a414fcd5e80af0b19a05960375636d3"
 				},
 				{
 					"defense": {
@@ -698,7 +746,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "19",
@@ -720,9 +770,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -746,7 +800,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "6260518b391e71857e8c5c5f78430d72e8d753eebe6ee0df07c959c1de155c94"
+					"sha256": "d520bdf45a6dc603de71fee9fc6e5fbc665ac8bfca65602122c8a1e99dcc2d16"
 				},
 				{
 					"defense": {
@@ -781,7 +835,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "19",
@@ -803,9 +859,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -829,7 +889,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "bbe8473da1c50e5871f5daebc644e435bc3d34906b32460538f3834f3ef814dd"
+					"sha256": "e48c76c412a34dab2f8b926c1d5b89c18d1b21a275e9b340ad6910b19ac25f61"
 				}
 			]
 		},
@@ -894,7 +954,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "70705ff766084ca18498bde86af45690fc65a7e3845414780ab7a854e59b901f"
+					"sha256": "774e16f1627a5f9ef83ebf7c0743c1edc889362c5deabc97277427ea9d3bc7f4"
 				},
 				{
 					"defense": {
@@ -929,7 +989,9 @@
 							"base_ticks": "2400",
 							"charge": "8100",
 							"elapsed": "0",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "2",
 							"kills": "18",
@@ -951,9 +1013,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "18",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 1600.0,
 							"report": {
 								"charge.kills": "8100",
@@ -1001,7 +1067,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "4c82354f78263036a4d738b9ac757ea2644d6a66ff08d27979fbcde69cc55040"
+					"sha256": "114dc5259a63969a010ee6ba73072fee523fd6edc66c5613ec8bc6d9ff11bdfc"
 				},
 				{
 					"defense": {
@@ -1036,7 +1102,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "2",
 							"kills": "19",
@@ -1058,9 +1126,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -1108,7 +1180,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "87c7cabc1b631a016100c9e45d7efd71058a08d5ce0af843efde876c396b0a76"
+					"sha256": "3ab0b01e8b9e6b339190e593c34327a57042c15dd2fcc6ee7147eaf84793184c"
 				},
 				{
 					"defense": {
@@ -1143,7 +1215,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "2",
 							"kills": "19",
@@ -1165,9 +1239,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -1215,7 +1293,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "728a1f17108ebcad67e00dc7ce9d29abaf20ab27b4f3c7a1666b075f5657caf6"
+					"sha256": "60279daf382b65c612b3a450081bb82e9519ea77103365104aa5f97a4927df60"
 				},
 				{
 					"defense": {
@@ -1250,7 +1328,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "2",
 							"kills": "19",
@@ -1272,9 +1352,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -1322,7 +1406,7 @@
 							"wave": 1.0
 						}
 					},
-					"sha256": "01ff4c621746d73bbbfd54aa7d63ebe6dbafde97680bd61f561ddfc784d4a19c"
+					"sha256": "02cabbab6c8cd18b8512a4d36df24a5c55afd3d7132973c51d054dfb634d14d6"
 				}
 			]
 		},
@@ -1363,7 +1447,7 @@
 						"speed": 1.0,
 						"status": "idle"
 					},
-					"sha256": "a92773b731ecadad1e8c96a04e757357c212b5cf59d6670e94efa32fa086d027"
+					"sha256": "a54a8e3bbfcbce967d5d86938e525fa5608485c0634b361fece6e805189eb062"
 				},
 				{
 					"defense": {
@@ -1398,7 +1482,9 @@
 							"base_ticks": "2400",
 							"charge": "8100",
 							"elapsed": "0",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "18",
@@ -1420,9 +1506,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "18",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 1600.0,
 							"report": {
 								"charge.kills": "8100",
@@ -1446,7 +1536,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "180aa33cee38af96e0d9b5a4b55cafffd26174e01abc95d2151d4212a6827e07"
+					"sha256": "a429f3e5cd93b50fd88dac5f892f7460e60ec01e77ed75f4714a55b717248bc9"
 				},
 				{
 					"defense": {
@@ -1481,7 +1571,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "19",
@@ -1503,9 +1595,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -1529,7 +1625,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "6c5ca957d76864109021efe044712296efb40ee1a7b0cdeb1bef381901e95d96"
+					"sha256": "9649e4f64d962adcbbcc02f2d9f8399dc33908ff42f0e3a71648ff62a007ebc2"
 				},
 				{
 					"defense": {
@@ -1564,7 +1660,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "19",
@@ -1586,9 +1684,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -1612,7 +1714,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "d280de062c81943f7b27751b23fff179ce56f346f99d2c0e622a03062fc56d3c"
+					"sha256": "068ef210b3c0f3859e0cb36f03ca97b1d0fd2f9a7a229f89e4bbdefb7ffe24d8"
 				},
 				{
 					"defense": {
@@ -1647,7 +1749,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "19",
@@ -1669,9 +1773,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -1695,7 +1803,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "8bbe1d62d0b54c0d29cf63dae6f8e2247a6efbce150411962e827fe92432a8c8"
+					"sha256": "0060177589b22176370604fac13b65d122cdfbd9968ab20577deb67ea778127c"
 				}
 			]
 		},
@@ -1736,7 +1844,7 @@
 						"speed": 1.0,
 						"status": "idle"
 					},
-					"sha256": "bd50eb6200b613eb9762431df400f4edc31b9900743c96d297e1d9ca3f99d5dd"
+					"sha256": "0de28a63fe2781cbc871f2a7cfaa3e47b06f27417357f3b2d9f43ada28d600b6"
 				},
 				{
 					"defense": {
@@ -1771,7 +1879,9 @@
 							"base_ticks": "2400",
 							"charge": "8100",
 							"elapsed": "0",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "2",
 							"kills": "18",
@@ -1793,9 +1903,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "18",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 1600.0,
 							"report": {
 								"charge.kills": "8100",
@@ -1819,7 +1933,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "a569b5adac8b8699d9056b51251c66719c2603d39022c02c62a35fbc3466c7e8"
+					"sha256": "55eec16dc00c386297d0eb482adaa64c0e36442aba846b06c8e61ceccf07282d"
 				},
 				{
 					"defense": {
@@ -1854,7 +1968,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "2",
 							"kills": "19",
@@ -1876,9 +1992,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -1902,7 +2022,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "2dfb1e094c349905178b04217855d28517bdcc0372d1e16157da6ab1ed7cd49a"
+					"sha256": "a451d30fc817d0f4b9da5d139e203c15c30435b3ee550a283984ae881b465bd7"
 				},
 				{
 					"defense": {
@@ -1937,7 +2057,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "2",
 							"kills": "19",
@@ -1959,9 +2081,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -1985,7 +2111,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "ab69ee4234a9db406f09ec4e73029e482b71a120b9a324962df419b744873519"
+					"sha256": "b85ba68aad6b7bfe1ba3a47312fffff9bc83d3b189705a2bd968b5f1939b31fb"
 				},
 				{
 					"defense": {
@@ -2020,7 +2146,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "2",
 							"kills": "19",
@@ -2042,9 +2170,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -2068,7 +2200,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "cb3f68c789d977c6b09d204b6dad1de02c11a23fdaa08b0672cf89d7c7a01534"
+					"sha256": "140d5278a4055c680acef8d743bae9fafc07018da5917b356f514c9a0de88a76"
 				}
 			]
 		},
@@ -2109,7 +2241,7 @@
 						"speed": 1.0,
 						"status": "idle"
 					},
-					"sha256": "bd50eb6200b613eb9762431df400f4edc31b9900743c96d297e1d9ca3f99d5dd"
+					"sha256": "0de28a63fe2781cbc871f2a7cfaa3e47b06f27417357f3b2d9f43ada28d600b6"
 				},
 				{
 					"defense": {
@@ -2144,7 +2276,9 @@
 							"base_ticks": "2400",
 							"charge": "8100",
 							"elapsed": "0",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "2",
 							"kills": "18",
@@ -2166,9 +2300,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "18",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 1600.0,
 							"report": {
 								"charge.kills": "8100",
@@ -2192,7 +2330,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "a569b5adac8b8699d9056b51251c66719c2603d39022c02c62a35fbc3466c7e8"
+					"sha256": "55eec16dc00c386297d0eb482adaa64c0e36442aba846b06c8e61ceccf07282d"
 				},
 				{
 					"defense": {
@@ -2227,7 +2365,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "2",
 							"kills": "19",
@@ -2249,9 +2389,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -2275,7 +2419,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "2dfb1e094c349905178b04217855d28517bdcc0372d1e16157da6ab1ed7cd49a"
+					"sha256": "a451d30fc817d0f4b9da5d139e203c15c30435b3ee550a283984ae881b465bd7"
 				},
 				{
 					"defense": {
@@ -2310,7 +2454,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "2",
 							"kills": "19",
@@ -2332,9 +2478,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -2358,7 +2508,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "ab69ee4234a9db406f09ec4e73029e482b71a120b9a324962df419b744873519"
+					"sha256": "b85ba68aad6b7bfe1ba3a47312fffff9bc83d3b189705a2bd968b5f1939b31fb"
 				},
 				{
 					"defense": {
@@ -2393,7 +2543,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "2",
 							"kills": "19",
@@ -2415,9 +2567,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -2441,7 +2597,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "cb3f68c789d977c6b09d204b6dad1de02c11a23fdaa08b0672cf89d7c7a01534"
+					"sha256": "140d5278a4055c680acef8d743bae9fafc07018da5917b356f514c9a0de88a76"
 				}
 			]
 		},
@@ -2482,7 +2638,9 @@
 							"base_ticks": "0",
 							"charge": "0",
 							"elapsed": "0",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "0",
@@ -2504,9 +2662,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "0",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 0.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 0.0,
 							"rules": "f3",
 							"seed": "342366451409620087",
@@ -2525,7 +2687,7 @@
 						"speed": 1.0,
 						"status": "paused"
 					},
-					"sha256": "5bf2408cb90c2e681d1d52fefba51e5f000439c01d5ed4472afed95861621e3b"
+					"sha256": "d9c27a278713d3c7a7bdcd6c11ea80bcf0165f12dfff3e2489b20374f4fba46d"
 				},
 				{
 					"defense": {
@@ -2560,7 +2722,9 @@
 							"base_ticks": "2400",
 							"charge": "8100",
 							"elapsed": "0",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "18",
@@ -2582,9 +2746,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "18",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 1600.0,
 							"report": {
 								"charge.kills": "8100",
@@ -2608,7 +2776,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "3f8b4fe5d3d3af6be80230d45444b1dc8b61c9df5f79d923b66c5904df4a86a0"
+					"sha256": "8a6ec3d099bf914aab06ba17b5a1c9f3f603414b8ea90bb39d67ef6c2450b227"
 				},
 				{
 					"defense": {
@@ -2643,7 +2811,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "19",
@@ -2665,9 +2835,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -2691,7 +2865,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "beb6230c0ae78d29bf715e1e3aecd42bf33e38ebbd753a9482512b8a4d6e274d"
+					"sha256": "dee3b7234f8bf7a590454bba2d50ff8d89644137465ee1c7979727558827043e"
 				},
 				{
 					"defense": {
@@ -2726,7 +2900,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "19",
@@ -2748,9 +2924,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -2774,7 +2954,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "ebda60315afacea3b0a82b437e3b9bba30acb0c06b3fb76e20e44e4f9596a6f8"
+					"sha256": "3fa7f65ef2a0191307ca07179dad63c9f50a9b761bea4c9089438bcfa990c3a1"
 				},
 				{
 					"defense": {
@@ -2809,7 +2989,9 @@
 							"base_ticks": "2461",
 							"charge": "8550",
 							"elapsed": "61",
-							"enemies": [],
+							"enemies": [
+
+							],
 							"health": "200",
 							"id": "1",
 							"kills": "19",
@@ -2831,9 +3013,13 @@
 							"mend": 0.0,
 							"mode": "tier",
 							"next_id": "19",
-							"offer": [],
+							"offer": [
+
+							],
 							"paid": 4.0,
-							"perks": [],
+							"perks": [
+
+							],
 							"reload": 250.0,
 							"report": {
 								"charge.kills": "8550",
@@ -2857,7 +3043,7 @@
 						"speed": 2.0,
 						"status": "running"
 					},
-					"sha256": "bf58a664e62f29a672c3650a63711c9615edb844fee6d4f44285f2a3154cc0c8"
+					"sha256": "e81243879d0bbdc17a7b3c9829dc966a767aa87902b943c3d5aba105a16d298e"
 				}
 			]
 		},
