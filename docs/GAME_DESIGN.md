@@ -1465,3 +1465,41 @@ This replaces the time-away numbers in "2026-11-30: longer time away" above.
   credited, the percent and the main gains, for example "Away 16h00, 12h00
   credited at 75%: +1.2m ore, +3.4k bars, +340 Cogs". Nothing is refined or
   crafted for the player while away beyond what already runs on its own.
+
+## 2026-12-04: Bastion late waves grow as a power of the wave (rules f7)
+
+New Bastion runs use the rules "f7". They keep every f6 rule: threats, bosses,
+overlapping waves and the gunner. Only the growth curve changes. A saved run keeps
+the rules it started under, so f1 to f6 runs resume and play exactly as before.
+
+- Waves 1 to 25 grow as before: health x1.135 and damage x1.10 a wave, so tier 1
+  starts the same.
+- After wave 25 a fixed factor per wave no longer applies. Growth follows a power of
+  the wave: ((s + late) / s)^p, with late = wave - 25 and s = p / ln(k). It starts at
+  slope k (health 1.035, damage 1.025) and tends to wave^p. Health uses p = 2.2.
+  Damage uses p = 1.6, so it grows more gently than health.
+- Each tier is a step of x1.25 health and x1.17 damage (f6: x1.30 and x1.20). The
+  gentler late curve needs a smaller step, or higher tiers would end far sooner than
+  tier 1.
+
+Probe (`tools/pacing.gd -- depth`, seed 77, Power 20, Ward 3, workshop at the
+tier's cap, cheapest Charge upgrades first, fought to defeat, no cards or modules):
+
+| Tier | f6 waves / minutes / Marks | f7 waves / minutes / Marks |
+|---|---|---|
+| 1 | 93 / 50 / 1150 | 200 / 112 / 4860 |
+| 5 | 82 / 45 / 4750 | 164 / 92 / 16620 |
+| 10 | 67 / 37 / 6160 | 123 / 69 / 19190 |
+| 11 | 50 / 27 / 7359 | 100 / 55 / 18194 |
+| 15 | 49 / 27 / 5310 | 75 / 41 / 17925 |
+| 20 | 25 / 13 / 3600 | 50 / 27 / 17700 |
+
+A run from a new record lasts about twice as long and, with its first-time
+milestones, pays 2.4 to 5 times the Marks.
+
+Opening tiers (`tools/pacing.gd -- ladder power=20`):
+
+- Tiers 1 to 10: tier 10 opens on the ninth run under both (3.3 h of combat
+  under f7, 3.1 h under f6).
+- Tiers 11 to 20, with guardian rank 6: wave 25 on every tier takes 59 runs and
+  15 h of combat under f7, against 493 runs and 107 h under f6.

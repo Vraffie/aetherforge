@@ -114,7 +114,7 @@
 						}
 					},
 					"label": "trial-combat",
-					"sha256": "dcaec514f2d5f50a200a31f891c1c279d920907ed78697870ca946cc683fd48e"
+					"sha256": "b044f5b25d4a01ce68cd96ecd7753956dbbe8e897ce70b8ac387ca5d95d94c11"
 				},
 				{
 					"goals": {
@@ -154,7 +154,7 @@
 						}
 					},
 					"label": "reforged",
-					"sha256": "8eb209286c8ca6bf3b26e98da2e384a444700c87811da375c6c939c2bbd15574"
+					"sha256": "990c6a30a2b4ebd57d6dc39bf3301b386ca481c3c55ca3b5d623b97b532c4b0f"
 				},
 				{
 					"goals": {
@@ -195,7 +195,7 @@
 						}
 					},
 					"label": "away",
-					"sha256": "fba0fdb6d1ace2f2e652c82a398f15ae436f80df7f5a1ac7a97d35b15a3ce3c7"
+					"sha256": "5e55537ee0ab20715c5641c158116159577fe4f3d8d02d1ea0c0641bd35f57e7"
 				}
 			]
 		},
@@ -304,7 +304,7 @@
 						}
 					},
 					"label": "trial-combat",
-					"sha256": "be3891e8ac1aa6b3fab150df89c027f0c265fb5c759c75fe49a3d4677baa3809"
+					"sha256": "9b1b3cb6bd61543ba6609d5186a0452df353625beab2cd9350e24043dc926a28"
 				},
 				{
 					"goals": {
@@ -341,7 +341,7 @@
 						}
 					},
 					"label": "reforged",
-					"sha256": "202298ba1f7d6ab711ce1e689e309ddb70b1b3bd1992965a5402aeda728c227b"
+					"sha256": "a9235ceaa8a895582f4f0cb985528c12b7ba556792b86f66514d166945e25138"
 				},
 				{
 					"goals": {
@@ -379,7 +379,7 @@
 						}
 					},
 					"label": "away",
-					"sha256": "eb5d2a96125aea37bf9a06d32b30541d48840e1ed08782a2fa5f2401cdd82e26"
+					"sha256": "c3f9fc28c31f6823a50310cab0357224676eb7d9c2645db156c4e3b85bb40c23"
 				}
 			]
 		},
@@ -488,7 +488,7 @@
 						}
 					},
 					"label": "trial-combat",
-					"sha256": "be3891e8ac1aa6b3fab150df89c027f0c265fb5c759c75fe49a3d4677baa3809"
+					"sha256": "9b1b3cb6bd61543ba6609d5186a0452df353625beab2cd9350e24043dc926a28"
 				},
 				{
 					"goals": {
@@ -525,7 +525,7 @@
 						}
 					},
 					"label": "reforged",
-					"sha256": "202298ba1f7d6ab711ce1e689e309ddb70b1b3bd1992965a5402aeda728c227b"
+					"sha256": "a9235ceaa8a895582f4f0cb985528c12b7ba556792b86f66514d166945e25138"
 				},
 				{
 					"goals": {
@@ -563,7 +563,7 @@
 						}
 					},
 					"label": "away",
-					"sha256": "eb5d2a96125aea37bf9a06d32b30541d48840e1ed08782a2fa5f2401cdd82e26"
+					"sha256": "c3f9fc28c31f6823a50310cab0357224676eb7d9c2645db156c4e3b85bb40c23"
 				}
 			]
 		},
@@ -680,7 +680,7 @@
 						}
 					},
 					"label": "trial-combat",
-					"sha256": "79d9f6aa40db98c1dc80e93ff11afea75b365c0b9da4dff4256a33323b3fa2f3"
+					"sha256": "7cedb960dd72ee85e47909ba2d56a5d83b661e1533d757f93daddcbf82c27cb0"
 				},
 				{
 					"goals": {
@@ -720,7 +720,7 @@
 						}
 					},
 					"label": "reforged",
-					"sha256": "6582e2ec048cfdbd1add071ae25161f199ff05d27cfbeade2d1bb54c622c3d7d"
+					"sha256": "28de3a420b53a7e8b98c301351dbfa34d4229462be9fb50d5d7c0deb9f9583aa"
 				},
 				{
 					"goals": {
@@ -761,7 +761,7 @@
 						}
 					},
 					"label": "away",
-					"sha256": "88bf584d5b7c05cf81b5ff0f10bbadeab785a65993bab323613add4f3de41da4"
+					"sha256": "45936a67071c7418c6c96b8e1749689fc81136589b4cc6c7d128297a6694a417"
 				}
 			]
 		}
