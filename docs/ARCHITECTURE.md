@@ -976,3 +976,18 @@ win through `configure_rank`; the open count is derived, never saved, so Reforge
 10 and 50 Marks milestones times `tier * (5 + tier) / 5`, and roll the tier-gated
 `marksman` threat, appended last so earlier spawn rolls do not move. No saved key,
 version or envelope changes.
+
+## 2026-12-05: Unlock registry
+
+`content/unlocks/registry.gd` lists every permanent unlockable as one row,
+`{id, region, family, kind, max, gate, live}`, read from the tables that already
+define it (workshop tracks, Lode, Bastion workshop and tiers, Heirlooms, bench,
+finds, ranks, automata, goals, tactics, farm, research, skills, guardians, and
+the Hollow's region-gate tables). A point is one level kept for good; the target
+across nine regions is `TARGET` (10,000). Ids are made by rule as
+`region.family.row`, never from a list position, so later rows can be added
+without moving earlier ones. Region rows whose tables exist but that nothing
+plays yet are `live = false`: they count towards the target, not towards what
+can be had now. The registry reads only; it saves nothing and changes no rule.
+`tests/unlock_registry.gd` checks the row shape, gate kinds and ranges, and that
+every entry of every source table is a row.
