@@ -10,6 +10,12 @@ const Materials = preload("res://content/materials.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Design = preload("res://ui/design.gd")
+const Fx = preload("res://art/fx.gd")
+const GAIN_SECONDS: float = 1.2 # How long a "+N" stays before it fades.
+var popups: Dictionary = {} # A chip's id to its "+N" label while it shows.
+var _held: Dictionary = {} # The amounts at the last update.
+var _holder: int = 0 # The game those amounts belong to.
+var _metal: int = -1
 var values: Dictionary = {} # "temper", "gold", "ore" and "bar" to their number labels.
 var pills: Dictionary = {}
 var temper_icon
@@ -142,6 +148,8 @@ func show_state(model) -> void:
 		pills[id].tooltip_text = "%s %s · %d" % [Materials.ORES[tier], "ore" if id == "ore" else "bars", amounts[id]]
 	pills.gold.tooltip_text = "Gold · %d" % amounts["gold"]
 	pills.marks.tooltip_text = "Marks · %d" % amounts["marks"]
+	var watched := amounts.duplicate()
+	watched.temper = model.prestige.temper()
 	# Held Temper, and in brackets what a Reforge would pay now.
 	var gain: int = 0
 	if Reforge.defense_ready(model):
@@ -151,6 +159,7 @@ func show_state(model) -> void:
 	temper_icon.dot = Palette.EMBER if gain > 0 else Color(0, 0, 0, 0)
 	temper_icon.queue_redraw()
 	pills.temper.tooltip_text = "Temper held · %d more from a Reforge now" % gain if gain > 0 else "Temper held"
+	_show_gains(model.get_instance_id(), tier, watched)
 	var level: int = model.player_level()
 	level_badge.text = str(level)
 	if level >= model.level_limit():
@@ -161,3 +170,57 @@ func show_state(model) -> void:
 	var need: int = PlayerLevel.cost(level)
 	xp_text.text = "%d/%d XP" % [into / PlayerLevel.POINT, need]
 	xp_bar.value = 100.0 * into / (need * PlayerLevel.POINT)
+
+# A "+N" under each chip whose amount rose since the last update of the same
+# game. Ore and bars are compared within one metal only.
+func _show_gains(holder: int, metal: int, amounts: Dictionary) -> void:
+	if holder != _holder:
+		_held.clear()
+		for popup in popups.values():
+			popup.queue_free()
+		popups.clear()
+	elif metal != _metal:
+		_held.erase("ore")
+		_held.erase("bar")
+	_holder = holder
+	_metal = metal
+	for id in amounts:
+		var before: int = _held.get(id, amounts[id])
+		_held[id] = amounts[id]
+		if amounts[id] > before:
+			_pop(id, amounts[id] - before)
+
+# One label per chip: gains that arrive while it shows are added to it. It is
+# top level so that neither the row nor the chip makes room for it.
+func _pop(id: String, gain: int) -> void:
+	if not is_visible_in_tree() or not pills[id].visible:
+		return
+	var popup: Label = popups.get(id)
+	var fresh := popup == null
+	if fresh:
+		popup = _text(self, 13)
+		popup.top_level = true
+		popup.z_index = 5
+		popup.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		popup.add_theme_color_override("font_color", Palette.AMBER)
+		popup.add_theme_color_override("font_outline_color", Palette.NAVY)
+		popup.add_theme_constant_override("outline_size", 5)
+		popups[id] = popup
+	var total: int = int(popup.get_meta("gain", 0)) + gain
+	popup.set_meta("gain", total)
+	popup.text = "+" + _short(total)
+	popup.reset_size()
+	var chip: Rect2 = pills[id].get_global_rect()
+	popup.global_position.x = chip.end.x - popup.size.x - 2.0
+	if not fresh:
+		return
+	var rest := chip.end.y - 4.0
+	popup.global_position.y = rest if Fx.reduced else rest - 8.0
+	var tween := popup.create_tween()
+	if not Fx.reduced:
+		tween.tween_property(popup, "global_position:y", rest, 0.2)
+	tween.tween_interval(GAIN_SECONDS)
+	tween.tween_property(popup, "modulate:a", 0.0, 0.3)
+	tween.tween_callback(func():
+		popups.erase(id)
+		popup.queue_free())

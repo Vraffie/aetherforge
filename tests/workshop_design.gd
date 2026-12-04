@@ -126,6 +126,7 @@ func _run() -> void:
 		var garden_open: bool = main.session.ventures.screen_open(main.session,"cultivation")
 		check(shell.rail_buttons.cultivation.button.disabled != garden_open,"Garden opens only with cultivation")
 	await _held_amounts()
+	await _gain_popups()
 	main.save_notice = "Newer save · writes are disabled"
 	main._refresh()
 	check(shell.warning.visible and shell.warning.text == main.save_notice,"save warning survives new shell")
@@ -183,6 +184,38 @@ func _held_amounts() -> void:
 			check(hud.values.temper.text.ends_with("▲"),"a Reforge is on offer in the held amounts case")
 			layout("360x800 / held amounts %s %d" % [notation,amount])
 	Design.notation = held
+
+# A rise in a held amount shows as "+N" under its phone chip.
+func _gain_popups() -> void:
+	root.size = Vector2i(360,800)
+	main.size = Vector2(360,800)
+	var F = preload("res://tests/component_fixture.gd")
+	var s = fixture(true)
+	F.market(s.market,{"gold":100})
+	main.session = s
+	main._refresh()
+	main._workshop_screen("excavation")
+	await settle()
+	main._refresh()
+	var hud = main.workshop.mobile_hud
+	check(not hud.popups.has("gold"),"nothing is shown for what a game already held")
+	F.market(s.market,{"gold":125})
+	main._refresh()
+	check(hud.popups.has("gold") and hud.popups.gold.text == "+25","a gain is shown under its chip")
+	F.market(s.market,{"gold":150})
+	main._refresh()
+	F.market(s.market,{"gold":10})
+	main._refresh()
+	check(hud.popups.has("gold") and hud.popups.gold.text == "+50","gains add up while shown and spending adds nothing")
+	await settle()
+	if hud.popups.has("gold"):
+		var area: Rect2 = hud.popups.gold.get_global_rect()
+		check(area.position.x >= 0 and area.end.x <= 360,"the gain stays on screen %s" % area)
+	var other = fixture(true)
+	F.market(other.market,{"gold":900})
+	main.session = other
+	main._refresh()
+	check(not hud.popups.has("gold"),"another game starts without a gain")
 
 # Garden opens at its floor, and what is working is named in both layouts.
 func _garden() -> void:
