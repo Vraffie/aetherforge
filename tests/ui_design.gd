@@ -5,6 +5,7 @@ const Session = preload("res://domains/excavation_session.gd")
 const Screens = preload("res://domains/screens.gd")
 const Design = preload("res://ui/design.gd")
 const FarmContent = preload("res://content/farm.gd")
+const ContentCard = preload("res://ui/content_card.gd")
 class MemorySave extends "res://persistence/excavation_save.gd":
 	func open_slots(_slot: String, _older: Array[String], _time: int) -> Dictionary:
 		return {"loaded": {}, "can_save": false, "notice": ""}
@@ -77,6 +78,13 @@ func _run() -> void:
 				view_button.pressed.emit()
 				await settle()
 				_check_layout("%s / prestige view %s" % [extent, view_button.text])
+				# A card must let a finger drag reach the scrolling page behind it.
+				var cards := 0
+				for card in main.reforge_page.find_children("*", "PanelContainer", true, false):
+					if card.get_script() == ContentCard:
+						cards += 1
+						check(card.mouse_filter == Control.MOUSE_FILTER_PASS, "%s / a card passes drags on" % extent)
+				check(cards >= 8, "%s / the Reforge views sit on cards: %d" % [extent, cards])
 			if progressed:
 				await _farm_states(extent)
 			main.tabs.current_tab = Screens.IDS.find("statistics")
