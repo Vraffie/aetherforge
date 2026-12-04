@@ -271,7 +271,7 @@ func _bastion() -> void:
 	_keeps(d, "tiers and workshop above the top", func(s): return [s.bastion.best().size(), s.bastion.best()[-1], s.bastion.workshop().bulwark], [tiers + 2, tiers + 4, workshop])
 	d = _state()
 	d.defense.best = [4, 2]
-	_keeps(d, "fewer tiers than today", func(s): return [s.bastion.best().size(), s.bastion.best()[0], s.bastion.best()[1], s.bastion.best()[-1]], [base.OPEN_TIERS, 4, 2, 0])
+	_keeps(d, "fewer tiers than today", func(s): return [s.bastion.best().size(), s.bastion.best()[0], s.bastion.best()[1], s.bastion.best()[-1]], [base.MAX_TIER, 4, 2, 0])
 	d = _state()
 	d.defense.tier = 3
 	_keeps(d, "a chosen tier that is locked now", func(s): return s.bastion.tier(), 3)

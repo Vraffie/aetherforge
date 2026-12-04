@@ -18,6 +18,8 @@ const AutomataBalance = preload("res://content/balance/automata.gd")
 const Bastion = preload("res://content/bastion.gd")
 const Heirlooms = preload("res://content/heirlooms.gd")
 const Bench = preload("res://content/bench.gd")
+## Bastion tiers the completion area counts. Old traces pin it to the ten tiers they were recorded with.
+static var bastion_tiers: int = Bastion.MAX_TIER
 const Goals = preload("res://content/goals.gd")
 const Venture = preload("res://content/ventures.gd")
 const DropBalance = preload("res://content/balance/drops.gd")

@@ -1036,6 +1036,7 @@ static func session_apply_bonuses(s) -> void:
 	s.mining.configure_ore_percent(s.mining.ore_percent() * (100 + s.ventures.temporary_ore()) / 100)
 	s.refinery.configure_cost(CoordSkillTree.pick(s.skills, "mould", CoordSkillTree.MOULD_ORE, CoordProgressionBalance.refine_cost))
 	s.bastion.configure_ward(s.chests.rank("ward"))
+	s.bastion.configure_rank(s.guardians.rank() if s.guardians != null else 0)
 	s.mining.configure_ceiling(s.guardians.ceiling())
 	s.guardians.configure_cut(s.ventures.bonus("armour") + CoordHeirlooms.great_bonus(s.prestige.great_heirlooms(), "wedge"))
 	s.veins.configure_charm(CoordHeirlooms.great_bonus(s.prestige.great_heirlooms(), "dowser") + s.ventures.farm.effect("vein"))
@@ -1310,6 +1311,8 @@ static func session__reward_guardian(s,index: int) -> void:
 	s.ventures.event(s, "guardian")
 	s.automata.credit_cogs(s.guardian_cogs(index))
 	s.mining.configure_ceiling(s.guardians.ceiling())
+	# A rank win may open Bastion tiers at once, not at the next bonus rebuild.
+	s.bastion.configure_rank(s.guardians.rank())
 	# Only the first win opens anything; a rank win re-fights a beaten guardian.
 	if s.guardians.rank_of(index) <= 1:
 		s.navigation.mark_openings(CoordLadder.RUNGS[index].opens)

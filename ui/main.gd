@@ -1311,8 +1311,9 @@ func _refresh_bastion() -> void:
 	wave_bar.max_value = bastion.wave_ticks()
 	wave_bar.value = bastion.elapsed() if active else 0
 	var goal: Array = bastion.next_milestone()
-	var reward := "wave %d: %d %s" % [goal[0], goal[2] * bastion.tier(), Materials.item_name(0, goal[2] * bastion.tier()) if goal[1] == "bars" else "Marks"]
-	if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier() == bastion.unlocked_tier() and bastion.tier() < bastion.OPEN_TIERS:
+	var pay: int = bastion.milestone_pay(goal, bastion.tier())
+	var reward := "wave %d: %d %s" % [goal[0], pay, Materials.item_name(0, pay) if goal[1] == "bars" else "Marks"]
+	if goal[0] == bastion.TIER_UNLOCK_WAVE and bastion.tier() == bastion.unlocked_tier() and bastion.tier() < bastion.open_tiers():
 		reward += " + tier %d" % (bastion.tier() + 1)
 	tier_label.text = "Tier %d  ·  best wave %d\nNext %s" % [bastion.tier(), bastion.best()[bastion.tier() - 1], reward]
 	tier_down.disabled = active or bastion.tier() <= 1
@@ -1334,7 +1335,7 @@ func _refresh_bastion() -> void:
 		var maxed: bool = bastion.run_levels()[stat] >= bastion.RUN_MAX if active else bastion.workshop()[stat] >= bastion.workshop_max()
 		if maxed:
 			# A higher tier raises the Workshop cap.
-			var more: bool = not active and bastion.workshop_max() < bastion.WORKSHOP_TOP
+			var more: bool = not active and bastion.unlocked_tier() < bastion.open_tiers()
 			card.buy.text = "Maxed until tier %d" % (bastion.unlocked_tier() + 1) if more else "Maxed"
 		else:
 			var plan: Dictionary = bastion.upgrade_preview(stat, buy_amount)

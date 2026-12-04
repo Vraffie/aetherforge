@@ -35,6 +35,9 @@ func _initialize() -> void:
 	_tier_rules()
 	_every_tier_in_reach()
 	_closed_tiers()
+	_rank_opens_tiers()
+	_upper_milestones()
+	_high_tier_loads()
 	_idle_gain()
 	_idle_through_catch_up()
 	_milestones_to_2000()
@@ -253,7 +256,7 @@ func _tier_rules() -> void:
 	preload("res://tests/component_fixture.gd").bastion_path(b,"best",[0],Bastion.TIER_UNLOCK_WAVE)
 	check(b.workshop_max() == Bastion.WORKSHOP_BASE_MAX + Bastion.WORKSHOP_PER_TIER, "an opened tier raises it")
 	preload("res://tests/component_fixture.gd").bastion_edit(b,"best","fill",[Bastion.TIER_UNLOCK_WAVE])
-	check(b.workshop_max() == Bastion.WORKSHOP_TOP, "the top cap")
+	check(b.workshop_max() == Bastion.workshop_max_for(Bastion.OPEN_TIERS), "the top cap at rank 0")
 	preload("res://tests/component_fixture.gd").bastion_path(b,"workshop",["force"],Bastion.WORKSHOP_BASE_MAX)
 	var at_base: int = b.workshop_cost("force")
 	preload("res://tests/component_fixture.gd").bastion_path(b,"workshop",["force"],b.workshop().force + (1))
@@ -261,7 +264,7 @@ func _tier_rules() -> void:
 	preload("res://tests/component_fixture.gd").bastion(b,{"marks":Bastion.LIMIT})
 	while b.upgrade("force"):
 		pass
-	check(b.workshop().force == Bastion.WORKSHOP_TOP, "buying stops at the cap")
+	check(b.workshop().force == Bastion.workshop_max_for(Bastion.OPEN_TIERS), "buying stops at the cap")
 
 	var raised := sturdy()
 	preload("res://tests/component_fixture.gd").bastion_path(raised.bastion,"best",[0],Bastion.TIER_UNLOCK_WAVE)
@@ -809,23 +812,109 @@ func _report_checks() -> void:
 	state.bastion_runtime.summary.report = {"taken.ghost": "1"}
 	check(Save.new().decode(JSON.stringify(state)).get("run_problem") == RunCodec.DAMAGED, "a damaged summary report is damaged")
 
+# A save from a game with more tiers open keeps its tier, its run and its levels.
+func _high_tier_loads() -> void:
+	var fixture = preload("res://tests/component_fixture.gd")
+	var s := sturdy()
+	var b = s.bastion
+	fixture.bastion_edit(b, "best", "resize", [14])
+	fixture.bastion_edit(b, "best", "fill", [Bastion.TIER_UNLOCK_WAVE])
+	fixture.bastion(b, {"tier": 14})
+	fixture.bastion_path(b, "workshop", ["force"], Bastion.workshop_max_for(14))
+	check(b.start(77, 0), "a run starts on tier 14")
+	var copy := reload(s)
+	# A loaded run comes back paused, so it is active but not running.
+	check(copy.bastion.tier() == 14 and copy.bastion.has_active_run() and copy.bastion.status() == Bastion.PAUSED and copy.bastion.wave() == b.wave(), "a run on tier 14 loads")
+	b.retire()
+	copy = reload(s)
+	check(copy.bastion.tier() == 14 and copy.bastion.summary().tier == 14, "a finished run on tier 14 loads")
+
 # Tiers 11 to 20 are built but closed: no path may reach them.
 func _closed_tiers() -> void:
 	check(Bastion.MAX_TIER == 20 and Bastion.OPEN_TIERS == 10, "twenty tiers built, ten open")
+	check(Bastion.open_tiers_for(0) == 10 and Bastion.open_tiers_for(1) == 11 and Bastion.open_tiers_for(5) == 19 and Bastion.open_tiers_for(6) == 20 and Bastion.open_tiers_for(40) == 20, "each guardian rank opens two more tiers, up to twenty")
 	var s := Session.new()
 	var b = s.bastion
 	var fixture = preload("res://tests/component_fixture.gd")
 	fixture.bastion_edit(b,"best","fill",[Bastion.RAID_LAST])
-	check(b.best().size() >= Bastion.OPEN_TIERS and b.unlocked_tier() == Bastion.OPEN_TIERS, "every record open opens only ten tiers")
-	check(not b.select_tier(Bastion.OPEN_TIERS + 1), "tier 11 cannot be selected")
-	check(not b.start_raid(1, 0, Bastion.OPEN_TIERS + 1) and not b.has_active_run(), "tier 11 cannot be raided")
-	check(Bastion.workshop_max_for(Bastion.OPEN_TIERS + 1) > Bastion.WORKSHOP_TOP, "closed tiers have rules")
+	check(b.best().size() == Bastion.MAX_TIER and b.unlocked_tier() == Bastion.OPEN_TIERS, "every record open opens only ten tiers at rank 0")
+	check(not b.select_tier(Bastion.OPEN_TIERS + 1), "tier 11 cannot be selected at rank 0")
+	check(not b.start_raid(1, 0, Bastion.OPEN_TIERS + 1) and not b.has_active_run(), "tier 11 cannot be raided at rank 0")
+	check(b.workshop_max() == Bastion.workshop_max_for(Bastion.OPEN_TIERS), "the workshop cap follows the open tiers")
+	check(Bastion.workshop_max_for(Bastion.MAX_TIER) == Bastion.WORKSHOP_TOP and Bastion.WORKSHOP_TOP == 77, "the top cap is 77 at tier 20")
+	# Rank 1 comes from beating all ten guardians; the bonus rebuild pushes it in.
+	fixture.guardians(s.guardians,{"beaten":s.guardians.COUNT})
+	s.apply_bonuses()
+	check(s.guardians.rank() == 1 and b.open_tiers() == 11 and b.unlocked_tier() == 11, "rank 1 opens tier 11")
+	check(b.select_tier(11) and not b.select_tier(12), "tier 11 can be selected, tier 12 not yet")
+	fixture.guardians(s.guardians,{"beaten":s.guardians.COUNT,"ranked":s.guardians.COUNT * 2})
+	s.apply_bonuses()
+	check(s.guardians.rank() == 3 and b.unlocked_tier() == 15, "rank 3 opens tier 15")
+	# Each tier still needs wave 25 on the tier below.
+	var gated := Session.new()
+	fixture.guardians(gated.guardians,{"beaten":gated.guardians.COUNT,"ranked":gated.guardians.COUNT * (gated.guardians.RANK_MAX - 1)})
+	gated.apply_bonuses()
+	fixture.bastion_edit(gated.bastion,"best","fill",[Bastion.TIER_UNLOCK_WAVE])
+	fixture.bastion_path(gated.bastion,"best",[12],Bastion.TIER_UNLOCK_WAVE - 1)
+	check(gated.guardians.rank() == gated.guardians.RANK_MAX and gated.bastion.open_tiers() == 20, "the top guardian rank opens all twenty tiers")
+	check(gated.bastion.unlocked_tier() == 13, "a rank does not skip the wave 25 rule (tier %d)" % gated.bastion.unlocked_tier())
 	var saved: Dictionary = b.encode_defense()
 	saved["best"] = range(Bastion.MAX_TIER).map(func(_i): return 5)
+	saved["tier"] = Bastion.MAX_TIER + 1
+	check(not Session.new().bastion.restore_defense(saved), "a save past the last built tier is refused")
 	saved["tier"] = Bastion.OPEN_TIERS + 1
-	check(not Session.new().bastion.restore_defense(saved), "a save on a closed tier is refused")
+	check(Session.new().bastion.restore_defense(saved), "a save from a game with tier 11 open keeps it")
 	saved["tier"] = Bastion.OPEN_TIERS
 	check(Session.new().bastion.restore_defense(saved), "the same save on an open tier loads")
+
+# A guardian win opens the next tiers at once, and a Reforge keeps them.
+func _rank_opens_tiers() -> void:
+	var s := Session.new()
+	var fixture = preload("res://tests/component_fixture.gd")
+	fixture.bastion_edit(s.bastion,"best","fill",[Bastion.TIER_UNLOCK_WAVE])
+	fixture.guardians(s.guardians,{"beaten":s.guardians.COUNT})
+	check(s.bastion.open_tiers() == Bastion.OPEN_TIERS, "the rank is not pushed before a win or a rebuild")
+	s._reward_guardian(s.guardians.COUNT - 1)
+	check(s.bastion.open_tiers() == 11 and s.bastion.unlocked_tier() == 11, "the guardian win opens tier 11 at once")
+	preload("res://simulation/world.gd").prestige_reset(s, 0)
+	check(s.guardians.rank() == 1 and s.bastion.open_tiers() == 11 and s.bastion.unlocked_tier() == 11, "a Reforge keeps the rank and tier 11")
+	var back: Session = reload(s)
+	check(back.bastion.open_tiers() == 11 and back.bastion.unlocked_tier() == 11, "a reload rebuilds the open tiers from the rank")
+
+# Tiers 11-20 pay more for the wave 10 and 50 Marks; bars and repeating Marks keep amount x tier.
+func _upper_milestones() -> void:
+	var first: Array = Bastion.MILESTONES[0]
+	var bars: Array = Bastion.MILESTONES[1]
+	var fifty: Array = Bastion.MILESTONES[2]
+	for tier in range(1, Bastion.OPEN_TIERS + 1):
+		check(Bastion.milestone_pay(first, tier) == first[2] * tier and Bastion.milestone_pay(fifty, tier) == fifty[2] * tier, "tier %d pays as before" % tier)
+	check(Bastion.milestone_pay(first, 11) == 20 * 11 * 16 / 5 and Bastion.milestone_pay(fifty, 20) == 100 * 20 * 25 / 5, "tiers 11-20 add a fifth of the tier on top")
+	var last := 0
+	for tier in range(1, Bastion.MAX_TIER + 1):
+		check(Bastion.milestone_pay(fifty, tier) > last, "tier %d pays more than the one below" % tier)
+		last = Bastion.milestone_pay(fifty, tier)
+		check(Bastion.milestone_pay(bars, tier) == bars[2] * tier, "tier %d bars stay amount x tier" % tier)
+	var repeat: Array = Bastion.milestones_between(Bastion.MILESTONES[-1][0], Bastion.MILESTONES[-1][0] + Bastion.MILESTONE_STEP)[0]
+	check(Bastion.milestone_pay(repeat, 15) == repeat[2] * 15, "repeating Marks stay amount x tier")
+	# Numbers on the top tier stay positive and under the 1e15 cap.
+	var boss: int = Bastion.enemy_health(25, Bastion.MAX_TIER, "siege")
+	check(boss > 0 and boss < 1000000000000000, "a tier 20 wave 25 boss is in range (%d)" % boss)
+	check(Bastion.enemy_health(Bastion.MAX_BEST, Bastion.MAX_TIER, "siege") == 1000000000000000 and Bastion.enemy_damage(Bastion.MAX_BEST, Bastion.MAX_TIER, "boss") == 1000000000000000, "the deepest waves stop at the cap")
+	# A cleared wave 10 on tier 11 pays the larger milestone.
+	var s := Session.new()
+	var fixture = preload("res://tests/component_fixture.gd")
+	fixture.guardians(s.guardians,{"beaten":s.guardians.COUNT})
+	s.apply_bonuses()
+	fixture.bastion_edit(s.bastion,"best","fill",[Bastion.TIER_UNLOCK_WAVE])
+	fixture.bastion_path(s.bastion,"best",[10],9)
+	fixture.bastion(s.bastion,{"tier":11})
+	check(s.bastion.select_tier(11), "tier 11 is chosen")
+	s.bastion.start(77, 0)
+	fixture.bastion(s.bastion,{"wave":10})
+	var before: int = s.bastion.marks()
+	fixture.bastion_phase(s.bastion,"_clear_wave",[])
+	var paid: int = s.bastion.marks() - before
+	check(paid == Bastion.wave_reward(10, 11) + Bastion.milestone_pay(first, 11), "clearing wave 10 on tier 11 pays its milestone (%d)" % paid)
 
 # Milestones repeat without end: each wave pays once, in order, however a record is split.
 func _milestones_to_2000() -> void:

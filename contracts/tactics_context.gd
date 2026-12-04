@@ -9,7 +9,7 @@ func _init(query:Callable=Callable(),pay:Callable=Callable(),credit:Callable=Cal
 	_query=query;_pay=pay;_credit=credit;_action=action
 static func _fallback(key:String)->Variant:
 	match key:
-		"max_tier":return Metadata.OPEN_TIERS
+		"max_tier":return Metadata.MAX_TIER
 		"raid_first":return Metadata.RAID_FIRST
 		"raid_last":return Metadata.RAID_LAST
 		"raid_elite":return Metadata.RAID_ELITE

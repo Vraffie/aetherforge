@@ -963,3 +963,16 @@ or content (15) changes. A missing or damaged receipt cancels as plain work, and
 tampered save can inflate its amounts; both are accepted trade-offs recorded in the
 report. Currency separation and the Bastion bridge are untouched.
 [Stage 3 report](development/COMPONENT-STAGE3-2026-12-02.md).
+
+## 2026-12-04: Bastion tiers 11 to 20 behind guardian ranks
+
+`content/bastion.gd` keeps two bounds. `MAX_TIER` (20) is every tier whose rules,
+records and saves exist; restore and the record arrays size to it. `OPEN_TIERS`
+(10) is what a game with no guardian rank may play. `open_tiers_for(rank)` opens
+two more per rank, clamped to 10..20, and each tier still needs wave 25 on the one
+below. World pushes the rank in `session_apply_bonuses` and again after a guardian
+win through `configure_rank`; the open count is derived, never saved, so Reforge
+(which keeps the rank) and old saves need no migration. Tiers past ten pay the wave
+10 and 50 Marks milestones times `tier * (5 + tier) / 5`, and roll the tier-gated
+`marksman` threat, appended last so earlier spawn rolls do not move. No saved key,
+version or envelope changes.

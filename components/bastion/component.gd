@@ -241,6 +241,15 @@ static func _levels() -> Dictionary:
 	return Content._levels()
 static func _no_best() -> Array[int]:
 	return Content._no_best()
+# The record list as saved: the open-from-the-start tiers, and past them only up to
+# the last tier with a record, so a game that never went past tier ten saves the
+# same ten numbers it always did.
+func _saved_best() -> Array[int]:
+	var size := Content.OPEN_TIERS
+	for i in range(_model.best.size()):
+		if _model.best[i] > 0:
+			size = maxi(size, i + 1)
+	return _model.best.slice(0, mini(size, _model.best.size()))
 static func enemy_count(wave_number: int) -> int:
 	return Content.enemy_count(wave_number)
 static func enemy_health(wave_number: int, tier_number: int, kind: String = "normal", ruleset: String = RULES) -> int:
@@ -293,6 +302,10 @@ func credit_raid_marks(amount:int)->int:
 	if not _model.summary.is_empty():_model.summary.marks=_model.run_marks
 	return paid
 func configure_ward(value:int)->void:_model.ward=value
+# The guardian rank decides how many tiers may open.
+func configure_rank(rank:int)->void:_model.open_tiers=Content.open_tiers_for(rank)
+func open_tiers()->int:return _model.open_tiers
+static func milestone_pay(milestone:Array,tier_number:int)->int:return Content.milestone_pay(milestone,tier_number)
 func configure_draught(value:int)->void:_model.draught=value
 func configure_loadout(value:Dictionary)->void:_model.loadout=value.duplicate(true)
 func clear_pending_bars()->void:_model.pending_bars=0
@@ -313,7 +326,7 @@ func restore_wallet(saved:Dictionary)->bool:
 	return true
 # Later stats are left out until they are bought, so an unchanged save keeps its bytes.
 func encode_defense()->Dictionary:
-	var out:={"tier":_model.tier,"workshop":Content.without_unused(_model.workshop),"best":_model.best.duplicate()}
+	var out:={"tier":_model.tier,"workshop":Content.without_unused(_model.workshop),"best":_saved_best()}
 	# Left out until a Cinder is earned, so an unchanged save keeps its bytes.
 	if _model.cinders>0 or not _model.cinder_ups.is_empty():
 		out["cinders"]={"owned":str(_model.cinders),"ups":_model.cinder_ups.duplicate()}
@@ -351,7 +364,7 @@ func restore_defense(saved:Variant)->bool:
 		if not Saved.level(saved.workshop.get(stat)):
 			return false
 		_model.workshop[stat] = int(saved.workshop[stat])
-	if not Saved.whole(saved.get("tier"),1,mini(_model.best.size(),OPEN_TIERS)):
+	if not Saved.whole(saved.get("tier"),1,mini(_model.best.size(),Content.MAX_TIER)):
 		return false
 	_model.tier = int(saved.tier)
 	return _restore_cinders(saved.get("cinders"))

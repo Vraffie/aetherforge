@@ -69,7 +69,8 @@ func _rounding() -> void:
 func _finish(s) -> void:
 	var g = s.ventures.goals
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", 30)
-	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
+	# Rank 6, which opens every built Bastion tier.
+	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10,"ranked":50})
 	for project in Research.PROJECTS:
 		preload("res://tests/component_fixture.gd").research_done(s.research,[project.id])
 	s.skills.restore(SkillTree.SKILLS.keys(), SkillTree.total_cost())
@@ -84,6 +85,7 @@ func _finish(s) -> void:
 		preload("res://tests/component_fixture.gd").lode_level(s.lodes, id, DropBalance.lode_upgrades[id].max)
 	for i in range(s.bastion.best().size()):
 		preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[i],s.bastion.TIER_UNLOCK_WAVE)
+	s.bastion.configure_rank(s.guardians.rank())
 	for id in PrestigeBalance.heirlooms:
 		preload("res://tests/component_fixture.gd").prestige_path(s.prestige,"heirlooms",id,PrestigeBalance.heirlooms[id].max)
 	for id in PrestigeBalance.great_heirlooms:

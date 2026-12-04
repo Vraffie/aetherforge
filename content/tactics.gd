@@ -316,6 +316,7 @@ const THREAT_TEXT: Dictionary = {
 	"vampire": "Heals a fifth of its health with every strike on the core. Counter: heavy single shots, Barbs, Piercing rounds.",
 	"ray": "Stops at 400 and burns the core with a small hit every few ticks. Counter: Plating (every hit is reduced), shield, range.",
 	"gunner": "Stops beyond your starting range and shoots from there. Counter: Range, farthest-first targeting.",
+	"marksman": "From tier 11. Stops at 600 and fires a heavy shot every two seconds. Counter: Range, knockback (Concussion, Hammer rounds, Repulsor).",
 	"veiler": "Hangs back through its wave; while it lives the others take 15% less damage. Counter: farthest-first targeting, range.",
 }
 

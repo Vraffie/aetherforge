@@ -30,6 +30,7 @@ const KINDS=Content.KINDS
 const BOSSES=Content.BOSSES
 const VEIL=Content.VEIL
 const THREATS=Content.THREATS
+const THREATS_F6=Content.THREATS_F6
 const Tactics=Content.Tactics
 const BUILDS=Content.BUILDS
 const EFFECT_TICKS=Content.EFFECT_TICKS
@@ -92,6 +93,10 @@ static func _repeat_after(record: int) -> int:
 	return Content._repeat_after(record)
 static func workshop_max_for(tier_number: int) -> int:
 	return Content.workshop_max_for(tier_number)
+static func open_tiers_for(rank: int) -> int:
+	return Content.open_tiers_for(rank)
+static func milestone_pay(milestone: Array, tier_number: int) -> int:
+	return Content.milestone_pay(milestone, tier_number)
 static func checked_kit(wanted: Variant) -> Dictionary:
 	return Content.checked_kit(wanted)
 static func seed_for(player_seed: int, serial: int) -> int:
