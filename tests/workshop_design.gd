@@ -8,6 +8,7 @@ const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 class MemorySave extends "res://persistence/excavation_save.gd":
 	func open_slots(_slot: String, _older: Array[String], _time: int) -> Dictionary:
 		return {"loaded": {}, "can_save": false, "notice": ""}
+const Design = preload("res://ui/design.gd")
 var failures: Array[String] = []
 var main
 func check(ok: bool, message: String) -> void:
@@ -63,7 +64,7 @@ func _run() -> void:
 				check(shell.work_area.vertical == not (extent.x >= 600 and extent.y < 600),context+" / compact landscape layout")
 				check(main.get_global_rect().encloses(shell.bottom.get_global_rect()),context+" / fixed bar remains visible")
 			else:
-				check(shell.rail.size.x == 56 and absf(shell.inspector.size.x - clampf((extent.x - 56) * 0.35, 360, 480)) < 1,context+" / rail and inspector dimensions")
+				check(shell.rail.size.x == 76 and absf(shell.inspector.size.x - clampf((extent.x - 76) * 0.35, 360, 480)) < 1,context+" / rail and inspector dimensions")
 			check(main.get_global_rect().encloses(shell.world_frame.get_global_rect()),context+" / mine fits screen")
 			check(main.get_global_rect().encloses(shell.inspector.get_global_rect()),context+" / inspector fits screen")
 			check(shell.inspector.is_visible_in_tree() != shell.stacked,context+" / only a phone keeps the panel off the mine")
@@ -85,7 +86,7 @@ func _run() -> void:
 			shell.close_panel()
 			main._workshop_screen("excavation")
 			await settle()
-			for i in range(20):
+			for i in main.mine_floor.shown():
 				var position: Vector2 = main.mine_floor.rock_position(i)
 				check(Rect2(Vector2.ZERO,main.mine_floor.size).has_point(position),context+" / rock reachable "+str(i))
 				check(main.mine_floor.rock_at(position) == i,context+" / correct target "+str(i))
@@ -99,7 +100,7 @@ func _run() -> void:
 					await settle()
 					layout(context+" / "+id)
 					if id == "forge":
-						check(main.refine_button.is_visible_in_tree(),context+" / refining accessible in Forge")
+						check(main.forge_page.refine_button.is_visible_in_tree() and not main.refine_button.is_visible_in_tree(),context+" / one Refine all on Forge")
 			main._workshop_screen("")
 			await settle()
 			if progressed:
@@ -123,6 +124,7 @@ func _run() -> void:
 		check(hidden.is_empty(),"a game update leaves the bottom bar in place %s" % [hidden])
 		var garden_open: bool = main.session.ventures.screen_open(main.session,"cultivation")
 		check(shell.rail_buttons.cultivation.button.disabled != garden_open,"Garden opens only with cultivation")
+	await _held_amounts()
 	main.save_notice = "Newer save · writes are disabled"
 	main._refresh()
 	check(shell.warning.visible and shell.warning.text == main.save_notice,"save warning survives new shell")
@@ -130,6 +132,10 @@ func _run() -> void:
 	await _garden()
 	await _panel_from_menu()
 	main._workshop_screen("excavation")
+	await settle()
+	check(not main.mine_guardian_button.is_visible_in_tree(),"guardian button waits until the dig has gone past floor 1")
+	preload("res://tests/component_fixture.gd").mining(main.session.mining, {"deepest": 3})
+	main._refresh()
 	await settle()
 	check(main.mine_guardian_button.is_visible_in_tree(),"guardian is accessible directly from the mine")
 	main.mine_guardian_button.pressed.emit()
@@ -152,6 +158,31 @@ func _run() -> void:
 		push_error(failure)
 	print(JSON.stringify({"suite":"workshop_design","passed":failures.is_empty(),"failures":failures.size()}))
 	quit(0 if failures.is_empty() else 1)
+# The longest amounts in every phone chip, with the Reforge cue on Temper.
+func _held_amounts() -> void:
+	root.size = Vector2i(360,800)
+	main.size = Vector2(360,800)
+	var held: String = Design.notation
+	for notation in ["standard","scientific","engineering"]:
+		for amount in [850000,999000000000]:
+			Design.notation = notation
+			var s = fixture(true)
+			var F = preload("res://tests/component_fixture.gd")
+			F.prestige(s.prestige,{"temper":amount})
+			F.market(s.market,{"gold":amount})
+			F.bastion(s.bastion,{"marks":amount})
+			s.xp.restore(preload("res://domains/player_level.gd").total_for(60))
+			main.session = s
+			main._refresh()
+			main._workshop_screen("excavation")
+			await settle()
+			main._refresh()
+			await settle()
+			var hud = main.workshop.mobile_hud
+			check(hud.values.temper.text.ends_with("▲"),"a Reforge is on offer in the held amounts case")
+			layout("360x800 / held amounts %s %d" % [notation,amount])
+	Design.notation = held
+
 # Garden opens at its floor, and what is working is named in both layouts.
 func _garden() -> void:
 	var shell = main.workshop
@@ -198,6 +229,10 @@ func layout(context: String) -> void:
 			check(node.size.y <= 56.5, context+" / compact purchase row")
 		if node is Button:
 			check(node.size.x >= 47.5 and node.size.y >= 47.5,context+" / touch target "+node.text+str(node.size))
+		if (node is Label and node.autowrap_mode == TextServer.AUTOWRAP_OFF and node.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING) and not node.text.contains("\n"):
+			var font: Font = node.get_theme_font("font")
+			var wide := font.get_string_size(node.text,HORIZONTAL_ALIGNMENT_LEFT,-1,node.get_theme_font_size("font_size")).x
+			check(wide <= node.size.x+1.5 or node.clip_text == false and node.size.x >= wide-1.5,context+" / label text clips "+node.text+" "+str(node.size))
 		if node is Button or node is Label:
 			var rect: Rect2 = node.get_global_rect()
 			check(rect.position.x >= -0.5 and rect.end.x <= main.size.x+0.5,context+" / horizontal bounds "+str(node.get_path()))
@@ -291,11 +326,11 @@ func _actions() -> void:
 	main.workshop.find_buttons.cache.pressed.emit()
 	check(main.session.chests.count("caches") == 1,"Finds opens the real cache")
 	main._workshop_screen("forge")
-	check(main.refine_button.get_parent() == main.forge_page,"refine moves to Forge")
+	check(main.forge_page.refine_button.is_visible_in_tree() and not main.refine_button.is_visible_in_tree(),"Forge shows one Refine all")
 	main._workshop_screen("excavation")
 	await settle()
 	check(main._current_screen() == "excavation" and main.workshop.world_frame.is_visible_in_tree(),"Forge → Mine navigation is stable")
-	check(main.refine_button.get_parent() == main.workshop.forge_actions,"refine returns to Tools")
+	check(main.refine_button.get_parent() == main.workshop.forge_actions,"refine stays in Tools")
 	var shell = main.workshop
 	check(shell.tabs_row.is_visible_in_tree() and shell.tools_view.get_parent() == shell.drawer_stack,"beside the mine the panel keeps its tabs")
 	shell.drawer_buttons.Crew.pressed.emit()

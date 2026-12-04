@@ -7,6 +7,9 @@ const P = preload("res://art/palette.gd")
 const Roster = preload("res://content/guardian_roster.gd")
 const Element = preload("res://art/guardian_element.gd")
 const Organic = preload("res://art/organic.gd")
+const Lit = preload("res://art/lit.gd")
+const Shapes = preload("res://art/shapes.gd")
+const Hearthmark = preload("res://art/hearthmark.gd")
 const FRAME: float = 1.0 / 30.0
 const STILL_TIME: float = 2.3 # The frame that Reduced motion holds.
 const BREATH_SECONDS: float = 4.5
@@ -20,6 +23,7 @@ var reduced_motion: bool = false:
 		reduced_motion = value
 		queue_redraw()
 var clock: float = 0.0
+var flash: float = 0.0 # 1 right after a hit, fades out. Reduced motion fades slower.
 var _since_frame: float = 0.0
 
 func _init() -> void:
@@ -31,6 +35,9 @@ func moving() -> bool:
 	return not reduced_motion and not defeated and is_visible_in_tree()
 
 func _process(delta: float) -> void:
+	if flash > 0.0:
+		flash = maxf(0.0, flash - delta / (0.9 if reduced_motion else 0.45))
+		queue_redraw()
 	if not moving():
 		return
 	clock = fmod(clock + delta, 3600.0)
@@ -42,6 +49,8 @@ func _process(delta: float) -> void:
 func show_guardian(index: int, cleared: bool = false, damage: float = 0.0) -> void:
 	if guardian == index and defeated == cleared and is_equal_approx(injury, damage):
 		return
+	if not cleared and index == guardian and damage > injury + 0.0001:
+		flash = 1.0
 	guardian = clampi(index, 0, Roster.COUNT-1)
 	defeated = cleared
 	injury = clampf(damage, 0, 1)
@@ -180,6 +189,38 @@ static func geometry(index: int) -> Array:
 
 static var _grown: Dictionary = {}
 
+## Surface detail on one plate, placed from the guardian and plate numbers only: a bright rim on the edges that
+## face the light, a seam across the plate, two rivets and a few scratches.
+func _surface(points: PackedVector2Array, fill: Color, extent: float, seed: int) -> void:
+	var count := points.size()
+	if count < 3:
+		return
+	var middle := Vector2.ZERO
+	for point in points:
+		middle += point
+	middle /= count
+	var span := 0.0
+	for point in points:
+		span = maxf(span, point.distance_to(middle))
+	if span < extent * 0.05:
+		return
+	for i in range(count):
+		var a := points[i]
+		var b := points[(i + 1) % count]
+		var out := (b - a).orthogonal().normalized()
+		if out.dot(middle - a) > 0.0:
+			out = -out
+		if out.dot(Vector2(-0.7, -0.7)) > 0.35:
+			draw_line(a, b, fill.lightened(0.45) * Color(1, 1, 1, 0.7), 1.5, true)
+	draw_line(points[0].lerp(middle, 0.15), points[count / 2].lerp(middle, 0.15), fill.darkened(0.4) * Color(1, 1, 1, 0.6), 1.0, true)
+	if span > extent * 0.1:
+		for k in range(2):
+			draw_circle(points[k * 2 % count].lerp(middle, 0.4), maxf(extent * 0.011, 1.0), fill.lightened(0.3))
+		for k in range(3):
+			var at := middle + Vector2(Shapes.noise(seed, k * 2) - 0.5, Shapes.noise(seed, k * 2 + 1) - 0.5) * span
+			var turn := TAU * Shapes.noise(seed, k + 9)
+			draw_line(at, at + Vector2.from_angle(turn) * span * 0.18, fill.darkened(0.55) * Color(1, 1, 1, 0.55), 1.0, true)
+
 ## The parts as they are drawn: geometry() with its edges and corners grown over.
 static func grown(index: int) -> Array:
 	if not _grown.has(index):
@@ -206,6 +247,7 @@ func _crack(path: Array[Vector2], center: Vector2, extent: float) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO,size),P.VOID)
+	_arena()
 	var extent := minf(size.x*0.40,size.y*0.44)
 	var center := Vector2(size.x*0.5,size.y*0.51)
 	var colors: Array[Color] = [P.STONE,P.STONE_LIGHT,P.EMBER]
@@ -223,6 +265,15 @@ func _draw() -> void:
 	var feet := maxf(spots[5].y,spots[6].y)
 	if not defeated:
 		_motes(item,theme_kind,spots,center,extent,reach,accent,time,false)
+	# A soft ground shadow under the feet, pushed away from the light.
+	var base := center+Vector2(0.0,feet*extent)
+	for i in range(3):
+		var t := float(i+1)/3.0
+		var wide := extent*(0.62+reach*0.5)*(1.15-0.35*t)
+		draw_set_transform(base+Vector2(extent*0.05,extent*0.02),0.0,Vector2(1.0,0.16))
+		draw_circle(Vector2.ZERO,wide,Color(0.0,0.0,0.0,0.16*t))
+		draw_set_transform(Vector2.ZERO)
+	var part_index := 0
 	for part in parts:
 		var points := PackedVector2Array()
 		for point in part.points:
@@ -231,7 +282,16 @@ func _draw() -> void:
 		if part.tone == 2 and not defeated:
 			# The core takes the element's colour and beats slowly.
 			fill = accent.darkened(0.18*(0.5+0.5*sin(time*2.4)))
-		draw_colored_polygon(points,fill)
+		if part.tone == 2 and not defeated:
+			Lit.halo(self,points[0].lerp(points[points.size()/2],0.5),extent*0.35,accent,0.22)
+		draw_polygon(points,Lit.tones(fill,Lit.shade(points)))
+		if part.tone < 2:
+			_surface(points,fill,extent,guardian*37+part_index)
+			# Marked from the resting outline and stretched with the breath, so it is built once.
+			draw_set_transform(center-Vector2(0.0,feet*breath*extent),0.0,Vector2(extent,extent*(1.0+breath)))
+			Hearthmark.draw(self,PackedVector2Array(part.points),extent,Hearthmark.FORGED,fill)
+			draw_set_transform(Vector2.ZERO)
+		part_index += 1
 		points.append(points[0])
 		draw_polyline(points,P.TEXT_DIM if part.tone==1 else P.EDGE,1.0,true)
 	var risen := PackedVector2Array()
@@ -248,3 +308,18 @@ func _draw() -> void:
 		_crack(CRACK,center,extent)
 		if injury > 0.5:
 			_crack(DEEP_CRACK,center,extent)
+
+# The fighting ground: a back wall, a stone floor with a rim and, while a hit lands, a
+# warm flash over the whole pit.
+func _arena() -> void:
+	var horizon := size.y * 0.58
+	draw_rect(Rect2(0.0, 0.0, size.x, horizon), P.NAVY.lerp(P.VOID, 0.5))
+	draw_rect(Rect2(0.0, horizon - 2.0, size.x, 2.0), P.EDGE)
+	draw_rect(Rect2(0.0, horizon, size.x, size.y - horizon), P.STONE.darkened(0.55) if not defeated else P.NAVY)
+	draw_set_transform(Vector2(size.x * 0.5, size.y * 0.75), 0.0, Vector2(1.0, 0.26))
+	var wide := minf(size.x * 0.46, size.y * 1.1)
+	draw_circle(Vector2.ZERO, wide, P.STONE.darkened(0.35))
+	draw_arc(Vector2.ZERO, wide, 0.0, TAU, 48, P.EDGE, 4.0)
+	draw_set_transform(Vector2.ZERO)
+	if flash > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(P.EMBER.r, P.EMBER.g, P.EMBER.b, 0.28 * flash))

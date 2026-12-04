@@ -7,7 +7,8 @@ const Heirlooms = preload("res://content/heirlooms.gd")
 const Bench = preload("res://content/bench.gd")
 const AutomataBalance = preload("res://content/balance/automata.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
-const TEMPER_MAX: int = 1000000 # Most unspent Temper.
+const TEMPER_MAX: int = 1000000000000 # Most unspent Temper. Below Saved.HELD_MAX, so more is cut and not refused.
+const POINT: int = 1000000 # Fixed point for the doubling curve.
 const COUNT_MAX: int = 1000000000
 
 # Every session field is named in exactly one list, and tests/reforge.gd fails
@@ -37,15 +38,27 @@ static func kept_text() -> Array[String]:
 		text[text.find(CREW_KEPT)] = "Automatons, Cogs and shells"
 	return text
 
-# Current player level drives pay. The anchor sets the slope, not a cap;
-# higher levels continue to pay more without depending on the mine's floor limit.
+# Current player level drives pay, without depending on the mine's floor limit.
+# See pay_curve in content/balance/prestige.gd.
 static func base_gain(player_level: int, first: bool = false) -> int:
 	var gate := PrestigeBalance.gate_level
 	if player_level < gate:
 		return 0
 	var low := PrestigeBalance.first_gate_pay if first else PrestigeBalance.gate_pay
 	var high := PrestigeBalance.first_full_pay if first else PrestigeBalance.full_pay
-	return low + (mini(player_level, PlayerLevel.MAX_LEVEL) - gate) * (high - low) / maxi(1, PrestigeBalance.pay_anchor_level - gate)
+	var at := mini(player_level, PlayerLevel.MAX_LEVEL)
+	var anchor := PrestigeBalance.pay_anchor_level
+	if PrestigeBalance.pay_curve == "linear" or (first and at <= anchor):
+		return low + (at - gate) * (high - low) / maxi(1, anchor - gate)
+	return _doubled(high, at - anchor) if first else _doubled(low, at - gate)
+
+# `pay` doubled every pay_doubling_levels levels, in whole numbers.
+static func _doubled(pay: int, levels: int) -> int:
+	var step := ceili(pow(2.0, 1.0 / PrestigeBalance.pay_doubling_levels) * POINT) # Rounded up, so a whole doubling is exact.
+	var scaled := pay * POINT
+	for level in range(levels):
+		scaled = scaled * step / POINT
+	return scaled / POINT
 
 # Maximum legal saved level, including older ownership above today's XP cap.
 static func most_base_pay() -> int:

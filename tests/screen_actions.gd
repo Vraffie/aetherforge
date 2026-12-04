@@ -496,7 +496,7 @@ func _guardian_panel() -> void:
 	for i in range(4):
 		await process_frame
 	check(Rect2(Vector2.ZERO, screen.size).encloses(screen.frame.get_rect()), "the guardian screen fits: %s in %s" % [screen.frame.get_rect(), screen.size])
-	check(screen.title_label.text == "Rubble Warden" and screen.number_label.text == "Guardian 1 of 90 · floor 3", screen.number_label.text)
+	check(screen.title_label.text == "Rubble Warden" and screen.number_label.text == "Guardian 1 · floor 3", screen.number_label.text)
 	check(screen.reward_label.text.begins_with("Opens: The Research screen") and screen.state_label.text == "Ready.", screen.state_label.text)
 	check(not screen.challenge_button.disabled and screen.previous_button.disabled, "ready on the first guardian")
 	for control in [screen.close_button, screen.challenge_button, screen.previous_button, screen.next_button]:
@@ -551,17 +551,17 @@ func _guardian_panel() -> void:
 	check(fresh.navigation.fresh().is_empty() and saved() == 1 and main.nav_bar.menu_button.note.text == "", "opening it clears the mark")
 	main._open_screen("guardians")
 	var ladder = main.guardians_page
-	check(ladder.next_title.text == "Next: Ledger Golem · floor 6" and ladder.next_opens.text == "Opens: The Market\nRaises the level limit from 10 to 15." and ladder.next_second.text == "Second reward: not built yet", ladder.next_title.text)
+	check(ladder.next_title.text == "Next: Ledger Golem · floor 6" and ladder.next_opens.text == "Opens: The Market\nRaises the level limit from 10 to 15.", ladder.next_title.text)
 	check(ladder.behind[0].visible and not ladder.behind[1].visible and ladder.ahead[2].visible and not ladder.ahead[1].visible, "the ladder shows what is behind and ahead")
 	main._open_screen("excavation")
 	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":9})
 	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"floor_number":30})
 	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"deepest":30})
 	main._refresh()
-	check(panel.state_label.text.begins_with("Armour 26"), panel.state_label.text)
+	check(panel.state_label.text.begins_with("Armour 32"), panel.state_label.text)
 	panel.open_button.pressed.emit()
 	check(main.guardian_screen.title_label.text == "Heart of the Hollow" and not main.guardian_screen.next_button.disabled, "the tenth is the last one that can be fought")
-	check(main.guardian_screen.challenge_button.disabled and main.guardian_screen.state_label.text.begins_with("Armour 26"), main.guardian_screen.state_label.text)
+	check(main.guardian_screen.challenge_button.disabled and main.guardian_screen.state_label.text.begins_with("Armour 32"), main.guardian_screen.state_label.text)
 	main.guardian_screen.close()
 	main.session = shown
 	main.game.session = shown
@@ -1001,7 +1001,7 @@ func _levels() -> void:
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 	s.xp.restore(PlayerLevel.total_for(s.level_limit()))
 	main._refresh()
-	check(main.level_label.text == "Level 55  ·  Top level", "the last limit: %s" % main.level_label.text)
+	check(main.level_label.text == "Level 55  ·  Limit: clear rank 2", "after the tenth: %s" % main.level_label.text)
 	main.upgrades_archive.button_pressed = true
 	var listed: Array = []
 	for title in Upgrades.MENUS:

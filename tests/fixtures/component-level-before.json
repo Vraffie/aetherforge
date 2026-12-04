@@ -7,46 +7,46 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"level": 30,
-					"limit": 55,
-					"sha256": "dbfcef298e2f098bd0ca97d96225d26f10cb16b0b58dae2db7cf0c7276ce2bfc",
+					"level": 30.0,
+					"limit": 55.0,
+					"sha256": "3cbb2a4ea2d3750d968d060276fda14e019f456a6622a86cc6b608b428a9b28d",
 					"xp": 1017917.0
 				},
 				{
 					"gains": [
-						0,
-						0,
-						1,
-						100,
-						4882382
+						0.0,
+						0.0,
+						1.0,
+						100.0,
+						4882382.0
 					]
 				},
 				{
 					"label": "capped",
-					"level": 55,
-					"limit": 55,
-					"sha256": "8d6d93fe71ed58d0a7ae420fbf731df4a4a2345bdb6d90953015d2026507b409",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "4eeecbd5fd7af602809c5bd8e5f391514176630738267bf263aa4869408640f5",
 					"xp": 5900400.0
 				},
 				{
 					"label": "production",
-					"level": 55,
-					"limit": 55,
-					"sha256": "1ec8102b84aaf4e32ee0630752423feffef26d048e36c8d6881ca0cf2c1760a2",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "90b6f689c48fbc05618c1a12bba81f642d2ade3cb8c8e30cc17e9f942245de5f",
 					"xp": 5900400.0
 				},
 				{
 					"label": "reforged",
-					"level": 1,
-					"limit": 55,
-					"sha256": "062a3b85878742fbfb431c80c8efea70c1941c2c2d7a1fb00e641868554ec8f8",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "5eeca95eac0611145b88689a6f1cbed89ff110c74d01e9526d4c1a97bf28f8ab",
 					"xp": 0.0
 				},
 				{
 					"label": "away",
-					"level": 1,
-					"limit": 55,
-					"sha256": "32a38653a6c6433dbaf12691b308e1f9ec1a28ff6d2ab5e4f1021712978c3091",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "ccd1f541878e57ce4c17d7a93ff2b1fab70326531c2ea29a6771649fb6c81b6c",
 					"xp": 0.0
 				}
 			]
@@ -57,46 +57,46 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"level": 1,
-					"limit": 55,
-					"sha256": "6b9571ba3d61c757c7a021e757dae4b74726085b6d5bc4fa7d75d60c103a9a58",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "58704bf0384f94b1b1fb149f0975e7e6953f6ddf02a5ee8c711538d186a0655e",
 					"xp": 0.0
 				},
 				{
 					"gains": [
-						0,
-						0,
-						1,
-						100,
-						5900299
+						0.0,
+						0.0,
+						1.0,
+						100.0,
+						5900299.0
 					]
 				},
 				{
 					"label": "capped",
-					"level": 55,
-					"limit": 55,
-					"sha256": "8d6d93fe71ed58d0a7ae420fbf731df4a4a2345bdb6d90953015d2026507b409",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "4eeecbd5fd7af602809c5bd8e5f391514176630738267bf263aa4869408640f5",
 					"xp": 5900400.0
 				},
 				{
 					"label": "production",
-					"level": 55,
-					"limit": 55,
-					"sha256": "1ec8102b84aaf4e32ee0630752423feffef26d048e36c8d6881ca0cf2c1760a2",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "90b6f689c48fbc05618c1a12bba81f642d2ade3cb8c8e30cc17e9f942245de5f",
 					"xp": 5900400.0
 				},
 				{
 					"label": "reforged",
-					"level": 1,
-					"limit": 55,
-					"sha256": "062a3b85878742fbfb431c80c8efea70c1941c2c2d7a1fb00e641868554ec8f8",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "5eeca95eac0611145b88689a6f1cbed89ff110c74d01e9526d4c1a97bf28f8ab",
 					"xp": 0.0
 				},
 				{
 					"label": "away",
-					"level": 1,
-					"limit": 55,
-					"sha256": "32a38653a6c6433dbaf12691b308e1f9ec1a28ff6d2ab5e4f1021712978c3091",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "ccd1f541878e57ce4c17d7a93ff2b1fab70326531c2ea29a6771649fb6c81b6c",
 					"xp": 0.0
 				}
 			]
@@ -107,46 +107,46 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"level": 1,
-					"limit": 55,
-					"sha256": "6b9571ba3d61c757c7a021e757dae4b74726085b6d5bc4fa7d75d60c103a9a58",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "58704bf0384f94b1b1fb149f0975e7e6953f6ddf02a5ee8c711538d186a0655e",
 					"xp": 0.0
 				},
 				{
 					"gains": [
-						0,
-						0,
-						1,
-						100,
-						5900299
+						0.0,
+						0.0,
+						1.0,
+						100.0,
+						5900299.0
 					]
 				},
 				{
 					"label": "capped",
-					"level": 55,
-					"limit": 55,
-					"sha256": "8d6d93fe71ed58d0a7ae420fbf731df4a4a2345bdb6d90953015d2026507b409",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "4eeecbd5fd7af602809c5bd8e5f391514176630738267bf263aa4869408640f5",
 					"xp": 5900400.0
 				},
 				{
 					"label": "production",
-					"level": 55,
-					"limit": 55,
-					"sha256": "1ec8102b84aaf4e32ee0630752423feffef26d048e36c8d6881ca0cf2c1760a2",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "90b6f689c48fbc05618c1a12bba81f642d2ade3cb8c8e30cc17e9f942245de5f",
 					"xp": 5900400.0
 				},
 				{
 					"label": "reforged",
-					"level": 1,
-					"limit": 55,
-					"sha256": "062a3b85878742fbfb431c80c8efea70c1941c2c2d7a1fb00e641868554ec8f8",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "5eeca95eac0611145b88689a6f1cbed89ff110c74d01e9526d4c1a97bf28f8ab",
 					"xp": 0.0
 				},
 				{
 					"label": "away",
-					"level": 1,
-					"limit": 55,
-					"sha256": "32a38653a6c6433dbaf12691b308e1f9ec1a28ff6d2ab5e4f1021712978c3091",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "ccd1f541878e57ce4c17d7a93ff2b1fab70326531c2ea29a6771649fb6c81b6c",
 					"xp": 0.0
 				}
 			]
@@ -157,46 +157,46 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"level": 1,
-					"limit": 55,
-					"sha256": "6b9571ba3d61c757c7a021e757dae4b74726085b6d5bc4fa7d75d60c103a9a58",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "58704bf0384f94b1b1fb149f0975e7e6953f6ddf02a5ee8c711538d186a0655e",
 					"xp": 0.0
 				},
 				{
 					"gains": [
-						0,
-						0,
-						1,
-						100,
-						5900299
+						0.0,
+						0.0,
+						1.0,
+						100.0,
+						5900299.0
 					]
 				},
 				{
 					"label": "capped",
-					"level": 55,
-					"limit": 55,
-					"sha256": "8d6d93fe71ed58d0a7ae420fbf731df4a4a2345bdb6d90953015d2026507b409",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "4eeecbd5fd7af602809c5bd8e5f391514176630738267bf263aa4869408640f5",
 					"xp": 5900400.0
 				},
 				{
 					"label": "production",
-					"level": 55,
-					"limit": 55,
-					"sha256": "1ec8102b84aaf4e32ee0630752423feffef26d048e36c8d6881ca0cf2c1760a2",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "90b6f689c48fbc05618c1a12bba81f642d2ade3cb8c8e30cc17e9f942245de5f",
 					"xp": 5900400.0
 				},
 				{
 					"label": "reforged",
-					"level": 1,
-					"limit": 55,
-					"sha256": "062a3b85878742fbfb431c80c8efea70c1941c2c2d7a1fb00e641868554ec8f8",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "5eeca95eac0611145b88689a6f1cbed89ff110c74d01e9526d4c1a97bf28f8ab",
 					"xp": 0.0
 				},
 				{
 					"label": "away",
-					"level": 1,
-					"limit": 55,
-					"sha256": "32a38653a6c6433dbaf12691b308e1f9ec1a28ff6d2ab5e4f1021712978c3091",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "ccd1f541878e57ce4c17d7a93ff2b1fab70326531c2ea29a6771649fb6c81b6c",
 					"xp": 0.0
 				}
 			]
@@ -207,46 +207,46 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"level": 1,
-					"limit": 55,
-					"sha256": "6b9571ba3d61c757c7a021e757dae4b74726085b6d5bc4fa7d75d60c103a9a58",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "58704bf0384f94b1b1fb149f0975e7e6953f6ddf02a5ee8c711538d186a0655e",
 					"xp": 0.0
 				},
 				{
 					"gains": [
-						0,
-						0,
-						1,
-						100,
-						5900299
+						0.0,
+						0.0,
+						1.0,
+						100.0,
+						5900299.0
 					]
 				},
 				{
 					"label": "capped",
-					"level": 55,
-					"limit": 55,
-					"sha256": "8d6d93fe71ed58d0a7ae420fbf731df4a4a2345bdb6d90953015d2026507b409",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "4eeecbd5fd7af602809c5bd8e5f391514176630738267bf263aa4869408640f5",
 					"xp": 5900400.0
 				},
 				{
 					"label": "production",
-					"level": 55,
-					"limit": 55,
-					"sha256": "1ec8102b84aaf4e32ee0630752423feffef26d048e36c8d6881ca0cf2c1760a2",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "90b6f689c48fbc05618c1a12bba81f642d2ade3cb8c8e30cc17e9f942245de5f",
 					"xp": 5900400.0
 				},
 				{
 					"label": "reforged",
-					"level": 1,
-					"limit": 55,
-					"sha256": "062a3b85878742fbfb431c80c8efea70c1941c2c2d7a1fb00e641868554ec8f8",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "5eeca95eac0611145b88689a6f1cbed89ff110c74d01e9526d4c1a97bf28f8ab",
 					"xp": 0.0
 				},
 				{
 					"label": "away",
-					"level": 1,
-					"limit": 55,
-					"sha256": "32a38653a6c6433dbaf12691b308e1f9ec1a28ff6d2ab5e4f1021712978c3091",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "ccd1f541878e57ce4c17d7a93ff2b1fab70326531c2ea29a6771649fb6c81b6c",
 					"xp": 0.0
 				}
 			]
@@ -257,46 +257,46 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"level": 1,
-					"limit": 55,
-					"sha256": "6b9571ba3d61c757c7a021e757dae4b74726085b6d5bc4fa7d75d60c103a9a58",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "58704bf0384f94b1b1fb149f0975e7e6953f6ddf02a5ee8c711538d186a0655e",
 					"xp": 0.0
 				},
 				{
 					"gains": [
-						0,
-						0,
-						1,
-						100,
-						5900299
+						0.0,
+						0.0,
+						1.0,
+						100.0,
+						5900299.0
 					]
 				},
 				{
 					"label": "capped",
-					"level": 55,
-					"limit": 55,
-					"sha256": "8d6d93fe71ed58d0a7ae420fbf731df4a4a2345bdb6d90953015d2026507b409",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "4eeecbd5fd7af602809c5bd8e5f391514176630738267bf263aa4869408640f5",
 					"xp": 5900400.0
 				},
 				{
 					"label": "production",
-					"level": 55,
-					"limit": 55,
-					"sha256": "1ec8102b84aaf4e32ee0630752423feffef26d048e36c8d6881ca0cf2c1760a2",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "90b6f689c48fbc05618c1a12bba81f642d2ade3cb8c8e30cc17e9f942245de5f",
 					"xp": 5900400.0
 				},
 				{
 					"label": "reforged",
-					"level": 1,
-					"limit": 55,
-					"sha256": "062a3b85878742fbfb431c80c8efea70c1941c2c2d7a1fb00e641868554ec8f8",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "5eeca95eac0611145b88689a6f1cbed89ff110c74d01e9526d4c1a97bf28f8ab",
 					"xp": 0.0
 				},
 				{
 					"label": "away",
-					"level": 1,
-					"limit": 55,
-					"sha256": "32a38653a6c6433dbaf12691b308e1f9ec1a28ff6d2ab5e4f1021712978c3091",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "ccd1f541878e57ce4c17d7a93ff2b1fab70326531c2ea29a6771649fb6c81b6c",
 					"xp": 0.0
 				}
 			]
@@ -307,46 +307,46 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"level": 100,
-					"limit": 50,
-					"sha256": "6f6c6e675ae5fa1ab03521701b5d4dd1f1df48911ce4f68f1e578567927470e4",
+					"level": 100.0,
+					"limit": 50.0,
+					"sha256": "ff212ac3fd6a3d244f7008ccb660cd10a58d4e9d03d3db758400dc67bb74bc7b",
 					"xp": 1000000000000000.0
 				},
 				{
 					"gains": [
-						0,
-						0,
-						0,
-						0,
-						0
+						0.0,
+						0.0,
+						0.0,
+						0.0,
+						0.0
 					]
 				},
 				{
 					"label": "capped",
-					"level": 100,
-					"limit": 50,
-					"sha256": "6f6c6e675ae5fa1ab03521701b5d4dd1f1df48911ce4f68f1e578567927470e4",
+					"level": 100.0,
+					"limit": 50.0,
+					"sha256": "ff212ac3fd6a3d244f7008ccb660cd10a58d4e9d03d3db758400dc67bb74bc7b",
 					"xp": 1000000000000000.0
 				},
 				{
 					"label": "production",
-					"level": 100,
-					"limit": 50,
-					"sha256": "1c3e8d5fb4285f93cf18942d7fa11eade058b3caf590282f96a826264dd46142",
+					"level": 100.0,
+					"limit": 50.0,
+					"sha256": "defeece0b8d9e63a0002bb680488a0d61012df391dc98fd77a29dd713abfeb77",
 					"xp": 1000000000000000.0
 				},
 				{
 					"label": "reforged",
-					"level": 1,
-					"limit": 50,
-					"sha256": "4dad5acd5f88d8c6aa9ccc0714aa6fb00c135aa9327f2bec56146fb1db547384",
+					"level": 1.0,
+					"limit": 50.0,
+					"sha256": "661a2ba800ecf73a98a2b6b00693aca41018a547e055d1f1ee39378fb559458e",
 					"xp": 0.0
 				},
 				{
 					"label": "away",
-					"level": 1,
-					"limit": 50,
-					"sha256": "22e4cee987a08e26ceaec6ca0d66127c577779b5e71df11fc79f18c0a83a2c48",
+					"level": 1.0,
+					"limit": 50.0,
+					"sha256": "dc476898a10b57c76c0ed438dfe9abd8f847815f1dddae302f50a75b934a8984",
 					"xp": 0.0
 				}
 			]
@@ -357,46 +357,46 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"level": 4,
-					"limit": 50,
-					"sha256": "3e9a112a24696b18ad519449a682efa2ce760dcb55a4b2231cdbf11ed3bee325",
+					"level": 4.0,
+					"limit": 50.0,
+					"sha256": "bc77bba09d1ff136e89dbceea736cea80e602bbc8f9251123105ad41e2e0f014",
 					"xp": 10399.0
 				},
 				{
 					"gains": [
-						0,
-						0,
-						1,
-						100,
-						4453400
+						0.0,
+						0.0,
+						1.0,
+						100.0,
+						4453400.0
 					]
 				},
 				{
 					"label": "capped",
-					"level": 50,
-					"limit": 50,
-					"sha256": "a72a7a2a41afb90b4ff0f7e7edf43f19d08a45f1a78b94a431bea91a9c88e393",
+					"level": 50.0,
+					"limit": 50.0,
+					"sha256": "26b1b25ab771b92e08356018cad696f2974646c007846ee9df70a4387468d276",
 					"xp": 4463900.0
 				},
 				{
 					"label": "production",
-					"level": 50,
-					"limit": 50,
-					"sha256": "e3ee12907a07a52e21a88ce645e84674d77e9b036145ca29cb5b63e1910a4348",
+					"level": 50.0,
+					"limit": 50.0,
+					"sha256": "37aa6bd4de62cdf4d0b78adf8de18fd3d2102788c054cc81f8d6704f1933cf96",
 					"xp": 4463900.0
 				},
 				{
 					"label": "reforged",
-					"level": 1,
-					"limit": 50,
-					"sha256": "2f117c03503f87b47275e866f800f97ee3d887b50cd442c34972639b920ec0dc",
+					"level": 1.0,
+					"limit": 50.0,
+					"sha256": "bbe3f8436ab026d1d1153870de87b7bd5947c35dfdf02f2f5c6ec22ac6024ada",
 					"xp": 0.0
 				},
 				{
 					"label": "away",
-					"level": 1,
-					"limit": 50,
-					"sha256": "5b39f970ba47aa26604f37a61bab43c0b53414132e17cef9a3ce85c92c04f086",
+					"level": 1.0,
+					"limit": 50.0,
+					"sha256": "401b3357d26bf485ad7f914ed0e747d68509c253ea00e06d59fec23e1c072d5c",
 					"xp": 0.0
 				}
 			]
@@ -407,46 +407,46 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"level": 2,
-					"limit": 55,
-					"sha256": "3d6dd3e6d50ce32b1529512f09cbdeda0666ab2f2d5f2b5312ba10eb7af97f32",
+					"level": 2.0,
+					"limit": 55.0,
+					"sha256": "d56b7835dffc63f775994d6324942119f563933cbe39a5e018d1d26270a608ef",
 					"xp": 1500.0
 				},
 				{
 					"gains": [
-						0,
-						0,
-						1,
-						100,
-						5898799
+						0.0,
+						0.0,
+						1.0,
+						100.0,
+						5898799.0
 					]
 				},
 				{
 					"label": "capped",
-					"level": 55,
-					"limit": 55,
-					"sha256": "8d6d93fe71ed58d0a7ae420fbf731df4a4a2345bdb6d90953015d2026507b409",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "4eeecbd5fd7af602809c5bd8e5f391514176630738267bf263aa4869408640f5",
 					"xp": 5900400.0
 				},
 				{
 					"label": "production",
-					"level": 55,
-					"limit": 55,
-					"sha256": "1ec8102b84aaf4e32ee0630752423feffef26d048e36c8d6881ca0cf2c1760a2",
+					"level": 55.0,
+					"limit": 55.0,
+					"sha256": "90b6f689c48fbc05618c1a12bba81f642d2ade3cb8c8e30cc17e9f942245de5f",
 					"xp": 5900400.0
 				},
 				{
 					"label": "reforged",
-					"level": 1,
-					"limit": 55,
-					"sha256": "062a3b85878742fbfb431c80c8efea70c1941c2c2d7a1fb00e641868554ec8f8",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "5eeca95eac0611145b88689a6f1cbed89ff110c74d01e9526d4c1a97bf28f8ab",
 					"xp": 0.0
 				},
 				{
 					"label": "away",
-					"level": 1,
-					"limit": 55,
-					"sha256": "32a38653a6c6433dbaf12691b308e1f9ec1a28ff6d2ab5e4f1021712978c3091",
+					"level": 1.0,
+					"limit": 55.0,
+					"sha256": "ccd1f541878e57ce4c17d7a93ff2b1fab70326531c2ea29a6771649fb6c81b6c",
 					"xp": 0.0
 				}
 			]

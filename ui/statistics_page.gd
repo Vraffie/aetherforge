@@ -12,8 +12,9 @@ const Swarm = preload("res://domains/automata/swarm.gd")
 const Goals = preload("res://content/goals.gd")
 const Palette = preload("res://art/palette.gd")
 const Design = preload("res://ui/design.gd")
+const ContentCard = preload("res://ui/content_card.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
-const TICKS_PER_SECOND: int = 20 # The clock. Time away is credited at ten.
+const TICKS_PER_SECOND: int = 20 # The clock, also for the time away credited.
 const ROWS: Dictionary = {
 	"This Reforge cycle": [["cycle_time", "Time played"], ["cycle_floor", "Floor now"], ["cycle_deepest", "Deepest floor"], ["cycle_level", "Player level"], ["cycle_rocks", "Rocks broken"], ["cycle_ore", "Ore mined"], ["cycle_bars", "Bars and alloys made"], ["cycle_temper", "Temper a Reforge pays now"]],
 	"Time": [["played", "Time played *"], ["away", "Time away counted *"]],
@@ -36,35 +37,29 @@ var _area_count: int = -1
 
 func _init() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
-	add_theme_constant_override("separation", 4)
-	_section(self, "World 1 completion")
-	total_label = Design.line(self, "", "title")
+	add_theme_constant_override("separation", 10)
+	var whole := ContentCard.add(self, "World 1 completion", Palette.AMBER)
+	total_label = Design.line(whole, "", "title")
+	total_label.theme_type_variation = &"" # A figure, not a heading: no rule under it.
 	total_bar = ProgressBar.new()
 	total_bar.show_percentage = false
 	total_bar.custom_minimum_size.y = 14
 	total_bar.max_value = 1000
-	add_child(total_bar)
-	explanation = Design.line(self, "", "detail")
-	areas_button = Design.button(self, "", _toggle_areas, "QuietButton")
+	whole.add_child(total_bar)
+	explanation = Design.line(whole, "", "detail")
+	areas_button = Design.button(whole, "", _toggle_areas, "QuietButton")
 	areas_box = VBoxContainer.new()
 	areas_box.add_theme_constant_override("separation", 0)
 	areas_box.visible = false
-	add_child(areas_box)
+	whole.add_child(areas_box)
 	for section in ROWS:
-		_section(self, section)
+		var card := ContentCard.add(self, section, Palette.AMBER if section == "This Reforge cycle" else Palette.TEAL)
 		if section == "This Reforge cycle":
-			cycle_note = Design.line(self, "This cycle is counted from when this save was first loaded with cycle records. The next Reforge starts a full one.", "detail")
+			cycle_note = Design.line(card, "This cycle is counted from when this save was first loaded with cycle records. The next Reforge starts a full one.", "detail")
 			cycle_note.visible = false
 		for entry in ROWS[section]:
-			values[entry[0]] = _row(self, entry[1])
+			values[entry[0]] = _row(card, entry[1])
 	Design.line(self, "* Counted from when the game began recording it. Earlier play is not included.", "detail")
-
-func _section(parent: Control, words: String) -> void:
-	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 8
-	parent.add_child(spacer)
-	var label := Design.line(parent, words, "section")
-	label.add_theme_color_override("font_color", Palette.TEAL)
 
 # A name on the left and its value on the right, both wrapping when narrow.
 func _row(parent: Control, words: String) -> Label:
@@ -102,7 +97,7 @@ static func span(seconds: int) -> String:
 	return "%d min %d s" % [seconds / 60, seconds % 60]
 
 static func of(done: int, total: int) -> String:
-	return "%d of %d · %s" % [done, total, Completion.text(Completion.tenths_of(done, total))]
+	return "%d of %d · %s" % [mini(done, total), total, Completion.text(Completion.tenths_of(done, total))]
 
 func _show_completion(s) -> void:
 	var areas := Completion.areas(s)
@@ -158,8 +153,8 @@ func show_state(s) -> void:
 	var statistics: Dictionary = s.statistics_view()
 	var shown := _cycle(s)
 	shown.merge({
-		# The clock runs at twenty ticks a second. Time away is credited at ten.
-		"played": span((s.clock.total() - s.clock.away()) / TICKS_PER_SECOND), "away": span(s.clock.away() / 10),
+		# The clock runs at twenty ticks a second; time away is credited in the same ticks.
+		"played": span((s.clock.total() - s.clock.away()) / TICKS_PER_SECOND), "away": span(s.clock.away() / TICKS_PER_SECOND),
 		"floor": of(s.best_floor(), Grid.MAX_FLOOR), "level": str(s.best_level()), "guardians": of(s.guardians.beaten(), Guardians.COUNT),
 		"rocks": str(s.chests.count("rocks")), "ore": str(statistics.ore), "bars": str(statistics.bars), "veins": str(s.veins.count("found")), "kegs": str(s.kegs.count("thrown")),
 		"caches": str(s.chests.count("caches")), "coffers": str(s.chests.count("coffers")), "geodes": "%d, %d opened" % [s.geodes.count("found"), s.geodes.count("opened")],
@@ -169,10 +164,10 @@ func show_state(s) -> void:
 		"waves": str(s.bastion.cleared_waves()), "runs": str(s.bastion.run_serial()), "marks": str(statistics.marks),
 		"feats": of(goals.state_view().feats.size(), Goals.ACHIEVEMENTS.size()), "trials": of(goals.state_view().passed.size(), Goals.TRIALS.size()), "mastery": of(mastered, steps),
 		"tasks": str(goals.measure(s, "tasks")), "contracts": str(goals.state_view().contracts), "finds": of(finds, items),
-		"reforges": str(s.prestige.reforges()), "heirlooms": str(s.prestige.heirlooms().size() + s.prestige.great_heirlooms().size()),
+		"reforges": str(s.prestige.reforges()), "heirlooms": str(s.prestige.heirlooms().size() + s.prestige.great_heirlooms().size() + s.prestige.tier_heirlooms().size()),
 		"temper_earned": str(statistics.temper), "temper_best": "None yet" if statistics.best_temper == 0 else str(statistics.best_temper),
 		"fastest": "None yet" if statistics.fastest == 0 else span(statistics.fastest / TICKS_PER_SECOND),
-		"temper": str(Heirlooms.spent(s.prestige.heirlooms()) + Heirlooms.great_spent(s.prestige.great_heirlooms()) + s.bench.spent()),
+		"temper": str(Heirlooms.spent(s.prestige.heirlooms()) + Heirlooms.great_spent(s.prestige.great_heirlooms()) + Heirlooms.tier_spent(s.prestige.tier_heirlooms()) + s.bench.spent()),
 	})
 	for id in shown:
 		values[id].text = shown[id]

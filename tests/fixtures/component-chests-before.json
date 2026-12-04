@@ -12,7 +12,7 @@
             "rocks": "700"
           },
           "label": "loaded",
-          "sha256": "1169ad2f7246e474b83f03bdd9b63d6c0aa9cf6cb117326304b0b4ffec172f9e"
+          "sha256": "24fe31c9381a08bdb4053f79e1a203081ca33b8809bb9df9f79f199cb35185f1"
         },
         {
           "chests": {
@@ -21,7 +21,7 @@
             "rocks": "700"
           },
           "label": "opened",
-          "sha256": "4bd54594a7024567ddcec470d5245189247be6e3f3c9b5c5eea4c0ec7d1900a3"
+          "sha256": "9b50c2a9195216a5c5fd99b73996fcd8bc3b37c49256e93ba381d1d1a73219a1"
         },
         {
           "chests": {
@@ -30,7 +30,7 @@
             "rocks": "700"
           },
           "label": "all",
-          "sha256": "1b9ed154baece55d32d1a330a35793cdff893a61a27614b3d9532d878afe4f2c"
+          "sha256": "c7fe509c69e81e80c7b4e07a4561fb5ba5d265c4a1e7b18cb95352d2d07f7382"
         },
         {
           "chests": {
@@ -39,7 +39,7 @@
             "rocks": "700"
           },
           "label": "reforged",
-          "sha256": "c40b4c1034a164604636ba972b5bed189b21786e8d8738f572c7909be0b6080c"
+          "sha256": "141da5bb9c6d8b21acdfcbc21b39eddab26f631ddc105c33613f9a845a878259"
         },
         {
           "chests": {
@@ -48,7 +48,7 @@
             "rocks": "700"
           },
           "label": "away",
-          "sha256": "c40b4c1034a164604636ba972b5bed189b21786e8d8738f572c7909be0b6080c"
+          "sha256": "3b15ebe71407816a028b2c014d900a38dee98f19fd90fef5bc7d5344b8bdd175"
         }
       ]
     },
@@ -63,7 +63,7 @@
             "rocks": "12000"
           },
           "label": "loaded",
-          "sha256": "b70c486f8fe29e90eb95e219bf2ba1538b7509de6f8462de82474b07f13f6017"
+          "sha256": "a1c5d47f1ac596d01dd26021f480c9295864b52fb46b34c3d206f0be1678e1c9"
         },
         {
           "chests": {
@@ -72,7 +72,7 @@
             "rocks": "12000"
           },
           "label": "opened",
-          "sha256": "b70c486f8fe29e90eb95e219bf2ba1538b7509de6f8462de82474b07f13f6017"
+          "sha256": "a1c5d47f1ac596d01dd26021f480c9295864b52fb46b34c3d206f0be1678e1c9"
         },
         {
           "chests": {
@@ -81,7 +81,7 @@
             "rocks": "12000"
           },
           "label": "all",
-          "sha256": "b70c486f8fe29e90eb95e219bf2ba1538b7509de6f8462de82474b07f13f6017"
+          "sha256": "a1c5d47f1ac596d01dd26021f480c9295864b52fb46b34c3d206f0be1678e1c9"
         },
         {
           "chests": {
@@ -90,7 +90,7 @@
             "rocks": "12000"
           },
           "label": "reforged",
-          "sha256": "a76a2cb67eb23586545153b307df4ad0a83d41114550fed732af6c3fecc23531"
+          "sha256": "84ee9fb4de0956eb83d831d9ab1ada2b1cf9fab02361d0376126b69910e33a79"
         },
         {
           "chests": {
@@ -99,7 +99,7 @@
             "rocks": "12000"
           },
           "label": "away",
-          "sha256": "a76a2cb67eb23586545153b307df4ad0a83d41114550fed732af6c3fecc23531"
+          "sha256": "887d4be27146e17bdf96c38a028302be961247bdf8a55050d255f65bb0a85725"
         }
       ]
     },
@@ -114,7 +114,7 @@
             "rocks": "0"
           },
           "label": "loaded",
-          "sha256": "e99a7cf3fb9500f251f1558da586ec3da88879dd489f94fefdfc6e576f396759"
+          "sha256": "532102e155696535b32333195c502be37d4edb8ac251d5a3119d7992656c0369"
         },
         {
           "chests": {
@@ -123,7 +123,7 @@
             "rocks": "0"
           },
           "label": "opened",
-          "sha256": "e99a7cf3fb9500f251f1558da586ec3da88879dd489f94fefdfc6e576f396759"
+          "sha256": "532102e155696535b32333195c502be37d4edb8ac251d5a3119d7992656c0369"
         },
         {
           "chests": {
@@ -132,7 +132,7 @@
             "rocks": "0"
           },
           "label": "all",
-          "sha256": "e99a7cf3fb9500f251f1558da586ec3da88879dd489f94fefdfc6e576f396759"
+          "sha256": "532102e155696535b32333195c502be37d4edb8ac251d5a3119d7992656c0369"
         },
         {
           "chests": {
@@ -141,7 +141,7 @@
             "rocks": "0"
           },
           "label": "reforged",
-          "sha256": "fa0084a528c054454dcb8cfb13d466b21c6a79de4bfeb5a4337212f13fee914a"
+          "sha256": "51d155375483d00c6f722cb7c634c804e0b2af7ce5ae4cdb4775d3173c18269e"
         },
         {
           "chests": {
@@ -150,7 +150,7 @@
             "rocks": "0"
           },
           "label": "away",
-          "sha256": "fa0084a528c054454dcb8cfb13d466b21c6a79de4bfeb5a4337212f13fee914a"
+          "sha256": "eb2dcf509915235c8f6da886826bb0707790b5d6e5557b364d0c4d6bc0f4e770"
         }
       ]
     }

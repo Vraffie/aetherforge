@@ -1,14 +1,15 @@
 extends RefCounted
 # The player level: broken rocks give XP, and levels open Upgrades. A Reforge
-# starts it over. Beaten guardians raise the level up to which XP is earned. XP is kept in hundredths so a part-point bonus is never lost.
+# starts it over. Beaten guardians, and then guardian ranks, raise the level up to
+# which XP is earned. XP is kept in hundredths so a part-point bonus is never lost.
 # The numbers are in content/balance/progression.gd.
 const ProgressionBalance = preload("res://content/balance/progression.gd")
 const POINT: int = 100
 const MAX_LEVEL: int = 100 # The most a save may hold.
 
 # No XP is earned past this level. Levels already earned above it are kept.
-static func limit(guardians_beaten: int) -> int:
-	return mini(MAX_LEVEL, ProgressionBalance.level_first_limit + ProgressionBalance.level_limit_step * guardians_beaten)
+static func limit(guardians_beaten: int, rank: int = 0) -> int:
+	return mini(MAX_LEVEL, ProgressionBalance.level_first_limit + ProgressionBalance.level_limit_step * guardians_beaten + ProgressionBalance.rank_level_step * maxi(0, rank - 1))
 
 # Points from this level to the next.
 static func cost(level: int) -> int:

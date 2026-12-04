@@ -150,6 +150,8 @@ func _reforge() -> void:
 	_ready_to_mine(s)
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
+	# Floor-15 rocks need a stronger swing than the shared start.
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":160})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
 	for i in range(10):

@@ -678,7 +678,10 @@ func _fire() -> void:
 	if fx("crit") > 0 and _roll(enemy.id) < fx("crit"):
 		damage *= 2
 		source = "crits"
+		last_shot["crit"] = true
 	var second := _pick(target) if fx("scatter") > 0 else -1
+	if second >= 0:
+		last_shot["second"] = {"angle": enemies[second].angle, "distance": enemies[second].distance}
 	var veiled := _veiled()
 	var killed := _hit(enemy, damage, veiled, source)
 	if second >= 0:

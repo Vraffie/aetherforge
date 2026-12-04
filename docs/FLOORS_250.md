@@ -83,3 +83,13 @@ Every five floors (1–5, 6–10 and so on) has its own subtheme, drafted in
 of each block. Five-floor blocks do not line up with guardians (every third
 floor) or with the Hollow's three-floor ores. They line up with the ore pairs and
 regions every ten and thirty floors. A subtheme changes only the look.
+
+## 2026-12-03: how depth opens the game (floors 1 to 250)
+
+Status: data, a test and the Effigies screen (`content/region_gates.gd`, `tests/region_gates.gd`).
+Nothing reads it yet, and floors past 30 do not exist in the game. All numbers
+are placeholders. It replaces the first draft, a flat one-reward-per-guardian
+table. The design and its reasons are in [REGION_GATES.md](REGION_GATES.md).
+
+Art: each subtheme names its backdrop. Only the six Hollow backdrops exist
+(`built`); the rest are planned.

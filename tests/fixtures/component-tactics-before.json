@@ -9,7 +9,7 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"sha256": "72e52da9042b63cf9f54d8f727cb43ae846823a3b64061f074cc9701eb961659",
+					"sha256": "d049cd878c07df1005f614cea76d63fbe92ce706ec17de213d0d1b47807d3e6b",
 					"tactics": {
 						"cards": {
 							"pierce": 2.0
@@ -1220,7 +1220,7 @@
 				},
 				{
 					"label": "actions-drops",
-					"sha256": "65d126d476429e1e11a8f8078a31a0ecf47a80eabe8df847bb675060753157c9",
+					"sha256": "c1112dad60366fe3864d651688cf8844cbd056b832f3f02346b4267c03172be7",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,
@@ -2438,7 +2438,7 @@
 				},
 				{
 					"label": "reforged",
-					"sha256": "d50c5ceb2746efa7dae8216bd3ab0d8b80e044e1d145e66de3cca10d38d5a71d",
+					"sha256": "8a571494c542ec64baba9878b512f37d2939d0ef363a3014f975bb79f31703be",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,
@@ -3656,7 +3656,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "92c15766e103ff694265611592b73a4a9b5f85aba84f714a14071ad683ae5f55",
+					"sha256": "5f725916882f0de49d400fac582f1021ca986e6aafd6f332e53e6c85f2e9f47e",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,
@@ -4882,7 +4882,7 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"sha256": "62f6659dad0220b80e9657617635062feff45b9a91b7f31b23246fc7d47629f9",
+					"sha256": "4edbcec04c2ead77969ed84edc96900d24c232bc4b9a88b6ebf50e1fa1a56e14",
 					"tactics": {
 						"cards": {
 
@@ -6089,7 +6089,7 @@
 				},
 				{
 					"label": "actions-drops",
-					"sha256": "b8b6eecaa0c95ed0295191934f0b1aa4563e7d7355955bf5bf51db8ae04437fd",
+					"sha256": "4cc9350a2a5975be6380c7b0388d38abb22a01284d0f37afb31bdd297334cf7a",
 					"tactics": {
 						"cards": {
 							"longwatch": 1.0
@@ -7305,7 +7305,7 @@
 				},
 				{
 					"label": "reforged",
-					"sha256": "e1776c3e9ca32e79f42be440b7382160ac400ec197249b1620f55422781ccdca",
+					"sha256": "7536d0f9988b85bf9a6527f48d5400d533113a8929b0fa99b3b3390792411277",
 					"tactics": {
 						"cards": {
 							"longwatch": 1.0
@@ -8521,7 +8521,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "0f4a6b687cbb32207b756556f61ec5d3f8df35b09c29c9664bf95aa449b37f04",
+					"sha256": "508c53fb0e9a008df1db1fa88da9f3e2a24328c0eaf34b90bb94c88f6cfe3145",
 					"tactics": {
 						"cards": {
 							"longwatch": 1.0
@@ -9745,7 +9745,7 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"sha256": "ba4e17462c9a4b8c727f49f751118d888c97ce2eb8f796d6b6795a87c2fad27a",
+					"sha256": "b7d79167b57af8f178ce33d555764e0ffb2221e7b47ff9d1bfeb3f93cfb61f89",
 					"tactics": {
 						"cards": {
 							"pierce": 2.0
@@ -10954,7 +10954,7 @@
 				},
 				{
 					"label": "actions-drops",
-					"sha256": "6886f41f0666f27c35662023a90dc7728735df9e1d069e6dec38c2483c9c4a7d",
+					"sha256": "30857781fbc56445439a636878f43f0750781e05c057af42954038adbe6b6772",
 					"tactics": {
 						"cards": {
 							"barbed": 1.0,
@@ -12178,7 +12178,7 @@
 				},
 				{
 					"label": "reforged",
-					"sha256": "4f7278c19ca2ac698bca5f1dbd210add0363070fc33491355605b22a4825ceb9",
+					"sha256": "8a39a7fc5ef79e8d7ba22e75de656ea814c8022b4d4ba712afc4a155b3f086ac",
 					"tactics": {
 						"cards": {
 							"barbed": 1.0,
@@ -13402,7 +13402,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "557b264a9445cc7ffdce486e3fb53b6f568f18502fc197bd083b101a4ed9e216",
+					"sha256": "f1e9baad618b66b982bebec94300a1c835fd10eb28e20bb6153861ab0e2efb36",
 					"tactics": {
 						"cards": {
 							"barbed": 1.0,
@@ -14634,7 +14634,7 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"sha256": "eec68be41525413e47a96ba8cce55d819990cd741be106d98a34d0338b530942",
+					"sha256": "ae8a42d74e0a1069202a437d0a601003882bb454a697c5e636d846ebdd7ae18d",
 					"tactics": {
 						"cards": {
 							"pierce": 100.0
@@ -15896,7 +15896,7 @@
 				},
 				{
 					"label": "actions-drops",
-					"sha256": "67a993f291ccf73731e0cc579f8249edf18a3bcb4f2d2e0b95b6ff1c5b1eef90",
+					"sha256": "9803855ff68c0d57a9ce15db0dfe5a4beae5dbc43c611fb32b628147a20fa7fc",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,
@@ -17165,7 +17165,7 @@
 				},
 				{
 					"label": "reforged",
-					"sha256": "04dcde6ea5c4b0763ed543547eecc7f11d8c6cadeac8ad0f248fe3106ffd18dc",
+					"sha256": "49f85728fb565a2d06b98c7ca1e9ba4241b9faad487afef2bf49c486914f5482",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,
@@ -18434,7 +18434,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "96f1d3c790bd62b83090dc3213b9a5e815e352f492a08ce216999751d184e365",
+					"sha256": "811a11d8acba674104f7ad004ce69c9214ba9fbe3f0cf644c2d1f53b9a18f820",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,
@@ -19711,7 +19711,7 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"sha256": "e3546d05ff0094aafbd888f788aa0a5a4e3290cbdcf5cb1eff1fc2c667b9ec90",
+					"sha256": "78e48e8c770a77e2b1ba38db0866d14ad19faa445f192e836126d71fe77acc75",
 					"tactics": {
 						"cards": {
 							"entrench": 3.0,
@@ -20935,7 +20935,7 @@
 				},
 				{
 					"label": "actions-drops",
-					"sha256": "c2d2b6491466370a8176ea938f827b3773a5267341aea8d6c72f14421359f880",
+					"sha256": "17973a762f549cb639582fcd636384eac0cb9e2410bfd2f0359f7759e1c4f40e",
 					"tactics": {
 						"cards": {
 							"entrench": 3.0,
@@ -22166,7 +22166,7 @@
 				},
 				{
 					"label": "reforged",
-					"sha256": "5bccc86d5158eec289184497f2af075da9d86e4ee0384325e9b6ac12a706920c",
+					"sha256": "25e06456cffc97a3d904e076d67f4403d02860e3aaa8a7792585a35237da7615",
 					"tactics": {
 						"cards": {
 							"entrench": 3.0,
@@ -23397,7 +23397,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "079f4ab1a345224239166817ef26952749c2fb979845e13281c7b7709f973083",
+					"sha256": "d806412344e3268a7c256cad8a1b616ff25b594372e21156fc254d3d6de3255f",
 					"tactics": {
 						"cards": {
 							"entrench": 3.0,
@@ -24636,7 +24636,7 @@
 			"trace": [
 				{
 					"label": "loaded",
-					"sha256": "ba0e3ca861ee5cddb8d6133185c1d8b21b556821f6640d9849d62354376145c6",
+					"sha256": "4f18411bb2b78fe80848fc8e8c47f0b1f75ea09cb1c839b75b00e7dbbef4d9ab",
 					"tactics": {
 						"cards": {
 							"pierce": 2.0
@@ -25855,7 +25855,7 @@
 				},
 				{
 					"label": "actions-drops",
-					"sha256": "4d8baba9e564735084f912ab0b2e857776b15c164c237c5d918fc4d40a6225d0",
+					"sha256": "3914e3b69fdc9618114ed4ffe211058e737b413e0844f100353dfd2c2d0467eb",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,
@@ -27075,7 +27075,7 @@
 				},
 				{
 					"label": "reforged",
-					"sha256": "a6008a4252b6334061ff3913517c9e834090a24567b8957f952f8ee111c6172f",
+					"sha256": "471c3f50959ce256b351bd3027765e369e0b4488ac9e3b2fb079565440ff7611",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,
@@ -28295,7 +28295,7 @@
 				},
 				{
 					"label": "away",
-					"sha256": "94997e7ae8cd2e8909e20c2edb0b01d09eb21701921951b1e039afc542c45431",
+					"sha256": "e38dc6ea658a9e36bc4a538ab1e45a9e2535dd0bdfe3c1b14e707c092c1d5304",
 					"tactics": {
 						"cards": {
 							"hammer": 1.0,

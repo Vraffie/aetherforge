@@ -12,14 +12,14 @@ const EDGE := Color("#2e2b28")
 const STONE := Color("#302c27")
 const STONE_LIGHT := Color("#4f4a44")
 const TEAL := Color("#548c73")
-const TEAL_DIM := Color("#548c73")
+const TEAL_DIM := Color("#35614f") # Shaded side of TEAL.
 const AMBER := Color("#c29a5b")
-const AMBER_DIM := Color("#c29a5b")
+const AMBER_DIM := Color("#8a6a3a") # Shaded side of AMBER.
 const VIOLET := Color("#8770b5")
-const VIOLET_DIM := Color("#8770b5")
+const VIOLET_DIM := Color("#5d4c82") # Shaded side of VIOLET.
 const DANGER := Color("#a64b42")
 const TEXT := Color("#e6e1d8")
-const TEXT_DIM := Color("#8e877d")
+const TEXT_DIM := Color("#a8a094") # 5.9:1 on STONE; the old #8e877d gave 4.3:1.
 
 # One colour per material, in the order of content/materials.gd. Colour is never the
 # only cue: floors, costs and the Forge page always name the material too.

@@ -1,4 +1,5 @@
 extends SceneTree
+const ProgressionBalance = preload("res://content/balance/progression.gd")
 # Cultivation and provisions: plots, the bench, every effect, how long items
 # last, stacking, time away, Reforge, saving and determinism.
 const Session = preload("res://domains/excavation_session.gd")
@@ -461,16 +462,18 @@ func _away() -> void:
 	check(s.mining.ore_percent() == base and farm.effect("ore") == 0, "away: no ration bonus")
 	farm.set_away(s, false)
 	check(s.mining.ore_percent() > base, "back: bonus again")
-	check(codec.catch_up(s, 0, 300) == 300, "300 s away")
+	# Seconds away that play as 3000 ticks at offline_percent (200 at 75).
+	var gap: int = 15000 / ProgressionBalance.offline_percent
+	check(codec.catch_up(s, 0, gap) == gap * ProgressionBalance.offline_percent / 100, "3000 ticks away")
 	check(farm.state_view().slots.meal.left == 6000 and farm.state_view().slots.tonic.left == 3600 and not farm.state_view().away, "default: kept")
 	check(farm.state_view().plots[0].left == 600 * Farm.GROWTH and farm.item_held("embercap_ration") == 1, "crops grow and the bench works away")
 	check(s.mining.ore_percent() > base, "working again after")
-	check(codec.catch_up(s, 0, 300) == 0, "the same time is not credited twice")
+	check(codec.catch_up(s, 0, gap) == 0, "the same time is not credited twice")
 	check(s.provision_away(true) and not s.provision_away(true), "opt in")
-	codec.catch_up(s, 300, 600)
+	codec.catch_up(s, gap, 2 * gap)
 	check(farm.state_view().slots.meal.left == 3000 and farm.state_view().slots.tonic.left == 3600, "opted in: the meal is used, the draught waits")
 	var limit: int = Codec.offline_limit(s)
-	check(codec.catch_up(s, 600, 600 + limit + 5000) == limit and not farm.state_view().slots.has("meal"), "capped, and a meal can run out away")
+	check(codec.catch_up(s, 2 * gap, 2 * gap + limit + 5000) == limit * ProgressionBalance.offline_percent / 100 and not farm.state_view().slots.has("meal"), "capped, and a meal can run out away")
 	check(s.mining.ore_percent() == base, "nothing left")
 	var closed = Session.new()
 	check(not closed.provision_away(true), "closed before floor 7")

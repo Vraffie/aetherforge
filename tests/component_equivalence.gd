@@ -1,6 +1,16 @@
 extends SceneTree
 const Probe=preload("res://tools/component_probe.gd")
 func _initialize() -> void:
+	# These traces compare behavior across the component split, so they keep the
+	# pay curve they were recorded with. tests/reforge_curve.gd covers today's.
+	preload("res://content/balance/prestige.gd").pay_curve="linear"
+	# The same for the difficulty curve before 2026-12-04; tests/floor_baseline.gd covers today's.
+	preload("res://content/balance/mine.gd").rock_growth=1.16
+	preload("res://content/balance/guardians.gd").armour_share=340
+	preload("res://content/balance/guardians.gd").rank_health_growth=4
+	# Likewise they were recorded when automatons could pick any rock of the floor.
+	# tests/automata_walk.gd covers the faces.
+	preload("res://content/mine.gd").face_count=preload("res://content/mine.gd").NODE_COUNT
 	var fixture: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/component-statistics-before.json"))
 	var failures: Array[String]=[]
 	var chests_fixture: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/component-chests-before.json"))

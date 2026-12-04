@@ -129,15 +129,14 @@ func _refresh_workshop() -> void:
 	var current: String = _current_screen()
 	# The pages host owns visibility; leave TabContainer itself visible.
 	workshop.refresh(session,current,status.text,page_context.text,save_notice if not can_save else ("Save failed · open Settings to retry" if save_failed else ""),_working_text(current))
-	mine_guardian_button.visible = current == "excavation" and not workshop.panel_shown()
-	mine_guardian_button.tooltip_text = "View guardian roster" if session.guardians.all_beaten() else ("Open the active guardian fight" if session.guardians.fight()>0 else "Inspect the guardian on floor %d" % Guardians.floor_of(session.guardians.beaten()))
+	mine_guardian_button.visible = current == "excavation" and not workshop.panel_shown() and (session.guardians.fight() > 0 or session.guardians.done() or session.mining.deepest() > 1)
+	# A quiet button reads as disabled, so a waiting guardian turns it hot.
+	var waiting: bool = session.guardians.reached(session) or session.guardians.fight() > 0
+	mine_guardian_button.theme_type_variation = "EmberButton" if waiting else "QuietButton"
+	mine_guardian_button.tooltip_text = "View guardian roster" if session.guardians.done() else ("Open the active guardian fight" if session.guardians.fight()>0 else "Inspect the guardian on floor %d" % Guardians.floor_of(session.guardians.target()))
 	menu_page.show_panels(workshop.stacked, session.guardians.reached(session), not (workshop.find_buttons.cache.disabled and workshop.find_buttons.coffer.disabled))
 	# The panel's own notice line is out of sight while it is closed.
 	mine_floor.draws_notice = workshop.stacked and not workshop.panel_open
-	var refine_parent: Node = forge_page if current == "forge" else workshop.forge_actions
-	if refine_button.get_parent() != refine_parent:
-		refine_button.reparent(refine_parent)
-		refine_parent.move_child(refine_button,0)
 	_place_mine_overlays()
 	workshop.event_note.text = mine_floor.notice if mine_floor.notice_left > 0 else ""
 	workshop.event_note.visible = not workshop.event_note.text.is_empty()

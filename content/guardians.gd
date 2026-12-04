@@ -3,6 +3,7 @@ extends RefCounted
 const Mine=preload("res://content/mine.gd")
 const Materials=preload("res://content/materials.gd")
 const GuardianBalance=preload("res://content/balance/guardians.gd")
+const Large=preload("res://core/large.gd")
 const SPACING=GuardianBalance.SPACING
 const COUNT=GuardianBalance.COUNT
 static func floor_of(index: int) -> int:
@@ -12,12 +13,19 @@ static func health(index: int) -> float:
 	var at := floor_of(index)
 	if GuardianBalance.health_overrides.has(at):
 		return float(GuardianBalance.health_overrides[at])
-	return GuardianBalance.health_rocks * Mine.base_health_for(at)
+	return Large.bounded(GuardianBalance.health_rocks * Mine.base_health_for(at))
 
 # Taken off every hit.
 
 static func armour_of(index: int) -> float:
 	return round(health(index) / GuardianBalance.armour_share)
+
+# The same guardian fought again. Rank 1 is the first time.
+static func health_at(index: int, rank: int) -> float:
+	return Large.bounded(health(index) * pow(GuardianBalance.rank_health_growth, rank - 1))
+
+static func armour_at(index: int, rank: int) -> float:
+	return Large.bounded(round(armour_of(index) * pow(GuardianBalance.rank_armour_percent / 100.0, rank - 1)))
 
 # How many guardians stand on floors above this one.
 

@@ -20,7 +20,7 @@
 					],
 					"label": "loaded",
 					"remaining": 0.0,
-					"sha256": "3446bad9ab94620408c8e0efd0eb5f13b2efb7635dbcf3ea58b1ae5e6b2ee3c5",
+					"sha256": "eaa9e4e0f52464a6d2064b70068e47ffbb7e38f97077cbff1b7be691574754c5",
 					"stock": [
 						"1000",
 						"1000",
@@ -53,7 +53,7 @@
 					],
 					"label": "production",
 					"remaining": 0.0,
-					"sha256": "d7fa818acbf06242765d32afa58058335e88f42185188d2d11147562ce6aa131",
+					"sha256": "769c28811586ee53f6930834a36326614f9b8d99cca41258c7b92751cd5428e6",
 					"stock": [
 						"1019",
 						"1019",
@@ -86,7 +86,7 @@
 					],
 					"label": "reloaded",
 					"remaining": 0.0,
-					"sha256": "7277c63b49b8af3f314d0ed12bb6f6627089ecaf733490021728e877d92b2a8d",
+					"sha256": "538931794c8ee1ef6eb6a430f4b83eeba221a1e395d4e8398921f4f96b5403be",
 					"stock": [
 						"1019",
 						"1019",
@@ -119,7 +119,7 @@
 					],
 					"label": "reforged",
 					"remaining": 0.0,
-					"sha256": "23ae2b1282baa17dad65bec96b4ad608043d0dccb41cf09c3661668fa14dbc9d",
+					"sha256": "de0f5c79256843100c4dd6347058878776a79510061266157d6ef2acdbb1e74d",
 					"stock": [
 						"0",
 						"0",
@@ -152,7 +152,7 @@
 					],
 					"label": "away",
 					"remaining": 0.0,
-					"sha256": "de294b6bbccc4157372948afcb856a3f9eafa1b1263879fd82d9e9ea0876fb76",
+					"sha256": "9c85d74187e55bb973ac1e3c333b2ba2d1ab66da688ba0b29dfca32f90de3e88",
 					"stock": [
 						"0",
 						"0",
@@ -191,7 +191,7 @@
 					],
 					"label": "loaded",
 					"remaining": 4.0,
-					"sha256": "4c9f9b421e655c51d0efdb5b659d05c58d981640a2ca99c008045eb13557f9df",
+					"sha256": "5090fd22402c40ce5aa962ef36b9a741ae4aba1520d5e2311849f7a063554813",
 					"stock": [
 						"1000",
 						"1000",
@@ -224,7 +224,7 @@
 					],
 					"label": "production",
 					"remaining": 0.0,
-					"sha256": "73d1825def614ce8b13fbf2e7fdd985c9fa301113553b38f39904c70e9447ac3",
+					"sha256": "63324f45e069164d3091ed1e50c63f8baea6d313c286844ddf5177a72da905b0",
 					"stock": [
 						"998",
 						"995",
@@ -257,7 +257,7 @@
 					],
 					"label": "reloaded",
 					"remaining": 59.0,
-					"sha256": "19eb6a4dbeedebff6e695f4696110ce623441d91b8b1fbb22d3dcb5346daa60f",
+					"sha256": "141b6f385ba7da8108366d0a9d9f739ff5aadbd2b087ac2c446096b9e714954b",
 					"stock": [
 						"998",
 						"995",
@@ -290,7 +290,7 @@
 					],
 					"label": "reforged",
 					"remaining": 0.0,
-					"sha256": "84cc188e6b3a55627f000a8b22aebf1cbd2401ea1c3960c645ab8b0f6cac5e0f",
+					"sha256": "93bf30df0068882915c4afec65fe8c790d155e302d6849d8f6b734f397502fff",
 					"stock": [
 						"0",
 						"0",
@@ -323,7 +323,7 @@
 					],
 					"label": "away",
 					"remaining": 0.0,
-					"sha256": "32383de4e4f69db80c880b4046aa7d5e17b92854775db02329e5c01be69b34d3",
+					"sha256": "9b5dd774e3274edbf9c7814d30eca0d6d112160b2c18115ba11508cb0af2e93f",
 					"stock": [
 						"0",
 						"0",
@@ -362,7 +362,7 @@
 					],
 					"label": "loaded",
 					"remaining": 60.0,
-					"sha256": "16f999e81d986542dbf72dfb879cce0fb6e39e718e61515bcdf799e4567afc6f",
+					"sha256": "9b59d47476fa9754602659cd6a16253d1e742e693b0f78545e2592a37da80563",
 					"stock": [
 						"1000",
 						"1000",
@@ -395,7 +395,7 @@
 					],
 					"label": "production",
 					"remaining": 0.0,
-					"sha256": "73d1825def614ce8b13fbf2e7fdd985c9fa301113553b38f39904c70e9447ac3",
+					"sha256": "63324f45e069164d3091ed1e50c63f8baea6d313c286844ddf5177a72da905b0",
 					"stock": [
 						"998",
 						"995",
@@ -428,7 +428,7 @@
 					],
 					"label": "reloaded",
 					"remaining": 59.0,
-					"sha256": "19eb6a4dbeedebff6e695f4696110ce623441d91b8b1fbb22d3dcb5346daa60f",
+					"sha256": "141b6f385ba7da8108366d0a9d9f739ff5aadbd2b087ac2c446096b9e714954b",
 					"stock": [
 						"998",
 						"995",
@@ -461,7 +461,7 @@
 					],
 					"label": "reforged",
 					"remaining": 0.0,
-					"sha256": "84cc188e6b3a55627f000a8b22aebf1cbd2401ea1c3960c645ab8b0f6cac5e0f",
+					"sha256": "93bf30df0068882915c4afec65fe8c790d155e302d6849d8f6b734f397502fff",
 					"stock": [
 						"0",
 						"0",
@@ -494,7 +494,7 @@
 					],
 					"label": "away",
 					"remaining": 0.0,
-					"sha256": "32383de4e4f69db80c880b4046aa7d5e17b92854775db02329e5c01be69b34d3",
+					"sha256": "9b5dd774e3274edbf9c7814d30eca0d6d112160b2c18115ba11508cb0af2e93f",
 					"stock": [
 						"0",
 						"0",
@@ -533,7 +533,7 @@
 					],
 					"label": "loaded",
 					"remaining": 0.0,
-					"sha256": "a547f22ab6eb3fcd081e6e2fc18f9c401fb5c8665a2ede57ec7a5564f0377bd6",
+					"sha256": "04d58e46765022f7e2ae9929291b2218d85408dfaf3e2fad8bd42b6f818bda0e",
 					"stock": [
 						"9223372036854775807",
 						"9223372036854775807",
@@ -566,7 +566,7 @@
 					],
 					"label": "production",
 					"remaining": 0.0,
-					"sha256": "9d9cebe0b229f262b0657f9ae1af335b62a10c7b3d4cce08334b8974c326b90b",
+					"sha256": "f81916ffb8e8999f8eff9a189222539bb6d76108557bf46fafb9e4398f3fce18",
 					"stock": [
 						"9223372036854775807",
 						"9223372036854775807",
@@ -599,7 +599,7 @@
 					],
 					"label": "reloaded",
 					"remaining": 0.0,
-					"sha256": "d3ee3c0bf302a5a0f30f479f896903a5973752fe72d8c8fedb5bd6c2ddc2e2e1",
+					"sha256": "e2a9ead2d08b0b8e90edcd5d220c03f0ed70fc4b748e7341b2d16fa705a3f087",
 					"stock": [
 						"9223372036854775807",
 						"9223372036854775807",
@@ -632,7 +632,7 @@
 					],
 					"label": "reforged",
 					"remaining": 0.0,
-					"sha256": "0e6a1aa6e9ea6e74cec945047399e56a8e4ccc01e67f5c96348097bb30a73c47",
+					"sha256": "68ec080ba50e3ba77e4ffebf936855d3477692ff168c6a3adf856dc98c153242",
 					"stock": [
 						"0",
 						"0",
@@ -665,7 +665,7 @@
 					],
 					"label": "away",
 					"remaining": 0.0,
-					"sha256": "82f32011bc0534c143db172a181a16dcda3d8c2427eb6b03e0d6530b5489f861",
+					"sha256": "c0ca3b9192e494544a3043e21d8256d937af6df11fcf8e99e58cffb97a07a179",
 					"stock": [
 						"0",
 						"0",
@@ -731,7 +731,7 @@
 					],
 					"label": "loaded",
 					"remaining": 4.0,
-					"sha256": "ae55b5a0deab9db3e845c411265eca9cb7cb5e2a92db27f4b371b0e7aafe0068",
+					"sha256": "df7a0ed52836eb370bab7ca513f0d94c0f3836b56ff00a999b2a5941f24bf343",
 					"stock": [
 						"3",
 						"0",
@@ -764,7 +764,7 @@
 					],
 					"label": "production",
 					"remaining": 0.0,
-					"sha256": "749257f8bf765172ee271d7a0d48fd278dc6e26cf9cfe59cee1c570a029f4389",
+					"sha256": "03570f97b0a12fcd69acfc5a81b984ee3da40337caa7e9aa0620fb9d7929f902",
 					"stock": [
 						"6",
 						"0",
@@ -797,7 +797,7 @@
 					],
 					"label": "reloaded",
 					"remaining": 59.0,
-					"sha256": "4c999b75fbc021a6a55f89ca5135b28aec8aef70b951abbe8ba7df758fb42aae",
+					"sha256": "f55f3adea774d2ba12728fa54d4e1ca03d73e18d584d7dc309c28ce0c4a005ff",
 					"stock": [
 						"6",
 						"0",
@@ -830,7 +830,7 @@
 					],
 					"label": "reforged",
 					"remaining": 0.0,
-					"sha256": "d84721a6d646edab6ca4002e6a77ac587d342f99addc2c7c7606d423142b844f",
+					"sha256": "7fce1248fe488f4aa2235fac20e8444b1664905f2d95acda7ac4985b75a7ece5",
 					"stock": [
 						"0",
 						"0",
@@ -863,7 +863,7 @@
 					],
 					"label": "away",
 					"remaining": 0.0,
-					"sha256": "4930edc6db23da334dae0c47e3d1e7c494b078be2dd02b589ff5861ce5643550",
+					"sha256": "d542581688b577804a5b166dc7212250915b30bb2350d7e032716e6b4490d2a1",
 					"stock": [
 						"0",
 						"0",

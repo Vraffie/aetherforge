@@ -9,7 +9,7 @@ extends RefCounted
 # Raise: every rock and guardian is tougher.
 static var rock_base: float = 8.0
 # Raise: deeper floors get tougher faster than shallow ones.
-static var rock_growth: float = 1.16
+static var rock_growth: float = 1.25
 # Raise: every run gets longer. Guardians are not changed.
 static var rock_percent: int = 220
 # Health set by hand for single floors, {floor: health}. Empty = formula only.
@@ -44,4 +44,6 @@ static var swing_reach: float = 1.5
 
 # --- Structural: each change needs its own stage; the tools refuse these ----
 const ROCKS_PER_SCREEN: int = 20
+# How many of a floor's rocks are on screen at once; the next face shows when these break.
+const ROCKS_PER_FACE: int = 10
 const MAX_FLOOR: int = 30

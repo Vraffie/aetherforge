@@ -13,7 +13,7 @@
 					},
 					"instruction": "Hold a rock until it breaks, then move to the next. Rocks broken: 5/5.",
 					"label": "loaded",
-					"sha256": "af74125b43ab5cd4fb838fc2ec4e6a24e6881cc85c94c5e8c642f8a38eb5a67f"
+					"sha256": "f5b60e8c6eb6017b0ba183be5e2a77a588cc44e00285caf89de6d4dbc1ef8aa8"
 				},
 				{
 					"updated": true
@@ -26,7 +26,7 @@
 					},
 					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
 					"label": "update",
-					"sha256": "ccb262bad7812adbefd8aa6f583ed46164280762cc593aea0b9f42c1d4c8d6d6"
+					"sha256": "768c76aca6e96226f78e48d32e1c1df851ad14ddb3fc2511c745d52500c5e468"
 				},
 				{
 					"destination": "Excavation",
@@ -36,7 +36,7 @@
 					},
 					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
 					"label": "resume-finish",
-					"sha256": "ccb262bad7812adbefd8aa6f583ed46164280762cc593aea0b9f42c1d4c8d6d6"
+					"sha256": "768c76aca6e96226f78e48d32e1c1df851ad14ddb3fc2511c745d52500c5e468"
 				},
 				{
 					"destination": "Excavation",
@@ -46,7 +46,7 @@
 					},
 					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
 					"label": "reforged",
-					"sha256": "b243a3de05f1c910885b69a629d77010b6b726764f918f12aa1a1461e0655b8b"
+					"sha256": "8160a7385234d3d1645629ed0d2fa34ead388d0221889ec7b550ddd9e07beb50"
 				},
 				{
 					"destination": "Excavation",
@@ -56,7 +56,7 @@
 					},
 					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
 					"label": "away",
-					"sha256": "52048482536fb4428f8289ce1272f540e6ce8b889cb9e7b680c9ea06d63675bd"
+					"sha256": "bed4b16d8a5291906162c648fbec6a0381e9992cd4b75983ddd12c544ef4f3d4"
 				}
 			]
 		},
@@ -72,7 +72,7 @@
 					},
 					"instruction": "Claim your free automaton. It keeps mining while you defend the forge.",
 					"label": "loaded",
-					"sha256": "d3b81b35fa6dab3025e204e15dff8b424fe792da30fafec8b8a6db3bb41e6c30"
+					"sha256": "74195ccfe2cca776b28143e300085104a9f1767b9dfc4c9579882125911f0b2e"
 				},
 				{
 					"updated": false
@@ -85,7 +85,7 @@
 					},
 					"instruction": "Claim your free automaton. It keeps mining while you defend the forge.",
 					"label": "update",
-					"sha256": "d3b81b35fa6dab3025e204e15dff8b424fe792da30fafec8b8a6db3bb41e6c30"
+					"sha256": "74195ccfe2cca776b28143e300085104a9f1767b9dfc4c9579882125911f0b2e"
 				},
 				{
 					"destination": "Excavation",
@@ -95,7 +95,7 @@
 					},
 					"instruction": "",
 					"label": "resume-finish",
-					"sha256": "fa3fd4926e1d1f2f700372198503d09052f1660f95875ba0b305a37f1cbd4ce2"
+					"sha256": "369516daca05bbf50cd377ad90ec839c5de8e927d017fd061b0840c1ecef2c1c"
 				},
 				{
 					"destination": "Excavation",
@@ -105,7 +105,7 @@
 					},
 					"instruction": "",
 					"label": "reforged",
-					"sha256": "d689bf737d4133e23b0e834622c283651ae57cbaf9d798bf18beb49b77e15530"
+					"sha256": "46b4c546b57cf7402ead11aee67aee50dc98f1117292ef95be3768ecf4d1d216"
 				},
 				{
 					"destination": "Excavation",
@@ -115,7 +115,7 @@
 					},
 					"instruction": "",
 					"label": "away",
-					"sha256": "58371ce94fe85205d9d5686159c29975f2074343914b991fab29f5be5d1696cb"
+					"sha256": "172737ac75d10e8a71f95d07cf62dfbe872987af7766b2983c36f886ddceb740"
 				}
 			]
 		},
@@ -131,7 +131,7 @@
 					},
 					"instruction": "Read what Reforge resets and keeps. At player level 15 your first Temper can buy the Founder’s Maul. Finish the guide whenever you’re ready.",
 					"label": "loaded",
-					"sha256": "2751b25f94d50505ed9002ee9e16929fd4c6e6e6454d958b997c1ded8eb010b5"
+					"sha256": "fd292127c5e782dfb484fb757a4f622587b92e55c063d0ba4f07ac1b2491d978"
 				},
 				{
 					"updated": false
@@ -144,7 +144,7 @@
 					},
 					"instruction": "Read what Reforge resets and keeps. At player level 15 your first Temper can buy the Founder’s Maul. Finish the guide whenever you’re ready.",
 					"label": "update",
-					"sha256": "2751b25f94d50505ed9002ee9e16929fd4c6e6e6454d958b997c1ded8eb010b5"
+					"sha256": "fd292127c5e782dfb484fb757a4f622587b92e55c063d0ba4f07ac1b2491d978"
 				},
 				{
 					"destination": "Excavation",
@@ -154,7 +154,7 @@
 					},
 					"instruction": "",
 					"label": "resume-finish",
-					"sha256": "fa3fd4926e1d1f2f700372198503d09052f1660f95875ba0b305a37f1cbd4ce2"
+					"sha256": "369516daca05bbf50cd377ad90ec839c5de8e927d017fd061b0840c1ecef2c1c"
 				},
 				{
 					"destination": "Excavation",
@@ -164,7 +164,7 @@
 					},
 					"instruction": "",
 					"label": "reforged",
-					"sha256": "d689bf737d4133e23b0e834622c283651ae57cbaf9d798bf18beb49b77e15530"
+					"sha256": "46b4c546b57cf7402ead11aee67aee50dc98f1117292ef95be3768ecf4d1d216"
 				},
 				{
 					"destination": "Excavation",
@@ -174,7 +174,7 @@
 					},
 					"instruction": "",
 					"label": "away",
-					"sha256": "58371ce94fe85205d9d5686159c29975f2074343914b991fab29f5be5d1696cb"
+					"sha256": "172737ac75d10e8a71f95d07cf62dfbe872987af7766b2983c36f886ddceb740"
 				}
 			]
 		},
@@ -190,7 +190,7 @@
 					},
 					"instruction": "",
 					"label": "loaded",
-					"sha256": "fa3fd4926e1d1f2f700372198503d09052f1660f95875ba0b305a37f1cbd4ce2"
+					"sha256": "369516daca05bbf50cd377ad90ec839c5de8e927d017fd061b0840c1ecef2c1c"
 				},
 				{
 					"updated": false
@@ -203,7 +203,7 @@
 					},
 					"instruction": "",
 					"label": "update",
-					"sha256": "fa3fd4926e1d1f2f700372198503d09052f1660f95875ba0b305a37f1cbd4ce2"
+					"sha256": "369516daca05bbf50cd377ad90ec839c5de8e927d017fd061b0840c1ecef2c1c"
 				},
 				{
 					"destination": "Excavation",
@@ -213,7 +213,7 @@
 					},
 					"instruction": "",
 					"label": "resume-finish",
-					"sha256": "fa3fd4926e1d1f2f700372198503d09052f1660f95875ba0b305a37f1cbd4ce2"
+					"sha256": "369516daca05bbf50cd377ad90ec839c5de8e927d017fd061b0840c1ecef2c1c"
 				},
 				{
 					"destination": "Excavation",
@@ -223,7 +223,7 @@
 					},
 					"instruction": "",
 					"label": "reforged",
-					"sha256": "d689bf737d4133e23b0e834622c283651ae57cbaf9d798bf18beb49b77e15530"
+					"sha256": "46b4c546b57cf7402ead11aee67aee50dc98f1117292ef95be3768ecf4d1d216"
 				},
 				{
 					"destination": "Excavation",
@@ -233,7 +233,7 @@
 					},
 					"instruction": "",
 					"label": "away",
-					"sha256": "58371ce94fe85205d9d5686159c29975f2074343914b991fab29f5be5d1696cb"
+					"sha256": "172737ac75d10e8a71f95d07cf62dfbe872987af7766b2983c36f886ddceb740"
 				}
 			]
 		},
@@ -249,7 +249,7 @@
 					},
 					"instruction": "Hold a rock until it breaks, then move to the next. Rocks broken: 5/5.",
 					"label": "loaded",
-					"sha256": "a19edc71d8c6ac900936035b31b08f45d660decc6c076fccfc51a359e93858c2"
+					"sha256": "1d3134f35f3fe1f3d0ad49594b10ce964e0e20ae117430222bc5582d98c50c55"
 				},
 				{
 					"updated": false
@@ -262,7 +262,7 @@
 					},
 					"instruction": "Hold a rock until it breaks, then move to the next. Rocks broken: 5/5.",
 					"label": "update",
-					"sha256": "a19edc71d8c6ac900936035b31b08f45d660decc6c076fccfc51a359e93858c2"
+					"sha256": "1d3134f35f3fe1f3d0ad49594b10ce964e0e20ae117430222bc5582d98c50c55"
 				},
 				{
 					"destination": "Excavation",
@@ -272,7 +272,7 @@
 					},
 					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
 					"label": "resume-finish",
-					"sha256": "ccb262bad7812adbefd8aa6f583ed46164280762cc593aea0b9f42c1d4c8d6d6"
+					"sha256": "768c76aca6e96226f78e48d32e1c1df851ad14ddb3fc2511c745d52500c5e468"
 				},
 				{
 					"destination": "Excavation",
@@ -282,7 +282,7 @@
 					},
 					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
 					"label": "reforged",
-					"sha256": "b243a3de05f1c910885b69a629d77010b6b726764f918f12aa1a1461e0655b8b"
+					"sha256": "8160a7385234d3d1645629ed0d2fa34ead388d0221889ec7b550ddd9e07beb50"
 				},
 				{
 					"destination": "Excavation",
@@ -292,7 +292,7 @@
 					},
 					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
 					"label": "away",
-					"sha256": "52048482536fb4428f8289ce1272f540e6ce8b889cb9e7b680c9ea06d63675bd"
+					"sha256": "bed4b16d8a5291906162c648fbec6a0381e9992cd4b75983ddd12c544ef4f3d4"
 				}
 			]
 		},
@@ -308,7 +308,7 @@
 					},
 					"instruction": "Hold a rock until it breaks, then move to the next. Rocks broken: 5/5.",
 					"label": "loaded",
-					"sha256": "a19edc71d8c6ac900936035b31b08f45d660decc6c076fccfc51a359e93858c2"
+					"sha256": "1d3134f35f3fe1f3d0ad49594b10ce964e0e20ae117430222bc5582d98c50c55"
 				},
 				{
 					"updated": false
@@ -321,7 +321,7 @@
 					},
 					"instruction": "Hold a rock until it breaks, then move to the next. Rocks broken: 5/5.",
 					"label": "update",
-					"sha256": "a19edc71d8c6ac900936035b31b08f45d660decc6c076fccfc51a359e93858c2"
+					"sha256": "1d3134f35f3fe1f3d0ad49594b10ce964e0e20ae117430222bc5582d98c50c55"
 				},
 				{
 					"destination": "Excavation",
@@ -331,7 +331,7 @@
 					},
 					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
 					"label": "resume-finish",
-					"sha256": "ccb262bad7812adbefd8aa6f583ed46164280762cc593aea0b9f42c1d4c8d6d6"
+					"sha256": "768c76aca6e96226f78e48d32e1c1df851ad14ddb3fc2511c745d52500c5e468"
 				},
 				{
 					"destination": "Excavation",
@@ -341,7 +341,7 @@
 					},
 					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
 					"label": "reforged",
-					"sha256": "b243a3de05f1c910885b69a629d77010b6b726764f918f12aa1a1461e0655b8b"
+					"sha256": "8160a7385234d3d1645629ed0d2fa34ead388d0221889ec7b550ddd9e07beb50"
 				},
 				{
 					"destination": "Excavation",
@@ -351,7 +351,7 @@
 					},
 					"instruction": "Under Upgrades, buy Pickaxe for one Cinderite bar. Each hit now does more damage.",
 					"label": "away",
-					"sha256": "52048482536fb4428f8289ce1272f540e6ce8b889cb9e7b680c9ea06d63675bd"
+					"sha256": "bed4b16d8a5291906162c648fbec6a0381e9992cd4b75983ddd12c544ef4f3d4"
 				}
 			]
 		},
@@ -367,7 +367,7 @@
 					},
 					"instruction": "Switch on Auto mine in the Excavation Tools drawer to start the automatic pickaxe.",
 					"label": "loaded",
-					"sha256": "67f67d9f13fb98c2d232c24e4cce4b88da8be02c0a8325307e76386ee6accbd4"
+					"sha256": "276b9a2ae672149e1af260cc22569fd4cae6385d0d00c2e83e09ed7ce036918a"
 				},
 				{
 					"updated": true
@@ -380,7 +380,7 @@
 					},
 					"instruction": "Read what Reforge resets and keeps. At player level 15 your first Temper can buy the Founder’s Maul. Finish the guide whenever you’re ready.",
 					"label": "update",
-					"sha256": "2751b25f94d50505ed9002ee9e16929fd4c6e6e6454d958b997c1ded8eb010b5"
+					"sha256": "fd292127c5e782dfb484fb757a4f622587b92e55c063d0ba4f07ac1b2491d978"
 				},
 				{
 					"destination": "Excavation",
@@ -390,7 +390,7 @@
 					},
 					"instruction": "",
 					"label": "resume-finish",
-					"sha256": "fa3fd4926e1d1f2f700372198503d09052f1660f95875ba0b305a37f1cbd4ce2"
+					"sha256": "369516daca05bbf50cd377ad90ec839c5de8e927d017fd061b0840c1ecef2c1c"
 				},
 				{
 					"destination": "Excavation",
@@ -400,7 +400,7 @@
 					},
 					"instruction": "",
 					"label": "reforged",
-					"sha256": "d689bf737d4133e23b0e834622c283651ae57cbaf9d798bf18beb49b77e15530"
+					"sha256": "46b4c546b57cf7402ead11aee67aee50dc98f1117292ef95be3768ecf4d1d216"
 				},
 				{
 					"destination": "Excavation",
@@ -410,7 +410,7 @@
 					},
 					"instruction": "",
 					"label": "away",
-					"sha256": "58371ce94fe85205d9d5686159c29975f2074343914b991fab29f5be5d1696cb"
+					"sha256": "172737ac75d10e8a71f95d07cf62dfbe872987af7766b2983c36f886ddceb740"
 				}
 			]
 		}

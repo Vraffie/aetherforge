@@ -28,9 +28,10 @@ func _init() -> void:
 	page.add_child(bar)
 
 func show_job(job: Dictionary) -> void:
-	var minutes: int = job.seconds / 60
+	var minutes: int = int(job.get("away", job.seconds)) / 60
 	detail.text = "Working through %d h %02d min away." % [minutes / 60, minutes % 60]
-	bar.value = 100.0 * (job.seconds * 10 - job.left) / maxi(1, job.seconds * 10)
+	var total: int = int(job.get("ticks", job.seconds * 20))
+	bar.value = 100.0 * (total - job.left) / maxi(1, total)
 
 func _input(_event: InputEvent) -> void:
 	if is_inside_tree():

@@ -102,6 +102,11 @@ func _ladder() -> void:
 	var loaded = codec.decode(codec.encode(s, 1)).session
 	check(loaded.navigation.fresh() == s.navigation.fresh() and loaded.navigation.access().is_empty(), "the marks survive a reload")
 	check(s.see_screen("research") and not s.see_screen("research") and s.navigation.fresh() == ["reforge"], "a mark goes once")
+	# A rank win re-fights a beaten guardian; what it opened was marked on the first win.
+	var ranked = Session.new()
+	preload("res://tests/component_fixture.gd").guardians(ranked.guardians,{"beaten":10,"ranked":2})
+	ranked._reward_guardian(1)
+	check(ranked.guardians.rank_of(1) == 2 and ranked.navigation.fresh().is_empty(), "a rank win marks nothing")
 	# A save from before the ladder keeps what it could already use.
 	var old = Session.new()
 	preload("res://tests/component_fixture.gd").mining(old.mining,{"deepest":4})
@@ -141,15 +146,15 @@ func _upcoming() -> void:
 
 func _unlocking() -> void:
 	var s = Session.new()
-	check(_locked(s) == ["market", "research", "automatons", "skills", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "a new game has locked screens: %s" % str(_locked(s)))
+	check(_locked(s) == ["market", "research", "automatons", "skills", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "effigies"], "a new game has locked screens: %s" % str(_locked(s)))
 	for id in Screens.IDS:
 		check((Unlocks.goal(s, id) == "") == Unlocks.open(s, id), "%s has a goal only while locked" % id)
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 59)
 	check(Unlocks.goal(s, "skills") == "Break 60 rocks (59/60)", "the goal shows progress: " + Unlocks.goal(s, "skills"))
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 60)
-	check(_locked(s) == ["market", "research", "automatons", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "the first Sigil Coffer opens Skills")
+	check(_locked(s) == ["market", "research", "automatons", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "effigies"], "the first Sigil Coffer opens Skills")
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":2})
-	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics"], "the first pickaxe upgrade opens Automatons")
+	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "effigies"], "the first pickaxe upgrade opens Automatons")
 	check(Unlocks.goal(s, "records") == "Beat the Rubble Warden on floor 3" and Unlocks.goal(s, "mastery") == "Beat the Seam Stalker on floor 9", "the goal screens name their guardian")
 	for id in ["cultivation", "provisions"]:
 		check(Unlocks.goal(s, id) == "Beat the guardian on floor 6", "%s names its goal" % id)
@@ -164,23 +169,23 @@ func _unlocking() -> void:
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level - 1))
 	check(Unlocks.goal(s, "lodes") == "Beat the Lodestone Brute on floor 12", Unlocks.goal(s, "lodes"))
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":4})
-	check(_locked(s) == ["lodes", "reforge", "collections", "companions", "tactics"], "four guardians, one floor short")
+	check(_locked(s) == ["lodes", "reforge", "collections", "companions", "tactics", "effigies"], "four guardians, one floor short")
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
-	check(_locked(s) == ["lodes", "collections", "companions", "tactics"], "the Reforge floor opens Reforge")
+	check(_locked(s) == ["lodes", "collections", "companions", "tactics", "effigies"], "the Reforge floor opens Reforge")
 	preload("res://tests/component_fixture.gd").statistics(s, "best_floor", PrestigeBalance.gate_level)
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":1})
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
-	check(_locked(s) == ["lodes", "collections", "companions", "tactics"], "so does automatic mining, and guardians stay beaten")
+	check(_locked(s) == ["lodes", "collections", "companions", "tactics", "effigies"], "so does automatic mining, and guardians stay beaten")
 	check(Unlocks.goal(s, "lodes") == "Research Lode reading", Unlocks.goal(s, "lodes"))
 	preload("res://tests/component_fixture.gd").research_done(s.research,["survey", "lodes"],true)
-	check(_locked(s) == ["collections", "companions", "tactics"], "the research opens Lode")
+	check(_locked(s) == ["collections", "companions", "tactics", "effigies"], "the research opens Lode")
 	# What was open stays open after a Reforge resets the pickaxe and the floor.
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	preload("res://tests/component_fixture.gd").bastion_path(s.bastion,"best",[0],1)
-	check(Reforge.apply(s, Reforge.preview(s).revision) and _locked(s) == ["collections", "companions", "tactics"], "Reforge locks nothing")
-	check(_locked(codec.decode(codec.encode(s, 1)).session) == ["collections", "companions", "tactics"], "nor does a reload")
+	check(Reforge.apply(s, Reforge.preview(s).revision) and _locked(s) == ["collections", "companions", "tactics", "effigies"], "Reforge locks nothing")
+	check(_locked(codec.decode(codec.encode(s, 1)).session) == ["collections", "companions", "tactics", "effigies"], "nor does a reload")
 	# Games from before the Reforge count.
 	for field in ["temper", "heirlooms"]:
 		var old = Session.new()

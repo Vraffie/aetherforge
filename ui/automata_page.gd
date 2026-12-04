@@ -106,7 +106,7 @@ func _upgrade_effect(s, id: String) -> String:
 
 func show_state(s) -> void:
 	var swarm = s.automata
-	cogs_label.text = "Cogs: %d" % swarm.cogs()
+	cogs_label.text = "Cogs: %s" % Design.full(swarm.cogs())
 	info_label.text = "Automatons mine by themselves. Each rock they break brings Cogs; deeper floors give more." if swarm.count() > 0 else "Automatons mine by themselves and bring back Cogs. Your first one is free."
 	for unit in range(Swarm.MAX_COUNT):
 		rows[unit].visible = unit < swarm.count()

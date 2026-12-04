@@ -1,14 +1,16 @@
 extends Control
 ## The Hollow behind the rocks: an old forge cut into columnar basalt, with iron
 ## braces and bronze rivets. Each of the ten ore layers adds its own growths along
-## the edges and its own slow motion. Flat shapes only, mostly neutral, and it
+## the edges and its own slow motion. Shapes shaded by the one light in art/lit.gd, mostly neutral, and it
 ## takes no input. The middle stays dark so that rocks read clearly.
 
 const Shapes = preload("res://art/shapes.gd")
+const Lit = preload("res://art/lit.gd")
 const Palette = preload("res://art/palette.gd")
 const Materials = preload("res://content/materials.gd")
 const Organic = preload("res://art/organic.gd")
 const Subthemes = preload("res://art/hollow_subthemes.gd")
+const Fx = preload("res://art/fx.gd")
 
 ## One entry for each ore layer, in the order of content/materials.gd.
 const LAYERS: Array[Dictionary] = [
@@ -36,17 +38,22 @@ var _time: float = 0.0
 var _since: float = 0.0
 var _still: bool = false
 
+const Hearthmark = preload("res://art/hearthmark.gd")
+
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	show_behind_parent = true
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	resized.connect(_redraw)
+	# Fog under the specks, embers over them; both belong to the effects setting.
+	Fx.overlay(self, "fog")
 	# A child of its own, so that moving specks do not redraw the stonework.
 	_motes = Control.new()
 	_motes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_motes.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_motes.draw.connect(_draw_motes)
 	add_child(_motes)
+	Fx.overlay(self, "embers")
 
 func show_floor(value: int) -> void:
 	if value != floor_number:
@@ -110,6 +117,9 @@ func _draw() -> void:
 		Subthemes.hint(self, near.other, open_area(), floor_number, near.share)
 	Subthemes.draw(self, place(), open_area(), floor_number)
 	_draw_growth()
+	# One warm pool from the upper left, then the edges fall into the dark.
+	Lit.halo(self, size * Vector2(0.18, 0.1), size.x * 0.7, Palette.AMBER, 0.05)
+	Lit.vignette(self, Rect2(Vector2.ZERO, size))
 
 ## Courses of cut blocks, barely lighter than the dark behind them.
 func _draw_masonry() -> void:
@@ -119,6 +129,7 @@ func _draw_masonry() -> void:
 	var course: float = style.course
 	var near := Subthemes.lean(floor_number)
 	var cut: float = style.cut
+	var marks := {}
 	for row in range(int(size.y / course) + 1):
 		var y := row * course + 4.0
 		var x: float = -(style.width * (0.5 if row % 2 else 0.0)) - Shapes.noise(401, row) * style.jitter
@@ -140,12 +151,15 @@ func _draw_masonry() -> void:
 				colour = Subthemes.PLACES[near.other].stone
 			var face := colour.darkened(0.1 + 0.22 * Shapes.noise(404 + row, block))
 			_shape(self, stone, face)
+			Hearthmark.add(marks, stone, Hearthmark.WALL, 0.55)
 			draw_polyline(PackedVector2Array([stone[7], stone[0], stone[1], stone[2]]), face.lightened(0.12), 1.5, true)
 			x += width
 			block += 1
+	Hearthmark.flush(self, marks)
 
 ## Basalt columns: their broken ends hang from the roof and stand on the floor.
 func _draw_columns() -> void:
+	var marks := {}
 	for end in [0, 1]:
 		var x := 0.0
 		var column := 0
@@ -157,11 +171,13 @@ func _draw_columns() -> void:
 			var way := 1.0 if end == 0 else -1.0
 			var tip := base + way * reach
 			_shape(self, PackedVector2Array([Vector2(x, base), Vector2(x + width - 2.0, base), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x, tip - tilt)]), _rock_face)
+			Hearthmark.add(marks, PackedVector2Array([Vector2(x, base), Vector2(x + width - 2.0, base), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x, tip - tilt)]), Hearthmark.WALL)
 			# The cut end catches a little light, and one long edge of the column.
 			_shape(self, PackedVector2Array([Vector2(x, tip - tilt), Vector2(x + width * 0.5, tip + way * 5.0), Vector2(x + width - 2.0, tip + tilt), Vector2(x + width * 0.5, tip - way * 3.0)]), _rock_top)
 			draw_line(Vector2(x + width * 0.62, base), Vector2(x + width * 0.62, tip - way * 3.0), _joint, 1.0)
 			x += width
 			column += 1
+	Hearthmark.flush(self, marks)
 
 func _build_walls() -> void:
 	_walls = []

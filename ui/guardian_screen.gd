@@ -164,7 +164,7 @@ func _arrange() -> void:
 	frame.position = (corner + (room - wanted) / 2).floor()
 	frame.size = wanted
 
-# Opens on the next guardian, or on the last playable one once all are beaten.
+# Opens on the guardian to fight next, or on the last one when none is left.
 func open(s) -> void:
 	if not visible:
 		var focused := get_viewport().gui_get_focus_owner()
@@ -173,7 +173,7 @@ func open(s) -> void:
 	move_to_front()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	session = s
-	_look(mini(s.guardians.beaten(), Guardians.COUNT - 1))
+	_look(s.guardians.target())
 	_arrange()
 	(close_button if challenge_button.disabled or not challenge_button.visible else challenge_button).grab_focus()
 
@@ -197,17 +197,18 @@ func show_state(s) -> void:
 	var guardians = s.guardians
 	var entry: Dictionary = Roster.entry(shown)
 	var built := playable(shown)
-	var won: bool = built and shown < guardians.beaten()
-	var next: bool = built and shown == guardians.beaten()
+	var next: bool = built and shown == guardians.target() and not guardians.done()
+	var won: bool = built and not next and guardians.rank_of(shown) > 0
 	var row := chooser.get_item_index(shown)
 	if chooser.selected != row:
 		chooser.select(row)
 	previous_button.disabled = shown == 0
 	next_button.disabled = shown == Roster.COUNT - 1
-	number_label.text = "Guardian %d of %d · floor %d" % [shown + 1, Roster.COUNT, entry.floor]
-	title_label.text = entry.name
+	number_label.text = "Guardian %d · floor %d" % [shown + 1, entry.floor]
+	var rank: int = guardians.target_rank() if next else (guardians.rank_of(shown) if built else 0)
+	title_label.text = entry.name if rank <= 1 else "%s, rank %d" % [entry.name, rank]
 	kind_label.text = entry.kind
-	art.show_guardian(shown, won, float(guardians.dealt()) / Guardians.health(shown) if next else 0.0)
+	art.show_guardian(shown, won, float(guardians.dealt()) / guardians.target_health() if next else 0.0)
 	for control in [health_label, health_bar, reward_label]:
 		control.visible = built
 	var had_focus := challenge_button.has_focus()
@@ -225,7 +226,8 @@ func show_state(s) -> void:
 func _show_combat(s, won: bool, next: bool) -> void:
 	var guardians = s.guardians
 	var floor_number := Guardians.floor_of(shown)
-	var full := Guardians.health(shown)
+	var rank: int = guardians.target_rank() if next else maxi(1, guardians.rank_of(shown))
+	var full: float = Guardians.health_at(shown, rank)
 	var left: float = 0.0 if won else (guardians.remaining() if next else full)
 	health_label.text = "%s / %s health" % [Design.full(left), Design.full(full)]
 	health_bar.max_value = full
@@ -240,6 +242,11 @@ func _show_combat(s, won: bool, next: bool) -> void:
 	var limits := "level limit from %d to %d" % [PlayerLevel.limit(shown), PlayerLevel.limit(shown + 1)]
 	if won:
 		reward_label.text = "Opened: %s\nRaised the %s." % [Ladder.RUNGS[shown].gives, limits]
+		if rank > 1:
+			reward_label.text += "\nBeaten up to rank %d." % rank
+	elif next and rank > 1:
+		var again: Dictionary = Guardians.reward(shown)
+		reward_label.text = "Clear all ten at rank %d to raise the level limit from %d to %d.\nThis win pays %d %s and %d Cogs." % [rank, PlayerLevel.limit(Guardians.COUNT, rank - 1), PlayerLevel.limit(Guardians.COUNT, rank), again.bars, Materials.item_name(again.item, again.bars), s.guardian_cogs(shown)]
 	else:
 		var reward: Dictionary = Guardians.reward(shown)
 		reward_label.text = "Opens: %s\nRaises the %s.\nFirst defeat pays %d %s and %d Cogs." % [Ladder.RUNGS[shown].gives, limits, reward.bars, Materials.item_name(reward.item, reward.bars), s.guardian_cogs(shown)]
@@ -249,8 +256,10 @@ func _show_combat(s, won: bool, next: bool) -> void:
 	challenge_button.text = "Fighting" if refusal == "fighting" else "Challenge"
 	if won:
 		state_label.text = "Beaten. It stays beaten through a Reforge."
+		if guardians.all_beaten() and not guardians.done():
+			state_label.text += " Rank fights go in order: next is the %s." % Ladder.title(guardians.target())
 	elif not next:
-		state_label.text = "Beat the %s first." % Ladder.title(guardians.beaten())
+		state_label.text = "Beat the %s first." % Ladder.ranked_title(guardians.target(), guardians.target_rank())
 	else:
 		match refusal:
 			"depth": state_label.text = "Dig to floor %d to reach it. Deepest so far: %d." % [floor_number, s.mining.deepest()]

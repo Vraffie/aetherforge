@@ -277,6 +277,9 @@ func credit_ore(tier_number:int,amount:int)->int:
 	var paid:int=mini(amount,Content.LIMIT-_ores[tier_number])
 	_ores[tier_number]+=paid
 	return paid
+# How much more of this tier fits before credit_ore would clamp; 0 for no such tier.
+func ore_room(tier_number:int)->int:
+	return Content.LIMIT-_ores[tier_number] if tier_number>=0 and tier_number<_ores.size() else 0
 func _ore_costs(costs:Array)->Dictionary:
 	var total:Dictionary={}
 	for row in costs:
@@ -302,6 +305,21 @@ func advance_refill(context:Context)->void:
 			_respawn_ticks=0
 			if respawn():context.notify("respawn",{})
 	else:_respawn_ticks=0
+# The same as `advance_refill` called `ticks` times, without the calls that
+# only count the wait.
+func skip_refill(context:Context,ticks:int)->void:
+	if not context.ready():return
+	while ticks>0:
+		if not cleared():
+			_respawn_ticks=0
+			return
+		var wait:int=maxi(0,respawn_delay(context)-1-_respawn_ticks)
+		if ticks<=wait:
+			_respawn_ticks+=ticks
+			return
+		_respawn_ticks+=wait
+		ticks-=wait+1
+		advance_refill(context)
 func advance_auto(context:Context)->void:
 	if not context.ready():return
 	if _auto_enabled and _automation_unlocked and context.fact("auto_allowed")==true:

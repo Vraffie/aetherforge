@@ -124,5 +124,8 @@ func _screen() -> void:
 	check(mine.footprint(6).is_empty(), "no width, no footprint")
 	mine.width = 8
 	var reached: Array[int] = mine.footprint(6)
-	check(reached.size() >= 5 and 1 in reached and 7 in reached and not 19 in reached, "the footprint follows the rocks as drawn: %s" % str(reached))
+	var near := func(i: int) -> bool:
+		var offset := (mine.rock_position(i) - mine.rock_position(6)) / mine._cell()
+		return i in mine.shown() and i != 6 and maxf(absf(offset.x), absf(offset.y)) <= preload("res://content/balance/mine.gd").swing_reach
+	check(reached.size() >= 3 and reached.all(near), "the footprint follows the rocks as drawn: %s" % str(reached))
 	mine.free()

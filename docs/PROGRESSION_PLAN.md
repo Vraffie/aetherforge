@@ -51,7 +51,12 @@ tests together.
 godot --headless --path . --script res://tools/pacing.gd -- campaign [key=value]
 godot --headless --path . --script res://tools/pacing.gd -- tiers
 godot --headless --path . --script res://tools/pacing.gd -- offline [key=value]
+godot --headless --path . --script res://tools/pacing.gd -- days [days=30 sessions=3 minutes=20 policy=casual target=101 stall=600]
 ```
+
+The `days` mode Reforges the way a person does: when the run has made no new floor,
+level, guardian or rank win for `stall` seconds of play. `target=` forces an earlier
+Reforge at that level instead.
 
 The benchmark plays only through `Game.act` and `Game.step`, with what it has
 earned. It skips actions that a build does not have, so one file measures before

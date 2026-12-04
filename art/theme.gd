@@ -1,6 +1,8 @@
 extends RefCounted
 const Palette = preload("res://art/palette.gd")
 const Bevel = preload("res://art/bevel.gd")
+const ForgedBar = preload("res://art/forged_bar.gd")
+const ForgedRule = preload("res://art/forged_rule.gd")
 
 static func _box(fill: Color, edge: Color = Color.TRANSPARENT, width: int = 0) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
@@ -17,9 +19,10 @@ static func _box(fill: Color, edge: Color = Color.TRANSPARENT, width: int = 0) -
 	return box
 
 # A raised block with the usual text margins. The lower margin holds the lip.
-static func block(face: Color, lip: float = 4.0, outline: Color = Palette.VOID) -> StyleBox:
+static func block(face: Color, lip: float = 4.0, outline: Color = Palette.VOID, ember: bool = false) -> StyleBox:
 	var box := Bevel.new(face, lip)
 	box.outline = outline
+	box.ember = ember
 	box.content_margin_left = 12
 	box.content_margin_right = 12
 	box.content_margin_top = 8
@@ -27,8 +30,8 @@ static func block(face: Color, lip: float = 4.0, outline: Color = Palette.VOID) 
 	return box
 
 # The same block pushed down onto its surface: the text moves with it.
-static func _down(face: Color, lip: float, outline: Color = Palette.VOID) -> StyleBox:
-	var box := block(face, 1.0, outline)
+static func _down(face: Color, lip: float, outline: Color = Palette.VOID, ember: bool = false) -> StyleBox:
+	var box := block(face, 1.0, outline, ember)
 	box.content_margin_top = 8 + lip - 1
 	box.content_margin_bottom = 9
 	return box
@@ -40,7 +43,9 @@ static func _buttons(theme: Theme, kind: String, fill: Color, ink: Color, active
 	theme.set_stylebox("hover", kind, block(fill.lightened(0.05), lip))
 	theme.set_stylebox("pressed", kind, _down(active, lip))
 	theme.set_stylebox("hover_pressed", kind, _down(active.lightened(0.04), lip))
-	theme.set_stylebox("disabled", kind, block(Palette.NAVY.lightened(0.02), minf(lip, 2.0)))
+	var idle := block(Palette.NAVY.lightened(0.02), minf(lip, 2.0))
+	(idle as Bevel).detail = 0.55
+	theme.set_stylebox("disabled", kind, idle)
 	var focus := _box(Color.TRANSPARENT, Palette.AMBER, 2)
 	focus.set_corner_radius_all(6)
 	focus.corner_detail = 4
@@ -69,12 +74,12 @@ static func build() -> Theme:
 	_buttons(theme, "NavButton", Palette.SLATE, Palette.TEXT, Palette.FUNDING, 3.0)
 	# The choice in force among several. It stays bright while it cannot be pressed.
 	_buttons(theme, "SelectedButton", Palette.RAISED, Palette.TEXT, Palette.RAISED)
-	var chosen := block(Palette.RAISED, 4.0, Palette.AMBER)
+	var chosen := block(Palette.RAISED, 4.0, Palette.AMBER, true)
 	theme.set_stylebox("normal", "SelectedButton", chosen)
 	theme.set_stylebox("disabled", "SelectedButton", chosen)
 	theme.set_color("font_disabled_color", "SelectedButton", Palette.TEXT)
 	for kind in ["NavButton", "TabButton"]:
-		var selected := _down(Palette.RAISED, 3.0, Palette.AMBER)
+		var selected := _down(Palette.RAISED, 3.0, Palette.AMBER, true)
 		theme.set_stylebox("pressed", kind, selected)
 		theme.set_stylebox("hover_pressed", kind, selected)
 	theme.set_color("font_color", "CheckButton", Palette.TEXT)
@@ -83,15 +88,13 @@ static func build() -> Theme:
 	theme.set_font("font", "Numbers", load("res://art/fonts/Numbers.ttf"))
 	theme.set_constant("separation", "VBoxContainer", 12)
 	theme.set_constant("separation", "HBoxContainer", 8)
-	# Bars sit in a slot and have a lit top edge.
-	var track := _box(Palette.VOID, Palette.EDGE, 1)
-	var filled := _box(Palette.TEAL_DIM, Palette.TEAL.lightened(0.3))
-	filled.border_width_top = 2
-	for box in [track, filled]:
-		box.set_content_margin_all(0)
-		box.set_corner_radius_all(2)
-	theme.set_stylebox("background", "ProgressBar", track)
-	theme.set_stylebox("fill", "ProgressBar", filled)
+	# Bars are channels cut into iron, filled with hot metal.
+	theme.set_stylebox("background", "ProgressBar", ForgedBar.new(Palette.VOID, true))
+	theme.set_stylebox("fill", "ProgressBar", ForgedBar.new(Palette.TEAL_DIM.lightened(0.12)))
+	# Headings stand on a chiselled rule.
+	for entry in [["TitleLabel", 1.0], ["SectionLabel", 0.75]]:
+		theme.set_type_variation(entry[0], "Label")
+		theme.set_stylebox("normal", entry[0], ForgedRule.new(entry[1]))
 	var card := block(Palette.NAVY, 3.0)
 	var flat := _box(Palette.NAVY)
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:

@@ -15,7 +15,6 @@ var summary_label: Label
 var next_panel: PanelContainer
 var next_title: Label
 var next_opens: Label
-var next_second: Label
 var next_needs: Label
 var next_pays: Label
 var ahead_heading: Label
@@ -34,7 +33,6 @@ func _init() -> void:
 	next_title = Design.line(card, "", "section")
 	next_title.add_theme_color_override("font_color", Palette.AMBER)
 	next_opens = Design.line(card)
-	next_second = Design.line(card, Ladder.SECOND_REWARD, "detail")
 	next_needs = Design.line(card, "", "detail")
 	next_pays = Design.line(card, "", "detail")
 	open_button = Design.button(self, "Open guardian screen", func(): open_requested.emit(), "PrimaryButton")
@@ -51,12 +49,17 @@ func show_state(s) -> void:
 	var guardians = s.guardians
 	var beaten: int = guardians.beaten()
 	summary_label.text = "A beaten guardian stays beaten through a Reforge."
-	next_panel.visible = not guardians.all_beaten()
+	next_panel.visible = not guardians.done()
 	if next_panel.visible:
-		var floor_number := Guardians.floor_of(beaten)
-		var reward: Dictionary = Guardians.reward(beaten)
-		next_title.text = "Next: %s · floor %d" % [Ladder.title(beaten), floor_number]
-		next_opens.text = "Opens: %s\nRaises the level limit from %d to %d." % [Ladder.RUNGS[beaten].gives, PlayerLevel.limit(beaten), PlayerLevel.limit(beaten + 1)]
+		var index: int = guardians.target()
+		var rank: int = guardians.target_rank()
+		var floor_number := Guardians.floor_of(index)
+		var reward: Dictionary = Guardians.reward(index)
+		next_title.text = "Next: %s · floor %d" % [Ladder.ranked_title(index, rank), floor_number]
+		if rank <= 1:
+			next_opens.text = "Opens: %s\nRaises the level limit from %d to %d." % [Ladder.RUNGS[index].gives, PlayerLevel.limit(index), PlayerLevel.limit(index + 1)]
+		else:
+			next_opens.text = "Rank %d: %d of %d beaten.\nClearing it raises the level limit from %d to %d." % [rank, index, Guardians.COUNT, PlayerLevel.limit(Guardians.COUNT, rank - 1), PlayerLevel.limit(Guardians.COUNT, rank)]
 		var depth := "Dig to floor %d (deepest now %d)." % [floor_number, s.mining.deepest()]
 		if guardians.reached(s):
 			depth = "Reached. Open its screen to challenge it."
@@ -64,13 +67,15 @@ func show_state(s) -> void:
 		if guardians.armour() > 0:
 			hit = "Armour takes %s from every hit, and yours does %s." % [Design.full(guardians.armour()), Design.full(s.strike_damage())]
 		hit += " A swing in the fight does %s." % Design.full(guardians.blow(s))
-		next_needs.text = "%s\n%s\nHealth %s of %s. A fight lasts %d seconds and damage stays between fights." % [depth, hit, Design.full(guardians.remaining()), Design.full(Guardians.health(beaten)), GuardianBalance.fight_ticks / 20]
-		next_pays.text = "First defeat also pays %d %s and %d Cogs." % [reward.bars, Materials.item_name(reward.item, reward.bars), s.guardian_cogs(beaten)]
+		next_needs.text = "%s\n%s\nHealth %s of %s. A fight lasts %d seconds and damage stays between fights." % [depth, hit, Design.full(guardians.remaining()), Design.full(guardians.target_health()), GuardianBalance.fight_ticks / 20]
+		next_pays.text = ("First defeat also pays %d %s and %d Cogs." if rank <= 1 else "This win also pays %d %s and %d Cogs.") % [reward.bars, Materials.item_name(reward.item, reward.bars), s.guardian_cogs(index)]
 	ahead_heading.visible = beaten < Guardians.COUNT - 1
 	beaten_heading.visible = beaten > 0
 	for i in range(Guardians.COUNT):
 		var name_line := "%s · floor %d" % [Ladder.title(i), Guardians.floor_of(i)]
 		ahead[i].visible = i > beaten
-		ahead[i].text = "%s\nOpens: %s\nLevel limit %d\n%s" % [name_line, Ladder.RUNGS[i].gives, PlayerLevel.limit(i + 1), Ladder.SECOND_REWARD]
+		ahead[i].text = "%s\nOpens: %s\nLevel limit %d" % [name_line, Ladder.RUNGS[i].gives, PlayerLevel.limit(i + 1)]
 		behind[i].visible = i < beaten
 		behind[i].text = "%s\nOpened: %s" % [name_line, Ladder.RUNGS[i].gives]
+		if guardians.rank_of(i) > 1:
+			behind[i].text += "\nBeaten up to rank %d" % guardians.rank_of(i)

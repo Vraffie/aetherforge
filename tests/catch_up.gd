@@ -1,0 +1,81 @@
+extends SceneTree
+# The coarse catch-up for time away: it is fast enough for the longest absence,
+# and it gives nearly what playing every tick gives.
+const Save = preload("res://persistence/excavation_save.gd")
+const FIXTURE := "res://tests/fixtures/catch-up-midgame.json"
+# The longest credited absence: 16 hours at 75%, at 20 ticks a second.
+const LONGEST_TICKS := 16 * 3600 * 20 * 75 / 100
+# Headless time allowed for it, in milliseconds.
+const BUDGET_MS := 6000
+# The window played both ways, and how far apart the two may be, in percent.
+const WINDOW_TICKS := 36000
+const TOLERANCE := 10
+var failures: Array[String] = []
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failures.append(what)
+
+func _load():
+	return Save.new().decode(FileAccess.get_file_as_string(FIXTURE)).session
+
+func _facts(s) -> Dictionary:
+	var ore := 0
+	for amount in s.mining.ores():
+		ore += amount
+	return {"ore": ore, "mined": int(s.stats.total("ore")), "cogs": int(s.stats.total("cogs")), "rocks": s.chests.count("rocks"), "deepest": s.mining.deepest(), "ticks": s.clock.total()}
+
+func _gain(s, before: Dictionary) -> Dictionary:
+	var after := _facts(s)
+	var gain := {}
+	for key in after:
+		gain[key] = int(after[key]) - int(before[key])
+	return gain
+
+func _job(ticks: int) -> Dictionary:
+	return {"seconds": ticks / 20, "ticks": ticks, "away": ticks / 20, "counted": ticks / 20, "percent": 100, "left": ticks, "done": false, "engine": {}}
+
+func _initialize() -> void:
+	var codec := Save.new()
+	# Every tick played, as before.
+	var fine = _load()
+	check(fine != null, "the fixture loads")
+	fine.ventures.farm.set_away(fine, true)
+	var start := _facts(fine)
+	var left := WINDOW_TICKS
+	while left > 0:
+		var batch := mini(left, 1200)
+		fine.advance(batch)
+		left -= batch
+	var fine_gain := _gain(fine, start)
+	# The same window through the coarse engine.
+	var coarse = _load()
+	coarse.ventures.farm.set_away(coarse, true)
+	var job := _job(WINDOW_TICKS)
+	while not codec.step_catch_up(coarse, job, 7000):
+		pass
+	var coarse_gain := _gain(coarse, start)
+	check(coarse_gain.ticks == WINDOW_TICKS, "the coarse window is exact: %s" % coarse_gain.ticks)
+	for key in ["mined", "cogs", "rocks"]:
+		check(fine_gain[key] > 0, "%s grows while away" % key)
+		var apart: int = absi(coarse_gain[key] - fine_gain[key]) * 100
+		check(apart <= TOLERANCE * maxi(1, fine_gain[key]), "%s within %d%%: fine %d, coarse %d" % [key, TOLERANCE, fine_gain[key], coarse_gain[key]])
+	check(absi(coarse_gain.deepest - fine_gain.deepest) <= 1, "deepest floor within one: fine %d, coarse %d" % [fine_gain.deepest, coarse_gain.deepest])
+	# The longest absence in the time allowed.
+	var long = _load()
+	var long_start := _facts(long)
+	long.ventures.farm.set_away(long, true)
+	var long_job := _job(LONGEST_TICKS)
+	var began := Time.get_ticks_msec()
+	while not codec.step_catch_up(long, long_job, 20000):
+		pass
+	var spent := Time.get_ticks_msec() - began
+	var long_gain := _gain(long, long_start)
+	check(long_gain.ticks == LONGEST_TICKS, "all of the longest absence is played: %d" % long_gain.ticks)
+	check(long_gain.rocks > coarse_gain.rocks, "the longest absence breaks more rocks")
+	check(spent < BUDGET_MS, "the longest absence takes %d ms, at most %d" % [spent, BUDGET_MS])
+	print("catch_up window fine %s coarse %s; %d ticks in %d ms" % [fine_gain, coarse_gain, LONGEST_TICKS, spent])
+	for failure in failures:
+		push_error(failure)
+	print(JSON.stringify({"suite": "catch_up", "passed": failures.is_empty()}))
+	quit(0 if failures.is_empty() else 1)

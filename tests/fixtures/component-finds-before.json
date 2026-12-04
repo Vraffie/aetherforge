@@ -1,659 +1,739 @@
 {
-  "baseline": "08b0300",
-  "cases": [
-    {
-      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{\"cards\":119.0,\"companions\":199.0},\"equipped\":[\"pet_moth\"],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{\"pet_moth\":149.0},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{\"card_pickman\":1.0,\"pet_moth\":1.0},\"ranks\":{},\"tries\":{},\"wallet\":{\"shards\":\"10\"}},\"version\":7.0,\"xp\":1017900.0}",
-      "name": "growth-pity",
-      "trace": [
-        {
-          "finds": {
-            "counts": {},
-            "dry": {
-              "cards": 119.0,
-              "companions": 199.0
-            },
-            "equipped": [
-              "pet_moth"
-            ],
-            "found": {},
-            "growth": {
-              "pet_moth": 149.0
-            },
-            "history": [],
-            "owned": {
-              "card_pickman": 1.0,
-              "pet_moth": 1.0
-            },
-            "tries": {}
-          },
-          "label": "loaded",
-          "sha256": "3a66c8dfd4d5834160f16b398b6438ad63b19080ca01e9d8f2b86580fdbd04ea"
-        },
-        {
-          "finds": {
-            "counts": {},
-            "dry": {
-              "cards": 119.0,
-              "companions": 199.0
-            },
-            "equipped": [
-              "pet_moth",
-              "card_pickman"
-            ],
-            "found": {},
-            "growth": {
-              "pet_moth": 149.0
-            },
-            "history": [],
-            "owned": {
-              "card_pickman": 2.0,
-              "pet_moth": 1.0
-            },
-            "tries": {}
-          },
-          "label": "upgraded-equipped",
-          "sha256": "dbc13147c350e1d591c380327131ac6a3d389389a09c2c091939e41adf8ef0e3"
-        },
-        {
-          "finds": {
-            "counts": {
-              "rock": "20"
-            },
-            "dry": {
-              "cards": 19.0,
-              "companions": 1.0
-            },
-            "equipped": [
-              "pet_moth",
-              "card_pickman"
-            ],
-            "found": {
-              "cards": "1",
-              "companions": "3"
-            },
-            "growth": {
-              "pet_moth": 19.0
-            },
-            "history": [
-              "Stoker card, level 1",
-              "Cave moth grew to level 2",
-              "Lantern newt, level 1",
-              "Tinker rat, level 1",
-              "Ore mole, level 1"
-            ],
-            "owned": {
-              "card_pickman": 2.0,
-              "card_stoker": 1.0,
-              "pet_mole": 1.0,
-              "pet_moth": 2.0,
-              "pet_newt": 1.0,
-              "pet_rat": 1.0
-            },
-            "tries": {
-              "cards": "20",
-              "companions": "20"
-            }
-          },
-          "label": "events",
-          "sha256": "1cbbe545c90dc58be93544319cccc573aa2d5eebb29f3dae65b90b620e5d6c76"
-        },
-        {
-          "finds": {
-            "counts": {
-              "rock": "20"
-            },
-            "dry": {
-              "cards": 19.0,
-              "companions": 1.0
-            },
-            "equipped": [
-              "pet_moth",
-              "card_pickman"
-            ],
-            "found": {
-              "cards": "1",
-              "companions": "3"
-            },
-            "growth": {
-              "pet_moth": 19.0
-            },
-            "history": [
-              "Stoker card, level 1",
-              "Cave moth grew to level 2",
-              "Lantern newt, level 1",
-              "Tinker rat, level 1",
-              "Ore mole, level 1"
-            ],
-            "owned": {
-              "card_pickman": 2.0,
-              "card_stoker": 1.0,
-              "pet_mole": 1.0,
-              "pet_moth": 2.0,
-              "pet_newt": 1.0,
-              "pet_rat": 1.0
-            },
-            "tries": {
-              "cards": "20",
-              "companions": "20"
-            }
-          },
-          "label": "reforged",
-          "sha256": "42c771bc82c0153a0cd91cce0f77659f7b0497362801d3771793b9ec106750c6"
-        },
-        {
-          "finds": {
-            "counts": {
-              "rock": "20"
-            },
-            "dry": {
-              "cards": 19.0,
-              "companions": 1.0
-            },
-            "equipped": [
-              "pet_moth",
-              "card_pickman"
-            ],
-            "found": {
-              "cards": "1",
-              "companions": "3"
-            },
-            "growth": {
-              "pet_moth": 19.0
-            },
-            "history": [
-              "Stoker card, level 1",
-              "Cave moth grew to level 2",
-              "Lantern newt, level 1",
-              "Tinker rat, level 1",
-              "Ore mole, level 1"
-            ],
-            "owned": {
-              "card_pickman": 2.0,
-              "card_stoker": 1.0,
-              "pet_mole": 1.0,
-              "pet_moth": 2.0,
-              "pet_newt": 1.0,
-              "pet_rat": 1.0
-            },
-            "tries": {
-              "cards": "20",
-              "companions": "20"
-            }
-          },
-          "label": "away",
-          "sha256": "244ccaac4536c3ae19287ec6ce9d62e8502861b62eee2d01df8278bd292e01e7"
-        }
-      ]
-    },
-    {
-      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"ranks\":{},\"wallet\":{\"shards\":\"10\"}},\"version\":7.0,\"xp\":1017900.0}",
-      "name": "missing",
-      "trace": [
-        {
-          "finds": {
-            "counts": {},
-            "dry": {},
-            "equipped": [],
-            "found": {},
-            "growth": {},
-            "history": [],
-            "owned": {},
-            "tries": {}
-          },
-          "label": "loaded",
-          "sha256": "6c4ec1a2713196e33062de7cdf4008fb326c17c6a88f4573801c87061e9db383"
-        },
-        {
-          "finds": {
-            "counts": {},
-            "dry": {},
-            "equipped": [],
-            "found": {},
-            "growth": {},
-            "history": [],
-            "owned": {},
-            "tries": {}
-          },
-          "label": "upgraded-equipped",
-          "sha256": "6c4ec1a2713196e33062de7cdf4008fb326c17c6a88f4573801c87061e9db383"
-        },
-        {
-          "finds": {
-            "counts": {
-              "rock": "20"
-            },
-            "dry": {
-              "cards": 20.0,
-              "companions": 1.0
-            },
-            "equipped": [],
-            "found": {
-              "companions": "2"
-            },
-            "growth": {},
-            "history": [
-              "Lantern newt, level 1",
-              "Tinker rat, level 1"
-            ],
-            "owned": {
-              "pet_newt": 1.0,
-              "pet_rat": 1.0
-            },
-            "tries": {
-              "cards": "20",
-              "companions": "20"
-            }
-          },
-          "label": "events",
-          "sha256": "b9299d1e4bca33a07a676323a2b463e323dd0196abb8119ed7abf023c1bd7cf5"
-        },
-        {
-          "finds": {
-            "counts": {
-              "rock": "20"
-            },
-            "dry": {
-              "cards": 20.0,
-              "companions": 1.0
-            },
-            "equipped": [],
-            "found": {
-              "companions": "2"
-            },
-            "growth": {},
-            "history": [
-              "Lantern newt, level 1",
-              "Tinker rat, level 1"
-            ],
-            "owned": {
-              "pet_newt": 1.0,
-              "pet_rat": 1.0
-            },
-            "tries": {
-              "cards": "20",
-              "companions": "20"
-            }
-          },
-          "label": "reforged",
-          "sha256": "3b2fb111812ec6a103045d54d536ef030b5f84b436ffe48c10285049cf8b1d4e"
-        },
-        {
-          "finds": {
-            "counts": {
-              "rock": "20"
-            },
-            "dry": {
-              "cards": 20.0,
-              "companions": 1.0
-            },
-            "equipped": [],
-            "found": {
-              "companions": "2"
-            },
-            "growth": {},
-            "history": [
-              "Lantern newt, level 1",
-              "Tinker rat, level 1"
-            ],
-            "owned": {
-              "pet_newt": 1.0,
-              "pet_rat": 1.0
-            },
-            "tries": {
-              "cards": "20",
-              "companions": "20"
-            }
-          },
-          "label": "away",
-          "sha256": "88ef23302ac0708dd3f9b81e5dc9764a9fb206a9eca8f07795d67da717646cd5"
-        }
-      ]
-    },
-    {
-      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{\"cards\":119.0,\"companions\":199.0},\"equipped\":[\"pet_moth\"],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{\"pet_moth\":149.0},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{\"card_pickman\":-1,\"unknown\":9},\"ranks\":{},\"tries\":{},\"wallet\":{\"shards\":\"10\"}},\"version\":7.0,\"xp\":1017900.0}",
-      "name": "malformed",
-      "trace": [
-        {
-          "finds": {
-            "counts": {},
-            "dry": {
-              "cards": 119.0,
-              "companions": 199.0
-            },
-            "equipped": [],
-            "found": {},
-            "growth": {},
-            "history": [],
-            "owned": {},
-            "tries": {}
-          },
-          "label": "loaded",
-          "sha256": "ddcaab55362c9af00bfa731b1d2672315b74576dc24ea0c4591cea23be08aa74"
-        },
-        {
-          "finds": {
-            "counts": {},
-            "dry": {
-              "cards": 119.0,
-              "companions": 199.0
-            },
-            "equipped": [],
-            "found": {},
-            "growth": {},
-            "history": [],
-            "owned": {},
-            "tries": {}
-          },
-          "label": "upgraded-equipped",
-          "sha256": "ddcaab55362c9af00bfa731b1d2672315b74576dc24ea0c4591cea23be08aa74"
-        },
-        {
-          "finds": {
-            "counts": {
-              "rock": "20"
-            },
-            "dry": {
-              "cards": 19.0,
-              "companions": 1.0
-            },
-            "equipped": [],
-            "found": {
-              "cards": "1",
-              "companions": "3"
-            },
-            "growth": {},
-            "history": [
-              "Scholar card, level 1",
-              "Lantern newt, level 1",
-              "Tinker rat, level 1",
-              "Ore mole, level 1"
-            ],
-            "owned": {
-              "card_scholar": 1.0,
-              "pet_mole": 1.0,
-              "pet_newt": 1.0,
-              "pet_rat": 1.0
-            },
-            "tries": {
-              "cards": "20",
-              "companions": "20"
-            }
-          },
-          "label": "events",
-          "sha256": "e6ab34e540eb51ed1654f3e09596edbe448f610c1be0cca80cb55799e17ae9f0"
-        },
-        {
-          "finds": {
-            "counts": {
-              "rock": "20"
-            },
-            "dry": {
-              "cards": 19.0,
-              "companions": 1.0
-            },
-            "equipped": [],
-            "found": {
-              "cards": "1",
-              "companions": "3"
-            },
-            "growth": {},
-            "history": [
-              "Scholar card, level 1",
-              "Lantern newt, level 1",
-              "Tinker rat, level 1",
-              "Ore mole, level 1"
-            ],
-            "owned": {
-              "card_scholar": 1.0,
-              "pet_mole": 1.0,
-              "pet_newt": 1.0,
-              "pet_rat": 1.0
-            },
-            "tries": {
-              "cards": "20",
-              "companions": "20"
-            }
-          },
-          "label": "reforged",
-          "sha256": "89d6d5064d7c5c657996e9b9f111701d83f77d7496eaaf3b3ceeecb95f39eccf"
-        },
-        {
-          "finds": {
-            "counts": {
-              "rock": "20"
-            },
-            "dry": {
-              "cards": 19.0,
-              "companions": 1.0
-            },
-            "equipped": [],
-            "found": {
-              "cards": "1",
-              "companions": "3"
-            },
-            "growth": {},
-            "history": [
-              "Scholar card, level 1",
-              "Lantern newt, level 1",
-              "Tinker rat, level 1",
-              "Ore mole, level 1"
-            ],
-            "owned": {
-              "card_scholar": 1.0,
-              "pet_mole": 1.0,
-              "pet_newt": 1.0,
-              "pet_rat": 1.0
-            },
-            "tries": {
-              "cards": "20",
-              "companions": "20"
-            }
-          },
-          "label": "away",
-          "sha256": "46eadebf13aa52ce469b3061da1206f4eb9e8ac6854ce3570e64bdaad9378a13"
-        }
-      ]
-    },
-    {
-      "initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{\"cards\":119.0,\"companions\":199.0},\"equipped\":[\"pet_moth\"],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{\"pet_moth\":149.0},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{\"card_hauler\":3,\"card_pickman\":3,\"card_scholar\":3,\"card_stoker\":3,\"card_tinker\":3,\"pet_moth\":1.0},\"ranks\":{},\"tries\":{},\"wallet\":{\"shards\":\"10\"}},\"version\":7.0,\"xp\":1017900.0}",
-      "name": "capped",
-      "trace": [
-        {
-          "finds": {
-            "counts": {},
-            "dry": {
-              "cards": 119.0,
-              "companions": 199.0
-            },
-            "equipped": [
-              "pet_moth"
-            ],
-            "found": {},
-            "growth": {
-              "pet_moth": 149.0
-            },
-            "history": [],
-            "owned": {
-              "card_hauler": 3.0,
-              "card_pickman": 3.0,
-              "card_scholar": 3.0,
-              "card_stoker": 3.0,
-              "card_tinker": 3.0,
-              "pet_moth": 1.0
-            },
-            "tries": {}
-          },
-          "label": "loaded",
-          "sha256": "af08c62c7c80ce72a34dc2aff2b0d858697384f817c2a69aaecf06d94530d9b6"
-        },
-        {
-          "finds": {
-            "counts": {},
-            "dry": {
-              "cards": 119.0,
-              "companions": 199.0
-            },
-            "equipped": [
-              "pet_moth",
-              "card_pickman"
-            ],
-            "found": {},
-            "growth": {
-              "pet_moth": 149.0
-            },
-            "history": [],
-            "owned": {
-              "card_hauler": 3.0,
-              "card_pickman": 3.0,
-              "card_scholar": 3.0,
-              "card_stoker": 3.0,
-              "card_tinker": 3.0,
-              "pet_moth": 1.0
-            },
-            "tries": {}
-          },
-          "label": "upgraded-equipped",
-          "sha256": "26f8bb533e67a98b78a5ba51a836ab8392816e4f8b5535c8664b5b233fe56559"
-        },
-        {
-          "finds": {
-            "counts": {
-              "rock": "20"
-            },
-            "dry": {
-              "cards": 19.0,
-              "companions": 1.0
-            },
-            "equipped": [
-              "pet_moth",
-              "card_pickman"
-            ],
-            "found": {
-              "cards": "1",
-              "companions": "3"
-            },
-            "growth": {
-              "pet_moth": 19.0
-            },
-            "history": [
-              "Scholar card again: +1 shard",
-              "Cave moth grew to level 2",
-              "Lantern newt, level 1",
-              "Tinker rat, level 1",
-              "Ore mole, level 1"
-            ],
-            "owned": {
-              "card_hauler": 3.0,
-              "card_pickman": 3.0,
-              "card_scholar": 3.0,
-              "card_stoker": 3.0,
-              "card_tinker": 3.0,
-              "pet_mole": 1.0,
-              "pet_moth": 2.0,
-              "pet_newt": 1.0,
-              "pet_rat": 1.0
-            },
-            "tries": {
-              "cards": "20",
-              "companions": "20"
-            }
-          },
-          "label": "events",
-          "sha256": "81cd3b5cb2fb1dd0a07b2fc4f53c10e636cfd311f33feb31c3b87ced0cf18d51"
-        },
-        {
-          "finds": {
-            "counts": {
-              "rock": "20"
-            },
-            "dry": {
-              "cards": 19.0,
-              "companions": 1.0
-            },
-            "equipped": [
-              "pet_moth",
-              "card_pickman"
-            ],
-            "found": {
-              "cards": "1",
-              "companions": "3"
-            },
-            "growth": {
-              "pet_moth": 19.0
-            },
-            "history": [
-              "Scholar card again: +1 shard",
-              "Cave moth grew to level 2",
-              "Lantern newt, level 1",
-              "Tinker rat, level 1",
-              "Ore mole, level 1"
-            ],
-            "owned": {
-              "card_hauler": 3.0,
-              "card_pickman": 3.0,
-              "card_scholar": 3.0,
-              "card_stoker": 3.0,
-              "card_tinker": 3.0,
-              "pet_mole": 1.0,
-              "pet_moth": 2.0,
-              "pet_newt": 1.0,
-              "pet_rat": 1.0
-            },
-            "tries": {
-              "cards": "20",
-              "companions": "20"
-            }
-          },
-          "label": "reforged",
-          "sha256": "dfa7c05333196d492793bbae626c7363361598e084e5a285543108ef622dd5ed"
-        },
-        {
-          "finds": {
-            "counts": {
-              "rock": "20"
-            },
-            "dry": {
-              "cards": 19.0,
-              "companions": 1.0
-            },
-            "equipped": [
-              "pet_moth",
-              "card_pickman"
-            ],
-            "found": {
-              "cards": "1",
-              "companions": "3"
-            },
-            "growth": {
-              "pet_moth": 19.0
-            },
-            "history": [
-              "Scholar card again: +1 shard",
-              "Cave moth grew to level 2",
-              "Lantern newt, level 1",
-              "Tinker rat, level 1",
-              "Ore mole, level 1"
-            ],
-            "owned": {
-              "card_hauler": 3.0,
-              "card_pickman": 3.0,
-              "card_scholar": 3.0,
-              "card_stoker": 3.0,
-              "card_tinker": 3.0,
-              "pet_mole": 1.0,
-              "pet_moth": 2.0,
-              "pet_newt": 1.0,
-              "pet_rat": 1.0
-            },
-            "tries": {
-              "cards": "20",
-              "companions": "20"
-            }
-          },
-          "label": "away",
-          "sha256": "5079403f7990652e6c52a4db5099b297973151b34ce071dc87f7f5251e087bd4"
-        }
-      ]
-    }
-  ]
+	"baseline": "08b0300",
+	"cases": [
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{\"cards\":119.0,\"companions\":199.0},\"equipped\":[\"pet_moth\"],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{\"pet_moth\":149.0},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{\"card_pickman\":1.0,\"pet_moth\":1.0},\"ranks\":{},\"tries\":{},\"wallet\":{\"shards\":\"10\"}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "growth-pity",
+			"trace": [
+				{
+					"finds": {
+						"counts": {
+
+						},
+						"dry": {
+							"cards": 119.0,
+							"companions": 199.0
+						},
+						"equipped": [
+							"pet_moth"
+						],
+						"found": {
+
+						},
+						"growth": {
+							"pet_moth": 149.0
+						},
+						"history": [],
+						"owned": {
+							"card_pickman": 1.0,
+							"pet_moth": 1.0
+						},
+						"tries": {
+
+						}
+					},
+					"label": "loaded",
+					"sha256": "dc294839bfb32dc7f10330b7507b1d6e5061bb65f83cd6a3fb5363c8853b9a56"
+				},
+				{
+					"finds": {
+						"counts": {
+
+						},
+						"dry": {
+							"cards": 119.0,
+							"companions": 199.0
+						},
+						"equipped": [
+							"pet_moth",
+							"card_pickman"
+						],
+						"found": {
+
+						},
+						"growth": {
+							"pet_moth": 149.0
+						},
+						"history": [],
+						"owned": {
+							"card_pickman": 2.0,
+							"pet_moth": 1.0
+						},
+						"tries": {
+
+						}
+					},
+					"label": "upgraded-equipped",
+					"sha256": "1176ee496c13bf049c5286fe58a3c2c5758d215bc38801fb9f019308f19aed8e"
+				},
+				{
+					"finds": {
+						"counts": {
+							"rock": "20"
+						},
+						"dry": {
+							"cards": 19.0,
+							"companions": 1.0
+						},
+						"equipped": [
+							"pet_moth",
+							"card_pickman"
+						],
+						"found": {
+							"cards": "1",
+							"companions": "3"
+						},
+						"growth": {
+							"pet_moth": 19.0
+						},
+						"history": [
+							"Stoker card, level 1",
+							"Cave moth grew to level 2",
+							"Lantern newt, level 1",
+							"Tinker rat, level 1",
+							"Ore mole, level 1"
+						],
+						"owned": {
+							"card_pickman": 2.0,
+							"card_stoker": 1.0,
+							"pet_mole": 1.0,
+							"pet_moth": 2.0,
+							"pet_newt": 1.0,
+							"pet_rat": 1.0
+						},
+						"tries": {
+							"cards": "20",
+							"companions": "20"
+						}
+					},
+					"label": "events",
+					"sha256": "0d92cf046ec8412cae35d3da767c54d65e114bd096f4abb86d4b8c7a857f398e"
+				},
+				{
+					"finds": {
+						"counts": {
+							"rock": "20"
+						},
+						"dry": {
+							"cards": 19.0,
+							"companions": 1.0
+						},
+						"equipped": [
+							"pet_moth",
+							"card_pickman"
+						],
+						"found": {
+							"cards": "1",
+							"companions": "3"
+						},
+						"growth": {
+							"pet_moth": 19.0
+						},
+						"history": [
+							"Stoker card, level 1",
+							"Cave moth grew to level 2",
+							"Lantern newt, level 1",
+							"Tinker rat, level 1",
+							"Ore mole, level 1"
+						],
+						"owned": {
+							"card_pickman": 2.0,
+							"card_stoker": 1.0,
+							"pet_mole": 1.0,
+							"pet_moth": 2.0,
+							"pet_newt": 1.0,
+							"pet_rat": 1.0
+						},
+						"tries": {
+							"cards": "20",
+							"companions": "20"
+						}
+					},
+					"label": "reforged",
+					"sha256": "1d84c2e61b707e563a1d91d602b165e4155e882dbc977670859cfc2c45896e84"
+				},
+				{
+					"finds": {
+						"counts": {
+							"rock": "20"
+						},
+						"dry": {
+							"cards": 19.0,
+							"companions": 1.0
+						},
+						"equipped": [
+							"pet_moth",
+							"card_pickman"
+						],
+						"found": {
+							"cards": "1",
+							"companions": "3"
+						},
+						"growth": {
+							"pet_moth": 19.0
+						},
+						"history": [
+							"Stoker card, level 1",
+							"Cave moth grew to level 2",
+							"Lantern newt, level 1",
+							"Tinker rat, level 1",
+							"Ore mole, level 1"
+						],
+						"owned": {
+							"card_pickman": 2.0,
+							"card_stoker": 1.0,
+							"pet_mole": 1.0,
+							"pet_moth": 2.0,
+							"pet_newt": 1.0,
+							"pet_rat": 1.0
+						},
+						"tries": {
+							"cards": "20",
+							"companions": "20"
+						}
+					},
+					"label": "away",
+					"sha256": "8931c39977b9d9517c6da7caac6609073238d9d28358efd060683473dfa391b6"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"ranks\":{},\"wallet\":{\"shards\":\"10\"}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "missing",
+			"trace": [
+				{
+					"finds": {
+						"counts": {
+
+						},
+						"dry": {
+
+						},
+						"equipped": [],
+						"found": {
+
+						},
+						"growth": {
+
+						},
+						"history": [],
+						"owned": {
+
+						},
+						"tries": {
+
+						}
+					},
+					"label": "loaded",
+					"sha256": "9541635f13323520db100d564b6c99142f31951049ccfed7fda943ba0f726f53"
+				},
+				{
+					"finds": {
+						"counts": {
+
+						},
+						"dry": {
+
+						},
+						"equipped": [],
+						"found": {
+
+						},
+						"growth": {
+
+						},
+						"history": [],
+						"owned": {
+
+						},
+						"tries": {
+
+						}
+					},
+					"label": "upgraded-equipped",
+					"sha256": "9541635f13323520db100d564b6c99142f31951049ccfed7fda943ba0f726f53"
+				},
+				{
+					"finds": {
+						"counts": {
+							"rock": "20"
+						},
+						"dry": {
+							"cards": 20.0,
+							"companions": 1.0
+						},
+						"equipped": [],
+						"found": {
+							"companions": "2"
+						},
+						"growth": {
+
+						},
+						"history": [
+							"Lantern newt, level 1",
+							"Tinker rat, level 1"
+						],
+						"owned": {
+							"pet_newt": 1.0,
+							"pet_rat": 1.0
+						},
+						"tries": {
+							"cards": "20",
+							"companions": "20"
+						}
+					},
+					"label": "events",
+					"sha256": "a384605e01fd5cea5a8a20d156f7e5743aea2bba610da61a3ef9bdd034db8bee"
+				},
+				{
+					"finds": {
+						"counts": {
+							"rock": "20"
+						},
+						"dry": {
+							"cards": 20.0,
+							"companions": 1.0
+						},
+						"equipped": [],
+						"found": {
+							"companions": "2"
+						},
+						"growth": {
+
+						},
+						"history": [
+							"Lantern newt, level 1",
+							"Tinker rat, level 1"
+						],
+						"owned": {
+							"pet_newt": 1.0,
+							"pet_rat": 1.0
+						},
+						"tries": {
+							"cards": "20",
+							"companions": "20"
+						}
+					},
+					"label": "reforged",
+					"sha256": "726e40132c525eb3e8a4754c17fe3ac47c48d4cc01974fd855827a37dbf342f2"
+				},
+				{
+					"finds": {
+						"counts": {
+							"rock": "20"
+						},
+						"dry": {
+							"cards": 20.0,
+							"companions": 1.0
+						},
+						"equipped": [],
+						"found": {
+							"companions": "2"
+						},
+						"growth": {
+
+						},
+						"history": [
+							"Lantern newt, level 1",
+							"Tinker rat, level 1"
+						],
+						"owned": {
+							"pet_newt": 1.0,
+							"pet_rat": 1.0
+						},
+						"tries": {
+							"cards": "20",
+							"companions": "20"
+						}
+					},
+					"label": "away",
+					"sha256": "541a220dc5d18c734b99620e7549cbf631d1d8de1dcc56c9a407e6a89a24555d"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{\"cards\":119.0,\"companions\":199.0},\"equipped\":[\"pet_moth\"],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{\"pet_moth\":149.0},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{\"card_pickman\":-1,\"unknown\":9},\"ranks\":{},\"tries\":{},\"wallet\":{\"shards\":\"10\"}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "malformed",
+			"trace": [
+				{
+					"finds": {
+						"counts": {
+
+						},
+						"dry": {
+							"cards": 119.0,
+							"companions": 199.0
+						},
+						"equipped": [],
+						"found": {
+
+						},
+						"growth": {
+
+						},
+						"history": [],
+						"owned": {
+
+						},
+						"tries": {
+
+						}
+					},
+					"label": "loaded",
+					"sha256": "6495ecfe836410837752fd5b43b4772c5636c804c0f45d3d536483bc4b8e735d"
+				},
+				{
+					"finds": {
+						"counts": {
+
+						},
+						"dry": {
+							"cards": 119.0,
+							"companions": 199.0
+						},
+						"equipped": [],
+						"found": {
+
+						},
+						"growth": {
+
+						},
+						"history": [],
+						"owned": {
+
+						},
+						"tries": {
+
+						}
+					},
+					"label": "upgraded-equipped",
+					"sha256": "6495ecfe836410837752fd5b43b4772c5636c804c0f45d3d536483bc4b8e735d"
+				},
+				{
+					"finds": {
+						"counts": {
+							"rock": "20"
+						},
+						"dry": {
+							"cards": 19.0,
+							"companions": 1.0
+						},
+						"equipped": [],
+						"found": {
+							"cards": "1",
+							"companions": "3"
+						},
+						"growth": {
+
+						},
+						"history": [
+							"Scholar card, level 1",
+							"Lantern newt, level 1",
+							"Tinker rat, level 1",
+							"Ore mole, level 1"
+						],
+						"owned": {
+							"card_scholar": 1.0,
+							"pet_mole": 1.0,
+							"pet_newt": 1.0,
+							"pet_rat": 1.0
+						},
+						"tries": {
+							"cards": "20",
+							"companions": "20"
+						}
+					},
+					"label": "events",
+					"sha256": "9ce93c5f7dbb7e72706e53eddf6763970d82c1ffcc7324d80db4ea3146da1a52"
+				},
+				{
+					"finds": {
+						"counts": {
+							"rock": "20"
+						},
+						"dry": {
+							"cards": 19.0,
+							"companions": 1.0
+						},
+						"equipped": [],
+						"found": {
+							"cards": "1",
+							"companions": "3"
+						},
+						"growth": {
+
+						},
+						"history": [
+							"Scholar card, level 1",
+							"Lantern newt, level 1",
+							"Tinker rat, level 1",
+							"Ore mole, level 1"
+						],
+						"owned": {
+							"card_scholar": 1.0,
+							"pet_mole": 1.0,
+							"pet_newt": 1.0,
+							"pet_rat": 1.0
+						},
+						"tries": {
+							"cards": "20",
+							"companions": "20"
+						}
+					},
+					"label": "reforged",
+					"sha256": "6036d6f8d8d6ac6a012b4ea82ba776a7c93953d721ca036e2e6895458bf39606"
+				},
+				{
+					"finds": {
+						"counts": {
+							"rock": "20"
+						},
+						"dry": {
+							"cards": 19.0,
+							"companions": 1.0
+						},
+						"equipped": [],
+						"found": {
+							"cards": "1",
+							"companions": "3"
+						},
+						"growth": {
+
+						},
+						"history": [
+							"Scholar card, level 1",
+							"Lantern newt, level 1",
+							"Tinker rat, level 1",
+							"Ore mole, level 1"
+						],
+						"owned": {
+							"card_scholar": 1.0,
+							"pet_mole": 1.0,
+							"pet_newt": 1.0,
+							"pet_rat": 1.0
+						},
+						"tries": {
+							"cards": "20",
+							"companions": "20"
+						}
+					},
+					"label": "away",
+					"sha256": "8b9996699512bcdfdea4c949931b352e7d8cafd08060c1b57fd89c9957675ab1"
+				}
+			]
+		},
+		{
+			"initial": "{\"access\":[],\"auto\":false,\"auto_refine\":false,\"auto_ticks\":0.0,\"automata\":{\"cogs\":\"0\",\"count\":0.0,\"fraction\":0.0,\"power\":0.0,\"reach\":0.0,\"shells\":[],\"speed\":0.0,\"ticks\":0.0,\"work\":{\"floor\":0.0,\"rng\":0.0,\"routes\":[]},\"worn\":[]},\"automation_unlocked\":false,\"bastion_runtime\":{\"cleared\":\"0\",\"schema\":1.0,\"serial\":\"0\",\"speed\":1.0,\"status\":\"idle\"},\"batch\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"bench\":{\"floor\":20.0,\"level\":20.0,\"levels\":{},\"on\":false,\"since\":\"0\",\"wait\":15.0},\"chests\":{\"caches\":\"0\",\"coffers\":0.0,\"rocks\":\"0\"},\"crit\":{\"dry\":0.0,\"rolls\":\"0\"},\"damage\":1.0,\"deepest\":30.0,\"defense\":{\"best\":[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"tier\":1.0,\"workshop\":{\"bulwark\":0.0,\"force\":0.0,\"mend\":0.0,\"plating\":0.0,\"salvage\":0.0,\"tempo\":0.0}},\"floor\":1.0,\"fresh\":[],\"geodes\":{\"dry\":0.0,\"found\":\"0\",\"opened\":\"0\",\"rolls\":\"0\",\"since_best\":0.0},\"great_heirlooms\":{},\"guardians\":{\"beaten\":10.0,\"cooldown\":0.0,\"dealt\":\"0\",\"fight\":0.0,\"swing\":0.0},\"guided_start\":{\"paused\":false,\"step\":0.0},\"heirloom_seed\":77.0,\"heirlooms\":{},\"kegs\":{\"progress\":0.0,\"stored\":3.0,\"thrown\":\"0\"},\"levels\":{\"aim\":0.0,\"bellows\":0.0,\"drill\":0.0,\"edge\":0.0,\"feeder\":0.0,\"grease\":0.0,\"impact\":0.0,\"prospect\":0.0,\"salvage\":0.0,\"seams\":0.0,\"study\":0.0,\"sweep\":0.0,\"swing\":0.0},\"lodes\":{\"broken\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":0.0,\"held\":\"0\",\"levels\":{},\"since_best\":0.0},\"market\":{\"contracts\":0.0,\"gear\":{\"notes\":0.0,\"sacks\":0.0,\"whetstone\":0.0},\"gold\":\"0\",\"wanted\":0.0},\"marks\":\"0\",\"nodes\":[\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\",\"1\"],\"ore_fraction\":0.0,\"ores\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"pins\":[\"excavation\",\"bastion\",\"forge\"],\"power\":1.0,\"reforges\":\"0\",\"remaining\":0.0,\"repeat\":false,\"research\":{\"done\":[],\"progress\":0.0,\"queue\":[]},\"respawn_ticks\":0.0,\"saved_at\":\"100\",\"stats\":{\"bars\":\"0\",\"best_floor\":1.0,\"best_level\":1.0,\"best_temper\":\"0\",\"cogs\":\"0\",\"cycle\":{\"away\":\"0\",\"bars\":\"0\",\"ore\":\"0\",\"rocks\":\"0\",\"ticks\":\"0\"},\"cycle_known\":true,\"fastest\":\"0\",\"marks\":\"0\",\"ore\":\"0\",\"temper\":\"0\"},\"stock\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"tactics\":{\"cards\":{},\"dry\":{\"cards\":0.0,\"modules\":0.0},\"history\":[],\"hound\":\"0\",\"loadout\":{\"cards\":[],\"drone\":\"\",\"hound\":0.0,\"modules\":{},\"power\":\"\",\"targeting\":\"closest\"},\"modules\":[],\"presets\":[{},{},{}],\"research\":[],\"rolls\":{\"cards\":\"0\",\"modules\":\"0\"},\"seal_waves\":0.0,\"seals\":0.0},\"temper\":0.0,\"tree\":[],\"veins\":{\"carved\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"dry\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"found\":0.0,\"fraction\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"held\":[\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\",\"0\"],\"rolls\":0.0,\"seen\":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],\"since\":[0.0,0.0,0.0,0.0,0.0,0.0],\"surveyed\":[false,false,false,false,false,false,false,false,false,false,false,false,false,false]},\"ventures\":{\"counts\":{},\"dry\":{\"cards\":119.0,\"companions\":199.0},\"equipped\":[\"pet_moth\"],\"farm\":{\"carry\":{},\"crops\":{},\"eaten\":0.0,\"gleam_floor\":0.0,\"held\":{},\"plots\":[{},{},{},{}],\"queue\":[],\"rolls\":{},\"slots\":{},\"use_away\":false},\"found\":{},\"goals\":{\"bases\":{},\"contracts\":\"0\",\"feats\":[],\"filled\":{},\"honours\":[],\"logged_run\":\"0\",\"passed\":[],\"progress\":{},\"run\":{},\"runs\":[],\"seasons\":{},\"steps\":{},\"turns\":{}},\"growth\":{\"pet_moth\":149.0},\"history\":[],\"jobs\":{\"cooling\":{},\"left\":{},\"queued\":{},\"ready\":{},\"repeating\":[],\"runs\":{}},\"owned\":{\"card_hauler\":3,\"card_pickman\":3,\"card_scholar\":3,\"card_stoker\":3,\"card_tinker\":3,\"pet_moth\":1.0},\"ranks\":{},\"tries\":{},\"wallet\":{\"shards\":\"10\"}},\"version\":7.0,\"xp\":1017900.0}",
+			"name": "capped",
+			"trace": [
+				{
+					"finds": {
+						"counts": {
+
+						},
+						"dry": {
+							"cards": 119.0,
+							"companions": 199.0
+						},
+						"equipped": [
+							"pet_moth"
+						],
+						"found": {
+
+						},
+						"growth": {
+							"pet_moth": 149.0
+						},
+						"history": [],
+						"owned": {
+							"card_hauler": 3.0,
+							"card_pickman": 3.0,
+							"card_scholar": 3.0,
+							"card_stoker": 3.0,
+							"card_tinker": 3.0,
+							"pet_moth": 1.0
+						},
+						"tries": {
+
+						}
+					},
+					"label": "loaded",
+					"sha256": "7b937ce3db804acf8c0690463fac0748b83eb66f11564535d3616f471331a667"
+				},
+				{
+					"finds": {
+						"counts": {
+
+						},
+						"dry": {
+							"cards": 119.0,
+							"companions": 199.0
+						},
+						"equipped": [
+							"pet_moth",
+							"card_pickman"
+						],
+						"found": {
+
+						},
+						"growth": {
+							"pet_moth": 149.0
+						},
+						"history": [],
+						"owned": {
+							"card_hauler": 3.0,
+							"card_pickman": 3.0,
+							"card_scholar": 3.0,
+							"card_stoker": 3.0,
+							"card_tinker": 3.0,
+							"pet_moth": 1.0
+						},
+						"tries": {
+
+						}
+					},
+					"label": "upgraded-equipped",
+					"sha256": "832cf3f3e1863114437b5f5709b238a8f886c5e47073e61fa88b212560f45340"
+				},
+				{
+					"finds": {
+						"counts": {
+							"rock": "20"
+						},
+						"dry": {
+							"cards": 19.0,
+							"companions": 1.0
+						},
+						"equipped": [
+							"pet_moth",
+							"card_pickman"
+						],
+						"found": {
+							"cards": "1",
+							"companions": "3"
+						},
+						"growth": {
+							"pet_moth": 19.0
+						},
+						"history": [
+							"Scholar card again: +1 shard",
+							"Cave moth grew to level 2",
+							"Lantern newt, level 1",
+							"Tinker rat, level 1",
+							"Ore mole, level 1"
+						],
+						"owned": {
+							"card_hauler": 3.0,
+							"card_pickman": 3.0,
+							"card_scholar": 3.0,
+							"card_stoker": 3.0,
+							"card_tinker": 3.0,
+							"pet_mole": 1.0,
+							"pet_moth": 2.0,
+							"pet_newt": 1.0,
+							"pet_rat": 1.0
+						},
+						"tries": {
+							"cards": "20",
+							"companions": "20"
+						}
+					},
+					"label": "events",
+					"sha256": "bc96d9a8d52d2bf4917a9759614de696ece82f002834945b5485aeb505d05cdb"
+				},
+				{
+					"finds": {
+						"counts": {
+							"rock": "20"
+						},
+						"dry": {
+							"cards": 19.0,
+							"companions": 1.0
+						},
+						"equipped": [
+							"pet_moth",
+							"card_pickman"
+						],
+						"found": {
+							"cards": "1",
+							"companions": "3"
+						},
+						"growth": {
+							"pet_moth": 19.0
+						},
+						"history": [
+							"Scholar card again: +1 shard",
+							"Cave moth grew to level 2",
+							"Lantern newt, level 1",
+							"Tinker rat, level 1",
+							"Ore mole, level 1"
+						],
+						"owned": {
+							"card_hauler": 3.0,
+							"card_pickman": 3.0,
+							"card_scholar": 3.0,
+							"card_stoker": 3.0,
+							"card_tinker": 3.0,
+							"pet_mole": 1.0,
+							"pet_moth": 2.0,
+							"pet_newt": 1.0,
+							"pet_rat": 1.0
+						},
+						"tries": {
+							"cards": "20",
+							"companions": "20"
+						}
+					},
+					"label": "reforged",
+					"sha256": "ac70c8caeb05fc81322dd45a871a7fc4db02e9c420bbc01d2ab58ab1b9635b30"
+				},
+				{
+					"finds": {
+						"counts": {
+							"rock": "20"
+						},
+						"dry": {
+							"cards": 19.0,
+							"companions": 1.0
+						},
+						"equipped": [
+							"pet_moth",
+							"card_pickman"
+						],
+						"found": {
+							"cards": "1",
+							"companions": "3"
+						},
+						"growth": {
+							"pet_moth": 19.0
+						},
+						"history": [
+							"Scholar card again: +1 shard",
+							"Cave moth grew to level 2",
+							"Lantern newt, level 1",
+							"Tinker rat, level 1",
+							"Ore mole, level 1"
+						],
+						"owned": {
+							"card_hauler": 3.0,
+							"card_pickman": 3.0,
+							"card_scholar": 3.0,
+							"card_stoker": 3.0,
+							"card_tinker": 3.0,
+							"pet_mole": 1.0,
+							"pet_moth": 2.0,
+							"pet_newt": 1.0,
+							"pet_rat": 1.0
+						},
+						"tries": {
+							"cards": "20",
+							"companions": "20"
+						}
+					},
+					"label": "away",
+					"sha256": "19a06a3d51c636303a43a55e6e2d8b11cfeaa06f773055e1d9a716367bbf3b37"
+				}
+			]
+		}
+	]
 }

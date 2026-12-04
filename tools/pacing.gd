@@ -7,7 +7,7 @@ extends SceneTree
 #     policy=active|handoff|casual|bursts  seeds=77,1  hours=3  cycles=4  target=15  stall=300
 #   Any mode also takes set=file.name:value,... to change balance numbers for the run.
 #   godot --headless --path . --script res://tools/pacing.gd -- tiers
-#   godot --headless --path . --script res://tools/pacing.gd -- offline [minutes=20,60] [away=8]
+#   godot --headless --path . --script res://tools/pacing.gd -- days [days= sessions= minutes= policy= target=101 stall=600]; offline [minutes=20,60] [away=8]
 #
 # The same file runs against older builds: actions and fields they do not have are
 # skipped, so before and after use one policy.
@@ -38,7 +38,7 @@ const POLICIES: Dictionary = {
 	"bursts": {"think": 5, "taps": 2, "auto_taps": 1, "every": 600, "burst": 120},
 }
 # Actions that count as a purchase or decision the player would notice.
-const NOTICED: Array[String] = ["buy_upgrade", "upgrade_defense", "buy_automaton", "upgrade_automata", "buy_shell", "buy_skill", "start_research", "survey_vein", "carve_vein", "buy_gear", "fill_contract", "buy_lode_upgrade", "buy_bench", "raise_power", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "reforge", "research_auto_mine", "challenge_guardian"]
+const NOTICED: Array[String] = ["buy_upgrade", "upgrade_defense", "buy_automaton", "upgrade_automata", "buy_shell", "buy_skill", "start_research", "survey_vein", "carve_vein", "buy_gear", "fill_contract", "buy_lode_upgrade", "buy_bench", "raise_power", "unlock_heirloom", "upgrade_heirloom", "buy_great_heirloom", "buy_tier_heirloom", "reforge", "research_auto_mine", "challenge_guardian"]
 
 var game
 var s
@@ -71,6 +71,7 @@ func _run() -> void:
 		"tiers": _tiers(options)
 		"ladder": _ladder(options)
 		"offline": _offline(options)
+		"days": _days(options)
 		_: print("unknown mode: " + mode)
 	quit()
 
@@ -218,6 +219,17 @@ func _spend_temper() -> void:
 		if cost >= 0 and (cheapest == "" or cost < price):
 			cheapest = id
 			price = cost
+	# A later Heirloom is bought when it costs no more than that.
+	var rules = load("res://domains/prestige/heirlooms.gd")
+	var later := ""
+	var later_price := -1
+	for id in PrestigeBalance.tier_heirlooms:
+		var cost: int = rules.tier_price(s.prestige.tier_heirlooms(), id)
+		if cost >= 0 and s.guardians.rank() >= PrestigeBalance.heirloom_tiers[PrestigeBalance.tier_heirlooms[id].tier].gate_rank and (later == "" or cost < later_price):
+			later = id
+			later_price = cost
+	if later != "" and (cheapest == "" or later_price <= price) and _act("buy_tier_heirloom", {"id": later}):
+		return
 	# A Great Heirloom is bought when it costs no more than that.
 	var great: Dictionary = PrestigeBalance.great_heirlooms
 	if Game.ACTIONS.has("buy_great_heirloom"):
@@ -372,16 +384,7 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 			gate_at = clock - start
 		var cause := _bottleneck()
 		held[cause] = held.get(cause, 0) + 1
-		_mark(milestones, "first pickaxe upgrade", s.mining.damage() > 1)
-		_mark(milestones, "first automaton", s.automata.count() > 0)
-		_mark(milestones, "automatic mining", s.mining.automation_unlocked())
-		_mark(milestones, "first reforge", s.prestige.reforges() > 0)
-		_mark(milestones, "first heirloom", not s.prestige.heirlooms().is_empty())
-		_mark(milestones, "reforge available", Reforge.preview(s).available)
-		for id in ["automatons", "skills", "veins", "research", "market", "lodes", "reforge"]:
-			_mark(milestones, "opens " + id, Unlocks.open(s, id))
-		for floor_number in [3, 6, 9, 12, 15, 21, 30]:
-			_mark(milestones, "floor %d" % floor_number, s.mining.deepest() >= floor_number)
+		_marks(milestones)
 		while s.guardians.beaten() > defeated:
 			defeated += 1
 			guardian_times.append(clock)
@@ -394,13 +397,25 @@ func _campaign(name: String, seed_value: int, options: Dictionary) -> Dictionary
 				snapshots["%d min" % minute] = _snapshot()
 	return {"mode": "campaign", "automated": true, "policy": name, "seed": seed_value, "reforge_target": target, "reforge_basis": reforge_basis, "seconds_played": clock, "milestones": milestones, "cycles": cycles, "guardian_times": guardian_times, "guardian_facts": guardian_facts, "first_15_min": _gaps(noticed, 0, mini(900, clock)), "first_60_min": _gaps(noticed, 0, mini(3600, clock)), "run_upgrades": run_buys, "snapshots": snapshots, "end": _snapshot(), "open_blocked_seconds": held}
 
+func _marks(milestones: Dictionary) -> void:
+	_mark(milestones, "first pickaxe upgrade", s.mining.damage() > 1)
+	_mark(milestones, "first automaton", s.automata.count() > 0)
+	_mark(milestones, "automatic mining", s.mining.automation_unlocked())
+	_mark(milestones, "first reforge", s.prestige.reforges() > 0)
+	_mark(milestones, "first heirloom", not s.prestige.heirlooms().is_empty())
+	_mark(milestones, "reforge available", Reforge.preview(s).available)
+	for id in ["automatons", "skills", "veins", "research", "market", "lodes", "reforge"]:
+		_mark(milestones, "opens " + id, Unlocks.open(s, id))
+	for floor_number in [3, 6, 9, 12, 15, 21, 30]:
+		_mark(milestones, "floor %d" % floor_number, s.mining.deepest() >= floor_number)
+
 func _mark(milestones: Dictionary, id: String, reached: bool) -> void:
 	if reached and not milestones.has(id):
 		milestones[id] = clock
 
 func _snapshot() -> Dictionary:
 	var great: Variant = s.prestige.great_heirlooms()
-	var out := {"deepest": s.mining.deepest(), "best_floor": s.best_floor(), "pickaxe": s.mining.damage(), "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count(), "guardians": s.guardians.beaten(), "reforges": s.prestige.reforges(), "temper": s.prestige.temper(), "heirlooms": s.prestige.heirlooms().duplicate(), "marks": s.bastion.marks(), "bastion_best": s.bastion.best().duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power(), "workshop": s.bastion.workshop().duplicate(), "research": s.research.state_view().done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power(), "speed": s.automata.speed(), "reach": s.automata.reach()}, "mining_levels": s.mining.levels().duplicate(), "cogs": s.automata.cogs(), "skills": s.skills.owned(), "bench": s.bench.levels().duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
+	var out := {"deepest": s.mining.deepest(), "best_floor": s.best_floor(), "pickaxe": s.mining.damage(), "strike": s.strike_damage(), "level": s.player_level(), "automatons": s.automata.count(), "guardians": s.guardians.beaten(), "guardian_rank": s.guardians.rank(), "tier_heirlooms": s.prestige.tier_heirlooms(), "reforges": s.prestige.reforges(), "temper": s.prestige.temper(), "heirlooms": s.prestige.heirlooms().duplicate(), "marks": s.bastion.marks(), "bastion_best": s.bastion.best().duplicate(), "bastion_tier": s.bastion.unlocked_tier(), "power": s.bastion.power(), "workshop": s.bastion.workshop().duplicate(), "research": s.research.state_view().done.size(), "great": great.duplicate() if great is Dictionary else great, "crew_levels": {"power": s.automata.power(), "speed": s.automata.speed(), "reach": s.automata.reach()}, "mining_levels": s.mining.levels().duplicate(), "cogs": s.automata.cogs(), "skills": s.skills.owned(), "bench": s.bench.levels().duplicate(), "damage_at_pickaxe_1": s.strike_damage_at(1) if s.has_method("strike_damage_at") else null, "damage_at_pickaxe_40": s.strike_damage_at(40) if s.has_method("strike_damage_at") else null}
 	return out
 
 # --- Bastion tiers ------------------------------------------------------------
@@ -511,6 +526,110 @@ func _cheapest(b) -> void:
 			return
 		b.upgrade(best)
 
+# --- real days ----------------------------------------------------------------
+
+# Each target is [unit, value]: hours of play, or the calendar day (1 is the first).
+# These are the unlocks that give something new to do.
+const CALENDAR := {
+	"opens supplies": ["hours", 1], "opens exploration": ["hours", 1], "opens research": ["hours", 1], "opens market": ["hours", 1],
+	"first reforge": ["hours", 2], "opens arcanum": ["hours", 2], "opens veins": ["hours", 2],
+	"first heirloom": ["day", 1], "opens lodes": ["day", 1], "opens tactics": ["day", 1], "guardian 7": ["day", 1],
+	"guardian 8": ["day", 3], "guardian 10": ["day", 5],
+	# Rank 1 is won with the tenth guardian, so it has no row of its own.
+	"guardian rank 2": ["day", 10], "tier heirloom": ["day", 10], "guardian rank 3": ["day", 15],
+	"guardian rank 4": ["day", 20], "guardian rank 5": ["day", 25], "guardian rank 6": ["day", 30],
+}
+const SCREENS := ["supplies", "exploration", "cultivation", "provisions", "arcanum", "research", "market", "veins", "lodes", "tactics", "challenges", "mastery", "collections", "companions"]
+
+# `per_day` sessions of `minutes` each, evenly spread, with the time between them
+# caught up as time away. Options: days, sessions, minutes, policy, seed, target.
+func _days(options: Dictionary) -> void:
+	var days: int = int(options.get("days", "30"))
+	var per_day: int = maxi(1, int(options.get("sessions", "3")))
+	var length: int = int(float(options.get("minutes", "20")) * 60)
+	var name: String = str(options.get("policy", "casual"))
+	var policy: Dictionary = POLICIES[name]
+	# A person pushes until the run stops moving, then Reforges: by default no new
+	# floor, level, guardian or rank for `stall` seconds of play. target= forces an
+	# earlier Reforge at that level, as the campaign mode does.
+	var target: int = int(options.get("target", "101"))
+	var stall_after: int = int(options.get("stall", "600"))
+	reforge_basis = str(options.get("basis", "level"))
+	_begin(int(options.get("seed", "77")))
+	var milestones := {}
+	var when := {}
+	var ends: Array = []
+	var deepest := 1
+	var deepest_at := 0
+	var reforges := 0
+	var saved_at := 0
+	var codec := Save.new()
+	for day in range(days):
+		for number in range(per_day):
+			var wall: int = day * 86400 + number * (86400 / per_day)
+			if wall > 0:
+				var text: String = codec.encode(s, saved_at)
+				codec = Save.new()
+				s = codec.decode(text).session
+				game = Game.new(s)
+				codec.catch_up(s, saved_at, wall)
+			for second in range(length):
+				clock += 1
+				if clock % int(policy.think) == 0:
+					_decide(target, clock - deepest_at >= stall_after)
+				if s.prestige.reforges() > reforges:
+					reforges = s.prestige.reforges()
+					deepest = 0
+					deepest_at = clock
+				_tap(int(policy.auto_taps if s.mining.automation_unlocked() else policy.taps))
+				game.step(20, 1)
+				var moved: int = s.mining.deepest() * 1000000 + s.player_level() * 1000 + s.guardians.beaten() * 10 + s.guardians.rank()
+				if moved > deepest:
+					deepest = moved
+					deepest_at = clock
+				if clock % 10 == 0:
+					_marks(milestones)
+					for screen in SCREENS:
+						_mark(milestones, "opens " + screen, Unlocks.open(s, screen))
+					for i in range(1, s.guardians.beaten() + 1):
+						_mark(milestones, "guardian %d" % i, true)
+					for rank in range(1, s.guardians.rank() + 1):
+						_mark(milestones, "guardian rank %d" % rank, true)
+					for tier in range(1, s.bastion.unlocked_tier() + 1):
+						_mark(milestones, "bastion tier %d" % tier, true)
+					_mark(milestones, "tier heirloom", not s.prestige.tier_heirlooms().is_empty())
+					for id in milestones:
+						if not when.has(id):
+							when[id] = {"day": day + 1, "session": number + 1, "hours": snappedf(clock / 3600.0, 0.01)}
+			saved_at = wall + length
+		# Temper held at the end of a day, against what the last Reforge paid: a
+		# large ratio means nothing is left worth buying.
+		var paid: int = int(last_reset.get("gain", 0))
+		ends.append({"day": day + 1, "idle_temper_reforges": snappedf(s.prestige.temper() / float(maxi(1, paid)), 0.1), "level": s.player_level(), "guardians": s.guardians.beaten(), "rank": s.guardians.rank(), "temper": s.prestige.temper(), "reforges": s.prestige.reforges(), "bastion_tier": s.bastion.unlocked_tier()})
+		print(JSON.stringify({"mode": "days", "end_of": ends[-1]}))
+	var rows: Array = []
+	var starred: Array[int] = []
+	for id in CALENDAR:
+		var goal: Array = CALENDAR[id]
+		var row := {"unlock": id, "unit": goal[0], "target": goal[1], "reached": null, "within": false}
+		if when.has(id):
+			row.reached = when[id][goal[0]]
+			# Early is also a miss: within half of the target either way. Day and hour
+			# targets of the first row only have to be reached in time.
+			var early: bool = goal[1] > 2 and row.reached < goal[1] * 0.5
+			row.within = row.reached <= goal[1] * 1.5 and not early
+			starred.append(when[id].day)
+		rows.append(row)
+	starred.sort()
+	var gap := 0
+	var last := 1
+	for day in starred:
+		if day <= mini(28, days):
+			gap = maxi(gap, day - last)
+			last = day
+	gap = maxi(gap, mini(28, days) - last)
+	print(JSON.stringify({"mode": "days", "automated": true, "policy": name, "days": days, "sessions": per_day, "session_minutes": length / 60.0, "rows": rows, "longest_gap_days": gap, "unlocks": when}))
+
 # --- time away ----------------------------------------------------------------
 
 func _offline(options: Dictionary) -> void:
@@ -534,7 +653,7 @@ func _offline(options: Dictionary) -> void:
 			_decide(99, false)
 			if noticed.size() == had:
 				break
-		print(JSON.stringify({"mode": "offline", "automated": true, "played_minutes": played, "away_seconds": away, "counted_seconds": counted, "catch_up_ms": took, "before": before, "after": after, "purchases_on_return": noticed.size()}))
+		print(JSON.stringify({"mode": "offline", "automated": true, "played_minutes": played, "away_seconds": away, "credited_seconds": counted, "offline_percent": ProgressionBalance.offline_percent, "catch_up_ms": took, "before": before, "after": after, "purchases_on_return": noticed.size()}))
 
 func _holdings(state) -> Dictionary:
 	var ore := 0

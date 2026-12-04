@@ -3,11 +3,8 @@ extends RefCounted
 # change single numbers for one run: set=prestige.name:value. Change a table by
 # editing it here. Changing a number never takes anything owned.
 #
-# NOT YET SAFE TO CHANGE in a released game: the pay numbers, every Heirloom and
-# Bench price, and a lower "max" on the Temper items. The save check adds up the
-# Temper a save has spent at today's prices and compares it with what its
-# Reforges could have paid at today's rates, so a change can reject a real save.
-# That ends when saves keep their own Temper record.
+# Prices and pay may change in a released game. A save keeps the Temper it paid:
+# a lower price refunds the difference, a higher price takes nothing back.
 
 # --- tunable: Reforge pay -----------------------------------------------------
 
@@ -22,6 +19,11 @@ static var pay_anchor_level: int = 30
 # The same two for the first Reforge only. Raise: a bigger first reward.
 static var first_gate_pay: int = 8
 static var first_full_pay: int = 16
+# Above the gate the pay doubles every pay_doubling_levels levels. "linear" keeps
+# the old straight line to full_pay. The first Reforge stays on its straight line
+# up to the anchor level and doubles from there.
+static var pay_curve: String = "exponential"
+static var pay_doubling_levels: int = 10
 
 # --- tunable: Heirloom prices -------------------------------------------------
 
@@ -56,6 +58,34 @@ static var great_heirlooms: Dictionary = {
 # --- Bench --------------------------------------------------------------------
 
 # The cost of the next level is "base" times its number.
+# Later Heirloom sets, each opened by a guardian rank. Inside a set every unlock
+# costs twice the one before, any of them can be picked, and each level costs
+# `growth` percent of the one before it, from `base`. All placeholders.
+static var heirloom_tiers: Dictionary = {
+	2: {"title": "Second casting", "gate_rank": 2, "unlock": 500, "base": 60, "growth": 130, "max": 15},
+	3: {"title": "Third casting", "gate_rank": 4, "unlock": 4000, "base": 400, "growth": 130, "max": 15},
+	4: {"title": "Fourth casting", "gate_rank": 6, "unlock": 30000, "base": 2500, "growth": 130, "max": 15},
+}
+# Keys are saved. Each set multiplies what it names on its own: `kind` is damage,
+# ore, xp, crew or cogs.
+static var tier_heirlooms: Dictionary = {
+	"sledge": {"tier": 2, "kind": "damage", "title": "Guildmaster's Sledge", "effect": "+%d%% pickaxe damage", "per": 10},
+	"sluice": {"tier": 2, "kind": "ore", "title": "Sluice Pan", "effect": "+%d%% ore from rocks", "per": 10},
+	"primer": {"tier": 2, "kind": "xp", "title": "Slate Primer", "effect": "+%d%% XP from rocks", "per": 5},
+	"yoke": {"tier": 2, "kind": "crew", "title": "Brass Yoke", "effect": "+%d%% automaton damage", "per": 10},
+	"ratchet": {"tier": 2, "kind": "cogs", "title": "Long Ratchet", "effect": "+%d%% Cogs", "per": 10},
+	"deeppick": {"tier": 3, "kind": "damage", "title": "Deepforged Pick", "effect": "+%d%% pickaxe damage", "per": 20},
+	"lens": {"tier": 3, "kind": "ore", "title": "Seamfinder Lens", "effect": "+%d%% ore from rocks", "per": 20},
+	"folio": {"tier": 3, "kind": "xp", "title": "Surveyor's Folio", "effect": "+%d%% XP from rocks", "per": 10},
+	"whistle": {"tier": 3, "kind": "crew", "title": "Foreman's Whistle", "effect": "+%d%% automaton damage", "per": 20},
+	"hob": {"tier": 3, "kind": "cogs", "title": "Gear Hob", "effect": "+%d%% Cogs", "per": 20},
+	"keystone": {"tier": 4, "kind": "damage", "title": "Keystone Hammer", "effect": "+%d%% pickaxe damage", "per": 40},
+	"motherpan": {"tier": 4, "kind": "ore", "title": "Mother Sieve", "effect": "+%d%% ore from rocks", "per": 40},
+	"almanac": {"tier": 4, "kind": "xp", "title": "First Almanac", "effect": "+%d%% XP from rocks", "per": 20},
+	"banner": {"tier": 4, "kind": "crew", "title": "Crew Banner", "effect": "+%d%% automaton damage", "per": 40},
+	"orrery": {"tier": 4, "kind": "cogs", "title": "Cog Orrery", "effect": "+%d%% Cogs", "per": 40},
+}
+
 static var bench: Dictionary = {
 	"lessons": {"title": "Old Lessons", "effect": "+%d%% player XP", "per": 10, "max": 10, "base": 1},
 	"scales": {"title": "Honest Scales", "effect": "+%d%% Gold from selling ore", "per": 10, "max": 10, "base": 1},
@@ -65,9 +95,8 @@ static var bench: Dictionary = {
 }
 
 # --- Historical save bounds: frozen, not tunable ------------------------------
-# Floor-era saves could legitimately earn these amounts per Reforge.
+# What a version 5 save could earn per Reforge.
 const LEGACY_BASE_PAY_CEILING: int = 16
-const LEGACY_BONUSED_PAY_CEILING: int = 40
 # Initial target for level-based automatic Reforge; existing floor settings migrate numerically.
 const LEGACY_AUTO_FLOOR_LOW: int = 15
 const LEGACY_AUTO_FLOOR_HIGH: int = 30

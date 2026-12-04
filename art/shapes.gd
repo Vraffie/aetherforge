@@ -1,9 +1,11 @@
 extends RefCounted
 # Code-drawn artwork registry. Geometry is built once per (id, variant) in unit
 # space and cached. Variants use a local hash, never simulation RNG.
+const Hearthmark = preload("res://art/hearthmark.gd")
 const Palette = preload("res://art/palette.gd")
 const OreShapes = preload("res://art/ore_shapes.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "heirloom.anvil", "heirloom.wedge", "heirloom.dowser", "heirloom.lantern", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.tactics", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.cultivation", "nav.provisions", "nav.statistics", "nav.settings", "ore.cinderite", "ore.mossiron", "ore.palecopper", "ore.gloomsilver", "ore.rustvein", "ore.duskcobalt", "ore.boneglass", "ore.emberquartz", "ore.voidtin", "ore.hollowgold"]
+const Lit = preload("res://art/lit.gd")
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "heirloom.anvil", "heirloom.wedge", "heirloom.dowser", "heirloom.lantern", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.tactics", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.cultivation", "nav.provisions", "nav.statistics", "nav.settings", "nav.effigies", "ore.cinderite", "ore.mossiron", "ore.palecopper", "ore.gloomsilver", "ore.rustvein", "ore.duskcobalt", "ore.boneglass", "ore.emberquartz", "ore.voidtin", "ore.hollowgold"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -14,7 +16,11 @@ static func noise(variant: int, index: int) -> float:
 static func parts(id: String, variant: int = 0) -> Array:
 	var key := "%s:%d" % [id, variant]
 	if not _cache.has(key):
-		_cache[key] = _build(id, variant)
+		var built := _build(id, variant) + _extra(id, variant)
+		for part in built:
+			if not part.has("shade"):
+				part["shade"] = Lit.shade(part.points) # Parts made outside _part, such as the ores.
+		_cache[key] = built
 	return _cache[key]
 
 static func draw(canvas: CanvasItem, id: String, center: Vector2, radius: float, variant: int = 0, rotation: float = 0.0, tint: Color = Color.WHITE, accent: Color = Color.TRANSPARENT) -> void:
@@ -27,15 +33,107 @@ static func draw(canvas: CanvasItem, id: String, center: Vector2, radius: float,
 		# Shaded faces follow the accent too, so a whole bar takes its material colour.
 		if accent.a > 0.0 and part.fill == Palette.AMBER_DIM:
 			fill = accent.darkened(0.4)
-		canvas.draw_colored_polygon(part.points, fill * tint)
+		canvas.draw_polygon(part.points, Lit.tones(fill * tint, part.shade))
+		var kind := _surface(id)
+		if kind >= 0:
+			Hearthmark.draw(canvas, part.points, radius, kind, fill, tint)
 		if part.line.a > 0.0:
 			canvas.draw_polyline(part.loop, (accent.lightened(0.4) if recolor else part.line) * tint, 1.5 / radius)
 	canvas.draw_set_transform(Vector2.ZERO)
 
+# Interface icons are forged like the rest; Hearthmark gives small parts less, so they
+# still read at a glance. Shadows are not surfaces.
+static func _surface(id: String) -> int:
+	if id == "ore.shadow":
+		return -1
+	return Hearthmark.ROCK if id.begins_with("ore.") or id.begins_with("cave.") else Hearthmark.FORGED
+
+static func _extra(id: String, variant: int) -> Array:
+	# Second detail layer drawn over the base silhouette: rivets, seams, glints.
+	var P := Palette
+	var out: Array = []
+	match id:
+		"cave.boulder":
+			for i in range(3): # Pits and a pale chipped edge.
+				out.append(_part(_rock(variant + 40 * i, 5, 0.12 + 0.06 * noise(variant, i), Vector2(-0.4 + 0.4 * i, 0.3 * noise(variant, 20 + i))), P.VOID.lightened(0.05)))
+			out.append(_part(_poly([-0.55, -0.35, -0.2, -0.62, 0.1, -0.6, -0.2, -0.5]), P.EDGE.lightened(0.2)))
+		"chest.cache", "chest.coffer":
+			for i in range(4): # Rivets along the lid.
+				out.append(_part(ring(4, 0.05, 0.0, Vector2(-0.66 + 0.44 * i, -0.52 if id == "chest.cache" else -0.28)), P.TEXT_DIM))
+		"chest.geode":
+			for i in range(5): # Facets and glints on the crystals.
+				out.append(_part(_crystal(Vector2(-0.45 + 0.22 * i, 0.3 + 0.06 * noise(variant, i)), 0.14 + 0.08 * noise(variant, 5 + i), 0.5 - 0.25 * i), P.TEAL, P.TEXT))
+		"automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker":
+			# Chest plate with a vent, shoulder bolts and a glowing eye.
+			out.append(_part(_poly([-0.22, -0.2, 0.22, -0.2, 0.18, 0.14, -0.18, 0.14]), P.NAVY, P.TEXT_DIM))
+			for i in range(3):
+				out.append(_part(_poly([-0.12, -0.12 + 0.09 * i, 0.12, -0.12 + 0.09 * i, 0.12, -0.08 + 0.09 * i, -0.12, -0.08 + 0.09 * i]), P.VOID))
+			for side in [-1.0, 1.0]:
+				out.append(_part(ring(6, 0.06, 0.0, Vector2(0.34 * side, -0.32)), P.TEXT_DIM))
+				out.append(_part(ring(5, 0.045, 0.0, Vector2(0.28 * side, 0.3)), P.TEXT_DIM))
+			out.append(_part(ring(4, 0.05, 0.0, Vector2(0, -0.86 if id != "automaton.scholar" else -0.82)), P.TEXT))
+		"skill.owned", "skill.ready", "skill.short":
+			for i in range(6): # A stud on every corner of the hexagon.
+				out.append(_part(ring(4, 0.07, 0.0, Vector2.from_angle(PI / 6 + TAU * i / 6.0) * 0.9), P.TEXT if id != "skill.short" else P.STONE_LIGHT))
+			if id == "skill.ready": # Spark above the node: open to buy.
+				out.append(_part(_poly([0, -0.2, 0.08, 0.0, 0, 0.2, -0.08, 0.0]), P.AMBER))
+		"skill.locked":
+			for i in range(4):
+				out.append(_part(ring(4, 0.06, 0.0, Vector2.from_angle(TAU * i / 4.0) * 0.82), P.EDGE.lightened(0.2)))
+			out.append(_part(ring(4, 0.06, 0.0, Vector2(0, 0.22)), P.VOID)) # Keyhole.
+		"bastion.turret":
+			for i in range(3): # Barrel ribs, a muzzle brake and a glowing core.
+				out.append(_part(_bar(Vector2(0.28 + 0.2 * i, -0.15), Vector2(0.28 + 0.2 * i, 0.15), 0.05), P.TEXT_DIM))
+			out.append(_part(_poly([0.9, -0.17, 1.05, -0.2, 1.05, 0.2, 0.9, 0.17]), P.STONE))
+			out.append(_part(ring(6, 0.1, 0.0), P.TEXT))
+			for i in range(6):
+				out.append(_part(ring(4, 0.04, 0.0, Vector2.from_angle(TAU * i / 6.0) * 0.38), P.TEXT_DIM))
+		"enemy.wraith":
+			out.append(_part(ring(3, 0.1, 0.0, Vector2(0.38, 0)), P.DANGER.lightened(0.4))) # Eye.
+			for side in [-1.0, 1.0]: # Trailing barbs and a dark mid-ridge.
+				out.append(_part(_poly([-0.5, 0.18 * side, -0.9, 0.3 * side, -0.62, 0.08 * side]), P.DANGER.darkened(0.2)))
+			out.append(_part(_bar(Vector2(0.7, 0), Vector2(-0.4, 0), 0.05), P.VOID))
+			for i in range(3):
+				out.append(_part(ring(4, 0.04 + 0.02 * noise(variant, i), 0.0, Vector2(-0.2 + 0.2 * i, 0.16 * (1.0 if i % 2 == 0 else -1.0))), P.TEXT_DIM))
+		"bastion.platform":
+			for i in range(4):
+				out.append(_part(ring(4, 0.04 + 0.02 * noise(variant, i), 0.0, Vector2(-0.4 + 0.27 * i, -0.15 + 0.3 * noise(variant, 7 + i))), P.TEXT_DIM))
+		"heirloom.compass":
+			for i in range(12): # Bezel ticks.
+				var a := TAU * i / 12.0
+				out.append(_part(_bar(Vector2.from_angle(a) * 0.78, Vector2.from_angle(a) * (0.9 if i % 3 == 0 else 0.84), 0.035), P.TEXT_DIM))
+			out.append(_part(ring(6, 0.08), P.TEXT))
+		"heirloom.maul":
+			for i in range(4): # Grain on the haft and a band on the head.
+				out.append(_part(_bar(Vector2(-0.04, 0.0 + 0.2 * i), Vector2(0.04, 0.1 + 0.2 * i), 0.02), P.VOID))
+			out.append(_part(_bar(Vector2(-0.5, -0.7), Vector2(0.5, -0.7), 0.05), P.TEXT_DIM))
+		"heirloom.ledger":
+			for i in range(5): # Ruled lines and a ribbon.
+				out.append(_part(_bar(Vector2(-0.45 + 0.1, -0.5 + 0.2 * i), Vector2(0.5, -0.5 + 0.2 * i), 0.02), P.TEXT_DIM))
+			out.append(_part(_poly([0.2, 0.4, 0.3, 0.4, 0.3, 0.8, 0.25, 0.7, 0.2, 0.8]), P.TEAL))
+		"heirloom.anvil":
+			out.append(_part(_bar(Vector2(-0.4, 0.62), Vector2(0.4, 0.62), 0.04), P.TEXT_DIM))
+			for side in [-1.0, 1.0]:
+				out.append(_part(ring(5, 0.045, 0.0, Vector2(0.3 * side, 0.8)), P.TEXT_DIM))
+		"heirloom.lantern":
+			for i in range(3): # Cage bars and a ring handle.
+				out.append(_part(_bar(Vector2(-0.3 + 0.3 * i, -0.45), Vector2(-0.3 + 0.3 * i, 0.5), 0.025), P.TEAL))
+			out.append(_part(ring(8, 0.16, 0.0, Vector2(0, -0.82)), P.TEXT_DIM))
+		_:
+			if id.begins_with("heirloom.") or id.begins_with("nav.") or id.begins_with("icon."):
+				# A glint and two chips so no icon is a flat silhouette.
+				out.append(_part(_poly([-0.5, -0.62, -0.38, -0.5, -0.5, -0.38, -0.62, -0.5]), P.TEXT))
+				out.append(_part(_poly([0.52, 0.5, 0.6, 0.58, 0.52, 0.66, 0.44, 0.58]), P.TEXT_DIM))
+	return out
+
+static func _bar(a: Vector2, b: Vector2, width: float) -> PackedVector2Array:
+	var side := (b - a).orthogonal().normalized() * width * 0.5
+	return PackedVector2Array([a - side, a + side, b + side, b - side])
+
 static func _part(points: PackedVector2Array, fill: Color, line: Color = Color.TRANSPARENT) -> Dictionary:
 	var loop := points.duplicate()
 	loop.append(points[0])
-	return {"points": points, "loop": loop, "fill": fill, "line": line, "accent": fill == Palette.AMBER}
+	return {"points": points, "loop": loop, "fill": fill, "line": line, "accent": fill == Palette.AMBER or fill == Palette.AMBER_DIM, "shade": Lit.shade(points)}
 
 static func _poly(coords: Array) -> PackedVector2Array:
 	var out := PackedVector2Array()
@@ -81,7 +179,14 @@ static func _build(id: String, variant: int) -> Array:
 			var oval := ring(16, 1.0)
 			for i in range(oval.size()):
 				oval[i] *= Vector2(1.0, 0.34)
-			return [_part(oval, Color(0, 0, 0, 0.35))]
+			# Three stacked ovals: dark in the middle and fading toward the rim.
+			var out: Array = [_part(oval, Color(0, 0, 0, 0.14))]
+			for scale in [0.74, 0.46]:
+				var inner := PackedVector2Array()
+				for point in oval:
+					inner.append(point * scale)
+				out.append(_part(inner, Color(0, 0, 0, 0.16)))
+			return out
 		# Skill tree nodes differ in outline as well as colour: a ticked hexagon,
 		# a double hexagon, a single hexagon, and a square with a padlock.
 		"skill.owned":
@@ -217,6 +322,8 @@ static func _build(id: String, variant: int) -> Array:
 			for bar in [[-0.66, 0.12], [-0.18, -0.34], [0.3, -0.8]]:
 				chart.append(_part(_poly([bar[0], 0.68, bar[0], bar[1], bar[0] + 0.36, bar[1], bar[0] + 0.36, 0.68]), P.TEAL_DIM, P.TEAL))
 			return chart
+		"nav.effigies": # A small iron figure on a plinth, one lit eye, beside a tall gate arch.
+			return [_part(_poly([-0.84, 0.68, 0.84, 0.68, 0.84, 0.84, -0.84, 0.84]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([0.1, 0.68, 0.1, -0.2, 0.42, -0.74, 0.74, -0.2, 0.74, 0.68, 0.56, 0.68, 0.56, -0.1, 0.42, -0.4, 0.28, -0.1, 0.28, 0.68]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([-0.7, 0.68, -0.62, 0.0, -0.56, -0.5, -0.24, -0.5, -0.18, 0.0, -0.1, 0.68]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.5, -0.5, -0.4, -0.8, -0.34, -0.8, -0.24, -0.5]), P.AMBER, P.TEXT), _part(_poly([-0.46, -0.2, -0.28, -0.2, -0.28, -0.08, -0.46, -0.08]), P.TEXT)]
 		"nav.settings": # A cog wheel with its hub.
 			var rim := PackedVector2Array()
 			for i in range(32):

@@ -8,7 +8,7 @@
 				{
 					"away": 300.0,
 					"label": "loaded",
-					"sha256": "6b54ff08f3d872b8dd74568446c631c1c9ad23b845072ac6ede6ef45fc18146a",
+					"sha256": "033b4ea5a16aed351c8405b776180359e6ca0f8b6e0dcdcf146d58dc68e5737a",
 					"stats": {
 						"bars": "17",
 						"best_floor": 12.0,
@@ -33,7 +33,7 @@
 				{
 					"away": 300.0,
 					"label": "production",
-					"sha256": "d3191df52b434a80579af3b6ced4b238c74edd1a0677f1c6a3e24b350f7ccc57",
+					"sha256": "8a6fc58ffb486d6b5379fe44d0b50ad54b0134f1f5c92d2884b0ed21eab524e9",
 					"stats": {
 						"bars": "100",
 						"best_floor": 12.0,
@@ -58,7 +58,7 @@
 				{
 					"away": 300.0,
 					"label": "combat",
-					"sha256": "c7e94d4624cf376ed794f85d17553a80bd60dda5ab51fe31895d1059f7c19aa8",
+					"sha256": "0671c91769796b6d4710f36ac9f7a75a671706ba212ab2c5766f456d3be60ab0",
 					"stats": {
 						"bars": "100",
 						"best_floor": 12.0,
@@ -83,7 +83,7 @@
 				{
 					"away": 300.0,
 					"label": "reforged",
-					"sha256": "b7212592b7304ec75c73a375036be8d24e0724cb24671fbc248ef4be208560d9",
+					"sha256": "73fe7dc3c64a81a1b918b80ea8677c88e8866f7c5f679e25ac2fbd1cd4f34194",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,
@@ -106,9 +106,9 @@
 					"ticks": 3267.0
 				},
 				{
-					"away": 900.0,
+					"away": 1200.0,
 					"label": "away",
-					"sha256": "93042076ea328bfe578afc4ace34a38f619d9a210b31e398ca244c929ce561c7",
+					"sha256": "f5fef4318a8f74ca800893be63f636a6a6e0c9fca162adf3c634d5e5e5d53e78",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,
@@ -128,7 +128,7 @@
 						"ore": "42",
 						"temper": "32"
 					},
-					"ticks": 3867.0
+					"ticks": 4167.0
 				}
 			]
 		},
@@ -139,7 +139,7 @@
 				{
 					"away": 300.0,
 					"label": "loaded",
-					"sha256": "e3f0e02d34a491dbd11dab9ec752bbe92f58c3e820b30a1b6489e2f74ba6b376",
+					"sha256": "ee2bb97e65b35de34d4bcebcc36a8b871297dd02450b3705c79ab5dbb441f9e3",
 					"stats": {
 						"bars": "17",
 						"best_floor": 12.0,
@@ -164,7 +164,7 @@
 				{
 					"away": 300.0,
 					"label": "production",
-					"sha256": "74e9934e0ea1e6a847039addd21b5df1e7d9f0027ad3f8b2ca81074c83b2e2c1",
+					"sha256": "0ae702564b2d7122e9c930566abb947a0ab01e064ee7882daa85248885f0b760",
 					"stats": {
 						"bars": "100",
 						"best_floor": 12.0,
@@ -189,7 +189,7 @@
 				{
 					"away": 300.0,
 					"label": "combat",
-					"sha256": "e14269961f16525b6ba76051a32a80f6cbe5e7bfe03d855c41e84306b1fba7d0",
+					"sha256": "34d21e86bddeb42b61265d9057325959401e03ffc313ac5973abb65e35b899c8",
 					"stats": {
 						"bars": "100",
 						"best_floor": 12.0,
@@ -214,7 +214,7 @@
 				{
 					"away": 300.0,
 					"label": "reforged",
-					"sha256": "3269a5ad1ef549f583196a589af2c058532fab495b54601ff11701ef8c0f301d",
+					"sha256": "adbe2995120821cb713e5e52d7405fdccc47584edd6b664aac27e3be4089074b",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,
@@ -237,9 +237,9 @@
 					"ticks": 3267.0
 				},
 				{
-					"away": 900.0,
+					"away": 1200.0,
 					"label": "away",
-					"sha256": "f42f41de8ccc1029249b5b48efa9ab2672ee8c4d874c3da0dd7ec7d1933d8bef",
+					"sha256": "98529da49a72a4c3d776186580ebebbd92efab40a833abb1c718db05216df46d",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,
@@ -259,7 +259,7 @@
 						"ore": "42",
 						"temper": "32"
 					},
-					"ticks": 3867.0
+					"ticks": 4167.0
 				}
 			]
 		}

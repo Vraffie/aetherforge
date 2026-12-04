@@ -8,7 +8,7 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    container: barichello/godot-ci:4.4.1
+    container: barichello/godot-ci:4.7.2
     steps:
       - uses: actions/checkout@v4
       - run: godot --version
@@ -20,7 +20,7 @@ jobs:
       - name: Run smoke suites
         run: |
           set -e
-          for suite in component_composition persistence_component completion_component preferences_component smoke core_smoke replay_smoke registry_scheduler_smoke amount_extended streams_powers mining_content excavation_slice persistence_smoke bastion_slice art_geometry mine_floor_input bastion_view chests core_loop excavation_upgrades materials reforge skills automata dev_speed guided_start screen_actions actions save_file screens statistics player_level geodes research market guardians lodes veins bench ui_design workshop_design bastion_runs away_report settings ventures tactics goals farm completion guardian_encounter workshop_scaling floor_baseline large_numbers swing balance_report retuned_save balance_layer ore_art automata_walk resource_map level_reforge statistics_component chests_component geodes_component lodes_component kegs_component veins_component wallet_component finds_component ranks_component goals_component jobs_component farm_component market_component research_component level_component skills_component guide_component navigation_component back_button automata_component forge_component bastion_component tactics_component guardians_component mining_component bench_component prestige_component clock_component component_architecture component_equivalence; do
+          for suite in component_composition persistence_component catch_up completion_component preferences_component smoke core_smoke replay_smoke registry_scheduler_smoke amount_extended streams_powers mining_content excavation_slice persistence_smoke bastion_slice art_geometry region_gates region_pacing lit_shading fx mine_floor_input bastion_view chests core_loop excavation_upgrades materials reforge skills automata dev_speed guided_start screen_actions actions save_file screens statistics player_level geodes research market guardians lodes veins bench ui_design workshop_design bastion_runs away_report settings ventures tactics goals farm completion guardian_encounter workshop_scaling floor_baseline large_numbers swing balance_report retuned_save balance_layer ore_art automata_walk resource_map level_reforge statistics_component chests_component geodes_component lodes_component kegs_component veins_component wallet_component finds_component ranks_component goals_component jobs_component farm_component market_component research_component level_component skills_component guide_component navigation_component automata_component forge_component bastion_component tactics_component guardians_component guardian_ranks reforge_curve opened_screens mining_component bench_component prestige_component clock_component resource_ledger resource_recipes chain_mossbinder chain_jackets chain_banked chain_combustion component_architecture component_equivalence back_button; do
             timeout 60 godot --headless --fixed-fps 1000 --path . --script "res://tests/$suite.gd" > suite.log 2>&1 || { cat suite.log; exit 1; }
             cat suite.log
             if grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:' suite.log; then exit 1; fi
@@ -31,12 +31,19 @@ jobs:
           timeout 60 godot --headless --path . --quit-after 2 > startup.log 2>&1 || { cat startup.log; exit 1; }
           cat startup.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:' startup.log; then exit 1; fi
+      - name: Shader compile
+        run: |
+          apt-get update -qq && apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libegl1
+          xvfb-run -a timeout 90 godot --rendering-driver opengl3 --path . --script res://tests/fx_compile.gd > shaders.log 2>&1 || { cat shaders.log; exit 1; }
+          cat shaders.log
+          if grep -E 'SHADER ERROR|SCRIPT ERROR|Shader compilation failed' shaders.log; then exit 1; fi
+          grep -Eq '"passed"[[:space:]]*:[[:space:]]*true' shaders.log
 
   # Android debug export. Not run locally (no templates or SDK here); first CI run is the check.
   android-export:
     runs-on: ubuntu-latest
     needs: []
-    container: barichello/godot-ci:4.4.1
+    container: barichello/godot-ci:4.7.2
     steps:
       - uses: actions/checkout@v4
       - name: Debug keystore
@@ -44,7 +51,7 @@ jobs:
           keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999
           godot --headless --quit >/dev/null 2>&1 || true
           mkdir -p ~/.config/godot
-          printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/debug_keystore="%s/debug.keystore"\nexport/android/debug_keystore_user="androiddebugkey"\nexport/android/debug_keystore_pass="android"\nexport/android/java_sdk_path="/usr/lib/jvm/java-17-openjdk-amd64"\nexport/android/android_sdk_path="/usr/lib/android/sdk"\n' "$PWD" > ~/.config/godot/editor_settings-4.4.tres
+          printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/debug_keystore="%s/debug.keystore"\nexport/android/debug_keystore_user="androiddebugkey"\nexport/android/debug_keystore_pass="android"\nexport/android/java_sdk_path="/usr/lib/jvm/java-17-openjdk-amd64"\nexport/android/android_sdk_path="/usr/lib/android/sdk"\n' "$PWD" > ~/.config/godot/editor_settings-4.7.tres
       - name: Templates
         run: mkdir -p ~/.local/share/godot/export_templates && mv /root/.local/share/godot/export_templates/* ~/.local/share/godot/export_templates/ 2>/dev/null || true
       - name: Export

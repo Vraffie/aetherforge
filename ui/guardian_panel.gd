@@ -63,9 +63,11 @@ func show_state(s) -> void:
 	visible = guardians.reached(s)
 	if not visible:
 		return
-	var full := Guardians.health(guardians.beaten())
-	title_label.text = "%s · floor %d  ·  %s / %s health" % [Ladder.title(guardians.beaten()), Guardians.floor_of(guardians.beaten()), Design.full(guardians.remaining()), Design.full(full)]
-	opens_label.text = "Opens: %s" % Ladder.RUNGS[guardians.beaten()].gives
+	var index: int = guardians.target()
+	var rank: int = guardians.target_rank()
+	var full: float = guardians.target_health()
+	title_label.text = "%s · floor %d  ·  %s / %s health" % [Ladder.ranked_title(index, rank), Guardians.floor_of(index), Design.full(guardians.remaining()), Design.full(full)]
+	opens_label.text = "Opens: %s" % Ladder.RUNGS[index].gives if rank <= 1 else "Clear all ten at rank %d to raise the level limit" % rank
 	health_bar.max_value = full
 	health_bar.value = guardians.remaining()
 	match guardians.refusal(s):

@@ -159,13 +159,18 @@ func _frame(parent: Node, fill: Color = P.NAVY, padding: int = 12) -> PanelConta
 	parent.add_child(panel)
 	return panel
 
+# A forged slab that meets the screen edge: square corners and no lip.
+func _slab(padding: int) -> StyleBox:
+	var box := Bevel.new(P.NAVY, 0.0)
+	box.radius = 0
+	box.set_content_margin_all(padding)
+	return box
+
 func _track(parent: Node, color: Color = P.TEAL) -> ProgressBar:
 	var track := ProgressBar.new()
 	track.custom_minimum_size.y = 2
 	track.show_percentage = false
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	track.add_theme_stylebox_override("fill", fill)
+	track.add_theme_stylebox_override("fill", preload("res://art/forged_bar.gd").new(color))
 	parent.add_child(track)
 	return track
 
@@ -185,9 +190,7 @@ func _build() -> void:
 	var top := _frame(root_column, P.NAVY, 0)
 	top_frame = top
 	top.custom_minimum_size.y = 40
-	var top_box := top.get_theme_stylebox("panel") as StyleBoxFlat
-	top_box.border_color = P.EDGE
-	top_box.border_width_bottom = 1
+	top.add_theme_stylebox_override("panel", _slab(0))
 	hud = _row(top, 0)
 	var monogram := _label(hud, "AF", 14, P.TEXT_DIM)
 	monogram.custom_minimum_size.x = 56
@@ -197,8 +200,8 @@ func _build() -> void:
 	hud_items.brand = monogram
 	for item in [["ore","ORE"],["bar","BARS"],["gold","GOLD"],["marks","MARKS"],["temper","TEMPER"],["floor","FLOOR"]]:
 		var panel := _frame(hud, P.NAVY, 6)
-		var hud_box := panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
-		hud_box.set_corner_radius_all(0)
+		var hud_box := StyleBoxEmpty.new() # The top bar's own surface shows through.
+		hud_box.set_content_margin_all(6)
 		panel.add_theme_stylebox_override("panel",hud_box)
 		var row := _row(panel, 5)
 		var icon := IconArt.new(item[0], 14)
@@ -223,7 +226,7 @@ func _build() -> void:
 	body = _row(root_column, 0)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rail = _frame(body, P.NAVY, 0)
-	rail.custom_minimum_size.x = 56
+	rail.custom_minimum_size.x = 76
 	rail.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var rail_column := _column(rail, 0)
 	for item in PILLARS:
@@ -249,6 +252,7 @@ func _build() -> void:
 	var page_gutter := _gutter(content)
 	page_gutter.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	pages_host = _column(page_gutter)
+	content.resized.connect(func(): _cap_page_width(page_gutter))
 	pages_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	bottom = _row(root_column, 0)
 	_build_bar()
@@ -322,7 +326,7 @@ func _refresh_bar(model, current: String) -> void:
 
 func _nav_button(parent: Node, id: String, icon_name: String, caption: String, desktop: bool) -> Dictionary:
 	var button := _button(parent, "", func(): screen_requested.emit(id), "NavButton")
-	button.custom_minimum_size = Vector2(48,56 if desktop else 64)
+	button.custom_minimum_size = Vector2(72 if desktop else 48, 64)
 	button.toggle_mode = true
 	var column := _column(button, 4)
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -331,13 +335,20 @@ func _nav_button(parent: Node, id: String, icon_name: String, caption: String, d
 	var icon := IconArt.new(icon_name, 24)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(icon)
-	var label := _label(column, caption.to_upper() if desktop else caption, 10 if desktop else 11, P.TEXT_DIM)
+	var label := _label(column, caption, 11, P.TEXT_DIM)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.visible = not desktop
 	button.tooltip_text = caption
 	button.set_meta("caption", caption)
 	return {"button":button,"icon":icon,"label":label}
+
+# On a wide desktop a page keeps a readable column and sits in the middle.
+const PAGE_MAX_WIDTH: float = 900.0
+func _cap_page_width(page_gutter: MarginContainer) -> void:
+	var side: int = PAGE_GUTTER if page_gutter.get_meta("phone", false) else maxi(0, int((content.size.x - PAGE_MAX_WIDTH) / 2.0))
+	for edge in ["left", "right"]:
+		if page_gutter.get_theme_constant("margin_" + edge) != side:
+			page_gutter.add_theme_constant_override("margin_" + edge, side)
 
 func _gutter(parent: Node) -> MarginContainer:
 	var gutter := MarginContainer.new()
@@ -373,7 +384,7 @@ func _build_world() -> void:
 	previous_button = _button(floor_row, "▲", func(): action_requested.emit("previous_floor",{}), "QuietButton")
 	previous_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	previous_button.custom_minimum_size.x = 48
-	instruction = _label(floor_row,"Hold a rock to mine",12,P.TEXT_DIM)
+	instruction = _label(floor_row,"Hold a rock to mine",14,P.AMBER)
 	instruction.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var inset := StyleBoxEmpty.new()
 	inset.content_margin_left = 12
@@ -395,7 +406,7 @@ func _build_floating() -> void:
 	mine_host.add_child(meters)
 	for kind in ["cache", "coffer"]:
 		var button := _button(meters, "", open_panel.bind("Finds"))
-		button.custom_minimum_size = Vector2(48, 112)
+		button.custom_minimum_size = Vector2(48, 128)
 		button.tooltip_text = "Salvage Cache" if kind == "cache" else "Sigil Coffer"
 		var art := ChestIcon.new("chest." + kind, 26.0)
 		button.add_child(art)
@@ -409,13 +420,17 @@ func _build_floating() -> void:
 		track.position = Vector2(17, 40)
 		track.size = Vector2(14, 60)
 		meter_bars[kind] = track
+		var caption := _label(button, "Cache" if kind == "cache" else "Coffer", 11, P.TEXT_DIM)
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.position = Vector2(0, 104)
+		caption.size = Vector2(48, 18)
 	mine_host.resized.connect(_place_sheet)
 
 func _build_inspector() -> void:
 	inspector = _frame(work_area,P.NAVY,16)
-	var inspector_box := inspector.get_theme_stylebox("panel") as StyleBoxFlat
-	inspector_box.border_color = P.EDGE
-	inspector_box.border_width_left = 1
+	inspector.add_theme_stylebox_override("panel", _slab(16))
 	var inspector_column := _column(inspector,12)
 	# Beside the mine the panel keeps its tabs. On a phone each section is its own screen.
 	tabs_row = _row(inspector_column,0)
@@ -552,6 +567,8 @@ func _arrange() -> void:
 	for gutter in gutters:
 		for edge in ["left", "right"]:
 			gutter.add_theme_constant_override("margin_" + edge, PAGE_GUTTER if mobile else 0)
+		gutter.set_meta("phone", mobile)
+	_cap_page_width(pages_host.get_parent())
 	work_area.vertical = stacked
 	for key in hud_items:
 		if hud_items[key].has_meta("caption"):
@@ -568,7 +585,7 @@ func _arrange() -> void:
 		world_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	else:
 		# Allocate whole pixels before the HBox lays out its remaining space (4.4 rounds fractional minima).
-		inspector.custom_minimum_size.x = roundf(clampf(size.x * 0.42, 300, 360) if mobile else clampf((size.x - 56) * 0.35, 360, 480))
+		inspector.custom_minimum_size.x = roundf(clampf(size.x * 0.42, 300, 360) if mobile else clampf((size.x - 76) * 0.35, 360, 480))
 		inspector.size_flags_horizontal = Control.SIZE_FILL
 		inspector.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		world_frame.custom_minimum_size.y = 0
@@ -590,10 +607,7 @@ func _float_controls() -> void:
 			box.set_content_margin_all(10)
 			box.content_margin_bottom = 14
 		else:
-			box = preload("res://art/theme.gd")._box(P.NAVY)
-			box.set_content_margin_all(16)
-			box.border_color = P.EDGE
-			box.border_width_left = 1
+			box = _slab(16)
 		inspector.add_theme_stylebox_override("panel", box)
 		if not stacked:
 			inspector.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -628,7 +642,7 @@ func _place_sheet() -> void:
 	floor_pad.position = Vector2(mine_host.size.x - 52, 12)
 	floor_pad.size = Vector2(48, 104)
 	meters.position = Vector2(4, 12)
-	meters.size = Vector2(48, 234)
+	meters.size = Vector2(48, 266)
 	for node in [floor_pad, meters, inspector]:
 		node.move_to_front()
 	sheet_moved.emit()
@@ -657,9 +671,9 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 		hud_values[key].text = D.amount(amounts[key])
 		hud_values[key].tooltip_text = str(amounts[key])
 		if key in ["ore","bar"]:
-			hud_items[key].tooltip_text = "%s %s · %d" % [Materials.ORES[tier], "ore" if key == "ore" else "bars", amounts[key]]
+			hud_items[key].tooltip_text = "%s %s · %s" % [Materials.ORES[tier], "ore" if key == "ore" else "bars", D.full(amounts[key])]
 	mine_title.text = "The Hollow  /  Floor %d" % model.mining.floor_number()
-	detail.text = "%s · %d / 30 floors reached" % [Materials.ORES[tier],model.mining.deepest()]
+	detail.text = "%s · %d / %d floors reached" % [Materials.ORES[tier],mini(model.mining.deepest(),MineBalance.MAX_FLOOR),MineBalance.MAX_FLOOR]
 	var broken: int = model.mining.nodes().filter(func(value):return value == 0).size()
 	milestone.text = "%02d / 20 cleared" % broken
 	clearance.value = broken * 5
@@ -674,7 +688,7 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	instruction.tooltip_text = model.guide.instruction(model) if guiding else "Hold a rock to mine · arrow keys to select · Space to strike"
 	guide_button.tooltip_text = instruction.tooltip_text
 	if model.guardians.reached(model):
-		instruction.text = "Guardian blocks descent · " + ("Menu → Tools" if stacked else "see Tools")
+		instruction.text = "Guardian blocks descent · press Guardian"
 	previous_button.disabled = model.mining.floor_number() <= 1
 	next_button.disabled = not model.mining.can_descend()
 	var working_now: int = model.ventures.farm.state_view().slots.size()
@@ -740,7 +754,7 @@ func _refresh_cards(model) -> void:
 		var can: bool = not full and model.plan(id,1).count > 0
 		card.buy.disabled = not can
 		card.buy.set_available(can, full)
-		card.buy.tooltip_text = "%s %d → %d\n%s\nCost: %d %s · %d held" % [UpgradeBalance.tracks[id].title,level,after,card.delta.text,price.amount,Materials.item_name(price.item,price.amount),held]
+		card.buy.tooltip_text = "%s %d → %d\n%s\nCost: %s %s · %s held" % [UpgradeBalance.tracks[id].title,level,after,card.delta.text,D.full(price.amount),Materials.item_name(price.item,price.amount),D.full(held)]
 		if not full and not can and held >= price.amount:
 			card.reason.text = "Level %d required" % Upgrades.unlock_level(id) if model.player_level() < Upgrades.unlock_level(id) else "Reach deeper floors"
 		if id in SWING_TIPS:
@@ -771,7 +785,7 @@ func _refresh_cards(model) -> void:
 	for kind in meter_bars:
 		meter_bars[kind].value = find_tracks[kind].value
 	find_tracks.geode.value = model.geodes.count("dry")*100.0/DropBalance.geode_find_limit
-	crew_note.text = "%d / %d automatons\n%d Cogs\n%s damage per automaton" % [model.automata.count(),model.automata.MAX_COUNT,model.automata.cogs(),D.full(model.automaton_damage(0))]
+	crew_note.text = "%d / %d automatons\n%s Cogs\n%s damage per automaton" % [model.automata.count(),model.automata.MAX_COUNT,D.full(model.automata.cogs()),D.full(model.automaton_damage(0))]
 	var price: int = model.automata.automaton_price()
 	claim_crew.text = "Claim free automaton" if model.automata.count() == 0 else "Recruit · %d Cogs" % price
 	claim_crew.visible = price >= 0

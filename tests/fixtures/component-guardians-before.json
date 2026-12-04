@@ -6,7 +6,7 @@
 			"name": "ready",
 			"trace": [
 				{
-					"ceiling": 9,
+					"ceiling": 9.0,
 					"guardians": {
 						"beaten": 2.0,
 						"cooldown": 0.0,
@@ -17,10 +17,10 @@
 					"label": "loaded",
 					"refusal": "",
 					"remaining": "405.0",
-					"sha256": "a7896ca00284e846eee166f995b9cd7ec1c1d185c88b50d987724ec8dc8aa785"
+					"sha256": "5f9c5f4942f7a37c444b47ec180df890319a084b039783f63fbb762a512a825d"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -31,10 +31,10 @@
 					"label": "fought",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "f5a970b038d10964814dd511ed11580d8104163493e109e8ebd4ad7feb56a39a"
+					"sha256": "49cea62d36f8455d8c947246fb633a57f4959598d39e4ba6d7c4a500210e0384"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -45,10 +45,10 @@
 					"label": "reloaded",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "f8a76b46efca7d4737ee050898c171ecc4a3aef2299a6a067385c3449eae30b8"
+					"sha256": "60c84bed4268719d50191e81729020df9bf106c95fbfba125ec8d1ed7fc5bad7"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -59,10 +59,10 @@
 					"label": "reforged",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "a1fcf0400293762b7440fa933a0b9fdeb16ebb30c2caf138c4a30ce83dc8a9c5"
+					"sha256": "93882b483da688edb20da24aadaecc0bee31ade9d2754c4325860937a102f54c"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -73,7 +73,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "6b70361dd6399aa61979bb2462e906dac7696e5147911f37c639e84b28e542bd"
+					"sha256": "7c91e4d4e5fd36e03cc35a2a3a5e498e70699694b8e5e260b232af815a59679a"
 				}
 			]
 		},
@@ -82,7 +82,7 @@
 			"name": "fighting",
 			"trace": [
 				{
-					"ceiling": 9,
+					"ceiling": 9.0,
 					"guardians": {
 						"beaten": 2.0,
 						"cooldown": 0.0,
@@ -93,10 +93,10 @@
 					"label": "loaded",
 					"refusal": "fighting",
 					"remaining": "405.0",
-					"sha256": "52cdd92cd128639cdb9961fc81b9ef83bedf4b484e3a1b3bf8bbbf9587c97b26"
+					"sha256": "79b5b44d5b762828fc17b96d4bb7ec6e3e0bc6e72c5ce1467c5c0e3527c03f19"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -107,10 +107,10 @@
 					"label": "fought",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "f5a970b038d10964814dd511ed11580d8104163493e109e8ebd4ad7feb56a39a"
+					"sha256": "49cea62d36f8455d8c947246fb633a57f4959598d39e4ba6d7c4a500210e0384"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -121,10 +121,10 @@
 					"label": "reloaded",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "f8a76b46efca7d4737ee050898c171ecc4a3aef2299a6a067385c3449eae30b8"
+					"sha256": "60c84bed4268719d50191e81729020df9bf106c95fbfba125ec8d1ed7fc5bad7"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -135,10 +135,10 @@
 					"label": "reforged",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "a1fcf0400293762b7440fa933a0b9fdeb16ebb30c2caf138c4a30ce83dc8a9c5"
+					"sha256": "93882b483da688edb20da24aadaecc0bee31ade9d2754c4325860937a102f54c"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -149,7 +149,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "6b70361dd6399aa61979bb2462e906dac7696e5147911f37c639e84b28e542bd"
+					"sha256": "7c91e4d4e5fd36e03cc35a2a3a5e498e70699694b8e5e260b232af815a59679a"
 				}
 			]
 		},
@@ -158,7 +158,7 @@
 			"name": "cooldown",
 			"trace": [
 				{
-					"ceiling": 9,
+					"ceiling": 9.0,
 					"guardians": {
 						"beaten": 2.0,
 						"cooldown": 10.0,
@@ -169,10 +169,10 @@
 					"label": "loaded",
 					"refusal": "cooldown",
 					"remaining": "405.0",
-					"sha256": "fb3a47e2e9cea4bcde915cd67bb0b9fba26fc4ae6afc780659a3b9c03cd162c4"
+					"sha256": "14208e41caece6ba7dea0769c8dc35c3e68808c01ca45d6752d8bf18eb833c9a"
 				},
 				{
-					"ceiling": 9,
+					"ceiling": 9.0,
 					"guardians": {
 						"beaten": 2.0,
 						"cooldown": 0.0,
@@ -183,10 +183,10 @@
 					"label": "fought",
 					"refusal": "",
 					"remaining": "405.0",
-					"sha256": "8a9fbf1f1f7e83ba07d56b75dc6ce254ad71057c4a072b9333176bc3fc2c18dd"
+					"sha256": "7ea3bec3435caedcd3f629d775a6feca01b32bb28fc60d9ea425cb996bb201f9"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -197,10 +197,10 @@
 					"label": "reloaded",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "f8a76b46efca7d4737ee050898c171ecc4a3aef2299a6a067385c3449eae30b8"
+					"sha256": "60c84bed4268719d50191e81729020df9bf106c95fbfba125ec8d1ed7fc5bad7"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -211,10 +211,10 @@
 					"label": "reforged",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "a1fcf0400293762b7440fa933a0b9fdeb16ebb30c2caf138c4a30ce83dc8a9c5"
+					"sha256": "93882b483da688edb20da24aadaecc0bee31ade9d2754c4325860937a102f54c"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -225,7 +225,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "6b70361dd6399aa61979bb2462e906dac7696e5147911f37c639e84b28e542bd"
+					"sha256": "7c91e4d4e5fd36e03cc35a2a3a5e498e70699694b8e5e260b232af815a59679a"
 				}
 			]
 		},
@@ -234,7 +234,7 @@
 			"name": "missing",
 			"trace": [
 				{
-					"ceiling": 9,
+					"ceiling": 9.0,
 					"guardians": {
 						"beaten": 2.0,
 						"cooldown": 0.0,
@@ -245,10 +245,10 @@
 					"label": "loaded",
 					"refusal": "",
 					"remaining": "405.0",
-					"sha256": "a7896ca00284e846eee166f995b9cd7ec1c1d185c88b50d987724ec8dc8aa785"
+					"sha256": "5f9c5f4942f7a37c444b47ec180df890319a084b039783f63fbb762a512a825d"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -259,10 +259,10 @@
 					"label": "fought",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "f5a970b038d10964814dd511ed11580d8104163493e109e8ebd4ad7feb56a39a"
+					"sha256": "49cea62d36f8455d8c947246fb633a57f4959598d39e4ba6d7c4a500210e0384"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -273,10 +273,10 @@
 					"label": "reloaded",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "f8a76b46efca7d4737ee050898c171ecc4a3aef2299a6a067385c3449eae30b8"
+					"sha256": "60c84bed4268719d50191e81729020df9bf106c95fbfba125ec8d1ed7fc5bad7"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -287,10 +287,10 @@
 					"label": "reforged",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "a1fcf0400293762b7440fa933a0b9fdeb16ebb30c2caf138c4a30ce83dc8a9c5"
+					"sha256": "93882b483da688edb20da24aadaecc0bee31ade9d2754c4325860937a102f54c"
 				},
 				{
-					"ceiling": 12,
+					"ceiling": 12.0,
 					"guardians": {
 						"beaten": 3.0,
 						"cooldown": 0.0,
@@ -301,7 +301,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "615.0",
-					"sha256": "6b70361dd6399aa61979bb2462e906dac7696e5147911f37c639e84b28e542bd"
+					"sha256": "7c91e4d4e5fd36e03cc35a2a3a5e498e70699694b8e5e260b232af815a59679a"
 				}
 			]
 		},
@@ -328,7 +328,7 @@
 			"name": "all-beaten",
 			"trace": [
 				{
-					"ceiling": 30,
+					"ceiling": 30.0,
 					"guardians": {
 						"beaten": 10.0,
 						"cooldown": 0.0,
@@ -337,65 +337,69 @@
 						"swing": 0.0
 					},
 					"label": "loaded",
-					"refusal": "done",
-					"remaining": "0.0",
-					"sha256": "4fc3bed58b5f76e115303f434675b10e2c1080440b683635953f5ca6070cee5b"
+					"refusal": "",
+					"remaining": "660.0",
+					"sha256": "67bb22ed1083fcb95223baf6014173e7536cb7235ae1da50cc0a2cf375d2e084"
 				},
 				{
-					"ceiling": 30,
+					"ceiling": 30.0,
 					"guardians": {
 						"beaten": 10.0,
 						"cooldown": 0.0,
 						"dealt": "0",
 						"fight": 0.0,
+						"ranked": 1.0,
 						"swing": 0.0
 					},
 					"label": "fought",
-					"refusal": "done",
-					"remaining": "0.0",
-					"sha256": "bddf51a20db9446ee35d2e48272a133ac64b9a938b103b7284a2b8454a04354c"
+					"refusal": "",
+					"remaining": "1020.0",
+					"sha256": "bb43de9c3c835db07c189631c9a84cf2c0fd178ae55396951caba6140793a045"
 				},
 				{
-					"ceiling": 30,
+					"ceiling": 30.0,
 					"guardians": {
 						"beaten": 10.0,
 						"cooldown": 0.0,
 						"dealt": "0",
 						"fight": 0.0,
+						"ranked": 2.0,
 						"swing": 0.0
 					},
 					"label": "reloaded",
-					"refusal": "done",
-					"remaining": "0.0",
-					"sha256": "288a30056d75faf28dd1f0a882a7d199b2163bf10c4402e60bd85385f2a6a391"
+					"refusal": "",
+					"remaining": "1620.0",
+					"sha256": "3c45f98a027278338620f0599e8b4c52ae1ff347affe35a79b86c5684e836953"
 				},
 				{
-					"ceiling": 30,
+					"ceiling": 30.0,
 					"guardians": {
 						"beaten": 10.0,
 						"cooldown": 0.0,
 						"dealt": "0",
 						"fight": 0.0,
+						"ranked": 2.0,
 						"swing": 0.0
 					},
 					"label": "reforged",
-					"refusal": "done",
-					"remaining": "0.0",
-					"sha256": "e3f878405ba9ba87eb0e0ed5e8c1dfd00091791498b04b47d0cfa75e46d2e917"
+					"refusal": "depth",
+					"remaining": "1620.0",
+					"sha256": "dfc5aeb3dbe93034cb67beb72d277ca6a541034487baa30a7d825a5a919d62c0"
 				},
 				{
-					"ceiling": 30,
+					"ceiling": 30.0,
 					"guardians": {
 						"beaten": 10.0,
 						"cooldown": 0.0,
 						"dealt": "0",
 						"fight": 0.0,
+						"ranked": 2.0,
 						"swing": 0.0
 					},
 					"label": "away",
-					"refusal": "done",
-					"remaining": "0.0",
-					"sha256": "d9897f724a1289345b0f0adc13ca8a143d480dc394711a77de50ed52d16c9686"
+					"refusal": "depth",
+					"remaining": "1620.0",
+					"sha256": "af8bdce14b5ecedab477746ce9c5ffbceff8827e4d650bc6454dca2a29cd4f79"
 				}
 			]
 		},
@@ -404,7 +408,7 @@
 			"name": "legacy-pass",
 			"trace": [
 				{
-					"ceiling": 21,
+					"ceiling": 21.0,
 					"guardians": {
 						"beaten": 6.0,
 						"cooldown": 0.0,
@@ -415,10 +419,10 @@
 					"label": "loaded",
 					"refusal": "depth",
 					"remaining": "2340.0",
-					"sha256": "8f2437626bfa8fe5e656f47c3149056987e27a83118272de6a7e24dfebb8eff7"
+					"sha256": "fee5242e1ac06547e3840024ac1870b9b4bb096f53d93030aaec7ee48b6f4d89"
 				},
 				{
-					"ceiling": 21,
+					"ceiling": 21.0,
 					"guardians": {
 						"beaten": 6.0,
 						"cooldown": 0.0,
@@ -429,10 +433,10 @@
 					"label": "fought",
 					"refusal": "depth",
 					"remaining": "2340.0",
-					"sha256": "100bc8c12068db233f2285834c3e69e650e8b36b29e7fd651bf81012b8e96dfa"
+					"sha256": "758b5f59bab99325d1e02312aedd95c6bb943b6a99983f65f1ad049d692c2ec2"
 				},
 				{
-					"ceiling": 21,
+					"ceiling": 21.0,
 					"guardians": {
 						"beaten": 6.0,
 						"cooldown": 0.0,
@@ -443,10 +447,10 @@
 					"label": "reloaded",
 					"refusal": "depth",
 					"remaining": "2340.0",
-					"sha256": "bb323fd1f94f90ab82fdde0cbe3d0faa31080ad4118bfe9faec888f81e5a57f0"
+					"sha256": "f79428180d7c23e97e26ebd788430a4ed8d6dcda017a06d98e7512ea232262cc"
 				},
 				{
-					"ceiling": 21,
+					"ceiling": 21.0,
 					"guardians": {
 						"beaten": 6.0,
 						"cooldown": 0.0,
@@ -457,10 +461,10 @@
 					"label": "reforged",
 					"refusal": "depth",
 					"remaining": "2340.0",
-					"sha256": "9d26b4819e24c02f37056acf2bf55c5f7aa31e0c25c28ee32d8b216a17c271e2"
+					"sha256": "b0646db758578b92688be28e2ffa708555cbaa8a1747d35e1459f8e9c370b2c0"
 				},
 				{
-					"ceiling": 21,
+					"ceiling": 21.0,
 					"guardians": {
 						"beaten": 6.0,
 						"cooldown": 0.0,
@@ -471,7 +475,7 @@
 					"label": "away",
 					"refusal": "depth",
 					"remaining": "2340.0",
-					"sha256": "6104db9eb59ada01899c4de9f813d4ae993b06c58253f4a6bcb1390da213800e"
+					"sha256": "cc717252b24542ee33d51e06f21bab4e3294a2ebb35be82f10d49b137571c380"
 				}
 			]
 		}

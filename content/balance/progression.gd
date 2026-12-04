@@ -18,15 +18,22 @@ static var level_cost_curve: int = 1
 static var level_first_limit: int = 5
 # Levels each beaten guardian adds to that limit. Raise: guardians open more.
 static var level_limit_step: int = 5
+# Raises the limit for each guardian rank cleared after the first.
+static var rank_level_step: int = 10
 # XP points for one rock, by the material of its floor.
 static var rock_xp: Array[int] = [1, 2, 3, 4, 6, 8, 11, 15, 20, 27]
 
 # --- tunable: time away -------------------------------------------------------
 
 # Seconds away counted from the start. Raise: more is earned while away.
-static var offline_seconds: int = 4 * 3600
-# The most that research and Heirlooms can raise it to.
-static var offline_seconds_most: int = 8 * 3600
+static var offline_seconds: int = 8 * 3600
+# The most that research and Heirlooms can raise it to. The offline research
+# (+7 h) and a full Night Lantern (+1 h) reach it exactly.
+static var offline_seconds_most: int = 16 * 3600
+# Percent of the counted time that is played out. 75: 8 h away plays as 6 h and
+# 16 h as 12 h, so being away still pays well but playing pays more. Must be
+# 1 to 100. Raise: time away is worth more.
+static var offline_percent: int = 75
 
 # --- tunable: refining --------------------------------------------------------
 

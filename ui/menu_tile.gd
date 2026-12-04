@@ -91,18 +91,20 @@ func _text(parent: Node, words: String, pixels: int) -> Label:
 	label.add_theme_color_override("font_color", Palette.TEXT)
 	return label
 
-# A locked tile is dim and flat, and its name gives way to the padlock and goal.
+# A locked tile is dim and flat: the padlock replaces the icon, the name stays
+# (dimmed) and the tag states the goal.
 func set_locked(on: bool) -> void:
 	locked = on
 	padlock.visible = on
 	art.visible = not on
-	caption.text = "" if on else _title
+	caption.text = _title
+	caption.add_theme_color_override("font_color", Palette.TEXT_DIM if on or greyed else Palette.TEXT)
 	_paint()
 
 func set_greyed(on: bool) -> void:
 	greyed = on
 	art.modulate.a = 0.4 if on else 1.0
-	caption.add_theme_color_override("font_color", Palette.TEXT_DIM if on else Palette.TEXT)
+	caption.add_theme_color_override("font_color", Palette.TEXT_DIM if on or locked else Palette.TEXT)
 	_paint()
 
 func set_note(words: String, color: Color, floor_number: bool = false) -> void:

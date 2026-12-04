@@ -42,6 +42,8 @@ func _floors() -> void:
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"repeating":false})
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":s.guardians.COUNT})
 	s.apply_bonuses()
+	# Deep rocks need a stronger swing than the start, or this walk takes minutes.
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":1000})
 	for i in range(28):
 		clear_floor(s)
 		s.advance(20)

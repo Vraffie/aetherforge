@@ -21,6 +21,10 @@ Ten guardian gates per region. First session targets mining, refinery, automatio
 ## Mining and industry
 5×4 node grid, 500 ms base strike, base damage 1, HP ceil(8×1.16^(floor−1)), twenty cleared nodes per floor, one-second respawn. Active targeting bonus capped at 25%. Fixed resource composition per floor; seeded rare discovery rolls and hidden conditions are separate from composition. Refining 5 ore to 1 bar in 3 seconds. Recipes reserve inputs, release unused reservations on cancellation, use unlimited resource inventory. Machines provide straightforward throughput upgrades; heat and power complexity deferred unless playtesting demonstrates value. Material sources, eligibility, discovery and ownership are separate. Every required recipe must have reachable inputs.
 
+Update 2026-12-04 (owner: "less ores per screen, bigger, more unique shapes"): the twenty nodes of a floor now show as two faces of ten, replacing the 5×4 view. Taps, swings and automatons reach only the face on screen.
+
+Update 2026-12-04 (current values): rock health now grows 1.25 a floor, not the 1.16 candidate used here and below (`content/balance/mine.gd`).
+
 ## Bastion
 Central forge with three defense rings, core/weapon/shield/utility sockets. Seeded waves, 30 seconds spawning plus up to 15 seconds cleanup, elite every tenth wave, boss every 25th. Endless waves until core destruction or optional retirement (retirement rules provisional). Earned permanent resources retained; performance bonus granted once. Core HP 100, shield 20, damage 5, attack interval 0.8 s. Candidate enemy HP 8×1.12^(wave−1)×2.2^(tier−1), damage 2×1.09^(wave−1)×1.8^(tier−1), spawn count min(120,4+floor(wave/3)). Armor factor 100/(100+armor). Stable target tie-breaking, capped proc depth, explicit status stacking. Run charge buys temporary upgrades; alloys and defense tokens buy permanent engineering. Modules have fixed IDs, ranks and affixes with earned rerolls and deterministic alternatives. Milestone rewards idempotent. Offline defense exact simulation only if benchmark feasible; otherwise separately labeled patrol.
 
@@ -296,22 +300,22 @@ Research is the timed job system the earlier sections ask for: a graph with visi
 |---|---|---|---:|---:|---|
 | Rock survey | | 20 Cinderite | | 5 | +10% ore |
 | Furnace notes | | 20 Mossiron | | 10 | Refining takes 10% less time |
-| Night shift | Rock survey | 30 Mossiron | 10 | 20 | +1 h of time away |
+| Night shift | Rock survey | 30 Mossiron | 10 | 20 | +2 h of time away |
 | Hardened tips | Rock survey | 30 Palecopper | | 30 | +10% pickaxe damage |
 | Tally boards | Furnace notes | 40 Palecopper | | 30 | +10% XP |
 | Gear charts | Furnace notes | 30 Gloomsilver | 20 | 45 | +15% Cogs |
-| Lamp relays | Night shift | 40 Rustvein | 30 | 60 | +1 h of time away |
+| Lamp relays | Night shift | 40 Rustvein | 30 | 60 | +2 h of time away |
 | Strata maps | Hardened tips, Tally boards | 40 Duskcobalt | | 90 | +15% ore |
 | Forge draught | Tally boards | 20 Kilnsteel | | 90 | Refining takes 10% less time |
 | Bit geometry | Hardened tips, Gear charts | 40 Starquartz | 40 | 120 | +15% pickaxe damage |
-| Long watch | Lamp relays, Strata maps | 20 Gravebrass | 60 | 180 | +1 h of time away |
+| Long watch | Lamp relays, Strata maps | 20 Gravebrass | 60 | 180 | +3 h of time away |
 | Hollow atlas | Strata maps, Forge draught, Bit geometry | 15 Crownmetal | 100 | 240 | +20% ore |
 
 - **Opening:** the Research screen opens at floor 4, or after a Reforge, and stays open.
 - **Queue:** up to three projects. Only the first makes progress. A queued project may need one queued ahead of it. A finished project's bonus applies at once.
 - **Price:** taken when a project joins the queue.
-- **Time:** follows the game's clock at twenty ticks a second, never the device clock. Time away counts at half pace, like the rest of the game, so a project takes twice as long away.
-- **Time away:** one hour counts to begin with, and four with all three projects that raise it. A project finished while away raises the limit from the next time away.
+- **Time:** follows the game's clock at twenty ticks a second, never the device clock. Time away is played at three quarters of its length, like the rest of the game, so a project takes a third longer away.
+- **Time away:** eight hours count to begin with, and fifteen with all three projects that raise it (sixteen with the Night Lantern). A project finished while away raises the limit from the next time away.
 - **Cancelling:** takes a second tap. Progress is lost, queued projects that need the cancelled one are cancelled too, and the price returns. A price paid before the last Reforge does not return, so bars cannot be carried through a Reforge in the queue.
 - **Reforge:** keeps finished research, the queue and progress.
 - **Speed-ups:** none are sold or offered.
@@ -627,7 +631,7 @@ inside the optional `ventures` field.
 |---|---|---|
 | Challenges | first guardian | Trials, task board, events, seasons |
 | Mastery | third guardian | World 1 mastery |
-| Records | first guardian | Completion checklist, achievements, milestones, run history, acquisition log |
+| Records | first guardian | Completion checklist, achievements, milestones, Chronicle (run history and time away), acquisition log |
 
 - **Trials**: five restricted runs, one at a time. A trial opens once its floor
   has been reached, counts only rocks broken on that floor or deeper, and has a
@@ -1141,62 +1145,62 @@ change; the proposed component extraction is not implemented by this commit.
 Statistics is the first extracted component. Counters, bests and cycle snapshots
 now have a private owner, detached views and primitive clock/rock facts. Gameplay,
 serialized keys, retention, reward timing and partial-cycle loading stay identical.
-No chain or new player action is added. [Migration and verification](development/COMPONENT-STATISTICS-2026-12-02.md).
+No chain or new player action is added. [Migration and verification](development/COMPONENTS-2026-12-02.md#statistics-extraction).
 
 ## 2026-12-02: Stage 2 — Chests and sigils owner
 
 Chests now owns cache/coffer progress, sigil ranks and its original saved section.
 Rewards, costs, rock thresholds, current and grandfathered counts, Reforge retention
-and visible screens remain unchanged. [Migration and evidence](development/COMPONENT-CHESTS-2026-12-02.md).
+and visible screens remain unchanged. [Migration and evidence](development/COMPONENTS-2026-12-02.md#chests-and-sigils-extraction).
 
 ## 2026-12-02: Stage 2 — Geodes owner
 
 Geodes now owns its counters, deterministic openings and both bad-luck limits.
 Shared chance math moved unchanged into core; displayed odds use own content.
 Rewards, saved data, Reforge retention and mining/event timing stay identical.
-[Migration and evidence](development/COMPONENT-GEODES-2026-12-02.md).
+[Migration and evidence](development/COMPONENTS-2026-12-02.md#geodes-extraction).
 
 ## 2026-12-02: Stage 2 — Lode owner
 
 Lode now owns stock, upgrade and per-rock counters, pity, save restore and its
 existing visibility predicate. Research, effects, costs, grandfathered ownership
 and Reforge retention stay identical. No floor-limit code or gameplay numbers
-change. [Migration and verification](development/COMPONENT-LODES-2026-12-02.md).
+change. [Migration and verification](development/COMPONENTS-2026-12-02.md#lode-extraction).
 
 ## 2026-12-02: Stage 2 — Kegs owner
 
 Kegs now owns charges, refill timing, wick count and its existing eligibility
 checks. Lode effects arrive as primitive facts. Job rewards, provision fills,
 damage, haste/away behavior, saved data and Reforge retention stay identical.
-[Migration and verification](development/COMPONENT-KEGS-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#kegs-extraction).
 
 ## 2026-12-02: Stage 2 — Veins owner
 
 Veins now owns surveys, carvings, stocks, pity, fractions, seen versions and find
 announcements. Surveys consume the same existing bars through a public payment
 port, then the same held veins. Rewards, costs, gates, saves and Reforge retention
-remain identical. [Migration and verification](development/COMPONENT-VEINS-2026-12-02.md).
+remain identical. [Migration and verification](development/COMPONENTS-2026-12-02.md#veins-extraction).
 
 ## 2026-12-02: Stage 2 — venture Wallet owner
 
 The five existing venture currencies now have a private Wallet owner and public
 grants/spends. Saved nesting, income, prices, caps, zero-entry load behavior and
 Reforge retention remain unchanged. No new currency or screen.
-[Migration and verification](development/COMPONENT-WALLET-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#venture-wallet-extraction).
 
 ## 2026-12-02: Stage 2 — Finds owner
 
 Collections, equipment, growth, drop counters and acquisition history now have a
 private Finds owner. Goals-before-Finds ordering, immediate bonus updates, shard
 duplicates, prices, saved fields and Reforge retention stay identical.
-[Migration and verification](development/COMPONENT-FINDS-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#finds-extraction).
 
 ## 2026-12-02: Stage 2 — permanent venture ranks owner
 
 Permanent rank levels, costs, prerequisites and effects now have a private owner.
 Current facts and an adapter to existing payments replace Session dependencies.
 Gameplay, numeric saved map, text, gates and Reforge retention remain unchanged.
-[Migration and verification](development/COMPONENT-RANKS-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#permanent-venture-ranks-extraction).
 
 ## 2026-12-02: Stage 2 — Goals owner
 
@@ -1204,7 +1208,7 @@ Trials, task/event/season claims, mastery, achievements and run history now have
 private Goals owner. Existing rewards, timing, event ordering, thirteen saved
 fields and Reforge retention remain unchanged. Challenges/Mastery/Records keep
 their screen IDs and use public projections. No new gameplay or supply chain.
-[Migration and verification](development/COMPONENT-GOALS-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#goals-extraction).
 
 ## 2026-12-02: Stage 2 — Jobs owner
 
@@ -1213,7 +1217,7 @@ collection now have a private Jobs owner. Existing six-field saved data, rewards
 Reforge retention, time-away behavior and UI remain unchanged. Farm provisions
 use public timer operations. The three existing bar-paying jobs remain unchanged;
 no new recipes or bar routes are added.
-[Migration and verification](development/COMPONENT-JOBS-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#jobs-extraction).
 
 ## 2026-12-02: Stage 2 — Farm owner
 
@@ -1222,7 +1226,7 @@ ore and seeded effects now have a private Farm owner. Existing ten-field saved
 data, prices, caps, timing, time-away behavior and Reforge/refund rules remain
 unchanged. Current-epoch cancellation uses the original paid ore tier; after
 Reforge only crops return. No new recipes, bar routes or UI are introduced.
-[Migration and verification](development/COMPONENT-FARM-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#farm-extraction).
 
 ## 2026-12-02: Stage 2 — Market owner
 
@@ -1230,7 +1234,7 @@ Gold, gear and contract rotation now have a private Market owner. Existing sale
 caps, rounding, prices, effects, four-field saved data and Reforge reset remain
 unchanged. UI and Ledger use public queries. The existing Reforge reset delegates
 Market construction to World without moving prestige rules. No new gameplay.
-[Migration and verification](development/COMPONENT-MARKET-2026-12-02.md).
+[Migration and verification](development/COMPONENTS-2026-12-02.md#market-extraction).
 
 ## 2026-12-02: Stage 2 — Research owner
 
@@ -1238,7 +1242,7 @@ Permanent projects, their paid prerequisite queue, progress and effects now have
 a private Research owner. Existing three-field saved data, gates, prices, clocks,
 Marks/bar routing, Reforge retention and epoch-based cancellation remain unchanged.
 UI and telemetry use public projections. No new project, queue capacity or offline
-limit is introduced. [Migration and verification](development/COMPONENT-RESEARCH-2026-12-02.md).
+limit is introduced. [Migration and verification](development/COMPONENTS-2026-12-02.md#research-extraction).
 
 ## 2026-12-02: Level ownership, unchanged XP progression
 
@@ -1374,3 +1378,90 @@ through Game.act; away retains its old cap and production rules. No chain, sink,
 new currency, bridge bonus, screen or queue behavior has been added. The old
 Bastion bar payout and jobs that already pay bars remain unchanged for the later
 separately scoped work. Stage 3 recipes remain a later approval boundary.
+
+## 2026-12-04: Guardian ranks
+
+Once all ten guardians are down they can be fought again in the same order, as
+ranks 2 to 6. Each rank has four times the health and one and a half times the
+armour of the one before, and each win pays the guardian's usual bars. Clearing a
+rank of all ten raises the player level limit by 10, to at most 100. Ranks are
+kept through a Reforge and never close a floor. A save without a rank loads as it
+did before. All rank numbers are placeholders.
+
+## 2026-12-04: Temper curve and Heirloom tiers
+
+Above the Reforge level gate, Temper pay now doubles every 10 player levels
+instead of rising in a straight line: 8 at level 15, 22 at 30, 128 at 55 and
+2,896 at 100. This replaces the straight line described earlier in this file.
+Temper already earned and the saved Temper numbers are unchanged. Unspent Temper
+is cut at 1,000,000,000,000 and never refuses a save.
+
+Three further Heirloom tiers (second, third and fourth casting) of five
+Heirlooms each open after guardian ranks 2, 4 and 6, for 500, 4,000 and 30,000
+Temper. Their levels multiply pickaxe damage, ore from rocks, XP from rocks,
+automaton damage or Cogs, each tier on its own, so later tiers do not shrink
+earlier ones. Opened tiers are kept through a Reforge. All curve and tier
+numbers are placeholders.
+
+## 2026-12-04: Opened screens stay open
+
+Raising the number that opens a screen or a ladder entry never closes it for a
+save that already opened it. New games follow the new number. A save carries an
+`opened` list only when it differs from what the first numbers would give; a save
+without the list is read by those first numbers, which are frozen in
+`content/unlocks.gd`.
+
+## 2026-12-04: Difficulty curve
+
+Rock health now grows 25% a floor instead of 16%, so floor 30 rocks and
+guardians are about nine times tougher than before. In a paced run of one hour a
+day, the ten guardians now take about two days instead of under half an hour.
+Guardian armour is one point for every 2,400 health (was 340), which keeps the
+first guardians unarmoured and the tenth at 32 armour. Each guardian rank now has
+100 times the health of the one before (was four times); this replaces the
+number in "Guardian ranks" above. Measured in a one-hour-a-day run: rank 2 on
+day 4, rank 3 not yet by day 10. The planned calendar (rank 2 on day 10, one rank
+every five days) is not reached by these numbers alone: rank 2 comes early and
+later ranks come slower. Raising the level limit per rank was tried and does not
+change the calendar. All numbers are placeholders, set from pacing runs with one
+seed and one play style. At 25% a floor, a decimal holds rock and guardian
+health to about floor 3,160 instead of the 4,750 given in docs/BIG_NUMBERS.md,
+still far past the planned 250 floors.
+
+## 2026-12-04: First run target
+
+`content/balance/targets.gd` now aims the first run at 45 to 90 minutes, in step
+with the pacing calendar in `tools/pacing.gd` and the owner brief of 2026-11-30.
+It replaces the 10 to 15 minute figure in the balance tools section of
+2026-12-01. No game number changed.
+
+Measured the same day with three seeds, one cycle, `basis=floor stall=7200
+hours=4`: the hands-off player reaches floor 30 in 67.7 minutes and the active
+player in 50.4, both inside the target. Under the default 10 minute stall limit
+every seed gives up at floor 27, mostly at a guardian, so the report shows the
+run as out. These runs are one continuous sitting, not a day of short sessions.
+
+## 2026-12-04: Sixteen hours away
+
+This replaces the time-away numbers in "2026-11-30: longer time away" above.
+
+- **Limit:** eight hours count from the start. Night shift and Lamp relays add
+  two hours each, Long watch three and the Night Lantern one, for sixteen hours
+  at most. All of it is earned in play; nothing is sold.
+- **Pace:** 75% of the counted time is played out, at the game's normal twenty
+  ticks a second (was half pace). Eight hours away play as six, sixteen as
+  twelve. Being away pays well, playing pays more. Idle Bastion Marks follow
+  the same credited time.
+- **Report:** the return screen shows the time away, the time credited and the
+  percent, and names the limit when it cut the absence short.
+- **Catch-up:** absences of more than ten minutes of play are worked out in
+  coarse steps: mining runs at a measured rate and the other systems skip to
+  their next event. Sixteen hours take a few seconds; the result stays within a
+  few percent of tick-by-tick play.
+- The cap (`offline_seconds`, `offline_seconds_most`) and the 75%
+  (`offline_percent`) are balance constants in `content/balance/progression.gd`.
+- **Chronicle:** every absence of a minute or more adds one line to the
+  Chronicle (the Records log that was called Run history): time away, time
+  credited, the percent and the main gains, for example "Away 16h00, 12h00
+  credited at 75%: +1.2m ore, +3.4k bars, +340 Cogs". Nothing is refined or
+  crafted for the player while away beyond what already runs on its own.

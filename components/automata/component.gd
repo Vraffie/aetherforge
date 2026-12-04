@@ -5,6 +5,7 @@ extends RefCounted
 # upgrade levels. The numbers are in content/balance/automata.gd.
 const AutomataBalance = preload("res://content/balance/automata.gd")
 const Content=preload("res://content/automata.gd")
+const Mine=preload("res://content/mine.gd")
 const Saved=preload("res://core/saved.gd")
 const RandomStream = preload("res://core/rng.gd")
 const MAX_COUNT=Content.MAX_COUNT
@@ -48,7 +49,8 @@ func prepare_floor(floor_number: int) -> void:
 func _choose(unit: int, nodes: Array[float], seed_value: int) -> bool:
 	var alive: Array[int] = []
 	var free: Array[int] = []
-	for index in range(nodes.size()):
+	var first := Mine.face_start(nodes)
+	for index in range(first, mini(nodes.size(), first + Mine.face_count)):
 		if nodes[index] <= 0:
 			continue
 		alive.append(index)
@@ -77,7 +79,8 @@ func work(unit: int, nodes: Array[float], seed_value: int, interval: int, effort
 	if unit<0 or unit>=_routes.size() or nodes.is_empty():return -1
 	var route: Dictionary = _routes[unit]
 	if route.target>=nodes.size():return -1
-	if route.target < 0 or nodes[route.target] <= 0:
+	var first := Mine.face_start(nodes)
+	if route.target < first or route.target >= first + Mine.face_count or nodes[route.target] <= 0:
 		if not _choose(unit,nodes,seed_value):
 			return -1
 		route = _routes[unit]
@@ -217,6 +220,9 @@ func routes()->Array[Dictionary]:return _routes.duplicate(true)
 
 func credit_cogs(amount:int)->void:
 	_cogs+=mini(amount,LIMIT-_cogs)
+# Whole-amount payment and refund room for shared recipe inputs; same stock as the shells' prices.
+func spend_cogs(amount:int)->bool:return _pay(amount)
+func cogs_room()->int:return LIMIT-_cogs
 func advance_clock(effort:int,interval:int)->void:
 	_ticks=(_ticks+effort)%interval
 func record_hits(unit:int,hit:Array)->void:
