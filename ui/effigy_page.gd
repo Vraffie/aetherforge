@@ -1,8 +1,10 @@
 extends VBoxContainer
 # The Effigies and Colossi screen: two menus, one for each. Read-only for now (nothing is bought
-# here yet); it shows each figure in its three tiers, what it gives and what it costs.
+# here yet). Each region has one grid of its Effigies, three across; an Effigy that is cast, tempered
+# or hallowed changes its own figure and lines. Pressing a card shows its costs.
 const Gates = preload("res://content/region_gates.gd")
 const EffigyArt = preload("res://art/effigy_art.gd")
+const Effigies = preload("res://content/region_effigies.gd")
 const Design = preload("res://ui/design.gd")
 const Palette = preload("res://art/palette.gd")
 
@@ -12,6 +14,7 @@ class Figure extends Control:
 	var region: int
 	var tier: int
 	var dim: bool
+	var plinth_name: String = ""
 
 	func _init(k: String, r: int, t: int, size_px: float, greyed: bool = false) -> void:
 		key = k
@@ -30,6 +33,14 @@ class Figure extends Control:
 			EffigyArt.draw_colossus(self, region, c, radius)
 		else:
 			EffigyArt.draw(self, key, region, tier, c, radius)
+		if plinth_name != "":
+			# The name sits in the plinth's slot, shrunk until it fits.
+			var font := get_theme_default_font()
+			var width := radius * 1.28
+			var points := int(radius * 0.19)
+			while points > 6 and font.get_string_size(plinth_name, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x > width:
+				points -= 1
+			draw_string(font, c + Vector2(-width / 2.0, radius * 0.83 + points * 0.36), plinth_name, HORIZONTAL_ALIGNMENT_CENTER, width, points, Palette.TEXT)
 		if dim:
 			draw_rect(Rect2(Vector2.ZERO, size), Color(0.07, 0.07, 0.09, 0.62))
 
@@ -39,10 +50,14 @@ var tabs: Dictionary = {}
 var body: VBoxContainer
 var dirty: bool = true
 var built: bool = false
+## Effigy key to its tier (0 cast, 1 tempered, 2 hallowed). Nothing is bought yet, so every one
+## shows as cast; buying only has to set a key here for that figure to change.
+var tiers: Dictionary = {}
+var chosen: String = ""
+var costs: Dictionary = {}
 
 func _init() -> void:
 	add_theme_constant_override("separation", Design.SPACE)
-	Design.line(self, "Effigies and Colossi", "title")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", Design.SPACE)
 	add_child(row)
@@ -84,32 +99,13 @@ func _rebuild() -> void:
 	else:
 		_colossi()
 
-## The name of an Effigy: a later world's own, or the Hollow's kind.
-static func name_of(key: String) -> String:
-	for w in Gates.WORLD_EFFIGIES:
-		if w.key == key:
-			return w.name
-	return "XP" if key == "xp" else key.capitalize()
+func tier_of(key: String) -> int:
+	return tiers.get(key, 0)
 
-static func text_of(key: String) -> String:
-	for w in Gates.WORLD_EFFIGIES:
-		if w.key == key:
-			return w.text
-	for k in Gates.EFFIGY_KINDS:
-		if k.key == key:
-			return k.text
-	return ""
-
-## The Effigy keys of a region, in the order they are bought.
-static func keys_of(region: int) -> Array[String]:
-	var out: Array[String] = []
-	if region == 0:
-		for k in Gates.EFFIGY_KINDS:
-			out.append(k.key)
-	for w in Gates.WORLD_EFFIGIES:
-		if w.region == region:
-			out.append(w.key)
-	return out
+func set_tier(key: String, tier: int) -> void:
+	tiers[key] = clampi(tier, 0, Gates.EFFIGY_TIERS.size() - 1)
+	dirty = true
+	_refresh()
 
 func _region_header(region: int, note: String) -> void:
 	var head := Design.line(body, "%s  (floors %d-%d)" % [_region_name(region), Gates.REGIONS[region].first, Gates.REGIONS[region].last], "section")
@@ -121,31 +117,73 @@ static func _region_name(region: int) -> String:
 	return Gates.REGIONS[region].name
 
 func _effigies() -> void:
-	Design.line(body, "Each world holds its own Effigies. Cast, tempered, then hallowed: every tier needs the whole world's set in the one before. Hallowed ones glow.", "detail")
+	costs = {}
+	Design.line(body, "Each world holds its own Effigies. Cast, tempered, then hallowed: every tier needs the whole world's set in the one before. Press one to see its costs.", "detail")
 	for region in range(Gates.MARKS.size()):
 		var open := Gates.effigies_open(region, deepest_region)
 		_region_header(region, "" if open else "Reach %s to open its Effigies." % _region_name(region))
-		var grid := Design.grid(body, 300.0, 3)
-		var keys := keys_of(region)
-		for nth in range(keys.size()):
-			grid.add_child(_effigy_card(keys[nth], region, nth, open))
+		# One grid to a row of three, so the costs of a pressed card open right under it.
+		var list := Effigies.effigies(region)
+		var grid: GridContainer
+		for nth in range(list.size()):
+			if nth % 3 == 0:
+				grid = GridContainer.new()
+				grid.columns = 3
+				grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				grid.add_theme_constant_override("h_separation", 6)
+				body.add_child(grid)
+				var detail := Design.line(body, "", "detail")
+				detail.visible = false
+				costs[Vector2i(region, nth / 3)] = detail
+			grid.add_child(_effigy_card(list[nth], region, nth, open))
+		for nth in range(list.size()):
+			if list[nth].key == chosen:
+				_show_costs(list[nth], region, nth)
 
-func _effigy_card(key: String, region: int, nth: int, open: bool) -> Control:
+func _effigy_card(effigy: Dictionary, region: int, nth: int, open: bool) -> Control:
+	var tier := tier_of(effigy.key)
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	var column := Design.stack(card)
-	var art := HBoxContainer.new()
-	art.alignment = BoxContainer.ALIGNMENT_CENTER
-	for tier in range(Gates.EFFIGY_TIERS.size()):
-		art.add_child(Figure.new(key, region, tier, 88.0, not open))
-	column.add_child(art)
-	Design.line(column, name_of(key), "section")
-	Design.line(column, "Hallowed: " + text_of(key) % Gates.effigy_percent(region, 2), "detail")
+	column.add_theme_constant_override("separation", 2)
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var figure := Figure.new(effigy.key, region, tier, 96.0, not open)
+	figure.plinth_name = effigy.name
+	column.add_child(figure)
+	var words: Array[String] = ["%s, %s" % [effigy.name, Gates.EFFIGY_TIERS[tier].key]]
+	words.append_array(Effigies.effects(region, nth, tier))
+	for i in range(words.size()):
+		var label := Design.line(column, words[i], "detail")
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_size_override("font_size", 12)
+		if i == 0:
+			label.add_theme_color_override("font_color", Palette.TEXT)
+	# A press is a release close to where it started, so dragging to scroll opens nothing.
+	var start := [Vector2.INF]
+	card.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				start[0] = event.global_position
+			elif start[0].distance_to(event.global_position) < 12.0:
+				press(effigy, region, nth))
+	return card
+
+## Opens the costs of an Effigy, or closes them if they are already open.
+func press(effigy: Dictionary, region: int, nth: int) -> void:
+	for label in costs.values():
+		label.visible = false
+	chosen = "" if chosen == effigy.key else effigy.key
+	if chosen != "":
+		_show_costs(effigy, region, nth)
+
+func _show_costs(effigy: Dictionary, region: int, nth: int) -> void:
 	var steps: Array[String] = []
 	for tier in range(Gates.EFFIGY_TIERS.size()):
-		steps.append("%s +%d%%  (%s ore)" % [Gates.EFFIGY_TIERS[tier].key.capitalize(), Gates.effigy_percent(region, tier), Gates.short_number(Gates.effigy_cost(region, tier, nth))])
-	Design.line(column, "\n".join(steps), "detail")
-	return card
+		steps.append("%s %s ore" % [Gates.EFFIGY_TIERS[tier].key.capitalize(), Gates.short_number(Gates.effigy_cost(region, tier, nth))])
+	var detail: Label = costs[Vector2i(region, nth / 3)]
+	detail.text = "%s: %s" % [effigy.name, ", ".join(steps)]
+	detail.visible = true
 
 func _colossi() -> void:
 	Design.line(body, "One Colossus for each world, built once. It opens when the world is entered and gates nothing; it costs as much as the world's whole Effigy set.", "detail")
