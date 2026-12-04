@@ -353,8 +353,9 @@ func view(context:Context) -> Dictionary:
 	sections.append({"title": "Drones and companion", "note": "One defense drone flies with a run; mining automatons stay in the mine.", "rows": rows})
 
 	rows = []
-	for tier_number in range(1, context.number("max_tier") + 1):
-		if context.list("best")[tier_number - 1] >= context.number("raid_last"):
+	var best: Array = context.list("best")
+	for tier_number in range(1, mini(context.number("max_tier"), best.size()) + 1):
+		if best[tier_number - 1] >= context.number("raid_last"):
 			rows.append({"title": "Raid tier %d" % tier_number, "text": "Waves %d to %d, an elite in every %d. Wins a card, a module and %d Marks." % [context.number("raid_first"), context.number("raid_last"), context.number("raid_elite"), Content.RAID_MARKS * tier_number],
 				"buttons": [_button("Raid", _seals > 0 and not context.flag("active"), "raid", str(tier_number))]})
 	if rows.is_empty():
