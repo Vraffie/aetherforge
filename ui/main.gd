@@ -880,6 +880,10 @@ func _build_bastion(page: VBoxContainer) -> void:
 	bastion_view = BastionView.new()
 	bastion_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(bastion_view)
+	# The arena is the point of this page: at least 40% of the window's height.
+	var fit := func() -> void: bastion_view.custom_minimum_size.y = maxf(BastionView.MIN_HEIGHT, 0.4 * get_viewport_rect().size.y)
+	fit.call()
+	get_viewport().size_changed.connect(fit)
 	var stats := _row(page)
 	var core := _column(_panel(stats))
 	core_label = Label.new()

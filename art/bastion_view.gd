@@ -13,9 +13,11 @@ var reduced_motion: bool = false:
 		reduced_motion = value
 		queue_redraw()
 var bastion
+var unit: float = 1.0 # Enemy scale: a bigger arena draws bigger bodies.
+const MIN_HEIGHT: float = 140.0
 
 func _init() -> void:
-	custom_minimum_size = Vector2(0, 140)
+	custom_minimum_size = Vector2(0, MIN_HEIGHT)
 	clip_contents = true
 
 func show_state(state) -> void:
@@ -33,7 +35,11 @@ func _draw() -> void:
 	if bastion == null or reach <= 40:
 		return
 	var core := reach * 0.24
+	unit = clampf(reach / 150.0, 1.0, 1.7)
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.VOID)
+	# The ground: a worn stone disc inside a raised rim, so the field reads as an arena.
+	draw_circle(center, reach + 4, Palette.SLATE.darkened(0.3))
+	draw_arc(center, reach + 4, 0, TAU, 96, Palette.STONE_LIGHT, 3.0, true)
 	for i in range(1, 4):
 		draw_arc(center, reach * i / 3.0, 0, TAU, 72, Color(Palette.EDGE, 0.3), 1.0, true)
 	# Fine detail: ring ticks, faint spokes and a dim halo around the platform.
@@ -55,7 +61,7 @@ func _draw() -> void:
 			for dead in bastion.fallen():
 				var age: float = float(bastion.clock() - dead.tick) / Bastion.EFFECT_TICKS
 				if age < 1.0:
-					_draw_burst(center + Vector2.from_angle(dead.angle) * ring_radius(dead.distance, core, reach), age, ENEMY_SIZE[dead.kind] / 13.0)
+					_draw_burst(center + Vector2.from_angle(dead.angle) * ring_radius(dead.distance, core, reach), age, ENEMY_SIZE[dead.kind] * unit / 13.0)
 	Shapes.draw(self, "bastion.turret", center, core * 0.6, 0, bastion.aim() if bastion.has_active_run() else -PI / 2)
 	# Core integrity and shield: arc length carries the value, colour is secondary.
 	var fraction := clampf(float(bastion.health()) / bastion.max_health(), 0.0, 1.0)
@@ -67,7 +73,7 @@ func _draw() -> void:
 
 # Elites and bosses differ by size and by one or two rings, not only colour.
 func _draw_enemy(at: Vector2, enemy: Dictionary) -> void:
-	var radius: float = ENEMY_SIZE[enemy.kind]
+	var radius: float = ENEMY_SIZE[enemy.kind] * unit
 	var tint: Color = KIND_TINT.get(enemy.kind, Color.WHITE)
 	Lit.halo(self, at + Vector2(0, radius * 0.5), radius * 1.1, Color.BLACK, 0.2) # Contact shadow.
 	Shapes.draw(self, "enemy.wraith", at, radius, 0, enemy.angle + PI, tint)
