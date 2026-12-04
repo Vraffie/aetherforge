@@ -1,4 +1,5 @@
 extends SceneTree
+const Game = preload("res://simulation/game.gd")
 # Real screens at phone/desktop widths; all saves are intercepted in memory.
 const Session = preload("res://domains/excavation_session.gd")
 const Screens = preload("res://domains/screens.gd")
@@ -37,6 +38,11 @@ func _run() -> void:
 			preload("res://tests/component_fixture.gd").prestige(s.prestige,{"reforges":2})
 			preload("res://tests/component_fixture.gd").mining(s.mining,{"automation_unlocked":true})
 			preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":30})
+			# The Tactics page with its Lab queue filled, so its rows are measured too.
+			preload("res://tests/component_fixture.gd").bastion(s.bastion,{"marks":5000,"best":[25,25,25,25,25,25,25,25,25,25]})
+			preload("res://tests/component_fixture.gd").tactics(s.tactics,{"cards":{"pierce":1}})
+			Game.new(s).act("tactics",{"op":"research","id":"lab_hull"})
+			Game.new(s).act("tactics",{"op":"research","id":"lab_ledger"})
 			preload("res://tests/component_fixture.gd").mining(s.mining,{"floor_number":24})
 			preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":10})
 			preload("res://tests/component_fixture.gd").chests(s, "rocks", 100)
@@ -61,6 +67,11 @@ func _run() -> void:
 				main._refresh()
 				await settle()
 				_check_layout("%s / %s / progressed %s" % [extent, main.tabs.get_tab_title(page), progressed])
+				if progressed and main._current_screen() == "tactics":
+					var found := false
+					for label in main.find_children("*", "Label", true, false):
+						found = found or (label.is_visible_in_tree() and label.text.begins_with("Queued, place 2"))
+					check(found, "%s / the Lab queue is on the Tactics page" % extent)
 			main.tabs.current_tab = Screens.IDS.find("reforge")
 			for view_button in [main.reforge_page.heirloom_tab, main.reforge_page.bench_tab, main.reforge_page.reforge_tab]:
 				view_button.pressed.emit()
