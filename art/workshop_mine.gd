@@ -93,4 +93,6 @@ func _draw_crew() -> void:
 			_polygon(PackedVector2Array([at+Vector2(side*r*0.1,r*0.1),at+Vector2(side*r*0.55,r*0.1),at+Vector2(side*r*0.75,r+step),at+Vector2(side*r*0.9,r*1.3+step),at+Vector2(side*r*0.1,r*1.3+step),at+Vector2(side*r*0.3,r*0.8)]),Palette.SLATE,Palette.STONE_LIGHT.darkened(0.2))
 		_polygon(PackedVector2Array([at+Vector2(r*0.45,-r*0.7),at+Vector2(r*1.1,-r*0.55),at+Vector2(r*1.25,r*0.2),at+Vector2(r*0.85,r*0.3)]),Palette.STONE,Palette.STONE_LIGHT)
 		_polygon(PackedVector2Array([at+Vector2(r*0.85,r*0.25),at+Vector2(r*1.4,r*0.2),at+Vector2(r*1.1,r*0.9)]),Palette.TEXT_DIM,Palette.STONE_LIGHT)
-		draw_line(at+Vector2(-r*0.2,-r*1.35),at+Vector2(r*0.25,-r*1.4),Palette.EMBER,1.5)
+		# A lit upper-left plane on the torso and a thicker ember visor give the body volume.
+		_polygon(PackedVector2Array([at+Vector2(-r*0.5,-r),at+Vector2(r*0.1,-r),at+Vector2(-r*0.05,r*0.05),at+Vector2(-r*0.6,r*0.25)]),Palette.STONE_LIGHT,Palette.STONE_LIGHT)
+		draw_line(at+Vector2(-r*0.2,-r*1.35),at+Vector2(r*0.25,-r*1.4),Palette.EMBER,3.0)
