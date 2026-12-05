@@ -25,6 +25,13 @@ func _initialize() -> void:
 	view.notification(CanvasItem.NOTIFICATION_DRAW)
 	if before != [run.health(), run.kills(), run.charge(), run.clock(), run.enemies()]:
 		failures.append("view changed the run")
+	# The floor is its own layer under the fight, so it is not redrawn every tick.
+	var ground: Control = view.get_child(0)
+	if not ground.show_behind_parent or ground.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+		failures.append("the floor covers the fight or takes its touches")
+	if [ground.anchor_left, ground.anchor_top, ground.anchor_right, ground.anchor_bottom] != [0.0, 0.0, 1.0, 1.0]:
+		failures.append("the floor does not follow the view's size")
+	ground.notification(CanvasItem.NOTIFICATION_DRAW)
 	# A shot records a crit and a split target, for the beam to draw.
 	var fixture = preload("res://tests/component_fixture.gd")
 	var armed = preload("res://simulation/world.gd").create_bastion()
