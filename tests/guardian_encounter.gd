@@ -168,6 +168,24 @@ func _run() -> void:
 	check(hall.defeated and hall.accent == Element.accent(0),"the hall's fires go out with a beaten guardian")
 	art.show_guardian(9,false)
 	check(not hall.defeated and hall.accent == Element.accent(9),"the hall takes the shown guardian's element")
+	# With a deep guardian open, the page also offers the rank fight instead.
+	view.art.show_guardian(0,false)
+	check(not view.choice_button.visible,"no choice before a deep guardian is open")
+	s.guardians.restore({"beaten":10,"dealt":"0","fight":0,"cooldown":0,"swing":0},30)
+	s.guardians.configure_open_floor(60)
+	view.open(s)
+	for extent in [Vector2i(360,640),Vector2i(360,800),Vector2i(375,667),Vector2i(412,915),Vector2i(768,1024),Vector2i(1280,720),Vector2i(1920,1080)]:
+		root.size = extent
+		main.size = Vector2(extent)
+		for pick in 2:
+			await settle()
+			var choice: Button = view.choice_button
+			check(choice.is_visible_in_tree() and choice.size.x >= 48 and choice.size.y >= 48,"choice touch target: %s" % extent)
+			check(view.frame.get_global_rect().encloses(choice.get_global_rect()),"choice inside the screen: %s" % extent)
+			check(view.scroll.size.y >= 150,"room for the facts beside the choice: %s / %s" % [extent,view.scroll.size])
+			var first: bool = s.guardians.rank_first()
+			choice.pressed.emit()
+			check(s.guardians.rank_first() != first and view.shown == s.guardians.target(),"the page turns to the picked fight: %s" % extent)
 	main.free()
 	for failure in failures.slice(0,40):
 		push_error(failure)

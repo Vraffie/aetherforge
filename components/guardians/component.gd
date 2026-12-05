@@ -32,6 +32,7 @@ var _cut: int = 0 # Armour taken away by what the player holds. Worked out, neve
 var _deep_dealt: float = 0.0 # Damage on the next guardian past the Hollow.
 var _last_won := Vector2i(-1, 0) # The last guardian beaten and its rank, this run only.
 var _open_floor: int = Mine.MAX_FLOOR # Last floor of the deepest open region. Set by the session, never saved.
+var _rank_first: bool = false # The player's choice: the next rank fight before the deep guardian.
 
 static func floor_of(index: int) -> int:
 	return Content.floor_of(index)
@@ -51,7 +52,26 @@ func ceiling() -> int:
 
 # Whether the next guardian stands past the Hollow, in an open region.
 func deep() -> bool:
+	return _deep_open() and not rank_first()
+
+func _deep_open() -> bool:
 	return _beaten >= COUNT and _beaten < TOTAL and floor_of(_beaten) <= _open_floor
+
+# True while a deep guardian and a rank fight both stand, so the player may pick.
+func choosing() -> bool:
+	return _deep_open() and _ranked < RANKED_MOST
+
+func rank_first() -> bool:
+	return _rank_first and choosing()
+
+# Picks the rank fight or the deep guardian. Each keeps its own damage; a running
+# fight has to end first.
+func prefer_rank(on: bool) -> bool:
+	if not choosing() or on == _rank_first or _fight > 0:
+		return false
+	_rank_first = on
+	_swing = 0
+	return true
 
 func all_beaten() -> bool:
 	return _beaten >= COUNT
@@ -67,7 +87,11 @@ func target() -> int:
 	return COUNT - 1 if done() else _ranked % COUNT
 
 func target_rank() -> int:
-	return 1 if _beaten < COUNT or deep() else mini(RANK_MAX, 2 + _ranked / COUNT)
+	return 1 if _beaten < COUNT or deep() else next_rank()
+
+# The rank of the next rank fight, once all ten have been beaten.
+func next_rank() -> int:
+	return mini(RANK_MAX, 2 + _ranked / COUNT)
 
 # Times all ten have been beaten.
 func rank() -> int:
@@ -192,6 +216,8 @@ func encode() -> Dictionary:
 		saved["ranked"] = _ranked
 	if _deep_dealt > 0:
 		saved["deep_dealt"] = Large.to_text(_deep_dealt)
+	if _rank_first:
+		saved["rank_first"] = true
 	return saved
 
 static func _whole(value: Variant, high: int) -> bool:
@@ -203,6 +229,8 @@ func restore(saved: Variant, deepest: int) -> bool:
 			_beaten = int(saved.beaten)
 		if _beaten >= COUNT and _whole(saved.get("ranked"), RANKED_MOST):
 			_ranked = int(saved.ranked)
+		# Read before the damage: it decides which guardian "dealt" is checked against.
+		_rank_first = _beaten >= COUNT and saved.get("rank_first") is bool and saved.rank_first
 		if saved.has("dealt"):
 			var hurt := Large.from_text(saved.dealt)
 			readable = hurt >= 0

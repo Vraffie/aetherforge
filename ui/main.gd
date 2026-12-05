@@ -336,6 +336,9 @@ func _build_ui() -> void:
 		# Looking at another guardian must never redirect a challenge to the next one.
 		if guardian_screen.shown == session.guardians.target():
 			_do("challenge_guardian"))
+	guardian_screen.rank_choice_requested.connect(func(on: bool):
+		_do("prefer_rank_fight", {"on": on})
+		guardian_screen.look_at_target())
 	add_child(guardian_screen)
 	market_page = MarketPage.new()
 	_tab(tabs, "Market").add_child(market_page)
