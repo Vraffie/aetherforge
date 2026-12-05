@@ -356,11 +356,14 @@ func reset_grid()->void:
 func reset_damage(value:int)->void:_damage=value
 func reset_respawn()->void:_respawn_ticks=0
 func reset_auto_ticks()->void:_auto_ticks=0
+func reset_scald()->void:
+	_scald_rocks=0
+	_scald_ticks=0
 func reset_transient_levels()->void:
 	for id in Content.RESET_LEVELS:_levels[id]=0
 func unlocked()->bool:return true
 func reforge_policy()->Dictionary:
-	return {"reset":["grid","damage","respawn_ticks","auto_ticks"],"reset_levels":Content.RESET_LEVELS.duplicate(),"kept":["crit","auto_enabled","automation_unlocked"],"kept_levels":["edge","seams","bellows"]}
+	return {"reset":["grid","damage","respawn_ticks","auto_ticks","scald"],"reset_levels":Content.RESET_LEVELS.duplicate(),"kept":["crit","auto_enabled","automation_unlocked"],"kept_levels":["edge","seams","bellows"]}
 func encode()->Dictionary:
 	return {"crit":{"rolls":str(_crit.rolls),"dry":_crit.dry},"levels":_levels.merged({"feeder":0}),"automation_unlocked":_automation_unlocked,"damage":_damage,"auto":_auto_enabled,"auto_ticks":_auto_ticks,"ore_fraction":_ore_fraction,"floor":_floor_number,"nodes":_nodes.map(Large.to_text),"ores":_ores.map(func(value:int)->String:return str(value)),"deepest":_deepest,"repeat":_repeating,"respawn_ticks":_respawn_ticks}
 # Restore fragments are invoked at the old aggregate codec points; validation and
@@ -449,13 +452,14 @@ func restore(saved:Variant,context:Context,version:int=7)->bool:
 	return true
 # Optional: saves from before Emberdeep's Scald, or with nothing pending, have no entry.
 # The session saves it only when something is pending; a bad entry is refused here.
-func restore_scald(saved:Variant)->bool:
+# Values past one vent (more rocks than lead to a vent, a longer pause) are cut to it.
+func restore_scald(saved:Variant,most_rocks:int=999,most_ticks:int=9999)->bool:
 	_scald_rocks=0
 	_scald_ticks=0
 	if saved==null:return true
 	if not saved is Array or saved.size()!=2:return false
-	var rocks:=Saved.cut(saved[0],0,999)
-	var ticks:=Saved.cut(saved[1],0,9999)
+	var rocks:=Saved.cut(saved[0],0,most_rocks)
+	var ticks:=Saved.cut(saved[1],0,most_ticks)
 	if rocks<0 or ticks<0:return false
 	_scald_rocks=rocks
 	_scald_ticks=ticks
