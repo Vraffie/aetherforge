@@ -1099,7 +1099,7 @@ func _refresh_context() -> void:
 		"forge": "Materials & alloys", "guardians": "%d of %d beaten" % [session.guardians.beaten(), Guardians.COUNT], "market": "%s Gold · sell ore and improve your tools" % Design.full(session.market.balance()),
 		"research": "Permanent discoveries · one active project", "automatons": "%s Cogs · your mining crew" % Design.full(session.automata.cogs()),
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
-		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%s Temper · start stronger" % Design.full(session.prestige.temper()),
+		"lodes": "%s Lode · permanent mining upgrades" % Design.full(session.lodes.count("held")), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%s Temper · start stronger" % Design.full(session.prestige.temper()),
 		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout().targeting, "settings": "Display, saving & help", "effigies": "Iron figures and the great works of each world", "": "Discoveries & navigation",
 		"tools": "Equipment, the guardian and getting started", "finds": "Caches, coffers and geodes", "crew": "Your mining crew"}
 	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))
@@ -1306,7 +1306,7 @@ func _refresh_bastion() -> void:
 			note = "Last run, tier %d: %d waves cleared, %d destroyed, +%d Marks, +%d %s." % [result.tier, result.cleared, result.kills, result.marks, result.bars, Materials.item_name(0, result.bars)]
 	run_note.text = note
 	run_note.visible = note != ""
-	var report: Array[String] = bastion.report_lines()
+	var report: Array[String] = bastion.report_lines(Design.amount)
 	report_note.text = "Battle report\n" + "\n".join(report)
 	report_note.visible = not report.is_empty()
 	core_bar.max_value = bastion.max_health()

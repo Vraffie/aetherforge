@@ -446,7 +446,7 @@ func restore(saved: Variant) -> void:
 				_lab.append(id)
 		if not _lab.is_empty():
 			# The time left belongs to the saved first study; any other first study starts from the top.
-			var left: Variant = lab.get("left") if lab.queue[0] == _lab[0] else Content.research(_lab[0]).ticks
+			var left: Variant = lab.get("left") if lab.queue[0] is String and lab.queue[0] == _lab[0] else Content.research(_lab[0]).ticks
 			_lab_left = clampi(int(left) if (left is int or left is float) else 0, 1, Content.research(_lab[0]).ticks)
 	_loadout = _parse_loadout(saved.get("loadout"))
 	var kept: Variant = saved.get("presets")

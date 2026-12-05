@@ -62,6 +62,17 @@ func _run() -> void:
 		for button in [page.start_button,page.lower_button,page.higher_button,page.wait_button]:
 			if button.custom_minimum_size.y<48:
 				failures.append("level-based Reforge target is below 48 logical px")
+	# A section's own screen turned wide: the panel beside the mine takes it over.
+	for id in ["tools", "finds", "crew"]:
+		root.size=Vector2i(1080,2400)
+		for i in range(8): await process_frame
+		main._workshop_screen(id)
+		for i in range(4): await process_frame
+		root.size=Vector2i(2360,1640)
+		for i in range(8): await process_frame
+		var view: Control = main.workshop.get(id + "_view")
+		if main._current_screen() != "excavation" or not view.is_visible_in_tree():
+			failures.append("%s is blank after the window widens" % id)
 	main.free()
 	for failure in failures:
 		push_error(failure)

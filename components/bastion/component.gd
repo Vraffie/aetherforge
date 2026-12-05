@@ -117,7 +117,10 @@ static func _short(amount: int) -> String:
 	return str(amount) if step == 0 else "%.1f%s" % [value, units[step]]
 
 # The battle report as text lines: of the run now, or else of the last one that ended.
-func report_lines()->Array[String]:
+# `write` writes a number the way the caller's screens do.
+func report_lines(write: Callable = Callable())->Array[String]:
+	if not write.is_valid():
+		write = _short
 	var counts: Dictionary = _model.report if has_active_run() else _model.summary.get("report", {})
 	var out: Array[String] = []
 	var dealt := 0
@@ -130,7 +133,7 @@ func report_lines()->Array[String]:
 		var amount: int = counts.get("dealt." + name, 0)
 		if amount > 0:
 			parts.append("%s %d%%" % [name, 100 * amount / dealt])
-	out.append("Damage dealt %s: %s." % [_short(dealt), ", ".join(parts)])
+	out.append("Damage dealt %s: %s." % [write.call(dealt), ", ".join(parts)])
 	var harm := 0
 	var worst := ""
 	for kind in _model.KINDS:
@@ -139,7 +142,7 @@ func report_lines()->Array[String]:
 		if worst == "" or amount > counts.get("taken." + worst, 0):
 			worst = kind
 	if harm > 0:
-		out.append("Core lost %s, most to %s (%d%%). The shield soaked %s." % [_short(harm), worst, 100 * counts.get("taken." + worst, 0) / harm, _short(counts.get("defense.shield", 0))])
+		out.append("Core lost %s, most to %s (%d%%). The shield soaked %s." % [write.call(harm), worst, 100 * counts.get("taken." + worst, 0) / harm, write.call(counts.get("defense.shield", 0))])
 	var slain: Array[String] = []
 	for kind in _model.KINDS:
 		if counts.get("slain." + kind, 0) > 0:
@@ -148,7 +151,7 @@ func report_lines()->Array[String]:
 	var charge := 0
 	for name in _model.Content.REPORT_CHARGE:
 		charge += counts.get("charge." + name, 0)
-	out.append("Charge earned %s: kills %s, wave bounty %s, interest %s." % [_short(charge / 100), _short(counts.get("charge.kills", 0) / 100), _short(counts.get("charge.bounty", 0) / 100), _short(counts.get("charge.interest", 0) / 100)])
+	out.append("Charge earned %s: kills %s, wave bounty %s, interest %s." % [write.call(charge / 100), write.call(counts.get("charge.kills", 0) / 100), write.call(counts.get("charge.bounty", 0) / 100), write.call(counts.get("charge.interest", 0) / 100)])
 	if counts.get("defense.hound", 0) > 0:
 		out.append("The hound caught %d strikes." % counts["defense.hound"])
 	if counts.get("defense.wall", 0) > 0:
