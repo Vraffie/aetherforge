@@ -1,7 +1,8 @@
 extends Control
 ## Pure polygon geometry, no raster assets. A living guardian breathes, and wears and
 ## gives off its element (guardian_element.gd).
-## A beaten one is still, and Reduced motion holds a single frame.
+## A beaten one is still, and Reduced motion holds a single frame. A thumbnail is
+## a small still figure with no hall behind it and nothing in the air.
 ## The roster increases silhouette height/mass monotonically at a shared scale.
 const P = preload("res://art/palette.gd")
 const Roster = preload("res://content/guardian_roster.gd")
@@ -26,18 +27,24 @@ var reduced_motion: bool = false:
 var clock: float = 0.0
 var flash: float = 0.0 # 1 right after a hit, fades out. Reduced motion fades slower.
 var _since_frame: float = 0.0
-var _ground: Ground
+var _ground: Ground # Stays null in a thumbnail.
+var thumbnail: bool = false
 
-func _init() -> void:
+func _init(small: bool = false) -> void:
+	thumbnail = small
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
+	if thumbnail:
+		custom_minimum_size = Vector2(96, 96)
+		set_process(false)
+		return
 	custom_minimum_size = Vector2(0, 160)
 	_ground = Ground.new()
 	add_child(_ground)
 	_ground.show_hall(Element.accent(guardian), defeated)
 
 func moving() -> bool:
-	return not reduced_motion and not defeated and is_visible_in_tree()
+	return not thumbnail and not reduced_motion and not defeated and is_visible_in_tree()
 
 func _process(delta: float) -> void:
 	if flash > 0.0:
@@ -59,7 +66,8 @@ func show_guardian(index: int, cleared: bool = false, damage: float = 0.0) -> vo
 	guardian = clampi(index, 0, Roster.COUNT-1)
 	defeated = cleared
 	injury = clampf(damage, 0, 1)
-	_ground.show_hall(Element.accent(guardian), defeated)
+	if _ground != null:
+		_ground.show_hall(Element.accent(guardian), defeated)
 	queue_redraw()
 
 # Each part is a convex polygon in a normalized, shared design space.
@@ -264,13 +272,22 @@ func _draw() -> void:
 	if defeated:
 		colors = [P.NAVY,P.LOCKED,P.TEXT_DIM]
 		accent = P.TEXT_DIM
-	var time := STILL_TIME if reduced_motion or defeated else clock
-	var breath := 0.0 if reduced_motion or defeated else (0.5-0.5*cos(time*TAU/BREATH_SECONDS))*BREATH
+	var still := reduced_motion or defeated or thumbnail
+	var time := STILL_TIME if still else clock
+	var breath := 0.0 if still else (0.5-0.5*cos(time*TAU/BREATH_SECONDS))*BREATH
 	var parts := grown(guardian)
 	var reach := (0.85+float(guardian)/(Roster.COUNT-1)*1.05)*0.5
+	if thumbnail:
+		# The roster's shared scale makes the early ones tiny, so a thumbnail fits its own outline.
+		var bounds := Rect2(parts[0].points[0],Vector2.ZERO)
+		for part in parts:
+			for point in part.points:
+				bounds = bounds.expand(point)
+		extent = minf(size.x/bounds.size.x,size.y/bounds.size.y)*0.82
+		center = size*0.5-bounds.get_center()*extent
 	var spots := Element.anchors(guardian,parts)
 	var feet := maxf(spots[5].y,spots[6].y)
-	if not defeated:
+	if not defeated and not thumbnail:
 		_motes(item,theme_kind,spots,center,extent,reach,accent,time,false)
 	# A soft ground shadow under the feet, pushed away from the light.
 	var base := center+Vector2(0.0,feet*extent)
@@ -308,7 +325,7 @@ func _draw() -> void:
 		Element.growths(self,item,risen,center,extent,accent,P.LOCKED)
 	else:
 		Element.theme_growths(self,theme_kind,Element.step_of(guardian),risen,center,extent,reach,accent,P.LOCKED)
-	if not defeated:
+	if not defeated and not thumbnail:
 		_motes(item,theme_kind,risen,center,extent,reach,accent,time,true)
 	if injury > 0 and not defeated:
 		# Persistent damage has static feedback, also under Reduced motion.

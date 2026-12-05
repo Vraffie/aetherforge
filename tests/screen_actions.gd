@@ -565,6 +565,7 @@ func _guardian_panel() -> void:
 	var ladder = main.guardians_page
 	check(ladder.next_title.text == "Next: Ledger Golem · floor 6" and ladder.next_opens.text == "Opens: The Market\nRaises the level limit from 10 to 15.", ladder.next_title.text)
 	check(ladder.behind[0].visible and not ladder.behind[1].visible and ladder.ahead[2].visible and not ladder.ahead[1].visible, "the ladder shows what is behind and ahead")
+	check(ladder.behind_cards[0].visible and not ladder.behind_cards[1].visible and ladder.ahead_cards[2].visible and not ladder.ahead_cards[1].visible, "no empty guardian card is left showing")
 	main._open_screen("excavation")
 	preload("res://tests/component_fixture.gd").guardians(fresh.guardians,{"beaten":9})
 	preload("res://tests/component_fixture.gd").mining(fresh.mining,{"floor_number":30})

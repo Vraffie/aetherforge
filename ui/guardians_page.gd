@@ -9,6 +9,7 @@ const PlayerLevel = preload("res://domains/player_level.gd")
 const Design = preload("res://ui/design.gd")
 const Palette = preload("res://art/palette.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
+const Portrait = preload("res://art/guardian_portrait.gd")
 signal open_requested
 var open_button: Button
 var summary_label: Label
@@ -21,6 +22,8 @@ var ahead_heading: Label
 var beaten_heading: Label
 var ahead: Array[Label] = [] # One per guardian, shown while it is beyond the next.
 var behind: Array[Label] = [] # One per guardian, shown once it is beaten.
+var ahead_cards: Array[PanelContainer] = [] # The cards that hold the rows above.
+var behind_cards: Array[PanelContainer] = []
 
 func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -37,13 +40,30 @@ func _init() -> void:
 	next_pays = Design.line(card, "", "detail")
 	open_button = Design.button(self, "Open guardian screen", func(): open_requested.emit(), "PrimaryButton")
 	ahead_heading = Design.line(self, "Further down", "section")
-	_rows(ahead)
+	_rows(ahead, ahead_cards)
 	beaten_heading = Design.line(self, "Beaten", "section")
-	_rows(behind)
+	_rows(behind, behind_cards)
 
-func _rows(rows: Array[Label]) -> void:
+# A card per guardian: its figure beside what it opens.
+func _rows(rows: Array[Label], cards: Array[PanelContainer]) -> void:
+	var list := Design.grid(self)
 	for i in range(Guardians.COUNT):
-		rows.append(Design.line(self, "", "detail"))
+		var card := PanelContainer.new()
+		card.mouse_filter = Control.MOUSE_FILTER_PASS # A drag on a card still scrolls the page.
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_child(card)
+		var held := HBoxContainer.new()
+		held.add_theme_constant_override("separation", Design.SPACE)
+		card.add_child(held)
+		var figure := Portrait.new(true)
+		figure.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		figure.show_guardian(i)
+		held.add_child(figure)
+		var text := Design.line(held, "", "detail")
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		rows.append(text)
+		cards.append(card)
 
 func show_state(s) -> void:
 	var guardians = s.guardians
@@ -74,8 +94,10 @@ func show_state(s) -> void:
 	for i in range(Guardians.COUNT):
 		var name_line := "%s · floor %d" % [Ladder.title(i), Guardians.floor_of(i)]
 		ahead[i].visible = i > beaten
+		ahead_cards[i].visible = ahead[i].visible
 		ahead[i].text = "%s\nOpens: %s\nLevel limit %d" % [name_line, Ladder.RUNGS[i].gives, PlayerLevel.limit(i + 1)]
 		behind[i].visible = i < beaten
+		behind_cards[i].visible = behind[i].visible
 		behind[i].text = "%s\nOpened: %s" % [name_line, Ladder.RUNGS[i].gives]
 		if guardians.rank_of(i) > 1:
 			behind[i].text += "\nBeaten up to rank %d" % guardians.rank_of(i)
