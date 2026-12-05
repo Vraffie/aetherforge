@@ -132,7 +132,7 @@ func _cycle(s) -> Dictionary:
 	return {
 		"cycle_time": span(statistics.cycle_played / TICKS_PER_SECOND), "cycle_floor": str(s.mining.floor_number()),
 		"cycle_deepest": of(s.mining.deepest(), Gates.LAST_FLOOR), "cycle_level": str(s.player_level()),
-		"cycle_rocks": str(spent.rocks), "cycle_ore": str(spent.ore), "cycle_bars": str(spent.bars), "cycle_temper": temper,
+		"cycle_rocks": Design.full(spent.rocks), "cycle_ore": Design.full(spent.ore), "cycle_bars": Design.full(spent.bars), "cycle_temper": temper,
 	}
 
 func show_state(s) -> void:
@@ -161,16 +161,16 @@ func show_state(s) -> void:
 		# The clock runs at twenty ticks a second; time away is credited in the same ticks.
 		"played": span((s.clock.total() - s.clock.away()) / TICKS_PER_SECOND), "away": span(s.clock.away() / TICKS_PER_SECOND),
 		"floor": of(s.best_floor(), Gates.LAST_FLOOR), "level": str(s.best_level()), "guardians": of(s.guardians.beaten(), Guardians.TOTAL),
-		"rocks": str(s.chests.count("rocks")), "ore": str(statistics.ore), "bars": str(statistics.bars), "veins": str(s.veins.count("found")), "kegs": str(s.kegs.count("thrown")),
+		"rocks": Design.full(s.chests.count("rocks")), "ore": Design.full(statistics.ore), "bars": Design.full(statistics.bars), "veins": str(s.veins.count("found")), "kegs": str(s.kegs.count("thrown")),
 		"caches": str(s.chests.count("caches")), "coffers": str(s.chests.count("coffers")), "geodes": "%d, %d opened" % [s.geodes.count("found"), s.geodes.count("opened")],
 		"skills": of(s.skills.size(), SkillTree.SKILLS.size()), "research": of(s.research.state_view().done.size(), Research.PROJECTS.size()),
-		"automata": of(s.automata.count(), Swarm.MAX_COUNT), "cogs": str(statistics.cogs),
+		"automata": of(s.automata.count(), Swarm.MAX_COUNT), "cogs": Design.full(statistics.cogs),
 		"wave": "None yet" if tier == 0 else "Tier %d, wave %d" % [tier, wave], "tiers": of(s.bastion.unlocked_tier(), s.bastion.MAX_TIER),
-		"waves": str(s.bastion.cleared_waves()), "runs": str(s.bastion.run_serial()), "marks": str(statistics.marks),
+		"waves": str(s.bastion.cleared_waves()), "runs": str(s.bastion.run_serial()), "marks": Design.full(statistics.marks),
 		"feats": of(goals.state_view().feats.size(), Goals.ACHIEVEMENTS.size()), "trials": of(goals.state_view().passed.size(), Goals.TRIALS.size()), "mastery": of(mastered, steps),
 		"tasks": str(goals.measure(s, "tasks")), "contracts": str(goals.state_view().contracts), "finds": of(finds, items),
 		"reforges": str(s.prestige.reforges()), "heirlooms": str(s.prestige.heirlooms().size() + s.prestige.great_heirlooms().size() + s.prestige.tier_heirlooms().size()),
-		"temper_earned": str(statistics.temper), "temper_best": "None yet" if statistics.best_temper == 0 else str(statistics.best_temper),
+		"temper_earned": Design.full(statistics.temper), "temper_best": "None yet" if statistics.best_temper == 0 else str(statistics.best_temper),
 		"fastest": "None yet" if statistics.fastest == 0 else span(statistics.fastest / TICKS_PER_SECOND),
 		"temper": str(Heirlooms.spent(s.prestige.heirlooms()) + Heirlooms.great_spent(s.prestige.great_heirlooms()) + Heirlooms.tier_spent(s.prestige.tier_heirlooms()) + s.bench.spent()),
 	})
