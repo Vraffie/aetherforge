@@ -838,6 +838,7 @@ func _cultivation() -> void:
 	var page = main.venture_pages.cultivation
 	await _settle()
 	check(main._current_screen() == "cultivation" and page.is_visible_in_tree(), "Cultivation opens")
+	check(_row_art(page).has("crop.embercap") and _row_art(page).has("crop.sunthread"), "every culture row shows its art: %s" % [_row_art(page)])
 	_venture_button(page, "Cultures", "Embercap").pressed.emit()
 	check(farm.state_view().plots[0].get("crop") == "embercap" and saved() == 1, "planting saves")
 	check(_venture_button(page, "Cultures", "Embercap").disabled, "no free plot to plant in")
@@ -901,6 +902,14 @@ func _cultivation() -> void:
 		check(not button.visible or button.size.y >= 48, "cultivation target: " + button.text)
 	_restore_session(shown)
 
+func _row_art(page) -> Array:
+	var art: Array = []
+	for section in page.sections:
+		for row in section.rows:
+			if row.icon.is_visible_in_tree():
+				art.append(row.icon.id)
+	return art
+
 func _provisions() -> void:
 	var shown = main.session
 	var s = _farm_session(30)
@@ -909,6 +918,8 @@ func _provisions() -> void:
 	main._open_screen("provisions")
 	var page = main.venture_pages.provisions
 	await _settle()
+	for art: String in ["item.meal", "item.tonic", "item.flask"]:
+		check(_row_art(page).has(art), "provision rows show " + art)
 	var craft := _venture_button(page, "Meals", "Embercap ration")
 	craft.pressed.emit()
 	check(farm.state_view().queue.size() == 1 and farm.crop_held("embercap") == 16 and saved() == 1, "crafting saves")

@@ -7,6 +7,9 @@ extends VBoxContainer
 signal action_requested(action: String, args: Dictionary)
 const Design = preload("res://ui/design.gd")
 const Palette = preload("res://art/palette.gd")
+const Icon = preload("res://art/icon.gd")
+const Farm = preload("res://content/farm.gd")
+const FARM_SCREENS: Array = ["cultivation", "provisions"]
 var screen: String
 var intro: Label
 var body: VBoxContainer
@@ -50,10 +53,17 @@ func _add_row(section: Dictionary) -> void:
 	section.grid.add_child(panel)
 	var card := Design.stack(panel)
 	card.add_theme_constant_override("separation", 4)
-	var title := Design.line(card)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", Design.SPACE)
+	card.add_child(head)
+	var icon := Icon.new("", 44.0) # Shown only for a row that names its art.
+	icon.visible = false
+	head.add_child(icon)
+	var title := Design.line(head)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_color", Palette.AMBER)
 	var text := Design.line(card, "", "detail")
-	section.rows.append({"panel": panel, "card": card, "title": title, "text": text, "buttons": []})
+	section.rows.append({"panel": panel, "card": card, "icon": icon, "title": title, "text": text, "buttons": []})
 
 func _show_section(section: Dictionary, data: Dictionary) -> void:
 	section.title.text = data.title
@@ -72,6 +82,7 @@ func _show_section(section: Dictionary, data: Dictionary) -> void:
 func _show_row(row: Dictionary, data: Dictionary, place: String) -> void:
 	row.title.text = data.title
 	row.text.text = data.text
+	_show_icon(row.icon, art_for(screen, data.title), data.buttons.is_empty())
 	while row.buttons.size() < data.buttons.size():
 		var made := Design.button(row.card, "", func(): pass)
 		made.pressed.connect(_press.bind(made))
@@ -93,6 +104,29 @@ func _show_row(row: Dictionary, data: Dictionary, place: String) -> void:
 		if wanted.enabled and _waiting(button):
 			_armed_shown = true
 		_face(button)
+
+# The art a row's title names: a crop, or a meal, tonic or flask. Chosen here so
+# the engine's description stays words and actions only.
+static func art_for(screen_id: String, title: String) -> String:
+	if not FARM_SCREENS.has(screen_id):
+		return ""
+	for part: String in title.split(" · "):
+		var words := part.trim_suffix(", ripe")
+		for entry: Dictionary in Farm.CROPS:
+			if entry.title == words:
+				return "crop." + entry.id
+		for entry: Dictionary in Farm.ITEMS:
+			if entry.title == words:
+				return "item." + entry.slot
+	return ""
+
+# A row with nothing to press shows its art faded; its words say why.
+func _show_icon(icon: Control, art: String, faded: bool) -> void:
+	icon.visible = art != ""
+	icon.modulate.a = 0.45 if faded else 1.0
+	if icon.id != art:
+		icon.id = art
+		icon.queue_redraw()
 
 func _waiting(button: Button) -> bool:
 	return not armed.is_empty() and button.has_meta("call") and button.get_meta("key") == armed
