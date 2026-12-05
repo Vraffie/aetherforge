@@ -1,5 +1,6 @@
 extends SceneTree
 # The Settings screen: choices kept on the device, and the state of the save.
+const ContentCard = preload("res://ui/content_card.gd")
 const Preferences = preload("res://persistence/preferences.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const Envelope = preload("res://persistence/save_envelope.gd")
@@ -66,6 +67,10 @@ func _screen() -> void:
 	check(Preferences.read().reduced_motion, "the choice is written")
 	for control in [page.motion_toggle, page.save_button, page.guide_toggle, page.dev_button]:
 		check(control.custom_minimum_size.y >= 48, "touch targets")
+		var holder: Node = control
+		while holder != null and not holder is ContentCard:
+			holder = holder.get_parent()
+		check(holder != null, "every choice sits on a card")
 	main._save()
 	check(not main.save_failed and page.save_label.text == "Saved just now." and not main.save_retry.visible, "a save is reported: " + page.save_label.text)
 	page.save_button.pressed.emit()
