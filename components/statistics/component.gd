@@ -50,8 +50,10 @@ func record_reforge(gain: int, facts: Dictionary, floor_value: int, level_value:
 	add("temper",gain)
 	_state.best_temper=maxi(_state.best_temper,gain)
 	if _state.cycle_known:
-		var played := cycle_played(facts)
-		if played>0 and (_state.fastest==0 or played<_state.fastest): _state.fastest=played
+		# Judged on all of the cycle's time, away included: floors and levels
+		# gained away belong to the cycle, so a short return would look fast.
+		var spent: int = this_cycle(facts).ticks
+		if spent>0 and (_state.fastest==0 or spent<_state.fastest): _state.fastest=spent
 	_state.cycle=_now(facts)
 	_state.cycle_known=true
 	_unstarted=false

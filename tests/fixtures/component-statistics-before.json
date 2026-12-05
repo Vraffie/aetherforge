@@ -83,7 +83,7 @@
 				{
 					"away": 300.0,
 					"label": "reforged",
-					"sha256": "73fe7dc3c64a81a1b918b80ea8677c88e8866f7c5f679e25ac2fbd1cd4f34194",
+					"sha256": "9de6ff23139bcb26c52b1fdfacb5902e55575cab099f1e7064165e15840cc454",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,
@@ -98,7 +98,7 @@
 							"ticks": "3267"
 						},
 						"cycle_known": true,
-						"fastest": "2167",
+						"fastest": "2267",
 						"marks": "11",
 						"ore": "41",
 						"temper": "32"
@@ -108,7 +108,7 @@
 				{
 					"away": 1200.0,
 					"label": "away",
-					"sha256": "f5fef4318a8f74ca800893be63f636a6a6e0c9fca162adf3c634d5e5e5d53e78",
+					"sha256": "2c401318006351d8134282b9e809cbefbdc3db6f77fd2f47b1e91ce02e21bacb",
 					"stats": {
 						"bars": "100",
 						"best_floor": 24.0,
@@ -123,7 +123,7 @@
 							"ticks": "3267"
 						},
 						"cycle_known": true,
-						"fastest": "2167",
+						"fastest": "2267",
 						"marks": "11",
 						"ore": "42",
 						"temper": "32"
