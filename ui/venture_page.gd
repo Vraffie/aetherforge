@@ -117,6 +117,8 @@ static func art_for(screen_id: String, title: String) -> String:
 		return ""
 	for part: String in parts:
 		var words := part.trim_suffix(", ripe")
+		for slot: Dictionary in Farm.SLOTS:
+			words = words.trim_prefix(slot.one + ": ") # "Working now" names the slot first.
 		for entry: Dictionary in Farm.CROPS:
 			if entry.title == words:
 				return "crop." + entry.id
