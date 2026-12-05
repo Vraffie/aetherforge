@@ -368,6 +368,27 @@ static func reward(index: int) -> Dictionary:
 		"gives": gives, "step": STEP_BY_REGION[r]}
 
 const LAST_FORGE_END: int = 249
+const GUARDIANS: int = LAST_FORGE_END / 3  # guardians on the game's floors, the last on floor 249
+
+## A region's guardian roles in order: the guardian (0-based) that grants each, its floor and
+## what it gives. The Hollow's ten keep their ladder rewards, so they give the role's text.
+static func roles(region_index: int) -> Array[Dictionary]:
+	var slots: Array = LAST_FORGE_SLOTS if region_index == REGIONS.size() - 1 else range(ROLES.size())
+	var out: Array[Dictionary] = []
+	for n in range(slots.size()):
+		var index: int = region_index * 10 + n
+		var role: Dictionary = ROLES[slots[n]]
+		var given: Dictionary = reward(index)
+		out.append({"guardian": index, "floor": floor_of_guardian(index), "slot": slots[n], "key": role.key, "main": role.main,
+			"gives": given.get("gives", role.text)})
+	return out
+
+## The Hazard of a deep floor by its short name, and "" on a floor without one.
+static func hazard_name(floor_number: int) -> String:
+	if not is_deep(floor_number):
+		return ""
+	var text: String = REGIONS[region_index_of_floor(floor_number)].hazard
+	return text.get_slice(":", 0) if text.contains(":") else text
 
 ## Quarters of a region's Pressure taken off after beating this many of the game's guardians.
 static func quarters_off(region_index: int, beaten: int) -> int:

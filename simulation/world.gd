@@ -771,6 +771,7 @@ static func unlock_levels(s)->Dictionary:
 			"roles":level=facts.guardians>=row.gate.get_slice(":",1).to_int()
 			"works":level=s.regions!=null and s.regions.work_done(_work_id(row.region,key))
 			"seal":level=s.regions!=null and s.regions.sealed(_region_index(row.region))
+			"boons":level=facts.best_floor>=int(CoordGates.REGIONS[_region_index(row.region)].first)
 		if level is bool:level=1 if level else 0
 		if level is Array or level is Dictionary:level=level.size()
 		out[row.id]=int(level)

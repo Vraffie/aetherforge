@@ -124,6 +124,8 @@ func record_reforge(deepest: int) -> void:
 
 func view(facts: Dictionary = {}) -> Dictionary:
 	var regions: Array[Dictionary] = []
+	var beaten: int = _fact(facts, "beaten")
+	var deepest: int = maxi(1, _fact(facts, "deepest"))
 	for region_index in range(COUNT):
 		var region: Dictionary = Gates.REGIONS[region_index]
 		var works: Array[Dictionary] = []
@@ -132,9 +134,19 @@ func view(facts: Dictionary = {}) -> Dictionary:
 			row["done"] = _done.has(work.id)
 			row["progress"] = progress(region_index, work.key, facts) if is_open(region_index) else [0.0, 1.0]
 			works.append(row)
+		# Roles are earned by guardian wins; the first opens the region's system.
+		var roles: Array[Dictionary] = []
+		var earned := 0
+		for role in Gates.roles(region_index):
+			var row: Dictionary = role.duplicate()
+			row["earned"] = beaten > int(role.guardian)
+			earned += 1 if row.earned else 0
+			roles.append(row)
 		regions.append({"index": region_index, "key": region.key, "name": region.name, "first": region.first, "last": region.last,
-			"open": is_open(region_index), "sealed": sealed(region_index), "works": works, "works_done": works_done(region_index)})
-	return {"open": _open, "regions": regions, "needs": seal_needs(facts)}
+			"open": is_open(region_index), "sealed": sealed(region_index), "works": works, "works_done": works_done(region_index),
+			"roles": roles, "roles_earned": earned, "system": region.system, "system_open": roles[0].earned,
+			"effigies": is_open(region_index) and (region_index > 0 or beaten >= Gates.ROLES.size())})
+	return {"open": _open, "regions": regions, "needs": seal_needs(facts), "boons": Gates.boon_slots(deepest)}
 
 func encode() -> Dictionary:
 	var done: Array[String] = []

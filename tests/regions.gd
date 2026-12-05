@@ -9,6 +9,8 @@ const Guardians = preload("res://components/guardians/component.gd")
 const Mine = preload("res://content/mine.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const Large = preload("res://core/large.gd")
+const Registry = preload("res://content/unlocks/registry.gd")
+const Fixture = preload("res://tests/component_fixture.gd")
 
 var failures: int = 0
 
@@ -31,6 +33,9 @@ func _initialize() -> void:
 	_pressure()
 	_deep_rock()
 	_deep_saves()
+	_roles()
+	_reach()
+	_shells_page()
 	print(JSON.stringify({"suite": "regions", "failures": failures, "passed": failures == 0}))
 	quit(0 if failures == 0 else 1)
 
@@ -230,3 +235,73 @@ func _deep_saves() -> void:
 	World.configure_mine_ceiling(old)
 	check(not old.guardians.deep() and old.guardians.ranked() == 3 and old.guardians.dealt() == 5.0 and old.mining.ceiling() == 30, "an old save goes on with rank fights in the Hollow")
 	check(not old.guardians.encode().has("deep_dealt"), "an old save writes no deep damage")
+
+# Each region has ten guardian roles in floor order, inside its own floors, and
+# the Last Forge's eight follow its slots. Hazards are named on deep floors only.
+func _roles() -> void:
+	var seen := 0
+	for r in range(Gates.REGIONS.size()):
+		var region: Dictionary = Gates.REGIONS[r]
+		var roles: Array[Dictionary] = Gates.roles(r)
+		var count: int = Gates.LAST_FORGE_SLOTS.size() if r == Gates.REGIONS.size() - 1 else Gates.ROLES.size()
+		check(roles.size() == count, "%s has %d guardian roles" % [region.name, count])
+		for n in range(roles.size()):
+			var role: Dictionary = roles[n]
+			check(int(role.guardian) == r * 10 + n, "%s role %d is guardian %d" % [region.name, n, r * 10 + n])
+			check(int(role.floor) >= int(region.first) and int(role.floor) <= int(region.last), "%s role %d stands on its floors" % [region.name, n])
+			check(String(role.gives) != "", "%s role %d says what it gives" % [region.name, n])
+			seen += 1
+	check(seen == Gates.GUARDIANS and Gates.GUARDIANS == Guardians.TOTAL, "the roles name every guardian once")
+	check(Gates.hazard_name(1) == "" and Gates.hazard_name(30) == "", "the Hollow has no Hazard")
+	check(Gates.hazard_name(31) == "", "a region's first floors have no Hazard")
+	# The Last Forge's ten floors are none of them deep.
+	check(Gates.hazard_name(Gates.LAST_FLOOR) == "", "the Last Forge's short floors name no Hazard")
+	for r in range(1, Gates.REGIONS.size() - 1):
+		var last: int = Gates.REGIONS[r].last
+		check(Gates.is_deep(last) and Gates.hazard_name(last) != "" and not Gates.hazard_name(last).contains(":"), "%s names its Hazard on deep floors: %s" % [Gates.REGIONS[r].name, Gates.hazard_name(last)])
+	check(Gates.hazard_name(Gates.REGIONS[1].last) == "Scald", "the Emberdeep Hazard is Scald")
+
+# With every guardian beaten, every Seal broken, every Work done and the last
+# floor reached, every played row of every region is at its most.
+func _reach() -> void:
+	var done: Array = []
+	for r in range(Gates.REGIONS.size()):
+		for place in range(Gates.WORKS.size()):
+			done.append(Regions.work_id(r, place))
+	var s := Session.new()
+	s.guardians.restore({"beaten": Gates.GUARDIANS}, 1)
+	s.regions.restore({"open": Gates.REGIONS.size() - 1, "done": done})
+	World.configure_mine_ceiling(s)
+	Fixture.mining(s.mining, {"deepest": Gates.LAST_FLOOR})
+	var levels: Dictionary = World.unlock_levels(s)
+	var counted := 0
+	for row in Registry.rows():
+		if row.family in ["roles", "works", "seal", "boons"]:
+			counted += 1
+			check(int(levels.get(row.id, 0)) == int(row.max), "%s is reached in play: %d of %d" % [row.id, int(levels.get(row.id, 0)), int(row.max)])
+	check(counted > 0, "the reach check counted rows")
+	# A fresh session owns only the Hollow's boon slot.
+	levels = World.unlock_levels(Session.new())
+	check(int(levels.get("hollow.boons.slot", 0)) == 1 and int(levels.get("emberdeep.boons.slot", 0)) == 0, "a fresh session has only the Hollow boon slot")
+
+# The page shows each region's system, roles, boon slots and Effigies.
+func _shells_page() -> void:
+	var page = preload("res://ui/regions_page.gd").new()
+	var s := Session.new()
+	page.show_state(s)
+	check(page.boon_label.text.begins_with("Boon slots: 1 of %d" % Gates.REGIONS.size()), "a fresh page counts one boon slot: %s" % page.boon_label.text)
+	check(page.cards[0].system.text.begins_with("System · The Reforge cycle · opens with guardian 1"), "the Hollow system waits for its first guardian: %s" % page.cards[0].system.text)
+	check(page.cards[0].roles.text.begins_with("Guardian roles: 0 of 10 earned · next, guardian 1"), "the Hollow names its next role: %s" % page.cards[0].roles.text)
+	check(page.cards[0].effigies.text.contains("the Hollow's last guardian"), "the Hollow Effigies wait for its last guardian")
+	check(page.cards[1].effigies.text.contains("the Hollow Seal"), "the Emberdeep Effigies wait for the Hollow Seal")
+	var last: int = Gates.REGIONS.size() - 1
+	check(page.cards[last].roles.text.contains("of %d earned" % Gates.LAST_FORGE_SLOTS.size()), "the Last Forge counts its roles")
+	var deep := _at(Gates.GUARDIANS, last)
+	Fixture.mining(deep.mining, {"deepest": Gates.LAST_FLOOR})
+	page.show_state(deep)
+	check(page.boon_label.text.begins_with("Boon slots: %d of %d" % [Gates.REGIONS.size(), Gates.REGIONS.size()]), "the last floor fills every boon slot: %s" % page.boon_label.text)
+	for r in range(Gates.REGIONS.size()):
+		check(page.cards[r].system.text.begins_with("System open"), "%s system is open" % Gates.REGIONS[r].name)
+		check(page.cards[r].effigies.text == "Effigies and Colossus: open", "%s Effigies are open" % Gates.REGIONS[r].name)
+		check(not page.cards[r].roles.text.contains("next"), "%s has every role earned" % Gates.REGIONS[r].name)
+	page.free()
