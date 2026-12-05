@@ -36,6 +36,7 @@ var lodes = World.create_lodes()
 var kegs = World.create_kegs()
 var veins = World.create_veins()
 var bench = World.create_bench()
+var regions = World.create_regions()
 var prestige = World.create_prestige()
 var clock=World.create_clock()
 var bastion = World.create_bastion()
@@ -57,6 +58,10 @@ func statistics_frame() -> Dictionary:
 
 func statistics_view() -> Dictionary:
 	return World.session_statistics_view(self)
+
+# The regions, their Works with progress and what the next Seal still needs.
+func regions_view() -> Dictionary:
+	return World.session_regions_view(self)
 
 # The deepest floor of any cycle; Reforge resets the one in `mining`.
 func best_floor() -> int:

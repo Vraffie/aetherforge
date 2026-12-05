@@ -96,11 +96,22 @@ func carve(kind: int) -> bool:
 	_carved[kind] += 1
 	return true
 
-# The held kind that is cheapest to carve now, or -1. Ties go to the lower kind.
+# Veins of this kind that surveys not yet made still need, for every one of them.
+func kept_back(kind: int) -> int:
+	var out := 0
+	for other in range(DropBalance.vein_kinds.size()):
+		if Content.exists(other) and not _surveyed[other]:
+			for row in Content.survey_cost(other).veins:
+				if row[0] == kind:
+					out += row[1]
+	return out
+
+# The held kind that is cheapest to carve now without taking what a survey still
+# needs, or -1. Ties go to the lower kind. Carving by hand may take those veins.
 func cheapest() -> int:
 	var best := -1
 	for kind in range(DropBalance.vein_kinds.size()):
-		if can_carve(kind) and (best < 0 or carve_cost(kind) < carve_cost(best)):
+		if can_carve(kind) and _held[kind] - carve_cost(kind) >= kept_back(kind) and (best < 0 or carve_cost(kind) < carve_cost(best)):
 			best = kind
 	return best
 

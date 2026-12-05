@@ -38,6 +38,8 @@ const Screens = preload("res://domains/screens.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const StatisticsPage = preload("res://ui/statistics_page.gd")
 const EffigyPage = preload("res://ui/effigy_page.gd")
+const RegionsPage = preload("res://ui/regions_page.gd")
+const RegionGates = preload("res://content/region_gates.gd")
 const NavBar = preload("res://ui/nav_bar.gd")
 const MenuPage = preload("res://ui/menu_page.gd")
 const SettingsPage = preload("res://ui/settings_page.gd")
@@ -71,6 +73,7 @@ var research_page: ResearchPage
 var market_page: MarketPage
 var statistics_page: StatisticsPage
 var effigy_page: EffigyPage
+var regions_page: RegionsPage
 var skill_page: SkillPage
 var automata_page: AutomataPage
 var chip_titles: Dictionary = {}
@@ -385,6 +388,8 @@ func _build_ui() -> void:
 	_build_settings(_tab(tabs, "Settings"))
 	effigy_page = EffigyPage.new()
 	_tab(tabs, Screens.TITLES["effigies"]).add_child(effigy_page)
+	regions_page = RegionsPage.new()
+	_tab(tabs, Screens.TITLES["regions"]).add_child(regions_page)
 	menu_page = MenuPage.new()
 	_tab(tabs, "More").add_child(menu_page)
 	root.add_child(mining_footer)
@@ -863,12 +868,13 @@ func _refresh_guardian() -> void:
 	mine_floor.bottom_lane = 0.0
 	var wins: int = session.guardians.wins()
 	if wins > guardians_seen:
-		# The first ten wins beat each guardian once; the rest are rank fights.
-		var index: int = (wins - 1) % Guardians.COUNT
-		var rank: int = 1 + (wins - 1) / Guardians.COUNT
+		# The guardian last beaten and its rank; a win counted on load falls back to the count.
+		var won: Vector2i = session.guardians.last_won()
+		var index: int = won.x if won.x >= 0 else (wins - 1) % Guardians.COUNT
+		var rank: int = won.y if won.x >= 0 else 1 + (wins - 1) / Guardians.COUNT
 		var reward: Dictionary = Guardians.reward(index)
-		var opens: Array = Ladder.RUNGS[index].opens
-		var gained := "" if rank > 1 or opens.all(func(id): return session.navigation.access().has(id)) else "\nOpened: %s" % Ladder.RUNGS[index].gives
+		var opens: Array = Ladder.opens(index)
+		var gained := "" if rank > 1 or opens.all(func(id): return session.navigation.access().has(id)) else "\nOpened: %s" % Ladder.gives(index)
 		mine_floor.announce("%s beaten!\n+%d %s, +%d Cogs\nLevel limit %d%s" % [Ladder.ranked_title(index, rank), reward.bars, Materials.item_name(reward.item, reward.bars), session.guardian_cogs(index), session.level_limit(), gained])
 	guardians_seen = wins
 
@@ -1099,8 +1105,8 @@ func _refresh_context() -> void:
 		"forge": "Materials & alloys", "guardians": "%d of %d beaten" % [session.guardians.beaten(), Guardians.COUNT], "market": "%s Gold · sell ore and improve your tools" % Design.full(session.market.balance()),
 		"research": "Permanent discoveries · one active project", "automatons": "%s Cogs · your mining crew" % Design.full(session.automata.cogs()),
 		"skills": "Lasting improvements from Sigil Coffers", "geodes": "Rare finds from the Hollow",
-		"lodes": "%d Lode · permanent mining upgrades" % session.lodes.count("held"), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%s Temper · start stronger" % Design.full(session.prestige.temper()),
-		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout().targeting, "settings": "Display, saving & help", "effigies": "Iron figures and the great works of each world", "": "Discoveries & navigation",
+		"lodes": "%s Lode · permanent mining upgrades" % Design.full(session.lodes.count("held")), "veins": "%d of %d versions found" % [session.veins.found_versions(), Veins.versions()], "reforge": "%s Temper · start stronger" % Design.full(session.prestige.temper()),
+		"statistics": "Your progress through the Hollow", "tactics": "Bastion loadout · %s targeting" % session.tactics.loadout().targeting, "settings": "Display, saving & help", "effigies": "Iron figures and the great works of each world", "regions": "%d of %d regions open" % [session.regions.open_count() + 1, RegionGates.REGIONS.size()], "": "Discoveries & navigation",
 		"tools": "Equipment, the guardian and getting started", "finds": "Caches, coffers and geodes", "crew": "Your mining crew"}
 	page_context.text = captions.get(current, Ventures.SCREENS.get(current, ""))
 	if current == "excavation" and not session.ventures.goals.state_view().run.is_empty():
@@ -1255,6 +1261,7 @@ func _refresh() -> void:
 	automata_page.show_state(session)
 	statistics_page.show_state(session)
 	effigy_page.show_state(session)
+	regions_page.show_state(session)
 	guardians_page.show_state(session)
 	research_page.show_state(session)
 	market_page.show_state(session)
@@ -1306,7 +1313,7 @@ func _refresh_bastion() -> void:
 			note = "Last run, tier %d: %d waves cleared, %d destroyed, +%d Marks, +%d %s." % [result.tier, result.cleared, result.kills, result.marks, result.bars, Materials.item_name(0, result.bars)]
 	run_note.text = note
 	run_note.visible = note != ""
-	var report: Array[String] = bastion.report_lines()
+	var report: Array[String] = bastion.report_lines(Design.amount)
 	report_note.text = "Battle report\n" + "\n".join(report)
 	report_note.visible = not report.is_empty()
 	core_bar.max_value = bastion.max_health()

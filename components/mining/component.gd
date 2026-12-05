@@ -9,11 +9,12 @@ const Saved=preload("res://core/saved.gd")
 const Context=preload("res://contracts/mining_context.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const NODE_COUNT: int = MineBalance.ROCKS_PER_SCREEN
-const MAX_FLOOR: int = MineBalance.MAX_FLOOR
+# The mine's last floor. Where the dig stops for now is the ceiling the session sets.
+const MAX_FLOOR: int = preload("res://content/region_gates.gd").LAST_FLOOR
 var _floor_number: int = 1
 var _deepest: int = 1 # Highest floor reached; any floor up to it can be revisited.
 var _repeating: bool = false # Stay on this floor instead of moving deeper.
-var _ceiling: int = MAX_FLOOR # Set by the session: an unbeaten guardian's floor.
+var _ceiling: int = MineBalance.MAX_FLOOR # Set by the session: an unbeaten guardian's floor or the end of the open regions.
 var _ores: Array[int] = [] # Raw ore held, one count per material.
 var _ore_percent: int = 100 # Bonus from upgrades; set by the session.
 var _ore_fraction: int = 0 # Hundredths of ore carried to the next rock.
@@ -231,6 +232,9 @@ var _automation_unlocked:bool=false
 var _auto_enabled:bool=false
 var _auto_ticks:int=0
 var _respawn_ticks:int=0
+# Emberdeep's Scald: rocks broken toward the next vent, and ticks left of a vent's pause.
+var _scald_rocks:int=0
+var _scald_ticks:int=0
 
 func floor_number()->int:return _floor_number
 
@@ -330,20 +334,36 @@ func advance_auto(context:Context)->void:
 				if _nodes[index]>0:
 					pick_strike(context,index)
 					break
+func scald_rocks()->int:return _scald_rocks
+func scald_ticks()->int:return _scald_ticks
+# One rock broken on a floor that scalds; every `every`-th one starts a pause of `ticks`.
+func scald_rock(every:int,ticks:int)->void:
+	_scald_rocks+=1
+	if _scald_rocks>=every:
+		_scald_rocks=0
+		_scald_ticks=ticks
+# True while a vent pauses automatic mining; uses up one tick of the pause.
+func scald_hold()->bool:
+	if _scald_ticks<=0:return false
+	_scald_ticks-=1
+	return true
 # These remain separate operations to preserve the original Reforge phase order.
 func reset_grid()->void:
-	_floor_number=1;_deepest=1;_repeating=false;_ceiling=MAX_FLOOR
+	_floor_number=1;_deepest=1;_repeating=false;_ceiling=MineBalance.MAX_FLOOR
 	_ore_percent=100;_ore_fraction=0
 	_ores.resize(Materials.BARS);_ores.fill(0)
 	_reset_nodes()
 func reset_damage(value:int)->void:_damage=value
 func reset_respawn()->void:_respawn_ticks=0
 func reset_auto_ticks()->void:_auto_ticks=0
+func reset_scald()->void:
+	_scald_rocks=0
+	_scald_ticks=0
 func reset_transient_levels()->void:
 	for id in Content.RESET_LEVELS:_levels[id]=0
 func unlocked()->bool:return true
 func reforge_policy()->Dictionary:
-	return {"reset":["grid","damage","respawn_ticks","auto_ticks"],"reset_levels":Content.RESET_LEVELS.duplicate(),"kept":["crit","auto_enabled","automation_unlocked"],"kept_levels":["edge","seams","bellows"]}
+	return {"reset":["grid","damage","respawn_ticks","auto_ticks","scald"],"reset_levels":Content.RESET_LEVELS.duplicate(),"kept":["crit","auto_enabled","automation_unlocked"],"kept_levels":["edge","seams","bellows"]}
 func encode()->Dictionary:
 	return {"crit":{"rolls":str(_crit.rolls),"dry":_crit.dry},"levels":_levels.merged({"feeder":0}),"automation_unlocked":_automation_unlocked,"damage":_damage,"auto":_auto_enabled,"auto_ticks":_auto_ticks,"ore_fraction":_ore_fraction,"floor":_floor_number,"nodes":_nodes.map(Large.to_text),"ores":_ores.map(func(value:int)->String:return str(value)),"deepest":_deepest,"repeat":_repeating,"respawn_ticks":_respawn_ticks}
 # Restore fragments are invoked at the old aggregate codec points; validation and
@@ -429,4 +449,18 @@ func restore(saved:Variant,context:Context,version:int=7)->bool:
 		restore_ore_fraction(int(data.ore_fraction))
 	if not restore_respawn(data.get("respawn_ticks",0),respawn_delay(context)) or not restore_depth(data,header.floors):return false
 	restore_auto(data.auto,header.auto_ticks)
+	return true
+# Optional: saves from before Emberdeep's Scald, or with nothing pending, have no entry.
+# The session saves it only when something is pending; a bad entry is refused here.
+# Values past one vent (more rocks than lead to a vent, a longer pause) are cut to it.
+func restore_scald(saved:Variant,most_rocks:int=999,most_ticks:int=9999)->bool:
+	_scald_rocks=0
+	_scald_ticks=0
+	if saved==null:return true
+	if not saved is Array or saved.size()!=2:return false
+	var rocks:=Saved.cut(saved[0],0,most_rocks)
+	var ticks:=Saved.cut(saved[1],0,most_ticks)
+	if rocks<0 or ticks<0:return false
+	_scald_rocks=rocks
+	_scald_ticks=ticks
 	return true

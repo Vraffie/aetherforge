@@ -42,6 +42,11 @@ nothing here is bought.
 2. **The deep half.** From region floor 16, rock health is four times higher and
    one **Hazard** applies, a different one in each region (Scald, Lost trail,
    Echo, Drift, Surge, Jam, Unmake). Each has a ward that a guardian gives.
+   Emberdeep's Scald is live: on floors 46-60 every fifth rock broken vents and
+   pauses the auto-strike and the automatons for two seconds (40 ticks), until
+   guardian 16 (its ward, floor 48) is beaten. Time away keeps the measured rate,
+   which already includes the pauses. A Reforge clears a pending vent, and a
+   saved vent is never longer than one. The other Hazards are named only.
 3. **Ten guardian rewards with fixed roles:** opens the system, a slot, Pressure
    quarter, a method to choose, Pressure quarter, the ward, a reward that needs a
    Bastion tier, a cap raised in another system, Pressure quarter, and the
@@ -53,7 +58,9 @@ nothing here is bought.
    Reforge twice from inside. Two send the player back.
 5. **The Seal** opens the next region: the last guardian beaten, six of eight
    Works, and the Bastion record for that tier (tier 2 wave 25 for Emberdeep,
-   rising a tier per region).
+   rising a tier per region). Its reward is that region's **Mastery**, live for
+   every region: ore from the sealed region's floors pays x1.5 for good (on top of
+   the farm bonus; a sealed region has no Pressure left).
 
 ## Systems opened, by region
 

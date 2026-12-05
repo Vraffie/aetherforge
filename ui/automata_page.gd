@@ -72,6 +72,7 @@ func _init() -> void:
 		var body := Design.stack(shells)
 		# The automaton in this shell stands beside the words, so the page grows no taller.
 		var pair := HBoxContainer.new()
+		pair.size_flags_vertical = Control.SIZE_EXPAND_FILL # Buy buttons in a row line up.
 		body.add_child(pair)
 		var figure := Icon.new("automaton." + id, 48)
 		figure.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -122,6 +123,8 @@ func show_state(s) -> void:
 		rows[unit].visible = unit < swarm.count()
 		if unit >= swarm.count():
 			continue
+		# With no shell owned the empty button box would still squeeze the name.
+		(wear_buttons[unit].values()[0].get_parent() as Control).visible = not swarm.shells().is_empty()
 		var worn: String = swarm.worn()[unit]
 		var art := "automaton." + (worn if worn != "" else "plain")
 		if icons[unit].id != art:

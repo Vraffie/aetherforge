@@ -42,6 +42,7 @@ static func advance(world, s, wanted: int, most: int, engine: Dictionary) -> int
 		_skip(s, used)
 		engine.age = int(engine.get("age", 0)) + used + 1
 		done += used
+	world.regions_update(s)
 	return done
 
 # What the measured rate depends on. A change means measuring again.
@@ -209,7 +210,7 @@ class _Batch:
 		tier = s.mining.tier()
 		rich = s.ventures.farm.effect("rich") > 0
 		cog_percent = world.session_automaton_cog_percent(s)
-		floor_percent = s.ventures.farm.ore_percent(floor_number)
+		floor_percent = world.floor_ore_percent(s, floor_number)
 		bonuses.clear()
 		for unit in range(s.automata.count()):
 			bonuses.append(world.automaton_bonuses(s, unit))

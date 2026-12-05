@@ -66,6 +66,7 @@ static func describe(total: Dictionary) -> String:
 
 func _init(total: Dictionary, lines: Array[String]) -> void:
 	theme = ArtTheme.build()
+	z_index = 10 # Above the gain labels that float under the top chips.
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var back := ColorRect.new()
 	back.color = Palette.BACKDROP

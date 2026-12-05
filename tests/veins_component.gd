@@ -74,6 +74,23 @@ func _initialize() -> void:
 	check(auto.auto_quiet(0)>1000 and auto.auto_quiet(10)==9,"quiet ticks follow the wait")
 	auto.auto_skip(9)
 	check(auto.auto_tick(10)==0,"skipping the wait carves on the next tick")
+	# Automatic carving keeps back the veins a survey not yet made still needs:
+	# the next ore's survey takes 15 of this one, and it is left for the player.
+	var keep=Veins.new()
+	var keep_saved:=keep.encode()
+	keep_saved.surveyed[0]=true
+	keep_saved.held[0]="40"
+	keep.restore(keep_saved)
+	for tick in 200:
+		keep.auto_tick(10)
+	var needed:int=0
+	for kind in range(1,keep.encode().surveyed.size()):
+		if not keep.encode().surveyed[kind]:
+			for row in Content.survey_cost(kind).veins:
+				if row[0]==0:needed+=row[1]
+	check(needed>0,"an unsurveyed kind needs this one's veins")
+	check(keep.value("carved",0)==1 and keep.value("held",0)>=needed,"automatic carving leaves what a survey needs: carved %d, held %d, needed %d" % [keep.value("carved",0),keep.value("held",0),needed])
+	check(keep.can_carve(0) and keep.carve(0),"the player may still carve them by hand")
 	var poor=Veins.new()
 	check(poor.auto_tick(10)==-1 and poor.cheapest()==-1,"nothing held, nothing carved")
 	for message in failures: printerr(message)

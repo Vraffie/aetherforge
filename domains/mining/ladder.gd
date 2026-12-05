@@ -6,6 +6,8 @@ const RUNGS=Content.RUNGS
 static func rung_of(id:String)->int:return Content.rung_of(id)
 static func screen_of(id:String)->String:return Content.screen_of(id)
 static func title(index:int)->String:return Content.title(index)
+static func gives(index:int)->String:return Content.gives(index)
+static func opens(index:int)->Array:return Content.opens(index)
 static func ranked_title(index:int,rank:int)->String:return Content.ranked_title(index,rank)
 static func restore(saved:Variant)->Array[String]:return Content.restore(saved)
 static func has(s, id: String) -> bool:

@@ -120,7 +120,7 @@ func _screen() -> void:
 	var page = StatisticsPage.new()
 	root.add_child(page)
 	page.show_state(s)
-	check(page.values.wave.text == "None yet" and page.values.floor.text == "1 of 30 · 3.3%", "a new game")
+	check(page.values.wave.text == "None yet" and page.values.floor.text == "1 of 250 · 0.4%", "a new game: " + page.values.floor.text)
 	for id in page.values:
 		check(page.values[id].text != "", id + " is filled in")
 	s.advance(1200)

@@ -157,7 +157,7 @@ func _saves() -> void:
 	old.nodes.fill(12)
 	var migrated: Dictionary = codec.decode(JSON.stringify(old))
 	check(not migrated.is_empty() and migrated.session.mining.deepest() == 3 and migrated.session.bastion.tier() == 1, "older save loads")
-	for broken in [["deepest", 31], ["deepest", 0], ["repeat", 1], ["defense", {}]]:
+	for broken in [["deepest", preload("res://content/region_gates.gd").LAST_FLOOR + 1], ["deepest", 0], ["repeat", 1], ["defense", {}]]:
 		var bad: Dictionary = JSON.parse_string(raw)
 		bad[broken[0]] = broken[1]
 		check(codec.decode(JSON.stringify(bad)).is_empty(), "rejects bad %s %s" % broken)
