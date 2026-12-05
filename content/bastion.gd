@@ -117,7 +117,7 @@ static func cinder_reward(wave_number: int, tier_number: int) -> int:
 	return tier_number * (wave_number / 10) if wave_number % 10 == 0 else 0
 const MAX_ENEMIES: int = 256 # Further spawns wait until there is room.
 # Spawn and stat rules a run was started with. A saved run keeps them.
-const RULES: String = "f6"
+const RULES: String = "f7"
 # Enemy growth by rules: per wave up to LATE_WAVE, per wave after it, and per
 # tier. "f1" is kept for runs saved under it: its upper tiers could not be cleared.
 const LATE_WAVE: int = 25
@@ -135,6 +135,9 @@ const CURVES: Dictionary = {
 	"f5": {"health": [1.135, 1.05, 1.30], "damage": [1.10, 1.035, 1.20]},
 	# The "f5" curves with the gunner among the threats.
 	"f6": {"health": [1.135, 1.05, 1.30], "damage": [1.10, 1.035, 1.20]},
+	# The "f6" threats with late waves that grow as a power of the wave, not by a
+	# fixed factor: see _growth. A deep run lasts hours and every upgrade carries further.
+	"f7": {"health": [1.135, 1.035, 1.30], "damage": [1.10, 1.025, 1.20], "power": {"health": 2.2, "damage": 1.6}},
 }
 const NO_KIT: Dictionary = {"targeting": "closest", "effects": {}}
 # Run counters of automatic powers and helpers, with the most each may hold.
@@ -172,21 +175,28 @@ static func enemy_count(wave_number: int) -> int:
 
 
 static func enemy_health(wave_number: int, tier_number: int, kind: String = "normal", ruleset: String = RULES) -> int:
-	return int(ceil(minf(8.0 * _growth(CURVES[ruleset].health, wave_number, tier_number) * KINDS[kind].hp, 1e15)))
+	return int(ceil(minf(8.0 * _growth(CURVES[ruleset].health, wave_number, tier_number, CURVES[ruleset].get("power", {}).get("health", 0.0)) * KINDS[kind].hp, 1e15)))
 
 
 static func enemy_damage(wave_number: int, tier_number: int, kind: String = "normal", ruleset: String = RULES) -> int:
-	return int(ceil(minf(2.0 * _growth(CURVES[ruleset].damage, wave_number, tier_number) * KINDS[kind].damage, 1e15)))
+	return int(ceil(minf(2.0 * _growth(CURVES[ruleset].damage, wave_number, tier_number, CURVES[ruleset].get("power", {}).get("damage", 0.0)) * KINDS[kind].damage, 1e15)))
 
 
-static func _growth(curve: Array, wave_number: int, tier_number: int) -> float:
+# Without an exponent, late waves grow by curve[1] each. With one, they grow as
+# (start + late)^exponent: it leaves the knee at the same slope, curve[1] a wave,
+# and flattens out, so a wave far past the knee is only a little harder than the last.
+static func _growth(curve: Array, wave_number: int, tier_number: int, exponent: float = 0.0) -> float:
 	var late := maxi(0, wave_number - LATE_WAVE)
-	return pow(curve[0], wave_number - 1 - late) * pow(curve[1], late) * pow(curve[2], tier_number - 1)
+	var after: float = pow(curve[1], late)
+	if exponent > 0.0:
+		var start: float = exponent / log(curve[1])
+		after = pow((start + late) / start, exponent)
+	return pow(curve[0], wave_number - 1 - late) * after * pow(curve[2], tier_number - 1)
 
 
 # Rules from "f5" on start each wave on a timer, whatever is left on the field.
 static func overlaps(ruleset: String) -> bool:
-	return ruleset == "f5" or ruleset == "f6"
+	return ruleset == "f5" or ruleset == "f6" or ruleset == "f7"
 
 
 # Rules from "f3" on bring the threats, bosses and perks.
@@ -202,7 +212,7 @@ static func enemy_kind(wave_number: int, index: int, tier_number: int = 1, rules
 			return "elite"
 	if _threats(ruleset):
 		var roll := spawn_step(tier_number, wave_number, index + 7919) % 100
-		for threat in (THREATS_F6 if ruleset == "f6" else THREATS):
+		for threat in (THREATS_F6 if ruleset == "f6" or ruleset == "f7" else THREATS):
 			if wave_number >= threat[1] and roll < threat[2] and (threat.size() < 4 or tier_number >= threat[3]):
 				return threat[0]
 			roll -= threat[2]
@@ -316,7 +326,15 @@ static func idle_marks(seconds: int, record: int, tier_number: int) -> int:
 	var depth := maxi(1, record * IDLE_DEPTH_PERCENT / 100)
 	return (seconds / IDLE_WAVE_SECONDS) * wave_reward(depth, tier_number) * IDLE_PERCENT / 100
 
-static func wave_reward(wave_number: int, tier_number: int) -> int:
+# Marks for one wave. From f7 on a run goes about twice as deep, so past wave 25 the pay
+# climbs a quarter as fast: a minute of defense pays about what it did under f6.
+const LATE_PAY_WAVE: int = 25
+const LATE_PAY_BASE: int = 95
+const LATE_PAY_PARTS: int = 20
+
+static func wave_reward(wave_number: int, tier_number: int, ruleset: String = RULES) -> int:
+	if ruleset == "f7" and wave_number > LATE_PAY_WAVE:
+		return tier_number * (wave_number + LATE_PAY_BASE) / LATE_PAY_PARTS
 	return tier_number * (1 + wave_number / 5)
 
 # Enemies still alive stay on the field when the cleanup time runs out.

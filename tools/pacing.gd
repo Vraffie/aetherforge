@@ -7,6 +7,7 @@ extends SceneTree
 #     policy=active|handoff|casual|bursts  seeds=77,1  hours=3  cycles=4  target=15  stall=300
 #   Any mode also takes set=file.name:value,... to change balance numbers for the run.
 #   godot --headless --path . --script res://tools/pacing.gd -- tiers
+#   godot --headless --path . --script res://tools/pacing.gd -- depth [tiers=1,5,10] [levels=most] [hours=6]
 #   godot --headless --path . --script res://tools/pacing.gd -- days [days= sessions= minutes= policy= target=101 stall=600 fast=1]; offline [minutes=20,60] [away=8]
 #   godot --headless --path . --script res://tools/pacing.gd -- fastcheck [days=2 ...]
 # fast=10 plays in blocks of 10 s: one decision, the block's taps, then the coarse
@@ -53,6 +54,9 @@ var run_buys: int = 0
 var defeated: int = 0
 var last_reset: Dictionary = {}
 var reforge_basis: String = "level"
+# climb=1 (days): the player ends a run once it has opened a tier not tried yet.
+var climb: bool = false
+var top_tried: int = 0
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -75,6 +79,7 @@ func _run() -> void:
 		"campaign": _campaigns(options)
 		"tiers": _tiers(options)
 		"ladder": _ladder(options)
+		"depth": _depth(options)
 		"offline": _offline(options)
 		"days": print(JSON.stringify(_days(options)))
 		"fastcheck":
@@ -94,6 +99,7 @@ func _begin(seed_value: int) -> void:
 	defeated = 0
 	last_reset = {}
 	held = 0
+	top_tried = 0
 	_act("seed_heirlooms", {"seed": seed_value})
 	_act("set_guide_paused", {"on": true})
 
@@ -180,6 +186,9 @@ func _defend() -> void:
 			wanted -= 1
 		_act("select_tier", {"tier": wanted})
 		_act("start_run")
+		top_tried = maxi(top_tried, wanted)
+	elif climb and s.bastion.unlocked_tier() > top_tried:
+		_act("retire_run")
 	elif s.bastion.status() == "paused":
 		_act("resume_run")
 	_spend_defense()
@@ -542,6 +551,38 @@ func _cheapest(b) -> void:
 			return
 		b.upgrade(best)
 
+# How deep one run goes and how long it lasts (seconds at speed 1) when it is
+# fought to the end: every permanent stat at `levels` ("most" is the tier's cap,
+# "most-N" below it), Charge spent cheapest first. `force+1` is the same run with
+# one more Force level, so the gap shows the waves one workshop level buys.
+func _depth(options: Dictionary) -> void:
+	var probe = World.create_bastion()
+	var power: int = int(options.get("power", MineBalance.power_max))
+	var ward := int(options.get("ward", "3"))
+	var cap: int = int(float(options.get("hours", "6")) * 3600)
+	for text in str(options.get("tiers", "1,3,5,10")).split(","):
+		var tier := text.to_int()
+		var most: int = probe.workshop_max_for(tier)
+		for spec in str(options.get("levels", "most,most-10")).split(","):
+			var level := most - (spec.substr(5).to_int() if spec.begins_with("most-") else 0) if spec.begins_with("most") else spec.to_int()
+			var row := {"mode": "depth", "automated": true, "rules": Bastion.RULES, "tier": tier, "workshop": level, "power": power, "ward": ward}
+			for extra in [0, 1]:
+				var b = World.create_bastion()
+				b.restore_wallet({"marks":str(b.marks()),"power":power})
+				b.configure_ward(ward)
+				var levels: Dictionary = b.workshop()
+				for stat in b.STATS:levels[stat]=level
+				levels["force"] = level + extra
+				b.restore_defense({"tier":tier,"workshop":levels,"best":b.best()})
+				b.start(77, 0)
+				var seconds := 0
+				while b.running() and seconds < cap:
+					_cheapest(b)
+					b.advance(20)
+					seconds += 1
+				row["force+1" if extra else "run"] = {"waves": b.best()[tier - 1], "seconds": seconds, "minutes": snappedf(seconds / 60.0, 0.1), "marks": b.run_marks(), "ended": "cap" if b.running() else "defeat"}
+			print(JSON.stringify(row))
+
 # --- real days ----------------------------------------------------------------
 
 # Each target is [unit, value]: hours of play, or the calendar day (1 is the first).
@@ -560,7 +601,7 @@ const CALENDAR := {
 const SCREENS := ["supplies", "exploration", "cultivation", "provisions", "arcanum", "research", "market", "veins", "lodes", "tactics", "challenges", "mastery", "collections", "companions"]
 
 # `per_day` sessions of `minutes` each, evenly spread, with the time between them
-# caught up as time away. Options: days, sessions, minutes, policy, seed, target.
+# caught up as time away. Options: days, sessions, minutes, policy, seed, target, climb.
 func _days(options: Dictionary) -> Dictionary:
 	var days: int = int(options.get("days", "30"))
 	var per_day: int = maxi(1, int(options.get("sessions", "3")))
@@ -572,6 +613,7 @@ func _days(options: Dictionary) -> Dictionary:
 	# earlier Reforge at that level, as the campaign mode does.
 	var target: int = int(options.get("target", "101"))
 	var stall_after: int = int(options.get("stall", "600"))
+	climb = str(options.get("climb", "0")) == "1"
 	reforge_basis = str(options.get("basis", "level"))
 	_begin(int(options.get("seed", "77")))
 	var milestones := {}

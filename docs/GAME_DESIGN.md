@@ -1465,3 +1465,58 @@ This replaces the time-away numbers in "2026-11-30: longer time away" above.
   credited, the percent and the main gains, for example "Away 16h00, 12h00
   credited at 75%: +1.2m ore, +3.4k bars, +340 Cogs". Nothing is refined or
   crafted for the player while away beyond what already runs on its own.
+
+## 2026-12-04: Bastion late waves grow as a power of the wave (rules f7)
+
+New Bastion runs use the rules "f7". They keep every f6 rule: threats, bosses,
+overlapping waves and the gunner. Only the growth curve changes. A saved run keeps
+the rules it started under, so f1 to f6 runs resume and play exactly as before.
+
+- Waves 1 to 25 grow as before: health x1.135 and damage x1.10 a wave, so tier 1
+  starts the same.
+- After wave 25 a fixed factor per wave no longer applies. Growth follows a power of
+  the wave: ((s + late) / s)^p, with late = wave - 25 and s = p / ln(k). It starts at
+  slope k (health 1.035, damage 1.025) and tends to wave^p. Health uses p = 2.2.
+  Damage uses p = 1.6, so it grows more gently than health.
+- Each tier is the same step as in f6 (x1.30 health and x1.20 damage), so waves 1 to
+  25 are identical to f6 on every tier. Opening a tier is as hard as before, and the
+  climb to the top tiers stays as long.
+- Marks for a wave are unchanged up to wave 25 (tier x (1 + wave / 5)). After that an
+  f7 run pays tier x (wave + 95) / 20, so the pay climbs a quarter as fast. Runs go
+  about twice as deep, and without this a minute of defense paid about twice as much.
+  Idle Marks use the same table. Runs under f1 to f6 are paid as before.
+
+Probe (`tools/pacing.gd -- depth`, seed 77, Power 20, Ward 3, workshop at the
+tier's cap, cheapest Charge upgrades first, fought to defeat, no cards or modules):
+
+| Tier | f6 waves / minutes / Marks | f7 waves / minutes / Marks |
+|---|---|---|
+| 1 | 93 / 50 / 1150 | 200 / 112 / 2538 |
+| 5 | 82 / 45 / 4750 | 150 / 84 / 8672 |
+| 10 | 67 / 37 / 6160 | 100 / 56 / 9906 |
+| 11 | 50 / 27 / 7359 | 98 / 55 / 12473 |
+| 15 | 49 / 27 / 5310 | 50 / 27 / 10884 |
+| 20 | 25 / 13 / 3600 | 25 / 13 / 3600 |
+
+Up to tier 11 a run from a new record lasts about 1.5 to 2.2 times as long and, with
+its first-time milestones (paid for each of the extra waves it reaches), pays 1.6 to
+2.2 times the Marks. Tier 20 is unchanged. The wave pay alone, per minute and
+without milestones, stays close to f6:
+
+| Tier | f6 wave Marks a minute | f7 wave Marks a minute |
+|---|---|---|
+| 1 | 19 | 16 |
+| 5 | 81 | 73 |
+| 10 | 134 | 121 |
+| 11 | 116 | 130 |
+| 15 | 152 | 135 |
+| 20 | 123 | 123 |
+
+Opening tiers (`tools/pacing.gd -- ladder power=20`):
+
+- Tiers 1 to 10: tier 10 opens on the ninth run, after 3.1 h of combat, under both.
+- Tiers 11 to 20, with guardian rank 6: wave 25 on every tier takes 493 runs and
+  107 h of combat, the same as f6.
+- A player who lets every run end in defeat opens tiers more slowly, because runs
+  are longer: in a 30-day casual probe (seed 77) tier 11 opens on day 10 (f6: day 6).
+  Ending a run once the next tier opens, it opens on day 3.

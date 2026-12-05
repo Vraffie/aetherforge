@@ -782,8 +782,8 @@ func idle_gain(seconds: int) -> int:
 	marks += paid
 	return paid
 
-static func wave_reward(wave_number: int, tier_number: int) -> int:
-	return Content.wave_reward(wave_number,tier_number)
+static func wave_reward(wave_number: int, tier_number: int, ruleset: String = Content.RULES) -> int:
+	return Content.wave_reward(wave_number,tier_number,ruleset)
 # Charge paid when a wave is cleared: a bounty that grows with the wave, and interest on
 # what is still unspent (half a percent a level, at most fifteen).
 func _pay_wave_charge() -> void:
@@ -803,7 +803,7 @@ func _clear_wave() -> void:
 	_pay_wave_charge()
 	if mode == "tier" and wave > best[tier - 1]:
 		cinders += mini(Content.cinder_reward(wave, tier), LIMIT - cinders)
-	_pay_marks(wave_reward(wave, tier) * maxi(0, 100 + fx("marks") + 50 * fx("goldcore")) / 100)
+	_pay_marks(wave_reward(wave, tier, rules) * maxi(0, 100 + fx("marks") + 50 * fx("goldcore")) / 100)
 	if wave > best[tier - 1]:
 		for milestone in milestones_between(best[tier - 1], wave):
 			if milestone[1] == "bars":
