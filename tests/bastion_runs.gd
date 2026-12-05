@@ -193,6 +193,8 @@ func _unusable_runs() -> void:
 		"unknown kind": func(r): r.run.enemies[0][1] = "giant",
 		"short enemy": func(r): r.run.enemies[0].pop_back(),
 		"lost enemy": func(r): r.run.enemies.pop_back(),
+		"skipped with no skip": func(r): r.run["skipped"] = "1",
+		"skipped not a count": func(r): r.run["skipped"] = 1,
 		"number too long": func(r): r.run.charge = "99999999999999999999",
 		"number not text": func(r): r.run.charge = 5,
 		"level out of range": func(r): r.run.levels.force = 41,
@@ -502,6 +504,16 @@ func _cinders() -> void:
 	check(Game.new(kept).act("start_run").ok and kept.bastion.skips() == 2 and kept.bastion.wave() == 5, "a run starts with its skips and head start")
 	var resumed := reload(kept)
 	check(resumed.bastion.has_active_run() and resumed.bastion.skips() == 2 and resumed.bastion.wave() == 5 and resumed.bastion.cinder_level("skips") == 2, "a saved run keeps its skips and wave")
+	# A skip with enemies on the field must not make the run unsaveable.
+	var game := Game.new(kept)
+	for _i in 200:
+		if not kept.bastion.enemies().is_empty():
+			break
+		game.step(5)
+	check(not kept.bastion.enemies().is_empty(), "an enemy is on the field before the skip")
+	check(kept.bastion.skip_wave() and kept.bastion.enemies().is_empty(), "a skip clears the enemies on the field")
+	var after_skip := reload(kept)
+	check(after_skip.bastion.has_active_run() and after_skip.bastion.wave() == kept.bastion.wave() and after_skip.bastion.skips() == 1 and after_skip.bastion.kills() == kept.bastion.kills(), "a run saved right after a skip loads with its wave, skips and kills")
 
 func _lone(kind: String, hp: int, distance: int, cooldown: int = 0):
 	var fixture = preload("res://tests/component_fixture.gd")
