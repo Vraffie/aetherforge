@@ -75,6 +75,20 @@ func _initialize()->void:
 	check(carver_back.restore(older,missing) and not carver_back.auto_carve_on(),"an older save loads with the switch off")
 	var unowned:Dictionary=carver_saved.duplicate(true);unowned.erase("tier_heirlooms")
 	check(carver_back.restore(unowned,missing) and not carver_back.auto_carve_on(),"the switch is off without the Heirloom")
+	_single_losses()
 	for failure in failures:printerr(failure)
 	print(JSON.stringify({"suite":"prestige_component","passed":failures.is_empty(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)
+
+# One of a thing is written in the singular in what a Reforge takes away.
+func _single_losses()->void:
+	var one:Dictionary={"stock":[1],"ores":[1],"mining_level":1,"crew_power":1}
+	var first:String=preload("res://content/reforge.gd").RESET.levels[0]
+	var context=Context.new(func(key,id):return (1 if id==first else 0) if key=="mining_level" else one.get(key,0))
+	var text:String=World.create_prestige().losses(context)
+	check(text.contains("1 bar or alloy,") and text.contains("1 Upgrade or Field kit level.") and not text.contains("1 bars"),"one bar and one level read singular: "+text)
+	if preload("res://content/balance/automata.gd").levels_reset_on_reforge:
+		check(text.contains("1 automaton upgrade level."),"one automaton level reads singular: "+text)
+	var many:Dictionary={"stock":[2,3],"mining_level":2}
+	var plural:String=World.create_prestige().losses(Context.new(func(key,_id):return many.get(key,0)))
+	check(plural.contains("5 bars and alloys,") and plural.contains("Upgrade and Field kit levels."),"many read plural: "+plural)
