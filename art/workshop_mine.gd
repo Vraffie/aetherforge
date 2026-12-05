@@ -27,11 +27,6 @@ func rock_position(index: int) -> Vector2:
 	var jitter := Vector2(Shapes.noise(key,1)-0.5, Shapes.noise(key,2)-0.5) * 0.14
 	jitter.x += 0.05 if row % 2 == 1 else -0.05
 	return Vector2(12 + side_lane, 14) + _cell() * (Vector2(slot % columns, row) + Vector2(0.5,0.5) + jitter)
-func _polygon(points: PackedVector2Array, fill: Color, edge: Color = Palette.EDGE) -> void:
-	draw_colored_polygon(points, fill)
-	var outline := points.duplicate()
-	outline.append(points[0])
-	draw_polyline(outline, edge, 1.0, true)
 # The Hollow is drawn on its own layer behind this one.
 func _draw_cave() -> void:
 	backdrop.show_floor(floor_number)
@@ -86,18 +81,15 @@ func _draw() -> void:
 		var size_px: int = 18 if popup.crit else 14
 		draw_string_outline(font,at,popup.text,HORIZONTAL_ALIGNMENT_CENTER,r*2,size_px,4,Color(Palette.VOID,alpha))
 		draw_string(font,at,popup.text,HORIZONTAL_ALIGNMENT_CENTER,r*2,size_px,Color(Palette.AMBER if popup.crit else Palette.TEXT,alpha))
+# Each automaton wears its shell's figure, the same one the Automatons page shows.
+func crew_id(unit: int) -> String:
+	return "automaton." + (automata_worn[unit] if automata_worn[unit] != "" else "plain")
+func crew_radius() -> float:
+	return clampf(rock_radius(), 18, 32)
 func _draw_crew() -> void:
+	var r := crew_radius()
 	for unit in range(automata_worn.size()):
 		var at := automaton_position(unit)
-		var r := clampf(rock_radius()*0.8,14,26)
-		_polygon(PackedVector2Array([at+Vector2(-r*0.5,-r),at+Vector2(r*0.4,-r),at+Vector2(r*0.7,r*0.1),at+Vector2(-r*0.6,r*0.25)]),Palette.STONE,Palette.STONE_LIGHT)
-		_polygon(PackedVector2Array([at+Vector2(-r*0.35,-r*1.6),at+Vector2(r*0.3,-r*1.7),at+Vector2(r*0.5,-r*1.1),at+Vector2(-r*0.4,-r)]),Palette.SLATE,Palette.STONE_LIGHT)
-		# Broad metal limbs and a toothed boring arm, readable at phone scale.
-		for side in [-1,1]:
-			var step := sin(walk_clock*14.0+unit+side*PI/2)*r*0.2 if automaton_walking(unit) and not reduced_motion else 0.0
-			_polygon(PackedVector2Array([at+Vector2(side*r*0.1,r*0.1),at+Vector2(side*r*0.55,r*0.1),at+Vector2(side*r*0.75,r+step),at+Vector2(side*r*0.9,r*1.3+step),at+Vector2(side*r*0.1,r*1.3+step),at+Vector2(side*r*0.3,r*0.8)]),Palette.SLATE,Palette.STONE_LIGHT.darkened(0.2))
-		_polygon(PackedVector2Array([at+Vector2(r*0.45,-r*0.7),at+Vector2(r*1.1,-r*0.55),at+Vector2(r*1.25,r*0.2),at+Vector2(r*0.85,r*0.3)]),Palette.STONE,Palette.STONE_LIGHT)
-		_polygon(PackedVector2Array([at+Vector2(r*0.85,r*0.25),at+Vector2(r*1.4,r*0.2),at+Vector2(r*1.1,r*0.9)]),Palette.TEXT_DIM,Palette.STONE_LIGHT)
-		# A lit upper-left plane on the torso and a thicker ember visor give the body volume.
-		_polygon(PackedVector2Array([at+Vector2(-r*0.5,-r),at+Vector2(r*0.1,-r),at+Vector2(-r*0.05,r*0.05),at+Vector2(-r*0.6,r*0.25)]),Palette.STONE_LIGHT,Palette.STONE_LIGHT)
-		draw_line(at+Vector2(-r*0.2,-r*1.35),at+Vector2(r*0.25,-r*1.4),Palette.EMBER,3.0)
+		var step := sin(walk_clock * 14.0 + unit) if automaton_walking(unit) and not reduced_motion else 0.0
+		Shapes.draw(self, "ore.shadow", at + Vector2(0, r * 0.98), r * 0.9)
+		Shapes.draw(self, crew_id(unit), at + Vector2(0, -absf(step) * r * 0.12), r, 0, step * 0.08)

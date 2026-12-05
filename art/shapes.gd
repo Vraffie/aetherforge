@@ -65,6 +65,22 @@ static func _extra(id: String, variant: int) -> Array:
 			for i in range(5): # Facets and glints on the crystals.
 				out.append(_part(_crystal(Vector2(-0.45 + 0.22 * i, 0.3 + 0.06 * noise(variant, i)), 0.14 + 0.08 * noise(variant, 5 + i), 0.5 - 0.25 * i), P.TEAL, P.TEXT))
 		"automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker":
+			# Feet, knee joints, a hip band and a clamp arm.
+			for side in [-1.0, 1.0]:
+				out.append(_part(_poly([0.38 * side, 0.85, 0.73 * side, 0.85, 0.74 * side, 0.94, 0.36 * side, 0.94]), P.SLATE, P.TEXT_DIM))
+				out.append(_part(ring(6, 0.09, 0.0, Vector2(0.49 * side, 0.62)), P.STONE, P.TEXT_DIM))
+			out.append(_part(_poly([-0.5, 0.29, 0.5, 0.29, 0.48, 0.43, -0.48, 0.43]), P.STONE, P.TEXT_DIM))
+			out.append(_part(_poly([-0.54, -0.32, -0.5, -0.14, -0.78, 0.12, -0.94, -0.02]), P.STONE_LIGHT, P.TEXT_DIM))
+			out.append(_part(_poly([-0.94, 0.04, -0.76, 0.04, -0.74, 0.34, -0.92, 0.34]), P.STONE, P.TEXT_DIM))
+			for claw in [[-0.96, 0.32, -0.86, 0.34, -0.9, 0.6], [-0.8, 0.34, -0.7, 0.32, -0.74, 0.6]]:
+				out.append(_part(_poly(claw), P.STONE_LIGHT, P.TEXT_DIM))
+			out.append(_part(ring(6, 0.09, 0.0, Vector2(-0.84, 0.05)), P.SLATE, P.TEXT_DIM))
+			if id != "automaton.breaker": # The others bore with a threaded drill; the breaker has its hammer.
+				out.append(_part(_poly([0.54, -0.32, 0.94, -0.02, 0.8, 0.12, 0.5, -0.14]), P.STONE_LIGHT, P.TEXT_DIM))
+				out.append(_part(_poly([0.68, 0.04, 1.02, 0.04, 1.02, 0.16, 0.68, 0.16]), P.STONE, P.TEXT_DIM))
+				out.append(_part(_poly([0.7, 0.16, 1.0, 0.16, 0.85, 0.72]), P.TEXT_DIM, P.STONE_LIGHT))
+				out.append(_part(_poly([0.73, 0.26, 0.96, 0.34, 0.95, 0.38, 0.74, 0.31]), P.SLATE))
+				out.append(_part(_poly([0.78, 0.45, 0.92, 0.49, 0.91, 0.53, 0.79, 0.49]), P.SLATE))
 			# Chest plate with a vent, shoulder bolts and a glowing eye.
 			out.append(_part(_poly([-0.22, -0.2, 0.22, -0.2, 0.18, 0.14, -0.18, 0.14]), P.NAVY, P.TEXT_DIM))
 			for i in range(3):
