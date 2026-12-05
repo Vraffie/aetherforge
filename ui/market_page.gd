@@ -28,6 +28,7 @@ var sale_buttons: Array[Button] = []
 var sale_icons: Array[ArtIcon] = []
 var contract_icon: ArtIcon
 var none_label: Label
+var bonus_note: Label # What a sale pays beyond the price on each row.
 var all_button: Button
 var armed: bool = false # Selling everything takes a second tap.
 var gear_labels: Dictionary = {}
@@ -57,6 +58,7 @@ func _init() -> void:
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pick.custom_minimum_size.x = 56 # Four of them and the card must fit 360 px.
 		portion_buttons[percent] = pick
+	bonus_note = _line(ores, 14, Palette.TEXT_DIM)
 	none_label = _line(ores, 14, Palette.TEXT_DIM, "No ore to sell.")
 	for tier in range(Materials.BARS):
 		var row := AdaptiveRow.new()
@@ -139,6 +141,15 @@ static func gear_text(id: String, level: int) -> String:
 	var what: String = {"damage": "pickaxe damage", "ore": "ore from rocks", "xp": "XP"}[info.effect]
 	return "%s  %d/%d\n+%d%% %s, +%d%% so far" % [info.title, level, info.max, info.amount, what, info.amount * level]
 
+# Rows name the base price; the quote on each button already holds these.
+static func bonus_text(scales: int, veins: int) -> String:
+	var parts: PackedStringArray = []
+	if scales > 0:
+		parts.append("+%d%% from Honest Scales" % scales)
+	if veins > 0:
+		parts.append("+%d%% from veins" % veins)
+	return "" if parts.is_empty() else "Each price is the base price. Sales also pay %s." % " and ".join(parts)
+
 func show_state(s) -> void:
 	_shown = s
 	var market = s.market
@@ -158,6 +169,8 @@ func show_state(s) -> void:
 	contract_button.disabled = not market.can_fill(s)
 	for percent in portion_buttons:
 		portion_buttons[percent].set_pressed_no_signal(percent == portion)
+	bonus_note.text = bonus_text(s.market_context().value("scales"), s.market_context().value("gold_bonus"))
+	bonus_note.visible = not bonus_note.text.is_empty()
 	var total := 0
 	var any := false
 	for tier in range(Materials.BARS):
