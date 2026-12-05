@@ -42,6 +42,7 @@ static func advance(world, s, wanted: int, most: int, engine: Dictionary) -> int
 		_skip(s, used)
 		engine.age = int(engine.get("age", 0)) + used + 1
 		done += used
+	world.regions_update(s)
 	return done
 
 # What the measured rate depends on. A change means measuring again.

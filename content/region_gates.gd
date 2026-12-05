@@ -1,6 +1,6 @@
 extends RefCounted
-## How depth opens the game, floors 1 to 250. Data and pure rules; only the Effigies screen
-## reads it so far, and every number is a placeholder. The design and its reasons are in docs/REGION_GATES.md.
+## How depth opens the game, floors 1 to 250. Data and pure rules; the Regions owner
+## (components/regions) and the Effigies screen read it, and every number is a placeholder. The design and its reasons are in docs/REGION_GATES.md.
 ## Replaces the flat one-reward-per-guardian table (content/unlock_track.gd).
 ##
 ## A region is thirty floors and ten guardians. It does five things: a Pressure that cuts the
@@ -410,21 +410,35 @@ static func short_number(value: float) -> String:
 ## The eight goals of a region, as readable text. Numbers are placeholders that grow with the region.
 static func works(region_index: int) -> Array[Dictionary]:
 	var region: Dictionary = REGIONS[region_index]
-	var n := ore_scale(region_index)
 	var out: Array[Dictionary] = []
 	for i in range(WORKS.size()):
 		var w: Dictionary = WORKS[i]
 		var text := ""
 		match w.key:
-			"clear": text = w.text % str(region.first + 4)
+			"clear": text = w.text % str(int(work_target(region_index, w.key)))
 			"bastion": text = w.text % [str(region.wave), str(region.tier)]
-			"deep": text = w.text % str(region.first + DEEP_FROM)
+			"deep": text = w.text % str(int(work_target(region_index, w.key)))
 			"reforge": text = w.text
-			"return_bars": text = w.text % short_number(ore_scale(region_index - 1) * (i + 1))
-			"return_ore": text = w.text % short_number(ore_scale(region_index - 2) * (i + 1))
-			_: text = w.text % short_number(n * (i + 1))
+			_: text = w.text % short_number(work_target(region_index, w.key))
 		out.append({"id": "%s.work.%d" % [region.key, i + 1], "region": region_index, "key": w.key, "pace": w.pace, "text": text, "pays": w.pays})
 	return out
+
+## The number a Work asks for: an amount of ore or bars, a floor, a wave, or a count of Reforges.
+## Ore and bars count from the moment the region opened. `clear` is the floor to clear, three times.
+static func work_target(region_index: int, key: String) -> float:
+	var region: Dictionary = REGIONS[region_index]
+	var place := 0
+	for i in range(WORKS.size()):
+		if WORKS[i].key == key:
+			place = i + 1
+	match key:
+		"clear": return region.first + 4
+		"deep": return region.first + DEEP_FROM
+		"bastion": return region.wave
+		"reforge": return 2
+		"return_bars": return ore_scale(region_index - 1) * place
+		"return_ore": return ore_scale(region_index - 2) * place
+	return ore_scale(region_index) * place
 
 ## Whether the next region is open: the last guardian beaten, enough Works, and the Bastion record.
 static func seal_ready(region_index: int, beaten: int, works_done: int, bastion_tier: int, bastion_wave: int) -> bool:

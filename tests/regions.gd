@@ -1,0 +1,141 @@
+extends SceneTree
+# Regions: Works latch, Seals open the next region, Reforge counts, saves and old saves.
+const Session = preload("res://domains/excavation_session.gd")
+const Save = preload("res://persistence/excavation_save.gd")
+const Regions = preload("res://components/regions/component.gd")
+const Gates = preload("res://content/region_gates.gd")
+const World = preload("res://simulation/world.gd")
+
+var failures: int = 0
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failures += 1
+		print(what)
+
+func facts(ore: int = 0, bars: int = 0, deepest: int = 1, beaten: int = 0, best: Array = []) -> Dictionary:
+	return {"ore": ore, "bars": bars, "deepest": deepest, "beaten": beaten, "best": best}
+
+func _initialize() -> void:
+	_works()
+	_seal()
+	_reforge()
+	_saves()
+	_session()
+	_page()
+	print(JSON.stringify({"suite": "regions", "failures": failures, "passed": failures == 0}))
+	quit(0 if failures == 0 else 1)
+
+func _works() -> void:
+	var r := Regions.new()
+	check(r.open_count() == 0 and r.is_open(0) and not r.is_open(1), "only the Hollow is open at the start")
+	check(not r.evaluate(facts()), "nothing is met at the start")
+	var deep := int(Gates.work_target(0, "deep"))
+	check(r.evaluate(facts(0, 0, deep)), "reaching the deep floor meets a Work")
+	check(r.work_done("hollow.work.5"), "the deep Work is done")
+	r.evaluate(facts(0, 0, 1))
+	check(r.work_done("hollow.work.5"), "a Work stays done when the facts fall back")
+	var haul := int(Gates.work_target(0, "haul"))
+	check(r.progress(0, "haul", facts(haul - 1))[0] == haul - 1, "haul counts lifetime ore in the Hollow")
+	r.evaluate(facts(haul))
+	check(r.work_done("hollow.work.1"), "the haul Work is done")
+	check(not r.work_done("ember.work.1"), "a closed region's Works do not count")
+	# Bastion: the region's tier and wave, or any higher tier cleared.
+	check(r.progress(0, "bastion", facts(0, 0, 1, 0, [19]))[0] < r.progress(0, "bastion", facts())[1], "wave 19 is short of wave 20")
+	check(r.progress(0, "bastion", facts(0, 0, 1, 0, [0, 1]))[0] >= 20.0, "a higher tier cleared meets the Bastion Work")
+	check(Regions.bastion_record([5, 3, 0]) == [2, 3], "the record is the highest tier with a wave")
+	check(Regions.bastion_record([]) == [0, 0], "no waves is no record")
+	# Damaged facts count as nothing.
+	check(not Regions.new().evaluate({"ore": "lots", "best": "x", "deepest": null}), "damaged facts meet nothing")
+
+func _hollow_done(r) -> Dictionary:
+	var f := facts(int(Gates.work_target(0, "haul")) * 10, int(Gates.work_target(0, "refine")) * 10, int(Gates.work_target(0, "deep")), 10, [20])
+	r.record_reforge(int(Gates.work_target(0, "deep")))
+	r.record_reforge(int(Gates.work_target(0, "deep")))
+	return f
+
+func _seal() -> void:
+	var r := Regions.new()
+	check(r.seal_needs(facts()).size() == 3, "the Seal needs guardians, Works and the Bastion at the start")
+	check(not r.sealed(0), "the Hollow is not sealed at the start")
+	var f := _hollow_done(r)
+	check(r.evaluate(f), "meeting everything changes something")
+	check(r.sealed(0) and r.open_count() == 1 and r.is_open(1), "the Hollow's Seal opens Emberdeep")
+	check(r.works_done(0) == 8, "every Hollow Work is done: %d" % r.works_done(0))
+	# Emberdeep counts ore from the moment it opened.
+	check(r.progress(1, "haul", f)[0] == 0.0, "Emberdeep's haul starts at zero")
+	var more: Dictionary = f.duplicate()
+	more.ore = int(f.ore) + 7
+	check(r.progress(1, "haul", more)[0] == 7.0, "Emberdeep's haul counts ore after it opened")
+	check(not r.sealed(1), "one Seal opens one region")
+	check(r.seal_needs(f).has("10 more guardians"), "Emberdeep's Seal needs ten more guardians")
+	var last := Regions.new()
+	last.restore({"open": 8})
+	check(last.open_count() == 8 and not last.seal_ready(facts(0, 0, 1, 83, [99, 99, 99, 99])), "the last region has no Seal")
+
+func _reforge() -> void:
+	var r := Regions.new()
+	var clear := int(Gates.work_target(0, "clear"))
+	r.record_reforge(clear + 1)
+	r.record_reforge(clear)
+	check(r.progress(0, "clear", facts())[0] == 1.0, "only runs past the clear floor count")
+	check(r.progress(0, "clear", facts(0, 0, clear + 1))[0] == 2.0, "the current run counts once it is past the clear floor")
+	check(r.progress(0, "reforge", facts())[0] == 2.0, "every Reforge from the Hollow counts")
+	check(not r.work_done("hollow.work.2"), "two clears are not three")
+	r.record_reforge(clear + 1)
+	r.evaluate(facts(0, 0, clear + 1))
+	check(r.work_done("hollow.work.2") and r.work_done("hollow.work.8"), "three clears and two Reforges meet their Works")
+
+func _saves() -> void:
+	var r := Regions.new()
+	var f := _hollow_done(r)
+	r.evaluate(f)
+	var back := Regions.new()
+	back.restore(JSON.parse_string(JSON.stringify(r.encode())))
+	check(back.encode() == r.encode(), "the save block round-trips")
+	check(back.sealed(0) and back.works_done(0) == 8, "a restored save keeps the Seal and Works")
+	# Older saves have no block: the Hollow's counts come from what they kept.
+	var old := Regions.new()
+	old.restore(null, 3, 20)
+	check(old.progress(0, "reforge", facts())[0] == 3.0 and old.progress(0, "clear", facts())[0] == 3.0, "an old save counts its Reforges and clears")
+	var shallow := Regions.new()
+	shallow.restore(null, 2, 3)
+	check(shallow.progress(0, "clear", facts())[0] == 0.0, "an old save that never passed the clear floor counts no clears")
+	check(shallow.open_count() == 0 and shallow.done_count() == 0, "an old save starts with nothing done")
+	# Damaged values never refuse a save: each bad field is dropped.
+	for bad in [{"open": -4}, {"open": 99}, {"open": "x"}, {"done": ["nope.work.1", 5, "hollow.work.1"]}, {"clears": [-1, "x", 2.5]}, {"base": [["-1", "2"], ["9999999999999999999999", "0"], "x", [1, 2]]}, {"reforges": "x"}, [], 7]:
+		var hurt := Regions.new()
+		hurt.restore(bad)
+		var e: Dictionary = hurt.encode()
+		check(int(e.open) >= 0 and int(e.open) <= 8, "damaged open stays in range: %s" % str(bad))
+		for id in e.done:
+			check(id == "hollow.work.1", "only known Work ids are kept: %s" % str(bad))
+		for base in e.base:
+			check(base[0].to_int() >= 0 and base[1].to_int() >= 0, "bases stay non-negative: %s" % str(bad))
+
+func _session() -> void:
+	var codec := Save.new()
+	var s := Session.new()
+	var raw := codec.encode(s, 0)
+	check(not raw.contains("\"regions\""), "a fresh session writes no regions block")
+	var loaded: Dictionary = codec.decode(raw)
+	check(loaded.has("session") and loaded.session.regions.open_count() == 0, "a fresh save loads with only the Hollow open")
+	s.regions.restore({"open": 1, "done": ["hollow.work.1"], "clears": [2], "reforges": [1]})
+	raw = codec.encode(s, 0)
+	check(raw.contains("\"regions\""), "a session with progress writes the block")
+	loaded = codec.decode(raw)
+	check(loaded.has("session") and loaded.session.regions.encode() == s.regions.encode(), "the session round-trips the block")
+	check(World.unlock_levels(loaded.session).get("hollow.seal.hollow", 0) == 1, "a broken Hollow Seal counts as an owned unlock")
+	check(int(World.unlock_levels(loaded.session).get("hollow.works.haul", 0)) == 1, "a done Work counts as an owned unlock")
+
+# The Regions page shows every region and names what the next Seal needs.
+func _page() -> void:
+	var page = preload("res://ui/regions_page.gd").new()
+	var s := Session.new()
+	page.show_state(s)
+	check(page.cards.size() == Gates.REGIONS.size(), "the page has a card per region")
+	check(page.seal_label.text.begins_with("The Hollow Seal needs"), "the page names what the Hollow Seal needs: %s" % page.seal_label.text)
+	check(page.cards[1].state.text.begins_with("Opens when the Hollow Seal breaks"), "a closed region says what opens it")
+	check(page.cards[0].works.size() == Gates.WORKS.size() and page.cards[0].works[0].text.contains(" / "), "an open region shows Work progress")
+	check(page.facts(Gates.REGIONS[1]).contains("Pressure 20%"), "a region names its Pressure")
+	page.free()
