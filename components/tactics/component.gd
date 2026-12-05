@@ -430,14 +430,6 @@ func restore(saved: Variant) -> void:
 			# A card above today's top level was found and stays.
 			if id is String and not Content.card(id).is_empty() and Saved.level(found[id], 1):
 				_cards[id] = int(found[id])
-	var lab: Variant = saved.get("lab")
-	if lab is Dictionary and lab.get("queue") is Array:
-		for id in lab.queue:
-			if id is String and Content.is_lab(id) and not _lab.has(id) and _lab.size() < Content.LAB_QUEUE:
-				_lab.append(id)
-		var left: Variant = lab.get("left")
-		if not _lab.is_empty():
-			_lab_left = clampi(int(left) if (left is int or left is float) else 0, 1, Content.research(_lab[0]).ticks)
 	for key in ["modules", "research"]:
 		var list: Variant = saved.get(key)
 		if list is Array:
@@ -446,6 +438,16 @@ func restore(saved: Variant) -> void:
 				var into: Array[String] = _modules if key == "modules" else _research
 				if known and not into.has(id):
 					into.append(id)
+	# After the research list, so a study already finished is not queued again.
+	var lab: Variant = saved.get("lab")
+	if lab is Dictionary and lab.get("queue") is Array:
+		for id in lab.queue:
+			if id is String and Content.is_lab(id) and not _lab.has(id) and not _research.has(id) and _lab.size() < Content.LAB_QUEUE:
+				_lab.append(id)
+		if not _lab.is_empty():
+			# The time left belongs to the saved first study; any other first study starts from the top.
+			var left: Variant = lab.get("left") if lab.queue[0] == _lab[0] else Content.research(_lab[0]).ticks
+			_lab_left = clampi(int(left) if (left is int or left is float) else 0, 1, Content.research(_lab[0]).ticks)
 	_loadout = _parse_loadout(saved.get("loadout"))
 	var kept: Variant = saved.get("presets")
 	if kept is Array:

@@ -279,6 +279,12 @@ func _lab() -> void:
 	for i in range(5):
 		s.advance(1200)
 	check(s.tactics.research() == ["lab_hull", "lab_ledger"] and not s.tactics.encode().has("lab"), "both finish and the queue empties")
+	var odd := Session.new()
+	odd.tactics.restore({"research": ["lab_hull"], "lab": {"queue": ["lab_hull", "lab_ledger"], "left": 5}})
+	check(odd.tactics.encode().lab == {"queue": ["lab_ledger"], "left": Content.research("lab_ledger").ticks}, "a save that queues a finished study drops it, and the next study starts from the top")
+	for i in range(ceili(Content.research("lab_ledger").ticks / 1200.0)):
+		odd.advance(1200)
+	check(odd.tactics.research() == ["lab_hull", "lab_ledger"], "and no study is counted twice")
 
 func _choices() -> void:
 	var s := Session.new()
