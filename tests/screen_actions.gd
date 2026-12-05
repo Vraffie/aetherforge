@@ -351,6 +351,8 @@ func _navigation() -> void:
 	main._open_screen("research")
 	main._refresh()
 	check(main.research_page.away_label.text.contains("counts at 75%, up to"), "research states the offline rate: " + main.research_page.away_label.text)
+	var projects: Dictionary = main.research_page.project_cards
+	check(projects.survey.accent != projects.shift.accent and main.research_page.project_titles.survey.text == "Rock survey", "a project card shows whether it is in reach")
 	var bars: int = s.refinery.stock()[0]
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,0,20)
 	main._refresh()
