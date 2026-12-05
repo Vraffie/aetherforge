@@ -75,6 +75,9 @@ func _initialize()->void:
 	check(carver_back.restore(older,missing) and not carver_back.auto_carve_on(),"an older save loads with the switch off")
 	var unowned:Dictionary=carver_saved.duplicate(true);unowned.erase("tier_heirlooms")
 	check(carver_back.restore(unowned,missing) and not carver_back.auto_carve_on(),"the switch is off without the Heirloom")
+	for wrong in ["true",1,1.0,{"on":true}]:
+		var odd:Dictionary=carver_saved.duplicate(true);odd["auto_carve"]=wrong
+		check(carver_back.restore(odd,missing) and not carver_back.auto_carve_on(),"a switch saved as %s loads off" % type_string(typeof(wrong)))
 	_single_losses()
 	for failure in failures:printerr(failure)
 	print(JSON.stringify({"suite":"prestige_component","passed":failures.is_empty(),"failures":failures}))
