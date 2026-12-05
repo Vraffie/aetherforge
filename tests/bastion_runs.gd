@@ -251,14 +251,33 @@ func spoil(path: String, s: Session, revision: int) -> String:
 # and each opened tier raises the workshop cap.
 func _tier_rules() -> void:
 	var s := sturdy()
-	check(s.start_run() and s.bastion.rules() == Bastion.RULES and Bastion.RULES == "f6", "a new run uses the current rules")
+	check(s.start_run() and s.bastion.rules() == Bastion.RULES and Bastion.RULES == "f7", "a new run uses the current rules")
 	play(s, 100)
 	var state := state_of(s)
 	state.bastion_runtime.run.rules = "f1"
 	var old: Session = Save.new().decode(JSON.stringify(state)).session
 	check(old.bastion.rules() == "f1" and old.bastion.status() == Bastion.PAUSED, "a run saved under the first rules resumes under them")
 	check(reload(old).bastion.rules() == "f1", "and stays so through another save")
-	check(old.bastion.retire() and old.start_run() and old.bastion.rules() == "f6", "the next run uses the current rules")
+	check(old.bastion.retire() and old.start_run() and old.bastion.rules() == "f7", "the next run uses the current rules")
+	# A run saved under "f6" keeps its late waves growing by a factor each.
+	var f6_state := state_of(s)
+	f6_state.bastion_runtime.run.rules = "f6"
+	var f6: Session = Save.new().decode(JSON.stringify(f6_state)).session
+	check(f6.bastion.rules() == "f6" and reload(f6).bastion.rules() == "f6", "a run saved under f6 resumes under f6")
+	var steep := late_enemy(f6)
+	check(steep.max_hp == Bastion.enemy_health(100, f6.bastion.tier(), steep.kind, "f6") and steep.max_hp > 3 * Bastion.enemy_health(100, f6.bastion.tier(), steep.kind, "f7"), "and its wave 100 spawns with the old, steeper curve")
+	var gentle := late_enemy(old)
+	check(old.bastion.rules() == "f7" and gentle.max_hp == Bastion.enemy_health(100, old.bastion.tier(), gentle.kind, "f7"), "a new run spawns wave 100 with the f7 curve")
+	var same_roster: bool = preload("res://content/bastion.gd").overlaps("f7")
+	for wave in [60, 80, 90, 120]:
+		for index in range(Bastion.enemy_count(wave)):
+			same_roster = same_roster and Bastion.enemy_kind(wave, index, 3, "f7") == Bastion.enemy_kind(wave, index, 3, "f6")
+	check(same_roster, "f7 keeps the f6 overlaps, threats and bosses")
+	for wave in [1, 10, 25]:
+		check(Bastion.enemy_health(wave, 1) == Bastion.enemy_health(wave, 1, "normal", "f6") and Bastion.enemy_damage(wave, 1) == Bastion.enemy_damage(wave, 1, "normal", "f6"), "tier 1 wave %d is as under f6" % wave)
+	for wave in [50, 100, 200, 400, 800]:
+		var ratio := float(Bastion.enemy_health(wave * 2, 1)) / Bastion.enemy_health(wave, 1)
+		check(ratio < 2.0 ** 2.3 and (wave < 200 or ratio > 2.0 ** 1.8) and Bastion.enemy_health(wave, 1) < Bastion.enemy_health(wave, 1, "normal", "f6"), "late waves grow as a power of the wave (x%.2f from %d to %d)" % [ratio, wave, wave * 2])
 	check(Bastion.enemy_health(1, 10, "normal", "f1") > 20 * Bastion.enemy_health(1, 10), "upper tiers are far weaker than before")
 	check(Bastion.enemy_health(20, 1) > Bastion.enemy_health(20, 1, "normal", "f3") and Bastion.enemy_damage(20, 1) > Bastion.enemy_damage(20, 1, "normal", "f3"), "the current rules start harder than f3")
 	check(Bastion.enemy_health(100, 1) < Bastion.enemy_health(100, 1, "normal", "f3"), "and ease past the late waves so the last milestone stays in reach")
@@ -286,6 +305,12 @@ func _tier_rules() -> void:
 	var beyond := state_of(raised)
 	beyond.defense.workshop.force = -1
 	check(Save.new().decode(JSON.stringify(beyond)).is_empty(), "a negative level is refused")
+
+# The first enemy that wave 100 spawns in this session's run.
+func late_enemy(s: Session) -> Dictionary:
+	preload("res://tests/component_fixture.gd").bastion(s.bastion, {"wave": 100, "spawned": 0, "elapsed": 1, "enemies": []})
+	preload("res://tests/component_fixture.gd").bastion_phase(s.bastion, "_spawn")
+	return s.bastion.enemies()[0]
 
 # With every permanent level and cheapest-first run upgrades, the last tier still
 # reaches its last milestone, so no advertised reward is out of reach.
@@ -976,7 +1001,11 @@ func _upper_milestones() -> void:
 	# Numbers on the top tier stay positive and under the 1e15 cap.
 	var boss: int = Bastion.enemy_health(25, Bastion.MAX_TIER, "siege")
 	check(boss > 0 and boss < 1000000000000000, "a tier 20 wave 25 boss is in range (%d)" % boss)
-	check(Bastion.enemy_health(Bastion.MAX_BEST, Bastion.MAX_TIER, "siege") == 1000000000000000 and Bastion.enemy_damage(Bastion.MAX_BEST, Bastion.MAX_TIER, "boss") == 1000000000000000, "the deepest waves stop at the cap")
+	check(Bastion.enemy_health(Bastion.MAX_BEST, Bastion.MAX_TIER, "siege") == 1000000000000000 and Bastion.enemy_damage(Bastion.MAX_BEST, Bastion.MAX_TIER, "boss", "f6") == 1000000000000000, "the deepest waves stop at the cap")
+	# f7 damage grows as a power of the wave: still short of the cap at the deepest saved wave, and capped past it.
+	var deep: int = Bastion.enemy_damage(Bastion.MAX_BEST, Bastion.MAX_TIER, "boss")
+	check(deep > Bastion.enemy_damage(Bastion.MAX_BEST / 2, Bastion.MAX_TIER, "boss") and deep <= 1000000000000000, "f7 damage stays in range at the deepest wave (%d)" % deep)
+	check(Bastion.enemy_damage(Bastion.MAX_BEST * 1000, Bastion.MAX_TIER, "boss") == 1000000000000000, "and f7 damage stops at the cap too")
 	# A cleared wave 10 on tier 11 pays the larger milestone.
 	var s := Session.new()
 	var fixture = preload("res://tests/component_fixture.gd")

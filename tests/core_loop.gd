@@ -77,7 +77,7 @@ func _battle() -> void:
 	check(not a.running() and a.health() == 0 and a.wave() > 3, "an unupgraded run ends")
 	check(a.marks() > 0 and a.best()[0] == a.wave() - 1, "earnings and best wave are kept")
 	check(Bastion.enemy_kind(10, Bastion.enemy_count(10) - 1) == "elite" and Bastion.enemy_kind(25, Bastion.enemy_count(25) - 1) == "boss" and Bastion.enemy_kind(9, 0) == "normal", "elite and boss waves")
-	check(Bastion.enemy_health(1, 1) == 8 and Bastion.enemy_health(1, 2) == 11, "tiers raise enemy health")
+	check(Bastion.enemy_health(1, 1) == 8 and Bastion.enemy_health(1, 2) == 10 and Bastion.enemy_health(1, 2, "normal", "f6") == 11, "tiers raise enemy health")
 	check(Bastion.enemy_count(1000) == 120, "spawn cap")
 
 func _upgrades() -> void:
