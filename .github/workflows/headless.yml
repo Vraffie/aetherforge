@@ -29,6 +29,12 @@ jobs:
             if grep -E 'SCRIPT ERROR:|Parse Error:|ERROR:' suite.log; then exit 1; fi
             grep -Eq '"passed"[[:space:]]*:[[:space:]]*true' suite.log
           done
+      - name: Fast pacing check
+        # Plays two days both ways (fast and detailed) and fails if any unlock moves by more than half.
+        run: |
+          timeout 600 godot --headless --path . --script res://tools/pacing.gd -- fastcheck > pacing.log 2>&1 || { cat pacing.log; exit 1; }
+          grep '"mode":"fastcheck"' pacing.log
+          grep -Eq '"passed"[[:space:]]*:[[:space:]]*true' pacing.log
       - name: Startup smoke
         run: |
           timeout 60 godot --headless --path . --quit-after 2 > startup.log 2>&1 || { cat startup.log; exit 1; }
