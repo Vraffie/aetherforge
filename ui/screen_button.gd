@@ -3,6 +3,8 @@ extends Button
 const Icon = preload("res://art/icon.gd")
 const Palette = preload("res://art/palette.gd")
 const SEAM: float = 6.0 # Kept clear at the foot, where a chosen button shows its lit bar.
+const SIDE: float = 4.0 # Kept clear at each side, where the frame is drawn.
+const CAPTION_SIZE: int = 13
 var icon_art: Control
 var caption: Label
 var note: Label # A second, quieter line, hidden while empty.
@@ -23,7 +25,7 @@ func _init(art_id: String, title: String, icon_pixels: float, height: float) -> 
 	icon_art = Icon.new(art_id, icon_pixels)
 	icon_art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(icon_art)
-	caption = _line(column, title, 13, Palette.TEXT)
+	caption = _line(column, title, CAPTION_SIZE, Palette.TEXT)
 	note = _line(column, "", 12, Palette.TEXT_DIM)
 	note.hide()
 	column.minimum_size_changed.connect(_fit.bind(column))
@@ -42,6 +44,17 @@ func _line(parent: Control, words: String, font_size: int, color: Color) -> Labe
 	label.add_theme_color_override("font_color", color)
 	parent.add_child(label)
 	return label
+
+# For narrow buttons: the caption steps down in size until it clears the frame.
+func fit_caption() -> void:
+	resized.connect(_fit_words)
+
+func _fit_words() -> void:
+	var font := caption.get_theme_font("font")
+	var pixels := CAPTION_SIZE
+	while pixels > CAPTION_SIZE - 2 and font.get_string_size(caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > size.x - SIDE * 2:
+		pixels -= 1
+	caption.add_theme_font_size_override("font_size", pixels)
 
 # For tiles wide enough to hold a long note on two or three lines.
 func wrap_note() -> void:
