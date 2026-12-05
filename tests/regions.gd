@@ -335,6 +335,21 @@ func _scald() -> void:
 	s.advance(1)
 	check(s.mining.auto_ticks() > 0 or s.mining.nodes().min() < s.mining.node_health(), "the auto-strike runs again after the vent")
 	check(World.save_encode_scald(s).is_empty(), "nothing is saved once the vent is over")
+	# A damaged save holds no longer than one vent, and a Reforge clears a pending vent.
+	var raw: Dictionary = JSON.parse_string(codec.encode(s, 0))
+	raw["scald"] = [999, 9999]
+	var damaged: Dictionary = codec.decode(JSON.stringify(raw))
+	check(damaged.has("session"), "a save with a damaged Scald entry loads")
+	if damaged.has("session"):
+		var back = damaged.session
+		check(back.mining.scald_ticks() == Gates.SCALD_TICKS and back.mining.scald_rocks() == Gates.SCALD_EVERY - 1, "a damaged Scald entry is cut to one vent: %d rocks, %d ticks" % [back.mining.scald_rocks(), back.mining.scald_ticks()])
+	var again = _at(15, 1)
+	Fixture.mining(again.mining, {"floor_number": 46, "deepest": 46})
+	for n in range(Gates.SCALD_EVERY + 2):
+		World.mining_notify(again, "rock", rock)
+	check(again.mining.scald_ticks() == Gates.SCALD_TICKS and again.mining.scald_rocks() == 2, "a vent is pending before the Reforge")
+	World.prestige_reset(again, 0)
+	check(again.mining.scald_ticks() == 0 and again.mining.scald_rocks() == 0 and World.save_encode_scald(again).is_empty(), "a Reforge clears the vent and the rocks toward one")
 	# The ward answers it.
 	var warded = _at(16, 1)
 	Fixture.mining(warded.mining, {"floor_number": 46, "deepest": 46})

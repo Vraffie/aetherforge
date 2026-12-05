@@ -45,7 +45,8 @@ nothing here is bought.
    Emberdeep's Scald is live: on floors 46-60 every fifth rock broken vents and
    pauses the auto-strike and the automatons for two seconds (40 ticks), until
    guardian 16 (its ward, floor 48) is beaten. Time away keeps the measured rate,
-   which already includes the pauses. The other Hazards are named only.
+   which already includes the pauses. A Reforge clears a pending vent, and a
+   saved vent is never longer than one. The other Hazards are named only.
 3. **Ten guardian rewards with fixed roles:** opens the system, a slot, Pressure
    quarter, a method to choose, Pressure quarter, the ward, a reward that needs a
    Bastion tier, a cap raised in another system, Pressure quarter, and the

@@ -692,6 +692,7 @@ static func prestige_reset(s,gain:int)->void:
 	if AutomataBalance.levels_reset_on_reforge:
 		s.automata.reset_levels()
 	s.mining.reset_auto_ticks()
+	s.mining.reset_scald() # A Reforge starts on floor 1, far from any vent.
 	s.mining.reset_transient_levels()
 	s.apply_bonuses() # Rebuilds the values derived from what was kept.
 static func prestige_restore_bench(s,saved:Variant)->bool:
@@ -876,7 +877,7 @@ static func save_restore_state(d:Dictionary,factory:Callable)->Dictionary:
 	var run_problem: String = SaveRunCodec.restore(d.get("bastion_runtime"), s.bastion)
 	s.mining.restore_auto(d.auto,header.auto_ticks)
 	# Optional and never a reason to refuse a save: a bad entry only clears the vent.
-	if not s.mining.restore_scald(d.get("scald")):s.mining.restore_scald(null)
+	if not s.mining.restore_scald(d.get("scald"),CoordGates.SCALD_EVERY-1,CoordGates.SCALD_TICKS):s.mining.restore_scald(null)
 	# Existing players and unknown tutorial formats get an unobtrusive opt-in.
 	s.guide.restore(d.get("guided_start"))
 	# Optional, and never a reason to refuse a save.
