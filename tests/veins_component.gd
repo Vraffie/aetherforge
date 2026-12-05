@@ -57,6 +57,25 @@ func _initialize() -> void:
 	membership.clear()
 	check(Content._on_tier(0)==original,"lookup catalog exposes detached membership")
 	check(owner.reforge_policy()=={"kept":["veins"],"reset":[]},"stocks, surveys, carvings, fractions and pity retained")
+	# Automatic carving: off carves nothing; on waits a whole interval between carvings.
+	var auto=Veins.new()
+	var auto_saved:=auto.encode()
+	auto_saved.surveyed[0]=true
+	auto_saved.held[0]="1000"
+	auto.restore(auto_saved)
+	for tick in 50:
+		check(auto.auto_tick(0)==-1,"switched off never carves")
+	check(auto.value("carved",0)==0,"nothing carved while off")
+	check(auto.auto_tick(10)==0 and auto.value("carved",0)==1,"the first carving comes at once")
+	var carved_at:Array[int]=[]
+	for tick in 30:
+		if auto.auto_tick(10)>=0:carved_at.append(tick)
+	check(carved_at==([9,19,29] as Array[int]),"one carving per interval: %s" % [carved_at])
+	check(auto.auto_quiet(0)>1000 and auto.auto_quiet(10)==9,"quiet ticks follow the wait")
+	auto.auto_skip(9)
+	check(auto.auto_tick(10)==0,"skipping the wait carves on the next tick")
+	var poor=Veins.new()
+	check(poor.auto_tick(10)==-1 and poor.cheapest()==-1,"nothing held, nothing carved")
 	for message in failures: printerr(message)
 	print(JSON.stringify({"suite":"veins_component","passed":failures.is_empty(),"failures":failures}))
 	quit(0 if failures.is_empty() else 1)

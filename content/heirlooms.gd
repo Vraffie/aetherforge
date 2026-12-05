@@ -7,6 +7,7 @@ const Saved = preload("res://core/saved.gd")
 const PrestigeBalance = preload("res://content/balance/prestige.gd")
 const FIRST: String = "maul"
 const SEED_MAX: int = 2000000000
+const TICKS_PER_SECOND: int = 20
 # Most levels of one item a save may hold. Prices up to here still fit a number.
 const SAVED_LEVELS: int = 100
 # Great Heirlooms are a second set, opened by a late guardian. Nothing about them
@@ -26,7 +27,18 @@ static func item(id: String) -> Dictionary:
 	return PrestigeBalance.great_heirlooms[id] if PrestigeBalance.great_heirlooms.has(id) else PrestigeBalance.tier_heirlooms[id]
 
 static func effect(id: String, at_level: int) -> String:
+	if item(id).has("every"):
+		return item(id).effect % ("%.1f" % (float(item(id).every - item(id).per * at_level) / TICKS_PER_SECOND))
 	return item(id).effect % (item(id).per * at_level)
+
+# Ticks between automatic carvings, or 0 when no carving Heirloom is owned.
+static func carve_interval(owned: Dictionary) -> int:
+	var out := 0
+	for id in owned:
+		var entry: Dictionary = PrestigeBalance.tier_heirlooms[id]
+		if entry.kind == "carve" and owned[id] > 0:
+			out = maxi(entry.per, entry.every - entry.per * mini(owned[id], tier_of(id).max))
+	return out
 
 # What the levels of a Great Heirloom add, in its own unit.
 static func great_bonus(great: Dictionary, id: String) -> int:
