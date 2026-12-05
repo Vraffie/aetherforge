@@ -232,16 +232,24 @@ func _scrolling_list(parent: Control, separation: int) -> VBoxContainer:
 	return list
 
 func _build_row(parent: Control, id: String, action: Callable, picture: String = "") -> Dictionary:
+	# A button stacked under its words must sit nearer them than the next row.
+	parent.add_theme_constant_override("separation", 14)
 	var row := AdaptiveRow.new()
-	row.add_theme_constant_override("separation", 8)
+	row.add_theme_constant_override("separation", 4)
 	row.custom_minimum_size.y = 56
 	parent.add_child(row)
+	# The picture stays beside its words on a phone, where the button drops below.
+	var head := HBoxContainer.new()
+	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_theme_constant_override("separation", 8)
+	row.add_child(head)
 	var icon := Icon.new("heirloom." + (id if picture == "" else picture), 40)
-	row.add_child(icon)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(icon)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.add_theme_constant_override("separation", 0)
-	row.add_child(words)
+	head.add_child(words)
 	var title := _text(words, "", 16)
 	var effect := _text(words, "", 14)
 	effect.add_theme_color_override("font_color", Palette.TEXT_DIM)
@@ -393,7 +401,7 @@ func _show_tiers(session) -> void:
 			row.effect.text = "Now: %s" % Heirlooms.effect(id, now)
 		else:
 			row.effect.text = "Now: %s\nNext: %s" % [Heirlooms.effect(id, now), Heirlooms.effect(id, now + 1)]
-		row.buy.modulate.a = 1.0 if price >= 0 else 0.0
+		AdaptiveRow.offer(row.buy, price >= 0)
 		row.buy.disabled = not open or price < 0 or session.prestige.temper() < price
 		row.buy.text = "Locked" if not open else "%s\n%d Temper" % ["Unlock" if now == 0 else "Raise", price] if price >= 0 else ""
 	if carve_toggle != null:
@@ -422,7 +430,7 @@ func _show_great(session) -> void:
 		elif id == "lantern":
 			var limit: int = Save.offline_limit(session)
 			row.effect.text += "\nTime away now counts up to %d h %d min" % [limit / 3600, limit / 60 % 60]
-		row.buy.modulate.a = 1.0 if price >= 0 else 0.0
+		AdaptiveRow.offer(row.buy, price >= 0)
 		row.buy.disabled = gate != "" or price < 0 or session.prestige.temper() < price
 		row.buy.text = "Locked" if gate != "" else "%s\n%d Temper" % ["Unlock" if now == 0 else "Raise", price] if price >= 0 else ""
 
@@ -460,8 +468,7 @@ func _show_row(row: Dictionary, id: String, session) -> void:
 	else:
 		row.title.text = "%s  ·  level %d of %d" % [item.title, now, item.max]
 		row.effect.text = "Now: %s\nNext: %s" % [Heirlooms.effect(id, now), Heirlooms.effect(id, now + 1)]
-	# Kept in place while hidden, so the text beside it does not rewrap.
-	row.buy.modulate.a = 1.0 if price >= 0 else 0.0
+	AdaptiveRow.offer(row.buy, price >= 0)
 	row.buy.disabled = price < 0 or session.prestige.temper() < price
 	row.buy.text = "Raise\n%d Temper" % price if price >= 0 else ""
 
