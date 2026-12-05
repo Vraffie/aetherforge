@@ -320,11 +320,54 @@ static func _extra(id: String, variant: int) -> Array:
 		"nav.reforge": # The ember being worked, at the middle of the turn.
 			out.append(_part(_poly([0.0, -0.36, 0.2, -0.04, 0.12, 0.26, -0.12, 0.26, -0.2, -0.04]), P.AMBER_DIM, P.AMBER))
 			out.append(_part(_poly([0.0, -0.12, 0.09, 0.08, 0.0, 0.18, -0.09, 0.08]), P.TEXT))
-		_:
-			if id.begins_with("heirloom.") or id.begins_with("nav.") or id.begins_with("icon."):
-				# A glint and two chips so no icon is a flat silhouette.
-				out.append(_part(_poly([-0.5, -0.62, -0.38, -0.5, -0.5, -0.38, -0.62, -0.5]), P.TEXT))
-				out.append(_part(_poly([0.52, 0.5, 0.6, 0.58, 0.52, 0.66, 0.44, 0.58]), P.TEXT_DIM))
+		"icon.ore": # Facets on the gem and chips off the matrix.
+			out.append(_part(_bar(Vector2(0.0, -0.5), Vector2(0.03, 0.34), 0.05), P.TEXT))
+			for at in [Vector2(-0.52, 0.34), Vector2(0.5, -0.3), Vector2(0.46, 0.46)]:
+				out.append(_part(ring(5, 0.1, 0.0, at), P.AMBER_DIM, P.AMBER))
+		"icon.bar": # A stamp in the top face and a lit edge.
+			out.append(_part(ring(4, 0.12, 0.0, Vector2(0, -0.215)), P.AMBER_DIM, P.TEXT))
+			out.append(_part(_bar(Vector2(-0.5, -0.3), Vector2(0.5, -0.3), 0.05), P.TEXT))
+			for x in [-0.5, 0.0, 0.5]:
+				out.append(_part(_bar(Vector2(x * 0.9, 0.06), Vector2(x * 1.2, 0.3), 0.05), P.AMBER))
+		"icon.mark": # Four short rays between the long ones and a bright heart.
+			for i in range(4):
+				var way := Vector2.from_angle(PI / 4 + TAU * i / 4.0)
+				out.append(_part(_bar(way * 0.46, way * 0.74, 0.08), P.VIOLET))
+			out.append(_part(ring(4, 0.14, 0.0), P.TEXT))
+		"icon.damage": # A bound grip, a collar and honed tips.
+			for y in [0.44, 0.62, 0.8]:
+				out.append(_part(_poly([-0.16, y - 0.03, 0.16, y - 0.09, 0.16, y - 0.01, -0.16, y + 0.05]), P.AMBER_DIM))
+			out.append(_part(_poly([-0.2, -0.5, 0.2, -0.5, 0.17, -0.3, -0.17, -0.3]), P.STONE, P.TEXT_DIM))
+			for side in [-1.0, 1.0]:
+				out.append(_part(_bar(Vector2(0.88 * side, -0.16), Vector2(0.5 * side, -0.58), 0.04), P.TEXT))
+		"icon.core": # Six studs and a lit centre.
+			for i in range(6):
+				out.append(_part(ring(6, 0.08, 0.0, Vector2.from_angle(TAU * i / 6.0) * 0.64), P.TEAL, P.TEXT))
+			out.append(_part(ring(4, 0.18, 0.0), P.TEXT))
+		"icon.temper": # A bright tongue in the flame and two sparks.
+			out.append(_part(_poly([0.0, 0.14, 0.12, 0.38, 0.0, 0.54, -0.12, 0.38]), P.TEXT))
+			for at in [Vector2(0.58, -0.58), Vector2(-0.56, -0.76)]:
+				out.append(_part(ring(4, 0.09, 0.0, at), P.AMBER))
+		"heirloom.coal": # Glowing cracks in each lump and sparks over the heap.
+			for at in [Vector2(-0.48, 0.38), Vector2(0.48, 0.38), Vector2(0, 0.08)]:
+				out.append(_part(_bar(at + Vector2(-0.18, -0.08), at + Vector2(0.02, 0.06), 0.05), P.AMBER))
+				out.append(_part(_bar(at + Vector2(0.02, 0.06), at + Vector2(0.16, -0.04), 0.05), P.AMBER))
+			for at in [Vector2(-0.42, -0.48), Vector2(0.46, -0.62)]:
+				out.append(_part(ring(4, 0.08, 0.0, at), P.AMBER))
+		"heirloom.pulse": # A lit seam along each chevron.
+			for i in range(3):
+				var top := -0.94 + 0.5 * i
+				for side in [-1.0, 1.0]:
+					out.append(_part(_bar(Vector2(0.12 * side, top + 0.22), Vector2(0.46 * side, top + 0.5), 0.05), P.TEXT))
+		"heirloom.spring": # A guide pin through the coil and scale marks beside it.
+			out.append(_part(_bar(Vector2(0.0, -0.72), Vector2(0.0, 0.72), 0.06), P.TEXT_DIM))
+			for y in [-0.4, 0.0, 0.4]:
+				out.append(_part(_bar(Vector2(0.74, y), Vector2(0.92, y), 0.05), P.TEAL))
+		"heirloom.quench": # Water in the trough face, rivets and a third drop.
+			out.append(_part(_poly([-0.72, 0.14, -0.4, -0.22, 0.72, -0.22, 0.4, 0.14]), P.TEAL_DIM, P.TEAL))
+			for x in [-0.8, -0.26, 0.28]:
+				out.append(_part(ring(6, 0.06, 0.0, Vector2(x, 0.42)), P.TEXT_DIM))
+			out.append(_part(_poly([0.02, -0.62, 0.12, -0.46, 0.02, -0.36, -0.08, -0.46]), P.TEAL))
 	return out
 
 static func _bar(a: Vector2, b: Vector2, width: float) -> PackedVector2Array:
