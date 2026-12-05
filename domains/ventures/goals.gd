@@ -86,7 +86,7 @@ static func turn(s) -> int:
 func view(s, screen: String) -> Dictionary:
 	match screen:
 		"challenges": return {"intro": "Optional goals. Rewards last through a Reforge, and nothing is lost by being away.", "sections": [_trials(s), _tasks(s), _events(s), _seasons(s)]}
-		"mastery": return {"intro": "Long goals for the Hollow. Each step gives its reward for good.", "sections": [_mastery(s)]}
+		"mastery": return {"intro": "Each step gives its reward for good.", "sections": [_mastery(s)]}
 		"records": return {"intro": "What you have done, and what is left in the Hollow.", "sections": [_checklist(s), _achievements(s), _milestones(s), _logs(s)]}
 	return {"intro": "", "sections": []}
 
