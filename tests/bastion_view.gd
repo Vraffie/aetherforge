@@ -1,6 +1,8 @@
 extends SceneTree
 const BastionView = preload("res://art/bastion_view.gd")
 const Bastion = preload("res://domains/bastion/prototype.gd")
+const Shapes = preload("res://art/shapes.gd")
+const FoeShapes = preload("res://art/foe_shapes.gd")
 
 func _initialize() -> void:
 	var failures: Array[String] = []
@@ -13,6 +15,16 @@ func _initialize() -> void:
 	for kind in Bastion.KINDS:
 		if not BastionView.ENEMY_SIZE.has(kind):
 			failures.append("no size for %s" % kind)
+	# Every threat is told apart by its own outline, not only by a tint.
+	var outlines: Array = []
+	for kind in Bastion.KINDS:
+		var parts: Array = Shapes.parts("enemy." + kind)
+		var outline := str(parts.map(func(part): return part.points))
+		if parts.is_empty() or FoeShapes.id_for(kind) != "enemy." + kind or not Shapes.IDS.has("enemy." + kind):
+			failures.append("no creature for %s" % kind)
+		elif outline in outlines:
+			failures.append("%s shares another creature's outline" % kind)
+		outlines.append(outline)
 	# Drawing reads the run but must never change it.
 	var run = preload("res://simulation/world.gd").create_bastion()
 	run.start()

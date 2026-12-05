@@ -4,8 +4,9 @@ extends RefCounted
 const Hearthmark = preload("res://art/hearthmark.gd")
 const Palette = preload("res://art/palette.gd")
 const OreShapes = preload("res://art/ore_shapes.gd")
+const FoeShapes = preload("res://art/foe_shapes.gd")
 const Lit = preload("res://art/lit.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.wraith", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "heirloom.anvil", "heirloom.wedge", "heirloom.dowser", "heirloom.lantern", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.tactics", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.cultivation", "nav.provisions", "nav.statistics", "nav.settings", "nav.effigies", "ore.cinderite", "ore.mossiron", "ore.palecopper", "ore.gloomsilver", "ore.rustvein", "ore.duskcobalt", "ore.boneglass", "ore.emberquartz", "ore.voidtin", "ore.hollowgold"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.normal", "enemy.elite", "enemy.boss", "enemy.skitter", "enemy.carapace", "enemy.veiler", "enemy.brood", "enemy.vampire", "enemy.ray", "enemy.gunner", "enemy.marksman", "enemy.titan", "enemy.siege", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "heirloom.anvil", "heirloom.wedge", "heirloom.dowser", "heirloom.lantern", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.tactics", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.cultivation", "nav.provisions", "nav.statistics", "nav.settings", "nav.effigies", "ore.cinderite", "ore.mossiron", "ore.palecopper", "ore.gloomsilver", "ore.rustvein", "ore.duskcobalt", "ore.boneglass", "ore.emberquartz", "ore.voidtin", "ore.hollowgold"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -88,13 +89,6 @@ static func _extra(id: String, variant: int) -> Array:
 			out.append(_part(ring(6, 0.1, 0.0), P.TEXT))
 			for i in range(6):
 				out.append(_part(ring(4, 0.04, 0.0, Vector2.from_angle(TAU * i / 6.0) * 0.38), P.TEXT_DIM))
-		"enemy.wraith":
-			out.append(_part(ring(3, 0.1, 0.0, Vector2(0.38, 0)), P.DANGER.lightened(0.4))) # Eye.
-			for side in [-1.0, 1.0]: # Trailing barbs and a dark mid-ridge.
-				out.append(_part(_poly([-0.5, 0.18 * side, -0.9, 0.3 * side, -0.62, 0.08 * side]), P.DANGER.darkened(0.2)))
-			out.append(_part(_bar(Vector2(0.7, 0), Vector2(-0.4, 0), 0.05), P.VOID))
-			for i in range(3):
-				out.append(_part(ring(4, 0.04 + 0.02 * noise(variant, i), 0.0, Vector2(-0.2 + 0.2 * i, 0.16 * (1.0 if i % 2 == 0 else -1.0))), P.TEXT_DIM))
 		"bastion.platform":
 			for i in range(4):
 				out.append(_part(ring(4, 0.04 + 0.02 * noise(variant, i), 0.0, Vector2(-0.4 + 0.27 * i, -0.15 + 0.3 * noise(variant, 7 + i))), P.TEXT_DIM))
@@ -166,6 +160,8 @@ static func _automaton_body(fill: Color, line: Color) -> Array:
 static func _build(id: String, variant: int) -> Array:
 	if id.begins_with("ore.") and id not in ["ore.rock", "ore.shadow", "ore.rubble"]:
 		return OreShapes.parts(id, variant)
+	if id.begins_with("enemy."):
+		return FoeShapes.parts(id)
 	var P := Palette
 	match id:
 		"ore.rock":
@@ -242,9 +238,6 @@ static func _build(id: String, variant: int) -> Array:
 		"bastion.turret":
 			# Points along +X so rotation aims the barrel.
 			return [_part(_poly([0, -0.16, 1.0, -0.1, 1.0, 0.1, 0, 0.16]), P.STONE_LIGHT, P.TEXT_DIM), _part(ring(6, 0.46), P.TEAL_DIM, P.TEAL), _part(ring(6, 0.2), P.TEAL)]
-		"enemy.wraith":
-			# Spiked dart pointing along +X: readable by shape, not only colour.
-			return [_part(_poly([1, 0, -0.35, -0.75, -0.15, -0.25, -1, 0, -0.15, 0.25, -0.35, 0.75]), P.DANGER.darkened(0.45), P.DANGER), _part(ring(3, 0.22, 0.0, Vector2(0.2, 0)), P.TEXT)]
 		# Temper is a notched flame around a cool core. Every Heirloom has its own
 		# outline: maul, compass dial, coal heap, rising chevrons, coil, book, whetstone.
 		"icon.temper":

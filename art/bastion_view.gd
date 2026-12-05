@@ -7,7 +7,6 @@ const Lit = preload("res://art/lit.gd")
 const Ground = preload("res://art/bastion_ground.gd")
 const ENEMY_SIZE: Dictionary = {"normal": 13.0, "elite": 19.0, "boss": 28.0, "skitter": 9.0, "carapace": 15.0, "veiler": 14.0, "brood": 16.0, "gunner": 12.0, "vampire": 14.0, "ray": 13.0, "marksman": 12.0, "titan": 28.0, "siege": 30.0}
 # Each kind wears its own body colour, so a wave reads at a glance; multiplied into the shared wraith.
-const KIND_TINT: Dictionary = {"skitter": Color("ffd08a"), "carapace": Color("b9c0cc"), "veiler": Color("c7a8ff"), "brood": Color("a8e6c8"), "titan": Color("e0b8a0"), "siege": Color("ff9a8a"), "gunner": Color("9fd0ff"), "vampire": Color("ff8fb8"), "ray": Color("f4ff9a"), "marksman": Color("ffb36b")}
 const BEAM_TICKS: int = 4
 var reduced_motion: bool = false:
 	set(value):
@@ -87,25 +86,19 @@ func _draw_helpers(center: Vector2, core: float) -> void:
 			var color: Color = Palette.SLATE if i >= left else Palette.EDGE
 			draw_arc(center, core + 18, from, from + TAU / blocks - 0.1, 12, color, 3.0, true)
 
-# Elites and bosses differ by size and by one or two rings, not only colour.
+# Each threat has its own creature; elites and bosses also carry one or two rings.
 func _draw_enemy(at: Vector2, enemy: Dictionary) -> void:
 	var radius: float = ENEMY_SIZE[enemy.kind] * unit
-	var tint: Color = KIND_TINT.get(enemy.kind, Color.WHITE)
 	Lit.halo(self, at + Vector2(0, radius * 0.5), radius * 1.1, Color.BLACK, 0.2) # Contact shadow.
-	Shapes.draw(self, "enemy.wraith", at, radius, 0, enemy.angle + PI, tint)
+	Shapes.draw(self, Shapes.FoeShapes.id_for(enemy.kind), at, radius, 0, enemy.angle + PI)
 	if enemy.kind != "normal":
 		draw_arc(at, radius + 3, 0, TAU, 32, Palette.VIOLET, 2.0, true)
 	if enemy.kind == "boss" or Bastion.KINDS[enemy.kind].get("boss", false):
 		draw_arc(at, radius + 8, 0, TAU, 32, Palette.AMBER, 2.0, true)
 	if Bastion.KINDS[enemy.kind].has("guard"): # A carapace: a thick plate ring.
 		draw_arc(at, radius + 3, 0, TAU, 32, Palette.STONE_LIGHT, 4.0, true)
-	if enemy.kind == "brood": # A brood carrier: two small rings, its young.
-		draw_arc(at + Vector2(-radius * 0.4, 0), radius * 0.3, 0, TAU, 16, Palette.AMBER, 1.5, true)
-		draw_arc(at + Vector2(radius * 0.4, 0), radius * 0.3, 0, TAU, 16, Palette.AMBER, 1.5, true)
 	if enemy.kind == "ray": # A ray: a beam toward the core.
 		draw_line(at, at - Vector2.from_angle(enemy.angle) * 60.0, Color(Palette.AMBER, 0.6), 1.5, true)
-	if enemy.kind == "vampire": # A vampire: a red core ring.
-		draw_arc(at, radius * 0.5, 0, TAU, 16, Palette.AMBER, 2.5, true)
 	if enemy.kind == "gunner" or enemy.kind == "marksman": # A gunner or marksman: a bar along its line of fire.
 		draw_line(at, at - Vector2.from_angle(enemy.angle) * (radius + 9), Palette.AMBER, 2.0, true)
 	if enemy.kind == "veiler": # A veil: a wide faint ring.
