@@ -177,6 +177,149 @@ static func _extra(id: String, variant: int) -> Array:
 			for i in range(3): # Cage bars and a ring handle.
 				out.append(_part(_bar(Vector2(-0.3 + 0.3 * i, -0.45), Vector2(-0.3 + 0.3 * i, 0.5), 0.025), P.TEAL))
 			out.append(_part(ring(8, 0.16, 0.0, Vector2(0, -0.82)), P.TEXT_DIM))
+		"nav.menu": # Bevelled tiles, each with its own centre stud.
+			for at in [Vector2(-0.46, -0.46), Vector2(0.46, -0.46), Vector2(-0.46, 0.46), Vector2(0.46, 0.46)]:
+				out.append(_part(ring(4, 0.27, PI / 4, at), P.TEAL_DIM.darkened(0.25), P.TEAL))
+				out.append(_part(ring(4, 0.09, 0.0, at), P.TEXT_DIM))
+		"nav.excavation": # Grip wraps, a collar and a honed edge.
+			for y in [0.46, 0.64, 0.82]:
+				out.append(_part(_poly([-0.17, y - 0.04, 0.17, y - 0.1, 0.17, y - 0.02, -0.17, y + 0.04]), P.AMBER_DIM))
+			out.append(_part(_poly([-0.22, -0.6, 0.22, -0.6, 0.18, -0.36, -0.18, -0.36]), P.STONE, P.TEXT_DIM))
+			for side in [-1.0, 1.0]:
+				out.append(_part(_bar(Vector2(0.9 * side, -0.26), Vector2(0.52 * side, -0.7), 0.04), P.TEXT))
+		"nav.bastion": # Mortar courses and two lit slits.
+			for course in [[-0.02, 0.5], [0.3, 0.54]]:
+				out.append(_part(_bar(Vector2(-course[1], course[0]), Vector2(course[1], course[0]), 0.04), P.STONE_LIGHT))
+			for x in [-0.26, 0.26]:
+				out.append(_part(_poly([x - 0.05, 0.04, x, -0.04, x + 0.05, 0.04, x + 0.05, 0.22, x - 0.05, 0.22]), P.AMBER))
+		"nav.forge": # A bright striking face, bolts and flying sparks.
+			out.append(_part(_bar(Vector2(-0.82, -0.3), Vector2(0.82, -0.3), 0.07), P.TEXT))
+			for x in [-0.3, 0.46]:
+				out.append(_part(ring(6, 0.07, 0.0, Vector2(x, 0.77)), P.TEXT_DIM))
+			for at in [Vector2(-0.34, -0.66), Vector2(0.66, -0.74), Vector2(-0.12, -0.9)]:
+				out.append(_part(ring(4, 0.07, 0.0, at), P.AMBER))
+		"nav.market": # Stamped coin face and the seams between coins.
+			out.append(_part(ring(10, 0.18, 0.0, Vector2(0.44, -0.46)), P.AMBER_DIM, P.TEXT))
+			out.append(_part(_bar(Vector2(0.44, -0.56), Vector2(0.44, -0.36), 0.06), P.TEXT))
+			for at in [Vector2(-0.42, 0.62), Vector2(-0.42, 0.28), Vector2(-0.42, -0.06), Vector2(0.46, 0.62), Vector2(0.46, 0.28)]:
+				out.append(_part(_bar(at + Vector2(-0.22, -0.04), at + Vector2(0.22, -0.04), 0.04), P.TEXT))
+		"nav.research": # A lip, graduations and rising bubbles.
+			out.append(_part(_poly([-0.3, -0.98, 0.3, -0.98, 0.3, -0.84, -0.3, -0.84]), P.STONE_LIGHT, P.TEXT_DIM))
+			for y in [0.34, 0.5, 0.66]:
+				out.append(_part(_bar(Vector2(-0.44, y), Vector2(-0.24, y), 0.04), P.TEXT_DIM))
+			for bubble in [[0.18, 0.46, 0.1], [0.34, 0.66, 0.06], [-0.04, -0.46, 0.06]]:
+				out.append(_part(ring(6, bubble[2], 0.0, Vector2(bubble[0], bubble[1])), P.VIOLET))
+		"nav.automatons": # Pupils, ear bolts and a mouth grille.
+			for x in [-0.38, 0.38]:
+				out.append(_part(ring(6, 0.08, 0.0, Vector2(x, 0.02)), P.TEXT))
+				out.append(_part(_bar(Vector2(x - 0.24, -0.3), Vector2(x + 0.24, -0.3), 0.06), P.STONE_LIGHT))
+			for x in [-0.94, 0.94]:
+				out.append(_part(ring(6, 0.13, 0.0, Vector2(x, 0.16)), P.STONE_LIGHT, P.TEXT_DIM))
+			for x in [-0.24, 0.0, 0.24]:
+				out.append(_part(_bar(Vector2(x, 0.42), Vector2(x, 0.64), 0.05), P.SLATE))
+		"nav.skills": # A lit heart in every node.
+			for at in [Vector2(0, -0.56), Vector2(-0.62, 0.52), Vector2(0.62, 0.52)]:
+				out.append(_part(ring(4, 0.18, 0.0, at), P.VIOLET, P.TEXT))
+		"nav.geodes": # Two small crystals beside the large one, and cracked rind.
+			out.append(_part(_crystal(Vector2(-0.24, 0.18), 0.22, -0.35), P.TEAL_DIM, P.TEAL))
+			out.append(_part(_crystal(Vector2(0.26, 0.14), 0.2, 0.5), P.TEAL_DIM, P.TEAL))
+			for turn in [0.7, 2.4, 4.6]:
+				out.append(_part(_bar(Vector2.from_angle(turn) * 0.58, Vector2.from_angle(turn + 0.14) * 0.8, 0.05), P.SLATE))
+		"nav.lodes": # A lit facet on each crystal and loose chips on the ledge.
+			for facet in [[-0.46, 0.22, 0.4], [0.46, 0.18, 0.44], [0.0, -0.12, 0.74]]:
+				out.append(_part(_bar(Vector2(facet[0], facet[1] - facet[2] * 0.8), Vector2(facet[0], facet[1] + facet[2] * 0.4), 0.04), P.TEXT))
+			for x in [-0.22, 0.24, 0.68]:
+				out.append(_part(ring(5, 0.08, 0.0, Vector2(x, 0.62)), P.TEAL_DIM, P.TEAL))
+		"nav.guardians": # A crest, a brow band, rivets and eyes behind the visor.
+			out.append(_part(_poly([-0.09, -0.56, -0.06, -0.86, 0.06, -0.86, 0.09, -0.56]), P.AMBER_DIM, P.AMBER))
+			out.append(_part(_bar(Vector2(-0.54, -0.3), Vector2(0.54, -0.3), 0.09), P.TEXT_DIM))
+			for x in [-0.22, 0.22]:
+				out.append(_part(ring(4, 0.09, 0.0, Vector2(x, -0.04)), P.SLATE))
+			for x in [-0.42, 0.42]:
+				for y in [0.22, 0.52]:
+					out.append(_part(ring(6, 0.06, 0.0, Vector2(x, y)), P.TEXT_DIM))
+		"nav.veins": # Branch cracks off the seam and flecks in the rock.
+			out.append(_part(_bar(Vector2(-0.18, 0.1), Vector2(-0.34, -0.52), 0.07), P.AMBER_DIM))
+			out.append(_part(_bar(Vector2(0.2, 0.2), Vector2(0.36, 0.64), 0.07), P.AMBER_DIM))
+			for at in [Vector2(0.2, -0.46), Vector2(-0.4, 0.58), Vector2(-0.58, -0.14)]:
+				out.append(_part(ring(5, 0.08, 0.0, at), P.AMBER))
+		"nav.statistics": # A cap on each bar and a trend line over them.
+			for bar in [[-0.66, 0.12], [-0.18, -0.34], [0.3, -0.8]]:
+				out.append(_part(_poly([bar[0] - 0.03, bar[1], bar[0] + 0.39, bar[1], bar[0] + 0.39, bar[1] + 0.12, bar[0] - 0.03, bar[1] + 0.12]), P.TEAL, P.TEXT))
+			out.append(_part(_bar(Vector2(-0.66, -0.2), Vector2(0.04, -0.72), 0.07), P.AMBER))
+			out.append(_part(_poly([0.2, -0.86, -0.08, -0.82, 0.08, -0.58]), P.AMBER))
+		"nav.effigies": # A keystone over the arch and a coursed plinth.
+			out.append(_part(ring(4, 0.13, PI / 2, Vector2(0.42, -0.76)), P.AMBER, P.TEXT))
+			for x in [-0.42, 0.0, 0.42]:
+				out.append(_part(_bar(Vector2(x, 0.68), Vector2(x, 0.84), 0.04), P.SLATE))
+			out.append(_part(_bar(Vector2(-0.58, 0.28), Vector2(-0.22, 0.28), 0.07), P.AMBER))
+		"nav.settings": # Spoke holes and a centre bolt.
+			for i in range(4):
+				out.append(_part(ring(6, 0.09, 0.0, Vector2.from_angle(PI / 4 + TAU * i / 4.0) * 0.46), P.NAVY, P.TEXT_DIM))
+			out.append(_part(ring(6, 0.13, 0.0), P.AMBER_DIM, P.AMBER))
+		"nav.collections": # Corner pips on the front card and a cut gem.
+			for at in [Vector2(-0.04, -0.46), Vector2(0.58, 0.68)]:
+				out.append(_part(ring(4, 0.08, 0.0, at), P.AMBER))
+			out.append(_part(_poly([0.27, -0.2, 0.4, 0.11, 0.27, 0.11, 0.14, 0.11]), P.TEXT))
+			out.append(_part(_bar(Vector2(0.06, 0.58), Vector2(0.48, 0.58), 0.05), P.TEXT_DIM))
+		"nav.supplies": # A second cord, a knot and a label.
+			out.append(_part(_poly([-0.77, 0.1, 0.77, 0.1, 0.76, 0.32, -0.76, 0.32]), P.AMBER_DIM, P.AMBER))
+			out.append(_part(ring(8, 0.17, 0.0, Vector2(0, -0.46)), P.AMBER, P.TEXT))
+			out.append(_part(_poly([0.28, 0.44, 0.6, 0.44, 0.6, 0.64, 0.28, 0.64]), P.TEXT_DIM))
+		"nav.companions": # A claw over each toe and a soft centre in the pad.
+			for toe in [Vector2(-0.6, -0.28), Vector2(0.0, -0.62), Vector2(0.6, -0.28)]:
+				out.append(_part(ring(8, 0.13, 0.0, toe), P.STONE_LIGHT, P.TEXT_DIM))
+				var out_way: Vector2 = (toe - Vector2(0, 0.36)).normalized()
+				var across := out_way.orthogonal() * 0.08
+				out.append(_part(PackedVector2Array([toe + out_way * 0.22 + across, toe + out_way * 0.48, toe + out_way * 0.22 - across]), P.TEXT_DIM))
+			out.append(_part(_poly([-0.26, 0.4, 0.0, 0.18, 0.26, 0.4, 0.16, 0.58, -0.16, 0.58]), P.AMBER_DIM, P.AMBER))
+		"nav.exploration": # Cardinal marks, short diagonals and a pivot.
+			for i in range(4):
+				var way := Vector2.from_angle(TAU * i / 4.0)
+				out.append(_part(_bar(way * 0.62, way * 0.86, 0.09), P.TEXT_DIM))
+				var slant := way.rotated(PI / 4)
+				out.append(_part(_bar(slant * 0.72, slant * 0.86, 0.05), P.STONE_LIGHT))
+			out.append(_part(ring(8, 0.13, 0.0), P.AMBER, P.TEXT))
+		"nav.arcanum": # Runes cut into the stone around the eye.
+			for side in [-1.0, 1.0]:
+				out.append(_part(_bar(Vector2(0.46 * side, -0.2), Vector2(0.4 * side, 0.1), 0.06), P.TEAL))
+				out.append(_part(_bar(Vector2(0.44 * side, 0.3), Vector2(0.3 * side, 0.5), 0.06), P.TEAL))
+			out.append(_part(ring(4, 0.13, 0.0, Vector2(0, 0.06)), P.TEAL, P.TEXT))
+			out.append(_part(_bar(Vector2(-0.4, 0.72), Vector2(0.4, 0.72), 0.05), P.VIOLET))
+		"nav.cultivation": # Spotted caps and pebbles in the bed.
+			for spot in [[-0.46, -0.44, 0.1], [-0.1, -0.56, 0.07], [0.06, -0.34, 0.09], [0.54, -0.04, 0.07]]:
+				out.append(_part(ring(6, spot[2], 0.0, Vector2(spot[0], spot[1])), P.TEXT))
+			for x in [-0.56, -0.1, 0.34]:
+				out.append(_part(ring(5, 0.09, 0.0, Vector2(x, 0.68)), P.STONE, P.TEXT_DIM))
+		"nav.provisions": # A lid knob, rim rivets and two more bubbles.
+			out.append(_part(_poly([-0.14, -0.46, 0.14, -0.46, 0.14, -0.36, -0.14, -0.36]), P.AMBER, P.TEXT))
+			for x in [-0.56, -0.2, 0.2, 0.56]:
+				out.append(_part(ring(6, 0.05, 0.0, Vector2(x, -0.04)), P.TEXT))
+			out.append(_part(ring(6, 0.1, 0.0, Vector2(-0.34, -0.62)), P.TEAL_DIM, P.TEAL))
+			out.append(_part(ring(6, 0.07, 0.0, Vector2(-0.12, -0.9)), P.TEAL_DIM, P.TEAL))
+		"nav.challenges": # A finial, a device on the pennant and a foot for the pole.
+			out.append(_part(ring(6, 0.12, 0.0, Vector2(-0.56, -0.88)), P.AMBER, P.TEXT))
+			out.append(_part(ring(4, 0.17, 0.0, Vector2(-0.1, -0.35)), P.TEXT, P.STONE))
+			out.append(_part(_poly([-0.76, 0.72, -0.36, 0.72, -0.32, 0.9, -0.76, 0.9]), P.STONE_LIGHT, P.TEXT_DIM))
+		"nav.mastery": # An inner star and two side studs.
+			var inner := PackedVector2Array()
+			for i in range(10):
+				inner.append(Vector2.from_angle(-PI / 2 + TAU * i / 10.0) * (0.36 if i % 2 == 0 else 0.16) + Vector2(0, -0.18))
+			out.append(_part(inner, P.AMBER, P.TEXT))
+			for x in [-0.72, 0.72]:
+				out.append(_part(ring(4, 0.13, 0.0, Vector2(x, 0.4)), P.AMBER_DIM, P.AMBER))
+		"nav.records": # Written lines on both pages.
+			for row in range(4):
+				var y := -0.26 + 0.2 * row
+				out.append(_part(_bar(Vector2(-0.72, y - 0.1), Vector2(-0.18, y), 0.05), P.TEXT_DIM))
+				out.append(_part(_bar(Vector2(0.14, y + 0.04), Vector2(0.72, y - 0.08), 0.05), P.TEXT_DIM))
+		"nav.tactics": # Corner rivets and a ring around the aiming point.
+			for at in [Vector2(-0.52, -0.62), Vector2(0.52, -0.62), Vector2(-0.52, 0.0), Vector2(0.52, 0.0)]:
+				out.append(_part(ring(6, 0.09, 0.0, at), P.AMBER_DIM, P.AMBER))
+			out.append(_part(ring(8, 0.17, PI / 8, Vector2(0, -0.04)), P.NAVY, P.AMBER))
+		"nav.reforge": # The ember being worked, at the middle of the turn.
+			out.append(_part(_poly([0.0, -0.36, 0.2, -0.04, 0.12, 0.26, -0.12, 0.26, -0.2, -0.04]), P.AMBER_DIM, P.AMBER))
+			out.append(_part(_poly([0.0, -0.12, 0.09, 0.08, 0.0, 0.18, -0.09, 0.08]), P.TEXT))
 		_:
 			if id.begins_with("heirloom.") or id.begins_with("nav.") or id.begins_with("icon."):
 				# A glint and two chips so no icon is a flat silhouette.
