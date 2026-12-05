@@ -6,6 +6,8 @@ const Game = preload("res://simulation/game.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const CatchUp = preload("res://simulation/catch_up.gd")
 const World = preload("res://simulation/world.gd")
+const Gates = preload("res://content/region_gates.gd")
+const MineBalance = preload("res://content/balance/mine.gd")
 const FIXTURE := "res://tests/fixtures/catch-up-midgame.json"
 # The longest credited absence: 16 hours at 75%, at 20 ticks a second.
 const LONGEST_TICKS := 16 * 3600 * 20 * 75 / 100
@@ -80,6 +82,43 @@ func _reforge(s) -> bool:
 	fixture.bastion_path(s.bastion, "best", [0], 1)
 	var offer: Dictionary = Reforge.preview(s)
 	return offer.available and Reforge.apply(s, offer.revision)
+
+# On deep Emberdeep floors before the ward, every fifth rock vents and holds
+# automatic mining (Scald). Time away gives about what play gives there: the
+# measured rate takes the held ticks in. Rocks are made easier for the window
+# so enough of them break to vent many times; the change is undone after.
+func _scald_on():
+	var s = _load()
+	s.guardians.restore({"beaten": Gates.ward_guardian(1)}, 1)
+	s.regions.restore({"open": 1})
+	preload("res://tests/component_fixture.gd").mining(s.mining, {"floor_number": 46, "deepest": 46})
+	World.configure_mine_ceiling(s)
+	s.ventures.farm.set_away(s, true)
+	s.apply_bonuses()
+	return s
+
+func _scald_away() -> void:
+	var saved: Dictionary = MineBalance.rock_overrides.duplicate()
+	for floor_number in range(46, 61):
+		MineBalance.rock_overrides[floor_number] = 2000.0
+	var window: int = WINDOW_TICKS / 3
+	var fine = _scald_on()
+	var start := _facts(fine)
+	check(Gates.scalds(fine.mining.floor_number(), fine.guardians.beaten()), "the Scald window starts on a floor that scalds")
+	for batch in window / 1200:
+		fine.advance(1200)
+	var fine_gain := _gain(fine, start)
+	var coarse = _scald_on()
+	var job := _job(window)
+	while not Save.new().step_catch_up(coarse, job, 7000):
+		pass
+	var coarse_gain := _gain(coarse, start)
+	MineBalance.rock_overrides = saved
+	check(fine_gain.rocks >= Gates.SCALD_EVERY * 10, "many vents in the Scald window: %d rocks" % fine_gain.rocks)
+	for key in ["mined", "rocks"]:
+		var apart: int = absi(coarse_gain[key] - fine_gain[key]) * 100
+		check(apart <= TOLERANCE * maxi(1, fine_gain[key]), "Scald %s within %d%%: fine %d, coarse %d" % [key, TOLERANCE, fine_gain[key], coarse_gain[key]])
+	print("catch_up scald rocks fine %d coarse %d" % [fine_gain.rocks, coarse_gain.rocks])
 
 func _job(ticks: int) -> Dictionary:
 	return {"seconds": ticks / 20, "ticks": ticks, "away": ticks / 20, "counted": ticks / 20, "percent": 100, "left": ticks, "done": false, "engine": {}}
@@ -191,6 +230,7 @@ func _initialize() -> void:
 	check(thrower.kegs.count("thrown") > thrower_start, "a keg is thrown inside the measurement")
 	check(thrower_engine.rate <= still_engine.rate * 1.2, "a thrown keg is not measured as mining: %s against %s" % [thrower_engine.rate, still_engine.rate])
 	print("catch_up measured rate with a throw %s, without %s" % [thrower_engine.rate, still_engine.rate])
+	_scald_away()
 	# The longest absence in the time allowed.
 	var long = _load()
 	var long_start := _facts(long)
