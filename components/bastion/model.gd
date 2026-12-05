@@ -100,6 +100,7 @@ var start_tick: int = 0 # Session time when the run started.
 var base_ticks: int = 0 # Session time spent in this run.
 var paid_wave: int = 0 # Last wave paid in this run.
 var skips: int = 0 # Wave skips left in this run.
+var skipped: int = 0 # Enemies a skip removed in this run, so the saved counts still add up.
 var run_bars: int = 0
 var wave: int = 1
 var health: int = 100
@@ -321,6 +322,7 @@ func skip_wave() -> bool:
 	if status != RUNNING or mode != "tier" or skips < 1 or wave > best[tier - 1]:
 		return false
 	skips -= 1
+	skipped += enemies.size()
 	enemies.clear()
 	spawned = enemy_count(wave)
 	_clear_wave()
@@ -343,6 +345,7 @@ func start(player_seed: int = 0, now: int = 0) -> bool:
 	wave = start_wave()
 	paid_wave = wave - 1
 	skips = cinder_level("skips")
+	skipped = 0
 	health = max_health()
 	charge = 0
 	enemies.clear()

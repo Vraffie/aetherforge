@@ -35,6 +35,8 @@ static func tier_spent(owned: Dictionary) -> int:
 	return Content.tier_spent(owned)
 static func tier_percent(owned: Dictionary, kind: String) -> int:
 	return Content.tier_percent(owned,kind)
+static func carve_interval(owned: Dictionary) -> int:
+	return Content.carve_interval(owned)
 static func buy_tier(s, id: String) -> bool:
 	return s.prestige.buy_tier(s.prestige_context(),id)
 static func locked(owned: Dictionary) -> Array[String]:

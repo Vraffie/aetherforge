@@ -25,6 +25,7 @@ var _seen: Array[int] = [] # Per kind: one bit for each form ever found.
 var _fraction: Array[int] = [] # Per kind: hundredths of a vein carried over.
 var _charm: int = 0 # Percent more vein chance from outside the carvings. Never saved.
 var _news: Array = [] # The best find not yet announced. Never saved.
+var _auto_wait: int = 0 # Ticks until the next automatic carving may happen. Never saved.
 
 func _init() -> void:
 	_since.resize(DropBalance.vein_forms.size())
@@ -94,6 +95,41 @@ func carve(kind: int) -> bool:
 	_held[kind] -= carve_cost(kind)
 	_carved[kind] += 1
 	return true
+
+# The held kind that is cheapest to carve now, or -1. Ties go to the lower kind.
+func cheapest() -> int:
+	var best := -1
+	for kind in range(DropBalance.vein_kinds.size()):
+		if can_carve(kind) and (best < 0 or carve_cost(kind) < carve_cost(best)):
+			best = kind
+	return best
+
+# One tick of automatic carving, every `interval` ticks (0 means off). When the
+# wait is over and nothing can be carved, it tries again each tick. Returns the
+# kind carved, or -1.
+func auto_tick(interval: int) -> int:
+	if interval <= 0:
+		_auto_wait = 0
+		return -1
+	if _auto_wait > 0:
+		_auto_wait = mini(_auto_wait, interval) - 1
+		if _auto_wait > 0:
+			return -1
+	var kind := cheapest()
+	if kind >= 0 and carve(kind):
+		_auto_wait = interval
+	return kind
+
+# Ticks that can be skipped before a tick that may carve. When the wait is over,
+# whether a kind can be carved changes only as rocks break, so the next try is a
+# whole interval away.
+func auto_quiet(interval: int) -> int:
+	if interval <= 0:
+		return Saved.TICK_MAX
+	return mini(_auto_wait, interval) - 1 if _auto_wait > 0 else interval
+
+func auto_skip(ticks: int) -> void:
+	_auto_wait = maxi(0, _auto_wait - ticks) if _auto_wait > 0 else 0
 
 # A rock of this ore tier broke. Its one digest decides every vein it can hold.
 func collect(seed_value: int, tier: int) -> void:

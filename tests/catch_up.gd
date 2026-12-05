@@ -43,6 +43,24 @@ func _queue_lab(s) -> void:
 func _lab(s) -> Dictionary:
 	return {"done": s.tactics.research(), "lab": s.tactics.encode().get("lab", {})}
 
+func _carved(s) -> int:
+	var out := 0
+	for count in s.veins.encode().carved:
+		out += int(count)
+	return out
+
+# The carving Heirloom at full level, switched on.
+func _carving(s):
+	preload("res://tests/component_fixture.gd").prestige(s.prestige, {"tier_heirlooms": {"chisel": 15}})
+	check(s.prestige.set_auto_carve(true), "the carving Heirloom switches on")
+	# Every vein surveyed, with none held: carvings wait on finds.
+	var veins: Dictionary = s.veins.encode()
+	for kind in veins.surveyed.size():
+		veins.surveyed[kind] = true
+	s.veins.restore(veins)
+	s.ventures.farm.set_away(s, true)
+	return s
+
 func _job(ticks: int) -> Dictionary:
 	return {"seconds": ticks / 20, "ticks": ticks, "away": ticks / 20, "counted": ticks / 20, "percent": 100, "left": ticks, "done": false, "engine": {}}
 
@@ -76,6 +94,30 @@ func _initialize() -> void:
 	check(not _lab(fine).done.is_empty(), "Lab studies finish while away")
 	check(_lab(coarse) == _lab(fine), "Lab studies run as in play: fine %s, coarse %s" % [_lab(fine), _lab(coarse)])
 	check(absi(coarse_gain.deepest - fine_gain.deepest) <= 1, "deepest floor within one: fine %d, coarse %d" % [fine_gain.deepest, coarse_gain.deepest])
+	# Automatic carving: the coarse engine carves about as often as every tick does.
+	var carve_fine = _carving(_load())
+	var carve_start := _carved(carve_fine)
+	left = WINDOW_TICKS
+	while left > 0:
+		var batch := mini(left, 1200)
+		carve_fine.advance(batch)
+		left -= batch
+	var carve_coarse = _carving(_load())
+	var carve_job := _job(WINDOW_TICKS)
+	while not codec.step_catch_up(carve_coarse, carve_job, 7000):
+		pass
+	var fine_carved := _carved(carve_fine) - carve_start
+	var coarse_carved := _carved(carve_coarse) - carve_start
+	check(fine_carved > 0, "veins are carved on their own: %d" % fine_carved)
+	var reloaded = codec.decode(codec.encode(carve_fine, 0)).session
+	check(reloaded != null and reloaded.prestige.auto_carve_on(), "a whole save keeps automatic carving on")
+	check(codec.decode(codec.encode(_load(), 0)).session.prestige.auto_carve_on() == false, "a save without it loads with it off")
+	check(absi(coarse_carved - fine_carved) * 100 <= TOLERANCE * maxi(1, fine_carved) + 100, "carvings within %d%% or one: fine %d, coarse %d" % [TOLERANCE, fine_carved, coarse_carved])
+	var plain = _load()
+	plain.ventures.farm.set_away(plain, true)
+	for batch in WINDOW_TICKS / 1200:
+		plain.advance(1200)
+	check(_carved(plain) == carve_start, "nothing is carved with the switch off")
 	# The longest absence in the time allowed.
 	var long = _load()
 	var long_start := _facts(long)
@@ -89,7 +131,7 @@ func _initialize() -> void:
 	check(long_gain.ticks == LONGEST_TICKS, "all of the longest absence is played: %d" % long_gain.ticks)
 	check(long_gain.rocks > coarse_gain.rocks, "the longest absence breaks more rocks")
 	check(spent < BUDGET_MS, "the longest absence takes %d ms, at most %d" % [spent, BUDGET_MS])
-	print("catch_up window fine %s coarse %s; %d ticks in %d ms" % [fine_gain, coarse_gain, LONGEST_TICKS, spent])
+	print("catch_up window fine %s coarse %s; carved fine %d coarse %d; %d ticks in %d ms" % [fine_gain, coarse_gain, fine_carved, coarse_carved, LONGEST_TICKS, spent])
 	for failure in failures:
 		push_error(failure)
 	print(JSON.stringify({"suite": "catch_up", "passed": failures.is_empty()}))

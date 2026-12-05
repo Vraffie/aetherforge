@@ -755,6 +755,8 @@ static func _save_extras(s,saved:Dictionary)->Dictionary:
 	var later:Dictionary = s.prestige.tier_heirlooms()
 	if not later.is_empty():
 		saved["tier_heirlooms"] = later
+	if s.prestige.auto_carve_on():
+		saved["auto_carve"] = true
 	var kept: Array[String] = UnlockContent.now_open(s.best_floor(), s.guardians.beaten(), s.bastion.cleared_waves())
 	for id in s.navigation.opened():
 		if not kept.has(id):
@@ -1082,6 +1084,8 @@ static func session_advance(s,ticks: int) -> bool:
 		for run in range(runs):
 			s._world_late()
 		s.ventures.goals.advance_tick(s)
+		if s.veins.auto_tick(s.prestige.auto_carve_interval()) >= 0:
+			s.apply_bonuses()
 		# Last, so an item that starts on this tick works for exactly its ticks.
 		farm.advance_tick(s, fought)
 	return true
@@ -1344,6 +1348,9 @@ static func session_carve_vein(s,kind: int) -> bool:
 		return false
 	s.apply_bonuses()
 	return true
+
+static func session_set_auto_carve(s,on: bool) -> bool:
+	return s.prestige.set_auto_carve(on)
 
 static func session_survey_vein(s,kind: int) -> bool:
 	return s.veins.survey(kind, s.vein_payment(), s.best_floor())

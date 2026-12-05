@@ -67,13 +67,16 @@ static var heirloom_tiers: Dictionary = {
 	4: {"title": "Fourth casting", "gate_rank": 6, "unlock": 30000, "base": 2500, "growth": 130, "max": 15},
 }
 # Keys are saved. Each set multiplies what it names on its own: `kind` is damage,
-# ore, xp, crew or cogs.
+# ore, xp, crew or cogs. Kind "carve" is an action, not a percentage: with it
+# switched on, the cheapest vein kind that can be carved is carved on its own every
+# `every` ticks, less `per` ticks a level (20 ticks a second).
 static var tier_heirlooms: Dictionary = {
 	"sledge": {"tier": 2, "kind": "damage", "title": "Guildmaster's Sledge", "effect": "+%d%% pickaxe damage", "per": 10},
 	"sluice": {"tier": 2, "kind": "ore", "title": "Sluice Pan", "effect": "+%d%% ore from rocks", "per": 10},
 	"primer": {"tier": 2, "kind": "xp", "title": "Slate Primer", "effect": "+%d%% XP from rocks", "per": 5},
 	"yoke": {"tier": 2, "kind": "crew", "title": "Brass Yoke", "effect": "+%d%% automaton damage", "per": 10},
 	"ratchet": {"tier": 2, "kind": "cogs", "title": "Long Ratchet", "effect": "+%d%% Cogs", "per": 10},
+	"chisel": {"tier": 2, "kind": "carve", "title": "Wandering Chisel", "effect": "carves your cheapest vein every %s s", "per": 24, "every": 600},
 	"deeppick": {"tier": 3, "kind": "damage", "title": "Deepforged Pick", "effect": "+%d%% pickaxe damage", "per": 20},
 	"lens": {"tier": 3, "kind": "ore", "title": "Seamfinder Lens", "effect": "+%d%% ore from rocks", "per": 20},
 	"folio": {"tier": 3, "kind": "xp", "title": "Surveyor's Folio", "effect": "+%d%% XP from rocks", "per": 10},

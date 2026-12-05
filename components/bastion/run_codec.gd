@@ -26,6 +26,8 @@ static func encode(b) -> Dictionary:
 			"charge": str(b.charge), "kills": str(b.kills), "marks": str(b.run_marks), "bars": str(b.run_bars),
 			"enemies": enemies,
 		}
+		if b.skipped > 0:
+			out.run["skipped"] = str(b.skipped)
 		if b.rules != "f1" and b.rules != "f2":
 			out.run["kit"] = {"targeting": b.kit.targeting, "effects": b.kit.effects.duplicate()}
 			out.run["timers"] = b.timers.duplicate()
@@ -137,7 +139,11 @@ static func _restore_run(run: Variant, b) -> String:
 	if health < 1 or health > Bastion.health_cap(b.workshop.bulwark + levels.bulwark, kit.effects.get("health", 0)):
 		return DAMAGED
 	var saved_enemies: Variant = run.get("enemies")
-	if not saved_enemies is Array or saved_enemies.size() > Bastion.MAX_ENEMIES or run.kills.to_int() != next_id - saved_enemies.size():
+	# Enemies a skip removed were neither killed nor kept; saves from before skips have none.
+	var skipped_text: Variant = run.get("skipped", "0")
+	if not _counter(skipped_text):
+		return DAMAGED
+	if not saved_enemies is Array or saved_enemies.size() > Bastion.MAX_ENEMIES or run.kills.to_int() + skipped_text.to_int() != next_id - saved_enemies.size():
 		return DAMAGED
 	var enemies: Array[Dictionary] = []
 	var last := -1
@@ -171,6 +177,7 @@ static func _restore_run(run: Variant, b) -> String:
 	b.skips = int(run.get("skips", 0))
 	b.charge = run.charge.to_int()
 	b.kills = run.kills.to_int()
+	b.skipped = skipped_text.to_int()
 	b.report = report
 	b.run_marks = run.marks.to_int()
 	b.run_bars = run.bars.to_int()

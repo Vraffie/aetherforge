@@ -4,8 +4,9 @@ extends RefCounted
 ## - mining runs at a measured rate: some ticks are played normally, the damage
 ##   done per tick is counted, and then rocks are broken in order at that rate,
 ##   through the normal hit so ore, XP, chests and finds are paid as in play;
-## - research, Lab studies, kegs, the refinery, jobs, goals, guardians and the farm skip ahead
-##   to just before their next event, which is then played as a normal tick.
+## - research, Lab studies, kegs, the refinery, jobs, goals, guardians, the farm
+##   and automatic vein carving skip ahead to just before their next event, which
+##   is then played as a normal tick.
 ## The rate is measured again when what drives it changes.
 
 # Ticks in one coarse step at most.
@@ -117,6 +118,7 @@ static func _quiet(s) -> int:
 	most = mini(most, s.ventures.jobs.quiet_ticks(s))
 	most = mini(most, s.ventures.goals.quiet_ticks())
 	most = mini(most, s.ventures.farm.quiet_ticks())
+	most = mini(most, s.veins.auto_quiet(s.prestige.auto_carve_interval()))
 	return maxi(0, most)
 
 # Breaks rocks at the measured rate for up to `span` ticks. Returns the ticks
@@ -254,4 +256,5 @@ static func _skip(s, ticks: int) -> void:
 	s.ventures.jobs.skip(ticks)
 	s.guardians.skip(ticks)
 	s.ventures.goals.skip(ticks)
+	s.veins.auto_skip(ticks)
 	farm.skip(s, ticks)
