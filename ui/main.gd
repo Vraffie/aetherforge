@@ -904,14 +904,15 @@ func _build_bastion(page: VBoxContainer) -> void:
 	retire_button = _button(controls, "Retire (keeps earnings)", func(): _do("retire_run"))
 	retire_button.custom_minimum_size.y = Design.TOUCH
 	defense_start.custom_minimum_size.y = Design.TOUCH
-	var tiers := _row(page)
-	tier_down = _small_button(tiers, "◀", "Lower tier", func(): _do("select_tier", {"tier": session.bastion.tier() - 1}))
+	# The tier's words have their own line: beside four buttons a phone gave them none.
 	tier_label = Label.new()
 	tier_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tier_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tier_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tier_label.add_theme_font_size_override("font_size", 14)
-	tiers.add_child(tier_label)
+	page.add_child(tier_label)
+	var tiers := _row(page)
+	tiers.alignment = BoxContainer.ALIGNMENT_CENTER
+	tier_down = _small_button(tiers, "◀", "Lower tier", func(): _do("select_tier", {"tier": session.bastion.tier() - 1}))
 	tier_up = _small_button(tiers, "▶", "Higher tier", func(): _do("select_tier", {"tier": session.bastion.tier() + 1}))
 	speed_button = _small_button(tiers, "×1", "Run speed", _cycle_speed)
 	skip_button = _small_button(tiers, "⏭", "Skip this wave (a cleared stretch only)", func(): _do("skip_wave"))
