@@ -629,7 +629,7 @@ func _days(options: Dictionary) -> Dictionary:
 		# Temper held at the end of a day, against what the last Reforge paid: a
 		# large ratio means nothing is left worth buying.
 		var paid: int = int(last_reset.get("gain", 0))
-		ends.append({"day": day + 1, "idle_temper_reforges": snappedf(s.prestige.temper() / float(maxi(1, paid)), 0.1), "level": s.player_level(), "guardians": s.guardians.beaten(), "rank": s.guardians.rank(), "temper": s.prestige.temper(), "reforges": s.prestige.reforges(), "bastion_tier": s.bastion.unlocked_tier()})
+		ends.append({"day": day + 1, "idle_temper_reforges": snappedf(s.prestige.temper() / float(maxi(1, paid)), 0.1), "level": s.player_level(), "guardians": s.guardians.beaten(), "rank": s.guardians.rank(), "temper": s.prestige.temper(), "reforges": s.prestige.reforges(), "bastion_tier": s.bastion.unlocked_tier(), "unlock_points": int(World.unlock_points(s).owned)})
 		if not options.has("quiet"):
 			print(JSON.stringify({"mode": "days", "end_of": ends[-1]}))
 	var rows: Array = []
