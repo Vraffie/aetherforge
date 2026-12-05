@@ -1493,6 +1493,9 @@ static func session_guardian_cogs(s,index: int) -> int:
 static func session_challenge_guardian(s) -> bool:
 	return s.guardians.start(s)
 
+static func session_prefer_rank_fight(s, on: bool) -> bool:
+	return s.guardians.prefer_rank(on)
+
 static func session_provision_away(s,on: bool) -> bool:
 	return s.ventures.farm.set_use_away(s, on)
 

@@ -227,6 +227,9 @@ func provision_away(on: bool) -> bool:
 func challenge_guardian() -> bool:
 	return World.session_challenge_guardian(self)
 
+func prefer_rank_fight(on: bool) -> bool:
+	return World.session_prefer_rank_fight(self, on)
+
 # Cogs for the first defeat of one guardian.
 func guardian_cogs(index: int) -> int:
 	return World.session_guardian_cogs(self,index)

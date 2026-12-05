@@ -44,7 +44,10 @@ static func gives(index: int) -> String:
 	if index < RUNGS.size():
 		return RUNGS[index].gives
 	var reward := Gates.reward(index)
-	return "%s: %s" % [String(reward.role).capitalize(), reward.gives] if not reward.is_empty() else "The way deeper"
+	if reward.is_empty():
+		return "The way deeper"
+	# Screens write "Opens:" before this, so that role does not name itself.
+	return reward.gives if reward.role == "opens" else "%s: %s" % [String(reward.role).capitalize(), reward.gives]
 
 # Saved ids this guardian opens. Only the Hollow's ten open screens.
 static func opens(index: int) -> Array:

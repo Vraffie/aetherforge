@@ -5,6 +5,7 @@ extends Control
 # combat numbers. A fight goes on when the screen is closed. Reads the session and
 # changes nothing.
 signal challenge_requested
+signal rank_choice_requested(on: bool) # Rank fights first, or the deep guardian.
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
 const Roster = preload("res://content/guardian_roster.gd")
@@ -41,6 +42,8 @@ var fight_label: Label
 var boost_label: Label
 var reward_label: Label
 var challenge_button: Button
+var choice_button: Button
+var actions: HBoxContainer
 var previous_button: Button
 var next_button: Button
 var _return_focus: WeakRef
@@ -100,7 +103,12 @@ func _init() -> void:
 	fight_label = Design.line(facts, "", "detail")
 	boost_label = Design.line(facts, "", "detail")
 	reward_label = Design.line(facts)
-	challenge_button = Design.button(column, "Challenge", func(): challenge_requested.emit(), "EmberButton")
+	# One row, so the choice takes no height from the facts above it.
+	actions = HBoxContainer.new()
+	actions.add_theme_constant_override("separation", Design.SPACE)
+	column.add_child(actions)
+	choice_button = Design.button(actions, "", func(): rank_choice_requested.emit(not session.guardians.rank_first()), "QuietButton")
+	challenge_button = Design.button(actions, "Challenge", func(): challenge_requested.emit(), "EmberButton")
 
 # Previous, the whole roster as a list, and Next.
 func _build_browse(column: Node) -> void:
@@ -159,8 +167,10 @@ func _arrange() -> void:
 	art.size_flags_vertical = Control.SIZE_FILL if stacked else Control.SIZE_EXPAND_FILL
 	art.custom_minimum_size.y = clampf(size.y * 0.29, 150.0, 300.0) if stacked else 160.0
 	facts.custom_minimum_size.x = 0.0 if stacked else minf(340.0, wanted.x * 0.42)
-	challenge_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if stacked else Control.SIZE_SHRINK_END
-	challenge_button.custom_minimum_size.x = 0.0 if stacked else 220.0
+	actions.size_flags_horizontal = Control.SIZE_FILL if stacked else Control.SIZE_SHRINK_END
+	for button in [choice_button, challenge_button]:
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.x = 0.0 if stacked else 220.0
 	frame.position = (corner + (room - wanted) / 2).floor()
 	frame.size = wanted
 
@@ -184,6 +194,10 @@ func close() -> void:
 	var target = _return_focus.get_ref() if _return_focus != null else null
 	if target != null and target.is_visible_in_tree():
 		target.grab_focus()
+
+# Turns to the guardian to fight next, after the player changed which one that is.
+func look_at_target() -> void:
+	_look(session.guardians.target())
 
 func _look(index: int) -> void:
 	shown = clampi(index, 0, Roster.COUNT - 1)
@@ -213,6 +227,10 @@ func show_state(s) -> void:
 		control.visible = built
 	var had_focus := challenge_button.has_focus()
 	challenge_button.visible = next
+	choice_button.visible = built and guardians.choosing()
+	if choice_button.visible:
+		choice_button.disabled = guardians.fight() > 0
+		choice_button.text = "Switch to guardian %d" % (guardians.beaten() + 1) if guardians.rank_first() else "Switch to rank %d fights" % guardians.next_rank()
 	if not built:
 		fight_label.visible = false
 		boost_label.visible = false

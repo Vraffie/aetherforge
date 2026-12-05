@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_session()
 	_page()
 	_deep_guardians()
+	_guardian_choice()
 	_pressure()
 	_deep_rock()
 	_deep_saves()
@@ -197,6 +198,34 @@ func _pressure() -> void:
 	s = _at(20, 1)
 	check(World.floor_ore_percent(s, 45) == farm, "all of Emberdeep's guardians take all its Pressure off")
 	check(World.floor_ore_percent(s, 61) < s.ventures.farm.ore_percent(61), "the next region keeps its own Pressure")
+
+# While a deep guardian and a rank fight both stand, the player picks. Each keeps
+# its own damage and the pick is saved.
+func _guardian_choice() -> void:
+	for index in range(10, 90):
+		var words: String = preload("res://content/ladder.gd").gives(index)
+		check(words != "" and not words.begins_with("Opens"), "guardian %d's reward does not repeat the label: %s" % [index + 1, words])
+	var s = Session.new()
+	check(not s.prefer_rank_fight(true), "a new game has no choice")
+	s.guardians.restore({"beaten": 10, "dealt": "5", "deep_dealt": "7", "fight": 0, "cooldown": 0, "swing": 0}, 30)
+	s.guardians.configure_open_floor(60)
+	check(s.guardians.choosing() and s.guardians.deep() and s.guardians.target() == 10, "an old save keeps the deep guardian")
+	check(not s.guardians.encode().has("rank_first"), "the default is not written")
+	check(s.prefer_rank_fight(true) and not s.guardians.deep() and s.guardians.target() == 0 and s.guardians.target_rank() == 2, "rank fights can come first")
+	check(s.guardians.dealt() == 5.0 and not s.prefer_rank_fight(true), "the rank fight has its own damage")
+	var saved: Dictionary = s.guardians.encode()
+	var other = Session.new()
+	other.guardians.restore(saved, 30)
+	other.guardians.configure_open_floor(60)
+	check(other.guardians.rank_first() and other.guardians.target() == 0 and other.guardians.dealt() == 5.0, "the pick survives a save")
+	saved["rank_first"] = "yes"
+	var damaged = Session.new()
+	damaged.guardians.restore(saved, 30)
+	damaged.guardians.configure_open_floor(60)
+	check(not damaged.guardians.rank_first(), "a damaged pick falls back to the deep guardian")
+	check(s.prefer_rank_fight(false) and s.guardians.target() == 10 and s.guardians.dealt() == 7.0, "switching back keeps the deep damage")
+	s.guardians.restore({"beaten": 10, "dealt": "0", "fight": 20, "cooldown": 0, "swing": 0}, 30)
+	check(not s.prefer_rank_fight(true), "a running fight has to end first")
 
 # The deep half of a region past the Hollow has rocks with four times the health.
 func _deep_rock() -> void:
