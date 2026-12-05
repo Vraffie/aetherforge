@@ -44,7 +44,7 @@ func _init() -> void:
 		names.append(title)
 		var wrap := HFlowContainer.new()
 		wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		wrap.size_flags_stretch_ratio = 3.0
+		wrap.size_flags_stretch_ratio = 2.0
 		row.add_child(wrap)
 		var choices := {}
 		for id in Swarm.SHELLS:
@@ -72,6 +72,7 @@ func _init() -> void:
 		var body := Design.stack(shells)
 		# The automaton in this shell stands beside the words, so the page grows no taller.
 		var pair := HBoxContainer.new()
+		pair.size_flags_vertical = Control.SIZE_EXPAND_FILL # Buy buttons in a row line up.
 		body.add_child(pair)
 		var figure := Icon.new("automaton." + id, 48)
 		figure.size_flags_vertical = Control.SIZE_SHRINK_CENTER

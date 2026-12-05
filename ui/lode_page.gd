@@ -56,7 +56,7 @@ func _line(parent: Control, font_size: int, color: Color, words: String = "") ->
 	return label
 
 func show_state(s) -> void:
-	held_label.text = "%d Lode" % s.lodes.count("held")
+	held_label.text = "%s Lode" % Design.full(s.lodes.count("held"))
 	for id in rows:
 		var info: Dictionary = DropBalance.lode_upgrades[id]
 		var level: int = s.lodes.level(id)

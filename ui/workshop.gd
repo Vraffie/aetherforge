@@ -78,6 +78,13 @@ func _adapt_layout() -> void:
 		return
 	compact = size.x < 1000
 	workshop._arrange()
+	_keep_section_shown()
+
+# A section's own screen is empty beside the mine: a turn or resize shows its tab of the panel instead.
+func _keep_section_shown() -> void:
+	var current: String = _current_screen()
+	if not workshop.stacked and current in Screens.MINE:
+		_workshop_panel(Screens.MINE_TITLES[current])
 
 # A Menu entry for one section of the mine: its own screen on a phone, a tab of the panel beside the mine elsewhere.
 func _workshop_panel(tab: String) -> void:

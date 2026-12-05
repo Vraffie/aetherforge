@@ -38,6 +38,6 @@ func _draw() -> void:
 	draw_string_outline(font, Vector2(0, size.y - 3), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, 4, Palette.VOID)
 	draw_string(font, Vector2(0, size.y - 3), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Palette.TEXT)
 	if ready_count > 0:
-		var badge := "×%d" % mini(ready_count, 999)
+		var badge := "×%d" % mini(ready_count, 999) + ("+" if ready_count > 999 else "")
 		draw_string_outline(font, Vector2(middle + 8, 40), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Palette.VOID)
 		draw_string(font, Vector2(middle + 8, 40), badge, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Palette.TEXT)

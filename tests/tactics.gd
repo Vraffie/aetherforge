@@ -286,6 +286,9 @@ func _lab() -> void:
 	var odd := Session.new()
 	odd.tactics.restore({"research": ["lab_hull"], "lab": {"queue": ["lab_hull", "lab_ledger"], "left": 5}})
 	check(odd.tactics.encode().lab == {"queue": ["lab_ledger"], "left": Content.research("lab_ledger").ticks}, "a save that queues a finished study drops it, and the next study starts from the top")
+	var headless := Session.new()
+	headless.tactics.restore({"lab": {"queue": [5, "lab_hull"], "left": 5}})
+	check(headless.tactics.encode().lab == {"queue": ["lab_hull"], "left": Content.research("lab_hull").ticks}, "a queue headed by something other than a name drops it")
 	for i in range(ceili(Content.research("lab_ledger").ticks / 1200.0)):
 		odd.advance(1200)
 	check(odd.tactics.research() == ["lab_hull", "lab_ledger"], "and no study is counted twice")
