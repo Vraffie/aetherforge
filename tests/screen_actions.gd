@@ -69,6 +69,7 @@ func _run() -> void:
 	await _bench()
 	await _cultivation()
 	await _provisions()
+	_job_art()
 	await _working_notes()
 	_long_away()
 	_screens_only_read()
@@ -909,6 +910,18 @@ func _row_art(page) -> Array:
 			if row.icon.is_visible_in_tree():
 				art.append(row.icon.id)
 	return art
+
+# Every job names an icon on the screen that shows it, and only there.
+func _job_art() -> void:
+	var Page = load("res://ui/venture_page.gd")
+	var Jobs = load("res://content/jobs.gd")
+	var screen_of: Dictionary = {}
+	for section: Dictionary in Jobs.SECTIONS:
+		screen_of[section.id] = section.screen
+	for entry: Dictionary in Jobs.all_jobs():
+		var art: String = Page.art_for(screen_of[entry.section], "%s · 2 ready" % entry.title)
+		check(art == "job." + entry.section and Shapes.IDS.has(art), "job art for " + entry.title)
+	check(Page.art_for("records", "Visitor") == "", "no job art on other screens")
 
 func _provisions() -> void:
 	var shown = main.session

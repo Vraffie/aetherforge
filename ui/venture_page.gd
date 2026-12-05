@@ -10,6 +10,7 @@ const Palette = preload("res://art/palette.gd")
 const Icon = preload("res://art/icon.gd")
 const Farm = preload("res://content/farm.gd")
 const FARM_SCREENS: Array = ["cultivation", "provisions"]
+const JobList = preload("res://content/jobs.gd")
 var screen: String
 var intro: Label
 var body: VBoxContainer
@@ -105,12 +106,16 @@ func _show_row(row: Dictionary, data: Dictionary, place: String) -> void:
 			_armed_shown = true
 		_face(button)
 
-# The art a row's title names: a crop, or a meal, tonic or flask. Chosen here so
-# the engine's description stays words and actions only.
+# The art a row's title names: a crop, a meal, tonic or flask, or a kind of job.
+# Chosen here so the engine's description stays words and actions only.
 static func art_for(screen_id: String, title: String) -> String:
+	var parts := title.split(" · ")
+	for entry: Dictionary in JobList.all_jobs():
+		if entry.title == parts[0] and _job_screen(entry.section) == screen_id:
+			return "job." + entry.section
 	if not FARM_SCREENS.has(screen_id):
 		return ""
-	for part: String in title.split(" · "):
+	for part: String in parts:
 		var words := part.trim_suffix(", ripe")
 		for entry: Dictionary in Farm.CROPS:
 			if entry.title == words:
@@ -118,6 +123,12 @@ static func art_for(screen_id: String, title: String) -> String:
 		for entry: Dictionary in Farm.ITEMS:
 			if entry.title == words:
 				return "item." + entry.slot
+	return ""
+
+static func _job_screen(section_id: String) -> String:
+	for section: Dictionary in JobList.SECTIONS:
+		if section.id == section_id:
+			return section.screen
 	return ""
 
 # A row with nothing to press shows its art faded; its words say why.
