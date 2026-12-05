@@ -188,6 +188,12 @@ func _unusable_runs() -> void:
 	var damaged := {
 		"no run": func(r): r.erase("run"),
 		"unknown status": func(r): r.status = "flying",
+		"status as a number": func(r): r.status = 3,
+		"status as a list": func(r): r.status = ["running"],
+		"status as a block": func(r): r.status = {"running": true},
+		"mode as a number": func(r): r.run.mode = 1,
+		"mode as a switch": func(r): r.run.mode = true,
+		"mode as a list": func(r): r.run.mode = ["run"],
 		"zero health enemy": func(r): r.run.enemies[0][2] = "0",
 		"more than full health": func(r): r.run.enemies[0][2] = str(r.run.enemies[0][3].to_int() + 1),
 		"repeated enemy": func(r): r.run.enemies[1][0] = r.run.enemies[0][0],

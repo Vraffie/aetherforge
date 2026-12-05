@@ -62,6 +62,8 @@ static func restore(saved: Variant, b) -> String:
 		if summary.is_empty():
 			return DAMAGED
 	var status: Variant = saved.get("status")
+	if not status is String:
+		return DAMAGED
 	if status == Bastion.IDLE and not saved.has("run"):
 		b.summary = summary
 		return ""
@@ -99,7 +101,7 @@ static func _restore_run(run: Variant, b) -> String:
 	for key in ["id", "seed", "start", "base_ticks", "ticks", "elapsed", "next_id", "health", "charge", "kills", "marks", "bars"]:
 		if not _counter(run.get(key)):
 			return DAMAGED
-	if run.id.to_int() != b.run_serial or b.run_serial < 1 or not (run.get("mode") == MODE or (run.get("mode") == RAID and run.rules != "f1" and run.rules != "f2")):
+	if run.id.to_int() != b.run_serial or b.run_serial < 1 or not run.get("mode") is String or not (run.get("mode") == MODE or (run.get("mode") == RAID and run.rules != "f1" and run.rules != "f2")):
 		return DAMAGED
 	if not _whole(run.get("tier"), b.tier, b.tier) or not _whole(run.get("wave"), 1, Bastion.MAX_BEST):
 		return DAMAGED
