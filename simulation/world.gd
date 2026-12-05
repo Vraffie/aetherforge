@@ -570,6 +570,8 @@ static func mining_notify(s,kind:String,event:Dictionary)->void:
 	s.veins.collect(s.prestige.heirloom_seed(),tier)
 	s.gain_xp(rock_xp(s,tier,event.study,event.xp_bonus))
 	s.stats.add("ore",event.ore)
+	if s.guardians!=null and CoordGates.scalds(s.mining.floor_number(),s.guardians.beaten()):
+		s.mining.scald_rock(CoordGates.SCALD_EVERY,CoordGates.SCALD_TICKS)
 	s.ventures.event(s,"rock")
 # XP hundredths for one broken rock.
 static func rock_xp(s,tier:int,study:int,xp_bonus:int)->int:
@@ -799,7 +801,7 @@ static func unlock_points(s)->Dictionary:
 	return {"owned":UnlockRegistry.owned(rows,unlock_levels(s)),"live":UnlockRegistry.points(rows,true),"total":UnlockRegistry.points(rows),"target":UnlockRegistry.TARGET}
 
 static func save_snapshot(s,timestamp:int)->Dictionary:
-	return _save_extras(s,{"version":SaveContent.VERSION,"crit":{"rolls":str(s.mining.crit().rolls),"dry":s.mining.crit().dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.prestige.temper(),"temper_paid":s.prestige.paid(),"heirlooms":s.prestige.heirlooms(),"great_heirlooms":s.prestige.great_heirlooms(),"heirloom_seed":s.prestige.heirloom_seed(),"reforges":str(s.prestige.reforges()),"tree":s.skills.encode(),"automata":save_encode_automata(s.automata),"levels":s.mining.levels().merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction(),"marks":str(s.bastion.marks()),"power":s.bastion.power(),"automation_unlocked":s.mining.automation_unlocked(),"saved_at":str(timestamp),"floor":s.mining.floor_number(),"nodes":s.mining.nodes().map(SaveLarge.to_text),"ores":SaveContent.counters(s.mining.ores()),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.mining.damage(),"auto":s.mining.auto_enabled(),"auto_ticks":s.mining.auto_ticks(),"chests":s.chests.encode(),"deepest":s.mining.deepest(),"repeat":s.mining.repeating(),"respawn_ticks":mini(s.mining.respawn_ticks(),s.respawn_delay()-1),"defense":s.bastion.encode_defense(),"bastion_runtime":SaveRunCodec.encode(s.bastion)})
+	return _save_extras(s,{"version":SaveContent.VERSION,"crit":{"rolls":str(s.mining.crit().rolls),"dry":s.mining.crit().dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.prestige.temper(),"temper_paid":s.prestige.paid(),"heirlooms":s.prestige.heirlooms(),"great_heirlooms":s.prestige.great_heirlooms(),"heirloom_seed":s.prestige.heirloom_seed(),"reforges":str(s.prestige.reforges()),"tree":s.skills.encode(),"automata":save_encode_automata(s.automata),"levels":s.mining.levels().merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction(),"marks":str(s.bastion.marks()),"power":s.bastion.power(),"automation_unlocked":s.mining.automation_unlocked(),"saved_at":str(timestamp),"floor":s.mining.floor_number(),"nodes":s.mining.nodes().map(SaveLarge.to_text),"ores":SaveContent.counters(s.mining.ores()),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.mining.damage(),"auto":s.mining.auto_enabled(),"auto_ticks":s.mining.auto_ticks(),"chests":s.chests.encode(),"deepest":s.mining.deepest(),"repeat":s.mining.repeating(),"respawn_ticks":mini(s.mining.respawn_ticks(),s.respawn_delay()-1),"defense":s.bastion.encode_defense(),"bastion_runtime":SaveRunCodec.encode(s.bastion)}.merged(save_encode_scald(s)))
 
 # Keys that are only written once there is something to say.
 static func _save_extras(s,saved:Dictionary)->Dictionary:
@@ -870,6 +872,8 @@ static func save_restore_state(d:Dictionary,factory:Callable)->Dictionary:
 	# A bad run does not cost the rest of the save. The caller decides what to do.
 	var run_problem: String = SaveRunCodec.restore(d.get("bastion_runtime"), s.bastion)
 	s.mining.restore_auto(d.auto,header.auto_ticks)
+	# Optional and never a reason to refuse a save: a bad entry only clears the vent.
+	if not s.mining.restore_scald(d.get("scald")):s.mining.restore_scald(null)
 	# Existing players and unknown tutorial formats get an unobtrusive opt-in.
 	s.guide.restore(d.get("guided_start"))
 	# Optional, and never a reason to refuse a save.
@@ -1126,8 +1130,17 @@ static func session__world_late(s) -> void:
 	s.refinery.advance(1)
 	s.stats.add("bars", finishing)
 	s.mining.advance_refill(mining_context(s))
+	# Emberdeep's Scald: a vent pauses the automatons and the auto-strike.
+	if s.mining.scald_hold():
+		return
 	s._advance_automata()
 	s.mining.advance_auto(mining_context(s))
+
+# The Scald entry of a save: only while a vent is pending, so other saves are unchanged.
+static func save_encode_scald(s) -> Dictionary:
+	if s.mining.scald_rocks() == 0 and s.mining.scald_ticks() == 0:
+		return {}
+	return {"scald": [s.mining.scald_rocks(), s.mining.scald_ticks()]}
 
 static func session__world_early(s) -> void:
 	if s.research.advance_tick() != "":

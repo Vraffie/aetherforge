@@ -42,6 +42,10 @@ nothing here is bought.
 2. **The deep half.** From region floor 16, rock health is four times higher and
    one **Hazard** applies, a different one in each region (Scald, Lost trail,
    Echo, Drift, Surge, Jam, Unmake). Each has a ward that a guardian gives.
+   Emberdeep's Scald is live: on floors 46-60 every fifth rock broken vents and
+   pauses the auto-strike and the automatons for two seconds (40 ticks), until
+   guardian 16 (its ward, floor 48) is beaten. Time away keeps the measured rate,
+   which already includes the pauses. The other Hazards are named only.
 3. **Ten guardian rewards with fixed roles:** opens the system, a slot, Pressure
    quarter, a method to choose, Pressure quarter, the ward, a reward that needs a
    Bastion tier, a cap raised in another system, Pressure quarter, and the

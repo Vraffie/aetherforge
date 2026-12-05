@@ -390,6 +390,24 @@ static func hazard_name(floor_number: int) -> String:
 	var text: String = REGIONS[region_index_of_floor(floor_number)].hazard
 	return text.get_slice(":", 0) if text.contains(":") else text
 
+## Emberdeep's Hazard, Scald: every SCALD_EVERY-th rock broken on a deep floor vents and pauses
+## automatic mining (the auto-strike and the automatons) for SCALD_TICKS ticks, until the
+## region's ward guardian is beaten. The other Hazards come with their regions' stages.
+const SCALD_EVERY: int = 5
+const SCALD_TICKS: int = 40  # two seconds at 20 ticks a second
+
+## The guardian (0-based) whose reward answers a region's Hazard, or -1 when it has none.
+static func ward_guardian(region_index: int) -> int:
+	for entry in roles(region_index):
+		if entry.main == "ward":
+			return entry.guardian
+	return -1
+
+## True on a deep Emberdeep floor while its ward guardian is still unbeaten.
+static func scalds(floor_number: int, beaten: int) -> bool:
+	var region := region_index_of_floor(floor_number)
+	return region == 1 and is_deep(floor_number) and beaten <= ward_guardian(region)
+
 ## Quarters of a region's Pressure taken off after beating this many of the game's guardians.
 static func quarters_off(region_index: int, beaten: int) -> int:
 	if region_index == 0:
