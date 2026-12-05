@@ -119,7 +119,19 @@ static func _quiet(s) -> int:
 	most = mini(most, s.ventures.goals.quiet_ticks())
 	most = mini(most, s.ventures.farm.quiet_ticks())
 	most = mini(most, s.veins.auto_quiet(s.prestige.auto_carve_interval()))
+	most = mini(most, _throw_quiet(s, runs))
 	return maxi(0, most)
+
+# Ticks before the keg store fills while full stores are thrown on their own.
+# A full store that cannot be thrown waits for a goal or the deepest floor to
+# change, which other parts already stop at.
+static func _throw_quiet(s, runs: int) -> int:
+	if not s.prestige.auto_throw_on():
+		return SPAN_MAX
+	var left: int = s.kegs.until_full(s.keg_effects())
+	if left == 0:
+		return 0 if s.kegs_open() and not s.ventures.goals.forbids("kegs") else SPAN_MAX
+	return (left - 1) / (runs * (1 + s.ventures.farm.extra("keg")))
 
 # Breaks rocks at the measured rate for up to `span` ticks. Returns the ticks
 # used, fewer when the floor moves far enough to measure again.

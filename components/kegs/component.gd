@@ -77,6 +77,10 @@ func receive(amount: int) -> void:
 func fill(effects: Dictionary = {}) -> void:
 	_stored=capacity(effects)
 	_progress=0
+# Calls of advance_tick until the store is full; 0 when it is full now.
+func until_full(effects: Dictionary = {}) -> int:
+	var room := capacity(effects) - _stored
+	return 0 if room <= 0 else room * refill_ticks(effects) - _progress
 func unlocked(best_floor: int = 0) -> bool:
 	return best_floor>=DropBalance.keg_unlock_floor
 func can_throw(best_floor: int, targets_remain: bool, permitted: bool = true) -> bool:
