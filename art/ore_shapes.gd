@@ -69,6 +69,36 @@ static func _fit(part: Dictionary, form: int) -> void:
 		for i in range(part.points.size()):
 			part.points[i] = part.points[i] * (FORMS[form - 1][3] as Vector2) + (FORMS[form - 1][2] as Vector2)
 
+## How a specimen's mineral sits in its stone, so rocks of one floor do not repeat each other: one
+## cluster, or a pair with a smaller one beside it, mirrored, tipped, sized and moved. Specimen 0
+## keeps the tier's own arrangement, which the icons use.
+static func _arrange(out: Array, first: int, specimen: int) -> void:
+	if specimen == 0:
+		return
+	var flip := -1.0 if _mix(specimen, 3) < 0.5 else 1.0
+	var turn := (_mix(specimen, 4) - 0.5) * 0.8
+	var shift := Vector2(_mix(specimen, 6) - 0.5, _mix(specimen, 7) - 0.5) * Vector2(0.3, 0.22)
+	var mineral := out.slice(first)
+	if _mix(specimen, 8) < 0.5:
+		var size := 0.82 + 0.28 * _mix(specimen, 5)
+		for part in mineral:
+			_move(part, flip, turn, size, shift)
+		return
+	var side := -1.0 if _mix(specimen, 9) < 0.5 else 1.0
+	var small: Array = []
+	for part in mineral:
+		var copy: Dictionary = part.duplicate()
+		_move(copy, -flip, -turn * 1.5, 0.46, shift + Vector2(0.43 * side, 0.2))
+		small.append(copy)
+		_move(part, flip, turn, 0.68, shift + Vector2(-0.22 * side, -0.1))
+	out.append_array(small)
+
+static func _move(part: Dictionary, flip: float, turn: float, size: float, shift: Vector2) -> void:
+	var points := PackedVector2Array()
+	for point in part.points:
+		points.append(Vector2(point.x * flip, point.y).rotated(turn) * size + shift)
+	part.points = points
+
 static func parts(id: String, specimen: int = 0) -> Array:
 	var tier := IDS.find(id)
 	if tier < 0:
@@ -130,6 +160,8 @@ static func parts(id: String, specimen: int = 0) -> Array:
 			_face(out, [-0.95,-0.12,-0.7,-0.66,-0.14,-0.8,0.64,-0.57,0.96,0.13,0.6,0.68,-0.1,0.84,-0.79,0.51], Color("504437"), edge)
 			_face(out, [-0.72,-0.5,-0.58,-0.56,-0.1,-0.13,0.32,-0.59,0.46,-0.5,0.12,-0.04,0.78,0.15,0.72,0.31,0.05,0.15,-0.08,0.69,-0.25,0.66,-0.19,0.12,-0.73,0.31,-0.78,0.14,-0.29,-0.04], c, c.lightened(0.15))
 			out.append(_part(_ring(Vector2(0.46,0.46), Vector2(0.2,0.13), 5), c))
+	# Cinderite's second face shades its stone, so it stays where the stone is.
+	_arrange(out, 2 if tier == 0 else 1, specimen)
 	var form := form_of(specimen)
 	if form > 0:
 		for i in range(1, out.size()):
@@ -236,6 +268,12 @@ static func _detail(out: Array, tier: int, c: Color, specimen: int) -> void:
 			out.append(_bar(Vector2(-0.55, -0.5), Vector2(0.2, -0.62), 0.03, c.lightened(0.5)))
 	for i in range(marks, out.size()):
 		_fit(out[i], form)
+
+## Like _noise, but unrelated between neighbouring specimens, for choices that must not march in step.
+static func _mix(key: int, salt: int) -> float:
+	var n := (key * 374761393 + salt * 668265263) & 0x7fffffff
+	n = ((n ^ (n >> 13)) * 1274126177) & 0x7fffffff
+	return float((n ^ (n >> 16)) % 997) / 996.0
 
 static func _noise(key: int, salt: int) -> float:
 	var n := ((key * 374761393 + salt * 668265263) & 0x7fffffff)
