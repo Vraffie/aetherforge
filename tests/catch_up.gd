@@ -3,6 +3,7 @@ extends SceneTree
 # and it gives nearly what playing every tick gives.
 const Save = preload("res://persistence/excavation_save.gd")
 const Game = preload("res://simulation/game.gd")
+const Reforge = preload("res://domains/prestige/reforge.gd")
 const FIXTURE := "res://tests/fixtures/catch-up-midgame.json"
 # The longest credited absence: 16 hours at 75%, at 20 ticks a second.
 const LONGEST_TICKS := 16 * 3600 * 20 * 75 / 100
@@ -125,6 +126,16 @@ func _initialize() -> void:
 	for batch in WINDOW_TICKS / 1200:
 		plain.advance(1200)
 	check(_carved(plain) == carve_start, "nothing is carved with the switch off")
+	# A Reforge keeps the switch, like the Heirloom it belongs to.
+	var reforged = _carving(_load())
+	var fixture = preload("res://tests/component_fixture.gd")
+	fixture.mining(reforged.mining, {"deepest": 15})
+	reforged.xp.restore(preload("res://domains/player_level.gd").total_for(15))
+	fixture.guardians(reforged.guardians, {"beaten": reforged.guardians.passed_by(15)})
+	fixture.bastion_path(reforged.bastion, "best", [0], 1)
+	var offer: Dictionary = Reforge.preview(reforged)
+	check(offer.available and Reforge.apply(reforged, offer.revision), "a real Reforge")
+	check(reforged.prestige.auto_carve_on() and reforged.prestige.auto_carve_interval() == 240, "a Reforge keeps automatic carving on")
 	# Automatic keg throws: the coarse engine throws as often as every tick does.
 	var throw_fine = _throwing(_load())
 	var throw_start: int = throw_fine.kegs.count("thrown")

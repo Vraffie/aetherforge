@@ -75,6 +75,9 @@ func _initialize()->void:
 	check(carver_back.restore(older,missing) and not carver_back.auto_carve_on(),"an older save loads with the switch off")
 	var unowned:Dictionary=carver_saved.duplicate(true);unowned.erase("tier_heirlooms")
 	check(carver_back.restore(unowned,missing) and not carver_back.auto_carve_on(),"the switch is off without the Heirloom")
+	for wrong in ["true",1,1.0,{"on":true}]:
+		var odd:Dictionary=carver_saved.duplicate(true);odd["auto_carve"]=wrong
+		check(carver_back.restore(odd,missing) and not carver_back.auto_carve_on(),"a switch saved as %s loads off" % type_string(typeof(wrong)))
 	# The throwing Heirloom's switch: the same rules.
 	var thrower=World.create_prestige()
 	check(not thrower.set_auto_throw(true) and not thrower.auto_throw_on(),"auto-throw refused without the Heirloom")
