@@ -266,6 +266,7 @@ func _pages() -> void:
 	for screen in Content.SCREENS:
 		var data: Dictionary = s.ventures.view(s, screen)
 		check(data.intro != "" and not data.sections.is_empty(), "%s has content" % screen)
+		check(not data.intro.begins_with(Venture.SCREENS.get(screen, "\n")), "%s does not repeat its subtitle" % screen)
 		for section in data.sections:
 			check(not section.rows.is_empty(), "%s %s has rows" % [screen, section.title])
 			for row in section.rows:
