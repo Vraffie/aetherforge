@@ -1012,7 +1012,7 @@ action `set_auto_carve` and is off by default. While it is on,
 `session.advance()` calls `veins.auto_tick(interval)` each tick: every
 `Heirlooms.carve_interval(level)` ticks (30 s at level 1, 1.2 s less per level,
 12 s at level 15) the cheapest vein kind the held stock can pay for is carved.
-When the wait is over and no kind can be paid, it tries again every tick. The prestige component saves `auto_carve` only when
+It never takes the veins a survey not yet made still needs (`veins.kept_back(kind)`: 15 of the ore before it, 10 of each part of an alloy), so it cannot strand a survey; carving by hand may still take them. When the wait is over and no kind can be paid, it tries again every tick. The prestige component saves `auto_carve` only when
 it is on, so older saves load with it off. Coarse offline catch-up asks the
 veins component whether it is quiet and skips its wait in one step, so a long
 time away gives the same carvings as tick by tick unless stock runs out in the
