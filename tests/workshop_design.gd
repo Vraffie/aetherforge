@@ -64,6 +64,11 @@ func _run() -> void:
 				check(shown.has("") and shown.size() >= 2 and shown.size() <= 5,context+" / bottom bar holds the menu and pins %s" % [shown])
 				check(shell.work_area.vertical == not (extent.x >= 600 and extent.y < 600),context+" / compact landscape layout")
 				check(main.get_global_rect().encloses(shell.bottom.get_global_rect()),context+" / fixed bar remains visible")
+				for id in shell.mobile_buttons:
+					var button = shell.mobile_buttons[id]
+					if button.visible and button.caption.text != "":
+						var words: float = button.caption.get_theme_font("font").get_string_size(button.caption.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.caption.get_theme_font_size("font_size")).x
+						check(words <= button.size.x - button.SIDE * 2,context+" / a bar caption clears its frame: %s %s in %s" % [button.caption.text, words, button.size.x])
 			else:
 				check(shell.rail.size.x == 76 and absf(shell.inspector.size.x - clampf((extent.x - 76) * 0.35, 360, 480)) < 1,context+" / rail and inspector dimensions")
 			check(main.get_global_rect().encloses(shell.world_frame.get_global_rect()),context+" / mine fits screen")
