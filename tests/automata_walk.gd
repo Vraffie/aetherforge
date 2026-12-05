@@ -95,6 +95,39 @@ func _initialize() -> void:
 	while not piece_codec.step_catch_up(parts,job,7):
 		pass
 	check(codec.encode(whole,120)==codec.encode(parts,120),"offline travel is identical in small and large chunks")
+	_layers.call_deferred()
+
+# The crew walk on their own layer: a step must not draw the still rocks again.
+func _layers() -> void:
+	var s = fixture()
+	s.advance(5)
+	var view := Mine.new()
+	view.size = Vector2(390,700)
+	root.add_child(view)
+	view.set_process(false)
+	view.show_state(s.mining.nodes(),s.mining.node_health(),1)
+	view.show_automata(s.automata.worn(),s.automata.targets(),s.automata.swings(),s.automata.routes())
+	for i in range(3):
+		await process_frame
+	var drawn := {"rocks": 0, "crew": 0}
+	view.draw.connect(func(): drawn.rocks += 1)
+	view.moving.draw.connect(func(): drawn.crew += 1)
+	check(view.automaton_walking(0),"the fixture's automaton is walking")
+	view._process(0.016)
+	await process_frame
+	await process_frame
+	check(drawn.rocks == 0 and drawn.crew == 1,"a step draws the crew alone: %s" % drawn)
+	var values: Array[float] = s.mining.nodes()
+	values[view.shown()[0]] *= 0.5
+	view.show_state(values,s.mining.node_health(),1)
+	await process_frame
+	await process_frame
+	check(drawn.rocks == 1 and drawn.crew == 2,"a struck rock draws both layers: %s" % drawn)
+	view._process(1.0)
+	await process_frame
+	await process_frame
+	check(drawn.rocks == 2,"a shaken rock is drawn once more as it settles: %s" % drawn)
+	view.free()
 	for failure in failures:
 		printerr(failure)
 	print(JSON.stringify({"suite":"automata_walk","passed":failures.is_empty(),"failures":failures}))
