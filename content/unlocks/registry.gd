@@ -175,15 +175,24 @@ static func _guardians(out: Array[Dictionary]) -> void:
 	for i in range(Guardians.COUNT):
 		_row(out, "guardians", str(i + 1), "goal", 1, "guardian:%d" % i if i > 0 else "start")
 
-# The Hollow's region rows. Their tables exist, but no system plays them yet.
+# The region rows: guardian roles, Works and Seals, kept by components/regions.
+# The Hollow's are played now. The later regions' count towards the target and
+# go live when floors past 30 open; their Effigies and Colossi come later still.
 static func _hollow(out: Array[Dictionary]) -> void:
-	for i in range(Gates.ROLES.size()):
-		var role: Dictionary = Gates.ROLES[i]
-		var acts: bool = role.get("main", "") != ""
-		_row(out, "roles", "%d_%s" % [i + 1, role.key], "action" if acts else "step", 1, "guardian:%d" % (i + 1), false)
-	for work in Gates.works(0):
-		_row(out, "works", work.key, "goal", 1, "guardian:1", false)
-	_row(out, "seal", "hollow", "goal", 1, "guardian:10", false)
+	for r in range(Gates.REGIONS.size()):
+		var key: String = Gates.REGIONS[r].key
+		var now: bool = r == 0
+		var slots: Array = range(Gates.ROLES.size()) if r < Gates.REGIONS.size() - 1 else Gates.LAST_FORGE_SLOTS
+		for n in range(slots.size()):
+			var role: Dictionary = Gates.ROLES[slots[n]]
+			_region_row(out, key, "roles", "%d_%s" % [slots[n] + 1, role.key], "action", 1, "guardian:%d" % (r * 10 + n + 1), now)
+		for work in Gates.works(r):
+			_region_row(out, key, "works", work.key, "goal", 1, "guardian:1" if now else "seal:%d" % r, now)
+		if r < Gates.REGIONS.size() - 1:
+			_region_row(out, key, "seal", key, "goal", 1, "guardian:%d" % ((r + 1) * 10), now)
 	for effigy in Effigies.effigies(0):
 		_row(out, "effigies", effigy.key, "tier", Gates.EFFIGY_TIERS.size(), "seal:1", false)
 	_row(out, "colossi", "hollow", "tier", 1, "seal:1", false)
+
+static func _region_row(out: Array[Dictionary], region: String, family: String, row: String, kind: String, most: int, gate: String, live: bool) -> void:
+	out.append({"id": "%s.%s.%s" % [region, family, row], "region": region, "family": family, "kind": kind, "max": most, "gate": gate, "live": live})

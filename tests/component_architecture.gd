@@ -27,6 +27,7 @@ const OWNERS: Dictionary={
 	"components/ranks/component.gd":["core/saved.gd","content/ranks.gd","contracts/job_costs.gd","contracts/rank_frame.gd"],
 	"components/finds/component.gd":["core/saved.gd","core/chance.gd","contracts/currency_port.gd","content/finds.gd","content/balance/unlocks.gd"],
 	"components/wallet/component.gd":["content/wallet.gd"],
+	"components/regions/component.gd":["core/saved.gd","content/region_gates.gd"],
 	"components/veins/component.gd":["core/saved.gd","content/materials.gd","content/veins.gd","content/balance/drops.gd","contracts/stock_payment.gd"],
 	"components/kegs/component.gd":["core/saved.gd","core/chance.gd","core/large.gd","contracts/keg_effects.gd","content/kegs.gd","content/balance/drops.gd"],
 	"components/lodes/component.gd":["core/saved.gd","core/chance.gd","content/lodes.gd","content/balance/drops.gd"],

@@ -81,14 +81,19 @@ func _coverage(rows: Array[Dictionary]) -> void:
 	check(_count(rows, "research") == Research.PROJECTS.size(), "every research project is a row")
 	check(_count(rows, "skills") == Skills.SKILLS.size(), "every skill is a row")
 	check(_count(rows, "guardians") == Guardians.COUNT, "every guardian is a row")
-	check(_count(rows, "roles") == Gates.ROLES.size(), "every guardian role is a row")
-	check(_count(rows, "works") == Gates.WORKS.size(), "every Work is a row")
+	var regions: int = Gates.REGIONS.size()
+	check(_count(rows, "roles") == Gates.ROLES.size() * (regions - 1) + Gates.LAST_FORGE_SLOTS.size(), "every guardian role is a row")
+	check(_count(rows, "works") == Gates.WORKS.size() * regions, "every Work of every region is a row")
+	check(_count(rows, "seal") == regions - 1, "every Seal is a row")
 	check(_count(rows, "effigies") == Effigies.effigies(0).size(), "every Hollow Effigy is a row")
 	# Run perks last until the run ends, so they are not kept unlocks.
 	check(rows.all(func(r): return not r.id.begins_with("hollow.tactics.perk_")), "run-only perks are not rows")
-	# Rows nothing plays yet are the region rows, and only those.
+	# Rows nothing plays yet are the later regions' rows and the Effigies and
+	# Colossi, and only those. The Hollow's roles, Works and Seal are played.
 	for row in rows:
-		check(row.live == not (row.family in ["roles", "works", "seal", "effigies", "colossi"]), "%s is live only if something plays it" % row.id)
+		var later: bool = row.region != "hollow" or row.family in ["effigies", "colossi"]
+		check(row.live == not later, "%s is live only if something plays it" % row.id)
+	check(rows.filter(func(r): return r.family == "seal" and r.region == "hollow").size() == 1, "the Hollow has one Seal")
 	# The Bastion rows follow the tier count and the rank gate.
 	var gates := {}
 	for row in rows:

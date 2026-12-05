@@ -18,7 +18,7 @@ const RESET: Dictionary = {
 	"levels": ["drill", "swing", "sweep", "aim", "impact", "prospect", "study", "grease", "salvage"],
 }
 const KEPT: Dictionary = {
-	"session": ["guide", "chests", "geodes", "research", "bastion", "prestige", "skills", "automata", "guardians", "lodes", "kegs", "veins", "bench", "navigation", "clock", "stats", "ventures", "tactics"],
+	"session": ["guide", "chests", "geodes", "research", "bastion", "prestige", "skills", "automata", "guardians", "lodes", "kegs", "veins", "regions", "bench", "navigation", "clock", "stats", "ventures", "tactics"],
 	"levels": ["edge", "seams", "bellows"],
 }
 const RESET_TEXT: Array[String] = ["Floor and deepest floor", "All ore, bars and alloys, and the running batch", "Player level and XP", "All Upgrades and Field kit levels", "Gold, market gear and filled contracts", "Repeat floor, which is switched off"]

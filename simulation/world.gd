@@ -72,6 +72,7 @@ const CurrencyPort = preload("res://contracts/currency_port.gd")
 const Wallet = preload("res://components/wallet/component.gd")
 const LegacyVentures = preload("res://domains/ventures/ventures.gd")
 const Veins = preload("res://components/veins/component.gd")
+const Regions = preload("res://components/regions/component.gd")
 const StockPayment = preload("res://contracts/stock_payment.gd")
 const ResourceLedger = preload("res://contracts/resource_ledger.gd")
 const ResourceLane = preload("res://contracts/resource_lane.gd")
@@ -105,6 +106,16 @@ static func keg_effects(lodes = null) -> Dictionary:
 
 static func create_veins():
 	return Veins.new()
+static func create_regions():
+	return Regions.new()
+# What the region Works and Seals read: lifetime ore and bars, the best floor
+# (every run starts at the top, so it was reached in one run), guardians beaten
+# and the Bastion best waves. All of it is in a save, so Works can be re-marked.
+static func regions_facts(s)->Dictionary:
+	return {"ore":s.stats.total("ore"),"bars":s.stats.total("bars"),"deepest":maxi(s.mining.deepest(),s.best_floor()),"beaten":s.guardians.beaten(),"best":s.bastion.best()}
+static func regions_update(s)->bool:
+	if s.regions==null or s.stats==null or s.mining==null or s.guardians==null or s.bastion==null:return false
+	return s.regions.evaluate(regions_facts(s))
 static func stock_payment(provider = null):
 	if provider==null: return StockPayment.new()
 	return StockPayment.new(provider.can_take_stock,provider.take_stock)
@@ -635,6 +646,9 @@ static func prestige_fact(s,key:String,id:String)->Variant:
 static func prestige_gate(s,id:String)->bool:
 	return s.guardians!=null and s.navigation!=null and Ladder.has(s,id)
 static func prestige_reset(s,gain:int)->void:
+	# Before the run is reset: its deepest floor counts for the region Works.
+	regions_update(s)
+	s.regions.record_reforge(s.mining.deepest())
 	s.stats.record_reforge(gain, s.statistics_frame(), s.best_floor(), s.best_level())
 	s.ventures.goals.record_reforge(s, gain)
 	s.mining.reset_grid()
@@ -730,10 +744,22 @@ static func unlock_levels(s)->Dictionary:
 			"research":level=done.has(key)
 			"skills":level=skills.has(key)
 			"guardians":level=facts.guardians>=key.to_int()
+			"roles":level=facts.guardians>=row.gate.get_slice(":",1).to_int()
+			"works":level=s.regions!=null and s.regions.work_done(_work_id(row.region,key))
+			"seal":level=s.regions!=null and s.regions.sealed(_region_index(row.region))
 		if level is bool:level=1 if level else 0
 		if level is Array or level is Dictionary:level=level.size()
 		out[row.id]=int(level)
 	return out
+static func _region_index(key:String)->int:
+	for r in range(CoordGates.REGIONS.size()):
+		if CoordGates.REGIONS[r].key==key:return r
+	return -1
+static func _work_id(region:String,work:String)->String:
+	var r:=_region_index(region)
+	for place in range(CoordGates.WORKS.size()):
+		if CoordGates.WORKS[place].key==work:return Regions.work_id(r,place)
+	return ""
 static func _tactics_level(s,key:String,tier:int,cards:Dictionary,modules:Array,drills:Array)->Variant:
 	var id:=key.substr(key.find("_")+1)
 	if key.begins_with("card_"):return cards.get(id,0)
@@ -759,6 +785,19 @@ static func _save_extras(s,saved:Dictionary)->Dictionary:
 		saved["auto_carve"] = true
 	if s.prestige.auto_throw_on():
 		saved["auto_throw"] = true
+	# Left out when a save without it would load the same (the load marks Works
+	# from the facts), so older saves keep their form until a region changes.
+	if s.regions != null:
+		var plain = Regions.new()
+		plain.restore(null, s.prestige.reforges(), s.best_floor())
+		plain.evaluate(regions_facts(s))
+		# Works are marked once a second, so a marked copy is compared and saved:
+		# the save then loads back to the same bytes.
+		var marked = Regions.new()
+		marked.restore(s.regions.encode(), s.prestige.reforges(), s.best_floor())
+		marked.evaluate(regions_facts(s))
+		if marked.encode() != plain.encode():
+			saved["regions"] = marked.encode()
 	var kept: Array[String] = UnlockContent.now_open(s.best_floor(), s.guardians.beaten(), s.bastion.cleared_waves())
 	for id in s.navigation.opened():
 		if not kept.has(id):
@@ -819,6 +858,12 @@ static func save_restore_state(d:Dictionary,factory:Callable)->Dictionary:
 		return {}
 	s.lodes.restore(d.get("lodes"))
 	s.veins.restore(d.get("veins"))
+	# After the stats, guardians and Reforges it reads; a save without it gets the
+	# Hollow's counts from those.
+	s.regions.restore(d.get("regions"), s.prestige.reforges(), s.best_floor())
+	# Works met by what the save already holds are marked at once, so a save
+	# without the block loads the same as one that has it.
+	regions_update(s)
 	# After the Lode upgrades and fillings that size them.
 	s.kegs.configure_extra(s.ventures.bonus("keg_store"))
 	s.kegs.restore(d.get("kegs"), s.keg_effects())
@@ -962,7 +1007,7 @@ static func _away_amount(value:float)->String:
 
 static func save_ready(source)->bool:
 	if source==null:return false
-	for key in ["clock","mining","guide","navigation","stats","geodes","veins","ventures","tactics","research","market","guardians","lodes","kegs","bench","prestige","skills","automata","xp","bastion","refinery"]:
+	for key in ["clock","mining","guide","navigation","stats","geodes","veins","ventures","tactics","research","market","guardians","lodes","kegs","bench","prestige","skills","automata","xp","bastion","refinery","regions"]:
 		if source.get(key)==null:return false
 	return source.ventures.jobs!=null and source.ventures.ranks!=null and source.ventures.farm!=null and source.ventures.goals!=null
 
@@ -974,6 +1019,7 @@ const CoordBastion=preload("res://domains/bastion/prototype.gd")
 const CoordGuardians=preload("res://domains/mining/guardians.gd")
 const CoordLadder=preload("res://domains/mining/ladder.gd")
 const CoordVeins=preload("res://content/veins.gd")
+const CoordGates=preload("res://content/region_gates.gd")
 const CoordMaterials=preload("res://content/materials.gd")
 const CoordHeirlooms=preload("res://domains/prestige/heirlooms.gd")
 const CoordBench=preload("res://domains/prestige/bench.gd")
@@ -1092,6 +1138,9 @@ static func session_advance(s,ticks: int) -> bool:
 			s.throw_keg()
 		# Last, so an item that starts on this tick works for exactly its ticks.
 		farm.advance_tick(s, fought)
+	# Works stay done once met, so once a second (and once per batch) is enough.
+	if ticks > 1 or s.clock.total() % 20 == 0:
+		regions_update(s)
 	return true
 
 static func session_apply_bonuses(s) -> void:
@@ -1553,6 +1602,9 @@ static func session_set_pins(s,ids: Array) -> bool:
 static func session_best_floor(s) -> int:
 	return maxi(s.stats.recorded_floor(), s.mining.deepest())
 
+static func session_regions_view(s) -> Dictionary:
+	return s.regions.view(regions_facts(s))
+
 static func session_statistics_view(s) -> Dictionary:
 	return s.stats.view(s.statistics_frame())
 
@@ -1744,6 +1796,7 @@ static func screen_goal(s, id: String) -> String:
 		"skills": return "Break %d rocks (%d/%d)" % [s.chests.coffer_total(1), s.chests.count("rocks"), s.chests.coffer_total(1)]
 		"reforge": return "Research automatic mining, or reach player level %d" % UnlockContent.PrestigeBalance.gate_level
 		"effigies": return UnlockContent._beat(UnlockContent.Guardians.COUNT - 1)
+		"regions": return UnlockContent._beat(0)
 	return ""
 
 static func screen_open(s, id: String) -> bool:
@@ -1764,6 +1817,8 @@ static func screen_open(s, id: String) -> bool:
 		"reforge": return s.prestige.unlocked(s.prestige_context())
 		# Stands in for the seal of the region, which is not built yet.
 		"effigies": return s.guardians.beaten() >= UnlockContent.Guardians.COUNT
+		# The Hollow's Works count from the first guardian.
+		"regions": return s.guardians.beaten() >= 1
 		# Open from the start.
 		"excavation", "bastion", "forge", "guardians", "geodes", "statistics", "settings": return true
 	# An id nobody listed stays closed.

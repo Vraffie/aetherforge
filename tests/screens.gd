@@ -146,15 +146,15 @@ func _upcoming() -> void:
 
 func _unlocking() -> void:
 	var s = Session.new()
-	check(_locked(s) == ["market", "research", "automatons", "skills", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "effigies"], "a new game has locked screens: %s" % str(_locked(s)))
+	check(_locked(s) == ["market", "research", "automatons", "skills", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "effigies", "regions"], "a new game has locked screens: %s" % str(_locked(s)))
 	for id in Screens.IDS:
 		check((Unlocks.goal(s, id) == "") == Unlocks.open(s, id), "%s has a goal only while locked" % id)
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 59)
 	check(Unlocks.goal(s, "skills") == "Break 60 rocks (59/60)", "the goal shows progress: " + Unlocks.goal(s, "skills"))
 	preload("res://tests/component_fixture.gd").chests(s, "rocks", 60)
-	check(_locked(s) == ["market", "research", "automatons", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "effigies"], "the first Sigil Coffer opens Skills")
+	check(_locked(s) == ["market", "research", "automatons", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "effigies", "regions"], "the first Sigil Coffer opens Skills")
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"damage":2})
-	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "effigies"], "the first pickaxe upgrade opens Automatons")
+	check(_locked(s) == ["market", "research", "lodes", "veins", "reforge", "collections", "supplies", "companions", "exploration", "cultivation", "provisions", "arcanum", "challenges", "mastery", "records", "tactics", "effigies", "regions"], "the first pickaxe upgrade opens Automatons")
 	check(Unlocks.goal(s, "records") == "Beat the Rubble Warden on floor 3" and Unlocks.goal(s, "mastery") == "Beat the Seam Stalker on floor 9", "the goal screens name their guardian")
 	for id in ["cultivation", "provisions"]:
 		check(Unlocks.goal(s, id) == "Beat the guardian on floor 6", "%s names its goal" % id)
@@ -164,7 +164,7 @@ func _unlocking() -> void:
 		preload("res://tests/component_fixture.gd").statistics(deep, "best_floor", 7)
 		check(Unlocks.open(deep, id), "floor 7 opens %s" % id)
 	preload("res://tests/component_fixture.gd").guardians(s.guardians,{"beaten":1})
-	check(Unlocks.open(s, "challenges") and Unlocks.open(s, "records") and not Unlocks.open(s, "mastery"), "the first guardian opens Challenges and Records")
+	check(Unlocks.open(s, "challenges") and Unlocks.open(s, "records") and Unlocks.open(s, "regions") and not Unlocks.open(s, "mastery"), "the first guardian opens Challenges, Records and Regions")
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level - 1})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level - 1))
 	check(Unlocks.goal(s, "lodes") == "Beat the Lodestone Brute on floor 12", Unlocks.goal(s, "lodes"))
