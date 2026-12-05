@@ -270,6 +270,10 @@ func _lab() -> void:
 	var again := Session.new()
 	again.tactics.restore(saved)
 	check(again.tactics.encode().lab == saved.lab, "and restored")
+	preload("res://tests/component_fixture.gd").mining(again.mining, {"deepest": PrestigeBalance.gate_level})
+	again.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
+	preload("res://tests/component_fixture.gd").bastion(again.bastion, {"best": [25, 25, 25, 25, 25, 25, 25, 25, 25, 25]})
+	check(Reforge.apply(again, Reforge.preview(again).revision) and again.tactics.encode().lab == saved.lab and again.tactics.research().is_empty(), "a Reforge keeps the Lab queue and the time left")
 	s.advance(1200)
 	check(s.tactics.encode().lab.left == Content.research("lab_hull").ticks - 1200 and s.tactics.research().is_empty(), "time runs the first study")
 	for i in range(2):
