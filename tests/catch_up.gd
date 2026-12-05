@@ -4,6 +4,8 @@ extends SceneTree
 const Save = preload("res://persistence/excavation_save.gd")
 const Game = preload("res://simulation/game.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
+const CatchUp = preload("res://simulation/catch_up.gd")
+const World = preload("res://simulation/world.gd")
 const FIXTURE := "res://tests/fixtures/catch-up-midgame.json"
 # The longest credited absence: 16 hours at 75%, at 20 ticks a second.
 const LONGEST_TICKS := 16 * 3600 * 20 * 75 / 100
@@ -168,6 +170,27 @@ func _initialize() -> void:
 	check(throw_back != null and throw_back.prestige.auto_throw_on(), "a whole save keeps auto-throw on")
 	check(plain.kegs.count("thrown") == _load().kegs.count("thrown"), "no keg is thrown with the switch off")
 	print("catch_up thrown fine %d coarse %d" % [fine_thrown, coarse_thrown])
+	# A keg thrown inside a rate measurement is not mining: the coarse engine
+	# throws it again on its own schedule, so counting it would pay it twice.
+	# The throw lands on a fresh floor, where it does the most.
+	var still = _load()
+	preload("res://tests/component_fixture.gd").prestige(still.prestige, {"tier_heirlooms": {"fuse": 1}})
+	still.ventures.farm.set_away(still, true)
+	var fresh := 0
+	while fresh < 2000 and still.mining.nodes().min() < still.mining.node_health():
+		still.advance(1)
+		fresh += 1
+	check(still.mining.nodes().min() == still.mining.node_health(), "a fresh floor within %d ticks" % fresh)
+	var thrower = _throwing(codec.decode(codec.encode(still, 0)).session)
+	thrower.kegs.fill(thrower.keg_effects())
+	var thrower_start: int = thrower.kegs.count("thrown")
+	var still_engine := {}
+	CatchUp._measure(World, still, still_engine, CatchUp.MEASURE_MAX)
+	var thrower_engine := {}
+	CatchUp._measure(World, thrower, thrower_engine, CatchUp.MEASURE_MAX)
+	check(thrower.kegs.count("thrown") > thrower_start, "a keg is thrown inside the measurement")
+	check(thrower_engine.rate <= still_engine.rate * 1.2, "a thrown keg is not measured as mining: %s against %s" % [thrower_engine.rate, still_engine.rate])
+	print("catch_up measured rate with a throw %s, without %s" % [thrower_engine.rate, still_engine.rate])
 	# The longest absence in the time allowed.
 	var long = _load()
 	var long_start := _facts(long)

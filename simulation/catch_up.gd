@@ -83,8 +83,13 @@ static func _measure(world, s, engine: Dictionary, room: int) -> int:
 		var before: Array = s.mining.nodes()
 		var floor_number: int = s.mining.floor_number()
 		var was_cleared: bool = s.mining.cleared()
+		var thrown: int = s.kegs.count("thrown")
 		s.advance(1)
 		ticks += 1
+		if s.kegs.count("thrown") != thrown:
+			# A keg thrown on its own is not mining: the coarse steps throw it
+			# again on schedule, so this tick is left out of the rate.
+			continue
 		var after: Array = s.mining.nodes()
 		var back: bool = s.mining.floor_number() != floor_number
 		for index in range(before.size()):
