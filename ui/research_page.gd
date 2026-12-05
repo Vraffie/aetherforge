@@ -1,10 +1,11 @@
 extends VBoxContainer
-# Research: the queue at the top, then every project with what it costs, what it
+# Research: the queue at the top, then a card per project with what it costs, what it
 # needs and what it gives. Reads the session and changes nothing.
 signal start_requested(id: String)
 signal cancel_requested(id: String)
 const Ladder = preload("res://domains/mining/ladder.gd")
 const Design = preload("res://ui/design.gd")
+const ContentCard = preload("res://ui/content_card.gd")
 const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Research = preload("res://domains/research/research.gd")
 const Materials = preload("res://content/materials.gd")
@@ -19,6 +20,7 @@ var cancel_buttons: Array[Button] = []
 var progress_bar: ProgressBar
 var note_label: Label
 var away_label: Label
+var project_cards: Dictionary = {} # id -> ContentCard
 var project_buttons: Dictionary = {} # id -> Button
 var project_titles: Dictionary = {}
 var project_details: Dictionary = {}
@@ -29,10 +31,12 @@ var armed: String = "" # A cancel that has been tapped once.
 func _init() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 8)
-	queue_title = _line(self, 16, Palette.TEAL)
+	var queue := ContentCard.new("Queue", Palette.TEAL)
+	add_child(queue)
+	queue_title = queue.heading
 	for i in range(Research.QUEUE_MAX):
 		var row := AdaptiveRow.new()
-		add_child(row)
+		queue.body.add_child(row)
 		queue_rows.append(row)
 		var label := _line(row, 14, Palette.TEXT)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -47,16 +51,19 @@ func _init() -> void:
 			progress_bar.show_percentage = false
 			progress_bar.custom_minimum_size.y = 10
 			progress_bar.max_value = 1000
-			add_child(progress_bar)
-	note_label = _line(self, 12, Palette.AMBER)
-	away_label = _line(self, 14, Palette.TEXT_DIM)
-	_line(self, 16, Palette.TEAL).text = "Projects"
+			queue.body.add_child(progress_bar)
+	note_label = _line(queue.body, 12, Palette.AMBER)
+	away_label = _line(queue.body, 14, Palette.TEXT_DIM)
+	Design.line(self, "Projects", "section")
 	for project in Research.PROJECTS:
+		var card := ContentCard.new(project.title, Palette.TEAL)
+		add_child(card)
+		project_cards[project.id] = card
+		project_titles[project.id] = card.heading
 		var row := AdaptiveRow.new()
-		add_child(row)
+		card.body.add_child(row)
 		var words := Design.stack(row)
 		words.add_theme_constant_override("separation", 4)
-		project_titles[project.id] = Design.line(words, project.title, "section")
 		var label := Design.line(words, "")
 		project_labels[project.id] = label
 		project_details[project.id] = Design.line(words, "", "detail")
@@ -160,6 +167,11 @@ func show_state(s) -> void:
 			else:
 				button.text = "Research" if research.state_view().queue.is_empty() else "Add to queue"
 		button.disabled = not research.can_start(s, id)
+		var card = project_cards[id]
+		var edge: Color = Palette.AMBER if research.state_view().done.has(id) else Palette.TEAL if need.is_empty() and gate == "" else Palette.TEXT_DIM
+		if card.accent != edge:
+			card.accent = edge
+			card.queue_redraw()
 		label.text = Research.effect_text(id)
 		project_details[id].text = text
 		project_titles[id].add_theme_color_override("font_color", Palette.TEXT if need.is_empty() and (gate == "" or research.state_view().done.has(id)) else Palette.TEXT_DIM)
