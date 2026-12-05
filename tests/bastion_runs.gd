@@ -28,6 +28,7 @@ func _initialize() -> void:
 	_enemy_limit()
 	_stable_targets()
 	_new_effects()
+	_shot_saves()
 	_cinders()
 	_largest_save()
 	_order_of_time()
@@ -523,6 +524,28 @@ func _lone(kind: String, hp: int, distance: int, cooldown: int = 0):
 	fixture.bastion_edit(b, "enemies", "append", [{"id": 1, "kind": kind, "hp": hp, "max_hp": hp, "damage": 1, "distance": distance, "step": 0, "angle": 0.0, "cooldown": cooldown, "wave": 1, "index": 0}])
 	fixture.bastion(b, {"next_id": 2, "reload": Bastion.CHARGE_UNIT})
 	return b
+
+# Every kind saves right after it strikes, however long its own reload.
+func _shot_saves() -> void:
+	var fixture = preload("res://tests/component_fixture.gd")
+	for kind in Bastion.KINDS:
+		var s := Session.new()
+		s.bastion.start()
+		while s.bastion.enemies().is_empty():
+			play(s, 1)
+		var first: Dictionary = s.bastion.enemies()[0].duplicate()
+		first.kind = kind
+		first.distance = maxi(Bastion.CORE_DISTANCE, Bastion.KINDS[kind].get("stand", 0))
+		first.cooldown = 0
+		fixture.bastion_edit(s.bastion, "enemies", "clear", [])
+		fixture.bastion_edit(s.bastion, "enemies", "append", [first])
+		fixture.bastion_phase(s.bastion, "_move_and_strike", [])
+		var cooldown: int = s.bastion.enemies()[0].cooldown
+		var out: Dictionary = Save.new().decode(text(s))
+		check(not out.is_empty() and not out.has("run_problem"), "a %s keeps the save right after it strikes (%s)" % [kind, out.get("run_problem")])
+		if not out.is_empty() and not out.has("run_problem"):
+			var back: Array = out.session.bastion.enemies()
+			check(back.size() == 1 and back[0].cooldown == cooldown, "a %s keeps its reload through a save" % kind)
 
 func _new_effects() -> void:
 	var fixture = preload("res://tests/component_fixture.gd")

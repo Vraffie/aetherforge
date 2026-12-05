@@ -228,7 +228,7 @@ static func _enemy(entry: Variant, wave: int) -> Dictionary:
 	var damage: int = entry[4].to_int()
 	if hp < 1 or hp > max_hp or max_hp > VALUE_MAX or damage < 1 or damage > VALUE_MAX:
 		return {}
-	if not (_whole(entry[5], Bastion.CORE_DISTANCE, Bastion.SPAWN_DISTANCE) and _whole(entry[6], 0, Bastion.ANGLE_STEPS - 1) and _whole(entry[7], 0, Bastion.STRIKE_INTERVAL - 1) and _whole(entry[8], 1, wave)):
+	if not (_whole(entry[5], Bastion.CORE_DISTANCE, Bastion.SPAWN_DISTANCE) and _whole(entry[6], 0, Bastion.ANGLE_STEPS - 1) and _whole(entry[7], 0, Bastion.KINDS[entry[1]].get("rate", Bastion.STRIKE_INTERVAL) - 1) and _whole(entry[8], 1, wave)):
 		return {}
 	if not _whole(entry[9], 0, Bastion.enemy_count(int(entry[8])) - 1):
 		return {}
