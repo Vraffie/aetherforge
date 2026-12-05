@@ -120,13 +120,20 @@ func auto_tick(interval: int) -> int:
 		_auto_wait = interval
 	return kind
 
-# Ticks that can be skipped before a tick that may carve. When the wait is over,
-# whether a kind can be carved changes only as rocks break, so the next try is a
-# whole interval away.
+# Ticks that can be skipped before a tick that may carve. When the wait is over
+# and nothing can be carved, only a find from broken rocks changes that, so
+# nothing caps the step here: the caller stops where a find makes a carving
+# possible (see `auto_ready`).
 func auto_quiet(interval: int) -> int:
 	if interval <= 0:
 		return Saved.TICK_MAX
-	return mini(_auto_wait, interval) - 1 if _auto_wait > 0 else interval
+	if _auto_wait > 0:
+		return mini(_auto_wait, interval) - 1
+	return interval if cheapest() >= 0 else Saved.TICK_MAX
+
+# Whether the next tick of automatic carving would carve.
+func auto_ready(interval: int) -> bool:
+	return interval > 0 and _auto_wait <= 1 and cheapest() >= 0
 
 func auto_skip(ticks: int) -> void:
 	_auto_wait = maxi(0, _auto_wait - ticks) if _auto_wait > 0 else 0

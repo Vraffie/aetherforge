@@ -147,6 +147,10 @@ static func _mine(world, s, engine: Dictionary, span: int) -> int:
 	while true:
 		if s.mining.cleared():
 			batch.flush()
+			# A find that makes a carving possible ends the step, so the
+			# carving happens on the next tick as it would have.
+			if s.veins.auto_ready(s.prestige.auto_carve_interval()):
+				return clampi(ceili(used), 1, span)
 			# The tick the floor comes back is mined, so it is not part of the wait.
 			var wait: int = maxi(0, ceili(float(s.mining.respawn_delay(context) - s.mining.respawn_ticks()) / runs) - 1)
 			if used + wait + 1 > budget:
