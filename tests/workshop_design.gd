@@ -100,6 +100,10 @@ func _run() -> void:
 					main._refresh()
 					await settle()
 					layout(context+" / "+id)
+					# A 360 px phone leaves a page 328 px; a wider one pushes the screen sideways.
+					if extent.x == 360:
+						var needed: float = main.tabs.get_combined_minimum_size().x
+						check(needed <= extent.x - 32,context+" / "+id+" fits the width: "+str(needed))
 					if id == "forge":
 						check(main.forge_page.refine_button.is_visible_in_tree() and not main.refine_button.is_visible_in_tree(),context+" / one Refine all on Forge")
 			main._workshop_screen("")
