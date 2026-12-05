@@ -71,6 +71,11 @@ func _draw() -> void:
 		var width := size.x - 2 * (12 + side_lane)
 		var line := Vector2(12 + side_lane, 22)
 		var words := preload("res://art/fonts/Inter.ttf")
+		# A dark plate, so the words can be read where they lie across lit rocks.
+		var taken := words.get_multiline_string_size(notice, HORIZONTAL_ALIGNMENT_CENTER, width, 14)
+		var plate := Rect2(line.x + (width - taken.x) / 2.0 - 10, line.y - words.get_ascent(14) - 6, taken.x + 20, taken.y + 12)
+		draw_rect(plate, Color(Palette.VOID, 0.84))
+		draw_rect(plate, Color(Palette.AMBER, 0.45), false, 1.0)
 		draw_multiline_string_outline(words, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 14, -1, 6, Palette.VOID)
 		draw_multiline_string(words, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 14, -1, Palette.AMBER)
 	for popup in popups:
