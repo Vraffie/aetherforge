@@ -38,6 +38,7 @@ func _run() -> void:
 	_cycle()
 	_saving()
 	_records_agree()
+	_points()
 	await _screen()
 	for failure in failures:
 		push_error(failure)
@@ -124,6 +125,40 @@ func _everything() -> void:
 	var top := Upgrades.cap("edge", 30, SkillTree.PATTERNS_LEVELS)
 	preload("res://tests/component_fixture.gd").mining_path(s.mining,"levels",["edge"],top)
 	check(Completion.percent(s) == 1000 and top <= UpgradeBalance.tracks.edge.max, "the reachable workshop top is enough")
+
+# Unlock points against the 10,000 target: read from kept state, never saved,
+# never lowered by a Reforge, the same after a reload.
+func _points() -> void:
+	var s = Session.new()
+	var saved_before := JSON.stringify(codec.encode(s, 1))
+	var fresh: Dictionary = s.unlock_points()
+	check(JSON.stringify(codec.encode(s, 1)) == saved_before, "counting points changes nothing in the save")
+	check(fresh.target == 10000 and fresh.live <= fresh.total and fresh.total <= fresh.target, "points read against the target: %s" % fresh)
+	check(fresh.owned >= 0 and fresh.owned * 20 < fresh.live, "a new game holds few points: %d" % fresh.owned)
+	var levels: Dictionary = preload("res://simulation/world.gd").unlock_levels(s)
+	var rows: Array[Dictionary] = preload("res://content/unlocks/registry.gd").rows()
+	check(levels.size() == rows.size() and rows.all(func(r): return levels.has(r.id)), "every registry row has an owned level")
+	_finish(s)
+	var full: Dictionary = s.unlock_points()
+	check(full.owned > fresh.owned * 10 and full.owned <= full.live, "a finished world holds far more, never past what is live: %d of %d" % [full.owned, full.live])
+	levels = preload("res://simulation/world.gd").unlock_levels(s)
+	check(levels["hollow.guardians.10"] == 1 and levels["hollow.research.%s" % Research.PROJECTS[-1].id] == 1, "guardians and research count once each")
+	check(levels["hollow.bastion_tiers.%d" % preload("res://content/bastion.gd").MAX_TIER] == 1, "rank 6 holds the last Bastion tier")
+	check(levels["hollow.workshop.edge"] >= Upgrades.cap("edge", 30, SkillTree.PATTERNS_LEVELS), "the workshop reaches its top")
+	check(levels.values().all(func(v): return v is int and v >= 0), "levels are whole and not negative")
+	# A Reforge keeps every unlock, so points never fall, and a reload keeps them.
+	var r = Session.new()
+	preload("res://tests/component_fixture.gd").mining(r.mining,{"deepest":PrestigeBalance.gate_level + 5})
+	r.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level + 5))
+	preload("res://tests/component_fixture.gd").bastion_path(r.bastion,"best",[0],1)
+	preload("res://tests/component_fixture.gd").guardians(r.guardians,{"beaten":preload("res://domains/mining/guardians.gd").passed_by(r.mining.deepest())})
+	preload("res://tests/component_fixture.gd").mining_path(r.mining,"levels",["edge"],3)
+	preload("res://tests/component_fixture.gd").mining_path(r.mining,"levels",["drill"],2)
+	var before: int = r.unlock_points().owned
+	check(Reforge.apply(r, Reforge.preview(r).revision), "reforges for points")
+	check(r.unlock_points().owned >= before and before > 0, "a Reforge never lowers points: %d to %d" % [before, r.unlock_points().owned])
+	var reloaded = codec.decode(codec.encode(r, 1)).session
+	check(reloaded.unlock_points().owned == r.unlock_points().owned, "a reload keeps the points")
 
 func _reforge_keeps() -> void:
 	var s = Session.new()
@@ -231,6 +266,9 @@ func _screen() -> void:
 	check(page.total_label.text == Completion.text(Completion.percent(s)), "the screen shows the completion percentage")
 	check(page.area_rows.size() == Completion.areas(s).size() and not page.areas_box.visible, "the areas are listed, folded away")
 	check(page.areas_button.custom_minimum_size.y >= 48, "the fold button is a full touch target")
+	var points: Dictionary = s.unlock_points()
+	check(page.points_label.text.begins_with("Unlock points: %s of 10,000." % Completion.grouped(points.owned)), "the screen shows the unlock points: " + page.points_label.text)
+	check(Completion.grouped(10000) == "10,000" and Completion.grouped(999) == "999" and Completion.grouped(1234567) == "1,234,567" and Completion.grouped(-1200) == "-1,200", "numbers are grouped by thousands")
 	page.areas_button.pressed.emit()
 	check(page.areas_box.visible and page.areas_button.text == "Hide what is counted", "and opens")
 	check(page.area_rows.guardians.text == "2 of 10 · 20.0%", "an area reads done, of and percent: " + page.area_rows.guardians.text)

@@ -64,6 +64,19 @@ static func text(value: int) -> String:
 static func area_text(area: Dictionary) -> String:
 	return "%d of %d · %s" % [area.done, area.of, text(tenths_of(area.done, area.of))]
 
+# Unlock points held against the long-term target, from Session.unlock_points().
+static func points_text(points: Dictionary) -> String:
+	return "Unlock points: %s of %s. %s can be earned now; later regions add the rest." % [grouped(points.owned), grouped(points.target), grouped(points.live)]
+
+# 10000 as "10,000".
+static func grouped(value: int) -> String:
+	var digits := str(absi(value))
+	var out := ""
+	while digits.length() > 3:
+		out = "," + digits.right(3) + out
+		digits = digits.left(digits.length() - 3)
+	return ("-" if value < 0 else "") + digits + out
+
 # What is counted, for the note under the total.
 static func explanation(count: int) -> String:
 	return "World 1, floors 1 to 30. Each of the %d areas below counts the same. Only what a Reforge keeps is counted, so the total never falls. Endless things such as Bastion waves are left out; the Bastion counts its tiers." % count

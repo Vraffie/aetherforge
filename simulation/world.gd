@@ -7,6 +7,7 @@ const SaveGrid=preload("res://content/mine.gd")
 const SaveLarge=preload("res://core/large.gd")
 const SaveRunCodec=preload("res://domains/bastion/run_codec.gd")
 const Completion=preload("res://components/completion/component.gd")
+const UnlockRegistry=preload("res://content/unlocks/registry.gd")
 const Preferences=preload("res://components/preferences/component.gd")
 const Clock=preload("res://components/clock/component.gd")
 const Prestige=preload("res://components/prestige/component.gd")
@@ -684,6 +685,67 @@ static func completion_facts(s)->Dictionary:
 		"bench":s.bench.levels() if s.bench!=null else {},"finds":finds,
 		"goals":{"passed":progress.get("passed",[]).size(),"steps":progress.get("steps",{}),"feats":progress.get("feats",[]).size(),"honours":progress.get("honours",[]).size()}}
 static func completion_areas(s)->Array[Dictionary]:return create_completion().areas(completion_facts(s))
+static var _unlock_rows:Array[Dictionary]=[]
+# The registry is fixed content, so it is built once.
+static func unlock_rows()->Array[Dictionary]:
+	if _unlock_rows.is_empty():_unlock_rows=UnlockRegistry.rows()
+	return _unlock_rows
+# Owned level of every unlock registry row, by row id, read from kept state only.
+# Nothing is saved: the count follows from what each system already keeps.
+static func unlock_levels(s)->Dictionary:
+	var facts:=completion_facts(s)
+	var goal_view:Dictionary=s.ventures.goals.state_view() if s.ventures!=null and s.ventures.goals!=null else {}
+	var met:Array=goal_view.get("passed",[])+goal_view.get("feats",[])+goal_view.get("honours",[])
+	var steps:Dictionary=goal_view.get("steps",{})
+	var tier:int=facts.bastion
+	var workshop:Dictionary=s.bastion.workshop() if s.bastion!=null else {}
+	var later:Dictionary=s.prestige.tier_heirlooms() if s.prestige!=null else {}
+	var cards:Dictionary=s.tactics.cards() if s.tactics!=null else {}
+	var modules:Array=s.tactics.modules() if s.tactics!=null else []
+	var drills:Array=s.tactics.research() if s.tactics!=null else []
+	var done:Array=s.research.state_view().done if s.research!=null else []
+	var skills:Array=s.skills.owned() if s.skills!=null else []
+	var shells:Array=s.automata.shells() if s.automata!=null else []
+	var out:={}
+	for row in unlock_rows():
+		var key:String=row.id.get_slice(".",2)
+		var level:Variant=0
+		match row.family:
+			"workshop":level=facts.workshop.get(key,0)
+			"lode":level=facts.lode.get(key,0)
+			"bastion_workshop":level=workshop.get(key,0)
+			"bastion_tiers":level=tier>=key.to_int()
+			"heirlooms":level=facts.heirlooms.get(key,0)
+			"great_heirlooms":level=facts.great.get(key,0)
+			"bench":level=facts["bench"].get(key,0)
+			"tier_heirlooms":level=later.get(key,0)
+			"finds":level=facts["finds"].get(key,0)
+			"ranks":level=s.ventures.ranks.level(key) if s.ventures!=null and s.ventures.ranks!=null else 0
+			"automata":
+				if key.begins_with("shell_"):level=shells.has(key.trim_prefix("shell_"))
+				else:level=facts["automata"].get(key,0)
+			"goals":level=1 if met.has(key) else steps.get(key,0)
+			"tactics":level=_tactics_level(s,key,tier,cards,modules,drills)
+			"farm":level=facts.best_floor>=row.gate.get_slice(":",1).to_int()
+			"research":level=done.has(key)
+			"skills":level=skills.has(key)
+			"guardians":level=facts.guardians>=key.to_int()
+		if level is bool:level=1 if level else 0
+		if level is Array or level is Dictionary:level=level.size()
+		out[row.id]=int(level)
+	return out
+static func _tactics_level(s,key:String,tier:int,cards:Dictionary,modules:Array,drills:Array)->Variant:
+	var id:=key.substr(key.find("_")+1)
+	if key.begins_with("card_"):return cards.get(id,0)
+	if key.begins_with("module_"):return modules.has(id)
+	if key.begins_with("research_"):return drills.has(id)
+	if key.begins_with("power_"):return s.tactics!=null and s.bastion!=null and s.tactics.power_open(s,id)
+	if key.begins_with("ring_"):return tier>=id.to_int()
+	return 0
+# Points held against the registry: owned, live (what can be had now) and the target.
+static func unlock_points(s)->Dictionary:
+	var rows:=unlock_rows()
+	return {"owned":UnlockRegistry.owned(rows,unlock_levels(s)),"live":UnlockRegistry.points(rows,true),"total":UnlockRegistry.points(rows),"target":UnlockRegistry.TARGET}
 
 static func save_snapshot(s,timestamp:int)->Dictionary:
 	return _save_extras(s,{"version":SaveContent.VERSION,"crit":{"rolls":str(s.mining.crit().rolls),"dry":s.mining.crit().dry},"guided_start":s.guide.encode(),"pins":s.navigation.pins(),"stats":s.stats.encode(),"geodes":s.geodes.encode(),"veins":s.veins.encode(),"ventures":s.ventures.encode(),"tactics":s.tactics.encode(),"research":s.research.encode(),"market":s.market.encode(),"guardians":s.guardians.encode(),"lodes":s.lodes.encode(),"kegs":s.kegs.encode(),"bench":s.bench.encode(),"access":s.navigation.access(),"fresh":s.navigation.fresh(),"temper":s.prestige.temper(),"temper_paid":s.prestige.paid(),"heirlooms":s.prestige.heirlooms(),"great_heirlooms":s.prestige.great_heirlooms(),"heirloom_seed":s.prestige.heirloom_seed(),"reforges":str(s.prestige.reforges()),"tree":s.skills.encode(),"automata":save_encode_automata(s.automata),"levels":s.mining.levels().merged({"feeder":0}),"xp":s.xp.encode(),"auto_refine":false,"ore_fraction":s.mining.ore_fraction(),"marks":str(s.bastion.marks()),"power":s.bastion.power(),"automation_unlocked":s.mining.automation_unlocked(),"saved_at":str(timestamp),"floor":s.mining.floor_number(),"nodes":s.mining.nodes().map(SaveLarge.to_text),"ores":SaveContent.counters(s.mining.ores()),"stock":s.refinery.encode().stock,"batch":s.refinery.encode().batch,"remaining":s.refinery.remaining(),"damage":s.mining.damage(),"auto":s.mining.auto_enabled(),"auto_ticks":s.mining.auto_ticks(),"chests":s.chests.encode(),"deepest":s.mining.deepest(),"repeat":s.mining.repeating(),"respawn_ticks":mini(s.mining.respawn_ticks(),s.respawn_delay()-1),"defense":s.bastion.encode_defense(),"bastion_runtime":SaveRunCodec.encode(s.bastion)})
@@ -927,6 +989,8 @@ const CoordAutomataContent=preload("res://content/automata.gd")
 
 static func session_completion_areas(s)->Array[Dictionary]:
 	return completion_areas(s)
+static func session_unlock_points(s)->Dictionary:
+	return unlock_points(s)
 
 static func session_prestige_context(s):
 	return prestige_context(s)
