@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_stable_targets()
 	_new_effects()
 	_shot_saves()
+	_overdrive_saves()
 	_cinders()
 	_largest_save()
 	_order_of_time()
@@ -204,6 +205,9 @@ func _unusable_runs() -> void:
 		"skipped not a count": func(r): r.run["skipped"] = 1,
 		"number too long": func(r): r.run.charge = "99999999999999999999",
 		"number not text": func(r): r.run.charge = 5,
+		"negative reload": func(r): r.run.reload = -1,
+		"reload past what the run could hold": func(r): r.run.reload = Bastion.reload_cap(r.run.ticks.to_int()) + 1,
+		"reload not whole": func(r): r.run.reload = 1600.5,
 		"level out of range": func(r): r.run.levels.force = 41,
 		"core above full": func(r): r.run.health = "100000",
 		"unreached wave": func(r):
@@ -552,6 +556,38 @@ func _shot_saves() -> void:
 		if not out.is_empty() and not out.has("run_problem"):
 			var back: Array = out.session.bastion.enemies()
 			check(back.size() == 1 and back[0].cooldown == cooldown, "a %s keeps its reload through a save" % kind)
+
+# A fire rate above one shot a tick (Overdrive on a fast build) piles reload
+# up past one charge; every tick of such a run still saves and loads exactly.
+func _overdrive_saves() -> void:
+	var fixture = preload("res://tests/component_fixture.gd")
+	var s := sturdy()
+	s.bastion.start()
+	fixture.bastion_path(s.bastion, "run_levels", ["tempo"], Bastion.RUN_MAX)
+	fixture.bastion_path(s.bastion, "kit", ["effects", "tempo"], 300)
+	fixture.bastion_path(s.bastion, "timers", ["burst"], Bastion.TIMERS.burst)
+	check(s.bastion.reload_rate() > Bastion.CHARGE_UNIT, "the test build fires faster than one shot a tick: %d" % s.bastion.reload_rate())
+	while s.bastion.enemies().is_empty():
+		play(s, 1)
+	# One enemy in range that never falls, so every tick fires one shot.
+	var tank: Dictionary = s.bastion.enemies()[0].duplicate()
+	tank.merge({"kind": "normal", "hp": 1000000000, "max_hp": 1000000000, "damage": 1, "distance": 300, "cooldown": 0}, true)
+	fixture.bastion_edit(s.bastion, "enemies", "clear", [])
+	fixture.bastion_edit(s.bastion, "enemies", "append", [tank])
+	var piled := 0
+	var failed := 0
+	for i in 400:
+		play(s, 1)
+		var held: int = s.bastion.reload()
+		if held <= Bastion.CHARGE_UNIT:
+			continue
+		piled += 1
+		var out: Dictionary = Save.new().decode(text(s))
+		if out.is_empty() or out.has("run_problem") or out.session.bastion.reload() != held:
+			failed += 1
+	check(piled > 0, "Overdrive piles reload past one charge")
+	check(failed == 0, "every tick with piled reload saves and loads (%d of %d failed)" % [failed, piled])
+	check(Bastion.reload_cap(0) == Bastion.CHARGE_UNIT and Bastion.reload_cap(1 << 62) <= 1 << 53, "the reload bound starts at one charge and stays exact in a save")
 
 func _new_effects() -> void:
 	var fixture = preload("res://tests/component_fixture.gd")

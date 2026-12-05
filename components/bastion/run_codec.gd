@@ -132,7 +132,7 @@ static func _restore_run(run: Variant, b) -> String:
 	var top_shield := Bastion.shield_cap(kit.effects.get("shield", 0)) + (top_health / 4 if kit.effects.has("laststand") else 0)
 	if not _whole(run.get("skips", 0), 0, Bastion.CINDER_UPGRADES.skips.max):
 		return DAMAGED
-	if not (_whole(run.get("shield"), 0, top_shield) and _whole(run.get("reload"), 0, Bastion.CHARGE_UNIT) and _whole(run.get("mend"), 0, 19)):
+	if not (_whole(run.get("shield"), 0, top_shield) and _whole(run.get("reload"), 0, Bastion.reload_cap(run.ticks.to_int())) and _whole(run.get("mend"), 0, 19)):
 		return DAMAGED
 	var levels := _levels(run.get("levels"), Bastion.RUN_MAX)
 	if levels.is_empty():

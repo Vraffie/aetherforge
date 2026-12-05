@@ -85,6 +85,8 @@ static func max_health_for(bulwark: int) -> int:
 	return Content.max_health_for(bulwark)
 static func health_cap(bulwark: int, percent: int) -> int:
 	return Content.health_cap(bulwark,percent)
+static func reload_cap(ticks: int) -> int:
+	return Content.reload_cap(ticks)
 static func shield_cap(bonus: int) -> int:
 	return Content.shield_cap(bonus)
 static func milestones_between(record: int, reached: int) -> Array:
