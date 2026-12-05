@@ -90,7 +90,7 @@ func show_state(s) -> void:
 		row.effigies.text = ("Effigies and Colossus: open" if region.effigies else "Effigies and Colossus: open with %s" % ("the Hollow's last guardian" if region_index == 0 else "the %s Seal" % Gates.REGIONS[region_index - 1].name))
 		row.card.modulate.a = 1.0 if open else 0.55
 		if region.sealed:
-			row.state.text = "Sealed · %d of %d Works done" % [region.works_done, Gates.WORKS.size()]
+			row.state.text = "Sealed · %d of %d Works done · %s: ore from its floors x%s" % [region.works_done, Gates.WORKS.size(), Gates.mastery_name(region_index), str(Gates.MASTERY_PERCENT / 100.0)]
 		elif open:
 			row.state.text = "Open · %d of %d Works done, %d needed for the Seal" % [region.works_done, Gates.WORKS.size(), Gates.WORKS_NEEDED]
 		else:

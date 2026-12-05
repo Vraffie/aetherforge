@@ -57,7 +57,9 @@ nothing here is bought.
    Reforge twice from inside. Two send the player back.
 5. **The Seal** opens the next region: the last guardian beaten, six of eight
    Works, and the Bastion record for that tier (tier 2 wave 25 for Emberdeep,
-   rising a tier per region).
+   rising a tier per region). Its reward is that region's **Mastery**, live for
+   every region: ore from the sealed region's floors pays x1.5 for good (on top of
+   the farm bonus; a sealed region has no Pressure left).
 
 ## Systems opened, by region
 

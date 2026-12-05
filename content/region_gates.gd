@@ -390,6 +390,13 @@ static func hazard_name(floor_number: int) -> String:
 	var text: String = REGIONS[region_index_of_floor(floor_number)].hazard
 	return text.get_slice(":", 0) if text.contains(":") else text
 
+## A broken Seal's reward, "<region> Mastery": ore from that region's floors pays this percent for
+## good (sections 1A and S5 of the plan). A sealed region has no Pressure left to cut it.
+const MASTERY_PERCENT: int = 150
+
+static func mastery_name(region_index: int) -> String:
+	return "%s Mastery" % REGIONS[region_index].name
+
 ## Emberdeep's Hazard, Scald: every SCALD_EVERY-th rock broken on a deep floor vents and pauses
 ## automatic mining (the auto-strike and the automatons) for SCALD_TICKS ticks, until the
 ## region's ward guardian is beaten. The other Hazards come with their regions' stages.

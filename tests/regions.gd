@@ -37,6 +37,7 @@ func _initialize() -> void:
 	_reach()
 	_shells_page()
 	_scald()
+	_mastery()
 	print(JSON.stringify({"suite": "regions", "failures": failures, "passed": failures == 0}))
 	quit(0 if failures == 0 else 1)
 
@@ -189,7 +190,7 @@ func _deep_guardians() -> void:
 func _pressure() -> void:
 	var s = _at(10, 1)
 	var farm: int = s.ventures.farm.ore_percent(31)
-	check(World.floor_ore_percent(s, 30) == s.ventures.farm.ore_percent(30), "the Hollow has no Pressure")
+	check(World.floor_ore_percent(_at(10, 0), 30) == s.ventures.farm.ore_percent(30), "the Hollow has no Pressure")
 	check(World.floor_ore_percent(s, 31) == farm * 80 / 100, "Emberdeep takes 20%% off the haul: %d" % World.floor_ore_percent(s, 31))
 	s = _at(13, 1)
 	check(World.floor_ore_percent(s, 31) == farm * 85 / 100, "the first relief guardian takes a quarter off: %d" % World.floor_ore_percent(s, 31))
@@ -349,3 +350,18 @@ func _scald() -> void:
 	var m = preload("res://components/mining/component.gd").new()
 	check(not m.restore_scald([1]) and not m.restore_scald("x") and m.restore_scald(null) and m.scald_ticks() == 0, "a bad Scald entry is refused by the component")
 	check(m.restore_scald([2, 7]) and m.scald_rocks() == 2 and m.scald_ticks() == 7, "a good Scald entry is read")
+
+# A broken Seal gives its region's Mastery: ore from that region's floors pays half again, for good.
+func _mastery() -> void:
+	var s = _at(10, 0)
+	var farm1: int = s.ventures.farm.ore_percent(1)
+	var farm30: int = s.ventures.farm.ore_percent(30)
+	check(World.floor_ore_percent(s, 1) == farm1 and World.floor_ore_percent(s, 30) == farm30, "no Mastery before the Hollow's Seal")
+	s = _at(10, 1)
+	check(World.floor_ore_percent(s, 1) == farm1 * Gates.MASTERY_PERCENT / 100, "Hollow Mastery pays half again on floor 1: %d" % World.floor_ore_percent(s, 1))
+	check(World.floor_ore_percent(s, 30) == farm30 * Gates.MASTERY_PERCENT / 100, "Hollow Mastery reaches floor 30")
+	check(World.floor_ore_percent(s, 31) == s.ventures.farm.ore_percent(31) * 80 / 100, "Hollow Mastery stops at floor 30")
+	s = _at(20, 2)
+	check(World.floor_ore_percent(s, 45) == s.ventures.farm.ore_percent(45) * Gates.MASTERY_PERCENT / 100, "Emberdeep Mastery pays half again on its floors")
+	check(World.floor_ore_percent(s, 61) < s.ventures.farm.ore_percent(61), "the next region has no Mastery and keeps its Pressure")
+	check(Gates.mastery_name(0) == "Hollow Mastery" and Gates.mastery_name(1) == "Emberdeep Mastery", "Mastery names follow the regions")

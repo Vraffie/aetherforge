@@ -601,10 +601,13 @@ static func mining_notify_rocks(s,tier:int,indices:Array,ore:int,xp_counts:Dicti
 	if finds!=null:
 		finds.events("rock",seed_value,indices.size())
 # The ore a rock on this floor pays, in percent: the farm's bonus, less the
-# region's Pressure that its guardians have not yet taken off. 100 in the Hollow.
+# region's Pressure that its guardians have not yet taken off (none in the Hollow),
+# and half again once the region's Seal is broken (its Mastery).
 static func floor_ore_percent(s,floor_number:int)->int:
 	var percent:int=s.ventures.farm.ore_percent(floor_number) if s.ventures!=null and s.ventures.farm!=null else 100
 	var region:int=CoordGates.region_index_of_floor(floor_number)
+	if s.regions!=null and s.regions.sealed(region):
+		percent=percent*CoordGates.MASTERY_PERCENT/100
 	if region==0 or s.guardians==null:return percent
 	var pressure:float=CoordGates.pressure_percent(region,s.guardians.beaten())
 	return int(floor(percent*(100.0-pressure)/100.0))
