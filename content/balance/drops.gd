@@ -30,7 +30,7 @@ static var lode_best_limit: int = 100
 # "base" times its number. The names (keys) are saved, so keep them.
 static var lode_upgrades: Dictionary = {
 	"edge": {"title": "Lode edge", "effect": "+%d%% pickaxe damage", "per": 5, "max": 20, "base": 3},
-	"satchel": {"title": "Keg satchel", "effect": "Carry %d more blast kegs", "per": 1, "max": 5, "base": 8},
+	"satchel": {"title": "Keg satchel", "effect": "+%d blast keg capacity", "per": 1, "max": 5, "base": 8},
 	"fuse": {"title": "Quick fuses", "effect": "Kegs refill in %d%% less time", "per": 10, "max": 5, "base": 8},
 	"powder": {"title": "Dense powder", "effect": "+%d%% keg damage", "per": 20, "max": 10, "base": 5},
 	"spare": {"title": "Lucky wick", "effect": "%d%% chance a throw keeps its keg", "per": 4, "max": 5, "base": 10},
