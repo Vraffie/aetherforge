@@ -10,6 +10,7 @@ const Organic = preload("res://art/organic.gd")
 const Lit = preload("res://art/lit.gd")
 const Shapes = preload("res://art/shapes.gd")
 const Hearthmark = preload("res://art/hearthmark.gd")
+const Ground = preload("res://art/guardian_ground.gd")
 const FRAME: float = 1.0 / 30.0
 const STILL_TIME: float = 2.3 # The frame that Reduced motion holds.
 const BREATH_SECONDS: float = 4.5
@@ -25,11 +26,15 @@ var reduced_motion: bool = false:
 var clock: float = 0.0
 var flash: float = 0.0 # 1 right after a hit, fades out. Reduced motion fades slower.
 var _since_frame: float = 0.0
+var _ground: Ground
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	clip_contents = true
 	custom_minimum_size = Vector2(0, 160)
+	_ground = Ground.new()
+	add_child(_ground)
+	_ground.show_hall(Element.accent(guardian), defeated)
 
 func moving() -> bool:
 	return not reduced_motion and not defeated and is_visible_in_tree()
@@ -54,6 +59,7 @@ func show_guardian(index: int, cleared: bool = false, damage: float = 0.0) -> vo
 	guardian = clampi(index, 0, Roster.COUNT-1)
 	defeated = cleared
 	injury = clampf(damage, 0, 1)
+	_ground.show_hall(Element.accent(guardian), defeated)
 	queue_redraw()
 
 # Each part is a convex polygon in a normalized, shared design space.
@@ -246,8 +252,9 @@ func _crack(path: Array[Vector2], center: Vector2, extent: float) -> void:
 	draw_polyline(points,P.VOID,1.5,true)
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO,size),P.VOID)
-	_arena()
+	if flash > 0.0:
+		# A warm wash over the hall while a hit lands.
+		draw_rect(Rect2(Vector2.ZERO,size),Color(P.EMBER.r,P.EMBER.g,P.EMBER.b,0.28*flash))
 	var extent := minf(size.x*0.40,size.y*0.44)
 	var center := Vector2(size.x*0.5,size.y*0.51)
 	var colors: Array[Color] = [P.STONE,P.STONE_LIGHT,P.EMBER]
@@ -308,18 +315,3 @@ func _draw() -> void:
 		_crack(CRACK,center,extent)
 		if injury > 0.5:
 			_crack(DEEP_CRACK,center,extent)
-
-# The fighting ground: a back wall, a stone floor with a rim and, while a hit lands, a
-# warm flash over the whole pit.
-func _arena() -> void:
-	var horizon := size.y * 0.58
-	draw_rect(Rect2(0.0, 0.0, size.x, horizon), P.NAVY.lerp(P.VOID, 0.5))
-	draw_rect(Rect2(0.0, horizon - 2.0, size.x, 2.0), P.EDGE)
-	draw_rect(Rect2(0.0, horizon, size.x, size.y - horizon), P.STONE.darkened(0.55) if not defeated else P.NAVY)
-	draw_set_transform(Vector2(size.x * 0.5, size.y * 0.75), 0.0, Vector2(1.0, 0.26))
-	var wide := minf(size.x * 0.46, size.y * 1.1)
-	draw_circle(Vector2.ZERO, wide, P.STONE.darkened(0.35))
-	draw_arc(Vector2.ZERO, wide, 0.0, TAU, 48, P.EDGE, 4.0)
-	draw_set_transform(Vector2.ZERO)
-	if flash > 0.0:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(P.EMBER.r, P.EMBER.g, P.EMBER.b, 0.28 * flash))
