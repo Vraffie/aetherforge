@@ -127,7 +127,7 @@ func _run() -> void:
 				if control.is_visible_in_tree() and (control is Label or control is Button):
 					var rect: Rect2 = control.get_global_rect()
 					check(rect.position.x >= 0 and rect.end.x <= main.size.x+1,"popup horizontal overflow: %s / %s" % [extent,control.get_path()])
-			if index >= Guardians.COUNT:
+			if index >= Guardians.TOTAL:
 				check(not view.challenge_button.visible and view.state_label.text.begins_with("Not available yet"),"future roster is explicitly unavailable")
 				check(not view.health_label.visible and not view.health_bar.visible and not view.fight_label.visible and not view.boost_label.visible and not view.reward_label.visible,"no invented numbers or rewards")
 	check(main.codec.encode(s,1) == saved,"browsing all previews never changes save state")

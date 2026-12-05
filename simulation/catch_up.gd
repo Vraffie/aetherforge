@@ -210,7 +210,7 @@ class _Batch:
 		tier = s.mining.tier()
 		rich = s.ventures.farm.effect("rich") > 0
 		cog_percent = world.session_automaton_cog_percent(s)
-		floor_percent = s.ventures.farm.ore_percent(floor_number)
+		floor_percent = world.floor_ore_percent(s, floor_number)
 		bonuses.clear()
 		for unit in range(s.automata.count()):
 			bonuses.append(world.automaton_bonuses(s, unit))

@@ -5,6 +5,10 @@ const Save = preload("res://persistence/excavation_save.gd")
 const Regions = preload("res://components/regions/component.gd")
 const Gates = preload("res://content/region_gates.gd")
 const World = preload("res://simulation/world.gd")
+const Guardians = preload("res://components/guardians/component.gd")
+const Mine = preload("res://content/mine.gd")
+const MineBalance = preload("res://content/balance/mine.gd")
+const Large = preload("res://core/large.gd")
 
 var failures: int = 0
 
@@ -23,6 +27,10 @@ func _initialize() -> void:
 	_saves()
 	_session()
 	_page()
+	_deep_guardians()
+	_pressure()
+	_deep_rock()
+	_deep_saves()
 	print(JSON.stringify({"suite": "regions", "failures": failures, "passed": failures == 0}))
 	quit(0 if failures == 0 else 1)
 
@@ -139,3 +147,86 @@ func _page() -> void:
 	check(page.cards[0].works.size() == Gates.WORKS.size() and page.cards[0].works[0].text.contains(" / "), "an open region shows Work progress")
 	check(page.facts(Gates.REGIONS[1]).contains("Pressure 20%"), "a region names its Pressure")
 	page.free()
+
+# A session with this many guardians beaten and this many regions past the Hollow open.
+func _at(beaten: int, open: int) -> Object:
+	var s := Session.new()
+	s.guardians.restore({"beaten": beaten}, 1)
+	s.regions.restore({"open": open})
+	World.configure_mine_ceiling(s)
+	return s
+
+# Guardians 11 to 83 stand past the Hollow, and the dig stops at the next one
+# or at the end of the deepest open region.
+func _deep_guardians() -> void:
+	check(Guardians.TOTAL == 83 and Guardians.floor_of(Guardians.TOTAL - 1) == 249, "83 guardians, the last on floor 249")
+	check(Guardians.health(10) > Guardians.health(9) and Guardians.health(82) > Guardians.health(10), "guardians past the Hollow are stronger")
+	var s = _at(0, 0)
+	check(s.mining.ceiling() == 3 and not s.guardians.deep(), "a new game stops at the first guardian")
+	s = _at(10, 0)
+	check(not s.guardians.deep() and s.mining.ceiling() == 30, "with the Hollow beaten and no Seal the dig ends at floor 30")
+	check(s.guardians.target() == 0 and s.guardians.target_rank() == 2 and not s.guardians.done(), "rank fights go on until the Seal")
+	s = _at(10, 1)
+	check(s.guardians.deep() and s.guardians.target() == 10 and s.guardians.target_rank() == 1, "the Seal opens the eleventh guardian")
+	check(s.mining.ceiling() == 33 and s.guardians.ceiling() == 33, "the dig stops at the eleventh guardian on floor 33")
+	check(s.guardians.target_health() == Guardians.health_at(10, 1), "the fight is against the eleventh guardian")
+	check(s.guardians.rank_of(9) >= 1 and s.guardians.rank_of(10) == 0, "the eleventh guardian stands")
+	s = _at(20, 1)
+	check(not s.guardians.deep() and s.mining.ceiling() == 60, "with Emberdeep's guardians beaten the dig ends at floor 60")
+	s = _at(20, 2)
+	check(s.guardians.deep() and s.mining.ceiling() == 63, "the next Seal opens the next guardian")
+	s = _at(83, 8)
+	check(not s.guardians.deep() and s.mining.ceiling() == Gates.LAST_FLOOR, "with every guardian beaten the dig reaches floor 250")
+	check(s.guardians.rank_of(82) == 1, "the last guardian is beaten once")
+
+# Pressure cuts the ore haul in a region past the Hollow; its relief guardians take it off by quarters.
+func _pressure() -> void:
+	var s = _at(10, 1)
+	var farm: int = s.ventures.farm.ore_percent(31)
+	check(World.floor_ore_percent(s, 30) == s.ventures.farm.ore_percent(30), "the Hollow has no Pressure")
+	check(World.floor_ore_percent(s, 31) == farm * 80 / 100, "Emberdeep takes 20%% off the haul: %d" % World.floor_ore_percent(s, 31))
+	s = _at(13, 1)
+	check(World.floor_ore_percent(s, 31) == farm * 85 / 100, "the first relief guardian takes a quarter off: %d" % World.floor_ore_percent(s, 31))
+	s = _at(20, 1)
+	check(World.floor_ore_percent(s, 45) == farm, "all of Emberdeep's guardians take all its Pressure off")
+	check(World.floor_ore_percent(s, 61) < s.ventures.farm.ore_percent(61), "the next region keeps its own Pressure")
+
+# The deep half of a region past the Hollow has rocks with four times the health.
+func _deep_rock() -> void:
+	for f in range(1, Gates.LAST_FLOOR + 1):
+		var plain: float = float(MineBalance.rock_overrides[f]) if MineBalance.rock_overrides.has(f) else Large.bounded(ceil(Mine.base_health_for(f) * MineBalance.rock_percent / 100.0))
+		var deep: bool = f > 30 and Gates.is_deep(f)
+		var expected: float = Large.bounded(plain * 4.0) if deep and not MineBalance.rock_overrides.has(f) else plain
+		if Mine.health_for(f) != expected:
+			check(false, "rock health on floor %d" % f)
+			return
+	check(not Gates.is_deep(30) and not Gates.is_deep(45) and Gates.is_deep(46) and Gates.is_deep(60) and not Gates.is_deep(61), "the deep half runs from floor 16 to 30 of a region")
+	check(Mine.health_for(46) > Mine.health_for(45) * 3.5, "floor 46 is much harder than floor 45")
+
+# A fight past the Hollow is saved with its damage, and older saves load as before.
+func _deep_saves() -> void:
+	var codec := Save.new()
+	var s = _at(10, 1)
+	var hurt: float = floor(Guardians.health_at(10, 1) / 3.0)
+	s.guardians.restore({"beaten": 10, "deep_dealt": Large.to_text(hurt), "dealt": "0", "fight": 0, "cooldown": 0, "swing": 0}, 1)
+	World.configure_mine_ceiling(s)
+	check(s.guardians.deep() and s.guardians.dealt() == hurt, "damage on the eleventh guardian is read")
+	check(s.guardians.encode().has("deep_dealt"), "and written")
+	var loaded: Dictionary = codec.decode(codec.encode(s, 0))
+	check(loaded.has("session"), "a session with a deep fight loads")
+	if loaded.has("session"):
+		var back = loaded.session
+		check(back.guardians.deep() and back.guardians.dealt() == hurt and back.guardians.beaten() == 10, "the deep fight round-trips")
+		check(back.mining.ceiling() == 33, "the loaded dig stops at the eleventh guardian")
+	var too_much: Dictionary = {"beaten": 10, "deep_dealt": Large.to_text(Guardians.health_at(10, 1) * 9.0)}
+	var t = Session.new()
+	t.guardians.restore(too_much, 1)
+	t.regions.restore({"open": 1})
+	World.configure_mine_ceiling(t)
+	check(t.guardians.dealt() < Guardians.health_at(10, 1), "saved damage past the health leaves the guardian standing")
+	# An older save: ten beaten, ranked damage, no regions block and no deep damage.
+	var old = Session.new()
+	check(old.guardians.restore({"beaten": 10, "ranked": 3, "dealt": "5", "fight": 0, "cooldown": 0, "swing": 0}, 30), "an old guardians block reads")
+	World.configure_mine_ceiling(old)
+	check(not old.guardians.deep() and old.guardians.ranked() == 3 and old.guardians.dealt() == 5.0 and old.mining.ceiling() == 30, "an old save goes on with rank fights in the Hollow")
+	check(not old.guardians.encode().has("deep_dealt"), "an old save writes no deep damage")

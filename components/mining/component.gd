@@ -9,11 +9,12 @@ const Saved=preload("res://core/saved.gd")
 const Context=preload("res://contracts/mining_context.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
 const NODE_COUNT: int = MineBalance.ROCKS_PER_SCREEN
-const MAX_FLOOR: int = MineBalance.MAX_FLOOR
+# The mine's last floor. Where the dig stops for now is the ceiling the session sets.
+const MAX_FLOOR: int = preload("res://content/region_gates.gd").LAST_FLOOR
 var _floor_number: int = 1
 var _deepest: int = 1 # Highest floor reached; any floor up to it can be revisited.
 var _repeating: bool = false # Stay on this floor instead of moving deeper.
-var _ceiling: int = MAX_FLOOR # Set by the session: an unbeaten guardian's floor.
+var _ceiling: int = MineBalance.MAX_FLOOR # Set by the session: an unbeaten guardian's floor or the end of the open regions.
 var _ores: Array[int] = [] # Raw ore held, one count per material.
 var _ore_percent: int = 100 # Bonus from upgrades; set by the session.
 var _ore_fraction: int = 0 # Hundredths of ore carried to the next rock.
@@ -332,7 +333,7 @@ func advance_auto(context:Context)->void:
 					break
 # These remain separate operations to preserve the original Reforge phase order.
 func reset_grid()->void:
-	_floor_number=1;_deepest=1;_repeating=false;_ceiling=MAX_FLOOR
+	_floor_number=1;_deepest=1;_repeating=false;_ceiling=MineBalance.MAX_FLOOR
 	_ore_percent=100;_ore_fraction=0
 	_ores.resize(Materials.BARS);_ores.fill(0)
 	_reset_nodes()

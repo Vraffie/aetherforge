@@ -7,8 +7,8 @@ extends Control
 signal challenge_requested
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
-const Grid = preload("res://domains/mining/grid.gd")
 const Roster = preload("res://content/guardian_roster.gd")
+const Gates = preload("res://content/region_gates.gd")
 const Portrait = preload("res://art/guardian_portrait.gd")
 const Materials = preload("res://content/materials.gd")
 const PlayerLevel = preload("res://domains/player_level.gd")
@@ -47,7 +47,7 @@ var _return_focus: WeakRef
 
 # Whether this roster entry can be fought in the current mine.
 static func playable(index: int) -> bool:
-	return index < Guardians.COUNT and Roster.entry(index).floor <= Grid.MAX_FLOOR
+	return index < Guardians.TOTAL and Roster.entry(index).floor <= Gates.LAST_FLOOR
 
 func _init() -> void:
 	visible = false
@@ -116,7 +116,7 @@ func _build_browse(column: Node) -> void:
 	chooser.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	chooser.tooltip_text = "All guardians"
 	for index in range(Roster.COUNT):
-		if index == Guardians.COUNT:
+		if index == Guardians.TOTAL:
 			chooser.add_separator("Not available yet")
 		var entry: Dictionary = Roster.entry(index)
 		chooser.add_item("Floor %d · %s" % [entry.floor, entry.name], index)
@@ -216,7 +216,7 @@ func show_state(s) -> void:
 	if not built:
 		fight_label.visible = false
 		boost_label.visible = false
-		state_label.text = "Not available yet. The mine ends at floor %d, so this guardian cannot be fought." % Grid.MAX_FLOOR
+		state_label.text = "Not available yet. The mine ends at floor %d, so this guardian cannot be fought." % Gates.LAST_FLOOR
 	else:
 		_show_combat(s, won, next)
 	if had_focus and (challenge_button.disabled or not challenge_button.visible):
@@ -240,8 +240,9 @@ func _show_combat(s, won: bool, next: bool) -> void:
 	boost_label.text = s.ventures.farm.banner("guardians")
 	boost_label.visible = not won and not boost_label.text.is_empty()
 	var limits := "level limit from %d to %d" % [PlayerLevel.limit(shown), PlayerLevel.limit(shown + 1)]
+	var raises := PlayerLevel.limit(shown + 1) > PlayerLevel.limit(shown)
 	if won:
-		reward_label.text = "Opened: %s\nRaised the %s." % [Ladder.RUNGS[shown].gives, limits]
+		reward_label.text = "Opened: %s" % Ladder.gives(shown) + ("\nRaised the %s." % limits if raises else "")
 		if rank > 1:
 			reward_label.text += "\nBeaten up to rank %d." % rank
 	elif next and rank > 1:
@@ -249,7 +250,7 @@ func _show_combat(s, won: bool, next: bool) -> void:
 		reward_label.text = "Clear all ten at rank %d to raise the level limit from %d to %d.\nThis win pays %d %s and %d Cogs." % [rank, PlayerLevel.limit(Guardians.COUNT, rank - 1), PlayerLevel.limit(Guardians.COUNT, rank), again.bars, Materials.item_name(again.item, again.bars), s.guardian_cogs(shown)]
 	else:
 		var reward: Dictionary = Guardians.reward(shown)
-		reward_label.text = "Opens: %s\nRaises the %s.\nFirst defeat pays %d %s and %d Cogs." % [Ladder.RUNGS[shown].gives, limits, reward.bars, Materials.item_name(reward.item, reward.bars), s.guardian_cogs(shown)]
+		reward_label.text = "Opens: %s\n%sFirst defeat pays %d %s and %d Cogs." % [Ladder.gives(shown), "Raises the %s.\n" % limits if raises else "", reward.bars, Materials.item_name(reward.item, reward.bars), s.guardian_cogs(shown)]
 	var refusal: String = guardians.refusal(s) if next else ""
 	challenge_button.visible = next
 	challenge_button.disabled = refusal != ""
@@ -258,6 +259,8 @@ func _show_combat(s, won: bool, next: bool) -> void:
 		state_label.text = "Beaten. It stays beaten through a Reforge."
 		if guardians.all_beaten() and not guardians.done():
 			state_label.text += " Rank fights go in order: next is the %s." % Ladder.title(guardians.target())
+	elif not next and shown == guardians.beaten() and shown >= Guardians.COUNT:
+		state_label.text = "Its region is not open yet. The Seal of the region before opens it."
 	elif not next:
 		state_label.text = "Beat the %s first." % Ladder.ranked_title(guardians.target(), guardians.target_rank())
 	else:

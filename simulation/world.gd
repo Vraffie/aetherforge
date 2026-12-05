@@ -115,7 +115,11 @@ static func regions_facts(s)->Dictionary:
 	return {"ore":s.stats.total("ore"),"bars":s.stats.total("bars"),"deepest":maxi(s.mining.deepest(),s.best_floor()),"beaten":s.guardians.beaten(),"best":s.bastion.best()}
 static func regions_update(s)->bool:
 	if s.regions==null or s.stats==null or s.mining==null or s.guardians==null or s.bastion==null:return false
-	return s.regions.evaluate(regions_facts(s))
+	var open:int=s.regions.open_count()
+	var changed:bool=s.regions.evaluate(regions_facts(s))
+	# A Seal just broken lets the dig go on into the next region.
+	if s.regions.open_count()!=open:configure_mine_ceiling(s)
+	return changed
 static func stock_payment(provider = null):
 	if provider==null: return StockPayment.new()
 	return StockPayment.new(provider.can_take_stock,provider.take_stock)
@@ -594,11 +598,31 @@ static func mining_notify_rocks(s,tier:int,indices:Array,ore:int,xp_counts:Dicti
 	var finds=s.ventures.source("finds")
 	if finds!=null:
 		finds.events("rock",seed_value,indices.size())
+# The ore a rock on this floor pays, in percent: the farm's bonus, less the
+# region's Pressure that its guardians have not yet taken off. 100 in the Hollow.
+static func floor_ore_percent(s,floor_number:int)->int:
+	var percent:int=s.ventures.farm.ore_percent(floor_number) if s.ventures!=null and s.ventures.farm!=null else 100
+	var region:int=CoordGates.region_index_of_floor(floor_number)
+	if region==0 or s.guardians==null:return percent
+	var pressure:float=CoordGates.pressure_percent(region,s.guardians.beaten())
+	return int(floor(percent*(100.0-pressure)/100.0))
+
+# The last floor of the deepest open region: the dig never goes past it.
+static func open_floor(s)->int:
+	var open:int=s.regions.open_count() if s.regions!=null else 0
+	return int(CoordGates.REGIONS[clampi(open,0,CoordGates.REGIONS.size()-1)].last)
+
+# Where the dig stops for now: the next unbeaten guardian or the end of the open regions.
+static func configure_mine_ceiling(s)->void:
+	var last:int=open_floor(s)
+	s.guardians.configure_open_floor(last)
+	s.mining.configure_ceiling(mini(s.guardians.ceiling(),last))
+
 static func mining_context(s):
 	if s==null or s.prestige==null:return MiningContext.new()
 	return MiningContext.new(func(key):return mining_fact(s,key),
 		func(kind):return s.ventures!=null and s.ventures.farm!=null and s.ventures.farm.roll(s,kind),
-		func(floor_number):return s.ventures.farm.ore_percent(floor_number) if s.ventures!=null and s.ventures.farm!=null else 100,
+		func(floor_number):return floor_ore_percent(s,floor_number),
 		func(kind,event):mining_notify(s,kind,event),
 		func(amount):return s.ventures.goals.restrict(amount) if s.ventures!=null and s.ventures.goals!=null else amount,
 		func(costs):return s.refinery!=null and s.refinery.take_stock(costs),
@@ -917,7 +941,7 @@ static func save_encode_automata(a) -> Dictionary:
 # Missing in saves from before automatons.
 
 static func save_decode_automata(d: Dictionary, a) -> bool:
-	return a.restore(d.automata,SaveGrid.MAX_FLOOR,SaveGrid.NODE_COUNT) if d.has("automata") else true
+	return a.restore(d.automata,Mining.MAX_FLOOR,SaveGrid.NODE_COUNT) if d.has("automata") else true
 
 # Temper, Heirlooms and the Bench. Prices never refuse a save.
 # Version 5 paid Heat instead; it becomes the same amount of unspent Temper.
@@ -1158,7 +1182,7 @@ static func session_apply_bonuses(s) -> void:
 	s.refinery.configure_cost(CoordSkillTree.pick(s.skills, "mould", CoordSkillTree.MOULD_ORE, CoordProgressionBalance.refine_cost))
 	s.bastion.configure_ward(s.chests.rank("ward"))
 	s.bastion.configure_rank(s.guardians.rank() if s.guardians != null else 0)
-	s.mining.configure_ceiling(s.guardians.ceiling())
+	configure_mine_ceiling(s)
 	s.guardians.configure_cut(s.ventures.bonus("armour") + CoordHeirlooms.great_bonus(s.prestige.great_heirlooms(), "wedge"))
 	s.veins.configure_charm(CoordHeirlooms.great_bonus(s.prestige.great_heirlooms(), "dowser") + s.ventures.farm.effect("vein"))
 	s.kegs.configure_extra(s.ventures.bonus("keg_store"))
@@ -1438,12 +1462,12 @@ static func session__reward_guardian(s,index: int) -> void:
 	s.refinery.add(reward.item, reward.bars)
 	s.ventures.event(s, "guardian")
 	s.automata.credit_cogs(s.guardian_cogs(index))
-	s.mining.configure_ceiling(s.guardians.ceiling())
+	configure_mine_ceiling(s)
 	# A rank win may open Bastion tiers at once, not at the next bonus rebuild.
 	s.bastion.configure_rank(s.guardians.rank())
 	# Only the first win opens anything; a rank win re-fights a beaten guardian.
 	if s.guardians.rank_of(index) <= 1:
-		s.navigation.mark_openings(CoordLadder.RUNGS[index].opens)
+		s.navigation.mark_openings(CoordLadder.opens(index))
 
 static func session_guardian_cogs(s,index: int) -> int:
 	return CoordGuardianBalance.reward_cog_rocks * CoordSwarm.rock_cogs(CoordGuardians.floor_of(index))
@@ -1612,7 +1636,7 @@ static func session_statistics_frame(s) -> Dictionary:
 	return statistics_frame(s.clock.total() if s.clock!=null else 0,s.clock.away() if s.clock!=null else 0,s.chests.count("rocks"))
 
 static func bind_session(s)->void:
-	s.mining.configure_ceiling(s.guardians.ceiling())
+	configure_mine_ceiling(s)
 	bind_venture_effects(s.ventures,s.apply_bonuses)
 	bind_goal_reset(s.ventures,s.reset_trial_rocks)
 	bind_job_effects(s.ventures,s.venture_jobs_changed)
