@@ -284,6 +284,7 @@ func _bar_button(id: String, art_id: String, title: String, action: Callable) ->
 	var button := ScreenButton.new(art_id, title, 24.0, BAR_HEIGHT)
 	button.toggle_mode = true
 	button.pressed.connect(action)
+	button.fit_caption()
 	bottom.add_child(button)
 	mobile_buttons[id] = button
 
