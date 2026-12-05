@@ -392,12 +392,16 @@ func _draw() -> void:
 		draw_multiline_string(font, line, notice, HORIZONTAL_ALIGNMENT_CENTER, width, 17, -1, Palette.AMBER)
 
 func _draw_damage(at: Vector2, radius: float, variant: int, hp: float) -> void:
-	# One crack per fifth of durability lost.
+	# One crack per fifth of durability lost, running from where this rock was first split.
+	var start := at + Vector2(Shapes.noise(variant, 78) - 0.5, Shapes.noise(variant, 79) - 0.5) * radius * 0.4
+	var turn := Shapes.noise(variant, 77)
 	for i in range(int(ceil(5.0 * (max_hp - hp) / max_hp))):
-		var angle := TAU * (i / 5.0 + 0.2 * Shapes.noise(variant, 80 + i))
-		var middle := at + Vector2.from_angle(angle + 0.35) * radius * 0.4
-		draw_line(at, middle, Palette.VOID, 2.0, true)
-		draw_line(middle, at + Vector2.from_angle(angle) * radius * 0.76, Palette.VOID, 2.0, true)
+		var angle := TAU * (turn + i / 5.0 + 0.2 * Shapes.noise(variant, 80 + i))
+		var bend := 0.15 + 0.4 * Shapes.noise(variant, 90 + i)
+		var middle := start + Vector2.from_angle(angle + (bend if i % 2 == 0 else -bend)) * radius * 0.34
+		var end := at + Vector2.from_angle(angle) * radius * (0.55 + 0.28 * Shapes.noise(variant, 100 + i))
+		draw_line(start, middle, Palette.VOID, 2.0, true)
+		draw_line(middle, end, Palette.VOID, 1.5, true)
 
 func _draw_cave() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Palette.SLATE.darkened(0.25))

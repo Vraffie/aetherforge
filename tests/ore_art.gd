@@ -40,6 +40,10 @@ func _initialize() -> void:
 		for variant in range(20):
 			forms[var_to_str(Shapes.parts(id,variant)[0].points)] = true
 		_check(forms.size()==Shapes.OreShapes.FORMS.size()+1,id+" takes every shape")
+		# Two specimens in the same shape of stone still lay their mineral differently.
+		var again := Shapes.OreShapes.FORMS.size()+2
+		_check(var_to_str(Shapes.parts(id,1)[0].points)==var_to_str(Shapes.parts(id,again)[0].points),id+" repeats its stone shapes")
+		_check(Shapes.parts(id,1)[4].points!=Shapes.parts(id,again)[4].points,id+" lays its mineral differently in a repeated stone")
 	# Exercise many identities past ten, without adding fictional game materials.
 	var studies := {}
 	for i in range(256):
