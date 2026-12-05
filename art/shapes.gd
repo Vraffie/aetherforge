@@ -138,6 +138,33 @@ static func _extra(id: String, variant: int) -> Array:
 			for i in range(4): # Grain on the haft and a band on the head.
 				out.append(_part(_bar(Vector2(-0.04, 0.0 + 0.2 * i), Vector2(0.04, 0.1 + 0.2 * i), 0.02), P.VOID))
 			out.append(_part(_bar(Vector2(-0.5, -0.7), Vector2(0.5, -0.7), 0.05), P.TEXT_DIM))
+			for side in [-1.0, 1.0]: # Struck faces, proud of the head at both ends.
+				out.append(_part(_poly([side * 0.64, -0.94, side * 0.88, -0.78, side * 0.88, -0.28, side * 0.66, -0.14]), P.STONE_LIGHT, P.TEXT_DIM))
+			# The collar that holds head to haft, with a set stone.
+			out.append(_part(_poly([-0.22, -0.96, 0.22, -0.96, 0.18, -0.1, -0.18, -0.1]), P.STONE, P.TEXT_DIM))
+			out.append(_part(ring(4, 0.14, 0.0, Vector2(0, -0.54)), P.TEAL_DIM, P.TEAL))
+			for i in range(3): # Leather wraps on the grip, then the pommel.
+				out.append(_part(_bar(Vector2(-0.15, 0.5 + 0.13 * i), Vector2(0.15, 0.42 + 0.13 * i), 0.04), P.AMBER_DIM))
+			out.append(_part(ring(6, 0.14, 0.0, Vector2(0, 0.84)), P.STONE_LIGHT, P.TEXT_DIM))
+		"heirloom.wedge":
+			# The stone it is splitting: two halves driven apart by the point.
+			out.append(_part(_poly([-0.95, 0.3, -0.52, 0.14, -0.2, 0.42, -0.1, 0.96, -0.68, 0.95]), P.STONE, P.TEXT_DIM))
+			out.append(_part(_poly([0.95, 0.36, 0.6, 0.12, 0.22, 0.4, 0.14, 0.96, 0.69, 0.95]), P.SLATE, P.TEXT_DIM))
+			for side in [-1.0, 1.0]: # The struck cap, spread by years of blows.
+				out.append(_part(_poly([side * 0.08, -0.98, side * 0.66, -0.98, side * 0.76, -0.9, side * 0.68, -0.8, side * 0.1, -0.8]), P.STONE_LIGHT, P.TEXT_DIM))
+				out.append(_part(ring(6, 0.07, 0.0, Vector2(side * 0.36, -0.62)), P.TEXT_DIM))
+			out.append(_part(_bar(Vector2(-0.52, 0.3), Vector2(-0.34, 0.72), 0.03), P.VOID))
+			out.append(_part(_bar(Vector2(0.6, 0.28), Vector2(0.4, 0.68), 0.03), P.VOID))
+			out.append(_part(_poly([0, 0.7, 0.08, 0.84, 0, 0.98, -0.08, 0.84]), P.TEAL))
+		"heirloom.dowser":
+			for side in [-1.0, 1.0]: # Bound grips at the two tips, and rings of what it hears.
+				out.append(_part(_bar(Vector2(side * 0.7, -0.64), Vector2(side * 0.44, -0.78), 0.06), P.STONE_LIGHT, P.TEXT_DIM))
+				out.append(_part(_bar(Vector2(side * 0.56, -0.48), Vector2(side * 0.32, -0.62), 0.04), P.TEXT_DIM))
+				out.append(_part(_arc_block(PI * 0.5 - side * PI * 0.62, PI * 0.5 - side * PI * 0.38, 0.8, 0.88), P.TEAL_DIM))
+			for i in range(3): # Cord wound round the stem.
+				out.append(_part(_bar(Vector2(-0.19, 0.34 + 0.17 * i), Vector2(0.19, 0.26 + 0.17 * i), 0.045), P.SLATE, P.TEXT_DIM))
+			out.append(_part(ring(4, 0.1, 0.0, Vector2(0, -0.76)), P.TEXT))
+			out.append(_part(_poly([0, 0.78, 0.2, 0.9, 0, 1.0, -0.2, 0.9]), P.AMBER_DIM, P.AMBER))
 		"heirloom.ledger":
 			for i in range(5): # Ruled lines and a ribbon.
 				out.append(_part(_bar(Vector2(-0.45 + 0.1, -0.5 + 0.2 * i), Vector2(0.5, -0.5 + 0.2 * i), 0.02), P.TEXT_DIM))
