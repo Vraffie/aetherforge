@@ -171,6 +171,9 @@ func reload_rate() -> int:
 	var rate := maxi(10, (100 + 5 * level("tempo")) * (100 + fx("tempo")) / 100)
 	return rate * 2 if timers.get("burst", 0) > 0 else rate
 
+static func reload_cap(ticks: int) -> int:
+	return Content.reload_cap(ticks)
+
 func attacks_per_second() -> float:
 	return 20.0 * reload_rate() / CHARGE_UNIT
 

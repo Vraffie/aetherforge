@@ -229,6 +229,13 @@ static func max_health_for(bulwark: int) -> int:
 
 # With a loadout's health effect.
 
+# The most reload a run can hold after this many ticks. One shot a tick takes
+# CHARGE_UNIT, so a rate above it (Overdrive, high Tempo) piles reload up.
+# Kept below 2^53 so the saved number stays exact.
+static func reload_cap(ticks: int) -> int:
+	var top: int = 2 * (100 + 5 * (WORKSHOP_TOP + RUN_MAX)) * (100 + Tactics.EFFECTS.tempo.high) / 100
+	return CHARGE_UNIT + mini(maxi(ticks, 0), (1 << 52) / top) * top
+
 static func health_cap(bulwark: int, percent: int) -> int:
 	return maxi(1, max_health_for(bulwark) * (100 + percent) / 100)
 
