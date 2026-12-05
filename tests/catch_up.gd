@@ -2,6 +2,7 @@ extends SceneTree
 # The coarse catch-up for time away: it is fast enough for the longest absence,
 # and it gives nearly what playing every tick gives.
 const Save = preload("res://persistence/excavation_save.gd")
+const Game = preload("res://simulation/game.gd")
 const FIXTURE := "res://tests/fixtures/catch-up-midgame.json"
 # The longest credited absence: 16 hours at 75%, at 20 ticks a second.
 const LONGEST_TICKS := 16 * 3600 * 20 * 75 / 100
@@ -32,6 +33,16 @@ func _gain(s, before: Dictionary) -> Dictionary:
 		gain[key] = int(after[key]) - int(before[key])
 	return gain
 
+# Queues three Lab studies, which run on through time away.
+func _queue_lab(s) -> void:
+	preload("res://tests/component_fixture.gd").bastion(s.bastion, {"marks": 5000, "best": [25, 25, 25, 25, 25, 25, 25, 25, 25, 25]})
+	var game = Game.new(s)
+	for id in ["lab_hull", "lab_plating", "lab_optics"]:
+		check(game.act("tactics", {"op": "research", "id": id}).ok, "%s is queued" % id)
+
+func _lab(s) -> Dictionary:
+	return {"done": s.tactics.research(), "lab": s.tactics.encode().get("lab", {})}
+
 func _carved(s) -> int:
 	var out := 0
 	for count in s.veins.encode().carved:
@@ -59,6 +70,7 @@ func _initialize() -> void:
 	var fine = _load()
 	check(fine != null, "the fixture loads")
 	fine.ventures.farm.set_away(fine, true)
+	_queue_lab(fine)
 	var start := _facts(fine)
 	var left := WINDOW_TICKS
 	while left > 0:
@@ -69,6 +81,7 @@ func _initialize() -> void:
 	# The same window through the coarse engine.
 	var coarse = _load()
 	coarse.ventures.farm.set_away(coarse, true)
+	_queue_lab(coarse)
 	var job := _job(WINDOW_TICKS)
 	while not codec.step_catch_up(coarse, job, 7000):
 		pass
@@ -78,6 +91,8 @@ func _initialize() -> void:
 		check(fine_gain[key] > 0, "%s grows while away" % key)
 		var apart: int = absi(coarse_gain[key] - fine_gain[key]) * 100
 		check(apart <= TOLERANCE * maxi(1, fine_gain[key]), "%s within %d%%: fine %d, coarse %d" % [key, TOLERANCE, fine_gain[key], coarse_gain[key]])
+	check(not _lab(fine).done.is_empty(), "Lab studies finish while away")
+	check(_lab(coarse) == _lab(fine), "Lab studies run as in play: fine %s, coarse %s" % [_lab(fine), _lab(coarse)])
 	check(absi(coarse_gain.deepest - fine_gain.deepest) <= 1, "deepest floor within one: fine %d, coarse %d" % [fine_gain.deepest, coarse_gain.deepest])
 	# Automatic carving: the coarse engine carves about as often as every tick does.
 	var carve_fine = _carving(_load())

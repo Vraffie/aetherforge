@@ -4,9 +4,9 @@ extends RefCounted
 ## - mining runs at a measured rate: some ticks are played normally, the damage
 ##   done per tick is counted, and then rocks are broken in order at that rate,
 ##   through the normal hit so ore, XP, chests and finds are paid as in play;
-## - research, kegs, the refinery, jobs, goals, guardians, the farm and automatic
-##   vein carving skip ahead to just before their next event, which is then
-##   played as a normal tick.
+## - research, Lab studies, kegs, the refinery, jobs, goals, guardians, the farm
+##   and automatic vein carving skip ahead to just before their next event, which
+##   is then played as a normal tick.
 ## The rate is measured again when what drives it changes.
 
 # Ticks in one coarse step at most.
@@ -248,6 +248,7 @@ static func _skip(s, ticks: int) -> void:
 	var runs: int = 2 if farm.effect("haste") > 0 else 1
 	s.clock.advance(ticks)
 	s.research.skip(ticks * runs)
+	s.tactics.advance(ticks * runs)
 	s.kegs.skip(ticks * runs * (1 + farm.extra("keg")), s.keg_effects())
 	var finishing: int = s.refinery.batch_size() if s.refinery.remaining() > 0 and s.refinery.remaining() <= ticks * runs else 0
 	s.refinery.advance(ticks * runs)
