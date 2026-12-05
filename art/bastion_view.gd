@@ -69,22 +69,55 @@ func _draw() -> void:
 	if bastion.has_active_run() and bastion.shield() > 0:
 		draw_arc(center, core + 12, -PI / 2, -PI / 2 + TAU * bastion.shield() / maxf(1.0, bastion.max_shield()), 72, Palette.VIOLET, 2.0, true)
 
-# Orbs circle the core; the wall is a ring of segments, one for each strike it can still take.
+# Orbs circle the core; the wall is a ring of stones, one for each strike it can still take.
+# A spent stone is broken into two stumps, so it differs by shape and not only by colour.
 func _draw_helpers(center: Vector2, core: float) -> void:
 	var effects: Dictionary = bastion.kit().get("effects", {})
 	var spin: float = 0.0 if reduced_motion else bastion.clock() * 0.08
-	if effects.get("orbs", 0) > 0:
-		for i in range(3):
-			var at := center + Vector2.from_angle(spin + TAU * i / 3.0) * (core + 24)
-			draw_circle(at, 4.0, Palette.TEAL)
-			draw_arc(at, 6.0, 0, TAU, 16, Color(Palette.TEAL, 0.5), 1.0, true)
 	var blocks: int = effects.get("wall", 0)
 	if blocks > 0:
 		var left: int = blocks - bastion.timers().get("wall", 0)
 		for i in range(blocks):
-			var from := -PI / 2 + TAU * i / blocks + 0.05
-			var color: Color = Palette.SLATE if i >= left else Palette.EDGE
-			draw_arc(center, core + 18, from, from + TAU / blocks - 0.1, 12, color, 3.0, true)
+			var from := -PI / 2 + TAU * i / blocks + 0.06
+			var width := TAU / blocks - 0.12
+			if i < left:
+				_draw_stone(center, core + 14.5, core + 21.5, from, width, Palette.STONE_LIGHT, Palette.TEXT_DIM)
+			else:
+				_draw_stone(center, core + 15.5, core + 19.0, from, width * 0.28, Palette.STONE_LIGHT, Palette.TEXT_DIM)
+				_draw_stone(center, core + 15.5, core + 20.0, from + width * 0.72, width * 0.28, Palette.STONE_LIGHT, Palette.TEXT_DIM)
+	if effects.get("orbs", 0) > 0:
+		for i in range(3):
+			var angle := spin + TAU * i / 3.0
+			_draw_orb(center, core + 27, angle)
+
+# One wall stone: an annular block with a lit outer edge and a mortar seam when it is long enough.
+func _draw_stone(center: Vector2, inner: float, outer: float, from: float, width: float, body: Color, edge: Color) -> void:
+	var points := PackedVector2Array()
+	for step in range(5):
+		points.append(center + Vector2.from_angle(from + width * step / 4.0) * outer)
+	for step in range(5):
+		points.append(center + Vector2.from_angle(from + width * (4 - step) / 4.0) * inner)
+	draw_colored_polygon(points, body)
+	draw_arc(center, outer - 0.5, from, from + width, 8, edge, 1.5, true)
+	draw_arc(center, inner + 0.5, from, from + width, 8, Color(Palette.SLATE, 0.9), 1.0, true)
+	if width * outer > 16.0:
+		var seam := Vector2.from_angle(from + width * 0.5)
+		draw_line(center + seam * (inner + 1.0), center + seam * (outer - 2.0), Color(Palette.SLATE, 0.8), 1.0, true)
+
+# One orb: a cut crystal held in two prongs, with a short wake when motion is on.
+func _draw_orb(center: Vector2, orbit: float, angle: float) -> void:
+	if not reduced_motion:
+		for step in range(1, 4):
+			draw_circle(center + Vector2.from_angle(angle - step * 5.0 / orbit) * orbit, 3.2 - step * 0.7, Color(Palette.TEAL, 0.5 - step * 0.12))
+	var out := Vector2.from_angle(angle)
+	var along := out.orthogonal()
+	var at := center + out * orbit
+	Lit.halo(self, at, 11.0, Palette.TEAL, 0.3)
+	draw_colored_polygon(PackedVector2Array([at + out * 6.0, at + along * 4.5, at - out * 6.0, at - along * 4.5]), Palette.TEAL)
+	draw_colored_polygon(PackedVector2Array([at + out * 4.0, at + along * 2.5, at]), Color(1.0, 1.0, 1.0, 0.55))
+	for side: float in [-1.0, 1.0]:
+		var facing := (along * side).angle()
+		draw_arc(at, 6.5, facing - 0.7, facing + 0.7, 8, Palette.AMBER, 1.5, true)
 
 # Each threat has its own creature; elites and bosses also carry one or two rings.
 func _draw_enemy(at: Vector2, enemy: Dictionary) -> void:
