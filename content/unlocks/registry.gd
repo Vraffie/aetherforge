@@ -36,7 +36,8 @@ const Effigies = preload("res://content/region_effigies.gd")
 const TARGET: int = 10000
 const KINDS: Array[String] = ["action", "step", "item", "tier", "goal"]
 # Gate kinds and the largest value each may name.
-const GATES: Dictionary = {"floor": Gates.LAST_FLOOR, "guardian": 90, "rank": 6, "tier": 20, "seal": 9}
+# A guardian gate counts guardians beaten and a seal gate Seals broken.
+const GATES: Dictionary = {"floor": Gates.LAST_FLOOR, "guardian": Gates.GUARDIANS, "rank": 6, "tier": 20, "seal": 8}
 
 static func rows() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -175,24 +176,26 @@ static func _guardians(out: Array[Dictionary]) -> void:
 	for i in range(Guardians.COUNT):
 		_row(out, "guardians", str(i + 1), "goal", 1, "guardian:%d" % i if i > 0 else "start")
 
-# The region rows: guardian roles, Works and Seals, kept by components/regions.
-# The Hollow's are played now. The later regions' count towards the target and
-# go live when floors past 30 open; their Effigies and Colossi come later still.
+# The region rows, kept by components/regions and read from region_gates.gd: each
+# region's guardian roles (the first opens its system), Works, Seal and boon slot
+# are played in every region now. Effigies and Colossi open with their region
+# (the Hollow's with its last guardian, a later one's with its Seal) and count
+# towards the target; nothing buys them yet, so they are not live.
 static func _hollow(out: Array[Dictionary]) -> void:
 	for r in range(Gates.REGIONS.size()):
-		var key: String = Gates.REGIONS[r].key
-		var now: bool = r == 0
-		var slots: Array = range(Gates.ROLES.size()) if r < Gates.REGIONS.size() - 1 else Gates.LAST_FORGE_SLOTS
-		for n in range(slots.size()):
-			var role: Dictionary = Gates.ROLES[slots[n]]
-			_region_row(out, key, "roles", "%d_%s" % [slots[n] + 1, role.key], "action", 1, "guardian:%d" % (r * 10 + n + 1), now)
+		var region: Dictionary = Gates.REGIONS[r]
+		var key: String = region.key
+		var opened: String = "guardian:%d" % Guardians.COUNT if r == 0 else "seal:%d" % r
+		for role in Gates.roles(r):
+			_region_row(out, key, "roles", "%d_%s" % [int(role.slot) + 1, role.key], "action", 1, "guardian:%d" % (int(role.guardian) + 1), true)
 		for work in Gates.works(r):
-			_region_row(out, key, "works", work.key, "goal", 1, "guardian:1" if now else "seal:%d" % r, now)
+			_region_row(out, key, "works", work.key, "goal", 1, "guardian:1" if r == 0 else "seal:%d" % r, true)
 		if r < Gates.REGIONS.size() - 1:
-			_region_row(out, key, "seal", key, "goal", 1, "guardian:%d" % ((r + 1) * 10), now)
-	for effigy in Effigies.effigies(0):
-		_row(out, "effigies", effigy.key, "tier", Gates.EFFIGY_TIERS.size(), "seal:1", false)
-	_row(out, "colossi", "hollow", "tier", 1, "seal:1", false)
+			_region_row(out, key, "seal", key, "goal", 1, "guardian:%d" % ((r + 1) * 10), true)
+		_region_row(out, key, "boons", "slot", "step", 1, "start" if r == 0 else "floor:%d" % int(region.first), true)
+		for effigy in Effigies.effigies(r):
+			_region_row(out, key, "effigies", effigy.key, "tier", Gates.EFFIGY_TIERS.size(), opened, false)
+		_region_row(out, key, "colossi", key, "tier", 1, opened, false)
 
 static func _region_row(out: Array[Dictionary], region: String, family: String, row: String, kind: String, most: int, gate: String, live: bool) -> void:
 	out.append({"id": "%s.%s.%s" % [region, family, row], "region": region, "family": family, "kind": kind, "max": most, "gate": gate, "live": live})
