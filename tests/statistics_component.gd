@@ -25,7 +25,7 @@ func _initialize() -> void:
 	check(owner.this_cycle(facts)=={"ticks":600,"away":100,"rocks":20,"ore":2,"bars":3},"primitive facts and owner income produce cycle deltas")
 	owner.record_reforge(9,facts,10,18)
 	var view:=owner.view(facts)
-	check(view.best_floor==12 and view.best_level==20 and view.best_temper==9 and view.fastest==500 and view.temper==17,"Reforge preserves bests and records fastest played cycle")
+	check(view.best_floor==12 and view.best_level==20 and view.best_temper==9 and view.fastest==600 and view.temper==17,"Reforge preserves bests and records the fastest cycle on all of its time, away included")
 	var saved:=owner.encode()
 	view.ore=999
 	view.cycle.ticks=999
