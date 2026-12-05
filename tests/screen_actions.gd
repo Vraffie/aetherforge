@@ -652,6 +652,8 @@ func _veins() -> void:
 	check(rows[0].button.visible and rows[0].button.disabled and rows[0].button.text == "Survey" and rows[0].words.text.contains("5 Cinderite bars"), rows[0].words.text)
 	check(not rows[2].button.visible and rows[2].words.text.contains("Reach floor 7"), "a kind further down shows its goal: " + rows[2].words.text)
 	check(not rows[10].button.visible and rows[10].words.text.contains("First survey Cinderite and Mossiron"), rows[10].words.text)
+	check(rows[0].art.get_child_count() == 1 and rows[10].art.get_child_count() == 2, "a vein shows the ore it lies in, an alloy both parts")
+	check(rows[0].art.modulate.a == 1.0 and rows[2].art.modulate.a < 1.0, "a kind not yet reached is dimmed")
 	preload("res://tests/component_fixture.gd").forge_stock(fresh.refinery,0,5)
 	main._refresh()
 	saved()

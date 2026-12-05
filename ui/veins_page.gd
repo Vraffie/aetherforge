@@ -10,9 +10,10 @@ const AdaptiveRow = preload("res://ui/adaptive_row.gd")
 const Palette = preload("res://art/palette.gd")
 const ContentCard = preload("res://ui/content_card.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
+const Icon = preload("res://art/icon.gd")
 var bonus_label: Label
 var limits_label: Label
-var rows: Array = [] # Per kind: {"words": Label, "button": Button}.
+var rows: Array = [] # Per kind: {"art": VBoxContainer, "words": Label, "button": Button}.
 
 func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -25,16 +26,23 @@ func _init() -> void:
 			group = ContentCard.add(self, "Ore veins", Palette.TEAL)
 		elif kind == Materials.BARS:
 			group = ContentCard.add(self, "Alloy veins", Palette.AMBER)
+		group.add_theme_constant_override("separation", 14)
 		var row := AdaptiveRow.new()
 		row.add_theme_constant_override("separation", 8)
 		group.add_child(row)
-		var words := _line(row, 14, Palette.TEXT)
+		var head := HBoxContainer.new()
+		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_theme_constant_override("separation", 8)
+		row.add_child(head)
+		var art := _art(kind)
+		head.add_child(art)
+		var words := _line(head, 14, Palette.TEXT)
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(120, 48)
 		button.pressed.connect(_pressed.bind(kind))
 		row.add_child(button)
-		rows.append({"words": words, "button": button, "surveyed": false})
+		rows.append({"art": art, "words": words, "button": button, "surveyed": false})
 	var forms := ContentCard.add(self, "Forms", Palette.VIOLET)
 	for form in DropBalance.vein_forms:
 		var limit := ", this or better within %d veins" % form.limit if form.limit > 0 else ""
@@ -42,6 +50,14 @@ func _init() -> void:
 		_line(forms, 14, Palette.TEXT, "%s %s%%, pays %d%s" % [form.title, chance, form.pays, limit])
 	limits_label = _line(forms, 14, Palette.TEXT_DIM)
 	_line(self, 12, Palette.TEXT_DIM, "A vein turns up when a rock breaks on its floors. Each of the %d versions you have found adds 1%% to what every vein pays. Veins only come from mining and are kept through a Reforge." % Veins.versions())
+
+# The ore a kind lies in: one lump, or both parts of an alloy.
+func _art(kind: int) -> VBoxContainer:
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 2)
+	for tier in Veins.tiers(kind):
+		stack.add_child(Icon.new(Icon.Shapes.OreShapes.id_for(tier), 36))
+	return stack
 
 func _line(parent: Control, font_size: int, color: Color, words: String = "") -> Label:
 	var label := Label.new()
@@ -102,6 +118,7 @@ func show_state(s) -> void:
 		var open: bool = veins.value("surveyed",kind) or veins.reached(kind, s.best_floor())
 		words.add_theme_color_override("font_color", Palette.TEXT if open else Palette.TEXT_DIM)
 		button.visible = open
+		rows[kind].art.modulate.a = 1.0 if open else 0.45
 		if not open:
 			words.text = "%s · %s" % [Veins.title(kind), _goal(s, kind)]
 		elif not veins.value("surveyed",kind):
