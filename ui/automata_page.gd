@@ -21,6 +21,7 @@ var upgrade_buttons: Dictionary = {}
 var upgrade_details: Dictionary = {}
 var shell_details: Dictionary = {}
 var shell_buttons: Dictionary = {}
+var shell_icons: Dictionary = {}
 
 func _init() -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -69,8 +70,17 @@ func _init() -> void:
 	var shells := Design.grid(self, 150, 4)
 	for id in Swarm.SHELLS:
 		var body := Design.stack(shells)
-		Design.line(body, Swarm.SHELLS[id].title + " shell", "section")
-		shell_details[id] = Design.line(body, Swarm.shell_effect(id), "detail")
+		# The automaton in this shell stands beside the words, so the page grows no taller.
+		var pair := HBoxContainer.new()
+		body.add_child(pair)
+		var figure := Icon.new("automaton." + id, 48)
+		figure.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pair.add_child(figure)
+		shell_icons[id] = figure
+		var words := Design.stack(pair)
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		Design.line(words, Swarm.SHELLS[id].title, "section")
+		shell_details[id] = Design.line(words, Swarm.shell_effect(id), "detail")
 		var button := _button(body, func(): shell_requested.emit(id))
 		button.custom_minimum_size.y = 48
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

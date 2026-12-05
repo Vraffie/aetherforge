@@ -218,6 +218,10 @@ func _bastion() -> void:
 
 func _automata() -> void:
 	var s = main.session
+	var figures := true
+	for id in main.automata_page.shell_buttons:
+		figures = figures and main.automata_page.shell_icons.has(id) and main.automata_page.shell_icons[id].id == "automaton." + id
+	check(figures and preload("res://art/shapes.gd").IDS.has("automaton.plain"), "every shell on offer is shown as a figure")
 	main.automata_page.automaton_requested.emit()
 	check(s.automata.count() == 1 and saved() == 1, "the first automaton saves at once")
 	preload("res://tests/component_fixture.gd").automata(s.automata,{"cogs":0})
