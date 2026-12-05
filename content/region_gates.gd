@@ -1,6 +1,6 @@
 extends RefCounted
-## How depth opens the game, floors 1 to 250. Data and pure rules; only the Effigies screen
-## reads it so far, and every number is a placeholder. The design and its reasons are in docs/REGION_GATES.md.
+## How depth opens the game, floors 1 to 250. Data and pure rules; the Regions owner
+## (components/regions) and the Effigies screen read it, and every number is a placeholder. The design and its reasons are in docs/REGION_GATES.md.
 ## Replaces the flat one-reward-per-guardian table (content/unlock_track.gd).
 ##
 ## A region is thirty floors and ten guardians. It does five things: a Pressure that cuts the
@@ -368,6 +368,52 @@ static func reward(index: int) -> Dictionary:
 		"gives": gives, "step": STEP_BY_REGION[r]}
 
 const LAST_FORGE_END: int = 249
+const GUARDIANS: int = LAST_FORGE_END / 3  # guardians on the game's floors, the last on floor 249
+
+## A region's guardian roles in order: the guardian (0-based) that grants each, its floor and
+## what it gives. The Hollow's ten keep their ladder rewards, so they give the role's text.
+static func roles(region_index: int) -> Array[Dictionary]:
+	var slots: Array = LAST_FORGE_SLOTS if region_index == REGIONS.size() - 1 else range(ROLES.size())
+	var out: Array[Dictionary] = []
+	for n in range(slots.size()):
+		var index: int = region_index * 10 + n
+		var role: Dictionary = ROLES[slots[n]]
+		var given: Dictionary = reward(index)
+		out.append({"guardian": index, "floor": floor_of_guardian(index), "slot": slots[n], "key": role.key, "main": role.main,
+			"gives": given.get("gives", role.text)})
+	return out
+
+## The Hazard of a deep floor by its short name, and "" on a floor without one.
+static func hazard_name(floor_number: int) -> String:
+	if not is_deep(floor_number):
+		return ""
+	var text: String = REGIONS[region_index_of_floor(floor_number)].hazard
+	return text.get_slice(":", 0) if text.contains(":") else text
+
+## A broken Seal's reward, "<region> Mastery": ore from that region's floors pays this percent for
+## good (sections 1A and S5 of the plan). A sealed region has no Pressure left to cut it.
+const MASTERY_PERCENT: int = 150
+
+static func mastery_name(region_index: int) -> String:
+	return "%s Mastery" % REGIONS[region_index].name
+
+## Emberdeep's Hazard, Scald: every SCALD_EVERY-th rock broken on a deep floor vents and pauses
+## automatic mining (the auto-strike and the automatons) for SCALD_TICKS ticks, until the
+## region's ward guardian is beaten. The other Hazards come with their regions' stages.
+const SCALD_EVERY: int = 5
+const SCALD_TICKS: int = 40  # two seconds at 20 ticks a second
+
+## The guardian (0-based) whose reward answers a region's Hazard, or -1 when it has none.
+static func ward_guardian(region_index: int) -> int:
+	for entry in roles(region_index):
+		if entry.main == "ward":
+			return entry.guardian
+	return -1
+
+## True on a deep Emberdeep floor while its ward guardian is still unbeaten.
+static func scalds(floor_number: int, beaten: int) -> bool:
+	var region := region_index_of_floor(floor_number)
+	return region == 1 and is_deep(floor_number) and beaten <= ward_guardian(region)
 
 ## Quarters of a region's Pressure taken off after beating this many of the game's guardians.
 static func quarters_off(region_index: int, beaten: int) -> int:
@@ -410,21 +456,35 @@ static func short_number(value: float) -> String:
 ## The eight goals of a region, as readable text. Numbers are placeholders that grow with the region.
 static func works(region_index: int) -> Array[Dictionary]:
 	var region: Dictionary = REGIONS[region_index]
-	var n := ore_scale(region_index)
 	var out: Array[Dictionary] = []
 	for i in range(WORKS.size()):
 		var w: Dictionary = WORKS[i]
 		var text := ""
 		match w.key:
-			"clear": text = w.text % str(region.first + 4)
+			"clear": text = w.text % str(int(work_target(region_index, w.key)))
 			"bastion": text = w.text % [str(region.wave), str(region.tier)]
-			"deep": text = w.text % str(region.first + DEEP_FROM)
+			"deep": text = w.text % str(int(work_target(region_index, w.key)))
 			"reforge": text = w.text
-			"return_bars": text = w.text % short_number(ore_scale(region_index - 1) * (i + 1))
-			"return_ore": text = w.text % short_number(ore_scale(region_index - 2) * (i + 1))
-			_: text = w.text % short_number(n * (i + 1))
+			_: text = w.text % short_number(work_target(region_index, w.key))
 		out.append({"id": "%s.work.%d" % [region.key, i + 1], "region": region_index, "key": w.key, "pace": w.pace, "text": text, "pays": w.pays})
 	return out
+
+## The number a Work asks for: an amount of ore or bars, a floor, a wave, or a count of Reforges.
+## Ore and bars count from the moment the region opened. `clear` is the floor to clear, three times.
+static func work_target(region_index: int, key: String) -> float:
+	var region: Dictionary = REGIONS[region_index]
+	var place := 0
+	for i in range(WORKS.size()):
+		if WORKS[i].key == key:
+			place = i + 1
+	match key:
+		"clear": return region.first + 4
+		"deep": return region.first + DEEP_FROM
+		"bastion": return region.wave
+		"reforge": return 2
+		"return_bars": return ore_scale(region_index - 1) * place
+		"return_ore": return ore_scale(region_index - 2) * place
+	return ore_scale(region_index) * place
 
 ## Whether the next region is open: the last guardian beaten, enough Works, and the Bastion record.
 static func seal_ready(region_index: int, beaten: int, works_done: int, bastion_tier: int, bastion_wave: int) -> bool:

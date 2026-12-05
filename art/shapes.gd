@@ -8,7 +8,7 @@ const FoeShapes = preload("res://art/foe_shapes.gd")
 const FarmShapes = preload("res://art/farm_shapes.gd")
 const JobShapes = preload("res://art/job_shapes.gd")
 const Lit = preload("res://art/lit.gd")
-const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.normal", "enemy.elite", "enemy.boss", "enemy.skitter", "enemy.carapace", "enemy.veiler", "enemy.brood", "enemy.vampire", "enemy.ray", "enemy.gunner", "enemy.marksman", "enemy.titan", "enemy.siege", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "heirloom.anvil", "heirloom.wedge", "heirloom.dowser", "heirloom.lantern", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.tactics", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.cultivation", "nav.provisions", "nav.statistics", "nav.settings", "nav.effigies", "ore.cinderite", "ore.mossiron", "ore.palecopper", "ore.gloomsilver", "ore.rustvein", "ore.duskcobalt", "ore.boneglass", "ore.emberquartz", "ore.voidtin", "ore.hollowgold", "crop.embercap", "crop.ironroot", "crop.lampmoss", "crop.rimecap", "crop.sunthread", "item.meal", "item.tonic", "item.flask", "job.spells", "job.parcels", "job.machines", "job.fuel", "job.expeditions", "job.digs", "job.visitors", "job.stars", "job.water"]
+const IDS: Array[String] = ["ore.rock", "ore.rubble", "ore.shadow", "cave.boulder", "icon.ore", "icon.bar", "icon.mark", "icon.damage", "icon.core", "bastion.platform", "bastion.turret", "enemy.normal", "enemy.elite", "enemy.boss", "enemy.skitter", "enemy.carapace", "enemy.veiler", "enemy.brood", "enemy.vampire", "enemy.ray", "enemy.gunner", "enemy.marksman", "enemy.titan", "enemy.siege", "chest.cache", "chest.coffer", "chest.geode", "skill.owned", "skill.ready", "skill.short", "skill.locked", "automaton.plain", "automaton.breaker", "automaton.hauler", "automaton.scholar", "automaton.tinker", "icon.temper", "heirloom.maul", "heirloom.compass", "heirloom.coal", "heirloom.pulse", "heirloom.spring", "heirloom.ledger", "heirloom.quench", "heirloom.anvil", "heirloom.wedge", "heirloom.dowser", "heirloom.lantern", "nav.menu", "nav.excavation", "nav.bastion", "nav.forge", "nav.guardians", "nav.market", "nav.research", "nav.automatons", "nav.skills", "nav.geodes", "nav.lodes", "nav.veins", "nav.reforge", "nav.collections", "nav.tactics", "nav.challenges", "nav.mastery", "nav.records", "nav.supplies", "nav.companions", "nav.exploration", "nav.arcanum", "nav.cultivation", "nav.provisions", "nav.statistics", "nav.settings", "nav.effigies", "nav.regions", "ore.cinderite", "ore.mossiron", "ore.palecopper", "ore.gloomsilver", "ore.rustvein", "ore.duskcobalt", "ore.boneglass", "ore.emberquartz", "ore.voidtin", "ore.hollowgold", "crop.embercap", "crop.ironroot", "crop.lampmoss", "crop.rimecap", "crop.sunthread", "item.meal", "item.tonic", "item.flask", "job.spells", "job.parcels", "job.machines", "job.fuel", "job.expeditions", "job.digs", "job.visitors", "job.stars", "job.water"]
 static var _cache: Dictionary = {}
 
 static func noise(variant: int, index: int) -> float:
@@ -255,6 +255,10 @@ static func _extra(id: String, variant: int) -> Array:
 			for x in [-0.42, 0.0, 0.42]:
 				out.append(_part(_bar(Vector2(x, 0.68), Vector2(x, 0.84), 0.04), P.SLATE))
 			out.append(_part(_bar(Vector2(-0.58, 0.28), Vector2(-0.22, 0.28), 0.07), P.AMBER))
+		"nav.regions": # A lit seal ring on the top band and a mark on each lower band.
+			out.append(_part(ring(10, 0.12, 0.0, Vector2(0.0, -0.56)), P.AMBER, P.TEXT))
+			for at in [Vector2(-0.44, 0.0), Vector2(0.44, 0.0), Vector2(0.0, 0.56)]:
+				out.append(_part(ring(4, 0.07, PI / 4, at), P.TEXT_DIM))
 		"nav.settings": # Spoke holes and a centre bolt.
 			for i in range(4):
 				out.append(_part(ring(6, 0.09, 0.0, Vector2.from_angle(PI / 4 + TAU * i / 4.0) * 0.46), P.NAVY, P.TEXT_DIM))
@@ -631,6 +635,8 @@ static func _build(id: String, variant: int) -> Array:
 			return chart
 		"nav.effigies": # A small iron figure on a plinth, one lit eye, beside a tall gate arch.
 			return [_part(_poly([-0.84, 0.68, 0.84, 0.68, 0.84, 0.84, -0.84, 0.84]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([0.1, 0.68, 0.1, -0.2, 0.42, -0.74, 0.74, -0.2, 0.74, 0.68, 0.56, 0.68, 0.56, -0.1, 0.42, -0.4, 0.28, -0.1, 0.28, 0.68]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([-0.7, 0.68, -0.62, 0.0, -0.56, -0.5, -0.24, -0.5, -0.18, 0.0, -0.1, 0.68]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.5, -0.5, -0.4, -0.8, -0.34, -0.8, -0.24, -0.5]), P.AMBER, P.TEXT), _part(_poly([-0.46, -0.2, -0.28, -0.2, -0.28, -0.08, -0.46, -0.08]), P.TEXT)]
+		"nav.regions": # Three stacked bands of rock, a deeper colour for each, cut by one shaft.
+			return [_part(_poly([-0.84, -0.84, 0.84, -0.84, 0.84, -0.3, -0.84, -0.3]), P.STONE_LIGHT, P.TEXT_DIM), _part(_poly([-0.84, -0.24, 0.84, -0.24, 0.84, 0.26, -0.84, 0.26]), P.TEAL_DIM, P.TEAL), _part(_poly([-0.84, 0.32, 0.84, 0.32, 0.84, 0.84, -0.84, 0.84]), P.AMBER_DIM, P.AMBER), _part(_bar(Vector2(0.0, -0.84), Vector2(0.0, 0.84), 0.06), P.SLATE)]
 		"nav.settings": # A cog wheel with its hub.
 			var rim := PackedVector2Array()
 			for i in range(32):

@@ -22,6 +22,7 @@ const Screens = preload("res://domains/screens.gd")
 const Unlocks = preload("res://domains/unlocks.gd")
 const Save = preload("res://persistence/excavation_save.gd")
 const MineBalance = preload("res://content/balance/mine.gd")
+const Gates = preload("res://content/region_gates.gd")
 const DropBalance = preload("res://content/balance/drops.gd")
 const UpgradeBalance = preload("res://content/balance/upgrades.gd")
 const ProgressionBalance = preload("res://content/balance/progression.gd")
@@ -674,8 +675,21 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 		hud_values[key].tooltip_text = str(amounts[key])
 		if key in ["ore","bar"]:
 			hud_items[key].tooltip_text = "%s %s · %s" % [Materials.ORES[tier], "ore" if key == "ore" else "bars", D.full(amounts[key])]
-	mine_title.text = "The Hollow  /  Floor %d" % model.mining.floor_number()
-	detail.text = "%s · %d / %d floors reached" % [Materials.ORES[tier],mini(model.mining.deepest(),MineBalance.MAX_FLOOR),MineBalance.MAX_FLOOR]
+	var region: String = Gates.REGIONS[Gates.region_index_of_floor(model.mining.floor_number())].name
+	mine_title.text = "%s  /  Floor %d" % [region if region != "Hollow" else "The Hollow", model.mining.floor_number()]
+	detail.text = "%s · %d / %d floors reached" % [Materials.ORES[tier],mini(model.mining.deepest(),Gates.LAST_FLOOR),Gates.LAST_FLOOR]
+	# A deep floor of a later region names its Hazard; its rule comes with the region's stage.
+	# Emberdeep's Scald is live: the header says when a vent pauses automatic mining, or that
+	# the ward guardian has answered it.
+	var hazard: String = Gates.hazard_name(model.mining.floor_number())
+	if hazard != "":
+		detail.text += " · Hazard: %s" % hazard
+		if Gates.region_index_of_floor(model.mining.floor_number()) == 1:
+			if not Gates.scalds(model.mining.floor_number(), model.guardians.beaten()):
+				detail.text += " (answered)"
+			elif model.mining.scald_ticks() > 0:
+				detail.text += " (venting)"
+	detail.tooltip_text = Gates.REGIONS[Gates.region_index_of_floor(model.mining.floor_number())].hazard if hazard != "" else ""
 	var broken: int = model.mining.nodes().filter(func(value):return value == 0).size()
 	milestone.text = "%02d / 20 cleared" % broken
 	clearance.value = broken * 5

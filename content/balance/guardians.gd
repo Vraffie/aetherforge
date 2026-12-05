@@ -31,5 +31,8 @@ static var rank_armour_percent: int = 150
 # --- Structural: each change needs its own stage; the tools refuse these ----
 const SPACING: int = 3 # A guardian on every third floor.
 const COUNT: int = 10
+# Guardians in the whole mine: the Hollow's ten, then one every third floor to floor 249.
+# Ranks stay on the Hollow's ten; the deeper ones are beaten once.
+const TOTAL: int = 83
 # The highest rank. Saves count rank wins up to it.
 const RANK_MAX: int = 6

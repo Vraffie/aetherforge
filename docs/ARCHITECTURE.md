@@ -892,8 +892,8 @@ alongside this owner list; dated boundary sections above describe those contract
 | `components/clock/component.gd` | None |
 | `components/prestige/component.gd` | `content/reforge.gd`, `content/heirlooms.gd`, `content/bench.gd`, `content/balance/prestige.gd`, `content/balance/automata.gd`, `content/balance/unlocks.gd`, `core/saved.gd`, `contracts/prestige_context.gd` |
 | `components/bench/component.gd` | `content/bench.gd`, `contracts/currency_port.gd`, `core/saved.gd`, `content/balance/prestige.gd` |
-| `components/mining/component.gd` | `content/materials.gd`, `content/mine.gd`, `content/mining_upgrades.gd`, `content/mining_swing.gd`, `content/balance/upgrades.gd`, `core/large.gd`, `core/saved.gd`, `contracts/mining_context.gd`, `content/balance/mine.gd` |
-| `components/guardians/component.gd` | `content/mine.gd`, `content/guardians.gd`, `contracts/guardian_frame.gd`, `content/materials.gd`, `core/large.gd`, `core/saved.gd`, `content/balance/guardians.gd` |
+| `components/mining/component.gd` | `content/materials.gd`, `content/mine.gd`, `content/mining_upgrades.gd`, `content/mining_swing.gd`, `content/balance/upgrades.gd`, `core/large.gd`, `core/saved.gd`, `contracts/mining_context.gd`, `content/balance/mine.gd`, `content/region_gates.gd` |
+| `components/guardians/component.gd` | `content/mine.gd`, `content/guardians.gd`, `contracts/guardian_frame.gd`, `content/materials.gd`, `core/large.gd`, `core/saved.gd`, `content/balance/guardians.gd`, `content/region_gates.gd` |
 | `components/tactics/component.gd` | `content/tactics.gd`, `core/chance.gd`, `core/saved.gd`, `contracts/tactics_context.gd`, `content/balance/unlocks.gd` |
 | `components/bastion/component.gd` | `components/bastion/model.gd`, `components/bastion/run_codec.gd`, `content/bastion.gd`, `core/saved.gd`, `content/balance/mine.gd` |
 | `components/forge/component.gd` | `content/materials.gd`, `content/balance/progression.gd`, `content/forge.gd`, `core/saved.gd` |
@@ -912,6 +912,7 @@ alongside this owner list; dated boundary sections above describe those contract
 | `components/finds/component.gd` | `core/saved.gd`, `core/chance.gd`, `contracts/currency_port.gd`, `content/finds.gd`, `content/balance/unlocks.gd` |
 | `components/wallet/component.gd` | `content/wallet.gd` |
 | `components/veins/component.gd` | `core/saved.gd`, `content/materials.gd`, `content/veins.gd`, `content/balance/drops.gd`, `contracts/stock_payment.gd` |
+| `components/regions/component.gd` | `core/saved.gd`, `content/region_gates.gd` |
 | `components/kegs/component.gd` | `core/saved.gd`, `core/chance.gd`, `core/large.gd`, `contracts/keg_effects.gd`, `content/kegs.gd`, `content/balance/drops.gd` |
 | `components/lodes/component.gd` | `core/saved.gd`, `core/chance.gd`, `content/lodes.gd`, `content/balance/drops.gd` |
 | `components/geodes/component.gd` | `core/saved.gd`, `core/chance.gd`, `content/geodes.gd`, `content/balance/drops.gd` |
@@ -1028,3 +1029,16 @@ allowed, so refill time is never lost. Its levels add 10% keg damage each
 through `prestige.tier_percent("throw")`, applied last in `keg_damage()` and
 exactly neutral at level 0. Coarse catch-up stops one tick before the store
 fills (`kegs.until_full()`), so it throws as often as tick-by-tick play.
+
+## 2026-12-05: Regions
+
+`components/regions/component.gd` imports only `core/saved.gd` and
+`content/region_gates.gd`. It keeps how many regions are open, which Works are
+done (a Work latches once done), and per region the counted clears, Reforges and
+the ore and bar totals at the moment it opened. It reads no other owner: World
+passes plain facts (ore, bars, deepest floor, guardians beaten, best Bastion
+waves) to `evaluate` and `progress`. World alone constructs it. Reforge keeps it.
+A save with no `regions` block derives the Hollow counts from the prestige
+count and best floor, and the block is written only when it differs from a
+fresh start.
+

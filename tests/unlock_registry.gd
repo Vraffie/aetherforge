@@ -32,6 +32,7 @@ func _run() -> void:
 	_coverage(rows)
 	_stable(rows)
 	_owned(rows)
+	_reachable(rows)
 	var families := Registry.by_family(rows)
 	print(JSON.stringify({"rows": rows.size(), "points": Registry.points(rows), "live": Registry.points(rows, true), "target": Registry.TARGET, "families": families}))
 	for failure in failures:
@@ -81,14 +82,24 @@ func _coverage(rows: Array[Dictionary]) -> void:
 	check(_count(rows, "research") == Research.PROJECTS.size(), "every research project is a row")
 	check(_count(rows, "skills") == Skills.SKILLS.size(), "every skill is a row")
 	check(_count(rows, "guardians") == Guardians.COUNT, "every guardian is a row")
-	check(_count(rows, "roles") == Gates.ROLES.size(), "every guardian role is a row")
-	check(_count(rows, "works") == Gates.WORKS.size(), "every Work is a row")
-	check(_count(rows, "effigies") == Effigies.effigies(0).size(), "every Hollow Effigy is a row")
+	var regions: int = Gates.REGIONS.size()
+	check(_count(rows, "roles") == Gates.ROLES.size() * (regions - 1) + Gates.LAST_FORGE_SLOTS.size(), "every guardian role is a row")
+	check(_count(rows, "works") == Gates.WORKS.size() * regions, "every Work of every region is a row")
+	check(_count(rows, "seal") == regions - 1, "every Seal is a row")
+	var effigies := 0
+	for r in range(regions):
+		effigies += Effigies.effigies(r).size()
+	check(_count(rows, "effigies") == effigies, "every Effigy of every region is a row")
+	check(_count(rows, "colossi") == regions, "every region's Colossus is a row")
+	check(_count(rows, "boons") == regions, "every region's boon slot is a row")
 	# Run perks last until the run ends, so they are not kept unlocks.
 	check(rows.all(func(r): return not r.id.begins_with("hollow.tactics.perk_")), "run-only perks are not rows")
-	# Rows nothing plays yet are the region rows, and only those.
+	# Rows nothing plays yet are the Effigies and Colossi, and only those. Every
+	# region's roles, Works, Seal and boon slot are played.
 	for row in rows:
-		check(row.live == not (row.family in ["roles", "works", "seal", "effigies", "colossi"]), "%s is live only if something plays it" % row.id)
+		var later: bool = row.family in ["effigies", "colossi"]
+		check(row.live == not later, "%s is live only if something plays it" % row.id)
+	check(rows.filter(func(r): return r.family == "seal" and r.region == "hollow").size() == 1, "the Hollow has one Seal")
 	# The Bastion rows follow the tier count and the rank gate.
 	var gates := {}
 	for row in rows:
@@ -115,3 +126,39 @@ func _owned(rows: Array[Dictionary]) -> void:
 	for row in rows:
 		all[row.id] = row.max
 	check(Registry.owned(rows, all) == Registry.points(rows), "every row at its max is every point")
+
+# Every row has a gate the game can meet, and a region's rows ask no more than
+# that region holds: its floors, the guardians up to its last, the Seals that
+# open it. The Hollow's rows need no Seal at all.
+func _reachable(rows: Array[Dictionary]) -> void:
+	var index := {}
+	for r in range(Gates.REGIONS.size()):
+		index[Gates.REGIONS[r].key] = r
+	check(Registry.GATES.guardian == Gates.GUARDIANS, "the guardian gate names at most the game's guardians")
+	check(Registry.GATES.seal == Gates.REGIONS.size() - 1, "the seal gate names at most the game's Seals")
+	for row in rows:
+		check(index.has(row.region), "%s names a region" % row.id)
+		var r: int = index.get(row.region, 0)
+		var region: Dictionary = Gates.REGIONS[r]
+		if row.gate == "start":
+			continue
+		var kind: String = row.gate.get_slice(":", 0)
+		var value: int = row.gate.get_slice(":", 1).to_int()
+		match kind:
+			"floor": check(value >= 1 and value <= int(region.last), "%s asks a floor of its region or before: %s" % [row.id, row.gate])
+			"guardian": check(value >= 1 and value <= mini((r + 1) * 10, Gates.GUARDIANS), "%s asks a guardian of its region or before: %s" % [row.id, row.gate])
+			"seal": check(value >= 1 and value <= r, "%s asks only the Seals that open its region: %s" % [row.id, row.gate])
+			"rank": check(value >= 1 and value <= Ranks.RANKS.size(), "%s asks a rank that exists: %s" % [row.id, row.gate])
+			"tier": check(value >= 1 and value <= Bastion.MAX_TIER, "%s asks a Bastion tier that exists: %s" % [row.id, row.gate])
+			_: check(false, "%s has a gate the game can meet: %s" % [row.id, row.gate])
+	# Each later region's rows open no sooner than the region: roles with its own
+	# guardians, the rest with its Seal or its first floor.
+	for row in rows:
+		var r: int = index.get(row.region, 0)
+		if r == 0 or row.gate == "start":
+			continue
+		var value: int = row.gate.get_slice(":", 1).to_int()
+		match row.gate.get_slice(":", 0):
+			"guardian": check(value > r * 10, "%s waits for its region's guardians" % row.id)
+			"seal": check(value == r, "%s opens with its region's Seal" % row.id)
+			"floor": check(value >= int(Gates.REGIONS[r].first), "%s waits for its region's floors" % row.id)

@@ -2,6 +2,7 @@ extends RefCounted
 ## Shared original mine health curves; no mutable simulation state.
 const MineBalance=preload("res://content/balance/mine.gd")
 const Large=preload("res://core/large.gd")
+const Gates=preload("res://content/region_gates.gd")
 const MAX_FLOOR=MineBalance.MAX_FLOOR
 const NODE_COUNT=MineBalance.ROCKS_PER_SCREEN
 ## A variable only so that traces recorded before faces can replay the whole floor at once.
@@ -23,7 +24,13 @@ static func base_health_for(value: int) -> float:
 static func health_for(value: int) -> float:
 	if MineBalance.rock_overrides.has(value):
 		return float(MineBalance.rock_overrides[value])
-	return Large.bounded(ceil(base_health_for(value) * MineBalance.rock_percent / 100.0))
+	var health := Large.bounded(ceil(base_health_for(value) * MineBalance.rock_percent / 100.0))
+	if value > MAX_FLOOR and Gates.is_deep(value):
+		health = Large.bounded(health * DEEP_HEALTH)
+	return health
+
+# Rocks in the deep half of a region past the Hollow hold this many times the health.
+const DEEP_HEALTH: float = 4.0
 
 # Every rock on a floor holds the same ore; deeper floors hold better ore.
 

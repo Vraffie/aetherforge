@@ -5,6 +5,7 @@ const Heirlooms = preload("res://domains/prestige/heirlooms.gd")
 const Reforge = preload("res://domains/prestige/reforge.gd")
 const Completion = preload("res://domains/completion.gd")
 const Grid = preload("res://domains/mining/grid.gd")
+const Gates = preload("res://content/region_gates.gd")
 const Guardians = preload("res://domains/mining/guardians.gd")
 const Research = preload("res://domains/research/research.gd")
 const SkillTree = preload("res://domains/skills/skill_tree.gd")
@@ -130,7 +131,7 @@ func _cycle(s) -> Dictionary:
 	cycle_note.visible = not statistics.cycle_known
 	return {
 		"cycle_time": span(statistics.cycle_played / TICKS_PER_SECOND), "cycle_floor": str(s.mining.floor_number()),
-		"cycle_deepest": of(s.mining.deepest(), Grid.MAX_FLOOR), "cycle_level": str(s.player_level()),
+		"cycle_deepest": of(s.mining.deepest(), Gates.LAST_FLOOR), "cycle_level": str(s.player_level()),
 		"cycle_rocks": Design.full(spent.rocks), "cycle_ore": Design.full(spent.ore), "cycle_bars": Design.full(spent.bars), "cycle_temper": temper,
 	}
 
@@ -159,7 +160,7 @@ func show_state(s) -> void:
 	shown.merge({
 		# The clock runs at twenty ticks a second; time away is credited in the same ticks.
 		"played": span((s.clock.total() - s.clock.away()) / TICKS_PER_SECOND), "away": span(s.clock.away() / TICKS_PER_SECOND),
-		"floor": of(s.best_floor(), Grid.MAX_FLOOR), "level": str(s.best_level()), "guardians": of(s.guardians.beaten(), Guardians.COUNT),
+		"floor": of(s.best_floor(), Gates.LAST_FLOOR), "level": str(s.best_level()), "guardians": of(s.guardians.beaten(), Guardians.TOTAL),
 		"rocks": Design.full(s.chests.count("rocks")), "ore": Design.full(statistics.ore), "bars": Design.full(statistics.bars), "veins": str(s.veins.count("found")), "kegs": str(s.kegs.count("thrown")),
 		"caches": str(s.chests.count("caches")), "coffers": str(s.chests.count("coffers")), "geodes": "%d, %d opened" % [s.geodes.count("found"), s.geodes.count("opened")],
 		"skills": of(s.skills.size(), SkillTree.SKILLS.size()), "research": of(s.research.state_view().done.size(), Research.PROJECTS.size()),

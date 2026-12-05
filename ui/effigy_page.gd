@@ -76,7 +76,8 @@ func _arrange() -> void:
 		_refresh()
 
 func show_state(s) -> void:
-	var region := clampi(Gates.region_index_of_floor(s.mining.deepest()), 0, Gates.MARKS.size() - 1)
+	# A region's Effigies open with it: the Hollow's with the page, a later one's with its Seal.
+	var region := clampi(maxi(Gates.region_index_of_floor(s.mining.deepest()), s.regions.open_count()), 0, Gates.MARKS.size() - 1)
 	if region != deepest_region or not built:
 		deepest_region = region
 		dirty = true
