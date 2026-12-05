@@ -280,7 +280,7 @@ func _screen() -> void:
 	page.areas_button.pressed.emit()
 	check(page.areas_box.visible and page.areas_button.text == "Hide what is counted", "and opens")
 	check(page.area_rows.guardians.text == "2 of 10 · 20.0%", "an area reads done, of and percent: " + page.area_rows.guardians.text)
-	check(page.values.guardians.text == "2 of 10 · 20.0%" and page.values.floor.text == "9 of 30 · 30.0%", "bounded totals show a percentage")
+	check(page.values.guardians.text == "2 of 83 · 2.4%" and page.values.floor.text == "9 of 250 · 3.6%", "bounded totals show a percentage: %s / %s" % [page.values.guardians.text, page.values.floor.text])
 	for id in page.values:
 		check(page.values[id].text != "", id + " is filled in")
 	var before: String = codec.encode(s, 1)

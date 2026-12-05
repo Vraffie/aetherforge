@@ -4,6 +4,7 @@ const Content=preload("res://content/guardians.gd")
 const Frame=preload("res://contracts/guardian_frame.gd")
 const SPACING=Content.SPACING
 const COUNT=Content.COUNT
+const TOTAL=Content.TOTAL
 const RANK_MAX=Content.GuardianBalance.RANK_MAX
 var _provider
 func attach_provider(provider)->void:_provider=provider
@@ -74,6 +75,9 @@ func skip(ticks:int)->void:_provider.skip(ticks)
 func cooldown()->int:return _provider.cooldown()
 func swing()->int:return _provider.swing()
 func cut()->int:return _provider.cut()
+func deep()->bool:return _provider.deep()
+func last_won()->Vector2i:return _provider.last_won()
+func configure_open_floor(value:int)->void:_provider.configure_open_floor(value)
 func configure_cut(value:int)->void:_provider.configure_cut(value)
 func unlocked()->bool:return _provider.unlocked()
 func reforge_policy()->String:return _provider.reforge_policy()

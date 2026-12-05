@@ -4,7 +4,9 @@ extends RefCounted
 # pickaxe swinging by itself, and damage stays on the guardian between fights.
 # Beaten guardians stay beaten through a Reforge. Once all ten are down they can
 # be fought again by rank, each rank far tougher than the last. Every number, all placeholders
-# so far, is in content/balance/guardians.gd.
+# so far, is in content/balance/guardians.gd. Past the Hollow, guardians 11 to 83
+# stand in the deeper regions, one every third floor; each is beaten once, and
+# the one in an open region comes before the rank fights.
 const Mine=preload("res://content/mine.gd")
 const Content=preload("res://content/guardians.gd")
 const Frame=preload("res://contracts/guardian_frame.gd")
@@ -12,11 +14,13 @@ const Materials = preload("res://content/materials.gd")
 const Large = preload("res://core/large.gd")
 const Saved = preload("res://core/saved.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
+const Gates = preload("res://content/region_gates.gd")
 
 const SPACING: int = GuardianBalance.SPACING
 const COUNT: int = GuardianBalance.COUNT
 const RANK_MAX: int = GuardianBalance.RANK_MAX
 const RANKED_MOST: int = COUNT * (RANK_MAX - 1)
+const TOTAL: int = GuardianBalance.TOTAL
 
 var _beaten: int = 0 # Beaten ones, always from the first up.
 var _ranked: int = 0 # Rank fights won after all ten were first beaten.
@@ -25,6 +29,9 @@ var _fight: int = 0 # Ticks left in the running fight.
 var _cooldown: int = 0
 var _swing: int = 0
 var _cut: int = 0 # Armour taken away by what the player holds. Worked out, never saved.
+var _deep_dealt: float = 0.0 # Damage on the next guardian past the Hollow.
+var _last_won := Vector2i(-1, 0) # The last guardian beaten and its rank, this run only.
+var _open_floor: int = Mine.MAX_FLOOR # Last floor of the deepest open region. Set by the session, never saved.
 
 static func floor_of(index: int) -> int:
 	return Content.floor_of(index)
@@ -37,24 +44,30 @@ static func passed_by(floor_number: int) -> int:
 	return Content.passed_by(floor_number)
 static func health_at(index: int, rank: int) -> float:
 	return Content.health_at(index, rank)
+# The deepest floor the guardians allow. The session also stops the dig at the
+# end of the deepest open region.
 func ceiling() -> int:
-	return floor_of(_beaten) if _beaten < COUNT else Mine.MAX_FLOOR
+	return mini(floor_of(_beaten) if _beaten < TOTAL else Gates.LAST_FLOOR, _open_floor)
+
+# Whether the next guardian stands past the Hollow, in an open region.
+func deep() -> bool:
+	return _beaten >= COUNT and _beaten < TOTAL and floor_of(_beaten) <= _open_floor
 
 func all_beaten() -> bool:
 	return _beaten >= COUNT
 
 # Nothing left to fight, at any rank.
 func done() -> bool:
-	return _ranked >= RANKED_MOST
+	return not deep() and _ranked >= RANKED_MOST
 
 # The guardian to fight next.
 func target() -> int:
-	if _beaten < COUNT:
+	if _beaten < COUNT or deep():
 		return _beaten
 	return COUNT - 1 if done() else _ranked % COUNT
 
 func target_rank() -> int:
-	return 1 if _beaten < COUNT else mini(RANK_MAX, 2 + _ranked / COUNT)
+	return 1 if _beaten < COUNT or deep() else mini(RANK_MAX, 2 + _ranked / COUNT)
 
 # Times all ten have been beaten.
 func rank() -> int:
@@ -64,9 +77,13 @@ func rank() -> int:
 func rank_of(index: int) -> int:
 	if index >= _beaten:
 		return 0
-	if _beaten < COUNT:
+	if _beaten < COUNT or index >= COUNT:
 		return 1
 	return 1 + _ranked / COUNT + (1 if index < _ranked % COUNT else 0)
+
+# The last guardian beaten in play and the rank it was beaten at; x is -1 before any.
+func last_won() -> Vector2i:
+	return _last_won
 
 # Every fight won, at any rank.
 func wins() -> int:
@@ -82,7 +99,7 @@ func armour() -> float:
 	return 0.0 if done() else maxf(0.0, target_armour() - _cut)
 
 func remaining() -> float:
-	return 0.0 if done() else target_health() - _dealt
+	return 0.0 if done() else target_health() - dealt()
 
 # What one hit of this strength takes off.
 func pierce(strike: float) -> float:
@@ -143,15 +160,24 @@ func advance_tick(frame:Dictionary) -> int:
 		_swing = 0
 		var full := target_health()
 		var hit := blow(frame)
+		var was_deep := deep()
 		# Set to the full health on a finishing hit: adding what remains could round short.
-		_dealt = full if hit >= remaining() else _dealt + hit
-		if _dealt >= full:
+		var now := full if hit >= remaining() else dealt() + hit
+		if was_deep:
+			_deep_dealt = now
+		else:
+			_dealt = now
+		if now >= full:
 			var index := target()
-			if _beaten < COUNT:
+			_last_won = Vector2i(index, target_rank())
+			if _beaten < COUNT or was_deep:
 				_beaten += 1
 			else:
 				_ranked += 1
-			_dealt = 0
+			if was_deep:
+				_deep_dealt = 0
+			else:
+				_dealt = 0
 			stop()
 			return index
 	_fight -= 1
@@ -164,6 +190,8 @@ func encode() -> Dictionary:
 	var saved := {"beaten": _beaten, "dealt": Large.to_text(_dealt), "fight": _fight, "cooldown": _cooldown, "swing": _swing}
 	if _ranked > 0:
 		saved["ranked"] = _ranked
+	if _deep_dealt > 0:
+		saved["deep_dealt"] = Large.to_text(_deep_dealt)
 	return saved
 
 static func _whole(value: Variant, high: int) -> bool:
@@ -171,7 +199,7 @@ static func _whole(value: Variant, high: int) -> bool:
 func restore(saved: Variant, deepest: int) -> bool:
 	var readable := true
 	if saved is Dictionary:
-		if _whole(saved.get("beaten"), COUNT):
+		if _whole(saved.get("beaten"), TOTAL):
 			_beaten = int(saved.beaten)
 		if _beaten >= COUNT and _whole(saved.get("ranked"), RANKED_MOST):
 			_ranked = int(saved.ranked)
@@ -181,27 +209,36 @@ func restore(saved: Variant, deepest: int) -> bool:
 			if not done() and hurt > 0:
 				# A guardian that now has less health is left standing, just.
 				_dealt = minf(hurt, Large.below(target_health()))
+		if saved.has("deep_dealt"):
+			var deep_hurt := Large.from_text(saved.deep_dealt)
+			readable = readable and deep_hurt >= 0
+			if _beaten >= COUNT and _beaten < TOTAL and deep_hurt > 0:
+				_deep_dealt = minf(deep_hurt, Large.below(Content.health_at(_beaten, 1)))
 		var rest := Saved.cut(saved.get("cooldown"), 0, GuardianBalance.cooldown_ticks)
 		if rest >= 0:
 			_cooldown = rest
 		var fighting := Saved.cut(saved.get("fight"), 0, GuardianBalance.fight_ticks)
-		if not done() and fighting >= 0 and _whole(saved.get("swing"), 1000):
+		# A fight on a guardian past the Hollow is kept too: the open regions are set after this.
+		var standing := not done() or (_beaten >= COUNT and _beaten < TOTAL)
+		if standing and fighting >= 0 and _whole(saved.get("swing"), 1000):
 			_fight = fighting
 			_swing = int(saved.swing)
 	if passed_by(deepest) > _beaten:
 		_beaten = passed_by(deepest)
 		_dealt = 0
+		_deep_dealt = 0
 		_cooldown = 0
 		stop()
 	return readable
 
 func beaten()->int:return _beaten
 func ranked()->int:return _ranked
-func dealt()->float:return _dealt
+func dealt()->float:return _deep_dealt if deep() else _dealt
 func fight()->int:return _fight
 func cooldown()->int:return _cooldown
 func swing()->int:return _swing
 func cut()->int:return _cut
 func configure_cut(value:int)->void:_cut=value
+func configure_open_floor(value:int)->void:_open_floor=clampi(value,Mine.MAX_FLOOR,Gates.LAST_FLOOR)
 func unlocked()->bool:return true
 func reforge_policy()->String:return "kept; stop active fight"

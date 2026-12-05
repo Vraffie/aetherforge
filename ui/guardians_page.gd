@@ -10,6 +10,7 @@ const Design = preload("res://ui/design.gd")
 const Palette = preload("res://art/palette.gd")
 const GuardianBalance = preload("res://content/balance/guardians.gd")
 const Portrait = preload("res://art/guardian_portrait.gd")
+const Gates = preload("res://content/region_gates.gd")
 signal open_requested
 var open_button: Button
 var summary_label: Label
@@ -47,7 +48,7 @@ func _init() -> void:
 # A card per guardian: its figure beside what it opens.
 func _rows(rows: Array[Label], cards: Array[PanelContainer]) -> void:
 	var list := Design.grid(self)
-	for i in range(Guardians.COUNT):
+	for i in range(Guardians.TOTAL):
 		var card := PanelContainer.new()
 		card.mouse_filter = Control.MOUSE_FILTER_PASS # A drag on a card still scrolls the page.
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -77,7 +78,9 @@ func show_state(s) -> void:
 		var reward: Dictionary = Guardians.reward(index)
 		next_title.text = "Next: %s · floor %d" % [Ladder.ranked_title(index, rank), floor_number]
 		if rank <= 1:
-			next_opens.text = "Opens: %s\nRaises the level limit from %d to %d." % [Ladder.RUNGS[index].gives, PlayerLevel.limit(index), PlayerLevel.limit(index + 1)]
+			next_opens.text = "Opens: %s" % Ladder.gives(index)
+			if PlayerLevel.limit(index + 1) > PlayerLevel.limit(index):
+				next_opens.text += "\nRaises the level limit from %d to %d." % [PlayerLevel.limit(index), PlayerLevel.limit(index + 1)]
 		else:
 			next_opens.text = "Rank %d: %d of %d beaten.\nClearing it raises the level limit from %d to %d." % [rank, index, Guardians.COUNT, PlayerLevel.limit(Guardians.COUNT, rank - 1), PlayerLevel.limit(Guardians.COUNT, rank)]
 		var depth := "Dig to floor %d (deepest now %d)." % [floor_number, s.mining.deepest()]
@@ -89,15 +92,19 @@ func show_state(s) -> void:
 		hit += " A swing in the fight does %s." % Design.full(guardians.blow(s))
 		next_needs.text = "%s\n%s\nHealth %s of %s. A fight lasts %d seconds and damage stays between fights." % [depth, hit, Design.full(guardians.remaining()), Design.full(guardians.target_health()), GuardianBalance.fight_ticks / 20]
 		next_pays.text = ("First defeat also pays %d %s and %d Cogs." if rank <= 1 else "This win also pays %d %s and %d Cogs.") % [reward.bars, Materials.item_name(reward.item, reward.bars), s.guardian_cogs(index)]
-	ahead_heading.visible = beaten < Guardians.COUNT - 1
+	# Further down lists the guardians of the open regions only.
+	var open_region: int = s.regions.open_count()
+	var any_ahead := false
 	beaten_heading.visible = beaten > 0
-	for i in range(Guardians.COUNT):
+	for i in range(Guardians.TOTAL):
 		var name_line := "%s · floor %d" % [Ladder.title(i), Guardians.floor_of(i)]
-		ahead[i].visible = i > beaten
+		ahead[i].visible = i > beaten and Gates.region_of_guardian(i) <= open_region
+		any_ahead = any_ahead or ahead[i].visible
 		ahead_cards[i].visible = ahead[i].visible
-		ahead[i].text = "%s\nOpens: %s\nLevel limit %d" % [name_line, Ladder.RUNGS[i].gives, PlayerLevel.limit(i + 1)]
+		ahead[i].text = "%s\nOpens: %s\nLevel limit %d" % [name_line, Ladder.gives(i), PlayerLevel.limit(i + 1)]
 		behind[i].visible = i < beaten
 		behind_cards[i].visible = behind[i].visible
-		behind[i].text = "%s\nOpened: %s" % [name_line, Ladder.RUNGS[i].gives]
+		behind[i].text = "%s\nOpened: %s" % [name_line, Ladder.gives(i)]
 		if guardians.rank_of(i) > 1:
 			behind[i].text += "\nBeaten up to rank %d" % guardians.rank_of(i)
+	ahead_heading.visible = any_ahead

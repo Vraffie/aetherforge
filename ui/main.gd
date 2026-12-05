@@ -868,12 +868,13 @@ func _refresh_guardian() -> void:
 	mine_floor.bottom_lane = 0.0
 	var wins: int = session.guardians.wins()
 	if wins > guardians_seen:
-		# The first ten wins beat each guardian once; the rest are rank fights.
-		var index: int = (wins - 1) % Guardians.COUNT
-		var rank: int = 1 + (wins - 1) / Guardians.COUNT
+		# The guardian last beaten and its rank; a win counted on load falls back to the count.
+		var won: Vector2i = session.guardians.last_won()
+		var index: int = won.x if won.x >= 0 else (wins - 1) % Guardians.COUNT
+		var rank: int = won.y if won.x >= 0 else 1 + (wins - 1) / Guardians.COUNT
 		var reward: Dictionary = Guardians.reward(index)
-		var opens: Array = Ladder.RUNGS[index].opens
-		var gained := "" if rank > 1 or opens.all(func(id): return session.navigation.access().has(id)) else "\nOpened: %s" % Ladder.RUNGS[index].gives
+		var opens: Array = Ladder.opens(index)
+		var gained := "" if rank > 1 or opens.all(func(id): return session.navigation.access().has(id)) else "\nOpened: %s" % Ladder.gives(index)
 		mine_floor.announce("%s beaten!\n+%d %s, +%d Cogs\nLevel limit %d%s" % [Ladder.ranked_title(index, rank), reward.bars, Materials.item_name(reward.item, reward.bars), session.guardian_cogs(index), session.level_limit(), gained])
 	guardians_seen = wins
 

@@ -6,6 +6,7 @@ const GuardianBalance=preload("res://content/balance/guardians.gd")
 const Large=preload("res://core/large.gd")
 const SPACING=GuardianBalance.SPACING
 const COUNT=GuardianBalance.COUNT
+const TOTAL=GuardianBalance.TOTAL
 static func floor_of(index: int) -> int:
 	return SPACING * (index + 1)
 
@@ -30,7 +31,7 @@ static func armour_at(index: int, rank: int) -> float:
 # How many guardians stand on floors above this one.
 
 static func passed_by(floor_number: int) -> int:
-	return clampi((floor_number - 1) / SPACING, 0, COUNT)
+	return clampi((floor_number - 1) / SPACING, 0, TOTAL)
 
 # The deepest floor the dig may reach for now.
 

@@ -892,8 +892,8 @@ alongside this owner list; dated boundary sections above describe those contract
 | `components/clock/component.gd` | None |
 | `components/prestige/component.gd` | `content/reforge.gd`, `content/heirlooms.gd`, `content/bench.gd`, `content/balance/prestige.gd`, `content/balance/automata.gd`, `content/balance/unlocks.gd`, `core/saved.gd`, `contracts/prestige_context.gd` |
 | `components/bench/component.gd` | `content/bench.gd`, `contracts/currency_port.gd`, `core/saved.gd`, `content/balance/prestige.gd` |
-| `components/mining/component.gd` | `content/materials.gd`, `content/mine.gd`, `content/mining_upgrades.gd`, `content/mining_swing.gd`, `content/balance/upgrades.gd`, `core/large.gd`, `core/saved.gd`, `contracts/mining_context.gd`, `content/balance/mine.gd` |
-| `components/guardians/component.gd` | `content/mine.gd`, `content/guardians.gd`, `contracts/guardian_frame.gd`, `content/materials.gd`, `core/large.gd`, `core/saved.gd`, `content/balance/guardians.gd` |
+| `components/mining/component.gd` | `content/materials.gd`, `content/mine.gd`, `content/mining_upgrades.gd`, `content/mining_swing.gd`, `content/balance/upgrades.gd`, `core/large.gd`, `core/saved.gd`, `contracts/mining_context.gd`, `content/balance/mine.gd`, `content/region_gates.gd` |
+| `components/guardians/component.gd` | `content/mine.gd`, `content/guardians.gd`, `contracts/guardian_frame.gd`, `content/materials.gd`, `core/large.gd`, `core/saved.gd`, `content/balance/guardians.gd`, `content/region_gates.gd` |
 | `components/tactics/component.gd` | `content/tactics.gd`, `core/chance.gd`, `core/saved.gd`, `contracts/tactics_context.gd`, `content/balance/unlocks.gd` |
 | `components/bastion/component.gd` | `components/bastion/model.gd`, `components/bastion/run_codec.gd`, `content/bastion.gd`, `core/saved.gd`, `content/balance/mine.gd` |
 | `components/forge/component.gd` | `content/materials.gd`, `content/balance/progression.gd`, `content/forge.gd`, `core/saved.gd` |

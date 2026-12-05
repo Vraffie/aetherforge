@@ -7,6 +7,9 @@ extends RefCounted
 # Each guardian has room for a second reward. None gives anything yet.
 
 # From the first guardian down. `opens` holds ids that are saved, so keep them.
+const Roster = preload("res://content/guardian_roster.gd")
+const Gates = preload("res://content/region_gates.gd")
+
 const RUNGS: Array[Dictionary] = [
 	{"name": "Rubble Warden", "opens": ["research"], "gives": "The Research screen"},
 	{"name": "Ledger Golem", "opens": ["market"], "gives": "The Market"},
@@ -33,7 +36,19 @@ static func screen_of(id: String) -> String:
 	return "reforge" if area in ["bench", "heirlooms"] else area
 
 static func title(index: int) -> String:
-	return RUNGS[index].name
+	return RUNGS[index].name if index < RUNGS.size() else Roster.entry(index).name
+
+# What beating this guardian the first time gives, in words. Past the Hollow's
+# ten, the guardian's role in its region.
+static func gives(index: int) -> String:
+	if index < RUNGS.size():
+		return RUNGS[index].gives
+	var reward := Gates.reward(index)
+	return "%s: %s" % [String(reward.role).capitalize(), reward.gives] if not reward.is_empty() else "The way deeper"
+
+# Saved ids this guardian opens. Only the Hollow's ten open screens.
+static func opens(index: int) -> Array:
+	return RUNGS[index].opens if index < RUNGS.size() else []
 
 # The name with its rank, from the second rank on.
 static func ranked_title(index: int, rank: int) -> String:
