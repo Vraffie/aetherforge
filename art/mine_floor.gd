@@ -29,7 +29,11 @@ var pointer := Vector2(-1000, -1000)
 var holding: bool = false
 var hold_time: float = 0.0
 var hold_interval: float = Swing.hold_interval(0) # Seconds between held swings.
-var width: int = 0 # How many rocks beside the target a swing also reaches.
+var width: int = 0: # How many rocks beside the target a swing also reaches.
+	set(value):
+		if value != width:
+			width = value
+			queue_redraw()
 var time_scale: float = 1.0 # How fast the game clock runs; holding keeps up with it.
 var swing: float = 0.0
 var cursor: int = 0
@@ -94,7 +98,7 @@ func show_automata(worn: Array[String], targets: Array, swings: int, routes: Arr
 	if routes != automata_routes:
 		automata_routes = routes.duplicate(true)
 		route_elapsed = 0.0
-		queue_redraw()
+		_redraw_moving(false)
 	if swings != _swings:
 		_swings = swings
 		lunge = LUNGE
@@ -102,7 +106,7 @@ func show_automata(worn: Array[String], targets: Array, swings: int, routes: Arr
 		return
 	automata_worn = worn.duplicate()
 	automata_targets = targets.duplicate(true)
-	queue_redraw()
+	_redraw_moving(false)
 
 # Map logical travel coordinates through the current layout's rock anchors.
 # Bilinear interpolation keeps mid-trip retargets continuous on every layout.
@@ -282,6 +286,7 @@ func _gui_input(event: InputEvent) -> void:
 			_hit(rock_at(pointer))
 		else:
 			release()
+		queue_redraw()
 		accept_event()
 	elif event is InputEventMouseMotion:
 		pointer = event.position
@@ -325,6 +330,7 @@ func _process(delta: float) -> void:
 	for unit in range(automata_routes.size()):
 		walking = walking or automaton_walking(unit)
 	var busy := walking or holding or swing > 0.0 or lunge > 0.0 or not popups.is_empty() or not shake.is_empty()
+	var struck := not shake.is_empty() # Before this frame's decay, so a rock settles back.
 	lunge = maxf(0.0, lunge - delta)
 	swing = maxf(0.0, swing - delta)
 	for index in shake.keys():
@@ -336,7 +342,12 @@ func _process(delta: float) -> void:
 	while not popups.is_empty() and popups[0].age >= POPUP_LIFE:
 		popups.pop_front()
 	if busy:
-		queue_redraw()
+		_redraw_moving(struck)
+
+# What to draw again while something moves. A view that keeps its moving things
+# on a layer of their own can leave the still rocks alone.
+func _redraw_moving(_struck: bool) -> void:
+	queue_redraw()
 
 func _draw() -> void:
 	_draw_cave()
