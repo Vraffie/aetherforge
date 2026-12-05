@@ -54,6 +54,9 @@ var run_buys: int = 0
 var defeated: int = 0
 var last_reset: Dictionary = {}
 var reforge_basis: String = "level"
+# climb=1 (days): the player ends a run once it has opened a tier not tried yet.
+var climb: bool = false
+var top_tried: int = 0
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -96,6 +99,7 @@ func _begin(seed_value: int) -> void:
 	defeated = 0
 	last_reset = {}
 	held = 0
+	top_tried = 0
 	_act("seed_heirlooms", {"seed": seed_value})
 	_act("set_guide_paused", {"on": true})
 
@@ -182,6 +186,9 @@ func _defend() -> void:
 			wanted -= 1
 		_act("select_tier", {"tier": wanted})
 		_act("start_run")
+		top_tried = maxi(top_tried, wanted)
+	elif climb and s.bastion.unlocked_tier() > top_tried:
+		_act("retire_run")
 	elif s.bastion.status() == "paused":
 		_act("resume_run")
 	_spend_defense()
@@ -594,7 +601,7 @@ const CALENDAR := {
 const SCREENS := ["supplies", "exploration", "cultivation", "provisions", "arcanum", "research", "market", "veins", "lodes", "tactics", "challenges", "mastery", "collections", "companions"]
 
 # `per_day` sessions of `minutes` each, evenly spread, with the time between them
-# caught up as time away. Options: days, sessions, minutes, policy, seed, target.
+# caught up as time away. Options: days, sessions, minutes, policy, seed, target, climb.
 func _days(options: Dictionary) -> Dictionary:
 	var days: int = int(options.get("days", "30"))
 	var per_day: int = maxi(1, int(options.get("sessions", "3")))
@@ -606,6 +613,7 @@ func _days(options: Dictionary) -> Dictionary:
 	# earlier Reforge at that level, as the campaign mode does.
 	var target: int = int(options.get("target", "101"))
 	var stall_after: int = int(options.get("stall", "600"))
+	climb = str(options.get("climb", "0")) == "1"
 	reforge_basis = str(options.get("basis", "level"))
 	_begin(int(options.get("seed", "77")))
 	var milestones := {}

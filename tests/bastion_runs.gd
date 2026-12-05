@@ -25,6 +25,7 @@ func _initialize() -> void:
 	_report_checks()
 	_recovery()
 	_payouts()
+	_late_pay()
 	_enemy_limit()
 	_stable_targets()
 	_new_effects()
@@ -395,6 +396,27 @@ func _recovery() -> void:
 	var bad := midway()
 	preload("res://tests/component_fixture.gd").bastion(bad.bastion,{"health":0})
 	check(not Save.new().save_slot(SLOT, bad, 100) and not FileAccess.file_exists(SLOT), "an impossible run is not saved")
+
+# Past wave 25 the f7 pay climbs a quarter as fast. Older rules pay as they did.
+func _late_pay() -> void:
+	for tier_number in [1, 2, 20]:
+		for wave_number in range(1, 26):
+			check(Bastion.wave_reward(wave_number, tier_number, "f7") == Bastion.wave_reward(wave_number, tier_number, "f6"), "wave %d pays the same under f6 and f7" % wave_number)
+	check(Bastion.wave_reward(75, 2, "f6") == 32 and Bastion.wave_reward(75, 2, "f7") == 17, "wave 75 pays less under f7")
+	check(Bastion.wave_reward(75, 2) == Bastion.wave_reward(75, 2, "f7"), "new runs use the f7 pay")
+	var falls := 0
+	for wave_number in range(2, 500):
+		if Bastion.wave_reward(wave_number, 1, "f7") < Bastion.wave_reward(wave_number - 1, 1, "f7"):
+			falls += 1
+	check(falls == 0, "f7 pay never falls from one wave to the next")
+	for ruleset in ["f6", "f7"]:
+		var s := Session.new()
+		var b = s.bastion
+		preload("res://tests/component_fixture.gd").bastion_path(b,"best",[0],200)
+		b.start()
+		preload("res://tests/component_fixture.gd").bastion(b,{"wave":74,"rules":ruleset})
+		preload("res://tests/component_fixture.gd").bastion_phase(b,"_clear_wave",[])
+		check(b.marks() == Bastion.wave_reward(74, 1, ruleset), "a run under %s is paid by its own rules" % ruleset)
 
 func _payouts() -> void:
 	var s := Session.new()

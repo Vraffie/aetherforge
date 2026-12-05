@@ -326,7 +326,15 @@ static func idle_marks(seconds: int, record: int, tier_number: int) -> int:
 	var depth := maxi(1, record * IDLE_DEPTH_PERCENT / 100)
 	return (seconds / IDLE_WAVE_SECONDS) * wave_reward(depth, tier_number) * IDLE_PERCENT / 100
 
-static func wave_reward(wave_number: int, tier_number: int) -> int:
+# Marks for one wave. From f7 on a run goes about twice as deep, so past wave 25 the pay
+# climbs a quarter as fast: a minute of defense pays about what it did under f6.
+const LATE_PAY_WAVE: int = 25
+const LATE_PAY_BASE: int = 95
+const LATE_PAY_PARTS: int = 20
+
+static func wave_reward(wave_number: int, tier_number: int, ruleset: String = RULES) -> int:
+	if ruleset == "f7" and wave_number > LATE_PAY_WAVE:
+		return tier_number * (wave_number + LATE_PAY_BASE) / LATE_PAY_PARTS
 	return tier_number * (1 + wave_number / 5)
 
 # Enemies still alive stay on the field when the cleanup time runs out.
