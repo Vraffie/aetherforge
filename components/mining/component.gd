@@ -232,6 +232,9 @@ var _automation_unlocked:bool=false
 var _auto_enabled:bool=false
 var _auto_ticks:int=0
 var _respawn_ticks:int=0
+# Emberdeep's Scald: rocks broken toward the next vent, and ticks left of a vent's pause.
+var _scald_rocks:int=0
+var _scald_ticks:int=0
 
 func floor_number()->int:return _floor_number
 
@@ -331,6 +334,19 @@ func advance_auto(context:Context)->void:
 				if _nodes[index]>0:
 					pick_strike(context,index)
 					break
+func scald_rocks()->int:return _scald_rocks
+func scald_ticks()->int:return _scald_ticks
+# One rock broken on a floor that scalds; every `every`-th one starts a pause of `ticks`.
+func scald_rock(every:int,ticks:int)->void:
+	_scald_rocks+=1
+	if _scald_rocks>=every:
+		_scald_rocks=0
+		_scald_ticks=ticks
+# True while a vent pauses automatic mining; uses up one tick of the pause.
+func scald_hold()->bool:
+	if _scald_ticks<=0:return false
+	_scald_ticks-=1
+	return true
 # These remain separate operations to preserve the original Reforge phase order.
 func reset_grid()->void:
 	_floor_number=1;_deepest=1;_repeating=false;_ceiling=MineBalance.MAX_FLOOR
@@ -430,4 +446,17 @@ func restore(saved:Variant,context:Context,version:int=7)->bool:
 		restore_ore_fraction(int(data.ore_fraction))
 	if not restore_respawn(data.get("respawn_ticks",0),respawn_delay(context)) or not restore_depth(data,header.floors):return false
 	restore_auto(data.auto,header.auto_ticks)
+	return true
+# Optional: saves from before Emberdeep's Scald, or with nothing pending, have no entry.
+# The session saves it only when something is pending; a bad entry is refused here.
+func restore_scald(saved:Variant)->bool:
+	_scald_rocks=0
+	_scald_ticks=0
+	if saved==null:return true
+	if not saved is Array or saved.size()!=2:return false
+	var rocks:=Saved.cut(saved[0],0,999)
+	var ticks:=Saved.cut(saved[1],0,9999)
+	if rocks<0 or ticks<0:return false
+	_scald_rocks=rocks
+	_scald_ticks=ticks
 	return true

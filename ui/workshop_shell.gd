@@ -679,9 +679,16 @@ func refresh(model, current: String, caption: String, context: String, notice: S
 	mine_title.text = "%s  /  Floor %d" % [region if region != "Hollow" else "The Hollow", model.mining.floor_number()]
 	detail.text = "%s · %d / %d floors reached" % [Materials.ORES[tier],mini(model.mining.deepest(),Gates.LAST_FLOOR),Gates.LAST_FLOOR]
 	# A deep floor of a later region names its Hazard; its rule comes with the region's stage.
+	# Emberdeep's Scald is live: the header says when a vent pauses automatic mining, or that
+	# the ward guardian has answered it.
 	var hazard: String = Gates.hazard_name(model.mining.floor_number())
 	if hazard != "":
 		detail.text += " · Hazard: %s" % hazard
+		if Gates.region_index_of_floor(model.mining.floor_number()) == 1:
+			if not Gates.scalds(model.mining.floor_number(), model.guardians.beaten()):
+				detail.text += " (answered)"
+			elif model.mining.scald_ticks() > 0:
+				detail.text += " (venting)"
 	detail.tooltip_text = Gates.REGIONS[Gates.region_index_of_floor(model.mining.floor_number())].hazard if hazard != "" else ""
 	var broken: int = model.mining.nodes().filter(func(value):return value == 0).size()
 	milestone.text = "%02d / 20 cleared" % broken

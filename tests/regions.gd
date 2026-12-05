@@ -36,6 +36,7 @@ func _initialize() -> void:
 	_roles()
 	_reach()
 	_shells_page()
+	_scald()
 	print(JSON.stringify({"suite": "regions", "failures": failures, "passed": failures == 0}))
 	quit(0 if failures == 0 else 1)
 
@@ -305,3 +306,46 @@ func _shells_page() -> void:
 		check(page.cards[r].effigies.text == "Effigies and Colossus: open", "%s Effigies are open" % Gates.REGIONS[r].name)
 		check(not page.cards[r].roles.text.contains("next"), "%s has every role earned" % Gates.REGIONS[r].name)
 	page.free()
+
+# Emberdeep's Scald: on a deep floor every fifth rock vents and pauses the auto-strike and the
+# automatons for two seconds, until the ward guardian (16, index 15) is beaten. Saved only
+# while pending, so saves without it load as before.
+func _scald() -> void:
+	check(Gates.ward_guardian(1) == 15 and Gates.floor_of_guardian(15) == 48, "Emberdeep's ward is guardian 16 on floor 48")
+	check(Gates.scalds(46, 10) and Gates.scalds(60, 15), "deep Emberdeep floors scald before the ward")
+	check(not Gates.scalds(45, 10) and not Gates.scalds(46, 16) and not Gates.scalds(76, 0) and not Gates.scalds(16, 0), "no Scald off the deep half, after the ward, or outside Emberdeep")
+	var s = _at(15, 1)
+	Fixture.mining(s.mining, {"floor_number": 46, "deepest": 46, "automation_unlocked": true, "auto_enabled": true, "auto_ticks": 0})
+	var rock := {"index": 0, "tier": 0, "ore": 1, "study": 0, "xp_bonus": 100}
+	for n in range(Gates.SCALD_EVERY - 1):
+		World.mining_notify(s, "rock", rock)
+	check(s.mining.scald_ticks() == 0 and s.mining.scald_rocks() == Gates.SCALD_EVERY - 1, "four rocks do not vent yet")
+	check(World.save_encode_scald(s) == {"scald": [Gates.SCALD_EVERY - 1, 0]}, "rocks toward a vent are saved")
+	World.mining_notify(s, "rock", rock)
+	check(s.mining.scald_ticks() == Gates.SCALD_TICKS and s.mining.scald_rocks() == 0, "the fifth rock vents")
+	# Round trip with the vent pending.
+	var codec := Save.new()
+	var loaded: Dictionary = codec.decode(codec.encode(s, 0))
+	check(loaded.has("session") and loaded.session.mining.scald_ticks() == Gates.SCALD_TICKS, "a pending vent round-trips")
+	s.advance(1)
+	check(s.mining.scald_ticks() == Gates.SCALD_TICKS - 1 and s.mining.auto_ticks() == 0, "a vent holds the auto-strike")
+	s.advance(Gates.SCALD_TICKS - 1)
+	check(s.mining.scald_ticks() == 0 and s.mining.auto_ticks() == 0, "the auto-strike waits out the whole vent")
+	s.advance(1)
+	check(s.mining.auto_ticks() > 0 or s.mining.nodes().min() < s.mining.node_health(), "the auto-strike runs again after the vent")
+	check(World.save_encode_scald(s).is_empty(), "nothing is saved once the vent is over")
+	# The ward answers it.
+	var warded = _at(16, 1)
+	Fixture.mining(warded.mining, {"floor_number": 46, "deepest": 46})
+	for n in range(Gates.SCALD_EVERY * 2):
+		World.mining_notify(warded, "rock", rock)
+	check(warded.mining.scald_ticks() == 0 and warded.mining.scald_rocks() == 0, "the ward guardian answers the Scald")
+	# The Hollow never scalds, and a fresh session saves no entry.
+	var hollow := Session.new()
+	for n in range(Gates.SCALD_EVERY * 2):
+		World.mining_notify(hollow, "rock", rock)
+	check(hollow.mining.scald_ticks() == 0 and World.save_encode_scald(hollow).is_empty(), "the Hollow never scalds")
+	# A bad saved entry is cleared, never a reason to refuse the save.
+	var m = preload("res://components/mining/component.gd").new()
+	check(not m.restore_scald([1]) and not m.restore_scald("x") and m.restore_scald(null) and m.scald_ticks() == 0, "a bad Scald entry is refused by the component")
+	check(m.restore_scald([2, 7]) and m.scald_rocks() == 2 and m.scald_ticks() == 7, "a good Scald entry is read")
