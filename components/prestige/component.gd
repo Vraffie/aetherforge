@@ -19,6 +19,7 @@ var _heirlooms:Dictionary={}
 var _great_heirlooms:Dictionary={}
 var _tier_heirlooms:Dictionary={} # The later sets, by id.
 var _auto_carve:bool=false # The player's switch for the carving Heirloom. Off until switched on.
+var _auto_throw:bool=false # The player's switch for the throwing Heirloom. Off until switched on.
 var _heirloom_seed:int=0
 
 func defense_ready(context:Context) -> bool:
@@ -227,6 +228,7 @@ func restore(saved_data:Variant,context:Context)->bool:
 	_tier_heirlooms = tiers
 	# Optional, missing in earlier saves: anything but true leaves it off.
 	_auto_carve = d.get("auto_carve") is bool and d.auto_carve and Heirlooms.carve_interval(tiers) > 0
+	_auto_throw = d.get("auto_throw") is bool and d.auto_throw and Heirlooms.throws(tiers)
 	return true
 
 static func _counter(value:Variant)->bool:
@@ -245,6 +247,13 @@ func auto_carve_on()->bool:return _auto_carve
 func set_auto_carve(on:bool)->bool:
 	if on and Heirlooms.carve_interval(_tier_heirlooms) <= 0:return false
 	_auto_carve=on
+	return true
+# True while full keg stores are thrown on their own.
+func auto_throw_on()->bool:return _auto_throw
+# Only an owned throwing Heirloom can be switched on; off always works.
+func set_auto_throw(on:bool)->bool:
+	if on and not Heirlooms.throws(_tier_heirlooms):return false
+	_auto_throw=on
 	return true
 func heirloom_seed()->int:return _heirloom_seed
 # For things bought for good outside this owner (the Bench).
@@ -267,6 +276,8 @@ func encode()->Dictionary:
 		saved["tier_heirlooms"] = _tier_heirlooms.duplicate(true)
 	if _auto_carve:
 		saved["auto_carve"] = true
+	if _auto_throw:
+		saved["auto_throw"] = true
 	return saved
 func unlocked(context:Context)->bool:
 	return context.flag("automation") or context.number("player_level")>=PrestigeBalance.gate_level or context.number("best_level")>=PrestigeBalance.gate_level or context.number("best_floor")>=UnlocksBalance.LEGACY_REFORGE_SCREEN_FLOOR or _reforges>0 or _temper>0 or not _heirlooms.is_empty()

@@ -1017,3 +1017,14 @@ it is on, so older saves load with it off. Coarse offline catch-up asks the
 veins component whether it is quiet and skips its wait in one step, so a long
 time away gives the same carvings as tick by tick unless stock runs out in the
 middle of a coarse step.
+
+## 2026-12-05: keg auto-throw (Heirloom tier IV action)
+
+The tier IV Heirloom `fuse` (kind `throw`) works like the chisel: owning it
+shows a switch on the Reforge page (action `set_auto_throw`, off by default,
+saved as `auto_throw` only when on). While it is on, `session.advance()` throws
+a keg at the end of any tick on which the keg store is full and a throw is
+allowed, so refill time is never lost. Its levels add 10% keg damage each
+through `prestige.tier_percent("throw")`, applied last in `keg_damage()` and
+exactly neutral at level 0. Coarse catch-up stops one tick before the store
+fills (`kegs.until_full()`), so it throws as often as tick-by-tick play.

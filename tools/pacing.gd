@@ -240,6 +240,8 @@ func _spend_temper() -> void:
 		# A player who owns the carving Heirloom switches it on.
 		if s.prestige.auto_carve_interval() == 0 and _act("set_auto_carve", {"on": true}):
 			pass
+		if not s.prestige.auto_throw_on() and _act("set_auto_throw", {"on": true}):
+			pass
 		return
 	# A Great Heirloom is bought when it costs no more than that.
 	var great: Dictionary = PrestigeBalance.great_heirlooms
