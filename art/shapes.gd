@@ -83,15 +83,22 @@ static func _extra(id: String, variant: int) -> Array:
 				out.append(_part(ring(4, 0.06, 0.0, Vector2.from_angle(TAU * i / 4.0) * 0.82), P.EDGE.lightened(0.2)))
 			out.append(_part(ring(4, 0.06, 0.0, Vector2(0, 0.22)), P.VOID)) # Keyhole.
 		"bastion.turret":
-			for i in range(3): # Barrel ribs, a muzzle brake and a glowing core.
-				out.append(_part(_bar(Vector2(0.28 + 0.2 * i, -0.15), Vector2(0.28 + 0.2 * i, 0.15), 0.05), P.TEXT_DIM))
-			out.append(_part(_poly([0.9, -0.17, 1.05, -0.2, 1.05, 0.2, 0.9, 0.17]), P.STONE))
+			for i in range(3): # Coil bands, a muzzle brake and a glowing core.
+				out.append(_part(_bar(Vector2(0.52 + 0.14 * i, -0.2), Vector2(0.52 + 0.14 * i, 0.2), 0.05), P.TEAL_DIM, P.TEAL))
+			out.append(_part(_poly([0.9, -0.19, 1.04, -0.22, 1.04, -0.05, 0.96, -0.05, 0.96, 0.05, 1.04, 0.05, 1.04, 0.22, 0.9, 0.19]), P.STONE, P.TEXT_DIM))
+			for i in range(3): # Vents in the breech.
+				out.append(_part(_bar(Vector2(-0.72 + 0.12 * i, -0.17), Vector2(-0.72 + 0.12 * i, 0.17), 0.05), P.VOID))
 			out.append(_part(ring(6, 0.1, 0.0), P.TEXT))
-			for i in range(6):
-				out.append(_part(ring(4, 0.04, 0.0, Vector2.from_angle(TAU * i / 6.0) * 0.38), P.TEXT_DIM))
+			for i in range(8):
+				out.append(_part(ring(4, 0.035, 0.0, Vector2.from_angle(TAU * i / 8.0 + PI / 8) * 0.4), P.TEXT_DIM))
 		"bastion.platform":
 			for i in range(4):
 				out.append(_part(ring(4, 0.04 + 0.02 * noise(variant, i), 0.0, Vector2(-0.4 + 0.27 * i, -0.15 + 0.3 * noise(variant, 7 + i))), P.TEXT_DIM))
+			for i in range(8): # Iron pins between the flagstones.
+				out.append(_part(ring(4, 0.03, 0.0, Vector2.from_angle(TAU * i / 8.0) * 0.69), P.TEXT_DIM))
+			for i in range(4): # Banded lamp slits on the sides facing out.
+				var way := Vector2.from_angle(TAU * i / 4.0)
+				out.append(_part(_bar(way.rotated(-0.11) * 0.84, way.rotated(0.11) * 0.84, 0.05), P.AMBER_DIM, P.AMBER))
 		"heirloom.compass":
 			for i in range(12): # Bezel ticks.
 				var a := TAU * i / 12.0
@@ -153,6 +160,15 @@ static func _crystal(center: Vector2, height: float, lean: float) -> PackedVecto
 	for p in [Vector2(0, -1), Vector2(0.34, -0.45), Vector2(0.24, 0.5), Vector2(-0.24, 0.5), Vector2(-0.34, -0.45)]:
 		out.append(center + (p * height).rotated(lean))
 	return out
+
+# A curved dressed stone between two angles and two radii.
+static func _arc_block(from: float, to: float, inner: float, outer: float) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for i in range(3):
+		points.append(Vector2.from_angle(lerpf(from, to, i / 2.0)) * outer)
+	for i in range(3):
+		points.append(Vector2.from_angle(lerpf(to, from, i / 2.0)) * inner)
+	return points
 
 static func _automaton_body(fill: Color, line: Color) -> Array:
 	return [_part(_poly([-0.5, 0.35, -0.28, 0.35, -0.42, 0.9, -0.72, 0.9]), Palette.STONE_LIGHT), _part(_poly([0.28, 0.35, 0.5, 0.35, 0.72, 0.9, 0.42, 0.9]), Palette.STONE_LIGHT), _part(_poly([-0.45, -0.48, 0.45, -0.48, 0.62, -0.1, 0.5, 0.45, -0.5, 0.45, -0.62, -0.1]), fill, line), _part(ring(4, 0.22, 0.0, Vector2(0, -0.1)), Palette.TEXT)]
@@ -231,13 +247,32 @@ static func _build(id: String, variant: int) -> Array:
 		"icon.core":
 			return [_part(ring(6, 0.92, PI / 6), P.TEAL_DIM, P.TEAL), _part(ring(4, 0.45), P.TEAL)]
 		"bastion.platform":
-			var base: Array = [_part(ring(8, 1.0, PI / 8), P.SLATE, P.EDGE), _part(ring(8, 0.74, PI / 8), P.NAVY, P.TEAL_DIM)]
-			for i in range(4):
-				base.append(_part(ring(4, 0.12, 0.0, Vector2.from_angle(PI / 4 + TAU * i / 4) * 0.82), P.VIOLET_DIM, P.VIOLET))
+			# A plinth of the same dressed brick as the walls, with teal conduits to the socket.
+			var base: Array = [_part(ring(8, 1.0, PI / 8), P.SLATE, P.EDGE)]
+			for i in range(16): # Coping stones around the rim, two shades turn about.
+				base.append(_part(_arc_block(TAU * i / 16.0 + 0.025, TAU * (i + 1) / 16.0 - 0.025, 0.75, 0.93), P.STONE if i % 2 == 0 else P.STONE.lightened(0.09), P.EDGE))
+			base.append(_part(ring(8, 0.72, PI / 8), P.NAVY, P.TEAL_DIM))
+			for i in range(8): # Flagstones of the inner floor.
+				base.append(_part(_arc_block(TAU * i / 8.0 + 0.07, TAU * (i + 1) / 8.0 - 0.07, 0.5, 0.66), P.NAVY.lightened(0.09), P.EDGE))
+			for i in range(4): # Conduits under four violet-capped buttresses.
+				var out := Vector2.from_angle(PI / 4 + TAU * i / 4)
+				base.append(_part(_bar(out * 0.4, out * 0.78, 0.07), P.TEAL_DIM, P.TEAL))
+				base.append(_part(_arc_block(out.angle() - 0.17, out.angle() + 0.17, 0.72, 0.99), P.STONE_LIGHT.darkened(0.12), P.EDGE))
+				base.append(_part(ring(4, 0.11, 0.0, out * 0.84), P.VIOLET_DIM, P.VIOLET))
+			base.append(_part(ring(8, 0.46, PI / 8), P.SLATE, P.STONE_LIGHT))
 			return base
 		"bastion.turret":
-			# Points along +X so rotation aims the barrel.
-			return [_part(_poly([0, -0.16, 1.0, -0.1, 1.0, 0.1, 0, 0.16]), P.STONE_LIGHT, P.TEXT_DIM), _part(ring(6, 0.46), P.TEAL_DIM, P.TEAL), _part(ring(6, 0.2), P.TEAL)]
+			# Points along +X so rotation aims the barrel: breech block, braces, twin rails, drum.
+			var gun: Array = [_part(_poly([-0.82, -0.2, -0.66, -0.3, -0.3, -0.3, -0.3, 0.3, -0.66, 0.3, -0.82, 0.2]), P.STONE, P.STONE_LIGHT)]
+			for side in [-1.0, 1.0]:
+				gun.append(_part(_poly([-0.2, 0.34 * side, 0.06, 0.6 * side, 0.3, 0.55 * side, 0.2, 0.34 * side]), P.SLATE, P.STONE_LIGHT))
+			gun.append(_part(_poly([0, -0.12, 0.92, -0.09, 0.92, 0.09, 0, 0.12]), P.VOID))
+			for side in [-1.0, 1.0]:
+				gun.append(_part(_poly([0, 0.27 * side, 1.0, 0.18 * side, 1.0, 0.06 * side, 0, 0.09 * side]), P.TEXT_DIM, P.TEXT))
+			gun.append(_part(ring(8, 0.47, PI / 8), P.TEAL_DIM, P.TEAL))
+			gun.append(_part(ring(8, 0.33, PI / 8), P.NAVY, P.TEAL_DIM))
+			gun.append(_part(ring(6, 0.2), P.TEAL))
+			return gun
 		# Temper is a notched flame around a cool core. Every Heirloom has its own
 		# outline: maul, compass dial, coal heap, rising chevrons, coil, book, whetstone.
 		"icon.temper":
