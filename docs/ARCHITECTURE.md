@@ -1001,3 +1001,5 @@ holding each level between 0 and the row's max. `Session.unlock_points()` gives
 `{owned, live, total, target}`, and the completion screen shows it as "Unlock
 points: N of 10,000". Nothing new is saved, so old saves load unchanged and a
 Reforge never lowers the count. Run perks are left out: they last one run.
+The pacing tool's `days` mode prints `unlock_points` (owned) in each day's
+`end_of` row.
