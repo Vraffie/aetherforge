@@ -9,6 +9,8 @@ signal save_requested
 signal speed_changed(on: bool)
 const Design = preload("res://ui/design.gd")
 const Fx = preload("res://art/fx.gd")
+const ContentCard = preload("res://ui/content_card.gd")
+const Palette = preload("res://art/palette.gd")
 var motion_toggle: CheckButton
 var notation_pick: OptionButton
 var effects_pick: OptionButton
@@ -19,35 +21,35 @@ var dev_button: Button
 
 func _init() -> void:
 	add_theme_constant_override("separation", Design.SPACE)
-	Design.line(self, "Display", "section")
+	var display := ContentCard.add(self, "Display", Palette.TEAL)
 	motion_toggle = CheckButton.new()
 	motion_toggle.custom_minimum_size.y = Design.TOUCH
 	motion_toggle.text = "Reduced motion"
 	motion_toggle.toggled.connect(func(on: bool): reduced_motion_changed.emit(on))
-	add_child(motion_toggle)
-	Design.line(self, "Stills the movement in the mine and the Bastion. Kept on this device.", "detail")
+	display.add_child(motion_toggle)
+	Design.line(display, "Stills the movement in the mine and the Bastion. Kept on this device.", "detail")
 	notation_pick = OptionButton.new()
 	notation_pick.custom_minimum_size.y = Design.TOUCH
 	# In the order of Design.NOTATIONS.
 	for words in ["Numbers: short (12.3m)", "Numbers: scientific (1.23e7)", "Numbers: engineering (12.3e6)"]:
 		notation_pick.add_item(words)
 	notation_pick.item_selected.connect(func(index: int): notation_changed.emit(Design.NOTATIONS[index]))
-	add_child(notation_pick)
-	Design.line(self, "How large numbers are written. Short changes to powers of ten from 1e21. Kept on this device.", "detail")
+	display.add_child(notation_pick)
+	Design.line(display, "How large numbers are written. Short changes to powers of ten from 1e21. Kept on this device.", "detail")
 	effects_pick = OptionButton.new()
 	effects_pick.custom_minimum_size.y = Design.TOUCH
 	# In the order of Fx.MODES.
 	for words in ["Effects: off", "Effects: low", "Effects: high"]:
 		effects_pick.add_item(words)
 	effects_pick.item_selected.connect(func(index: int): effects_changed.emit(Fx.MODES[index]))
-	add_child(effects_pick)
-	Design.line(self, "Fog and embers in the mine. Turn them down if the game runs warm. Reduced motion holds them still. Kept on this device.", "detail")
-	Design.line(self, "Saving", "section")
-	save_label = Design.line(self, "", "detail")
-	save_button = Design.button(self, "Save now", func(): save_requested.emit())
-	Design.line(self, "The game also saves every 30 seconds, when you leave it and after important choices.", "detail")
-	Design.line(self, "Help", "section")
-	guide_toggle = Design.button(self, "", func(): guide_requested.emit(), "QuietButton")
+	display.add_child(effects_pick)
+	Design.line(display, "Fog and embers in the mine. Turn them down if the game runs warm. Reduced motion holds them still. Kept on this device.", "detail")
+	var saving := ContentCard.add(self, "Saving", Palette.AMBER)
+	save_label = Design.line(saving, "", "detail")
+	save_button = Design.button(saving, "Save now", func(): save_requested.emit())
+	Design.line(saving, "The game also saves every 30 seconds, when you leave it and after important choices.", "detail")
+	var help := ContentCard.add(self, "Help", Palette.VIOLET)
+	guide_toggle = Design.button(help, "", func(): guide_requested.emit(), "QuietButton")
 
 func show_effects(mode: String) -> void:
 	effects_pick.select(maxi(0, Fx.MODES.find(mode)))
@@ -57,11 +59,11 @@ func show_notation(notation: String) -> void:
 
 # Only for debug builds.
 func add_developer(speed: int) -> void:
-	Design.line(self, "Developer", "section")
-	dev_button = Design.button(self, "Developer ×%d speed" % speed, func(): pass, "QuietButton")
+	var developer := ContentCard.add(self, "Developer", Palette.TEXT_DIM)
+	dev_button = Design.button(developer, "Developer ×%d speed" % speed, func(): pass, "QuietButton")
 	dev_button.toggle_mode = true
 	dev_button.toggled.connect(func(on: bool): speed_changed.emit(on))
-	Design.line(self, "Testing aid. Never saved, and it changes nothing while the game is closed.", "detail")
+	Design.line(developer, "Testing aid. Never saved, and it changes nothing while the game is closed.", "detail")
 
 # `age` is the seconds since the last save made in this session, or -1 for none.
 func show_save(can_save: bool, failed: bool, age: int, notice: String) -> void:
