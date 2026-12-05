@@ -275,7 +275,8 @@ func _tier_rules() -> void:
 			same_roster = same_roster and Bastion.enemy_kind(wave, index, 3, "f7") == Bastion.enemy_kind(wave, index, 3, "f6")
 	check(same_roster, "f7 keeps the f6 overlaps, threats and bosses")
 	for wave in [1, 10, 25]:
-		check(Bastion.enemy_health(wave, 1) == Bastion.enemy_health(wave, 1, "normal", "f6") and Bastion.enemy_damage(wave, 1) == Bastion.enemy_damage(wave, 1, "normal", "f6"), "tier 1 wave %d is as under f6" % wave)
+		for tier_number in [1, 2, 10, 11, Bastion.MAX_TIER]:
+			check(Bastion.enemy_health(wave, tier_number) == Bastion.enemy_health(wave, tier_number, "normal", "f6") and Bastion.enemy_damage(wave, tier_number) == Bastion.enemy_damage(wave, tier_number, "normal", "f6"), "tier %d wave %d is as under f6" % [tier_number, wave])
 	for wave in [50, 100, 200, 400, 800]:
 		var ratio := float(Bastion.enemy_health(wave * 2, 1)) / Bastion.enemy_health(wave, 1)
 		check(ratio < 2.0 ** 2.3 and (wave < 200 or ratio > 2.0 ** 1.8) and Bastion.enemy_health(wave, 1) < Bastion.enemy_health(wave, 1, "normal", "f6"), "late waves grow as a power of the wave (x%.2f from %d to %d)" % [ratio, wave, wave * 2])

@@ -137,7 +137,7 @@ const CURVES: Dictionary = {
 	"f6": {"health": [1.135, 1.05, 1.30], "damage": [1.10, 1.035, 1.20]},
 	# The "f6" threats with late waves that grow as a power of the wave, not by a
 	# fixed factor: see _growth. A deep run lasts hours and every upgrade carries further.
-	"f7": {"health": [1.135, 1.035, 1.25], "damage": [1.10, 1.025, 1.17], "power": {"health": 2.2, "damage": 1.6}},
+	"f7": {"health": [1.135, 1.035, 1.30], "damage": [1.10, 1.025, 1.20], "power": {"health": 2.2, "damage": 1.6}},
 }
 const NO_KIT: Dictionary = {"targeting": "closest", "effects": {}}
 # Run counters of automatic powers and helpers, with the most each may hold.

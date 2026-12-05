@@ -1478,9 +1478,9 @@ the rules it started under, so f1 to f6 runs resume and play exactly as before.
   the wave: ((s + late) / s)^p, with late = wave - 25 and s = p / ln(k). It starts at
   slope k (health 1.035, damage 1.025) and tends to wave^p. Health uses p = 2.2.
   Damage uses p = 1.6, so it grows more gently than health.
-- Each tier is a step of x1.25 health and x1.17 damage (f6: x1.30 and x1.20). The
-  gentler late curve needs a smaller step, or higher tiers would end far sooner than
-  tier 1.
+- Each tier is the same step as in f6 (x1.30 health and x1.20 damage), so waves 1 to
+  25 are identical to f6 on every tier. Opening a tier is as hard as before, and the
+  climb to the top tiers stays as long.
 - Marks for a wave are unchanged up to wave 25 (tier x (1 + wave / 5)). After that an
   f7 run pays tier x (wave + 95) / 20, so the pay climbs a quarter as fast. Runs go
   about twice as deep, and without this a minute of defense paid about twice as much.
@@ -1492,29 +1492,31 @@ tier's cap, cheapest Charge upgrades first, fought to defeat, no cards or module
 | Tier | f6 waves / minutes / Marks | f7 waves / minutes / Marks |
 |---|---|---|
 | 1 | 93 / 50 / 1150 | 200 / 112 / 2538 |
-| 5 | 82 / 45 / 4750 | 164 / 92 / 9550 |
-| 10 | 67 / 37 / 6160 | 123 / 69 / 12281 |
-| 11 | 50 / 27 / 7359 | 100 / 55 / 13786 |
-| 15 | 49 / 27 / 5310 | 75 / 41 / 15337 |
-| 20 | 25 / 13 / 3600 | 50 / 27 / 16925 |
+| 5 | 82 / 45 / 4750 | 150 / 84 / 8672 |
+| 10 | 67 / 37 / 6160 | 100 / 56 / 9906 |
+| 11 | 50 / 27 / 7359 | 98 / 55 / 12473 |
+| 15 | 49 / 27 / 5310 | 50 / 27 / 10884 |
+| 20 | 25 / 13 / 3600 | 25 / 13 / 3600 |
 
-A run from a new record lasts about twice as long and, with its first-time
-milestones (paid for each of the extra waves it reaches), pays 1.9 to 4.7 times the
-Marks. The wave pay alone, per minute and without milestones, is close to f6 on
-tiers 5 and 10 and higher on the top tiers:
+Up to tier 11 a run from a new record lasts about 1.5 to 2.2 times as long and, with
+its first-time milestones (paid for each of the extra waves it reaches), pays 1.6 to
+2.2 times the Marks. Tier 20 is unchanged. The wave pay alone, per minute and
+without milestones, stays close to f6:
 
 | Tier | f6 wave Marks a minute | f7 wave Marks a minute |
 |---|---|---|
 | 1 | 19 | 16 |
-| 5 | 81 | 76 |
-| 10 | 134 | 132 |
-| 11 | 116 | 134 |
-| 15 | 152 | 162 |
-| 20 | 123 | 182 |
+| 5 | 81 | 73 |
+| 10 | 134 | 121 |
+| 11 | 116 | 130 |
+| 15 | 152 | 135 |
+| 20 | 123 | 123 |
 
 Opening tiers (`tools/pacing.gd -- ladder power=20`):
 
-- Tiers 1 to 10: tier 10 opens on the ninth run under both (3.3 h of combat
-  under f7, 3.1 h under f6).
-- Tiers 11 to 20, with guardian rank 6: wave 25 on every tier takes 62 runs and
-  15 h of combat under f7, against 493 runs and 107 h under f6.
+- Tiers 1 to 10: tier 10 opens on the ninth run, after 3.1 h of combat, under both.
+- Tiers 11 to 20, with guardian rank 6: wave 25 on every tier takes 493 runs and
+  107 h of combat, the same as f6.
+- A player who lets every run end in defeat opens tiers more slowly, because runs
+  are longer: in a 30-day casual probe (seed 77) tier 11 opens on day 10 (f6: day 6).
+  Ending a run once the next tier opens, it opens on day 3.
