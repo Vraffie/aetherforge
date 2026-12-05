@@ -2,6 +2,7 @@ extends Button
 # A button that names a screen with its icon and a caption under it.
 const Icon = preload("res://art/icon.gd")
 const Palette = preload("res://art/palette.gd")
+const SEAM: float = 6.0 # Kept clear at the foot, where a chosen button shows its lit bar.
 var icon_art: Control
 var caption: Label
 var note: Label # A second, quieter line, hidden while empty.
@@ -18,6 +19,7 @@ func _init(art_id: String, title: String, icon_pixels: float, height: float) -> 
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(column)
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.offset_bottom = -SEAM
 	icon_art = Icon.new(art_id, icon_pixels)
 	icon_art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(icon_art)

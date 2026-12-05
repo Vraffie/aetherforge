@@ -131,11 +131,23 @@ func _run() -> void:
 	check(Design.amount(123456789) == "123m" and Design.amount(12345678) == "12.3m" and Design.amount(999999) == "999k", "large HUD balances stay compact")
 	var safe: Dictionary = Design.safe_margins(Vector2(360, 800), Vector2i(1080, 2400), Rect2i(0, 138, 1080, 2160))
 	check(safe.top == 62 and safe.bottom == 50, "physical safe areas map to logical margins")
+	await _badge_above_seam()
 	main.free()
 	for failure in failures.slice(0, 60):
 		push_error(failure)
 	print(JSON.stringify({"suite": "ui_design", "passed": failures.is_empty(), "failures": failures.size()}))
 	quit(0 if failures.is_empty() else 1)
+
+# A chosen bar button shows a lit bar at its foot: "New" must not lie under it.
+func _badge_above_seam() -> void:
+	var button = preload("res://ui/screen_button.gd").new("nav.menu", "Menu", 24.0, 64.0)
+	button.size = Vector2(64, 64)
+	root.add_child(button)
+	button.set_note("New")
+	await settle()
+	var gap: float = button.get_global_rect().end.y - button.note.get_global_rect().end.y
+	check(gap >= button.SEAM - 0.5, "a button's note stays above the chosen bar: %s" % gap)
+	button.free()
 
 # Planted and ripe plots, a full bench and a working meal and tonic.
 func _busy_farm(s) -> void:
