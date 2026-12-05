@@ -10,6 +10,7 @@ signal tier_requested(id: String)
 signal bench_requested(id: String)
 signal auto_requested(on: bool, player_level: int, minutes: int)
 signal auto_carve_requested(on: bool)
+signal auto_throw_requested(on: bool)
 const Design = preload("res://ui/design.gd")
 const Bench = preload("res://domains/prestige/bench.gd")
 const Ladder = preload("res://domains/mining/ladder.gd")
@@ -36,7 +37,7 @@ var great_rows: Dictionary = {} # By Great Heirloom id, like rows.
 var tier_rows: Dictionary = {} # By later Heirloom id, like rows.
 var tier_notes: Dictionary = {} # By set number.
 # Later sets reuse the picture of the first Heirloom that does the same kind of thing.
-const KIND_ICONS := {"damage": "maul", "ore": "compass", "xp": "coal", "crew": "spring", "cogs": "ledger", "carve": "dowser"}
+const KIND_ICONS := {"damage": "maul", "ore": "compass", "xp": "coal", "crew": "spring", "cogs": "ledger", "carve": "dowser", "throw": "lantern"}
 var notice_label: Label
 var warning_label: Label
 var start_button: Button
@@ -54,6 +55,7 @@ var bench_rows: Dictionary = {} # By Bench id: title, effect and buy.
 var auto_status: Label
 var auto_toggle: CheckButton
 var carve_toggle: CheckButton # Under the Heirloom that carves veins on its own.
+var throw_toggle: CheckButton # Under the Heirloom that throws full keg stores.
 var level_label: Label
 var lower_button: Button
 var higher_button: Button
@@ -156,12 +158,18 @@ func _build_heirlooms() -> void:
 			if entry.tier == tier:
 				tier_rows[id] = _build_row(group, id, func(): tier_requested.emit(id), KIND_ICONS[entry.kind])
 				if entry.kind == "carve":
-					carve_toggle = CheckButton.new()
-					carve_toggle.text = "Carve veins automatically"
-					carve_toggle.custom_minimum_size.y = 48
-					carve_toggle.mouse_filter = Control.MOUSE_FILTER_PASS
-					carve_toggle.toggled.connect(func(on: bool): auto_carve_requested.emit(on))
-					group.add_child(carve_toggle)
+					carve_toggle = _toggle(group, "Carve veins automatically", auto_carve_requested)
+				elif entry.kind == "throw":
+					throw_toggle = _toggle(group, "Throw full keg stores automatically", auto_throw_requested)
+
+func _toggle(group: Control, label: String, wanted: Signal) -> CheckButton:
+	var toggle := CheckButton.new()
+	toggle.text = label
+	toggle.custom_minimum_size.y = 48
+	toggle.mouse_filter = Control.MOUSE_FILTER_PASS
+	toggle.toggled.connect(func(on: bool): wanted.emit(on))
+	group.add_child(toggle)
+	return toggle
 
 func _build_bench() -> void:
 	bench_view = _view()
@@ -407,6 +415,9 @@ func _show_tiers(session) -> void:
 	if carve_toggle != null:
 		carve_toggle.visible = Heirlooms.carve_interval(owned) > 0
 		carve_toggle.set_pressed_no_signal(session.prestige.auto_carve_on())
+	if throw_toggle != null:
+		throw_toggle.visible = Heirlooms.throws(owned)
+		throw_toggle.set_pressed_no_signal(session.prestige.auto_throw_on())
 
 func _show_great(session) -> void:
 	var gate := Ladder.goal(session, Heirlooms.GREAT_GATE)

@@ -31,6 +31,13 @@ static func effect(id: String, at_level: int) -> String:
 		return item(id).effect % ("%.1f" % (float(item(id).every - item(id).per * at_level) / TICKS_PER_SECOND))
 	return item(id).effect % (item(id).per * at_level)
 
+# True when a throwing Heirloom is owned.
+static func throws(owned: Dictionary) -> bool:
+	for id in owned:
+		if PrestigeBalance.tier_heirlooms[id].kind == "throw" and owned[id] > 0:
+			return true
+	return false
+
 # Ticks between automatic carvings, or 0 when no carving Heirloom is owned.
 static func carve_interval(owned: Dictionary) -> int:
 	var out := 0

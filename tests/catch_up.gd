@@ -49,6 +49,13 @@ func _carved(s) -> int:
 		out += int(count)
 	return out
 
+# The throwing Heirloom at level 1, switched on.
+func _throwing(s):
+	preload("res://tests/component_fixture.gd").prestige(s.prestige, {"tier_heirlooms": {"fuse": 1}})
+	check(s.prestige.set_auto_throw(true), "the throwing Heirloom switches on")
+	s.ventures.farm.set_away(s, true)
+	return s
+
 # The carving Heirloom at full level, switched on.
 func _carving(s):
 	preload("res://tests/component_fixture.gd").prestige(s.prestige, {"tier_heirlooms": {"chisel": 15}})
@@ -118,6 +125,28 @@ func _initialize() -> void:
 	for batch in WINDOW_TICKS / 1200:
 		plain.advance(1200)
 	check(_carved(plain) == carve_start, "nothing is carved with the switch off")
+	# Automatic keg throws: the coarse engine throws as often as every tick does.
+	var throw_fine = _throwing(_load())
+	var throw_start: int = throw_fine.kegs.count("thrown")
+	var plain_damage: float = _load().keg_damage()
+	check(is_equal_approx(throw_fine.keg_damage(), plain_damage * 1.1) or absf(throw_fine.keg_damage() - plain_damage * 1.1) <= plain_damage * 0.001, "level 1 adds 10%% keg damage: %s against %s" % [throw_fine.keg_damage(), plain_damage])
+	left = WINDOW_TICKS
+	while left > 0:
+		var batch := mini(left, 1200)
+		throw_fine.advance(batch)
+		left -= batch
+	var throw_coarse = _throwing(_load())
+	var throw_job := _job(WINDOW_TICKS)
+	while not codec.step_catch_up(throw_coarse, throw_job, 7000):
+		pass
+	var fine_thrown: int = throw_fine.kegs.count("thrown") - throw_start
+	var coarse_thrown: int = throw_coarse.kegs.count("thrown") - throw_start
+	check(fine_thrown > 0, "full keg stores are thrown on their own: %d" % fine_thrown)
+	check(absi(coarse_thrown - fine_thrown) <= 1, "throws within one: fine %d, coarse %d" % [fine_thrown, coarse_thrown])
+	var throw_back = codec.decode(codec.encode(throw_fine, 0)).session
+	check(throw_back != null and throw_back.prestige.auto_throw_on(), "a whole save keeps auto-throw on")
+	check(plain.kegs.count("thrown") == _load().kegs.count("thrown"), "no keg is thrown with the switch off")
+	print("catch_up thrown fine %d coarse %d" % [fine_thrown, coarse_thrown])
 	# The longest absence in the time allowed.
 	var long = _load()
 	var long_start := _facts(long)

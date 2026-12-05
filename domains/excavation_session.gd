@@ -88,6 +88,9 @@ func set_auto_reforge(on: bool, player_level: int, minutes: int) -> bool:
 func set_auto_carve(on: bool) -> bool:
 	return World.session_set_auto_carve(self,on)
 
+func set_auto_throw(on: bool) -> bool:
+	return World.session_set_auto_throw(self,on)
+
 # 100 plus what the Heirloom's levels add.
 func _heirloom_percent(id: String) -> int:
 	return World.session__heirloom_percent(self,id)

@@ -116,7 +116,7 @@ static func _prestige(out: Array[Dictionary]) -> void:
 		var casting: Dictionary = Prestige.heirloom_tiers[tier]
 		for id in Prestige.tier_heirlooms:
 			if int(Prestige.tier_heirlooms[id].tier) == int(tier):
-				var kind: String = "action" if Prestige.tier_heirlooms[id].kind == "carve" else "step"
+				var kind: String = "action" if Prestige.tier_heirlooms[id].kind in ["carve", "throw"] else "step"
 				_row(out, "tier_heirlooms", id, kind, int(casting.max), "rank:%d" % int(casting.gate_rank))
 
 static func _finds(out: Array[Dictionary]) -> void:

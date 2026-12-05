@@ -87,6 +87,7 @@ static var tier_heirlooms: Dictionary = {
 	"almanac": {"tier": 4, "kind": "xp", "title": "First Almanac", "effect": "+%d%% XP from rocks", "per": 20},
 	"banner": {"tier": 4, "kind": "crew", "title": "Crew Banner", "effect": "+%d%% automaton damage", "per": 40},
 	"orrery": {"tier": 4, "kind": "cogs", "title": "Cog Orrery", "effect": "+%d%% Cogs", "per": 40},
+	"fuse": {"tier": 4, "kind": "throw", "title": "Patient Fuse", "effect": "throws a keg when the store is full, +%d%% keg damage", "per": 10},
 }
 
 static var bench: Dictionary = {
