@@ -92,6 +92,11 @@ func _run() -> void:
 						cards += 1
 						check(card.mouse_filter == Control.MOUSE_FILTER_PASS, "%s / a card passes drags on" % extent)
 				check(cards >= 8, "%s / the Reforge views sit on cards: %d" % [extent, cards])
+				if view_button == main.reforge_page.heirloom_tab:
+					for row in main.reforge_page.rows.values():
+						check(row.icon.get_global_rect().end.x <= row.title.get_global_rect().position.x, "%s / an Heirloom's picture is beside its name" % extent)
+						var spare: bool = not row.buy.get_meta("offered")
+						check(row.buy.visible == (not spare or not row.buy.get_parent().vertical), "%s / a spare button leaves no hole" % extent)
 			if progressed:
 				await _farm_states(extent)
 			main.tabs.current_tab = Screens.IDS.find("statistics")
