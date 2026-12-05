@@ -58,9 +58,23 @@ static func _extra(id: String, variant: int) -> Array:
 			for i in range(3): # Pits and a pale chipped edge.
 				out.append(_part(_rock(variant + 40 * i, 5, 0.12 + 0.06 * noise(variant, i), Vector2(-0.4 + 0.4 * i, 0.3 * noise(variant, 20 + i))), P.VOID.lightened(0.05)))
 			out.append(_part(_poly([-0.55, -0.35, -0.2, -0.62, 0.1, -0.6, -0.2, -0.5]), P.EDGE.lightened(0.2)))
-		"chest.cache", "chest.coffer":
-			for i in range(4): # Rivets along the lid.
-				out.append(_part(ring(4, 0.05, 0.0, Vector2(-0.66 + 0.44 * i, -0.52 if id == "chest.cache" else -0.28)), P.TEXT_DIM))
+		"chest.cache":
+			for i in range(5): # Plank seams between the straps.
+				var x: float = [-0.72, -0.2, 0.0, 0.2, 0.72][i]
+				out.append(_part(_bar(Vector2(x, -0.2), Vector2(x, 0.62), 0.035), P.NAVY))
+			for x in [-0.46, 0.46]: # Rivets down both straps.
+				for y in [-0.62, -0.06, 0.28, 0.6]:
+					out.append(_part(ring(4, 0.05, 0.0, Vector2(x, y)), P.TEXT_DIM))
+			out.append(_part(ring(6, 0.075, 0.0, Vector2(0, -0.1)), P.VOID))
+			out.append(_part(_poly([-0.035, -0.08, 0.035, -0.08, 0.06, 0.08, -0.06, 0.08]), P.VOID))
+		"chest.coffer":
+			for side in [-1.0, 1.0]: # Ring handles and the studs of the lid.
+				out.append(_part(ring(8, 0.13, 0.0, Vector2(0.84 * side, 0.1)), P.STONE_LIGHT, P.TEXT_DIM))
+				out.append(_part(ring(8, 0.06, 0.0, Vector2(0.84 * side, 0.1)), P.NAVY))
+				out.append(_part(ring(4, 0.055, 0.0, Vector2(0.6 * side, -0.27)), P.TEXT_DIM))
+				out.append(_part(ring(4, 0.055, 0.0, Vector2(0.3 * side, -0.42)), P.TEXT_DIM))
+				out.append(_part(_crystal(Vector2(0.4 * side, 0.26), 0.17, 0.0), P.TEAL_DIM, P.TEAL))
+			out.append(_part(ring(4, 0.13, 0.0, Vector2(0, 0.2)), P.TEXT))
 		"chest.geode":
 			for i in range(5): # Facets and glints on the crystals.
 				out.append(_part(_crystal(Vector2(-0.45 + 0.22 * i, 0.3 + 0.06 * noise(variant, i)), 0.14 + 0.08 * noise(variant, 5 + i), 0.5 - 0.25 * i), P.TEAL, P.TEXT))
@@ -225,7 +239,6 @@ static func _build(id: String, variant: int) -> Array:
 			return [_part(ring(6, 1.0, PI / 6), P.SLATE, P.STONE_LIGHT)]
 		"skill.locked":
 			return [_part(ring(4, 1.0, PI / 4), P.NAVY, P.EDGE), _part(_poly([-0.25, 0.0, -0.25, -0.33, -0.12, -0.45, 0.12, -0.45, 0.25, -0.33, 0.25, 0.0, 0.13, 0.0, 0.13, -0.27, 0.06, -0.33, -0.06, -0.33, -0.13, -0.27, -0.13, 0.0]), P.TEXT_DIM), _part(_poly([-0.36, 0.0, 0.36, 0.0, 0.36, 0.44, -0.36, 0.44]), P.TEXT_DIM)]
-		# Different silhouettes: a flat strapped crate and a pointed violet casket.
 		# Automatons share a body; each shell changes the outline: the Breaker has
 		# horns and a pointed maul, the Hauler carries a wide loaded tray.
 		"automaton.plain":
@@ -238,10 +251,30 @@ static func _build(id: String, variant: int) -> Array:
 			return _automaton_body(P.TEAL_DIM, P.TEXT) + [_part(_poly([-0.07, -0.45, -0.07, -0.62, 0.07, -0.62, 0.07, -0.45]), P.STONE_LIGHT), _part(ring(12, 0.34, 0.0, Vector2(0, -0.82)), P.NAVY, P.TEXT), _part(ring(8, 0.17, 0.0, Vector2(0, -0.82)), P.TEAL)]
 		"automaton.tinker": # A forked tool raised on each side.
 			return _automaton_body(P.AMBER_DIM, P.TEAL) + [_part(_poly([-0.84, -0.78, -0.72, -0.84, -0.66, -0.66, -0.56, -0.86, -0.42, -0.84, -0.44, -0.6, -0.58, -0.46, -0.58, -0.24, -0.74, -0.24, -0.74, -0.46, -0.86, -0.58]), P.STONE_LIGHT, P.TEXT_DIM), _part(ring(6, 0.26, 0.0, Vector2(0.62, -0.66)), P.AMBER_DIM, P.AMBER), _part(ring(6, 0.09, 0.0, Vector2(0.62, -0.66)), P.NAVY)]
+		# Different silhouettes: a barrel-lidded strongbox and a low violet casket on feet.
 		"chest.cache":
-			return [_part(_poly([-0.9, -0.45, 0.9, -0.45, 0.9, 0.75, -0.9, 0.75]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.94, -0.7, 0.94, -0.7, 0.94, -0.35, -0.94, -0.35]), P.AMBER_DIM.lightened(0.15), P.AMBER), _part(_poly([-0.55, -0.72, -0.33, -0.72, -0.33, 0.75, -0.55, 0.75]), P.STONE_LIGHT), _part(_poly([0.33, -0.72, 0.55, -0.72, 0.55, 0.75, 0.33, 0.75]), P.STONE_LIGHT), _part(ring(4, 0.2, 0.0, Vector2(0, -0.1)), P.TEXT)]
+			var box: Array = [_part(_poly([-0.86, -0.3, 0.86, -0.3, 0.86, 0.68, -0.86, 0.68]), P.AMBER_DIM, P.AMBER)]
+			box.append(_part(_poly([-0.9, -0.3, -0.9, -0.52, -0.66, -0.74, -0.3, -0.84, 0.3, -0.84, 0.66, -0.74, 0.9, -0.52, 0.9, -0.3]), P.AMBER_DIM.lightened(0.14), P.AMBER))
+			box.append(_part(_poly([-0.9, -0.34, 0.9, -0.34, 0.9, -0.18, -0.9, -0.18]), P.STONE, P.STONE_LIGHT))
+			for x in [-0.46, 0.46]: # Two iron straps over lid and body.
+				box.append(_part(_poly([x - 0.1, -0.82, x + 0.1, -0.82, x + 0.1, 0.68, x - 0.1, 0.68]), P.STONE_LIGHT, P.TEXT_DIM))
+			for side in [-1.0, 1.0]: # Corner shoes.
+				box.append(_part(_poly([0.9 * side, 0.4, 0.9 * side, 0.76, 0.56 * side, 0.76, 0.56 * side, 0.62, 0.76 * side, 0.62, 0.76 * side, 0.4]), P.STONE_LIGHT, P.TEXT_DIM))
+			box.append(_part(ring(8, 0.24, PI / 8, Vector2(0, -0.1)), P.TEXT_DIM, P.TEXT))
+			return box
 		"chest.coffer":
-			return [_part(_poly([-0.85, -0.2, 0.85, -0.2, 0.62, 0.8, -0.62, 0.8]), P.VIOLET_DIM, P.VIOLET), _part(_poly([-0.95, -0.2, -0.5, -0.65, 0, -0.95, 0.5, -0.65, 0.95, -0.2]), P.VIOLET_DIM.lightened(0.15), P.VIOLET), _part(ring(4, 0.34, 0.0, Vector2(0, 0.2)), P.TEAL_DIM, P.TEAL)]
+			var casket: Array = []
+			for side in [-1.0, 1.0]: # Splayed feet.
+				casket.append(_part(_poly([0.34 * side, 0.52, 0.68 * side, 0.52, 0.8 * side, 0.86, 0.54 * side, 0.86]), P.STONE_LIGHT, P.TEXT_DIM))
+			casket.append(_part(_poly([-0.82, -0.14, 0.82, -0.14, 0.7, 0.44, 0.46, 0.62, -0.46, 0.62, -0.7, 0.44]), P.VIOLET_DIM, P.VIOLET))
+			casket.append(_part(_poly([-0.9, -0.14, -0.66, -0.4, -0.22, -0.58, 0.22, -0.58, 0.66, -0.4, 0.9, -0.14]), P.VIOLET_DIM.lightened(0.15), P.VIOLET))
+			casket.append(_part(_poly([-0.36, -0.52, -0.2, -0.56, -0.28, -0.16, -0.5, -0.16]), P.VIOLET_DIM.lightened(0.28)))
+			casket.append(_part(_poly([0.2, -0.56, 0.36, -0.52, 0.5, -0.16, 0.28, -0.16]), P.VIOLET_DIM.lightened(0.28)))
+			casket.append(_part(_poly([-0.92, -0.18, 0.92, -0.18, 0.92, -0.04, -0.92, -0.04]), P.STONE_LIGHT, P.TEXT_DIM))
+			casket.append(_part(_poly([-0.1, -0.56, -0.07, -0.7, 0.07, -0.7, 0.1, -0.56]), P.STONE_LIGHT, P.TEXT_DIM))
+			casket.append(_part(ring(6, 0.17, PI / 6, Vector2(0, -0.82)), P.TEAL_DIM, P.TEAL))
+			casket.append(_part(ring(4, 0.3, 0.0, Vector2(0, 0.2)), P.TEAL_DIM, P.TEAL))
+			return casket
 		"chest.geode": # A rock split open on its crystals.
 			return [_part(ring(9, 0.95, 0.2), P.STONE, P.STONE_LIGHT), _part(ring(9, 0.64, 0.2), P.VIOLET_DIM, P.VIOLET), _part(_crystal(Vector2(-0.24, 0.1), 0.34, -0.35), P.TEAL_DIM, P.TEAL), _part(_crystal(Vector2(0.26, 0.14), 0.3, 0.45), P.TEAL_DIM, P.TEAL), _part(_crystal(Vector2(0.02, -0.04), 0.46, 0.04), P.TEAL, P.TEXT)]
 		"cave.boulder":
@@ -301,14 +334,25 @@ static func _build(id: String, variant: int) -> Array:
 			return [_part(ring(6, 0.42, 0.0, Vector2(-0.48, 0.38)), P.STONE, P.STONE_LIGHT), _part(ring(6, 0.42, 0.0, Vector2(0.48, 0.38)), P.STONE, P.STONE_LIGHT), _part(ring(7, 0.5, 0.0, Vector2(0, 0.08)), P.SLATE, P.DANGER), _part(_poly([0, -0.98, 0.24, -0.62, 0, -0.45, -0.24, -0.62]), P.AMBER)]
 		"heirloom.pulse":
 			var chevrons: Array = []
-			for top in [-0.75, -0.08]:
-				chevrons.append(_part(_poly([-0.8, top + 0.55, 0, top, 0.8, top + 0.55, 0.8, top + 0.82, 0, top + 0.3, -0.8, top + 0.82]), P.TEAL_DIM, P.TEAL))
+			for i in range(3): # Three of one width, lit from the bottom up, shod in iron.
+				var top := -0.94 + 0.5 * i
+				chevrons.append(_part(_poly([-0.62, top + 0.46, 0, top, 0.62, top + 0.46, 0.62, top + 0.72, 0, top + 0.28, -0.62, top + 0.72]), P.TEAL if i == 0 else P.TEAL_DIM, P.TEXT if i == 0 else P.TEAL))
+				for side in [-1.0, 1.0]:
+					chevrons.append(_part(_poly([0.6 * side, top + 0.4, 0.78 * side, top + 0.52, 0.78 * side, top + 0.78, 0.6 * side, top + 0.74]), P.STONE_LIGHT, P.TEXT_DIM))
+			chevrons.append(_part(ring(4, 0.15, 0.0, Vector2(0, 0.76)), P.AMBER, P.TEXT))
 			return chevrons
 		"heirloom.spring":
-			var coil: Array = [_part(_poly([-0.46, -0.96, 0.46, -0.96, 0.46, -0.78, -0.46, -0.78]), P.STONE_LIGHT), _part(_poly([-0.46, 0.78, 0.46, 0.78, 0.46, 0.96, -0.46, 0.96]), P.STONE_LIGHT)]
+			var coil: Array = []
+			for i in range(3): # The far side of each turn first, darker.
+				var y := -0.58 + 0.38 * i
+				coil.append(_part(_bar(Vector2(0.58, y), Vector2(-0.58, y + 0.52), 0.1), P.TEAL_DIM.darkened(0.45)))
 			for i in range(4):
-				var y := -0.5 + 0.34 * i
-				coil.append(_part(_poly([-0.62, y, 0.62, y - 0.24, 0.62, y - 0.04, -0.62, y + 0.2]), P.TEAL_DIM, P.TEAL))
+				var y := -0.58 + 0.38 * i
+				coil.append(_part(_bar(Vector2(-0.58, y + 0.14), Vector2(0.58, y), 0.15), P.TEAL_DIM, P.TEAL))
+			for side in [-1.0, 1.0]:
+				coil.append(_part(_poly([-0.62, 0.74 * side, 0.62, 0.74 * side, 0.5, 0.98 * side, -0.5, 0.98 * side]), P.STONE_LIGHT, P.TEXT_DIM))
+				for x in [-0.34, 0.34]:
+					coil.append(_part(ring(4, 0.07, 0.0, Vector2(x, 0.86 * side)), P.TEXT))
 			return coil
 		"heirloom.ledger":
 			return [_part(_poly([-0.68, -0.86, 0.68, -0.86, 0.68, 0.86, -0.68, 0.86]), P.AMBER_DIM, P.AMBER), _part(_poly([-0.68, -0.86, -0.42, -0.86, -0.42, 0.86, -0.68, 0.86]), P.STONE_LIGHT), _part(ring(8, 0.34, 0.0, Vector2(0.13, 0)), P.TEXT), _part(ring(4, 0.14, 0.0, Vector2(0.13, 0)), P.NAVY)]
