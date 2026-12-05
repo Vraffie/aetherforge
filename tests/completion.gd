@@ -203,6 +203,14 @@ func _cycle() -> void:
 	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
 	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
 	check(Reforge.apply(s, Reforge.preview(s).revision) and s.stats.view({}).fastest == 1200, "a slower cycle is not the fastest")
+	# Eight hours away, then one second of play: the floors gained away belong
+	# to the cycle, so its time does too.
+	_play(s, 12000)
+	s.clock.credit_away(12000)
+	s.advance(20)
+	preload("res://tests/component_fixture.gd").mining(s.mining,{"deepest":PrestigeBalance.gate_level})
+	s.xp.restore(preload("res://domains/player_level.gd").total_for(PrestigeBalance.gate_level))
+	check(Reforge.apply(s, Reforge.preview(s).revision) and s.stats.view({}).fastest == 1200, "time away counts toward a cycle's time: %d" % s.stats.view({}).fastest)
 
 func _saving() -> void:
 	var s = Session.new()
