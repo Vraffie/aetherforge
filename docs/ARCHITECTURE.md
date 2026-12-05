@@ -1001,3 +1001,17 @@ holding each level between 0 and the row's max. `Session.unlock_points()` gives
 `{owned, live, total, target}`, and the completion screen shows it as "Unlock
 points: N of 10,000". Nothing new is saved, so old saves load unchanged and a
 Reforge never lowers the count. Run perks are left out: they last one run.
+
+## 2026-12-05: auto-carve (Heirloom tier II action)
+
+The tier II Heirloom `chisel` (kind `carve`) adds an action instead of a
+percentage. Owning it shows a switch on the Reforge page; the switch is the
+action `set_auto_carve` and is off by default. While it is on,
+`session.advance()` calls `veins.auto_tick(interval)` each tick: every
+`Heirlooms.carve_interval(level)` ticks (30 s at level 1, 1.2 s less per level,
+12 s at level 15) the cheapest vein kind the held stock can pay for is carved.
+When the wait is over and no kind can be paid, it tries again every tick. The prestige component saves `auto_carve` only when
+it is on, so older saves load with it off. Coarse offline catch-up asks the
+veins component whether it is quiet and skips its wait in one step, so a long
+time away gives the same carvings as tick by tick unless stock runs out in the
+middle of a coarse step.

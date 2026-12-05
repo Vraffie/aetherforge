@@ -237,6 +237,9 @@ func _spend_temper() -> void:
 			later = id
 			later_price = cost
 	if later != "" and (cheapest == "" or later_price <= price) and _act("buy_tier_heirloom", {"id": later}):
+		# A player who owns the carving Heirloom switches it on.
+		if s.prestige.auto_carve_interval() == 0 and _act("set_auto_carve", {"on": true}):
+			pass
 		return
 	# A Great Heirloom is bought when it costs no more than that.
 	var great: Dictionary = PrestigeBalance.great_heirlooms

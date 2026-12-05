@@ -18,6 +18,7 @@ var _reforges:int=0
 var _heirlooms:Dictionary={}
 var _great_heirlooms:Dictionary={}
 var _tier_heirlooms:Dictionary={} # The later sets, by id.
+var _auto_carve:bool=false # The player's switch for the carving Heirloom. Off until switched on.
 var _heirloom_seed:int=0
 
 func defense_ready(context:Context) -> bool:
@@ -223,6 +224,8 @@ func restore(saved_data:Variant,context:Context)->bool:
 	_heirlooms = owned
 	_great_heirlooms = great
 	_tier_heirlooms = tiers
+	# Optional, missing in earlier saves: anything but true leaves it off.
+	_auto_carve = d.get("auto_carve") is bool and d.auto_carve and Heirlooms.carve_interval(tiers) > 0
 	return true
 
 static func _counter(value:Variant)->bool:
@@ -234,6 +237,14 @@ func heirlooms()->Dictionary:return _heirlooms.duplicate(true)
 func great_heirlooms()->Dictionary:return _great_heirlooms.duplicate(true)
 func tier_heirlooms()->Dictionary:return _tier_heirlooms.duplicate(true)
 func tier_percent(kind:String)->int:return Heirlooms.tier_percent(_tier_heirlooms,kind)
+# Ticks between automatic carvings while switched on, else 0.
+func auto_carve_interval()->int:return Heirlooms.carve_interval(_tier_heirlooms) if _auto_carve else 0
+func auto_carve_on()->bool:return _auto_carve
+# Only an owned carving Heirloom can be switched on; off always works.
+func set_auto_carve(on:bool)->bool:
+	if on and Heirlooms.carve_interval(_tier_heirlooms) <= 0:return false
+	_auto_carve=on
+	return true
 func heirloom_seed()->int:return _heirloom_seed
 # For things bought for good outside this owner (the Bench).
 func take_temper(amount:int)->bool:
@@ -253,6 +264,8 @@ func encode()->Dictionary:
 	var saved := {"temper":_temper,"temper_paid":_paid,"reforges":str(_reforges),"heirlooms":_heirlooms.duplicate(true),"great_heirlooms":_great_heirlooms.duplicate(true),"heirloom_seed":_heirloom_seed}
 	if not _tier_heirlooms.is_empty():
 		saved["tier_heirlooms"] = _tier_heirlooms.duplicate(true)
+	if _auto_carve:
+		saved["auto_carve"] = true
 	return saved
 func unlocked(context:Context)->bool:
 	return context.flag("automation") or context.number("player_level")>=PrestigeBalance.gate_level or context.number("best_level")>=PrestigeBalance.gate_level or context.number("best_floor")>=UnlocksBalance.LEGACY_REFORGE_SCREEN_FLOOR or _reforges>0 or _temper>0 or not _heirlooms.is_empty()
