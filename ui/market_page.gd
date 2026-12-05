@@ -7,10 +7,15 @@ signal gear_requested(id: String)
 signal contract_requested
 const Design = preload("res://ui/design.gd")
 const AdaptiveRow = preload("res://ui/adaptive_row.gd")
+const ContentCard = preload("res://ui/content_card.gd")
+const ArtIcon = preload("res://art/icon.gd")
+const OreShapes = preload("res://art/ore_shapes.gd")
 const Market = preload("res://domains/market/market.gd")
 const Materials = preload("res://content/materials.gd")
 const Palette = preload("res://art/palette.gd")
 const ProgressionBalance = preload("res://content/balance/progression.gd")
+const ORE_ART: float = 56.0
+const GEAR_ART: Dictionary = {"damage": "icon.damage", "ore": "icon.ore", "xp": "nav.skills"} # By effect.
 var portion: int = 100
 var gold_label: Label
 var contract_label: Label
@@ -20,6 +25,8 @@ var portion_buttons: Dictionary = {} # Percent to button.
 var sale_rows: Array[BoxContainer] = []
 var sale_labels: Array[Label] = []
 var sale_buttons: Array[Button] = []
+var sale_icons: Array[ArtIcon] = []
+var contract_icon: ArtIcon
 var none_label: Label
 var all_button: Button
 var armed: bool = false # Selling everything takes a second tap.
@@ -33,44 +40,60 @@ func _init() -> void:
 	add_theme_constant_override("separation", 6)
 	gold_label = _line(self, 18, Palette.AMBER)
 	gold_label.hide() # The page header carries the balance.
-	_line(self, 16, Palette.TEAL, "Contract")
-	contract_label = _line(self, 14, Palette.TEXT)
-	contract_note = _line(self, 14, Palette.TEXT_DIM)
-	contract_button = _button(self, func(): contract_requested.emit())
-	_line(self, 16, Palette.TEAL, "Sell ore")
+	var contract := ContentCard.add(self, "Contract", Palette.TEAL)
+	var wanted := _pictured(contract, "icon.bar")
+	contract_icon = wanted.icon
+	contract_label = wanted.label
+	contract_note = _line(contract, 14, Palette.TEXT_DIM)
+	contract_button = _button(contract, func(): contract_requested.emit())
+	var ores := ContentCard.add(self, "Sell ore", Palette.AMBER)
 	var picks := HBoxContainer.new()
-	add_child(picks)
+	ores.add_child(picks)
 	for percent in Market.PORTIONS:
 		var pick := _button(picks, _choose.bind(percent))
 		pick.text = "All" if percent == 100 else "%d%%" % percent
 		pick.toggle_mode = true
 		pick.theme_type_variation = "TabButton"
 		pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pick.custom_minimum_size.x = 56 # Four of them and the card must fit 360 px.
 		portion_buttons[percent] = pick
-	none_label = _line(self, 14, Palette.TEXT_DIM, "No ore to sell.")
+	none_label = _line(ores, 14, Palette.TEXT_DIM, "No ore to sell.")
 	for tier in range(Materials.BARS):
 		var row := AdaptiveRow.new()
-		add_child(row)
+		ores.add_child(row)
 		sale_rows.append(row)
-		var label := _line(row, 16, Palette.TEXT)
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sale_labels.append(label)
+		var shown := _pictured(row, OreShapes.id_for(tier))
+		sale_icons.append(shown.icon)
+		sale_labels.append(shown.label)
 		var button := _button(row, _sell.bind(tier))
 		button.custom_minimum_size.x = 164
 		sale_buttons.append(button)
-	all_button = _button(self, _sell_all)
+	all_button = _button(ores, _sell_all)
 	all_button.theme_type_variation = "QuietButton"
-	_line(self, 16, Palette.TEAL, "Gear")
+	var gear := ContentCard.add(self, "Gear", Palette.VIOLET)
 	for id in ProgressionBalance.market_gear:
 		var row := AdaptiveRow.new()
-		add_child(row)
-		var label := _line(row, 16, Palette.TEXT)
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		gear_labels[id] = label
+		gear.add_child(row)
+		var shown := _pictured(row, GEAR_ART[ProgressionBalance.market_gear[id].effect])
+		gear_labels[id] = shown.label
 		var button := _button(row, _buy.bind(id))
 		button.custom_minimum_size.x = 164
 		gear_buttons[id] = button
 	_line(self, 12, Palette.TEXT_DIM, "A Reforge resets Gold, gear and filled contracts. Gold cannot be bought.")
+
+# A picture with its words beside it; the pair takes the width the button leaves.
+func _pictured(parent: Control, art_id: String) -> Dictionary:
+	var pair := HBoxContainer.new()
+	pair.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pair.add_theme_constant_override("separation", 10)
+	parent.add_child(pair)
+	var icon := ArtIcon.new(art_id, ORE_ART)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pair.add_child(icon)
+	var label := _line(pair, 16, Palette.TEXT)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return {"icon": icon, "label": label}
 
 func _line(parent: Control, font_size: int, color: Color, words: String = "") -> Label:
 	var label := Label.new()
@@ -124,8 +147,13 @@ func show_state(s) -> void:
 	if market.state_view().contracts >= ProgressionBalance.contract_max:
 		contract_label.text = "Every contract is filled."
 	else:
-		contract_label.text = "Contract %d: deliver %d %s (you have %d)." % [market.state_view().contracts + 1, size_now, Materials.item_name(market.state_view().wanted, size_now), s.refinery.stock()[market.state_view().wanted]]
+		contract_label.text = "Contract %d: deliver %d %s (you have %s)." % [market.state_view().contracts + 1, size_now, Materials.item_name(market.state_view().wanted, size_now), Design.full(s.refinery.stock()[market.state_view().wanted])]
 	contract_note.text = "Each filled contract adds %d%% pickaxe damage. Filled since the last Reforge: %d, for +%d%%." % [ProgressionBalance.contract_damage, market.state_view().contracts, ProgressionBalance.contract_damage * market.state_view().contracts]
+	var wanted: int = market.state_view().wanted
+	var art: String = OreShapes.id_for(wanted) if wanted < Materials.BARS else "icon.bar"
+	if contract_icon.id != art:
+		contract_icon.id = art
+		contract_icon.queue_redraw()
 	contract_button.text = "Deliver"
 	contract_button.disabled = not market.can_fill(s)
 	for percent in portion_buttons:

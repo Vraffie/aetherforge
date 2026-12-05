@@ -325,6 +325,10 @@ func _navigation() -> void:
 	preload("res://tests/component_fixture.gd").forge_stock(s.refinery,s.market.state_view().wanted,50)
 	preload("res://tests/component_fixture.gd").market(s.market,{"gold":40})
 	main._refresh()
+	var pictured := true
+	for tier in range(main.market_page.sale_icons.size()):
+		pictured = pictured and main.market_page.sale_icons[tier].id == preload("res://art/ore_shapes.gd").id_for(tier)
+	check(pictured and main.market_page.sale_icons.size() == preload("res://content/materials.gd").BARS, "every ore on the market has its own picture")
 	main.market_page.portion_buttons[10].pressed.emit()
 	check(main.market_page.portion == 10 and saved() == 0, "choosing a portion changes nothing")
 	main.market_page.sale_buttons[0].pressed.emit()
