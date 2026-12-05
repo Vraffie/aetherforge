@@ -44,7 +44,7 @@ func _init() -> void:
 		names.append(title)
 		var wrap := HFlowContainer.new()
 		wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		wrap.size_flags_stretch_ratio = 2.0
+		wrap.size_flags_stretch_ratio = 3.0
 		row.add_child(wrap)
 		var choices := {}
 		for id in Swarm.SHELLS:
@@ -123,6 +123,8 @@ func show_state(s) -> void:
 		rows[unit].visible = unit < swarm.count()
 		if unit >= swarm.count():
 			continue
+		# With no shell owned the empty button box would still squeeze the name.
+		(wear_buttons[unit].values()[0].get_parent() as Control).visible = not swarm.shells().is_empty()
 		var worn: String = swarm.worn()[unit]
 		var art := "automaton." + (worn if worn != "" else "plain")
 		if icons[unit].id != art:
