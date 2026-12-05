@@ -68,6 +68,8 @@ func _run() -> void:
 				main._refresh()
 				await settle()
 				_check_layout("%s / %s / progressed %s" % [extent, main.tabs.get_tab_title(page), progressed])
+				if main._current_screen() == "bastion":
+					check(main.tier_label.get_line_count() <= 2, "%s / the tier is read in two lines: %d" % [extent, main.tier_label.get_line_count()])
 				if progressed and main._current_screen() == "tactics":
 					var found := false
 					for label in main.find_children("*", "Label", true, false):
