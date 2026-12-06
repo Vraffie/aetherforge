@@ -660,6 +660,7 @@ func _veins() -> void:
 	check(main._current_screen() == "veins" and main.page_context.text == "0 of 84 versions found", "the Veins screen opens: " + main.page_context.text)
 	var rows: Array = main.veins_page.rows
 	check(rows[0].button.visible and rows[0].button.disabled and rows[0].button.text == "Survey" and rows[0].words.text.contains("5 Cinderite bars"), rows[0].words.text)
+	check(rows[0].words.text.contains("Still needs 5 more Cinderite bars"), "a survey you cannot pay says what is short: " + rows[0].words.text)
 	check(not rows[2].button.visible and rows[2].words.text.contains("Reach floor 7"), "a kind further down shows its goal: " + rows[2].words.text)
 	check(not rows[10].button.visible and rows[10].words.text.contains("First survey Cinderite and Mossiron"), rows[10].words.text)
 	check(rows[0].art.get_child_count() == 1 and rows[10].art.get_child_count() == 2, "a vein shows the ore it lies in, an alloy both parts")
@@ -670,6 +671,7 @@ func _veins() -> void:
 	rows[0].button.pressed.emit()
 	check(fresh.veins.value("surveyed",0) and fresh.refinery.stock()[0] == 0 and saved() == 1, "a survey saves at once")
 	check(rows[0].button.text == "Carve · 10" and rows[0].button.disabled and rows[0].words.text.contains("6.66% per rock"), rows[0].words.text)
+	check(rows[0].words.text.contains("Needs 10 more Cinderite veins to carve"), "a carving you cannot pay says what is short: " + rows[0].words.text)
 	preload("res://tests/component_fixture.gd").vein_value(fresh.veins,"held",0,12)
 	main._refresh()
 	rows[0].button.pressed.emit()
