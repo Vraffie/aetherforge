@@ -734,9 +734,15 @@ func _fastcheck(options: Dictionary) -> bool:
 	var quick: Dictionary = found.fast.unlocks
 	var apart: Array = []
 	var compared := 0
+	# An unlock one run has and the other lacks only counts against the fast run when the
+	# other run had time to reach it within half again of the first one's time.
+	var played: float = float(found.detailed.days) * float(found.detailed.sessions) * float(found.detailed.session_minutes) / 60.0
 	for id in slow.keys() + quick.keys().filter(func(key) -> bool: return not slow.has(key)):
 		compared += 1
 		if not slow.has(id) or not quick.has(id):
+			var seen: float = (slow[id] if slow.has(id) else quick[id]).hours
+			if seen * 1.5 > played:
+				continue
 			apart.append({"unlock": id, "detailed": slow.get(id), "fast": quick.get(id)})
 			continue
 		var a: float = slow[id].hours
