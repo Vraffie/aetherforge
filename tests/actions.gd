@@ -171,7 +171,7 @@ func _play_everything() -> String:
 	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":600})
 	run.call("buy_tier_heirloom", {"id": "sledge"})
 	s.guardians.configure_open_floor(60) # The first deep guardian stands, so there is a choice.
-	run.call("prefer_rank_fight", {"on": true})
+	run.call("prefer_rank_fight", {"on": false}) # Rank fights are the default below rank 3.
 	preload("res://tests/component_fixture.gd").prestige(s.prestige,{"temper":100000})
 	run.call("buy_tier_heirloom", {"id": "chisel"})
 	run.call("set_auto_carve", {"on": true})

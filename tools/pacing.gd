@@ -171,8 +171,8 @@ func _decide(target: int, stall: bool) -> void:
 	if s.prestige.heirlooms().size() >= 2:
 		for id in PrestigeBalance.bench.keys():
 			_act("buy_bench", {"id": id})
-	if ranks > 0 and s.guardians.choosing():
-		_act("prefer_rank_fight", {"on": ranks == 2 or s.guardians.wins() % 2 == 1})
+	if s.guardians.choosing(): # ranks=0 always picks the deep guardian, whatever the default.
+		_act("prefer_rank_fight", {"on": ranks == 2 or (ranks == 1 and s.guardians.wins() % 2 == 1)})
 	_act("challenge_guardian")
 	_act("throw_keg")
 	_navigate()
