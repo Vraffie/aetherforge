@@ -56,9 +56,10 @@ var last_reset: Dictionary = {}
 var reforge_basis: String = "level"
 # climb=1 (days): the player ends a run once it has opened a tier not tried yet.
 var climb: bool = false
-# ranks= (days): while a deep guardian and a rank fight both stand, 0 always takes
-# the deep guardian (the default on the page), 1 switches between them after each
-# win, 2 takes rank fights first.
+# ranks= (days): while a deep guardian and a rank fight both stand, 0 never presses
+# the choice (the page's default: rank fights until rank 3, then the deep guardian),
+# 1 switches between them after each win, 2 takes rank fights first, 3 takes the
+# deep guardian first.
 var ranks: int = 0
 var top_tried: int = 0
 
@@ -171,7 +172,7 @@ func _decide(target: int, stall: bool) -> void:
 	if s.prestige.heirlooms().size() >= 2:
 		for id in PrestigeBalance.bench.keys():
 			_act("buy_bench", {"id": id})
-	if s.guardians.choosing(): # ranks=0 always picks the deep guardian, whatever the default.
+	if ranks > 0 and s.guardians.choosing():
 		_act("prefer_rank_fight", {"on": ranks == 2 or (ranks == 1 and s.guardians.wins() % 2 == 1)})
 	_act("challenge_guardian")
 	_act("throw_keg")
