@@ -91,6 +91,21 @@ static func survey_price(kind: int) -> String:
 		parts.append("%d %s veins" % [row[1], Materials.short_name(row[0])])
 	return ", ".join(parts)
 
+# What a disabled Survey is still short of, in words, or "" when nothing is.
+static func survey_short(s, kind: int) -> String:
+	var price := Veins.survey_cost(kind)
+	var stock: Array = s.refinery.stock()
+	var parts: Array[String] = []
+	for row in price.bars:
+		var have: int = stock[row[0]] if row[0] < stock.size() else 0
+		if have < row[1]:
+			parts.append("%d more %s bars" % [row[1] - have, Materials.short_name(row[0])])
+	for row in price.veins:
+		var held: int = s.veins.value("held", row[0])
+		if held < row[1]:
+			parts.append("%d more %s veins" % [row[1] - held, Materials.short_name(row[0])])
+	return ", ".join(parts)
+
 static func _goal(s, kind: int) -> String:
 	if kind < Materials.BARS:
 		return "Reach floor %d." % Materials.first_floor(kind)
@@ -125,6 +140,8 @@ func show_state(s) -> void:
 			words.text = "%s · %s\nSurvey: %s\nEach carving: +%d%% %s" % [Veins.title(kind), floors(kind), survey_price(kind), info.per, Veins.EFFECTS[info.effect]]
 			button.text = "Survey"
 			button.disabled = not veins.can_survey(kind, s.vein_payment(), s.best_floor())
+			if button.disabled:
+				words.text += "\nStill needs %s." % survey_short(s, kind)
 		else:
 			var level: int = veins.value("carved",kind)
 			var full: bool = level >= DropBalance.vein_carve_max
@@ -133,6 +150,9 @@ func show_state(s) -> void:
 			words.text = "%s · %d held · carving %d/%d, %s\n%.2f%% per rock on %s, certain within %d\n%s" % [Veins.title(kind), veins.value("held",kind), level, DropBalance.vein_carve_max, effect, veins.threshold(kind) * 100.0 / Veins.CHANCE_BASE, floors(kind), left, _found_forms(s, kind)]
 			button.text = "Complete" if full else "Carve · %d" % veins.carve_cost(kind)
 			button.disabled = not veins.can_carve(kind)
+			if button.disabled and not full:
+				var need: int = veins.carve_cost(kind) - veins.value("held", kind)
+				words.text += "\nNeeds %d more %s veins to carve. Veins turn up while you mine." % [need, Materials.short_name(kind)]
 	var waits: Array[String] = []
 	for form in range(1, DropBalance.vein_forms.size()):
 		waits.append("%s %d" % [DropBalance.vein_forms[form].title, DropBalance.vein_forms[form].limit - veins.value("since",form)])
