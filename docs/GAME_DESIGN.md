@@ -360,8 +360,9 @@ All numbers here are placeholders. The owner has not confirmed them.
   and keeps the damage dealt.
 - This puts the guardians below floor 15 in the way of the first Reforge.
 - 2026-12-05, delegated by the owner: while a deep guardian is open, its page
-  also offers the next rank fight instead. The deep guardian is the default. The
-  choice is saved, cannot change during a fight, and each fight keeps its own
+  also offers the next rank fight instead. 2026-12-06, owner "go": rank fights
+  are the default until rank 3 (20 rank wins), then the deep guardian; a pick
+  by the player always wins. The choice is saved, cannot change during a fight, and each fight keeps its own
   damage. Without it a sealed region would stop all rank progress.
 
 ## 2026-11-30: Lode and blast kegs

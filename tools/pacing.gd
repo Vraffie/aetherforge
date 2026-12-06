@@ -56,9 +56,10 @@ var last_reset: Dictionary = {}
 var reforge_basis: String = "level"
 # climb=1 (days): the player ends a run once it has opened a tier not tried yet.
 var climb: bool = false
-# ranks= (days): while a deep guardian and a rank fight both stand, 0 always takes
-# the deep guardian (the default on the page), 1 switches between them after each
-# win, 2 takes rank fights first.
+# ranks= (days): while a deep guardian and a rank fight both stand, 0 never presses
+# the choice (the page's default: rank fights until rank 3, then the deep guardian),
+# 1 switches between them after each win, 2 takes rank fights first, 3 takes the
+# deep guardian first.
 var ranks: int = 0
 var top_tried: int = 0
 
@@ -172,7 +173,7 @@ func _decide(target: int, stall: bool) -> void:
 		for id in PrestigeBalance.bench.keys():
 			_act("buy_bench", {"id": id})
 	if ranks > 0 and s.guardians.choosing():
-		_act("prefer_rank_fight", {"on": ranks == 2 or s.guardians.wins() % 2 == 1})
+		_act("prefer_rank_fight", {"on": ranks == 2 or (ranks == 1 and s.guardians.wins() % 2 == 1)})
 	_act("challenge_guardian")
 	_act("throw_keg")
 	_navigate()
@@ -733,9 +734,15 @@ func _fastcheck(options: Dictionary) -> bool:
 	var quick: Dictionary = found.fast.unlocks
 	var apart: Array = []
 	var compared := 0
+	# An unlock one run has and the other lacks only counts against the fast run when the
+	# other run had time to reach it within half again of the first one's time.
+	var played: float = float(found.detailed.days) * float(found.detailed.sessions) * float(found.detailed.session_minutes) / 60.0
 	for id in slow.keys() + quick.keys().filter(func(key) -> bool: return not slow.has(key)):
 		compared += 1
 		if not slow.has(id) or not quick.has(id):
+			var seen: float = (slow[id] if slow.has(id) else quick[id]).hours
+			if seen * 1.5 > played:
+				continue
 			apart.append({"unlock": id, "detailed": slow.get(id), "fast": quick.get(id)})
 			continue
 		var a: float = slow[id].hours
