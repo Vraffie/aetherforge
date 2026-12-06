@@ -123,6 +123,9 @@ var codec = Save.new()
 var suspended: bool = false
 var skip_resume_delta: bool = false
 var save_elapsed: float = 0.0
+var _playing: bool = false # True while the running clock redraws the screen.
+var _since_refresh: float = 1.0 # Seconds since the whole screen was last brought up to date.
+var _hidden_age: float = 1.0 # Seconds since pages out of sight were last brought up to date.
 var save_failed: bool = false
 var saved_ms: int = -1 # When the last save of this session was made.
 var save_retry: Button
@@ -1201,6 +1204,8 @@ func _process(delta: float) -> void:
 		skip_resume_delta = false
 		return
 	save_elapsed += delta
+	_hidden_age += delta
+	_since_refresh += delta
 	if save_elapsed >= 30.0:
 		save_elapsed = 0.0
 		_save()
@@ -1208,10 +1213,12 @@ func _process(delta: float) -> void:
 	var ticks := mini(1200,int(accumulator * 20.0))
 	if ticks > 0:
 		accumulator -= ticks / 20.0
-		_advance(ticks)
+		_advance(ticks, true)
 
-# Runs the clock. An automatic Reforge is saved at once and called out.
-func _advance(ticks: int) -> void:
+# Runs the clock. An automatic Reforge is saved at once and called out. With frame set,
+# the screen is brought up to date in part; any other call redraws all of it.
+func _advance(ticks: int, frame: bool = false) -> void:
+	_playing = frame
 	var temper: int = session.prestige.temper()
 	var reforged: Dictionary = game.step(ticks, session.bastion.speed())
 	var wanted: bool = game.take_save_request()
@@ -1220,7 +1227,24 @@ func _advance(ticks: int) -> void:
 		mine_floor.announce("Automatic Reforge: +%d Temper" % (session.prestige.temper() - temper))
 	elif wanted:
 		_save()
-	_refresh()
+	# The numbers and pages follow the clock five times a second; the rocks every time.
+	if not frame or reforged.get("save", false) or wanted or _since_refresh >= 0.2:
+		_since_refresh = 0.0
+		_refresh()
+		if _hidden_age >= 1.0:
+			_hidden_age = 0.0
+	else:
+		_refresh_rocks()
+	_playing = false
+
+# While the clock runs, a page nobody can see is brought up to date once a second, not
+# every frame: some pages cost several milliseconds each. Any other call redraws all.
+func _refresh_rocks() -> void:
+	mine_floor.show_state(session.mining.nodes(), session.mining.node_health(), session.mining.floor_number())
+	mine_floor.show_automata(session.automata.worn(), session.automata.targets(), session.automata.swings(), session.automata.routes())
+
+func _due(page: Control) -> bool:
+	return not _playing or _hidden_age >= 1.0 or page.is_visible_in_tree()
 
 func _refresh() -> void:
 	_refresh_settings()
@@ -1252,22 +1276,33 @@ func _refresh() -> void:
 	values.ore.tooltip_text = str(session.mining.ores()[tier])
 	values.bar.text = Design.amount(session.refinery.stock()[tier])
 	values.bar.tooltip_text = str(session.refinery.stock()[tier])
-	forge_page.show_state(session)
+	if _due(forge_page):
+		forge_page.show_state(session)
 	geode_meter.show_state(session.geodes.count("dry") / float(DropBalance.geode_find_limit), session.geodes.waiting())
 	# One thing waiting is a tap on its own button, so this needs two.
 	var openable: int = session.openable()
 	open_all_button.visible = openable > 1
 	open_all_button.text = "Open all (%d waiting)" % openable
-	geode_page.show_state(session)
-	reforge_page.show_state(session)
-	skill_page.show_state(session)
-	automata_page.show_state(session)
-	statistics_page.show_state(session)
-	effigy_page.show_state(session)
-	regions_page.show_state(session)
-	guardians_page.show_state(session)
-	research_page.show_state(session)
-	market_page.show_state(session)
+	if _due(geode_page):
+		geode_page.show_state(session)
+	if _due(reforge_page):
+		reforge_page.show_state(session)
+	if _due(skill_page):
+		skill_page.show_state(session)
+	if _due(automata_page):
+		automata_page.show_state(session)
+	if _due(statistics_page):
+		statistics_page.show_state(session)
+	if _due(effigy_page):
+		effigy_page.show_state(session)
+	if _due(regions_page):
+		regions_page.show_state(session)
+	if _due(guardians_page):
+		guardians_page.show_state(session)
+	if _due(research_page):
+		research_page.show_state(session)
+	if _due(market_page):
+		market_page.show_state(session)
 	values.mark.text = Design.amount(session.bastion.marks())
 	values.mark.tooltip_text = str(session.bastion.marks())
 	values.damage.text = Design.amount(session.strike_damage())

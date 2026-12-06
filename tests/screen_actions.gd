@@ -857,6 +857,14 @@ func _cultivation() -> void:
 	main._advance(100)
 	await _settle()
 	check(page.sections[0].rows[0].text.text != growing, "the countdown moves")
+	# A frame of the running clock redraws the pages five times a second, not every time.
+	var frame_text: String = page.sections[0].rows[0].text.text
+	main._since_refresh = 0.0
+	main._advance(100, true)
+	check(page.sections[0].rows[0].text.text == frame_text, "a frame soon after a redraw leaves the pages as they were")
+	main._since_refresh = 0.2
+	main._advance(1, true)
+	check(page.sections[0].rows[0].text.text != frame_text, "a frame after a fifth of a second brings them up to date")
 	check(_venture_button(page, "Plots", "Plot 1") == uproot and uproot.text.begins_with("Uproot? "), "the same button still asks after a refresh")
 	check(scroll.scroll_vertical == 60, "a refresh keeps the scroll position: %d" % scroll.scroll_vertical)
 	scroll.ensure_control_visible(page.intro)
