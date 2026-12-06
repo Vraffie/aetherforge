@@ -56,6 +56,10 @@ var last_reset: Dictionary = {}
 var reforge_basis: String = "level"
 # climb=1 (days): the player ends a run once it has opened a tier not tried yet.
 var climb: bool = false
+# ranks= (days): while a deep guardian and a rank fight both stand, 0 always takes
+# the deep guardian (the default on the page), 1 switches between them after each
+# win, 2 takes rank fights first.
+var ranks: int = 0
 var top_tried: int = 0
 
 func _initialize() -> void:
@@ -167,6 +171,8 @@ func _decide(target: int, stall: bool) -> void:
 	if s.prestige.heirlooms().size() >= 2:
 		for id in PrestigeBalance.bench.keys():
 			_act("buy_bench", {"id": id})
+	if ranks > 0 and s.guardians.choosing():
+		_act("prefer_rank_fight", {"on": ranks == 2 or s.guardians.wins() % 2 == 1})
 	_act("challenge_guardian")
 	_act("throw_keg")
 	_navigate()
@@ -601,7 +607,7 @@ const CALENDAR := {
 const SCREENS := ["supplies", "exploration", "cultivation", "provisions", "arcanum", "research", "market", "veins", "lodes", "tactics", "challenges", "mastery", "collections", "companions"]
 
 # `per_day` sessions of `minutes` each, evenly spread, with the time between them
-# caught up as time away. Options: days, sessions, minutes, policy, seed, target, climb.
+# caught up as time away. Options: days, sessions, minutes, policy, seed, target, climb, ranks.
 func _days(options: Dictionary) -> Dictionary:
 	var days: int = int(options.get("days", "30"))
 	var per_day: int = maxi(1, int(options.get("sessions", "3")))
@@ -614,6 +620,7 @@ func _days(options: Dictionary) -> Dictionary:
 	var target: int = int(options.get("target", "101"))
 	var stall_after: int = int(options.get("stall", "600"))
 	climb = str(options.get("climb", "0")) == "1"
+	ranks = int(options.get("ranks", "0"))
 	reforge_basis = str(options.get("basis", "level"))
 	_begin(int(options.get("seed", "77")))
 	var milestones := {}
